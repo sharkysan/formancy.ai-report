@@ -98,7 +98,10 @@
     and the server tells its completer. Against a recording fetch: the body
     is the request's three members as JSON and nothing else, as long as
     report-ai's `requestBytes` measures it; a 200 that is neither a text
-    nor a decline is thrown.
+    nor a decline is thrown; and every model code is thrown in the sentence
+    report-client's `refusalIn` rebuilds from the code, the refusal as the
+    error's `cause`, never the body's own sentence (seen failing with the
+    body's sentence kept for the model's codes).
   - **The page's side**, 0085's: `packages/report-ai/src/ask-through.test.ts`
     refuses a prompt not briefed as report-ai briefs its kind before
     `complete` is called, hands a decline back as a decline, and tells the
