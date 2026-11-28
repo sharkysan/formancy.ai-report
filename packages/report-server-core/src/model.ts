@@ -227,20 +227,37 @@ async function completed(completer: Completer, prompt: CompletionPrompt, ending:
     if (state.end !== undefined || state.answered !== undefined) return
     state.end = end
     stop(end)
-    for (const listener of cancelled.splice(0)) listener()
+    for (const listener of cancelled.splice(0)) told(listener)
   })
   // Ended before it was asked -- a browser gone while its token was checked: nothing leaves.
   if (state.end !== undefined) return ENDED[state.end]
   const cancellation: Cancellation = {
     onCancel(listener) {
       if (state.end === undefined) cancelled.push(listener)
-      else listener()
+      else told(listener)
     },
   }
   const first = await Promise.race([asked(completer, prompt, cancellation).then((completion) => ({ completion })), stopped])
   if ('end' in first) return ENDED[first.end]
   state.answered = true
   return completionOf(first.completion)
+}
+
+/**
+ * Tells one of the completer's cancellation listeners. It runs inside the
+ * route's close listener or its timer, where a throw is an exception
+ * nothing catches and ends the process, so one that throws broke the
+ * completer's contract, as a `complete` that throws does, and its words go
+ * nowhere; the listeners after it are told all the same. formancy's
+ * `cancelledWith` calls its listeners as unguarded, which is upstream's to
+ * take.
+ */
+function told(listener: () => void): void {
+  try {
+    listener()
+  } catch {
+    // The completer's own; nothing of it is answered, logged or audited.
+  }
 }
 
 /** The completer's answer, or undefined where it threw: never a rejection. */

@@ -19,7 +19,7 @@
       ]
     },
     "0002": {
-      "reviewed": "sha256:a66814957c42be771df42ada0e3b48cee68d23dac8d21141db862deb271d53b0",
+      "reviewed": "sha256:17f311d1e5db5f23c6f5b2a59468df2c8f3cd5b297f3ced46d1c58787cf3f8cd",
       "limitations": [
         {
           "area": "release",
@@ -3635,7 +3635,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:1e1cb57af856cd0155d8a64cbc9295fb5207bd8525fd417d21db931cb659bc78",
+      "reviewed": "sha256:9c6dcfa06385099055aa8217306e533edbc17829bbc28d6075aebf406bd29bb6",
       "limitations": [
         {
           "area": "server",
@@ -3653,7 +3653,7 @@
         },
         {
           "area": "server",
-          "says": "The model's per-person limit is counted in the process's memory, for the 5,000 people who asked last, and starts again with the process, and a request refused for want of the author's capacity counts against its person too."
+          "says": "The model's per-author limit is counted in the process's memory, for the 5,000 authors who asked last, and starts again with the process."
         },
         {
           "area": "server",
@@ -3672,7 +3672,7 @@
         },
         {
           "area": "server",
-          "says": "A request with a body whose client went while its token was checked is recorded as 400 bad-request, the sentence for a request that could not be read, though it was its client that went.",
+          "says": "A request with a body, or naming its media type, whose client went while its token was checked is recorded as 400 bad-request, the sentence for a request that could not be read, though it was its client that went.",
           "heldBy": "packages/report-server/src/audit.test.ts"
         },
         {
@@ -3686,7 +3686,7 @@
         },
         {
           "area": "testing",
-          "says": "No provider is asked anywhere: every suite's completer and the install gate's are scripted, and the model's port is formancy's server-core's shape by reading, held to it by no test."
+          "says": "No provider is asked anywhere: every suite's completer and the install gate's are scripted, and the model's port is a copy of formancy's server-core's shape, held to it by no test, since a differential over @formancy/server-core would bring recheck's platform executables into this workspace's install."
         }
       ]
     },

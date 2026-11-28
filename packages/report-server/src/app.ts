@@ -340,9 +340,11 @@ export async function createReportServer(options: ReportServerOptions): Promise<
       // A body whose client went while its token was checked went with it:
       // Node destroyed the request, and Fastify's reader, which comes next,
       // would wait for it for good, so the request would be neither
-      // answered nor in the trail. It is answered here, to nobody, as a
-      // request that could not be read; nothing of it was.
-      if (request.raw.destroyed && carriesBody(request)) return reply.code(400).send(REFUSALS['bad-request'])
+      // answered nor in the trail. Fastify reads a request that names its
+      // media type even with no body, Content-Length 0, so that one too. It
+      // is answered here, to nobody, as a request that could not be read;
+      // nothing of it was.
+      if (request.raw.destroyed && (carriesBody(request) || request.headers['content-type'] !== undefined)) return reply.code(400).send(REFUSALS['bad-request'])
       return undefined
     })
 

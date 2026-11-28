@@ -250,7 +250,10 @@ export const REFUSALS = Object.freeze({
     'The briefing this request names is not the one this server asks a model under for its kind, so the page and the server are of different releases; nothing was asked.',
   ),
   'request-too-large': refusal('request-too-large', 'This request is larger than a request to a model may be.'),
-  'model-rate-limited': refusal('model-rate-limited', 'Too many requests to the model came from this person; wait a minute and ask again.'),
+  'model-rate-limited': refusal(
+    'model-rate-limited',
+    'Too many requests to the model came from this person; wait as long as this answer’s Retry-After says, then ask again.',
+  ),
   'model-truncated': refusal('model-truncated', 'The model’s answer reached its length limit and was cut off, so it was not used.'),
   'model-unavailable': refusal('model-unavailable', 'The model could not be asked: its service was not reached, or answered with an error.'),
   'model-timed-out': refusal('model-timed-out', 'The model did not answer in the time this server waits for an answer, so the request was abandoned.'),

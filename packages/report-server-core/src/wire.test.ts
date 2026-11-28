@@ -107,6 +107,16 @@ describe('the wire', () => {
     expect(Object.isFrozen(REFUSALS)).toBe(true)
   })
 
+  // The model's window is the embedder's, `model.rateLimit`, so a fixed
+  // sentence that named a time -- "wait a minute" -- would tell the person
+  // something false under a window of an hour; the answer's Retry-After
+  // says how long, and the sentence sends the person to it.
+  test('sends a person the model refused for its rate to the answer’s Retry-After, and names no time', () => {
+    const { message } = REFUSALS['model-rate-limited']
+    expect(message).toContain('Retry-After')
+    expect(message).not.toMatch(/\d|second|minute|hour|day/)
+  })
+
   // A client may show the sentence and not the code, so two codes with one
   // sentence would let a person not tell a stale draft from a missing one.
   test('gives no two refusals the same sentence', () => {

@@ -76,7 +76,8 @@ none, and one of a media type the route does not read is 415
 origin and its token are: the cross-origin refusal and the one 401 come
 first, and a refusal answered before a body closes the connection that
 carried it. A request whose client went while its token was checked took
-its body with it, and is answered 400 `bad-request` where its token is, to
+its body with it, or named its media type and sent none, and is answered
+400 `bad-request` where its token is, to
 nobody, so that the trail has its event.
 
 **The model is the embedder's, and the briefing the server's** ([0084](../../docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
@@ -95,8 +96,9 @@ them, 400 `unknown-request-kind`; no user part, 400 `request-empty`; a
 digest that is not the server's for the kind, a page of another release,
 409 `briefing-differs`; a body past report-ai's `MAX_MODEL_REQUEST_BYTES`,
 measured as it is sent, 413 `request-too-large`; and past ten requests a
-minute per person, the token's tenant and subject, counted after the token
-beside the per-address limit, 429 `model-rate-limited`. It answers the
+minute per author, the token's tenant and subject, counted after the token
+beside the per-address limit and for no one who may not ask, 429
+`model-rate-limited`, its `Retry-After` saying how long to wait. It answers the
 model's text `{ text }`, the provider's refusal `{ declined }`, an answer
 cut off 502 `model-truncated`, a provider not reached 502
 `model-unavailable`, its status in the log and its words nowhere, and,
@@ -302,8 +304,8 @@ provider, model, completer }` does not start the server.
 - **Ask a model of its own, or cap what one costs.** The image has none,
   and an embedder writes its completer over its provider's SDK until
   formancy releases its adapters; nothing caps spending but the provider's
-  own limits, and the per-person count is held in memory, for the 5,000
-  people who asked last.
+  own limits, and the per-author count is held in memory, for the 5,000
+  authors who asked last.
 - **Keep what a model was asked.** Nothing of a request to the model or its
   answer is logged, audited or stored: the trail has its kind, its length
   and how it ended.

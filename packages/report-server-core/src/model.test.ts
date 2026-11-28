@@ -320,6 +320,49 @@ describe('askModel', () => {
     }
   })
 
+  // A cancellation listener is the embedder's code, called from the
+  // route's close listener or its timer: one that throws there -- an
+  // abort controller not made yet, after an await of the adapter's own --
+  // is an exception nothing catches, and takes the whole server down,
+  // every tenant's requests with it. It is the completer's fault and goes
+  // nowhere, as a completer that throws from `complete` does; the
+  // listeners after it are still told.
+  test('tells every listener of a completer whose listener throws, on either ending, and answers as ever', async () => {
+    for (const [end, status] of [
+      ['gone', 499],
+      ['timed-out', 504],
+    ] as const) {
+      const told: string[] = []
+      let late: (() => void) | undefined
+      const { completer } = recording(
+        (_prompt, cancellation) =>
+          new Promise<Completion>(() => {
+            cancellation.onCancel(() => {
+              told.push('first')
+              throw new TypeError('the abort controller is not made yet')
+            })
+            cancellation.onCancel(() => told.push('second'))
+            late = () => {
+              cancellation.onCancel(() => {
+                told.push('late')
+                throw new TypeError('nor is this one')
+              })
+            }
+          }),
+      )
+      const ended = ending()
+      const pending = askModel(asking(model(completer)), request(), ended)
+      await Promise.resolve()
+      expect(() => {
+        ended.end(end)
+      }, end).not.toThrow()
+      expect((await pending).answered.status, end).toBe(status)
+      expect(late).toBeDefined()
+      expect(() => late?.(), end).not.toThrow()
+      expect(told, end).toEqual(['first', 'second', 'late'])
+    }
+  })
+
   // An adapter may listen for its cancellation only once its own request
   // has started, after an await of its own. An ending that came before it
   // listened is told to it at once, or the provider would write the whole

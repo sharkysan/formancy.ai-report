@@ -1,6 +1,6 @@
 # 0084 — A model is asked through the host, and Report's server asks the completer its embedder gives, under the briefing it writes
 
-- **Status:** accepted; numbered before 0085 and merged after it, and after 0088, 0089 and 0090; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
+- **Status:** accepted; numbered before 0085 and merged after it, and after 0088, 0089 and 0090; narrows [0002](0002-depend-on-upstream-never-copy-it.md) for report-server-core's `model.ts` port alone -- `CompletionPrompt`, `Cancellation`, `Completion` and `Completer`, formancy 0.14.0's server-core shapes -- until formancy releases a completer port other products may take, as [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md) narrows it for report-ai's turn; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
 - **Date:** 2026-11-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -22,7 +22,9 @@
     its words nowhere; a completer that throws, answers no completion or
     says it was cancelled uncancelled as unavailable, quoting nothing of it;
     an asker gone 499 and the time up 504, told to the completer once and
-    answered at once whether or not it listens, whatever it answers then;
+    answered at once whether or not it listens, whatever it answers then,
+    and every listener told and the request answered where one of them
+    throws;
     asks nothing where the request ended before it was asked; tells a
     completer that listens only after the ending at once; keeps an answer
     that came before an ending and tells the completer nothing after it; records the user part's length as JavaScript counts it; and judges
@@ -30,7 +32,8 @@
     `actions.test.ts`: `model.read` and `model.ask` are an author's alone,
     and whoami lists each exactly where `can` allows it. `wire.test.ts`:
     the two routes, each named in the trail by the action it takes, and the
-    refusals, each a fixed sentence.
+    refusals, each a fixed sentence, `model-rate-limited`'s sending the
+    person to the answer's `Retry-After` and naming no time.
   - **The routes.** `packages/report-server/src/model-route.test.ts`,
     through `createReportServer`: `GET /v1/model` answers an author 200 with
     `provider` and `model` both `null` where the embedder gave none, and
@@ -47,11 +50,15 @@
     `request-too-large`, unasked; counts each person after the token, two
     people behind one address apart, a forged token's 401 spending no
     person's budget, past the limit 429 `model-rate-limited` with
-    `Retry-After`, while the per-address limit still counts the route; does
+    `Retry-After`, a publisher counted not at all, so that the eleventh of
+    their requests in a minute is 403 and never 429, while the per-address
+    limit still counts the route; does
     not start with a model it could not ask or a limit the setting could
     not say; cancels a completer past `MODEL_TIMEOUT_MS`, and not a
     millisecond before, and answers 504 `model-timed-out`; abandons the
     completer's request when its client goes, the trail saying so once;
+    goes on answering where the completer's cancellation listener throws,
+    on the timer and on the client's close;
     asks nothing of a client gone while its token was checked; reads a
     response closed before the handler as an asker gone from the start, a
     finished one and a close after it as none, and an ending as said once;
@@ -63,7 +70,8 @@
     in any log line; a provider's status in the event and in the log's line
     for the failure, and never its words; no `model` member for a request
     refused before it was asked; and a request whose body went with a
-    client gone while its token was checked one event, `bad-request`.
+    client gone while its token was checked one event, `bad-request`, and
+    so is one that named its media type and carried no body.
   - **The client.** `packages/report-client/src/client.test.ts`, against
     report-server: `model()` answers the server's `GET /v1/model`, none and
     a model's names alike; report-ai's `askThrough(reports.completeModel)`
@@ -105,7 +113,12 @@
     unchecked (two); the completer's answer awaited and the ending ignored
     (two); the completer asked though the request had ended (one); the
     completer told of an ending after it answered (one); a listener the
-    completer gave only after the ending never called (one); the limit keyed
+    completer gave only after the ending never called (one); a
+    cancellation listener's throw left uncaught (one in the use cases'
+    suite, two in the routes', the close's an unhandled error that would
+    have ended the process); a publisher counted by the limiter (one); a
+    media type with no body left to Fastify's reader (one); the rate's
+    sentence naming a minute (one); the limit keyed
     by address (one); the close heard only from the handler on (one); a
     body whose client went during its token check left to Fastify's reader
     (two, one of them the trail's); the user part in the audit event (two);
@@ -185,7 +198,11 @@ the page reads the answer against with its own.**
   nothing else is read, a `system` above all. Then the completer, under the
   table's system part and the user part as sent, until it answers or the
   route's `ModelEnding` ends the request: an ending tells the completer to
-  cancel, once, and is answered at once whether or not the completer
+  cancel, once -- each of its listeners called in a guard of its own, since
+  it runs inside the route's close listener or its timer, where a throw
+  would end the process, so that one that throws is the completer's fault,
+  as a `complete` that throws is, and the ones after it are told all the
+  same -- and is answered at once whether or not the completer
   listens, the asker gone 499 `model-cancelled`, which nobody reads and the
   trail records, the time up 504 `model-timed-out`; a request that ended
   before it was asked is never asked; an answer that came first is kept,
@@ -214,10 +231,13 @@ the page reads the answer against with its own.**
   report-client's `completeModel` sends and nothing else (0085's review). A
   body past it is refused 413 `request-too-large` by the length it declares
   before it is read, or once it is read past it where it declares none.
-  Ten requests a minute per person by default, `model.rateLimit` to change
+  Ten requests a minute per author by default, `model.rateLimit` to change
   it, counted by a limiter of the route's own, keyed by the token's tenant
-  and subject, after the token and the body and before the use case, 429
-  `model-rate-limited` with `Retry-After`; beside it the per-address limit
+  and subject, after the token and the body and before the use case, and
+  only where `can` gives the person `model.ask`, so that a request the use
+  case answers forbidden takes no author's place in it; 429
+  `model-rate-limited` with `Retry-After`, the sentence sending the person
+  to it, since the window is the embedder's; beside it the per-address limit
   every route but `/health` has still counts the route, before any token.
   `MODEL_TIMEOUT_MS`, 300 s, chosen as `REQUEST_TIMEOUT_MS` and not measured
   against any provider. A client that goes is heard from its response's
@@ -225,8 +245,10 @@ the page reads the answer against with its own.**
 - **A client gone while its token was checked.** Its body went with it:
   Node destroys the request, and Fastify's reader, which comes after the
   token, waited for it for good, so the request was neither answered nor in
-  the trail, on the draft slice's routes as on this one. The API's hook now
-  answers such a request where its token is, to nobody, 400 `bad-request`,
+  the trail, on the draft slice's routes as on this one; and Fastify reads
+  a request that names its media type even where it carries no body. The
+  API's hook now answers either where its token is, to nobody, 400
+  `bad-request`,
   a request that could not be read, so that it is one event; nothing of it
   was read and nothing is asked.
 - **The trail.** A request to the model that passed every check gives its
@@ -281,18 +303,27 @@ narrowed, not closed**: the briefing is pinned, the user part is not, and an
 author can ask the model anything under Report's briefing and read the
 answer; the capacity, the limit, the cap, the timeout and the trail bound
 and record that, and do not prevent it. The limit is counted per process,
-as the server runs one (0046), and held for the 5,000 people who asked
+as the server runs one (0046), and held for the 5,000 authors who asked
 last, the rate-limit plugin's own cache, so the next one pushes out whoever
-asked longest ago, whose count starts again; a publisher's 403 is counted
-with the rest. There is no spending cap; the provider's own is the backstop. **The
+asked longest ago, whose count starts again. There is no spending cap; the provider's own is the backstop. **The
 container has no model** until formancy releases its adapters, so an
 operator of the image cannot give its builders one, and an embedder writes
 a completer of its own over its provider's SDK, and finds out for itself
 what that SDK reads from the environment, which formancy's adapters had to
-override one setting at a time. **The port is formancy's shape, held by
-nothing**: no test compares it with `@formancy/server-core`'s, whose
-manifest would bring formancy's server's closure into this workspace, so a
-formancy release that moved it would be found by an embedder's compiler.
+override one setting at a time. **The port is a copy of formancy's
+shape, which 0002 forbids**, narrowed here to report-server-core's
+`model.ts`, and held by nothing yet: no test compares it with
+`@formancy/server-core` 0.14.0's. That package is published, and a
+devDependency of one suite alone, as 0083's differential is, would reach
+no production install, no image and no licence check; but its manifest
+brings formancy's builder-core, challenge, core and spec, `@noble/hashes`
+and `recheck`, MIT, whose optional packages ship an executable for each of
+five platforms, 33 and 34 MB for the Windows and the Linux x64 builds, and
+a JAR of 24 MB (recheck 4.6.2, read from the registry on 28 November
+2026), which nothing here has admitted. Until a differential is added, a formancy release that moved the
+port is found by an embedder's compiler. A completer's listener that throws
+is caught here; formancy's `cancelledWith` calls its own unguarded, which
+is formancy's to take.
 **report-server depends on report-ai, and through it on report-core and
 `@formancy/expressions`**, for one table of strings; its install grows by
 both, and so does its image, whose build stage now copies two manifests of
@@ -303,7 +334,8 @@ rather than measured can cut a long answer a provider would have finished;
 the person asks for the rest (0085). A completer that never listens to its
 cancellation runs on after the 504 or the 499, paid for, until it ends. A
 499 is no status HTTP defines; nobody reads it, and the trail records it. A
-request whose client went during its token check is answered `bad-request`,
+request whose client went during its token check, a body or a media type
+with it, is answered `bad-request`,
 the one sentence for a request that could not be read, where it is really a
 client gone. The audit event, a log line, gains a member, which a collector
 reading it by shape meets.

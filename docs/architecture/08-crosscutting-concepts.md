@@ -711,10 +711,10 @@ The server's one answer to both questions
   `can` action by action, so the host's wiring shows before anything
   depends on it. A malformed precondition, a body past its route's limit
   and a media type the route does not read are answered before the use
-  case, so before `can`, and so is the model's count per person, the
+  case, so before `can`, and so is the model's count per author, the
   token's tenant and subject, 10 requests a minute unless the embedder
-  says otherwise, which a publisher's 403 spends and a forged token's 401
-  does not.
+  says otherwise, which only a request `can` gives `model.ask` spends: a
+  publisher's 403 and a forged token's 401 do not.
 - **From which page.** A page on an origin the operator lists may send the
   headers the routes read and nothing more, `CROSS_ORIGIN_REQUEST_HEADERS`
   -- the token, the body's media type, `If-Match` and `If-None-Match` --
@@ -743,7 +743,8 @@ The server's one answer to both questions
   part's length and how it ended, and the provider's status where it gave
   one; never what was asked, what the model answered or what the provider
   said of an error (0084). A request whose body went with a client gone
-  while its token was checked is answered `bad-request` where its token is,
+  while its token was checked, or that named its media type and carried
+  none, is answered `bad-request` where its token is,
   so it is one event too.
 - **Whose model.** The embedder's, given to `createReportServer` with the
   completer its composition root built; the server writes the briefing by

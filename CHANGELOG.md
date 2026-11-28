@@ -28,11 +28,13 @@ the model's text, the provider's decline, or a refusal of its own:
 `model-not-configured` 404, `unknown-request-kind` and `request-empty` 400,
 `briefing-differs` 409 for a page of another release, `request-too-large`
 413 past report-ai's `MAX_MODEL_REQUEST_BYTES` of the body as sent,
-`model-rate-limited` 429 past ten a minute per person, counted after the
-token beside the per-address limit, `model-truncated` and
+`model-rate-limited` 429 past ten a minute per author, counted after the
+token beside the per-address limit and for no one who may not ask, its
+sentence sending the person to `Retry-After`, `model-truncated` and
 `model-unavailable` 502, `model-timed-out` 504 after `MODEL_TIMEOUT_MS`,
 300 s, chosen and not measured, and `model-cancelled` 499 for a client
-gone, whose completer is told at once. Only authors ask: `model.read` and
+gone, whose completer is told at once, a listener of its that throws
+caught rather than left to end the process. Only authors ask: `model.read` and
 `model.ask` are an author's actions alone, so whoami lists them for an
 author. The trail's event for a request to the model gains `model`, the
 kind, the user part's length and how it ended, and the provider's status
@@ -53,7 +55,8 @@ both, the corpus's and the runtime's manifests beside them, and installs
 and builds by production dependencies, since pnpm runs no script where a
 package report-ai's suite takes is missing. Besides: a request with a body
 whose client went while its token was checked is answered 400
-`bad-request` where its token is, and so is one event in the trail, where
+`bad-request` where its token is, as is one that names its media type and
+carries none, and so is one event in the trail, where
 Fastify's reader waited for the body for good and the request was neither
 answered nor recorded, on the draft slice's routes too.
 

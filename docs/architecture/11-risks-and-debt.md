@@ -605,12 +605,14 @@ part is the author's, and an author can ask the model anything under
 Report's briefing and read the answer. The author's capacity, ten requests
 a minute per person, the body's bound, `MODEL_TIMEOUT_MS` and the trail
 bound and record that, and do not prevent it; there is no spending cap but
-the provider's own. The count lives in the process, for the 5,000 people
+the provider's own. The count lives in the process, for the 5,000 authors
 who asked last, as the rest of its limit does. The completer is the
 embedder's own, over its provider's SDK, until formancy releases its
 adapters, so what that SDK reads from the environment is the embedder's to
 find, and the port's shapes are formancy's server-core's by reading, held to
-them by no test. The timeout is chosen, 300 s, not measured against any
+them by no test yet: a differential over `@formancy/server-core` would
+bring `recheck`'s platform executables into this workspace's install,
+which nothing here has admitted. The timeout is chosen, 300 s, not measured against any
 provider; a completer that does not listen to its cancellation runs on
 after the 504, paid for. What a request carries -- the template's words,
 where they stand, the language's words so far -- leaves for that provider

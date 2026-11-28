@@ -342,7 +342,13 @@ describe('a client that leaves', () => {
   // the token, waited for it for good, so the request was neither answered
   // nor in the trail. It is answered where its token is, to nobody, as a
   // request that could not be read, and so recorded once.
-  test('is still one event when it carried a body and went while its token was checked', async () => {
+  // A request that names a media type and sends no body -- Content-Length
+  // 0 -- is read by the route's parser all the same, as Fastify reads one,
+  // and that reader waited for good on the request its client took away.
+  test.each([
+    ['carried a body', '{"id":"invoice"}'],
+    ['named its media type and carried none', ''],
+  ])('is still one event when it %s and went while its token was checked', async (_how, payload) => {
     let release: () => void = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
     let arrived: () => void = () => {}
@@ -356,7 +362,6 @@ describe('a client that leaves', () => {
     await audited.listen({ host: '127.0.0.1', port: 0 })
     const { port } = audited.server.address() as AddressInfo
     const closed = new Promise<void>((resolve) => audited.server.once('request', (_request, response) => response.once('close', () => resolve())))
-    const payload = '{"id":"invoice"}'
     const request = httpRequest({
       host: '127.0.0.1',
       port,

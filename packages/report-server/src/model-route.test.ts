@@ -222,6 +222,18 @@ describe('how often', () => {
     expect((await app.inject({ method: 'GET', url: '/v1/model', headers: { authorization: 'Bearer author-1' } })).statusCode).toBe(200)
   })
 
+  // Only a request the person may make is counted: a publisher, who may
+  // not ask, would otherwise take a place in the limiter an author's count
+  // could be pushed out of, and be told past ten to wait, as though the
+  // eleventh were theirs to make, where the use case says forbidden first.
+  test('counts no request but an author’s: a publisher’s eleventh in a minute is 403, never 429', async () => {
+    const app = await withModel(recording().completer)
+    const statuses: number[] = []
+    for (let n = 0; n < 11; n += 1) statuses.push((await app.inject(complete('publisher'))).statusCode)
+    expect(statuses).toEqual(Array.from({ length: 11 }, () => 403))
+    expect((await app.inject(complete('author-1'))).statusCode).toBe(200)
+  })
+
   // The per-address limit, every route's but /health's, still counts the
   // model's route: a client replaying tokens at it is refused by its
   // address, as everywhere, before any token is checked.
@@ -288,6 +300,35 @@ describe('how long', () => {
     expect(cancelled).toBe(true)
   })
 
+  // A completer's cancellation listener runs inside the route's timer, so
+  // one that throws there -- an abort controller its adapter has not made
+  // yet -- would be an exception nothing catches, and would end the
+  // process with every tenant's requests in it. The request is answered
+  // 504 as ever, and the server answers the next.
+  test('answers 504 and goes on answering when a completer’s cancellation listener throws on the timer', async () => {
+    let started: () => void = () => undefined
+    const asking = new Promise<void>((resolve) => (started = resolve))
+    const { completer } = recording(
+      (_prompt, cancellation) =>
+        new Promise<Completion>(() => {
+          cancellation.onCancel(() => {
+            throw new TypeError('the abort controller is not made yet')
+          })
+          started()
+        }),
+    )
+    const app = await withModel(completer)
+    await app.ready()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const pending = app.inject(complete('author-1'))
+    await asking
+    await vi.advanceTimersByTimeAsync(MODEL_TIMEOUT_MS)
+    const answer = await pending
+    vi.useRealTimers()
+    expect([answer.statusCode, answer.json()]).toEqual([504, REFUSALS['model-timed-out']])
+    expect((await app.inject({ method: 'GET', url: '/v1/model', headers: { authorization: 'Bearer author-1' } })).statusCode).toBe(200)
+  })
+
   // The time is a choice, not a measurement against any provider: the 300
   // s Node gives a request to arrive, which the server already bounds a
   // request by (0084).
@@ -340,6 +381,33 @@ describe('a client that goes away', () => {
     await expect.poll(() => cancelled, { timeout: 2_000 }).toBe(true)
     await expect.poll(() => events.length, { timeout: 2_000 }).toBe(1)
     expect(events[0]).toMatchObject({ operation: 'model.ask', status: 499, outcome: 'model-cancelled', model: { kind: 'translation', outcome: 'cancelled' } })
+  }, 10_000)
+
+  // A completer's cancellation listener runs inside the response's close
+  // listener, so one that throws there would be an exception nothing
+  // catches, and a tab closed during an adapter's own await would end the
+  // process with every tenant's requests in it. The trail still has the
+  // request's event, and the server answers the next.
+  test('goes on answering when a completer’s cancellation listener throws on the client’s close', async () => {
+    let started: () => void = () => undefined
+    const asking = new Promise<void>((resolve) => (started = resolve))
+    const { completer } = recording(
+      (_prompt, cancellation) =>
+        new Promise<Completion>(() => {
+          cancellation.onCancel(() => {
+            throw new TypeError('the abort controller is not made yet')
+          })
+          started()
+        }),
+    )
+    const { app, events, client, payload } = await listening(completer)
+    client.end(payload)
+    await asking
+    client.destroy()
+    await expect.poll(() => events.length, { timeout: 2_000 }).toBe(1)
+    expect(events[0]).toMatchObject({ operation: 'model.ask', status: 499, outcome: 'model-cancelled' })
+    const { port } = app.server.address() as AddressInfo
+    expect((await fetch(`http://127.0.0.1:${String(port)}/v1/model`, { headers: { authorization: 'Bearer author-1' } })).status).toBe(200)
   }, 10_000)
 
   // A browser can go while its token is still being checked. Its response

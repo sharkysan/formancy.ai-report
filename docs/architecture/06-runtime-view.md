@@ -1516,7 +1516,8 @@ completeModel: POST /v1/model/complete, { kind, user, briefing } as JSON and
    ├─ the client gone while its token was checked, its body with it ──▶ 400
    │  bad-request, to nobody; nothing read, nothing asked
    ├─ JSON alone, up to MAX_MODEL_REQUEST_BYTES ──▶ 413 request-too-large, 415
-   ├─ preHandler: the person's count, the token's tenant and subject
+   ├─ preHandler: an author's count, the token's tenant and subject, kept
+   │  for no one can() refuses model.ask
    │       past model.rateLimit, 10 a minute ──▶ 429 model-rate-limited
    ▼
 askModel (report-server-core), nothing asked until the last:

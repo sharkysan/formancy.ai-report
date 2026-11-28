@@ -13,10 +13,11 @@
  *   number for both ends. A body past it is refused `request-too-large` by
  *   the length it declares before it is read, or once it is read past it
  *   where it declares none (app.ts).
- * - **The rate** is `rateLimit` requests a window per person, the token's
- *   tenant and subject, counted after the token is verified, beside the
- *   per-address limit every route but `/health` has: an office behind one
- *   address is not one budget, and one author cannot spend another's.
+ * - **The rate** is `rateLimit` requests a window per author, the token's
+ *   tenant and subject, counted after the token is verified and only for a
+ *   person who may ask, beside the per-address limit every route but
+ *   `/health` has: an office behind one address is not one budget, and one
+ *   author cannot spend another's.
  * - **The time** is `MODEL_TIMEOUT_MS`; and a client that goes away is
  *   heard at once, from the response's close, or before the handler where
  *   it went while its token was checked.
@@ -27,7 +28,7 @@
  * else (0085).
  */
 import { briefingDigest, MAX_MODEL_REQUEST_BYTES, modelBriefing, REQUEST_KINDS } from '@formancy/report-ai'
-import { askModel, readModel, REFUSALS } from '@formancy/report-server-core'
+import { askModel, can, readModel, REFUSALS } from '@formancy/report-server-core'
 import type { DeploymentModel, ModelAsked, ModelBriefings, ModelEnd, ModelEnding, ReportIdentity, RolePolicy } from '@formancy/report-server-core'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { RateLimit } from './rate-limit.js'
@@ -164,8 +165,11 @@ export function registerModelRoutes(api: FastifyInstance, options: { model: Repo
         bodyLimit: MAX_MODEL_REQUEST_BYTES,
         config: { tooLarge: 'request-too-large' },
         // After the token and the body, before the use case: a request
-        // refused for its token spends no person's budget.
+        // refused for its token spends no person's budget, and one the
+        // person may not make is not counted, so that it takes no author's
+        // place in the limiter and is answered forbidden by the use case.
         preHandler: async (request, reply) => {
+          if (!can(request.identity as ReportIdentity, 'model.ask', roles)) return undefined
           const counted = await perPerson(request)
           if (counted.isAllowed || !counted.isExceeded) return undefined
           return reply.code(429).header('retry-after', String(counted.ttlInSeconds)).send(REFUSALS['model-rate-limited'])
