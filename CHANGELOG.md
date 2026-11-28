@@ -49,7 +49,13 @@ setting it does not read, and answers `GET /v1/model` none, until formancy
 releases its providers' adapters. The endpoint is narrowed, not closed: an
 author can still ask the model anything under Report's briefing, which the
 capacity, the limit, the size, the time and the trail bound and record.
-report-server now depends on report-ai, and through it on report-core and
+report-server-core's suite holds the port to `@formancy/server-core`
+0.14.0's types, a devDependency of that suite alone, type imports only, so
+nothing of it runs; the recheck it takes would bring a platform executable
+and a JAR no review here has read, so pnpm-workspace.yaml's
+`ignoredOptionalDependencies` keeps those out of the lockfile and of
+node_modules, which pnpm 12.4.2 applies, and a guard fails where one
+lands. report-server now depends on report-ai, and through it on report-core and
 `@formancy/expressions`, for the briefing table, and its image copies
 both, the corpus's and the runtime's manifests beside them, and installs
 and builds by production dependencies, since pnpm runs no script where a

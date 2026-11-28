@@ -34,6 +34,22 @@
     the two routes, each named in the trail by the action it takes, and the
     refusals, each a fixed sentence, `model-rate-limited`'s sending the
     person to the answer's `Retry-After` and naming no time.
+  - **The port, held to formancy's.**
+    `packages/report-server-core/src/against-formancy.test.ts`, with
+    `@formancy/server-core` at exactly 0.14.0 as a devDependency of
+    report-server-core for that suite alone: `CompletionPrompt`,
+    `Cancellation`, `Completion` and `Completer` each held equal to
+    formancy's own by `expectTypeOf`, which `pnpm typecheck` checks through
+    the package's tsconfig.json, beside a `@ts-expect-error` that fails it
+    should the matcher ever take an optional member for a required one.
+    Types alone: every import is `import type`, so the suite loads nothing
+    of formancy's server-core, and none of recheck.
+  - **recheck's builds kept off every machine.** `scripts/ignored-optional.test.mjs`
+    in `pnpm test:repo`: no `recheck-*` package in pnpm-lock.yaml or in
+    `node_modules/.pnpm`, no `recheck.exe` or `recheck.jar` in a package
+    there, and every optional dependency of the recheck the lockfile
+    installs named in pnpm-workspace.yaml's `ignoredOptionalDependencies`,
+    each held first against a root made for the case.
   - **The routes.** `packages/report-server/src/model-route.test.ts`,
     through `createReportServer`: `GET /v1/model` answers an author 200 with
     `provider` and `model` both `null` where the embedder gave none, and
@@ -118,7 +134,14 @@
     suite, two in the routes', the close's an unhandled error that would
     have ended the process); a publisher counted by the limiter (one); a
     media type with no body left to Fastify's reader (one); the rate's
-    sentence naming a minute (one); the limit keyed
+    sentence naming a minute (one); `Completion`'s `cause` made optional,
+    which the differential refused at the typecheck, and a pair the
+    matcher takes, which left the `@ts-expect-error` unused (TS2578); the
+    list of ignored builds cut by one, which the guard refused as a build
+    recheck declares and the list does not name, and which, run through
+    `pnpm exec` while the list was cut, pnpm wrote into the lockfile as
+    `recheck-macos-arm64@4.6.2`, a build this Windows machine did not
+    install, which the guard refused too, the lockfile restored after; the limit keyed
     by address (one); the close heard only from the handler on (one); a
     body whose client went during its token check left to Fastify's reader
     (two, one of them the trail's); the user part in the audit event (two);
@@ -183,7 +206,8 @@ the page reads the answer against with its own.**
   reason, `truncated`, `unavailable` with the provider's status, or
   `cancelled`; and `Completer`, which completes one prompt and never throws
   for a provider's failure -- so that a completer formancy's adapters make
-  is one this server takes. `DeploymentModel` is the embedder's provider,
+  is one this server takes; `against-formancy.test.ts` holds the four to
+  `@formancy/server-core` 0.14.0's, types alone. `DeploymentModel` is the embedder's provider,
   model and completer. `ModelBriefings` is the table of each kind's system
   part and its digest, handed to the use cases, so that server-core still
   depends on report-spec alone.
@@ -276,6 +300,20 @@ the page reads the answer against with its own.**
   `FORMANCY_REPORT_MODEL_PROVIDER`, `FORMANCY_REPORT_MODEL_API_KEY` (a
   secret reference) and `FORMANCY_REPORT_MODEL`, all three or none, through
   it, in a record of its own.
+- **The differential, and recheck kept out.** `@formancy/server-core` at
+  exactly 0.14.0 is a devDependency of report-server-core, for
+  `against-formancy.test.ts` alone, which imports its types and nothing
+  else, so nothing of it runs. Its manifest takes `recheck`, MIT, whose
+  optional packages are a GraalVM executable for each of five platforms and
+  a JAR, which no review here has read and which the suite never needs.
+  pnpm-workspace.yaml names each in `ignoredOptionalDependencies`, which
+  pnpm 12.4.2 applies to an install, leaving a matching optional dependency
+  out of the lockfile and of node_modules (pnpm's CHANGELOG, 12.4.2,
+  #14729; pnpm 12 before it installed them whenever it resolved from
+  scratch), seen on a scratch workspace and on this one before it was
+  added; no lifecycle script of recheck's runs, since it declares none and
+  pnpm runs none it is not allowed to, and `allowBuilds` names none of it.
+  `scripts/ignored-optional.test.mjs` fails where a build reaches either.
 - **The image** copies report-ai and report-core beside report-spec and
   report-server-core, and the manifests alone of the corpus and the
   runtime, which report-ai's suite takes and without which pnpm runs no
@@ -312,16 +350,21 @@ a completer of its own over its provider's SDK, and finds out for itself
 what that SDK reads from the environment, which formancy's adapters had to
 override one setting at a time. **The port is a copy of formancy's
 shape, which 0002 forbids**, narrowed here to report-server-core's
-`model.ts`, and held by nothing yet: no test compares it with
-`@formancy/server-core` 0.14.0's. That package is published, and a
-devDependency of one suite alone, as 0083's differential is, would reach
-no production install, no image and no licence check; but its manifest
-brings formancy's builder-core, challenge, core and spec, `@noble/hashes`
-and `recheck`, MIT, whose optional packages ship an executable for each of
-five platforms, 33 and 34 MB for the Windows and the Linux x64 builds, and
-a JAR of 24 MB (recheck 4.6.2, read from the registry on 28 November
-2026), which nothing here has admitted. Until a differential is added, a formancy release that moved the
-port is found by an embedder's compiler. A completer's listener that throws
+`model.ts`, and held by its types alone: `against-formancy.test.ts`
+compares the four with `@formancy/server-core` 0.14.0's, so a shape that
+drifts fails the typecheck, but how formancy's own route reads a
+completion is not compared, and a formancy bump that left the suite's
+devDependency behind would compare with a release nobody runs. That
+package reaches no production install, no image and no licence check, and
+brings formancy's builder-core, challenge, core and spec, `@noble/hashes`,
+recheck and synckit with its two into every developer's and runner's
+install, Apache-2.0 and MIT. recheck's optional packages, an executable for
+each of five platforms, 33 and 34 MB for the Windows and the Linux x64
+builds, and a JAR of 24 MB (recheck 4.6.2, read from the registry on 28
+November 2026), are kept out by `ignoredOptionalDependencies`, which a
+recheck release adding a build would not name: the guard fails then, and
+the list grows by hand. A list cut short is written into the lockfile by
+the next pnpm command, `pnpm exec` among them. A completer's listener that throws
 is caught here; formancy's `cancelledWith` calls its own unguarded, which
 is formancy's to take.
 **report-server depends on report-ai, and through it on report-core and

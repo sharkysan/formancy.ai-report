@@ -45,8 +45,12 @@ Three things follow, and each has a guard:
   ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md));
   and report-server-core's `model.ts` holds formancy 0.14.0's server-core
   completer port, `CompletionPrompt`, `Cancellation`, `Completion` and
-  `Completer`, member for member, held to it by no test yet, until
-  formancy releases a completer port other products may take
+  `Completer`, member for member, held to it by `against-formancy.test.ts`,
+  types alone, over `@formancy/server-core` at exactly 0.14.0, a
+  devDependency of that suite alone, recheck's platform builds kept out of
+  the install by `ignoredOptionalDependencies` and
+  `scripts/ignored-optional.test.mjs`, until formancy releases a completer
+  port other products may take
   ([0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
 - **Every package declares the source-available licence**, never Apache-2.0.
   `scripts/verify-licenses.mjs` refuses a manifest that says otherwise and a

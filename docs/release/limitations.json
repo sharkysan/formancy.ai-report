@@ -3640,7 +3640,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:9c6dcfa06385099055aa8217306e533edbc17829bbc28d6075aebf406bd29bb6",
+      "reviewed": "sha256:b1ca2cf51a7f0238da46d00878c79c46abfee36795ae9595a85ed5563cf6ff86",
       "limitations": [
         {
           "area": "server",
@@ -3691,7 +3691,12 @@
         },
         {
           "area": "testing",
-          "says": "No provider is asked anywhere: every suite's completer and the install gate's are scripted, and the model's port is a copy of formancy's server-core's shape, held to it by no test, since a differential over @formancy/server-core would bring recheck's platform executables into this workspace's install."
+          "says": "No provider is asked anywhere: every suite's completer and the install gate's are scripted, and the model's port is a copy of formancy's server-core's shape, held to @formancy/server-core 0.14.0's by its types alone, so how formancy's route reads a completion is not compared."
+        },
+        {
+          "area": "release",
+          "says": "A developer's and a runner's install of this repository now holds @formancy/server-core 0.14.0 and what it declares, recheck and synckit among them, for report-server-core's suite's types alone; recheck's platform executables and its JAR are kept out by name in pnpm-workspace.yaml's ignoredOptionalDependencies, so a recheck release that adds a build is refused until the list names it.",
+          "heldBy": "scripts/ignored-optional.test.mjs"
         }
       ]
     },

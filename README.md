@@ -337,12 +337,14 @@ and every run ends in a release report
 | | Tested with | Declared as |
 | --- | --- | --- |
 | `@formancy/builder-core` | 0.14.0 | `0.14.0` |
+| `@formancy/challenge` (transitive) | 0.14.0 |  |
 | `@formancy/core` (transitive) | 0.14.0 |  |
 | `@formancy/data-client` | 0.5.0 | `0.5.0` |
 | `@formancy/data-core` (transitive) | 0.5.0 |  |
 | `@formancy/data-identity` | 0.5.0 | `0.5.0` |
 | `@formancy/expressions` (transitive) | 0.13.0 |  |
 | `@formancy/expressions` | 0.14.0 | `0.14.0` |
+| `@formancy/server-core` | 0.14.0 | `0.14.0` |
 | `@formancy/spec` (transitive) | 0.13.0 |  |
 | `@formancy/spec` | 0.14.0 | `0.14.0` |
 | `@formancy/themes` | 0.14.0 | `0.14.0` |
