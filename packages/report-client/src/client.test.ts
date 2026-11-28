@@ -488,6 +488,39 @@ describe('against what is not report-server', () => {
     expect(thrown.sort()).toEqual(['asset-not-kept', 'draft-changed', 'image-refused', 'report-invalid'])
   })
 
+  // completeModel throws what the API refused, and its message is the
+  // run's reason a builder shows the person (0084): it is the sentence the
+  // rebuild gives the code, never the body's, which a gateway may have
+  // filled with what the request carried. The model's codes carry no
+  // field, so each is rebuilt from its code alone.
+  test('throws every model refusal in the sentence the rebuild gives its code, the refusal beside it, and nothing else of the body', async () => {
+    const token = 'eyJ-a-token-planted-under-a-model-code'
+    const codes = [
+      'model-not-configured',
+      'unknown-request-kind',
+      'request-empty',
+      'briefing-differs',
+      'request-too-large',
+      'model-rate-limited',
+      'model-truncated',
+      'model-unavailable',
+      'model-timed-out',
+      'model-cancelled',
+    ] as const
+    for (const code of codes) {
+      const { fetch } = answering(() => Response.json({ code, message: token, echo: token }, { status: 502 }))
+      const thrown = await client(fetch)
+        .completeModel({ kind: 'translation', user: '{}', briefing: 'x' })
+        .then(
+          () => undefined,
+          (error: unknown) => error,
+        )
+      expect((thrown as Error).message, code).toBe(REFUSALS[code].message)
+      expect((thrown as Error).cause, code).toEqual({ ok: false, status: 502, refusal: REFUSALS[code] })
+      expect(JSON.stringify((thrown as Error).cause), code).not.toContain(token)
+    }
+  })
+
   // The rule a bearer token is held to before anything is sent, exported
   // so that a host that reads a token once can refuse one at its start
   // by the same rule, rather than learn of it at its first request.
