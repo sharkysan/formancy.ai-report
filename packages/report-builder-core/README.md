@@ -567,8 +567,8 @@ Given a model, the editor asks it for the words the language edited lacks,
 through report-ai (0085), and holds the answer for a person to review word
 by word and apply as one undo step
 ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
-No builder draws it yet: the state below is what both will draw, decided
-here once.
+Both builders draw it at the top of the properties pane, as *What a
+builder renders* sets out, from the state below, decided here once.
 
 - **Ask.** `translation.ask` is offered where the language edited lacks
   words, counting them as the switch does ("Ask a model for the missing
@@ -606,8 +606,11 @@ here once.
   `target`, what the focus moving into the row selects, so the design view
   shows its place, `accepted`, for `aria-pressed`, and `toggle`, its
   accessible name, which says the text and its source ("Accept “fr
-  Introduction” for “Introduction”"). Then `acceptAll`, `apply`, counting
-  what is accepted, and, once Apply was refused, `reviewAgain`. A builder
+  Introduction” for “Introduction”"), and holds `accept`, the one word the
+  toggle shows ("Accept"), so that a person who says what they see presses
+  it (WCAG 2.5.3). Then `acceptAll`, `apply`, counting what is accepted,
+  and, once Apply was refused, `reviewAgain`. `label` names the part's
+  group and its own live region ("A model’s translation"). A builder
   draws the part at the top of the properties pane, above what is
   selected's own fields and whatever is selected, since a row's focus
   selects where its word stands: the review stays where it is, and nothing
@@ -824,12 +827,54 @@ so the choices are made here.
   region's band draws its own (`region-label`); `data-selected` and a badge
   as a box's, and a click selects the bill and moves focus to its outline
   row.
+- **A model's translation**, while `translation` is not null and the
+  properties are shown (0086): a `group` named `translation.label`
+  (`aria-label`), with `data-report-part="translation"`, at the top of the
+  properties pane's body, before the form, so that a row's focus, which
+  changes what is selected, moves nothing above it. In it, in order:
+  - Ask, while `ask` is not null: a button showing its label, with
+    `data-report-part="translation-ask"`, `aria-disabled` where it is not
+    `available` and still pressed through; it calls `askTranslation()`,
+    no action, and the keyboard stays on it while the run waits;
+  - Stop, while `busy`: a button showing `stop`, dispatching
+    `stopTranslation`;
+  - the part's own live region: a `p` with `role="status"`, named
+    `translation.label`, with `data-report-part="translation-status"`,
+    showing `status`, drawn while it is empty, so that it is there before
+    it speaks;
+  - the review, while `review` is not null: a `section` named
+    `review.heading` (`aria-label`), with
+    `data-report-part="translation-review"`, its heading drawn in a `span`
+    hidden from the tree; a table, its `columns` the column headers, in
+    order, and a row each of `rows`: its `source` the row header, with
+    `lang` the report's own locale, `where`, `text` with `lang` the
+    language edited, and a toggle button showing `review.accept`, named
+    `toggle` (`aria-label`), `aria-pressed` as `accepted`, dispatching
+    `acceptTranslation` with the row's key and the other state. The focus
+    moving to a toggle dispatches `select` of the row's `target`, or of
+    nothing where it is null, the title being the report's own; a click
+    focuses it, and selects so too. After the table, Accept all, Apply
+    (`data-report-part="translation-apply"`) and, while it is not null,
+    Review again, each `aria-disabled` where it is not `available` and
+    still sent;
+  - the notes, while there are any: a list
+    (`data-report-part="translation-notes"`), a sentence an item;
+  - Discard, while `discard` is not null.
+
+  The keyboard never drops from the part to the page: once the button it
+  stood on there is gone -- Apply done, Stop as its run ends, whether a
+  person pressed it or the model answered, Review again, Discard, a row
+  taken by an undo -- it goes to the first of the review's Apply, Ask, the
+  language switch and the properties' first field. So after Apply it is on
+  Ask, which asks for the rest, where words remain, and on the switch where
+  none do; after Stop on Ask; after Review again on Apply.
 - **A live region** (`role="status"`, unnamed) showing `status.text`, each
   announcement a new element.
 
 **A name the builder gives is in the editor's words**, as `aria-label`:
 the region, the toolbar, a region's group, the form, the problems' count
-and list, the place chooser and the canvas. Never `aria-labelledby` after
+and list, the place chooser, the canvas, and a model's translation, its
+live region and its review. Never `aria-labelledby` after
 text on the page: Chromium puts a stylesheet's `text-transform` into a name
 it takes from text, and `report-builder.css` draws a region's label in
 capitals, so a group named after its label was "BODY" in Chromium where the
@@ -922,6 +967,24 @@ bytes in the package: `SCENARIO_PNG`, a 2 × 1 PNG whose digest is pinned as
 `SCENARIO_PNG_DIGEST`, taken by `node:crypto`, so the first scenario holds
 `assetDigest` to it; a GIF; and an SVG.
 
+Four are about a model's translation (0086), each with the scenario's
+`model`, a script that answers each turn it is asked with the next of its
+`answers` and holds a turn asked past them, so that a run waits and Stop
+can be pressed: French asked for, its review held, a row's focus selecting
+where its word stands, two words accepted, by Enter and by a click,
+applied as one step, the problems counting two fewer, the keyboard on Ask,
+and both undone at once; an expression the model wrote that does not
+compile refused under the rows with the compiler's reason and offered in
+none; a model that declines saying why, and a run asked again, waiting
+with Stop, stopped, and asking nothing more; and a word a person wrote
+while the review was held, Apply refused for it, Review again leaving it
+out with every row that stays still accepted, the keyboard on Apply, and
+Apply then writing the model's words beside the person's, the keyboard on
+the language switch, French lacking nothing. A runner makes their editor
+with the model `scenarioModel` gives the scenario, and after each step
+waits until no run waits, or one waits on a turn the model holds
+(`ScenarioScript.settled`).
+
 Two are about a report's several tables ([0062](../../docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md)), over an
 order's lines of their own: a second table inserted into the summary by
 keyboard through the place chooser, given the condition that selects its
@@ -945,7 +1008,9 @@ compared with each other, in the Studio
 ([0012](../../docs/decisions/0012-the-builders-are-native-and-share-one-session.md)):
 side by side over one editor in jsdom, in all three languages, at each
 state of a walk by the editor's own actions, page 1 given a header of its
-own among them, which no starter has (`apps/studio/src/parity.test.tsx`);
+own among them, which no starter has, and a model's translation asked for,
+held for review, refused once the report moved and applied, which the
+Studio's own editors have no model for (`apps/studio/src/parity.test.tsx`);
 and in Chromium, in the Studio's browser gate, for every starter at each
 state the same steps bring each builder to, as Playwright's snapshot and
 as Chromium's own tree read them (`apps/studio/scripts/gate-parity.mjs`).
@@ -958,14 +1023,17 @@ rule here; those it found are the naming rule above and the problems' key.
 to reports: the bars above and below the panes, the sheet, its region
 bands and a payment part's band, rulers, the selection, drop indicators,
 outline rows, badges, an unavailable tool, property rows and groups, a
-run's button while it is pressed, the problems list, the grid without the panes the person hid, and the one-pane
-layout on a narrow screen. The host imports `@formancy/themes`'
+run's button while it is pressed, a model's translation -- the part, its
+review's table, a row's toggle while it is accepted, drawn as a run's
+pressed button is, and the notes -- the problems list, the grid without the
+panes the person hid, and the one-pane layout on a narrow screen. The host imports `@formancy/themes`'
 `workbench.css` first. It dresses nothing in a host's view, which is the
 host's.
 
 It is one entry, the export's name, which imports its rules from
 `styles/` beside it, a file per reason to change -- the editor's frame, the
-outline, the design view, placing, the properties and the problems -- in
+outline, the design view, placing, the properties, a model's translation
+and the problems -- in
 the order they cascade in; the package publishes them. A bundler inlines
 them, as Vite, esbuild and the Angular CLI do; a page that links the entry
 as it stands asks the browser for each file beside it.
@@ -985,7 +1053,10 @@ there, and on:
 - a rule that dresses a region's band and not a payment part's, which is
   drawn as one;
 - a rule that dresses a selected box, or a box's badge, and not the
-  payment part's band, which a click selects as it does a box.
+  payment part's band, which a click selects as it does a box;
+- an unavailable tool drawn otherwise than a group's button or a model's
+  translation's, hovered or not, and an accepted row's toggle drawn
+  otherwise than a run's pressed button.
 
 A word not written yet in the language edited is marked on its box and its
 band along their start, as an overflow is along its end, and on its

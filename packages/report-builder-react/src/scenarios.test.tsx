@@ -8,9 +8,11 @@
  * meet focus, roles and the DOM, which the model's own run of them cannot.
  * A scenario about images makes its editor with the store `scenarioStore`
  * gives it, and its `upload` reads the DOM once, for the hidden file input
- * beside Add image… (test-support.tsx).
+ * beside Add image… (test-support.tsx). A scenario about a model's
+ * translation makes its editor with the model `scenarioModel` gives it,
+ * and waits for the model after each step (0086).
  */
-import { BUILDER_SCENARIOS, builderScenarios, EDITOR_LOCALES, scenarioStore } from '@formancy/report-builder-core'
+import { BUILDER_SCENARIOS, builderScenarios, EDITOR_LOCALES, scenarioModel, scenarioStore } from '@formancy/report-builder-core'
 import { cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mount, runStep, violations } from './test-support.js'
@@ -28,7 +30,7 @@ describe('the builder scenarios, in React', () => {
     for (const scenario of builderScenarios(locale)) {
       test(`${locale}: ${scenario.name}`, async () => {
         const images = scenarioStore(scenario)
-        const mounted = mount(scenario.report(), scenario.locale, scenario.host, images?.store)
+        const mounted = mount(scenario.report(), scenario.locale, scenario.host, images?.store, scenarioModel(scenario))
         for (const step of scenario.steps) await runStep(step, mounted, images?.kept)
         expect(await violations()).toEqual([])
         ran.add(`${locale}: ${scenario.name}`)

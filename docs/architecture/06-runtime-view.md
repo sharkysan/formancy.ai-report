@@ -1543,8 +1543,9 @@ language while a model answers comes back to the same run, and no
 language's review is drawn or applied under another. What lands is decided
 once, for both builders: only the run in flight, only the rows accepted,
 and only against the report the proposal was made on, by the session's own
-rule. The builders draw the state, and no builder draws it yet
-([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
+rule. The builders draw the state, at the top of their properties, and
+move the keyboard once a button of it is gone, to Apply, Ask or the
+language switch ([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 
 ## 6.25 An agent's save, from the token's file to the revision that stands
 

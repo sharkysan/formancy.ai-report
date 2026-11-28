@@ -3648,7 +3648,7 @@
         },
         {
           "area": "builders",
-          "says": "No builder draws a translation proposal yet: a host that wants one calls report-ai's `translateMissing` and `proposeTranslation` itself and applies the rows it accepts through its own session."
+          "says": "The builders draw a translation proposal only through report-builder-core's review, for an editor its host gives a model (0086): a host that wants one outside the builders calls report-ai's `translateMissing` and `proposeTranslation` itself and applies the rows it accepts through its own session."
         },
         {
           "area": "editing",
@@ -3706,8 +3706,12 @@
       "limitations": [
         {
           "area": "builders",
-          "says": "No builder draws a model's translation yet: report-builder-core holds the run, the review and its actions, and a host that wants one on screen now draws the editor state's `translation` itself and calls `askTranslation` and the translation's actions.",
-          "heldBy": "packages/report-builder-core/src/translation-review.test.ts"
+          "says": "Both builders draw a model's translation only for an editor its host gives a model, and the Studio gives its own editors none yet, so the demo shows no review and the browser gate compares none.",
+          "heldBy": "packages/report-builder-react/src/translation.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "A model's review stands at the top of the properties pane, which a narrow screen shows alone and a person may hide: hidden, nothing of the review is drawn, and its run goes on, said again once the pane is shown."
         },
         {
           "area": "editing",

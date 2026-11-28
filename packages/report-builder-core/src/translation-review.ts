@@ -144,7 +144,16 @@ function translationState(
   const { edited } = derived
   const missing = edited.translation === undefined ? 0 : missingIn(derived.diagnostics, edited.locale)
   const ask = missing === 0 ? null : { label: t('translation.ask', { count: missing }), available: askRefusal(model, derived, held, words) === undefined }
-  const idle: TranslationState = { ask, busy: false, stop: t('translation.stop'), discard: null, status: '', review: null, notes: [] }
+  const idle: TranslationState = {
+    label: t('translation.label'),
+    ask,
+    busy: false,
+    stop: t('translation.stop'),
+    discard: null,
+    status: '',
+    review: null,
+    notes: [],
+  }
   if (held === null) return idle
   const language = languageName(held.locale, locale)
   const discard = { label: t('translation.discard'), available: true }
@@ -166,6 +175,7 @@ function translationState(
     heading: t('translation.heading', { language, count: shown.length }),
     columns: { source: languageName(derived.report.locale, locale), where: t('translation.where'), text: language, accepted: t('translation.accepted') },
     rows: shown,
+    accept: t('translation.acceptRow'),
     acceptAll: { label: t('translation.acceptAll'), available: count < shown.length },
     apply: { label: t('translation.apply', { count }), available: count > 0 },
     reviewAgain: refusal === undefined ? null : { label: t('translation.reviewAgain'), available: true },

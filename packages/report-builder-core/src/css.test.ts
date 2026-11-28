@@ -283,15 +283,17 @@ describe('report-builder.css', () => {
   })
 
   // A group's button with nowhere to go -- the first VAT category's Move
-  // up (0044) -- is aria-disabled and still sent, as a tool is: drawn
+  // up (0044) -- and a model's translation's -- Apply with nothing
+  // accepted (0086) -- is aria-disabled and still sent, as a tool is: drawn
   // otherwise than a tool, it would look like one that does something, and
   // hovered otherwise, like one that wakes. Every selector that dresses an
   // unavailable tool, its state and pseudo-class kept -- `:hover` among
-  // them -- stands in its rule with the group's button's counterpart.
+  // them -- stands in its rule with the group's button's counterpart and
+  // the translation's.
   // Each rule's list is read selector by selector, split at its own commas
   // and not at those inside `:is()`, since one selector of a list taken
   // away leaves the list's text holding the others.
-  test('draws a group’s unavailable button as an unavailable tool is drawn, hovered or not', () => {
+  test('draws a group’s unavailable button, and a model’s translation’s, as an unavailable tool is drawn, hovered or not', () => {
     const DISABLED = "button[aria-disabled='true']"
     const lists = [...RULES.matchAll(/([^{}]+)\{/g)].map((match) => selectorsOf((match[1] ?? '').trim()))
     const tools = lists.flatMap((list) =>
@@ -301,7 +303,23 @@ describe('report-builder.css', () => {
     for (const { selector, list } of tools) {
       const state = selector.slice(selector.indexOf(DISABLED) + DISABLED.length)
       expect(list, selector).toContain(`[data-report-part='property-group'] > ${DISABLED}${state}`)
+      expect(list, selector).toContain(`[data-report-part='translation'] ${DISABLED}${state}`)
     }
+  })
+
+  // A row accepted is its toggle pressed (0086), drawn as a run's pressed
+  // Subscript is: a toggle drawn otherwise looks like a button that did
+  // nothing, and the review's one cue for a sighted person of what Apply
+  // will write is that it looks on.
+  test('draws an accepted row’s toggle as a run’s pressed button is drawn', () => {
+    const rules = [...RULES.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((match) => ({
+      selectors: selectorsOf((match[1] ?? '').trim()),
+      body: (match[2] ?? '').trim(),
+    }))
+    const bodyOf = (selector: string): string | undefined => rules.find((rule) => rule.selectors.includes(selector))?.body
+    const run = bodyOf("[data-report-part='property-group'] > button[aria-pressed='true']")
+    expect(run).toMatch(/--wb-signal/)
+    expect(bodyOf("[data-report-part='translation-review'] button[aria-pressed='true']")).toBe(run)
   })
 
   // The source-size guard counts stylesheets, each file on its own; the

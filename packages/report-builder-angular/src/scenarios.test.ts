@@ -14,7 +14,9 @@
  * the store `scenarioStore` gives it. And one write: a `selectText` step
  * selects characters with the field's own `setSelectionRange`, as this
  * runner's keys move no caret, and the selection is what a run's button
- * sends (0061).
+ * sends (0061). A scenario about a model's translation makes its editor
+ * with the model `scenarioModel` gives it, and each step it does waits
+ * until no run waits, or one waits on a turn the model holds (0086).
  */
 import { TestBed } from '@angular/core/testing'
 import {
@@ -24,9 +26,10 @@ import {
   EDITOR_LOCALES,
   SCENARIO_ACTIONS,
   SCENARIO_EXPECTATIONS,
+  scenarioModel,
   scenarioStore,
 } from '@formancy/report-builder-core'
-import type { AddedImage, BuilderScenario, ReportEditor, ScenarioFile, ScenarioQuery, ScenarioStep } from '@formancy/report-builder-core'
+import type { AddedImage, BuilderScenario, ReportEditor, ScenarioFile, ScenarioQuery, ScenarioScript, ScenarioStep } from '@formancy/report-builder-core'
 import type { ReportSession } from '@formancy/report-core'
 import { screen, waitFor } from '@testing-library/angular'
 import { computeAccessibleDescription } from 'dom-accessibility-api'
@@ -91,7 +94,13 @@ const done = new Set<string>()
 /** The English scenarios run, by name: none may be skipped. */
 const ran = new Set<string>()
 
-async function run(step: ScenarioStep, mounted: Mounted<unknown>, session: ReportSession, kept: readonly AddedImage[]): Promise<void> {
+async function run(
+  step: ScenarioStep,
+  mounted: Mounted<unknown>,
+  session: ReportSession,
+  kept: readonly AddedImage[],
+  script: ScenarioScript | undefined,
+): Promise<void> {
   done.add('do' in step ? step.do : step.expect)
   if ('do' in step) {
     switch (step.do) {
@@ -122,6 +131,11 @@ async function run(step: ScenarioStep, mounted: Mounted<unknown>, session: Repor
         break
     }
     await mounted.settle()
+    // The model's run, where the step started or ended one: what it came to is drawn, and the keyboard moved after it, before the next step looks.
+    if (script !== undefined) {
+      await waitFor(() => expect(script.settled(mounted.editor.state()), 'the model’s run is still on its way').toBe(true))
+      await mounted.settle()
+    }
     return
   }
   switch (step.expect) {
@@ -153,13 +167,15 @@ async function play(scenario: BuilderScenario): Promise<void> {
   const session = sessionOver(scenario.report())
   const { host } = scenario
   const images = scenarioStore(scenario)
+  const script = scenarioModel(scenario)
   const editor = createReportEditor(session, {
     locale: scenario.locale,
     ...(host === undefined ? {} : { hostView: host }),
     ...(images === undefined ? {} : { images: images.store }),
+    ...(script === undefined ? {} : { model: script.model }),
   })
   const mounted = host === undefined ? await mountBuilder(editor) : await mountWithHostView(editor, host.control)
-  for (const step of scenario.steps) await run(step, mounted, session, images?.kept ?? [])
+  for (const step of scenario.steps) await run(step, mounted, session, images?.kept ?? [], script)
   expect(await audit()).toEqual([])
 }
 

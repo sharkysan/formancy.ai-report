@@ -9,12 +9,14 @@ import type { ModelCatalogue } from './text-en.js'
 const NB = ' '
 
 export const MODEL_FR_CH: ModelCatalogue = {
+  'translation.label': 'Traduction d’un modèle',
   'translation.ask': `Demander à un modèle les mots manquants${NB}: {count}`,
   'translation.stop': 'Arrêter la demande',
   'translation.heading': `Traduction en {language} d’un modèle, mots à examiner${NB}: {count}`,
   'translation.where': 'Où il figure',
   'translation.accepted': 'Accepté',
   'translation.acceptOne': `Accepter «${NB}{text}${NB}» pour «${NB}{source}${NB}»`,
+  'translation.acceptRow': 'Accepter',
   'translation.acceptAll': 'Tout accepter',
   'translation.apply': `Appliquer les mots acceptés${NB}: {count}`,
   'translation.discard': 'Abandonner',

@@ -26,6 +26,12 @@ export interface TranslationButton {
  */
 export interface TranslationState {
   /**
+   * The part's name: the group a builder draws it as, at the top of the
+   * properties pane, and its own live region, so that neither is told
+   * from the editor's by position alone.
+   */
+  readonly label: string
+  /**
    * Ask a model for the words the language edited lacks: what it says,
    * the language's `word-missing` counted as the switch counts them, and
    * whether a run may start now. Null in the report's own language, whose
@@ -73,6 +79,8 @@ export interface TranslationReview {
   /** The table's column headings: the report's own language, where a word stands, the language edited, and whether a row is accepted. */
   readonly columns: { readonly source: string; readonly where: string; readonly text: string; readonly accepted: string }
   readonly rows: readonly TranslationReviewRow[]
+  /** What each row's toggle shows: the word of its name a person sees, which its name, the row's `toggle`, holds (WCAG 2.5.3). */
+  readonly accept: string
   readonly acceptAll: TranslationButton
   /** Applies the rows accepted as one undo step, counting them. */
   readonly apply: TranslationButton

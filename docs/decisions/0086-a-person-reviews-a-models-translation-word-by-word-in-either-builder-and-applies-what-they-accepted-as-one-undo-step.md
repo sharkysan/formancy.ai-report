@@ -1,6 +1,6 @@
 # 0086 — A person reviews a model's translation word by word in either builder, and applies what they accepted as one undo step
 
-- **Status:** accepted for the editor model, report-builder-core's; both builders' drawing of it, and the scenarios that hold them to it, come with a later pull request, which adds to Verified by; numbered while 0084 was held for a branch not yet merged, and merged after [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md) and [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md); extends [0012](0012-the-builders-are-native-and-share-one-session.md), whose one editor model it adds to, [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose one language at a time it reviews in, and [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), whose proposal it shows; reads again the start page's guard of [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md), under which report-builder-core is the one package that takes report-ai; follows formancy.ai 0157, 0161 and 0164, and departs from 0161 and 0164 in one place each, said below
+- **Status:** accepted; the editor model, report-builder-core's, first, then both builders' drawing of it, and the scenarios that hold them to it, in a pull request of their own of the same day, which added to Verified by; numbered while 0084 was held for a branch not yet merged, and merged after [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md) and [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md); extends [0012](0012-the-builders-are-native-and-share-one-session.md), whose one editor model it adds to, [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose one language at a time it reviews in, and [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), whose proposal it shows; reads again the start page's guard of [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md), under which report-builder-core is the one package that takes report-ai; follows formancy.ai 0157, 0161 and 0164, and departs from 0161 and 0164 in one place each, said below
 - **Date:** 2026-11-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -99,14 +99,41 @@
     * as` and `export *` planted in turn (one each); and after the
     re-review, a run that throws in its turns leaving the run waiting
     (one), and a listener's error thrown in place of the host's (one).
-  - **The builders' half, to come**, with the builders that draw it: the
-    scenarios of `scenario-translation.ts`, run by `report-builder-react`
-    and `report-builder-angular` with axe over the end of each in three
-    languages and by the core against the model; the two trees compared
-    with a review held; `css.test.ts` for the review's hooks; and
-    `structure.ts` for the review as report-builder-core's README describes
-    it; to be seen failing then: the focus left on the page's body after
-    Apply.
+  - **The builders' half.** The scenarios of
+    `packages/report-builder-core/src/scenario-translation.ts`, each with a
+    `ScenarioModel` that answers each turn with the next of its answers and
+    holds a turn asked past them, so that Stop can be pressed: French asked
+    for, a row's focus selecting where its word stands, two words accepted,
+    by Enter and by a click, and applied as one step, the problems two
+    fewer and the keyboard on Ask, and one undo taking both back; an
+    expression the model wrote that does not compile refused under the
+    rows with the compiler's sentence and offered in none; a decline said
+    with its reason, and a run asked again, waiting with Stop, stopped,
+    the keyboard on Ask and nothing written; and a word a person wrote
+    while the review was held, Apply refused for it, Review again leaving
+    it out with every row that stays still accepted, the keyboard on
+    Apply, and Apply writing the model's words beside the person's, the
+    keyboard on the language switch -- run by `report-builder-react`'s and
+    `report-builder-angular`'s `scenarios.test` with axe over the end of
+    each in three languages, and by the core's `scenarios.test.ts` against
+    the model. Each builder's `translation.test` holds the part's group,
+    its live region, the review's region, each toggle and the word it
+    shows, and the columns, to the catalogue's words in each language, read
+    from the catalogue and not from the state, and nothing drawn without a
+    model; the Angular builder's `parts.test.ts` the parts it renders, a
+    review held among them, to `REPORT_PARTS`. `css.test.ts` holds the
+    part's unavailable buttons to an unavailable tool, hovered or not, and
+    an accepted row's toggle to a run's pressed button; `text.test.ts`
+    each toggle's word to its name in each language (WCAG 2.5.3). The
+    Studio's `parity.test.tsx` compares the two trees with a run waiting, a
+    review held, said under the report's own language, a row accepted,
+    Apply refused once the report moved, the answer reviewed again and
+    applied; its `journey.test.tsx` audits both builders with a review held
+    and a row accepted, axe and a name on every control. The install
+    gate's `scripts/install-fixture/structure-translation.ts` holds what
+    both draw on a server of a held review, from the tarballs, to
+    report-builder-core's README. The browser gate compares no state with a
+    review held: the Studio's editors have no model yet.
 
 ## Context
 
@@ -292,8 +319,11 @@ any reason but a moved report is said in report-core's English, as every
 refusal from report-core is. Every sentence is written three times, in
 each catalogue. report-builder-core depends on report-ai now, and through
 it on `@formancy/spec` and `@noble/hashes` at exactly 2.4.0, which every
-host of either builder installs. Until the builders draw it, the review is
-a state a host can read and nothing on screen.
+host of either builder installs. The builders draw the review only for an
+editor its host gives a model, and the Studio gives its own none yet, so
+the browser gate holds no review; the part stands at the top of the
+properties pane, which a narrow screen shows alone and a person may hide,
+and hidden, nothing of the review is drawn while its run goes on.
 
 **What it forecloses.** Applying a model's words without this review, in
 either builder.

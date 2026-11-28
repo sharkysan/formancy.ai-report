@@ -100,7 +100,11 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // packages/ are the PDF's and the Word writer (0068), the two the
   // sentence names: a third report-render-* -- a workbook's, a web
   // page's -- fails here until the sentence is read again. A writer named
-  // otherwise is review's.
+  // otherwise is review's. report-mcp's render check hands a coding agent
+  // every line each page of its PDF prints, as text (0089), and hands no
+  // application anything: the sentence says "for your application", as
+  // the render jobs' does, read again on 28 November 2026, which review
+  // holds of it.
   test("says no Excel, CSV or HTML while the renderers published are the PDF's and the Word writer", () => {
     expect(inputs.packages.filter((name) => name.startsWith('@formancy/report-render-'))).toEqual([
       '@formancy/report-render-docx',

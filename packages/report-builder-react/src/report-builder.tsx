@@ -28,6 +28,13 @@
  * Add image…, and the report's own properties list its images (0033): the
  * file a person chooses goes to `editor.addImage`, which says what became
  * of it; nothing here reads it.
+ *
+ * Where the host gave the editor a model, a model's translation of the
+ * language edited stands at the top of the properties pane (0086,
+ * translation.tsx). The keyboard never drops from it to the page: once the
+ * button it stood on there is gone -- Apply done, Stop as the run ends,
+ * Review again, Discard -- it goes to the review's Apply, else Ask, else
+ * the language switch, else the first field.
  */
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
@@ -55,6 +62,7 @@ import { Places } from './places.js'
 import { usePointerDrag } from './pointer-drag.js'
 import { Properties } from './properties.js'
 import { Toolbar } from './toolbar.js'
+import { Translation } from './translation.js'
 import { useEditorState } from './use-editor-state.js'
 
 export interface ReportBuilderProps {
@@ -78,10 +86,19 @@ export interface ReportBuilderProps {
 /**
  * Where focus goes once the result of an action is drawn: the selection's
  * outline row, the place dialog this builder has just opened, the element
- * that opened it, a pane, or where a group's button says (`then`): a button
- * of the group with that key, or its first field.
+ * that opened it, a pane, where a group's button says (`then`): a button
+ * of the group with that key, or its first field; or, from a model's
+ * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`.
  */
-type FocusAfter = 'selection' | 'places' | 'opener' | EditorPanel | NonNullable<PropertyAction['then']>
+type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | EditorPanel | NonNullable<PropertyAction['then']>
+
+/**
+ * Where the keyboard goes from a model's translation once the button it
+ * stood on there is gone, the first of these that is drawn, else the first
+ * field: the review's Apply, Ask, which asks for the rest, and the language
+ * switch (0086).
+ */
+const TRANSLATION_FOCUS = ['[data-report-part="translation-apply"]', '[data-report-part="translation-ask"]', '[data-report-part="language"]']
 
 /** A field that keeps its own keys: Ctrl+Z in it undoes typing, not the report, and its arrows move its caret. A checkbox has no typing to undo. */
 function keepsItsKeys(element: EventTarget): boolean {
@@ -104,6 +121,8 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
   const lastFocused = useRef<EventTarget | null>(null)
   /** Whether that element stood in the properties form, for a row taken from under it to hand the keyboard to the first field. */
   const lastInProperties = useRef(false)
+  /** Whether it stood in a model's translation, for a button taken from under it to hand the keyboard on (0086). */
+  const lastInTranslation = useRef(false)
   const sheet = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
   const problemList = useRef<HTMLUListElement>(null)
@@ -159,6 +178,13 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
           return (canvas.current ?? view.current)?.focus()
         case 'properties':
           return fields.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
+        case 'translation': {
+          const next = TRANSLATION_FOCUS.reduce<HTMLElement | null>(
+            (found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null,
+            null,
+          )
+          return (next ?? fields.current?.querySelector<HTMLElement>('input, select, textarea'))?.focus()
+        }
         case 'diagnostics':
           // The list, not its first entry: what is said first is how many there are.
           return problemList.current?.focus()
@@ -195,6 +221,15 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     const last = lastFocused.current
     const dropped = document.activeElement === null || document.activeElement === document.body
     if (lastInProperties.current && last instanceof Node && !last.isConnected && dropped) focus('properties')
+  }, [state, focus])
+
+  // A model's translation whose button the keyboard stood on is gone --
+  // Apply done, Stop as its run ended, Review again, Discard -- would leave
+  // it on the page: it goes to Apply, Ask or the language switch (0086).
+  useLayoutEffect(() => {
+    const last = lastFocused.current
+    const dropped = document.activeElement === null || document.activeElement === document.body
+    if (lastInTranslation.current && last instanceof Node && !last.isConnected && dropped) focus('translation')
   }, [state, focus])
 
   /**
@@ -303,6 +338,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
       onFocus={(event) => {
         lastFocused.current = event.target
         lastInProperties.current = event.target.closest('[data-report-part="properties"]') !== null
+        lastInTranslation.current = event.target.closest('[data-report-part="translation"]') !== null
       }}
     >
       {/* A bar across the panes: report-builder.css spans every root child that is no pane. */}
@@ -399,6 +435,9 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
                 {hide('properties', t('pane.properties'))}
               </header>
               <div ref={fields} className="wb-body" data-pane="properties">
+                {state.translation === null ? null : (
+                  <Translation state={state} translation={state.translation} act={(action) => act(action)} ask={() => void editor.askTranslation()} />
+                )}
                 <Properties
                   state={state}
                   ids={ids}

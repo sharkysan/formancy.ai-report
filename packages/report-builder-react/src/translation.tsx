@@ -1,0 +1,108 @@
+/**
+ * A model's translation of the language edited, at the top of the
+ * properties pane, above what is selected's own fields
+ * ([0086](../../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)):
+ * a group named by the part's label holding Ask, Stop while a run waits,
+ * the part's own live region, the review -- a region named by its heading,
+ * a table of the rows with a toggle each, Accept all, Apply and Review
+ * again -- the notes under it, and Discard.
+ *
+ * It draws the state's `translation` and decides nothing: when a row may
+ * be applied, what a run's ending says and where a run waits are
+ * report-builder-core's, so the Angular builder cannot draw them
+ * otherwise. A button the state says is unavailable is `aria-disabled` and
+ * still pressed through, so the editor says why. Ask calls
+ * `editor.askTranslation()`, which takes time and is no action. The focus
+ * moving to a row's toggle selects where its word stands, so the design
+ * view shows the place; the part stands above the fields that selection
+ * changes, so nothing above the row moves. Where the keyboard goes once
+ * the button it stood on here is gone is the builder's root's
+ * (report-builder.tsx).
+ */
+import type { ReactElement } from 'react'
+import type { EditorAction, EditorState, TranslationButton, TranslationState } from '@formancy/report-builder-core'
+
+export interface TranslationProps {
+  readonly state: EditorState
+  readonly translation: TranslationState
+  readonly act: (action: EditorAction) => void
+  /** Ask pressed: `editor.askTranslation()`. */
+  readonly ask: () => void
+}
+
+/** A button of the part: what it says, unavailable where the state says so and still pressed through. */
+function Press({ button, part, press }: { readonly button: TranslationButton; readonly part?: string; readonly press: () => void }): ReactElement {
+  return (
+    <button type="button" data-report-part={part} aria-disabled={button.available ? undefined : true} onClick={press}>
+      {button.label}
+    </button>
+  )
+}
+
+export function Translation({ state, translation, act, ask }: TranslationProps): ReactElement {
+  const { review } = translation
+  // The report's own language, whose words the sources are, and the one the model wrote in, for a screen reader to speak each in.
+  const own = state.languages.declared[0]?.locale
+  return (
+    <div role="group" aria-label={translation.label} data-report-part="translation">
+      {translation.ask === null ? null : <Press button={translation.ask} part="translation-ask" press={ask} />}
+      {translation.busy ? (
+        <button type="button" onClick={() => act({ type: 'stopTranslation' })}>
+          {translation.stop}
+        </button>
+      ) : null}
+      <p role="status" aria-label={translation.label} data-report-part="translation-status">
+        {translation.status}
+      </p>
+      {review === null ? null : (
+        <section aria-label={review.heading} data-report-part="translation-review">
+          <span aria-hidden="true">{review.heading}</span>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{review.columns.source}</th>
+                <th scope="col">{review.columns.where}</th>
+                <th scope="col">{review.columns.text}</th>
+                <th scope="col">{review.columns.accepted}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {review.rows.map((row) => (
+                <tr key={row.key}>
+                  <th scope="row" lang={own}>
+                    {row.source}
+                  </th>
+                  <td>{row.where}</td>
+                  <td lang={state.languages.edited}>{row.text}</td>
+                  <td>
+                    <button
+                      type="button"
+                      aria-label={row.toggle}
+                      aria-pressed={row.accepted}
+                      onFocus={() => act(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })}
+                      onClick={() => act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })}
+                    >
+                      {review.accept}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Press button={review.acceptAll} press={() => act({ type: 'acceptAllTranslations' })} />
+          <Press button={review.apply} part="translation-apply" press={() => act({ type: 'applyTranslation' })} />
+          {review.reviewAgain === null ? null : <Press button={review.reviewAgain} press={() => act({ type: 'reviewTranslationAgain' })} />}
+        </section>
+      )}
+      {translation.notes.length === 0 ? null : (
+        <ul data-report-part="translation-notes">
+          {translation.notes.map((note, at) => (
+            // A note is a sentence, and two may say the same: its place is its key.
+            <li key={`note-${String(at)}`}>{note}</li>
+          ))}
+        </ul>
+      )}
+      {translation.discard === null ? null : <Press button={translation.discard} press={() => act({ type: 'discardTranslation' })} />}
+    </div>
+  )
+}

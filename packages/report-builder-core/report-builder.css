@@ -1,7 +1,8 @@
 /*
  * report-builder.css -- the report-specific parts of the Report editor's
  * chrome: the design sheet and its region bands, the rulers, the selection,
- * drop indicators, the outline's rows, the properties and the problems.
+ * drop indicators, the outline's rows, the properties, a model's translation
+ * reviewed word by word, and the problems.
  *
  * It dresses the INSTRUMENT, never the report. What prints is the report's
  * own print styles (plan 11.4); nothing here, and nothing a host cascades,
@@ -37,6 +38,7 @@
 @import './styles/canvas.css';
 @import './styles/placing.css';
 @import './styles/properties.css';
+@import './styles/translation.css';
 @import './styles/problems.css';
 
 @media (prefers-reduced-motion: reduce) {

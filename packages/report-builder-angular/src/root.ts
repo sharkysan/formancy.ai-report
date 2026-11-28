@@ -37,6 +37,8 @@ export type FocusAfter =
   | { readonly to: 'pane'; readonly panel: EditorPanel }
   /** Where a group's button says the keyboard goes once it is done (`then`, 0044): a button of the group with that key, or its first field. */
   | { readonly to: 'group'; readonly group: string; readonly button?: number }
+  /** From a model's translation whose button the keyboard stood on is gone: the first of `TRANSLATION_FOCUS`, else the first field (0086). */
+  | { readonly to: 'translation' }
 
 let roots = 0
 
@@ -59,6 +61,20 @@ const PANE_FOCUS: Readonly<Record<EditorPanel, readonly string[]>> = {
   properties: ['[data-report-part="properties"] :is(input, select, textarea)'],
   diagnostics: ['[data-report-part="diagnostics"]'],
 }
+
+/**
+ * Where the keyboard goes from a model's translation once the button it
+ * stood on there is gone -- Apply done, Stop as its run ended, Review
+ * again, Discard -- the first of these that is drawn, else the first
+ * field: the review's Apply, Ask, which asks for the rest, and the
+ * language switch (0086).
+ */
+const TRANSLATION_FOCUS: readonly string[] = [
+  '[data-report-part="translation-apply"]',
+  '[data-report-part="translation-ask"]',
+  '[data-report-part="language"]',
+  ...PANE_FOCUS.properties,
+]
 
 /**
  * Where focus goes after an action in the outline: the selected row, else
@@ -102,6 +118,8 @@ export class ReportEditorRoot {
   private lastFocused: EventTarget | null = null
   /** Whether that element stood in the properties form, for a row taken from under it to hand the keyboard to the first field. */
   private lastInProperties = false
+  /** Whether it stood in a model's translation, for a button taken from under it to hand the keyboard on (0086). */
+  private lastInTranslation = false
   /** What the middle pane showed at the last render: null before the first. */
   private view: 'design' | 'host' | null = null
 
@@ -221,6 +239,7 @@ export class ReportEditorRoot {
   protected focused(event: FocusEvent): void {
     this.lastFocused = event.target
     this.lastInProperties = event.target instanceof Element && event.target.closest('[data-report-part="properties"]') !== null
+    this.lastInTranslation = event.target instanceof Element && event.target.closest('[data-report-part="translation"]') !== null
   }
 
   protected keydown(event: KeyboardEvent): void {
@@ -246,7 +265,9 @@ export class ReportEditorRoot {
    * with the pane, and nothing has taken it since. So does an undo or a
    * redo that takes away the row it stood on in the properties -- an
    * image's Remove, the add undone or the remove redone: it goes to the
-   * first field, as a Remove that worked sends it.
+   * first field, as a Remove that worked sends it. And so does the button
+   * it stood on in a model's translation, taken away by an action or by a
+   * run that ended: it goes to Apply, Ask or the language switch (0086).
    */
   private dropped(): FocusAfter | null {
     const view = this.state().view
@@ -256,6 +277,7 @@ export class ReportEditorRoot {
     const nowhere = document.activeElement === null || document.activeElement === document.body
     if (!(last instanceof Node) || last.isConnected || !nowhere) return null
     if (swapped) return { to: 'pane', panel: 'canvas' }
+    if (this.lastInTranslation) return { to: 'translation' }
     return this.lastInProperties ? { to: 'pane', panel: 'properties' } : null
   }
 
@@ -276,7 +298,7 @@ export class ReportEditorRoot {
           ? root.querySelector<HTMLElement>('[data-report-part="places"] button')
           : focus.to === 'group'
             ? this.inGroup(focus.group, focus.button)
-            : first(focus.to === 'pane' ? PANE_FOCUS[focus.panel] : SELECTION_FOCUS)
+            : first(focus.to === 'pane' ? PANE_FOCUS[focus.panel] : focus.to === 'translation' ? TRANSLATION_FOCUS : SELECTION_FOCUS)
     element?.focus()
   }
 

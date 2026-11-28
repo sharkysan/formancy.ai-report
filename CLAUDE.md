@@ -693,8 +693,11 @@ the report's hash. That payment-part rule is report-core's
 prompt leaves the same words to a person. The recorded answers
 are `fixtures/answers/`
 ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
-report-builder-core holds that proposal for a person's review, and no
-builder draws it yet: `ReportEditorOptions.model`, `{ ask }`, and
+report-builder-core holds that proposal for a person's review, which
+both builders draw at the top of their properties (`translation.tsx`,
+`translation.ts`), held to each other by `scenario-translation.ts`'s
+scenarios, a `ScenarioModel` answering turn by turn and holding a turn
+past its answers: `ReportEditorOptions.model`, `{ ask }`, and
 `editor.askTranslation()`, no action, as `addImage` is none, run
 report-ai's `translateMissing` for the language edited, held by the editor
 for that language and only said under another, a language removed taking
