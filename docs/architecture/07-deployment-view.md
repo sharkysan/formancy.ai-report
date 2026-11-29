@@ -456,7 +456,7 @@ serve the Studio under the same function of their own address
 - **For an agent's MCP server:** `@formancy/report-mcp` installed in a
   project under Node 22.13 or later, and a client that speaks the Model
   Context Protocol configured to launch its bin there, by the command npm
-  links. Nothing to configure for the five tools that need no server, and
+  links. Nothing to configure for the tools that need no server, and
   nothing they reach but its own pipes and, once, its own manifest, its
   dependencies reading their own files -- the renderer its faces, PDF.js
   its worker module. For the four that ask Report's server, the client's

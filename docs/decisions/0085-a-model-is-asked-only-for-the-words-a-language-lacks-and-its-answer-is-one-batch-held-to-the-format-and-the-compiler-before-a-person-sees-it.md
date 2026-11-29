@@ -1,6 +1,6 @@
 # 0085 — A model is asked only for the words a language lacks, and its answer is one batch held to the format and the compiler before a person sees it
 
-- **Status:** accepted; numbered while 0084 was held for a branch not yet merged, which has merged since, its server comparing the digest this record sends, and merged after [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md) and [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), whose translate prompt to an agent's own model keeps the payment part's words for a person by the same rule, report-core's `missingWords`, since 0088's paragraph of 2026-11-28; extends [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose words and `word-missing` it reads, and [0048](0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md), whose commands as data against a hash it follows with a model as the proposer; gives [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s `REQUEST_KINDS` its first kind; follows formancy.ai 0158 and 0161, and departs from 0161 where the Consequences say; its proposal held for a person's review by report-builder-core under [0086](0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md), which both builders draw since that record's second pull request, and its start page's guard read again there and under [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md), report-builder-core and report-server the packages beside report-ai that take it, the server for its briefings and its bound alone
+- **Status:** accepted; numbered while 0084 was held for a branch not yet merged, which has merged since, its server comparing the digest this record sends, and merged after [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md) and [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), whose translate prompt to an agent's own model keeps the payment part's words for a person by the same rule, report-core's `missingWords`, since 0088's paragraph of 2026-11-28; extends [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose words and `word-missing` it reads, and [0048](0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md), whose commands as data against a hash it follows with a model as the proposer; gives [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s `REQUEST_KINDS` its first kind; follows formancy.ai 0158 and 0161, and departs from 0161 where the Consequences say; its proposal held for a person's review by report-builder-core under [0086](0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md), which both builders draw since that record's second pull request, and its start page's guard read again there and under [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md), report-builder-core and report-server the packages beside report-ai that take it, the server for its briefings and its bound alone; its request and its reader given to a coding agent by report-mcp's `missing_words` and `propose_translation` under 0088's paragraph of 2026-11-29, so that an agent and a model are asked the same thing and read by the same reader, report-mcp the third published package that takes it, and the start page's guard read again there
 - **Date:** 2026-11-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -132,7 +132,10 @@
   - **The start page.** `apps/pages/src/limits.test.ts` holds "No changes
     described in words in the builders" to report-ai's built
     `REQUEST_KINDS` being the translation alone, to no published package
-    but report-ai taking it, and to report-mcp's built `PROMPTS` being the
+    but report-ai taking it -- since 0086 report-builder-core, since 0084
+    report-server, and since 2026-11-29 report-mcp, each calling only the
+    values its list names, the
+    turn itself among none -- and to report-mcp's built `PROMPTS` being the
     two its last clause names; seen failing with `edit` written into the
     built list, and with a third prompt written into report-mcp's, and the
     sentence it replaces, "No changes proposed by an AI", failing on the
@@ -368,7 +371,12 @@ neither builder lets a person describe a change in words for a model to
 propose, and that report-ai asks a model for a language's missing words
 alone; report-mcp's prompts are read by the model of an agent the host
 brings, outside the builders, whose edits the agent applies itself through
-`apply_commands` (0088), and the sentence says so in its last clause. Its
+`apply_commands` (0088), and the sentence says so in its last clause.
+Since 2026-11-29 that agent is asked through report-mcp's
+`missing_words` for exactly what this record's request asks, and its
+answer is read by this record's reader and proposal through
+`propose_translation`: a language's missing words still, and nothing
+else, which the guard holds by the values report-mcp calls. Its
 guard pins report-mcp's prompts, so one added is read against it again.
 
 **What it forecloses.** A translation of words that exist, and a request

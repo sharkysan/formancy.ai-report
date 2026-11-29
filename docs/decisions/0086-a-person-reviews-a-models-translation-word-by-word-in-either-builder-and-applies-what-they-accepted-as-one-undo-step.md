@@ -62,6 +62,8 @@
     described in words in the builders" to report-builder-core and
     report-server being the published packages beside report-ai that take
     it, report-server, since 0084, for its briefings and its bound alone,
+    and report-mcp beside them since 0088's paragraph of 2026-11-29, for
+    its translation's request and reader alone,
     and to what report-builder-core's source calls of it being
     `translateMissing`, `proposeTranslation` and `createStop`, never the
     turn itself, with which it could ask a kind of its own, and to none of

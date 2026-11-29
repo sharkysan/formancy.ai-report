@@ -2,8 +2,9 @@
  * The tools and the prompts, wired to the Model Context Protocol (0088).
  *
  * Thin on purpose, as formancy's (formancy.ai 0056): every tool is a call
- * into `tools.ts`, `render.ts` or `drafts.ts` and the answer put in the
- * protocol's shape. What a tool decides is tested without a transport;
+ * into `tools.ts`, `render.ts`, `translation.ts` or `drafts.ts` and the
+ * answer put in the protocol's shape. What a tool decides is tested
+ * without a transport;
  * what is tested here is that it is reachable, under its name, with its
  * arguments.
  */
@@ -16,10 +17,12 @@ import type { DiagnosticCode, StepDescriptor } from '@formancy/report-core'
 import { DATA_MODES } from '@formancy/report-runtime'
 import { z } from 'zod'
 import { listTemplates, readDraft, saveDraft, whoAmI } from './drafts.js'
-import { MAX_ANSWER_BYTES, MAX_CHECK_PAGES, renderCheck } from './render.js'
+import { MAX_CHECK_PAGES, renderCheck } from './render.js'
 import { SETTINGS } from './settings.js'
-import { applyCommands, checkReport, describeFormat, listCommands } from './tools.js'
-import type { LanguageVerdict, ToolResult } from './tools.js'
+import { applyCommands, asSent, checkReport, describeFormat, listCommands, MAX_ANSWER_BYTES } from './tools.js'
+import type { LanguageVerdict } from './tools.js'
+import { missingWordsRequest, translationProposal } from './translation.js'
+import type { WordsLeft } from './translation.js'
 
 /**
  * Each tool's description, apart from its wiring. Exported and asserted,
@@ -62,6 +65,23 @@ export const TOOL_DEFINITIONS = {
     `whole call -- the report, its data and every asset's base64 -- must stay under ${String(STDIO_DEFAULT_MAX_BUFFER_SIZE)} bytes of ` +
     'JSON, or the server ends without an answer: send a sample of the rows, a few hundred, never the whole data. Call it once ' +
     'validate_report answers ok, with data shaped like the real data, before you show a report to anyone.',
+  missing_words:
+    'Ask what a language a report declares still lacks, as Formancy Report asks a model for it: each word, and each expression that ' +
+    'prints words, with no translation in that language, under a key of the request’s own -- w1, e1 -- with where it stands, an ' +
+    'expression with the type it gives and the members it reads, which its translation must keep, and the language’s words so far, ' +
+    'for their register; beside it the briefing that says how to answer, and its digest. Also how many more are left -- asked once ' +
+    'these land, or, for the lists in noRoom, which have no room left, once a person makes room -- and, in forPerson, the payment ' +
+    'part’s words, which a person writes and are never asked. ' +
+    'Call it once the language is added, answer the request as the briefing says, and pass the answer to propose_translation with ' +
+    'the hash this answers.',
+  propose_translation:
+    'Read your answer to missing_words’ request as Formancy Report reads a model’s, by the same reader: by the request’s keys ' +
+    'alone, each text held to the characters a report prints and a word’s spaces at either end, then all of them to the validator ' +
+    'and the compiler, on the report given. Answers the commands that stand, which apply_commands takes as they are, as one edit, ' +
+    'with the expectedHash answered beside them; each entry refused, with its reason and its sentence, dropped, with why, or left ' +
+    'empty, which the next missing_words asks for again; and how much the language would still lack. Pass the report, the language ' +
+    'and the hash missing_words answered: a report that is not that one is refused stale-document, since a key names an entry of ' +
+    'that request alone. It applies nothing.',
   whoami:
     'Ask Report’s server who it takes this server’s token’s holder to be: their subject, their tenant, their roles, and the capacities ' +
     'and actions the operator’s role policy gives those roles. Call it first, before reading or saving a template: save_draft needs ' +
@@ -118,27 +138,6 @@ const RESULT_SHAPE = {
     ),
   summary: z.string().describe('One or two sentences a person can read.'),
   data: z.unknown().describe('The part an agent acts on.'),
-}
-
-/**
- * Both readings of an answer: the text a model reads, and the structure a
- * client parses without pulling JSON out of a string. The text's JSON has
- * no indentation, since a report is the largest thing in it and a model
- * needs no white space to read it. A refusal is `isError`, an answer to act
- * on, never a thrown error; an edit applied is not, though it is not `ok`
- * (0088, 2026-11-27): MCP's `isError` says the call ended in an error, and
- * a client may fold such an answer's content away.
- */
-function respond({ ok, applied, summary, data }: ToolResult): {
-  content: { type: 'text'; text: string }[]
-  structuredContent: Record<string, unknown>
-  isError?: boolean
-} {
-  return {
-    content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(data)}` }],
-    structuredContent: { ok, summary, data },
-    ...(ok || applied === true ? {} : { isError: true }),
-  }
 }
 
 /**
@@ -199,6 +198,18 @@ const EXPECTED_HASH = z
   .describe(
     'The hash of the report the commands were written against, from validate_report or the last apply_commands. Given, the edit is refused when the report is not that one.',
   )
+/** A language, as a report's translations declare it; report-ai's request is made for one the report declares. */
+const LANGUAGE = z.string().describe('The language, by the BCP 47 tag the report’s translations declare it by: fr-CH, it-CH, en-GB.')
+/** An agent's answer, as any JSON value or a text, for report-ai's reader to judge, the one authority on what an answer is. */
+const ANSWER = z
+  .unknown()
+  .describe(
+    'Your answer to the request, as the briefing says: one JSON object, { "into": the language, "words": { key: text }, "expressions": { key: source } }, or the text that holds it.',
+  )
+/** The hash of the report a request was made of: required, since a key names an entry of that request alone. */
+const REQUEST_HASH = z
+  .string()
+  .describe('The hash missing_words answered with the request this answers. The answer is refused when the report given is not that one.')
 /** A template, by the id it is kept under; report-server judges it, and report-client puts it in the path as one segment. */
 const TEMPLATE = z.string().describe('The template’s id, its report’s id, as list_templates names it.')
 /** A draft's version as read_draft and save_draft answer it; drafts.ts holds each part to report-server-core's and report-spec's own tests. */
@@ -248,6 +259,8 @@ export function translationSteps(
 const WORD_MISSING = 'word-missing' satisfies DiagnosticCode
 const TRANSLATION_DIFFERS = 'translation-differs' satisfies DiagnosticCode
 const FOR_PERSON = 'forPerson' satisfies keyof LanguageVerdict
+/** The lists missing_words names as having no room left, by its answer's own key: what waits for a person to make room. */
+const NO_ROOM = 'noRoom' satisfies keyof WordsLeft
 
 /**
  * What somebody asks an agent to do with a report, each in the order that
@@ -285,28 +298,46 @@ export const PROMPTS = {
   },
   translate_a_report: {
     title: 'Translate a report',
-    description: 'Write a report’s words in a language it declares, or one to add, word by word, keyed as the format keys them.',
+    description:
+      'Write a report’s words in a language it declares, or one to add: asked for what the language lacks as Formancy Report asks a model, the answer read by the same reader and applied as one edit.',
     args: { language: z.string().min(1).describe('The language, as a BCP 47 tag: fr-CH, it-CH, en-GB.') },
-    text: (language: string): readonly string[] => {
+    /** The prompt's lines for `language`; `saves` where the server registers save_draft, which the last step then names. */
+    text: (language: string, saves = false): readonly string[] => {
       const [add, word, expression] = translationSteps(language, PLACEHOLDERS).map((step) => JSON.stringify(step))
+      const shown = saves
+        ? '9. Show the person the translations; then, where the report is a template’s draft, save it with `save_draft` from the version `read_draft` answered.'
+        : '9. Show the person the translations before the report is used.'
       return [
         `Translate this report into ${language}.`,
         '',
         'A Formancy Report is translated word by word: each word is keyed by its exact text in the report’s own language, and an',
-        'expression that prints words by its source. A key of your own is refused. Work this way:',
+        'expression that prints words by its source. You are asked for them exactly as Formancy Report asks a model, and your answer is',
+        'read by the same reader. Work this way:',
         '',
         `1. Call \`validate_report\`. If the report declares no translation for ${language}, call \`apply_commands\` with`,
         `   ${String(add)} and the hash it answered.`,
-        `2. Read the ${WORD_MISSING} diagnostics listed under ${language}: each is a word or an expression the language lacks, at its path.`,
-        `   Leave out every one \`validate_report\` lists in ${FOR_PERSON} for ${language}: it stands in the payment part, which prints on the`,
-        '   QR-bill’s slip and is encoded in the code a bank reads, so a person writes it. Never translate it; name each to the person.',
-        '3. Call `apply_commands` once, with every translation in one list and the hash the last answer gave: for a word,',
+        `2. Call \`missing_words\` with the report and ${language}. It answers a request -- each word and expression the language lacks,`,
+        '   under a key of its own, with where it stands and what an expression gives and reads -- and the briefing that says how to',
+        `   answer it. It never asks for what it lists in ${FOR_PERSON}: that stands in the payment part, which prints on the QR-bill’s slip`,
+        '   and is encoded in the code a bank reads, so a person writes it. Never translate it; name each to the person.',
+        '3. Answer the request as the briefing says: one JSON object, a text for each key, and "" for one you are unsure of.',
+        '4. Call `propose_translation` with the report, the language, your answer and the hash `missing_words` answered. It answers the',
+        '   commands that stand and the expectedHash they are applied with, and each entry it refused or dropped, with why.',
+        '5. Call `apply_commands` with those commands, as they are, and that expectedHash.',
+        '6. Call `missing_words` again, on the report `apply_commands` answered, and go on from step 3: what was left for later,',
+        '   left empty or refused is asked again.',
+        '   Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice,',
+        `   and nothing is left for later but what ${NO_ROOM} has no room for; otherwise go on from step 3.`,
+        `   Name what you stopped at to the person, beside what ${FOR_PERSON} lists, and what ${NO_ROOM} has no room for`,
+        '   as waiting until a person makes room in that list.',
+        `7. If \`missing_words\` refuses the request as request-too-large, translate a few of the ${WORD_MISSING} diagnostics`,
+        `   \`validate_report\` lists under ${language} by hand, with \`apply_commands\`: for a word,`,
         `   ${String(word)},`,
-        `   and for an expression, ${String(expression)}.`,
-        `4. Call \`validate_report\` again. A ${TRANSLATION_DIFFERS} error means a translated expression prints another type or reads`,
+        `   and for an expression, ${String(expression)}. Then ask again.`,
+        `8. Call \`validate_report\`. A ${TRANSLATION_DIFFERS} error means a translated expression prints another type or reads`,
         `   other members than its source: write it again. Stop when nothing is listed under ${language} but what ${FOR_PERSON} names,`,
-        '   and name those to the person.',
-        '5. Show the person the translations before the report is used.',
+        `   what step 6 left to the person and what ${NO_ROOM} has no room for, and name those to the person.`,
+        shown,
       ]
     },
   },
@@ -317,8 +348,8 @@ export interface ReportMcpOptions {
   /**
    * Report's server, asked through report-client as the person whose token
    * the client sends: given, the four tools that ask it are registered
-   * beside the five that need nothing; absent, they are not, and the
-   * instructions say why.
+   * beside those that need nothing, and the translate prompt ends with a
+   * save; absent, they are not, and the instructions say why.
    */
   readonly client?: ReportClient
 }
@@ -336,7 +367,7 @@ function instructionsFor(client: ReportClient | undefined): string {
     client === undefined
       ? `The tools that read and save a template’s draft on Report’s server -- ${named} -- are not registered: this server was started without ${String(url)} and ${String(token)}. Set both, Report’s server’s base URL and a secret reference to the person’s token at their host, env:NAME or file:/absolute/path, and start it again; the tools above need neither.`
       : `${named} ask Report’s server as the person whose token this server was given: what save_draft saves is saved as them, and nothing here publishes.`
-  return `Formancy Report’s own checks for a report template: call describe_format before writing one, validate_report after every change, and render_check before showing it to anyone. ${server}`
+  return `Formancy Report’s own checks for a report template: call describe_format before writing one, validate_report after every change, and render_check before showing it to anyone; to translate one, missing_words asks what a language lacks, as Formancy Report asks a model, and propose_translation reads your answer into the commands apply_commands applies. ${server}`
 }
 
 /** Formancy Report's MCP server: the tools that need nothing, those that ask Report's server where `options` give one, and the prompts. Connect it to a transport to serve it. */
@@ -345,15 +376,15 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
   const server = new McpServer({ name: 'formancy-report', version: PACKAGE_VERSION }, { instructions: instructionsFor(client) })
 
   server.registerTool('describe_format', { description: TOOL_DEFINITIONS.describe_format, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK }, () =>
-    respond(describeFormat()),
+    asSent(describeFormat()),
   )
   server.registerTool(
     'validate_report',
     { description: TOOL_DEFINITIONS.validate_report, inputSchema: { report: REPORT }, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK },
-    ({ report }) => respond(checkReport(report)),
+    ({ report }) => asSent(checkReport(report)),
   )
   server.registerTool('describe_commands', { description: TOOL_DEFINITIONS.describe_commands, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK }, () =>
-    respond(listCommands()),
+    asSent(listCommands()),
   )
   server.registerTool(
     'apply_commands',
@@ -363,7 +394,7 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
       outputSchema: RESULT_SHAPE,
       annotations: LOCAL_CHECK,
     },
-    ({ report, commands, expectedHash }) => respond(applyCommands(report, commands, expectedHash)),
+    ({ report, commands, expectedHash }) => asSent(applyCommands(report, commands, expectedHash)),
   )
   server.registerTool(
     'render_check',
@@ -374,7 +405,22 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
       annotations: LOCAL_CHECK,
     },
     async ({ report, data, parameters, locale, timeZone, mode, assets }, { signal }) =>
-      respond(await renderCheck({ report, data, parameters, locale, timeZone, mode, assets }, signal)),
+      asSent(await renderCheck({ report, data, parameters, locale, timeZone, mode, assets }, signal)),
+  )
+  server.registerTool(
+    'missing_words',
+    { description: TOOL_DEFINITIONS.missing_words, inputSchema: { report: REPORT, language: LANGUAGE }, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK },
+    ({ report, language }) => asSent(missingWordsRequest(report, language)),
+  )
+  server.registerTool(
+    'propose_translation',
+    {
+      description: TOOL_DEFINITIONS.propose_translation,
+      inputSchema: { report: REPORT, language: LANGUAGE, answer: ANSWER, expectedHash: REQUEST_HASH },
+      outputSchema: RESULT_SHAPE,
+      annotations: LOCAL_CHECK,
+    },
+    ({ report, language, answer, expectedHash }) => asSent(translationProposal(report, language, answer, expectedHash)),
   )
   if (client !== undefined) registerServerTools(server, client)
 
@@ -383,7 +429,7 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
     asked(write.text(description)),
   )
   server.registerPrompt('translate_a_report', { title: translate.title, description: translate.description, argsSchema: translate.args }, ({ language }) =>
-    asked(translate.text(language)),
+    asked(translate.text(language, client !== undefined)),
   )
 
   return server
@@ -392,15 +438,15 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
 /** The four tools that ask Report's server through `client`, each with its arguments, the envelope and what it says it changes and reaches. */
 function registerServerTools(server: McpServer, client: ReportClient): void {
   server.registerTool('whoami', { description: TOOL_DEFINITIONS.whoami, outputSchema: RESULT_SHAPE, annotations: SERVER_READ }, async () =>
-    respond(await whoAmI(client)),
+    asSent(await whoAmI(client)),
   )
   server.registerTool('list_templates', { description: TOOL_DEFINITIONS.list_templates, outputSchema: RESULT_SHAPE, annotations: SERVER_READ }, async () =>
-    respond(await listTemplates(client)),
+    asSent(await listTemplates(client)),
   )
   server.registerTool(
     'read_draft',
     { description: TOOL_DEFINITIONS.read_draft, inputSchema: { template: TEMPLATE }, outputSchema: RESULT_SHAPE, annotations: SERVER_READ },
-    async ({ template }) => respond(await readDraft(client, template)),
+    async ({ template }) => asSent(await readDraft(client, template)),
   )
   server.registerTool(
     'save_draft',
@@ -410,7 +456,7 @@ function registerServerTools(server: McpServer, client: ReportClient): void {
       outputSchema: RESULT_SHAPE,
       annotations: SERVER_WRITE,
     },
-    async ({ template, report, from }) => respond(await saveDraft(client, template, report, from)),
+    async ({ template, report, from }) => asSent(await saveDraft(client, template, report, from)),
   )
 }
 

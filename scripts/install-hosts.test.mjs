@@ -52,6 +52,7 @@ const manifests = new Map([
     '@formancy/report-mcp',
     {
       dependencies: {
+        '@formancy/report-ai': '0.1.0',
         '@formancy/report-client': '0.1.0',
         '@formancy/report-core': '0.1.0',
         '@formancy/report-render-pdf': '0.1.0',
@@ -155,12 +156,12 @@ describe('the projects the gate installs', () => {
   })
 
   // The MCP's host is a Node host with report-mcp and what it declares --
-  // the runtime and the renderer, since its render check (0089), and the
-  // client and server-core, since its server half -- and the packed server
-  // beside it, with what that declares, report-ai among it, whose
-  // briefings the server asks a model under (0084), so that the bin saves a
-  // draft to the server a person's host runs, as the server's own host asks
-  // it;
+  // the runtime and the renderer, since its render check (0089), the
+  // client and server-core, since its server half, and report-ai, since
+  // its translation (0085) -- and the packed server beside it, with what
+  // that declares, report-ai among it, whose briefings the server asks a
+  // model under (0084), so that the bin saves a draft to the server a
+  // person's host runs, as the server's own host asks it;
   // nothing else, so an MCP that imported a builder without declaring it
   // fails there, where the Node host would pass it. The SDK's client beside
   // it is the release report-mcp declares, read from its manifest, so the

@@ -2465,7 +2465,7 @@
       ]
     },
     "0056": {
-      "reviewed": "sha256:c1ca8d13c532b78a772dd9d1867b33a6d91500e5b77ecdca89c818e1d68390c2",
+      "reviewed": "sha256:154a070da045a8238ee6cf580b3047f129e1a82ff3f69a4f9c77fd3ee1b8e74e",
       "limitations": [
         {
           "area": "release",
@@ -3640,7 +3640,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:355d2b8beb60b202d1bdc9143dc0953f61b35690e0df83d3713da67632add1e3",
+      "reviewed": "sha256:be6eea32f3e9136d3b3c0bbfc67f7e021fa94244f4655e38bbe3c345160a740b",
       "limitations": [
         {
           "area": "server",
@@ -3701,7 +3701,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:cf3dc97c43d6b0296749594855adde28ed834e123f70b2ef252261dbd5db6e03",
+      "reviewed": "sha256:ad344fa51c090e88a2fa1b511363a6c9ba6b42dd3ce543a70baf6f89df64537d",
       "limitations": [
         {
           "area": "editing",
@@ -3763,7 +3763,7 @@
       ]
     },
     "0086": {
-      "reviewed": "sha256:0f5cdee1e57d9a61595cd180c684f3e281e522db509127f2798e0af1c7899d39",
+      "reviewed": "sha256:1164c9622ad6e2b6161a8f91b6b74eafd114672d546fa5dc2b8f99203d9ee1dc",
       "limitations": [
         {
           "area": "builders",
@@ -3817,7 +3817,7 @@
       ]
     },
     "0088": {
-      "reviewed": "sha256:20e8fe2a221dec8a52fabcd84edbfe85053bd0e18ed096b213bf91868ff10f53",
+      "reviewed": "sha256:ec2df8cdd5e0557da397f677d04a36442ab373f71fedb84de33a1eea4afdf820",
       "limitations": [
         {
           "area": "release",
@@ -3906,6 +3906,40 @@
         {
           "area": "testing",
           "says": "The MCP's bin has been launched by the SDK's stdio client alone, in the install gate and by hand on Windows, and by no agent's client, so whether a given client launches it is that client's."
+        },
+        {
+          "area": "editing",
+          "says": "propose_translation reads an agent's answer only against the report missing_words was asked of, by the hash it answered: an agent that edits the report between the two is refused stale-document and asks again, where a builder proposes an answer it holds on the report as it stands.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "missing_words answers report-ai's briefing beside every request it asks, twice in a client that shows an answer's text and its structure."
+        },
+        {
+          "area": "editing",
+          "says": "A proposal whose data is past MAX_ANSWER_BYTES, 256 KiB as JSON, is refused whole, so a proposal of long texts comes to nothing until the agent answers fewer keys at once; no size refuses missing_words, whose answer comes near megabytes only where the payment part's message holds runs no render prints, and which a test proves fits the line a client's stdio transport reads for every answer the format allows.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A total an e-invoice's XML holds that its page does not print refuses save_draft as an error of the report's own and is named for no person, since printing it is the page's, the agent's work; an error at one of the e-invoice's terms is named for the person, in personErrors.",
+          "heldBy": "packages/report-mcp/src/drafts.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "missing_words hands a coding agent's own model what report-ai's request hands a host's model -- the template's words, where each stands by its components' and columns' ids, and the language's words so far -- and forPerson besides, the payment part's words with their first places, from the report the agent passed in, under the terms of whichever provider the agent's client uses.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "missing_words and propose_translation name a payment-part word by MAX_PLACES of its places, the payment part's first, and a count of the rest, so the person is sent to validate_report, which lists every place, to find the others.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and nothing is left for later but what a list has no room for, and name those to the person, what waits for room as waiting until a person makes room in that list, so a language an agent translated may still lack words a person writes or makes room for.",
+          "heldBy": "packages/report-mcp/src/server.test.ts"
         }
       ]
     },

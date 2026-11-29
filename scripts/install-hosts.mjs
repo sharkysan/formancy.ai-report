@@ -156,7 +156,7 @@ export const HOSTS = {
   // A coding agent's client launching Report's MCP server (0088): Node's
   // types, report-mcp and what it declares -- the runtime and the renderer
   // since its render check (0089), the client and server-core since its
-  // server half -- the server `with` it, with what that declares, as the
+  // server half, report-ai since its translation (0085) -- the server `with` it, with what that declares, as the
   // server a person's host runs, and the SDK's client `alongside` it at the
   // release report-mcp declares, as a client holds one, so an MCP that
   // imported a package nothing here declares -- a builder, the data

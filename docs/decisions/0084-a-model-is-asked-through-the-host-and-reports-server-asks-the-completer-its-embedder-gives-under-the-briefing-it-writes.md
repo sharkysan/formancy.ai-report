@@ -133,7 +133,9 @@
     word of what was asked. `apps/pages/src/limits.test.ts` holds that the
     published packages beside report-ai that take it are
     report-builder-core and report-server, the server calling of it its
-    briefings and its bound alone.
+    briefings and its bound alone, and, since 0088's paragraph of
+    2026-11-29, report-mcp, its request, its bound on places, its
+    briefing's digest, its reader and its proposal alone.
   - **Seen failing** on 28 November 2026, each fault planted and put back:
     the briefing taken from the body (one case in the use cases' suite,
     one in the routes'); the kind looked up by `in` (one); the digest

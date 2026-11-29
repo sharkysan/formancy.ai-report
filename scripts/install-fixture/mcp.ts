@@ -21,7 +21,13 @@
  * as isError; the quotation is render-checked, its firm's mark passed as
  * base64 bytes with its digest, and its title read back from page 1 of the
  * PDF the packed renderer drew and the packed PDF.js read, no byte of the
- * PDF in the answer; and the server says the version the tarball carries.
+ * PDF in the answer; the quotation's French is asked for through
+ * missing_words, under the briefing the packed report-ai pins, answered
+ * as a model would answer it, read by propose_translation into one batch
+ * and applied by apply_commands with the hash it answers, so that the
+ * report-ai report-mcp declares resolves from its tarball in this host
+ * and reads an answer there; and the server says the version the tarball
+ * carries.
  * Launched with one setting alone, it stops with one line and exit 1.
  * Launched with both, beside the packed server made in this process and
  * listening on a socket, it lists the four tools that ask that server
@@ -42,9 +48,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { briefingDigest } from '@formancy/report-ai'
 import { SERVER_TOOLS, TOOL_DEFINITIONS } from '@formancy/report-mcp'
 import { createReportServer, createReportVerifier, openFileTemplateStore } from '@formancy/report-server'
-import { emptyReport, reportHash } from '@formancy/report-spec'
+import { emptyReport, reportHash, reportIn } from '@formancy/report-spec'
+import type { ReportDefinition } from '@formancy/report-spec'
 import { logo, quotation, quotationData } from './quotation.js'
 
 const installed = join('node_modules', '@formancy', 'report-mcp')
@@ -131,11 +139,62 @@ async function withNoSetting(): Promise<string> {
         `render_check did not read the quotation's title back from page 1 of its PDF: ${JSON.stringify(rendered.structuredContent).slice(0, 400)}`,
       )
     if ((rendered.content ?? []).some(({ text }) => text?.includes('%PDF') === true)) throw new Error("render_check answered the PDF's bytes")
-    return `with no setting ${names.join(', ')}, each read-only, an empty report validated and a title applied, a stale hash refused, the quotation render-checked to ${String(pages.length)} page reading "${pages[0].lines[0]}"`
+
+    const french = await translatedByTheAgent(client)
+    return `with no setting ${names.join(', ')}, each read-only, an empty report validated and a title applied, a stale hash refused, the quotation render-checked to ${String(pages.length)} page reading "${pages[0].lines[0]}", ${french}`
   } finally {
     await client.close()
   }
 }
+/**
+ * The quotation's French, as an agent translates it through the packed bin:
+ * the language added, its missing words asked for under report-ai's
+ * briefing, each answered -- the title in French and every other word in
+ * capitals, so that what landed is told from what was asked -- read into a
+ * batch and applied as one edit against the hash it answers. What it
+ * showed, for the line the gate prints.
+ */
+async function translatedByTheAgent(client: Client): Promise<string> {
+  const call = async (name: string, args: Record<string, unknown>) => (await client.callTool({ name, arguments: args })) as Answer
+  const added = (await call('apply_commands', { report: quotation, commands: [{ command: 'addLanguage', args: ['fr-CH'] }] })).structuredContent?.data
+  const report = added?.['report'] as ReportDefinition | undefined
+  if (report === undefined) throw new Error('apply_commands did not add French to the quotation')
+
+  const asked = await call('missing_words', { report, language: 'fr-CH' })
+  const request = asked.structuredContent?.data as
+    | {
+        readonly hash?: string
+        readonly briefing?: { readonly digest?: string }
+        readonly request?: { readonly into: string; readonly words: readonly { readonly key: string; readonly source: string }[] }
+      }
+    | undefined
+  if (asked.isError === true || request?.request === undefined || request.hash !== reportHash(report))
+    throw new Error(`missing_words did not ask for the quotation's French: ${JSON.stringify(asked.structuredContent).slice(0, 400)}`)
+  if (request.briefing?.digest !== briefingDigest('translation')) throw new Error("missing_words answered another briefing than the packed report-ai's")
+  const words = Object.fromEntries(request.request.words.map(({ key, source }) => [key, source === 'Offerte' ? 'Offre' : source.toUpperCase()]))
+
+  const proposed = await call('propose_translation', {
+    report,
+    language: 'fr-CH',
+    answer: { into: 'fr-CH', words, expressions: {} },
+    expectedHash: request.hash,
+  })
+  const batch = proposed.structuredContent?.data as
+    { readonly commands?: readonly unknown[]; readonly expectedHash?: string; readonly refused?: readonly unknown[] } | undefined
+  if (proposed.isError === true || batch?.commands?.length !== request.request.words.length || batch.refused?.length !== 0)
+    throw new Error(`propose_translation did not propose every word: ${JSON.stringify(proposed.structuredContent).slice(0, 400)}`)
+
+  const applied = await call('apply_commands', { report, commands: batch.commands, expectedHash: batch.expectedHash })
+  const done = applied.structuredContent?.data as
+    { readonly report?: ReportDefinition; readonly languages?: readonly { readonly diagnostics: readonly { readonly code: string }[] }[] } | undefined
+  if (applied.isError === true || done?.report === undefined) throw new Error('apply_commands did not apply the batch propose_translation answered')
+  const title = reportIn(done.report, 'fr-CH').title
+  if (title !== 'Offre') throw new Error(`the French title is ${title}`)
+  const lacking = (done.languages ?? []).flatMap(({ diagnostics }) => diagnostics.filter(({ code }) => code === 'word-missing'))
+  if (lacking.length !== 0) throw new Error(`the French still lacks ${String(lacking.length)} words`)
+  return `its French asked for through missing_words, ${String(batch.commands.length)} words proposed by propose_translation and applied as one edit, the French title ${title}`
+}
+
 const localSaid = await withNoSetting()
 
 // The server half: the packed server in this process, on a socket of its

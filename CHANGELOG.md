@@ -10,6 +10,62 @@ later.
 
 ## Unreleased
 
+**A coding agent is asked for a language's missing words exactly as
+report-ai asks a model, and its answer is read by report-ai's own reader,
+through `@formancy/report-mcp`'s new `missing_words` and
+`propose_translation`**
+([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+[0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
+The translate prompt had an agent read `word-missing` and write each
+translation by hand, a second way to ask for a language's words, with no
+keys, no places, no expression's type and reads, and texts held by the
+validator alone, where a builder's model's are held to the characters a
+report prints, a word's spaces and the compiler. `missing_words` answers
+report-ai's `translationRequest` for a language the report declares --
+each word and expression it lacks under a key of the request's own, where
+it stands, what an expression gives and reads, and the language's words
+so far -- with the briefing a model answers under and its digest, what a
+later request asks, the lists with no room left, the payment part's
+words, which a person writes and are never asked, each by `MAX_PLACES` of
+its places, the payment part's first, and a count of the rest, and the report's hash; where nothing can
+be asked it answers neither request nor briefing, and says how many words
+a language with no room left still lacks.
+`propose_translation` reads the agent's answer by `readAnswer` and
+`checkTranslation` against that request, holds it by `proposeTranslation`,
+and answers the commands that stand, which `apply_commands` applies as
+one edit with the hash it answers, and every entry refused, dropped or
+left empty, with why; never as an error for a refused entry, and a
+decline as one, without echoing its reason. It takes the hash
+`missing_words` answered, and refuses another report, or a hash that is no
+string, `stale-document`, since a key names an entry of that request
+alone and would otherwise land a text on another word. A request past
+`MAX_MODEL_REQUEST_BYTES` is refused as report-ai refuses it, and every
+request report-ai sends is answered whole: no size refuses `missing_words`,
+where the bound of a render check's data had refused the largest request
+report-ai sends, and a test proves that every answer the format allows
+fits the line a client's stdio transport reads; a proposal's data stays
+held to `MAX_ANSWER_BYTES`. The briefing
+rides in every `missing_words` answer, the one place every agent asked
+for the words reads. The translate prompt now leads through
+`missing_words`, the answer, `propose_translation` and `apply_commands`,
+asked again until all that is asked is what the agent left empty or saw
+refused the same way twice and nothing is left for later but what a list
+has no room for, which it names to the person beside the payment part's
+words, what waits for room as waiting until a person makes room in that
+list, then `validate_report`, and a save where
+`save_draft` is registered. report-mcp
+now depends on report-ai, which brings nothing from npm it did not install
+already. After #116's review: a save refused for a total an e-invoice's XML
+holds and its page does not print no longer names a person, since
+printing it is the agent's work -- a category's total had been named for
+the person, the invoice's own for nobody -- and the errors a person fixes
+in a refused save's data are `personErrors`, where they were `forPerson`,
+the name the words a person writes hold beside them; after #120's review,
+each of report-core's e-invoice codes is classified, so that a new one
+does not compile until it is. The start page's
+guard of "No changes described in words in the builders" now holds
+report-mcp to report-ai's translation too, by the values it calls.
+
 **Both builders draw a model's translation for a person to review word by
 word, and the shared scenarios hold them to it**
 ([0086](docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
@@ -155,7 +211,7 @@ the person, `savedBy` their subject, with whatever their roles allow. It
 mints, refreshes, writes and logs no token, keeps no image, and never
 publishes; the routes it asks are `MCP_ROUTES`. Both settings or neither:
 one without the other, or a token pasted where its reference goes, stops
-the bin with one line that quotes no value; with neither, the five tools
+the bin with one line that quotes no value; with neither, the tools
 that need nothing are the only ones, and the server's instructions say
 why the four are missing. An answer of the server it cannot read is said,
 by its route and its status, and never guessed at. report-mcp now depends

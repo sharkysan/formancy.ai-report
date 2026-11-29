@@ -797,6 +797,31 @@ proposal: keys the request asked, strings, the language asked, what the
 format and the compiler accept, never a command but the two that write a
 translation. What a steered text says is caught by the reviewer alone.
 
+A coding agent is asked the same request through report-mcp's
+`missing_words`, and its answer read by the same reader through
+`propose_translation`
+([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+2026-11-29): the same checks hold it, and nobody but the agent's person
+reviews it, since the agent applies the commands itself. The template's
+words leave for whichever provider the agent's client uses. The request is
+made again of the report each call is given and an answer read only
+against the report whose hash `missing_words` answered, so an agent that
+edited the report between the two asks again. Every request report-ai
+sends a model is answered whole: no size refuses `missing_words`, whose
+answer is the request and what the format bounds beside it, a
+payment-part word named by `MAX_PLACES` of its places and a count of the
+rest; `translation.test.ts` proves every answer the format allows fits
+the line a client's stdio transport reads. An answer comes near
+megabytes only where the payment part's message holds runs no render
+prints, and what an ordinary answer costs a model's context is its
+request, twice in a client that shows the text and the structure. The
+proof's guard of the places a word stands at misses a new optional key on
+a kind it has, which the buffer's slack, over a mebibyte, is left to
+take. An agent stops at the words it
+left empty or saw refused twice, and at those a list has no room for,
+and names them to the person, so a language it translated may still
+lack words a person writes or makes room for.
+
 ### Tax and invoicing law nobody here checks
 
 The euro invoice's samples print each country's standard VAT rate as one
