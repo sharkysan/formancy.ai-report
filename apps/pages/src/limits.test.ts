@@ -214,8 +214,8 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // report-builder-core (0086), and report-mcp (0088); what the editor
   // model's source calls of report-ai is the translation's run and
   // proposal and a stop, and what report-mcp's calls is the translation's
-  // request, its bounds, its briefing and its digest, and its reader and
-  // proposal, which an
+  // request, its bound on places, its briefing's digest, and its reader
+  // and proposal, which an
   // agent's own model answers outside the builders -- neither the turn
   // itself, `askChecked`, with which it could ask a kind of its own; and
   // report-ai asks a model for a language's missing words and nothing
@@ -240,13 +240,11 @@ describe('what the start page says Formancy Report does not do yet', () => {
     ])
     expect(valuesFrom('report-builder-core', '@formancy/report-ai')).toEqual(['createStop', 'proposeTranslation', 'translateMissing'])
     expect(valuesFrom('report-mcp', '@formancy/report-ai')).toEqual([
-      'MAX_MODEL_REQUEST_BYTES',
       'MAX_PLACES',
       'briefingDigest',
       'checkTranslation',
       'proposeTranslation',
       'readAnswer',
-      'translationBriefing',
       'translationRequest',
     ])
   })

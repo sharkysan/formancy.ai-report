@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
+import { serializeMessage, STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import {
   briefingDigest,
   checkTranslation,
@@ -15,28 +15,31 @@ import { addLanguage, languageDiagnostics, MAX_BATCH_COMMANDS, missingWords, tra
 import { INVOICE, QUOTATION, SALES_REPORT, STARTERS } from '@formancy/report-corpus'
 import {
   emptyReport,
+  isLocale,
+  MAX_CHART_SERIES,
+  MAX_COLUMNS,
   MAX_EXPRESSION_LENGTH,
+  MAX_FOOTER_ROWS,
   MAX_INLINES,
+  MAX_NESTING_DEPTH,
+  MAX_REGION_COMPONENTS,
+  MAX_TABLE_COLUMNS,
   MAX_TEXT_LENGTH,
   MAX_WORDS,
+  REGION_NAMES,
   reportHash,
   reportIn,
   reportWords,
+  validateReport,
+  walkComponents,
   wordExpressionSites,
 } from '@formancy/report-spec'
-import type { ReportDefinition } from '@formancy/report-spec'
+import type { Component, ComponentKind, Inline, ReportDefinition, TableFooterRow } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { applyCommands, asSent, bytesOf, MAX_ANSWER_BYTES } from './tools.js'
 import type { ToolResult } from './tools.js'
-import {
-  LONGEST_PLACE,
-  MAX_WORDS_ANSWER_BYTES,
-  missingWordsRequest,
-  translationProposal,
-  withinAnswer,
-  WORDS_ENVELOPE_BYTES,
-  wordsEnvelope,
-} from './translation.js'
+import { missingWordsRequest, translationProposal, withinAnswer, wordsAnswer } from './translation.js'
+import type { PersonsWord } from './translation.js'
 
 /**
  * `missing_words` and `propose_translation` as plain functions (0085,
@@ -80,12 +83,11 @@ function withLanguage(report: ReportDefinition): { readonly report: ReportDefini
  * finds it at, and how many more -- every place being validate_report's,
  * which lists them all (#117's review, N1).
  */
-const named = ({ kind, source, paths }: { readonly kind: string; readonly source: string; readonly paths: readonly string[] }) => ({
-  kind,
-  source,
-  places: paths.slice(0, MAX_PLACES),
-  otherPlaces: Math.max(0, paths.length - MAX_PLACES),
-})
+const named = ({ kind, source, paths }: { readonly kind: string; readonly source: string; readonly paths: readonly string[] }) => {
+  // The payment part's place first, where the person writes the word, and then the others in document order (N4).
+  const ordered = [...paths.filter((path) => path.startsWith('/paymentPart/')), ...paths.filter((path) => !path.startsWith('/paymentPart/'))]
+  return { kind, source, places: ordered.slice(0, MAX_PLACES), otherPlaces: Math.max(0, paths.length - MAX_PLACES) }
+}
 
 /** report-ai's request for `locale` in `report`, as the builders' run makes it. */
 function requestOf(report: ReportDefinition, locale: string): TranslationRequest {
@@ -226,49 +228,102 @@ describe('missing_words', () => {
   // runs, its longest body exactly MAX_MODEL_REQUEST_BYTES, the reviewer's
   // shape of #117 -- is answered whole: held to MAX_ANSWER_BYTES, the bound
   // of a render check's data, its answer was refused, though report-ai
-  // would ask a model the very request (F1). The bound missing_words is
-  // held to is derived from report-ai's, so the two cannot disagree.
-  test('answers the largest request report-ai sends whole, within the bound derived from report-ai’s', () => {
+  // would ask a model the very request (F1). No bound refuses it now, and
+  // its line is within the one every answer the format allows fits.
+  test('answers the largest request report-ai sends whole, in a line no longer than the proof’s', () => {
     const { report, locale } = atTheRequestBound()
     expect(requestOf(report, locale).bytes).toBe(MAX_MODEL_REQUEST_BYTES)
     const result = missingWordsRequest(report, locale)
     expect(result.ok).toBe(true)
     expect(bytesOf(result.data)).toBeGreaterThan(MAX_ANSWER_BYTES)
-    expect(bytesOf(asSent(result))).toBeLessThanOrEqual(MAX_WORDS_ANSWER_BYTES)
+    expect(lineOf(result)).toBeLessThanOrEqual(longestLine())
   })
 
-  // The bound is report-ai's request, which the answer holds twice, as the
-  // structure and inside the text, each no longer than the body report-ai
-  // measures, and everything else the answer holds at the largest the
-  // format allows, as the SDK sends it: a bound typed here would one day
-  // disagree with report-ai's, and refuse a request it sends. And it is
-  // within what the transport carries, so that no answer it allows ends a
-  // client's session (0088).
-  test('derives its bound from report-ai’s and the largest envelope, within what the transport carries', () => {
-    expect(MAX_WORDS_ANSWER_BYTES).toBe(2 * MAX_MODEL_REQUEST_BYTES + WORDS_ENVELOPE_BYTES)
-    // Worked out from two small answers as the bin starts, it is the largest answer built whole.
-    expect(WORDS_ENVELOPE_BYTES).toBe(wordsEnvelope(Math.max(MAX_TEXT_LENGTH, MAX_EXPRESSION_LENGTH)))
-    expect(WORDS_ENVELOPE_BYTES).toBeGreaterThan(2 * bytesOf(translationBriefing()))
-    expect(MAX_WORDS_ANSWER_BYTES).toBeLessThanOrEqual(STDIO_DEFAULT_MAX_BUFFER_SIZE)
-    // The longest place is the format's, derived from its bounds: no word of any report the corpus holds stands deeper.
-    const places = STARTERS.flatMap(({ report }) => [...reportWords(report), ...wordExpressionSites(report)].map(({ path }) => path))
-    expect(places.length).toBeGreaterThan(100)
-    expect(Math.max(...places.map((path) => path.length))).toBeLessThanOrEqual(LONGEST_PLACE.length)
+  // No bound refuses missing_words, so what holds it is this: the request
+  // report-ai sends, at most MAX_MODEL_REQUEST_BYTES, is in the line twice,
+  // as the structure and inside the text, each no longer than the body
+  // report-ai measures; and everything beside it, built by wordsAnswer
+  // itself at the largest the format allows, fits with it in the line the
+  // client's stdio transport reads, so that no answer ends a client's
+  // session. The worst payment part the format admits is answered within
+  // it (#117's review, F2, F3, N6).
+  test('fits every answer the format allows in the line the client’s stdio transport reads', () => {
+    expect(longestLine()).toBeLessThanOrEqual(STDIO_DEFAULT_MAX_BUFFER_SIZE)
+    // The slack the proof leaves, which a place it does not foresee could take: a new optional key on a kind (0088).
+    expect(STDIO_DEFAULT_MAX_BUFFER_SIZE - longestLine()).toBeGreaterThan(1024 * 1024)
+    const { report, locale } = worstPaymentPart()
+    expect(validateReport(report).valid).toBe(true)
+    const result = missingWordsRequest(report, locale)
+    expect(result.ok).toBe(true)
+    expect(dataOf<Asked>(result).forPerson).toHaveLength(MAX_INLINES)
+    expect(lineOf(result)).toBeLessThanOrEqual(longestLine())
+  })
+
+  // The proof writes every character of a source as JSON writes the worst
+  // of them, six bytes in the structure and seven in the text, which
+  // escapes the structure's backslash again: a character costing more
+  // would take an answer past it. Each kind JSON writes otherwise -- a
+  // quote, a backslash, a line break, another control, a lone surrogate,
+  // U+FFFF, U+2028 -- costs no more, and the longest locale is one LOCALE
+  // admits.
+  test('counts every character of a source at the most it costs in the line, and the longest locale LOCALE admits', () => {
+    const cost = (code: number): number => lineOf(sourced(`x${String.fromCharCode(code)}`)) - lineOf(sourced('x'))
+    expect(cost(0)).toBe(13)
+    for (const code of [0x22, 0x5c, 0x0a, 0x0b, 0xd800, 0xffff, 0x2028]) expect(cost(code), code.toString(16)).toBeLessThanOrEqual(cost(0))
+    expect(isLocale(LONGEST_LOCALE)).toBe(true)
+    expect(isLocale(`${LONGEST_LOCALE}x`)).toBe(false)
+  })
+
+  // The proof counts each place at LONGEST_PLACE, derived from the
+  // format's bounds and report-spec's walk of a report's words: a place it
+  // did not foresee would go uncounted. Every kind, typed over the
+  // format's kinds so that a kind added does not compile here until it has
+  // a fixture, holds a word at every place it can at its last index, nested
+  // as deep as the format nests, at the last column, in the longest
+  // region; and every place's own part, after its component, is no longer
+  // than LONGEST_PLACE's, the longest of them exactly as long. What it
+  // misses is a new optional key on a kind it has (#117's review, F4).
+  test('holds every place a word can stand at, of every kind, to LONGEST_PLACE', () => {
+    let longest = 0
+    for (const [kind, component] of Object.entries(DEEPEST)) {
+      const report = nestedDeepest(component)
+      const at = walkComponents(report).find((location) => location.component === component)?.path ?? ''
+      expect(at.length, kind).toBeGreaterThan(0)
+      expect(at.length, kind).toBeLessThanOrEqual(LONGEST_PREFIX.length)
+      for (const { path } of [...reportWords(report), ...wordExpressionSites(report)]) {
+        if (path === '/title') continue
+        expect(path.startsWith(at), `${kind} ${path}`).toBe(true)
+        const own = path.slice(at.length)
+        longest = Math.max(longest, own.length)
+        expect(own.length, `${kind} ${own}`).toBeLessThanOrEqual(LONGEST_TAIL.length)
+      }
+    }
+    expect(longest).toBe(LONGEST_TAIL.length)
+    // The payment part's places stand outside every region: the deepest of them is no longer.
+    const paid = worstPaymentPart().report
+    expect(Math.max(...[...reportWords(paid), ...wordExpressionSites(paid)].map(({ path }) => path.length))).toBeLessThanOrEqual(LONGEST_PLACE.length)
   })
 
   // A payment-part word that stands in thousands of places was answered
   // with every place, which the request never carries, and took the answer
   // past its bound for a report a save takes (N1): it is named by its first
-  // MAX_PLACES places, as the request names an entry, and a count of the
-  // rest; validate_report lists every one.
+  // MAX_PLACES places, the payment part's first, where the person writes
+  // it, though the walk meets it last (N4), and a count of the rest;
+  // validate_report lists every one.
   test('names a payment-part word by its first MAX_PLACES places and a count of the rest, however often it stands', () => {
     const { report, locale } = slipWordEverywhere(4_000)
     const [slip] = missingWords(report, locale).paymentPart
     expect(slip?.paths).toHaveLength(4_001)
     const result = missingWordsRequest(report, locale)
     expect(result.ok).toBe(true)
+    expect(slip?.paths.at(-1)).toBe('/paymentPart/message/0/text')
     expect(dataOf<Asked>(result).forPerson).toEqual([
-      { kind: 'word', source: 'Rechnung ', places: slip?.paths.slice(0, MAX_PLACES), otherPlaces: 4_001 - MAX_PLACES },
+      {
+        kind: 'word',
+        source: 'Rechnung ',
+        places: ['/paymentPart/message/0/text', ...(slip?.paths.slice(0, MAX_PLACES - 1) ?? [])],
+        otherPlaces: 4_001 - MAX_PLACES,
+      },
     ])
   })
 
@@ -303,6 +358,28 @@ describe('missing_words', () => {
     expect(roomless.summary).toContain(`${locale} lacks ${String(left)} words and expressions, none of which can be asked`)
     expect(roomless.summary).toContain('no room left under MAX_WORDS for more words')
     expect(roomless.summary).not.toMatch(/Nothing to ask|lacks nothing|lacks no word/)
+  })
+
+  // Entries a list has no room for wait for a person to make room, not for
+  // the next batch: said as asked once these land, an agent would answer,
+  // apply and ask again for words no request can ask (N2).
+  test('says what a list with no room leaves until there is room, beside what is asked', () => {
+    const { report: added, locale } = withLanguage(manyWords(SALES_REPORT.report, MAX_BATCH_COMMANDS + 30))
+    let full = added
+    for (const { source } of missingWords(added, locale)
+      .rest.filter(({ kind }) => kind === 'word')
+      .slice(0, MAX_WORDS)) {
+      const outcome = translateWord(full, locale, source, source)
+      if (!outcome.ok) throw new Error(outcome.message)
+      full = outcome.report
+    }
+    const result = missingWordsRequest(full, locale)
+    const { later, noRoom, request } = dataOf<Asked>(result)
+    expect(noRoom).toEqual(['word'])
+    expect(request.expressions.length).toBeGreaterThan(0)
+    expect(later).toBeGreaterThan(0)
+    expect(result.summary).toContain(`and ${String(later)} more are left until there is room for them, or until these land`)
+    expect(result.summary).not.toContain('more are asked once these land')
   })
 
   // A request is made of a report the validator accepts, as the builders'
@@ -351,6 +428,178 @@ function slipWordEverywhere(runs: number): { readonly report: ReportDefinition; 
   }
   const { report } = INVOICE
   return withLanguage({ ...report, regions: { ...report.regions, body: [...report.regions.body, block] } })
+}
+
+/** The bytes of the line the client's stdio transport reads for an answer: the JSON-RPC response with the longest id, as the SDK's `serializeMessage` writes it, which its `ReadBuffer` holds whole before it reads it. */
+function lineOf(result: ToolResult): number {
+  return Buffer.byteLength(serializeMessage({ jsonrpc: '2.0', id: Number.MAX_SAFE_INTEGER, result: asSent(result) }))
+}
+
+/** The longest locale report-spec's `LOCALE` admits: a language of three letters, a script, and a region of three digits. */
+const LONGEST_LOCALE = 'abc-Defg-123'
+
+/** Where the deepest component the format allows stands: the foot of the longest region's list, inside `MAX_NESTING_DEPTH` columns blocks, each at its last column and its list's foot. */
+const LONGEST_PREFIX =
+  `/regions/${REGION_NAMES.reduce((most, name) => (name.length > most.length ? name : most))}/${String(MAX_REGION_COMPONENTS - 1)}` +
+  `/columns/${String(MAX_COLUMNS - 1)}/components/${String(MAX_REGION_COMPONENTS - 1)}`.repeat(MAX_NESTING_DEPTH)
+
+/** The longest place report-spec's walk names inside a component: an expression run in a group footer's last row, at its last cell. */
+const LONGEST_TAIL = `/group/footer/${String(MAX_FOOTER_ROWS - 1)}/cells/${String(MAX_TABLE_COLUMNS - 1)}/value/expression/cel`
+
+/** The longest pointer a word can stand at, which `DEEPEST` holds every kind to. */
+const LONGEST_PLACE = LONGEST_PREFIX + LONGEST_TAIL
+
+/** The longest source a payment-part word can have, the longer of a text's and an expression's bound. */
+const LONGEST_SOURCE = Math.max(MAX_TEXT_LENGTH, MAX_EXPRESSION_LENGTH)
+
+/** missing_words' answer, by wordsAnswer itself, whose one payment-part word is `source`: what one more character of a source costs. */
+const sourced = (source: string): ToolResult =>
+  wordsAnswer({
+    locale: 'fr-CH',
+    hash: reportHash(QUOTATION.report),
+    left: { later: 0, noRoom: [], forPerson: [{ kind: 'word', source, places: [], otherPlaces: 0 }] },
+    asked: { words: 0, expressions: 0 },
+  })
+
+/**
+ * The longest line any missing_words answer can be, by wordsAnswer itself:
+ * the request report-ai sends twice, each no longer than
+ * `MAX_MODEL_REQUEST_BYTES`, and beside it -- in the longer of an answer
+ * that asks and one that asks nothing -- the longest locale, the briefing,
+ * every count at the largest JSON writes exactly, both lists with no room,
+ * and `MAX_INLINES` payment-part words, as many as the message has runs,
+ * each a source of `LONGEST_SOURCE` characters JSON writes at six bytes,
+ * `MAX_PLACES` places at `LONGEST_PLACE` and a count. Built once.
+ */
+const longestLine = (() => {
+  let line: number | undefined
+  return (): number => {
+    if (line !== undefined) return line
+    const word: PersonsWord = {
+      kind: 'expression',
+      source: String.fromCharCode(0).repeat(LONGEST_SOURCE),
+      places: Array.from({ length: MAX_PLACES }, () => LONGEST_PLACE),
+      otherPlaces: Number.MAX_SAFE_INTEGER,
+    }
+    const most = Number.MAX_SAFE_INTEGER
+    const left = { later: most, noRoom: ['word', 'expression'] as const, forPerson: Array.from({ length: MAX_INLINES }, () => word) }
+    const hash = `sha256:${'f'.repeat(64)}`
+    const asking = wordsAnswer({
+      locale: LONGEST_LOCALE,
+      hash,
+      request: { system: translationBriefing(), user: 'null' },
+      left,
+      asked: { words: most, expressions: most },
+    })
+    const nothing = wordsAnswer({ locale: LONGEST_LOCALE, hash, left, asked: { words: 0, expressions: 0 } })
+    line = 2 * MAX_MODEL_REQUEST_BYTES + Math.max(lineOf(asking), lineOf(nothing))
+    return line
+  }
+})()
+
+/**
+ * The invoice in French, its payment part's message the worst the format
+ * admits: `MAX_INLINES - 1` literal runs of `MAX_TEXT_LENGTH` characters,
+ * each a letter and its number and then characters JSON writes at six
+ * bytes, and an expression run of `MAX_EXPRESSION_LENGTH`, a string, which
+ * keeps SIX's rule for a message of literals alone from applying.
+ */
+function worstPaymentPart(): { readonly report: ReportDefinition; readonly locale: string } {
+  const { report } = INVOICE
+  const part = report.paymentPart
+  if (part === undefined) throw new Error('the invoice holds no payment part')
+  const literal = (index: number): Inline => {
+    const tag = `w${String(index).padStart(2, '0')}`
+    return { kind: 'text', text: tag + String.fromCharCode(1).repeat(MAX_TEXT_LENGTH - tag.length) }
+  }
+  const expression: Inline = { kind: 'expression', expression: { cel: `"${'b'.repeat(MAX_EXPRESSION_LENGTH - 2)}"` } }
+  const message = [...Array.from({ length: MAX_INLINES - 1 }, (_, index) => literal(index)), expression]
+  return withLanguage({ ...report, paymentPart: { ...part, message } })
+}
+
+/** A run that prints words, an expression of a string. */
+const WORDS_RUN: Inline = { kind: 'expression', expression: { cel: '"Wort"' } }
+
+/** `count` runs of a paragraph, every one a word, the last an expression run, so that its place is the longest a run has. */
+const runsOf = (count: number): readonly Inline[] => [...Array.from({ length: count - 1 }, (): Inline => ({ kind: 'text', text: 'Wort' })), WORDS_RUN]
+
+/** A table's footer rows, `MAX_FOOTER_ROWS` of them, each a cell of every column, an expression run. */
+const footerRows = (): readonly TableFooterRow[] =>
+  Array.from({ length: MAX_FOOTER_ROWS }, () => ({
+    cells: Array.from({ length: MAX_TABLE_COLUMNS }, (_, cell) => ({ column: `c${String(cell)}`, value: WORDS_RUN })),
+  }))
+
+/** The first component of `kind` the corpus's starters hold: one with no word of its own, taken as it is written. */
+function ofTheCorpus<K extends ComponentKind>(kind: K): Extract<Component, { readonly kind: K }> {
+  for (const { report } of STARTERS)
+    for (const { component } of walkComponents(report)) if (component.kind === kind) return component as Extract<Component, { readonly kind: K }>
+  throw new Error(`no starter holds a component of kind ${kind}`)
+}
+
+/**
+ * A component of every kind, every place report-spec's walk finds a word
+ * at filled, each at its last index: a paragraph's every run, a table's
+ * every column header and value, its group's header runs and every cell of
+ * every footer row and of its totals, a chart's every series label and
+ * every title. Typed over the format's kinds, so that a kind added does not
+ * compile here until somebody says where its words are; a kind with none
+ * is any of its kind, a container empty.
+ */
+const DEEPEST: { readonly [K in ComponentKind]: Extract<Component, { readonly kind: K }> } = {
+  text: { id: 'deep', kind: 'text', content: runsOf(MAX_INLINES) },
+  image: ofTheCorpus('image'),
+  qrCode: { id: 'deep', kind: 'qrCode', content: [{ kind: 'text', text: 'code' }], size: 100, errorCorrection: 'M' },
+  epcQrCode: ofTheCorpus('epcQrCode'),
+  line: { id: 'deep', kind: 'line', thickness: 1 },
+  rectangle: { id: 'deep', kind: 'rectangle', width: 10, height: 10 },
+  spacer: { id: 'deep', kind: 'spacer', height: 4 },
+  columns: { id: 'deep', kind: 'columns', columns: Array.from({ length: MAX_COLUMNS }, () => ({ width: 'fill' as const, components: [] })) },
+  section: { id: 'deep', kind: 'section', components: [] },
+  table: {
+    id: 'deep',
+    kind: 'table',
+    dataset: 'detail',
+    columns: Array.from({ length: MAX_TABLE_COLUMNS }, (_, index) => ({
+      id: `c${String(index)}`,
+      header: 'Kopf',
+      width: 'fill' as const,
+      align: 'left' as const,
+      value: WORDS_RUN,
+    })),
+    group: { by: { dataset: 'detail', field: 'f' }, direction: 'asc', header: runsOf(MAX_INLINES), footer: footerRows() },
+    totals: footerRows(),
+    emptyText: 'Leer',
+    repeatHeader: true,
+  },
+  chart: {
+    id: 'deep',
+    kind: 'chart',
+    chart: 'bar',
+    dataset: 'detail',
+    width: 300,
+    height: 200,
+    category: { field: { dataset: 'detail', field: 'f' }, order: 'data', nullLabel: 'Keine' },
+    series: Array.from({ length: MAX_CHART_SERIES }, (_, index) => ({ id: `s${String(index)}`, label: 'Reihe', fn: 'count' as const })),
+    valueFormat: { kind: 'number', scale: 0, grouping: false },
+    emptyText: 'Leer',
+    title: 'Titel',
+    categoryTitle: 'Kategorie',
+    valueTitle: 'Wert',
+  },
+  pageBreak: { id: 'deep', kind: 'pageBreak' },
+  keepTogether: { id: 'deep', kind: 'keepTogether', components: [] },
+}
+
+/** A report whose longest region holds `component` inside `MAX_NESTING_DEPTH` columns blocks, each at its last column. */
+function nestedDeepest(component: Component): ReportDefinition {
+  let inner = component
+  for (let level = 0; level < MAX_NESTING_DEPTH; level += 1) {
+    const empty = Array.from({ length: MAX_COLUMNS - 1 }, () => ({ width: 'fill' as const, components: [] }))
+    inner = { id: `level-${String(level)}`, kind: 'columns', columns: [...empty, { width: 'fill', components: [inner] }] }
+  }
+  const region = REGION_NAMES.reduce((most, name) => (name.length > most.length ? name : most))
+  const base = emptyReport('deep', 'T', 'de-CH')
+  return { ...base, regions: { ...base.regions, [region]: [inner] } }
 }
 
 /** `report` with `count` words at the head of its body, each a run of its own, `MAX_INLINES` a paragraph, told apart by their numbers. */
@@ -580,7 +829,7 @@ describe('propose_translation', () => {
   // A decline's reason is the agent's own, which it holds: echoed, a
   // reason of any length would go out twice, as the text and the
   // structure, past every bound an answer has, as a refused text would
-  // (decision 5; #117's review, F2).
+  // (#117's review, F2).
   test('answers a decline as one, and echoes none of its reason, however long', () => {
     const key = Object.keys(JSON.parse(answerText('decline')) as object)[0] as string
     const reason = 'I do not write this language well enough. '.repeat(7_200)

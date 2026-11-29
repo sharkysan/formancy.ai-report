@@ -27,40 +27,19 @@
  * `apply_commands` refuses a stale edit: what a builder holds in memory
  * between the request and the answer, a call holds by the hash.
  *
- * **What missing_words answers is report-ai's bound, and what stands beside
- * it.** Every request report-ai sends a model is answered whole: the bound
- * an answer is held to is derived from `MAX_MODEL_REQUEST_BYTES` and from
- * the most the rest of the answer can hold, as the SDK sends it
- * (`MAX_WORDS_ANSWER_BYTES`), and the rest is bounded by the format -- a
- * payment-part word named by its first `MAX_PLACES` places and a count of
- * the others, as the request names an entry.
+ * **missing_words answers every request report-ai sends a model whole.**
+ * No bound refuses it: what it answers is report-ai's request, which
+ * report-ai holds to `MAX_MODEL_REQUEST_BYTES`, and beside it only what the
+ * format bounds -- a payment-part word named by its first `MAX_PLACES`
+ * places and a count of the others -- all of it made by one builder,
+ * `wordsAnswer`, so that `translation.test.ts` can prove that every answer
+ * the format allows fits the line the client's stdio transport reads.
  */
-import {
-  briefingDigest,
-  checkTranslation,
-  MAX_MODEL_REQUEST_BYTES,
-  MAX_PLACES,
-  proposeTranslation,
-  readAnswer,
-  translationBriefing,
-  translationRequest,
-} from '@formancy/report-ai'
+import { briefingDigest, checkTranslation, MAX_PLACES, proposeTranslation, readAnswer, translationRequest } from '@formancy/report-ai'
 import type { TranslationAnswer, TranslationProblem, TranslationProposal, TranslationRequest } from '@formancy/report-ai'
-import {
-  MAX_COLUMNS,
-  MAX_EXPRESSION_LENGTH,
-  MAX_FOOTER_ROWS,
-  MAX_INLINES,
-  MAX_NESTING_DEPTH,
-  MAX_REGION_COMPONENTS,
-  MAX_TABLE_COLUMNS,
-  MAX_TEXT_LENGTH,
-  REGION_NAMES,
-  reportHash,
-  validateReport,
-} from '@formancy/report-spec'
+import { reportHash, validateReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
-import { asSent, bytesOf, invalid, MAX_ANSWER_BYTES, plural } from './tools.js'
+import { bytesOf, invalid, MAX_ANSWER_BYTES, plural } from './tools.js'
 import type { ToolResult } from './tools.js'
 
 /** What the translation's tools refuse of the call itself; an answer report-ai's reader does not read is refused by its `TranslationProblemKind`. */
@@ -71,7 +50,7 @@ export const TRANSLATION_REFUSALS = [
   'request-too-large',
   /** A report that is not the one whose request the answer answers, or a hash that is no string: report-core's code for an edit made against another report. */
   'stale-document',
-  /** An answer past the bound it is held to: a proposal's data past `MAX_ANSWER_BYTES`, or missing_words' answer past `MAX_WORDS_ANSWER_BYTES`. */
+  /** A proposal whose data is past `MAX_ANSWER_BYTES`: its texts are the agent's, which no request bounds. */
   'answer-too-large',
 ] as const
 export type TranslationRefusal = (typeof TRANSLATION_REFUSALS)[number]
@@ -81,23 +60,15 @@ function refusedHere(code: TranslationRefusal, message: string, then: string, mo
   return { ok: false, summary: `Refused, ${code}: ${message}. ${then}`, data: { refusal: { code, message, ...more } } }
 }
 
-/** How an answer is measured against its bound: its data as JSON, or the whole of it as the protocol sends it, text and structure. */
-interface Measure {
-  readonly as: string
-  readonly bytes: (result: ToolResult) => number
-}
-const AS_DATA: Measure = { as: 'its data as JSON', bytes: (result) => bytesOf(result.data) }
-const AS_SENT: Measure = { as: 'the protocol sends it, its text and its structure', bytes: (result) => bytesOf(asSent(result)) }
-
 /**
- * `result`, where it is within `max` bytes by `measure`; past it, refused
+ * `result`, where its data is within `max` bytes as JSON; past it, refused
  * whole, `then` saying what to do, and nothing of it cut. Exported for its
  * tests, which hold it at the bound and one byte past it.
  */
-export function withinAnswer(result: ToolResult, then: string, max = MAX_ANSWER_BYTES, measure: Measure = AS_DATA): ToolResult {
-  const bytes = measure.bytes(result)
+export function withinAnswer(result: ToolResult, then: string, max = MAX_ANSWER_BYTES): ToolResult {
+  const bytes = bytesOf(result.data)
   if (bytes <= max) return result
-  return refusedHere('answer-too-large', `the answer is ${String(bytes)} bytes as ${measure.as}, past the ${String(max)} it may have`, then, { bytes, max })
+  return refusedHere('answer-too-large', `the answer is ${String(bytes)} bytes as JSON, past the ${String(max)} it may have`, then, { bytes, max })
 }
 
 /** A report the validator accepts, and the request report-ai makes of it for a language; or the answer that refuses them. */
@@ -147,11 +118,12 @@ function requested(report: unknown, language: string, held?: { readonly expected
 type MissingWord = TranslationRequest['forPerson'][number]
 
 /**
- * A payment-part word as an answer names it: its kind and its source, the
- * first `MAX_PLACES` places report-core finds it at -- as the request names
- * an entry, by report-ai's own bound -- and how many others. A word that
- * stands in thousands of places was answered with every one, which the
- * request never carries (#117's review, N1); validate_report lists them all.
+ * A payment-part word as an answer names it: its kind and its source,
+ * `MAX_PLACES` of the places report-core finds it at, report-ai's bound on
+ * the places a request tells, the payment part's first, and how many
+ * others. A word that stands in thousands of places was answered with
+ * every one, which the request never carries (#117's review, N1);
+ * validate_report lists them all.
  */
 export interface PersonsWord {
   readonly kind: MissingWord['kind']
@@ -160,12 +132,14 @@ export interface PersonsWord {
   readonly otherPlaces: number
 }
 
-const named = ({ kind, source, paths }: MissingWord): PersonsWord => ({
-  kind,
-  source,
-  places: paths.slice(0, MAX_PLACES),
-  otherPlaces: Math.max(0, paths.length - MAX_PLACES),
-})
+/** Where the payment part stands in a report's JSON, under the definition's own key. */
+const PAYMENT_PART = `/${'paymentPart' satisfies keyof ReportDefinition}/`
+
+/** `word` as an answer names it: the payment part's place first, where a person writes the word, though report-spec's walk meets it last (N4); then the others, in document order. */
+function named({ kind, source, paths }: MissingWord): PersonsWord {
+  const ordered = [...paths.filter((path) => path.startsWith(PAYMENT_PART)), ...paths.filter((path) => !path.startsWith(PAYMENT_PART))]
+  return { kind, source, places: ordered.slice(0, MAX_PLACES), otherPlaces: Math.max(0, paths.length - MAX_PLACES) }
+}
 
 /** What a request or a proposal leaves out, in sentences: the payment part's words, which a person writes, and the lists with no room left. */
 function leftOutSaid({ forPerson, noRoom }: { readonly forPerson: readonly unknown[]; readonly noRoom: readonly string[] }): string {
@@ -178,13 +152,15 @@ function leftOutSaid({ forPerson, noRoom }: { readonly forPerson: readonly unkno
   return `${person}${room}`
 }
 
-/** What missing_words says, from the counts alone, so that its longest is known: `asked` words and expressions asked, `later` more left. */
-function askedSaid(
-  language: string,
-  hash: string,
-  asked: { readonly words: number; readonly expressions: number },
-  left: Parameters<typeof leftOutSaid>[0] & { readonly later: number },
-): string {
+/** What a request leaves beside what it asks: what a later request asks, the lists with no room left, and the payment part's words, each as an answer names it. */
+export interface WordsLeft {
+  readonly later: number
+  readonly noRoom: TranslationRequest['noRoom']
+  readonly forPerson: readonly PersonsWord[]
+}
+
+/** What missing_words says, from the counts alone: `asked` words and expressions asked, and what `left` leaves. */
+function askedSaid(language: string, hash: string, asked: { readonly words: number; readonly expressions: number }, left: WordsLeft): string {
   const leftOut = leftOutSaid(left)
   if (asked.words + asked.expressions === 0) {
     // Nothing can be asked and something is lacking only where a list has no room left: said as a language that lacks nothing, an agent would stop (N3).
@@ -192,7 +168,9 @@ function askedSaid(
       ? `Nothing to ask: ${language} lacks no word an agent is asked for.${leftOut}`
       : `${language} lacks ${String(left.later)} words and expressions, none of which can be asked.${leftOut}`
   }
-  const later = left.later === 0 ? '' : `, and ${String(left.later)} more are asked once these land`
+  // What a list has no room for waits for a person to make room, not for the next batch (N2).
+  const until = left.noRoom.length === 0 ? 'asked once these land' : 'left until there is room for them, or until these land'
+  const later = left.later === 0 ? '' : `, and ${String(left.later)} more are ${until}`
   return (
     `${language} lacks ${plural(asked.words, 'word')} and ${plural(asked.expressions, 'expression')} this request asks for, each under its key in data.request${later}. ` +
     'Answer as data.briefing.text says -- one JSON object, a text for each key, "" for one you are unsure of -- and pass it to ' +
@@ -200,73 +178,35 @@ function askedSaid(
   )
 }
 
-/**
- * The longest JSON Pointer a word can stand at, by the format's bounds and
- * report-spec's walk of a report's words: a component at the foot of the
- * longest region's list, inside `MAX_NESTING_DEPTH` columns blocks, each at
- * its last column and its list's foot, and the longest place the walk names
- * inside a component, an expression run of a group footer's last cell. An
- * index is never past its list's bound, and no id is part of a pointer.
- * Exported for the guard that holds it to every place the corpus holds.
- */
-export const LONGEST_PLACE =
-  `/regions/${REGION_NAMES.reduce((longest, name) => (name.length > longest.length ? name : longest))}/${String(MAX_REGION_COMPONENTS - 1)}` +
-  `/columns/${String(MAX_COLUMNS - 1)}/components/${String(MAX_REGION_COMPONENTS - 1)}`.repeat(MAX_NESTING_DEPTH) +
-  `/group/footer/${String(MAX_FOOTER_ROWS - 1)}/cells/${String(MAX_TABLE_COLUMNS - 1)}/value/expression/cel`
-
-/** The longest source a payment-part word can have: the longer of a text's and an expression's. */
-const LONGEST_SOURCE = Math.max(MAX_TEXT_LENGTH, MAX_EXPRESSION_LENGTH)
-
-/**
- * What missing_words' answer at the largest the format allows comes to, as
- * the protocol sends it, text and structure, with its request left out and
- * each payment-part word's source `units` characters long: the longest
- * locale report-spec's `LOCALE` admits, a language of three letters, a
- * script and a region of three digits; the briefing; every count at the
- * largest JSON writes exactly; both lists with no room; `MAX_INLINES`
- * payment-part words, as many as the payment part's message has runs, each
- * of characters JSON writes at six bytes each, with `MAX_PLACES` places at
- * `LONGEST_PLACE` and a count; and the longest of what it says. Exported for
- * the guard that holds `WORDS_ENVELOPE_BYTES` to it built whole.
- */
-export function wordsEnvelope(units: number): number {
-  const largest: PersonsWord = {
-    kind: 'expression',
-    source: '\u0000'.repeat(units),
-    places: Array.from({ length: MAX_PLACES }, () => LONGEST_PLACE),
-    otherPlaces: Number.MAX_SAFE_INTEGER,
-  }
-  const most = Number.MAX_SAFE_INTEGER
-  const left = { forPerson: Array.from({ length: MAX_INLINES }, () => largest), noRoom: ['word', 'expression'], later: most }
-  const locale = 'abc-Defg-123'
-  const hash = `sha256:${'f'.repeat(64)}`
-  const said = [askedSaid(locale, hash, { words: most, expressions: most }, left), askedSaid(locale, hash, { words: 0, expressions: 0 }, left)]
-  const summary = said.reduce((longest, each) => (each.length > longest.length ? each : longest))
-  const data = { locale, hash, briefing: { text: translationBriefing(), digest: briefingDigest('translation') }, request: null, ...left }
-  return bytesOf(asSent({ ok: true, summary, data }))
+/** What missing_words answers is made of: the language and the report's hash, the request report-ai makes where it asks anything -- its briefing and its JSON -- what is left, and how many words and expressions it asks. */
+export interface WordsAnswerParts {
+  readonly locale: string
+  readonly hash: string
+  readonly request?: { readonly system: string; readonly user: string }
+  readonly left: WordsLeft
+  readonly asked: { readonly words: number; readonly expressions: number }
 }
 
 /**
- * The most bytes missing_words' answer may have but its request, as the
- * protocol sends it: `wordsEnvelope` at `LONGEST_SOURCE`, worked out from
- * two answers of a character and of two a source, since each character more
- * of every source costs the same -- six bytes in the structure and seven in
- * the text, which writes the structure's escape again -- so that the bin
- * does not build an answer of megabytes as it starts. Derived as the module
- * loads, never typed, so that it moves with the briefing and the format.
+ * missing_words' answer, made of its parts and nothing else: the one place
+ * it is built, so that the proof in `translation.test.ts` -- every answer
+ * the format allows fits the line the client's stdio transport reads --
+ * builds it the same way, and a member added here is a member it measures
+ * (#117's review, F3). The request's JSON is read back, so that an agent
+ * reads it as structure, and with its briefing and the briefing's digest;
+ * where nothing is asked, neither (N3).
  */
-export const WORDS_ENVELOPE_BYTES = wordsEnvelope(1) + (LONGEST_SOURCE - 1) * (wordsEnvelope(2) - wordsEnvelope(1))
-
-/**
- * The most bytes missing_words' answer may have as the protocol sends it,
- * derived from report-ai's bound: the request twice -- in the structure,
- * and inside the text, written as JSON again -- each no longer than the body
- * report-ai holds to `MAX_MODEL_REQUEST_BYTES`, which holds the request as
- * a JSON string of its indented JSON; and everything beside it at its
- * largest, `WORDS_ENVELOPE_BYTES`. So every request report-ai would send a
- * model is answered whole, and an answer is never larger than this.
- */
-export const MAX_WORDS_ANSWER_BYTES = 2 * MAX_MODEL_REQUEST_BYTES + WORDS_ENVELOPE_BYTES
+export function wordsAnswer({ locale, hash, request, left, asked }: WordsAnswerParts): ToolResult {
+  const data = {
+    locale,
+    hash,
+    ...(request === undefined
+      ? {}
+      : { briefing: { text: request.system, digest: briefingDigest('translation') }, request: JSON.parse(request.user) as unknown }),
+    ...left,
+  }
+  return { ok: true, summary: askedSaid(locale, hash, asked, left), data }
+}
 
 /**
  * The request report-ai makes for the words `language` lacks in `report`,
@@ -275,36 +215,21 @@ export const MAX_WORDS_ANSWER_BYTES = 2 * MAX_MODEL_REQUEST_BYTES + WORDS_ENVELO
  * words so far; the briefing that says how to answer, with its digest; how
  * many entries a later request asks once these land; the lists with no
  * room left; and the payment part's words, a person's, never asked. With
- * the report's hash, which `propose_translation` takes. Where nothing is
- * asked, neither the request nor its briefing is answered (N3).
+ * the report's hash, which `propose_translation` takes. Never refused for
+ * its size: report-ai has held the request to its bound already.
  */
 export function missingWordsRequest(report: unknown, language: string): ToolResult {
   const made = requested(report, language)
   if ('refused' in made) return made.refused
   const { request } = made
-  const hash = reportHash(made.report)
-  const asking = request.asked.length > 0
-  const left = { later: request.later, noRoom: request.noRoom, forPerson: request.forPerson.map(named) }
-  const data = {
-    locale: request.locale,
-    hash,
-    ...(asking
-      ? {
-          briefing: { text: request.system, digest: briefingDigest('translation') },
-          // The very request a builder's model reads, report-ai's JSON read back, so that an agent reads it as structure.
-          request: JSON.parse(request.user) as unknown,
-        }
-      : {}),
-    ...left,
-  }
   const words = request.asked.filter(({ kind }) => kind === 'word').length
-  const summary = askedSaid(language, hash, { words, expressions: request.asked.length - words }, left)
-  return withinAnswer(
-    { ok: true, summary, data },
-    `Nothing is asked: the answer is past the bound derived from report-ai's. Translate the word-missing validate_report lists under ${language} with apply_commands instead.`,
-    MAX_WORDS_ANSWER_BYTES,
-    AS_SENT,
-  )
+  return wordsAnswer({
+    locale: request.locale,
+    hash: reportHash(made.report),
+    ...(request.asked.length === 0 ? {} : { request: { system: request.system, user: request.user } }),
+    left: { later: request.later, noRoom: request.noRoom, forPerson: request.forPerson.map(named) },
+    asked: { words, expressions: request.asked.length - words },
+  })
 }
 
 /** An answer report-ai's reader did not read, by its problem: what a builder's model is told before it is asked again, and nothing proposed. */

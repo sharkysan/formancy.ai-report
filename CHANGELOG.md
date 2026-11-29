@@ -26,8 +26,8 @@ each word and expression it lacks under a key of the request's own, where
 it stands, what an expression gives and reads, and the language's words
 so far -- with the briefing a model answers under and its digest, what a
 later request asks, the lists with no room left, the payment part's
-words, which a person writes and are never asked, each by its first places,
-as many as the request names an entry by, and a count of the rest, and the report's hash; where nothing can
+words, which a person writes and are never asked, each by `MAX_PLACES` of
+its places, the payment part's first, and a count of the rest, and the report's hash; where nothing can
 be asked it answers neither request nor briefing, and says how many words
 a language with no room left still lacks.
 `propose_translation` reads the agent's answer by `readAnswer` and
@@ -40,17 +40,17 @@ decline as one, without echoing its reason. It takes the hash
 string, `stale-document`, since a key names an entry of that request
 alone and would otherwise land a text on another word. A request past
 `MAX_MODEL_REQUEST_BYTES` is refused as report-ai refuses it, and every
-request report-ai sends is answered whole: `missing_words` is held to a
-bound derived from report-ai's and from the largest the format lets stand
-beside it, as the protocol sends it, within the SDK's stdio bound, where
-the bound of a render check's data had refused the largest request report-ai
-sends; a proposal's data stays held to `MAX_ANSWER_BYTES`. The briefing
+request report-ai sends is answered whole: no size refuses `missing_words`,
+where the bound of a render check's data had refused the largest request
+report-ai sends, and a test proves that every answer the format allows
+fits the line a client's stdio transport reads; a proposal's data stays
+held to `MAX_ANSWER_BYTES`. The briefing
 rides in every `missing_words` answer, the one place every agent asked
 for the words reads. The translate prompt now leads through
 `missing_words`, the answer, `propose_translation` and `apply_commands`,
 asked again until all that is asked is what the agent left empty or saw
-refused the same way twice, which it names to the person beside the
-payment part's words, then `validate_report`, and a save where
+refused the same way twice and nothing is left for later, which it names
+to the person beside the payment part's words, then `validate_report`, and a save where
 `save_draft` is registered. report-mcp
 now depends on report-ai, which brings nothing from npm it did not install
 already. After #116's review: a save refused for a total an e-invoice's XML

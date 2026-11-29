@@ -1619,8 +1619,8 @@ translationRequest(report, language)                   report-ai (6.23), the bui
   briefing: { text, digest }, later, noRoom, forPerson, hash }
    │  forPerson: each word's kind, source, first MAX_PLACES places, otherPlaces
    ├─ nothing asked ──▶ no request, no briefing; what no room leaves said
-   ├─ past MAX_WORDS_ANSWER_BYTES, derived from report-ai's ──▶ answer-too-large,
-   │                                                            which no request it sends reaches
+   │  refused for no size: every answer the format allows fits the line the
+   │  client's stdio transport reads, which a test proves
    ▼
 the agent's own model writes the answer the briefing asks for
    │

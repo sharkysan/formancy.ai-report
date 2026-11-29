@@ -647,9 +647,10 @@ leaves them out
 `translationRequest` for a language the report declares, its JSON read
 back, with the briefing and its digest, `later`, `noRoom`, `forPerson`,
 each payment-part word by its first `MAX_PLACES` places and a count of the
-rest, and the report's hash, held to `MAX_WORDS_ANSWER_BYTES`, derived
-from report-ai's bound so that every request it sends is answered whole,
-and `propose_translation` reads an agent's answer
+rest, and the report's hash, built by `wordsAnswer` and refused for no
+size, every request report-ai sends answered whole and every answer the
+format allows proved to fit a client's stdio line, and
+`propose_translation` reads an agent's answer
 by report-ai's `readAnswer` and `checkTranslation` against the request
 made again of the report whose hash it is given, refused
 `stale-document` otherwise, into `proposeTranslation`'s commands, which
@@ -658,7 +659,7 @@ refused entry, a decline answered without its reason, the proposal held
 to `MAX_ANSWER_BYTES`, now `tools.ts`'s, and a request past
 `MAX_MODEL_REQUEST_BYTES` refused as report-ai refuses it; the translate
 prompt leads through them, stops at what the agent left empty or saw
-refused twice, and names `save_draft` only where it is registered (0085,
+refused twice once nothing is left for later, and names `save_draft` only where it is registered (0085,
 0088). It stands on report-spec,
 report-core, report-ai, the runtime, the renderer, the SDK at exactly 1.32.2, zod at
 exactly 4.6.7 and pdfjs-dist at exactly 6.4.299, which

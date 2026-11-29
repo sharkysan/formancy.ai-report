@@ -781,14 +781,17 @@ words leave for whichever provider the agent's client uses. The request is
 made again of the report each call is given and an answer read only
 against the report whose hash `missing_words` answered, so an agent that
 edited the report between the two asks again. Every request report-ai
-sends a model is answered whole: `missing_words` is held to a bound
-derived from report-ai's and from the largest the format lets stand
-beside the request, as the protocol sends it, a payment-part word named
-by its first `MAX_PLACES` places and a count of the rest. That bound reaches
-megabytes only for a payment part at the format's limits, and stays
-within the SDK's stdio bound, which `translation.test.ts` holds; what an
-ordinary answer costs a model's context is its request, twice in a client
-that shows the text and the structure. An agent stops at the words it
+sends a model is answered whole: no size refuses `missing_words`, whose
+answer is the request and what the format bounds beside it, a
+payment-part word named by `MAX_PLACES` of its places and a count of the
+rest; `translation.test.ts` proves every answer the format allows fits
+the line a client's stdio transport reads. An answer comes near
+megabytes only where the payment part's message holds runs no render
+prints, and what an ordinary answer costs a model's context is its
+request, twice in a client that shows the text and the structure. The
+proof's guard of the places a word stands at misses a new optional key on
+a kind it has, which the buffer's slack, over a mebibyte, is left to
+take. An agent stops at the words it
 left empty or saw refused twice, and names them to the person, so a
 language it translated may still lack words a person writes.
 

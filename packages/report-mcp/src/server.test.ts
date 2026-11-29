@@ -535,12 +535,14 @@ describe('the prompts a client can see', () => {
   // missing_words asks for that word again on every round: a prompt that
   // went on until nothing was asked would have an agent write what it was
   // unsure of, or never stop. It stops once all that is asked is what the
-  // agent left empty or saw refused the same way twice, and has those
-  // named to the person beside the payment part's (#117's review, F3).
+  // agent left empty or saw refused the same way twice, and nothing is left
+  // for later, which another round asks, and has those named to the person
+  // beside the payment part's (#117's review, F3, N3).
   test('tell a model translating a report to stop at what it left empty or saw refused twice, and to name those to the person', async () => {
     const said = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
     expect(said).toContain('Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice')
-    expect(said).toContain('name those to the person, beside what forPerson lists')
+    expect(said).toContain('and nothing is left for later; otherwise go on from step 3. Name what you stopped at to the person,')
+    expect(said).toContain('beside what forPerson lists')
     expect(said).toContain('but what forPerson names and what step 6 left to the person')
     expect(said).not.toContain('until it asks for nothing')
   })

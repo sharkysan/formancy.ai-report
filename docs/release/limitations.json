@@ -3748,7 +3748,7 @@
       ]
     },
     "0088": {
-      "reviewed": "sha256:c7a0f7bbf87bb192c5201581d516bf58bc49badcddb6d6babb3754a7375b6ba2",
+      "reviewed": "sha256:8e10272594c9831a6dd4db120b7ad86ccff77ab746b935543a9579737b00cfa2",
       "limitations": [
         {
           "area": "release",
@@ -3849,7 +3849,7 @@
         },
         {
           "area": "editing",
-          "says": "A proposal whose data is past MAX_ANSWER_BYTES, 256 KiB as JSON, is refused whole, so a proposal of long texts comes to nothing until the agent answers fewer keys at once; missing_words answers every request report-ai sends, under a bound derived from report-ai's and from the largest the format lets stand beside it, which reaches megabytes only for a payment part at the format's limits and stays within the SDK's stdio bound.",
+          "says": "A proposal whose data is past MAX_ANSWER_BYTES, 256 KiB as JSON, is refused whole, so a proposal of long texts comes to nothing until the agent answers fewer keys at once; no size refuses missing_words, whose answer comes near megabytes only where the payment part's message holds runs no render prints, and which a test proves fits the line a client's stdio transport reads for every answer the format allows.",
           "heldBy": "packages/report-mcp/src/translation.test.ts"
         },
         {
@@ -3864,12 +3864,12 @@
         },
         {
           "area": "editing",
-          "says": "missing_words and propose_translation name a payment-part word by its first places, as many as report-ai names a request entry by, and a count of the rest, so the person is sent to validate_report, which lists every place, to find the others.",
+          "says": "missing_words and propose_translation name a payment-part word by MAX_PLACES of its places, the payment part's first, and a count of the rest, so the person is sent to validate_report, which lists every place, to find the others.",
           "heldBy": "packages/report-mcp/src/translation.test.ts"
         },
         {
           "area": "editing",
-          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and name those to the person, so a language an agent translated may still lack words a person writes.",
+          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and nothing is left for later, and name those to the person, so a language an agent translated may still lack words a person writes.",
           "heldBy": "packages/report-mcp/src/server.test.ts"
         }
       ]

@@ -138,9 +138,6 @@ const RESULT_SHAPE = {
   data: z.unknown().describe('The part an agent acts on.'),
 }
 
-/** An answer as the protocol carries it, `tools.ts`'s `asSent`: so that what a tool is bounded by and what it sends are one shape. */
-const respond = asSent
-
 /**
  * Every tool that needs nothing: it changes nothing anywhere and reaches
  * nothing but its arguments -- no server and no network, and no file but its packages'
@@ -326,7 +323,8 @@ export const PROMPTS = {
         '6. Call `missing_words` again, on the report `apply_commands` answered, and go on from step 3: what was left for later,',
         '   left empty or refused is asked again.',
         '   Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice,',
-        `   and name those to the person, beside what ${FOR_PERSON} lists.`,
+        '   and nothing is left for later; otherwise go on from step 3. Name what you stopped at to the person,',
+        `   beside what ${FOR_PERSON} lists.`,
         `7. If \`missing_words\` refuses the request as request-too-large, translate a few of the ${WORD_MISSING} diagnostics`,
         `   \`validate_report\` lists under ${language} by hand, with \`apply_commands\`: for a word,`,
         `   ${String(word)},`,
@@ -373,15 +371,15 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
   const server = new McpServer({ name: 'formancy-report', version: PACKAGE_VERSION }, { instructions: instructionsFor(client) })
 
   server.registerTool('describe_format', { description: TOOL_DEFINITIONS.describe_format, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK }, () =>
-    respond(describeFormat()),
+    asSent(describeFormat()),
   )
   server.registerTool(
     'validate_report',
     { description: TOOL_DEFINITIONS.validate_report, inputSchema: { report: REPORT }, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK },
-    ({ report }) => respond(checkReport(report)),
+    ({ report }) => asSent(checkReport(report)),
   )
   server.registerTool('describe_commands', { description: TOOL_DEFINITIONS.describe_commands, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK }, () =>
-    respond(listCommands()),
+    asSent(listCommands()),
   )
   server.registerTool(
     'apply_commands',
@@ -391,7 +389,7 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
       outputSchema: RESULT_SHAPE,
       annotations: LOCAL_CHECK,
     },
-    ({ report, commands, expectedHash }) => respond(applyCommands(report, commands, expectedHash)),
+    ({ report, commands, expectedHash }) => asSent(applyCommands(report, commands, expectedHash)),
   )
   server.registerTool(
     'render_check',
@@ -402,12 +400,12 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
       annotations: LOCAL_CHECK,
     },
     async ({ report, data, parameters, locale, timeZone, mode, assets }, { signal }) =>
-      respond(await renderCheck({ report, data, parameters, locale, timeZone, mode, assets }, signal)),
+      asSent(await renderCheck({ report, data, parameters, locale, timeZone, mode, assets }, signal)),
   )
   server.registerTool(
     'missing_words',
     { description: TOOL_DEFINITIONS.missing_words, inputSchema: { report: REPORT, language: LANGUAGE }, outputSchema: RESULT_SHAPE, annotations: LOCAL_CHECK },
-    ({ report, language }) => respond(missingWordsRequest(report, language)),
+    ({ report, language }) => asSent(missingWordsRequest(report, language)),
   )
   server.registerTool(
     'propose_translation',
@@ -417,7 +415,7 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
       outputSchema: RESULT_SHAPE,
       annotations: LOCAL_CHECK,
     },
-    ({ report, language, answer, expectedHash }) => respond(translationProposal(report, language, answer, expectedHash)),
+    ({ report, language, answer, expectedHash }) => asSent(translationProposal(report, language, answer, expectedHash)),
   )
   if (client !== undefined) registerServerTools(server, client)
 
@@ -435,15 +433,15 @@ export function createReportMcpServer(options: ReportMcpOptions = {}): McpServer
 /** The four tools that ask Report's server through `client`, each with its arguments, the envelope and what it says it changes and reaches. */
 function registerServerTools(server: McpServer, client: ReportClient): void {
   server.registerTool('whoami', { description: TOOL_DEFINITIONS.whoami, outputSchema: RESULT_SHAPE, annotations: SERVER_READ }, async () =>
-    respond(await whoAmI(client)),
+    asSent(await whoAmI(client)),
   )
   server.registerTool('list_templates', { description: TOOL_DEFINITIONS.list_templates, outputSchema: RESULT_SHAPE, annotations: SERVER_READ }, async () =>
-    respond(await listTemplates(client)),
+    asSent(await listTemplates(client)),
   )
   server.registerTool(
     'read_draft',
     { description: TOOL_DEFINITIONS.read_draft, inputSchema: { template: TEMPLATE }, outputSchema: RESULT_SHAPE, annotations: SERVER_READ },
-    async ({ template }) => respond(await readDraft(client, template)),
+    async ({ template }) => asSent(await readDraft(client, template)),
   )
   server.registerTool(
     'save_draft',
@@ -453,7 +451,7 @@ function registerServerTools(server: McpServer, client: ReportClient): void {
       outputSchema: RESULT_SHAPE,
       annotations: SERVER_WRITE,
     },
-    async ({ template, report, from }) => respond(await saveDraft(client, template, report, from)),
+    async ({ template, report, from }) => asSent(await saveDraft(client, template, report, from)),
   )
 }
 

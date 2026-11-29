@@ -84,14 +84,7 @@ export function asSent({ ok, applied, summary, data }: ToolResult): {
   isError?: boolean
 } {
   return {
-    content: [
-      {
-        type: 'text',
-        text: `${summary}
-
-${JSON.stringify(data)}`,
-      },
-    ],
+    content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(data)}` }],
     structuredContent: { ok, summary, data },
     ...(ok || applied === true ? {} : { isError: true }),
   }
@@ -114,7 +107,8 @@ export const bytesOf = (report: unknown): number => new TextEncoder().encode(JSO
 /**
  * The most bytes the data of an answer that is no report may have as JSON
  * -- a render check's lines, a translation's proposal; missing_words is
- * held to a bound of its own, derived from report-ai's -- measured as
+ * refused for no size, its answer report-ai's request and what the format
+ * bounds beside it -- measured as
  * `bytesOf` measures a report: the bound the report itself is
  * held to, so that such data is no larger than the largest report an agent
  * may send, though a client may show it twice, as the text and as the
@@ -217,21 +211,22 @@ type EInvoiceCode = Extract<DiagnosticCode, `e-invoice-${string}`>
 
 /**
  * Whose work fixes each diagnostic report-core names for an e-invoice,
- * wherever it stands (#116's review, N16, N5): the page's, the agent's,
- * or none of them a person's. `e-invoice-total-unprinted` stands at
+ * wherever it stands (#116's review, N16, N5): the page's, `page`, which
+ * the agent writes, or a term's, `term`, which a person writes, and which
+ * a refused save names for the person; every one today is the page's. `e-invoice-total-unprinted` stands at
  * `/eInvoice` for the invoice's own totals and under `/eInvoice/vat/` for
  * a category's, and is fixed by printing the total; `e-invoice-format-differs`
  * stands at the run that prints it otherwise. Typed over every such code,
  * so a code report-core adds does not compile here until somebody says
  * whose it is, and exported for the guard that enumerates them.
  */
-export const E_INVOICE_DIAGNOSTICS: { readonly [C in EInvoiceCode]: 'page' } = {
+export const E_INVOICE_DIAGNOSTICS: { readonly [C in EInvoiceCode]: 'page' | 'term' } = {
   'e-invoice-total-unprinted': 'page',
   'e-invoice-format-differs': 'page',
 }
 
 /** Whether `code` is one of the e-invoice's that the page fixes, by the table above, and never by its key's lookup on any object. */
-const ofThePage = (code: DiagnosticCode): boolean => Object.hasOwn(E_INVOICE_DIAGNOSTICS, code)
+const ofThePage = (code: DiagnosticCode): boolean => Object.hasOwn(E_INVOICE_DIAGNOSTICS, code) && E_INVOICE_DIAGNOSTICS[code as EInvoiceCode] === 'page'
 
 /** Whether `found`, a diagnostic of the report's own, is an error a person fixes: one in the payment part, or at one of the e-invoice's terms. */
 const forAPerson = ({ severity, code, path }: Diagnostic): boolean =>
