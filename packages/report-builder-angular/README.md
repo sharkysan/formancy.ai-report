@@ -142,6 +142,24 @@ What is Angular's own:
   `ReportEditorRoot.attempt` puts the keyboard where the outcome's `then`
   says, the pressed button of the run that holds the text now. A run bound
   to a value is a select, and is set whole.
+- **A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
+  where the host gives the editor a model (`createReportEditor`'s
+  `model`): `ReportTranslation`, at the top of the properties pane above
+  the form, a group named by its label holding Ask, which calls
+  `editor.askTranslation()`, Stop while the model is asked, the part's own
+  live region, the review -- a region named by its heading, a table of the
+  rows, each with a toggle named by both texts and `aria-pressed` as it is
+  accepted, Accept all, Apply and Review again -- the notes under it, a
+  list named by the state, and Discard. The focus moving to a row's toggle
+  selects where its word stands, and so does a click on it, which Safari
+  and Firefox on macOS do not follow with a focus: the toggle takes the
+  focus itself, so that the keyboard stays on it. Over an editor given no
+  model it draws nothing, not even its group, so a host that places it
+  itself places nothing there. Once the button the keyboard stood on there
+  is gone -- Apply done, Stop as the run ends, Review again, Discard --
+  the root puts the keyboard on Apply, else Ask, else the language switch,
+  else the first field, after the render (`ReportEditorRoot`'s
+  `translation` focus).
 - **Drag and drop is HTML's**, from the palette, from a canvas box or from an
   outline row, onto the sheet (the nearest place, `targetNear`, read inside
   the sheet's border) or onto a row (before or after it, `targetBeside`). A
@@ -235,7 +253,8 @@ runs.
   and name, and axe runs on each selection in turn.
 - **The stylesheet's hooks:** the parts rendered are exactly `REPORT_PARTS`,
   the design view's and the host's view's together, since the two are never
-  drawn at once; the `data-*` states are exactly those `REPORT_ATTRIBUTES`
+  drawn at once, and a model's translation's, held for review by an editor
+  given a scenario's model, whose notes say what was refused; the `data-*` states are exactly those `REPORT_ATTRIBUTES`
   lists, and the classes are only the workbench's.
 - **The host's view**: a bare region in the design view's place, with the
   middle pane's `data-pane`, its own part, no workbench class and only the
@@ -250,6 +269,16 @@ runs.
   without a store, and the host's types offered; `properties.test.ts` holds
   the image rows. Space is not fired here; the Studio's browser gate
   presses it (`apps/studio/scripts/gate-images.mjs`).
+- **A model's translation**: `translation.test.ts` holds every name the
+  part gives -- its group, its live region, the review's region, each
+  row's toggle and the word it shows, the columns -- to the catalogue's
+  words in each language, read from the catalogue rather than the state,
+  nothing drawn without a model, placed by a host over an editor given
+  none drawing nothing at all, a click that focuses nothing selecting
+  where a row's word stands, a toggle pressed counted on Apply, and
+  Discard, and an undo that takes the review's language, sending the
+  keyboard to Ask and to the first field.
+  The scenarios walk the review with a scripted model (0086).
 - **The dependency closure:** the manifest, the installed tree and every
   import the published entry reaches. No React anywhere, and nothing imported
   that is not declared.

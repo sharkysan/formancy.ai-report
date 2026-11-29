@@ -32,17 +32,26 @@ Three things follow, and each has a guard:
   repository's paths by `eslint.config.mjs`: a rule changes there, never
   here
   ([0050](docs/decisions/0050-every-typescript-and-javascript-file-is-linted-and-formatted-by-the-rules-the-four-repositories-share.md)).
-  Two copies are carried. One is tooling that no package carries: the
+  Three copies are carried. One is tooling that no package carries: the
   merge across the format, `scripts/prettier-merge.mjs` and its test, is
   Formancy Data's, which no release replaces, so a change to it is made in
-  both repositories. The other is in a package:
+  both repositories. The other two are in packages:
   `packages/report-ai/src/turn/` is formancy 0.14.0's model turn, generic
   over the kind, importing nothing of Report's (`generic.test.ts`), held
   by `against-formancy.test.ts` to `@formancy/builder-core` at exactly
   0.14.0, a devDependency of that suite alone, which moves with every
   formancy bump; it stays until formancy releases a turn other products
   may brief, and is then deleted for an exact dependency
-  ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)).
+  ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md));
+  and report-server-core's `model.ts` holds formancy 0.14.0's server-core
+  completer port, `CompletionPrompt`, `Cancellation`, `Completion` and
+  `Completer`, member for member, held to it by `against-formancy.test.ts`,
+  types alone, over `@formancy/server-core` at exactly 0.14.0, a
+  devDependency of that suite alone, recheck's platform builds kept out of
+  the install by `ignoredOptionalDependencies` and
+  `scripts/ignored-optional.test.mjs`, until formancy releases a completer
+  port other products may take
+  ([0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
 - **Every package declares the source-available licence**, never Apache-2.0.
   `scripts/verify-licenses.mjs` refuses a manifest that says otherwise and a
   tarball without `LICENSE.md` and `NOTICE`. The realistic mistake is a
@@ -541,18 +550,23 @@ through `@formancy/data-client`, as the person whose token the host
 supplies, labelled best-effort
 ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
 `@formancy/report-server-core` holds who may do what -- one actions table
-over the host's verified identity -- the wire, the audit port, and the use
+over the host's verified identity -- the wire, the audit port, the use
 cases that decide a tenant's drafts and images over a store's port,
-`TemplateStore`, judged by report-spec, with no Node; `@formancy/report-server`
+`TemplateStore`, judged by report-spec, and those that decide what an
+author asks the embedder's model over a completer's port, `Completer`, in
+formancy's server-core's shapes, with no Node; `@formancy/report-server`
 is the server over it, on Fastify: the host's token verified offline by
-Data's verifier, the tenant from a required claim, `/health`, `/v1/whoami`
-and a template's draft and the images it declares and nothing else, a path
-that is not plain refused before any route, a trusted-proxy list that would
-trust every client of a family refused as `@fastify/proxy-addr` matches it,
-its settings read once by `main.ts`, its image built and run by the
-`container` gate and not published
+Data's verifier, the tenant from a required claim, `/health`, `/v1/whoami`,
+a template's draft and the images it declares, and `GET /v1/model` and
+`POST /v1/model/complete`, an author's alone, asked under report-ai's
+briefing for the kind once the page's digest is the server's, and nothing
+else, a path that is not plain refused before any route, a trusted-proxy
+list that would trust every client of a family refused as
+`@fastify/proxy-addr` matches it, its settings read once by `main.ts`, its
+image built and run by the `container` gate, with no model, and not
+published
 ([0046](docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md),
-0047). A draft is one per template of a tenant, the template named by its
+0047, [0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)). A draft is one per template of a tenant, the template named by its
 report's `id`, saved from the version `If-Match` names, its revision and
 its record's digest (`draftTag`), and refused 412 `draft-changed` from a
 stale one, nothing written, the swap a hard link in
@@ -562,7 +576,9 @@ its record's digest, with `savedBy` the token's subject; an image kept by
 its digest once report-spec has read it; no body read before the token,
 and the body bounded by report-spec's `MAX_REPORT_BYTES`.
 `@formancy/report-client` asks it over the host's fetch, with no Node,
-answering every refusal and following no redirect
+answering every refusal but `completeModel`'s, which it throws in the
+server's sentence for report-ai's `askThrough` (0084), and following no
+redirect
 ([0049](docs/decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md)).
 `@formancy/report-forms` reads that data from a formancy form's
 submissions, against the exact form version that collected each, as the
@@ -715,8 +731,11 @@ prompt leaves the same words to a person; and report-mcp's
 request and read its answer by this reader (0088). The recorded answers
 are `fixtures/answers/`
 ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
-report-builder-core holds that proposal for a person's review, and no
-builder draws it yet: `ReportEditorOptions.model`, `{ ask }`, and
+report-builder-core holds that proposal for a person's review, which
+both builders draw at the top of their properties (`translation.tsx`,
+`translation.ts`), held to each other by `scenario-translation.ts`'s
+scenarios, a `ScenarioModel` answering turn by turn and holding a turn
+past its answers: `ReportEditorOptions.model`, `{ ask }`, and
 `editor.askTranslation()`, no action, as `addImage` is none, run
 report-ai's `translateMissing` for the language edited, held by the editor
 for that language and only said under another, a language removed taking
@@ -724,7 +743,8 @@ its run and its review, each run with a stop of its own and only the one
 in flight landing (`translation-review.ts`); the state's `translation`
 holds Ask, counting the language's `word-missing`, the part's status, the
 review's rows, each where its word stands in the editor's words, what its
-focus selects and a toggle named by both texts, and the notes outside the
+focus, or a click on its toggle, selects and a toggle named by both texts,
+and the notes outside the
 rows, the answer's `later` and `noRoom` among them (`translation-words.ts`,
 `model-translation.ts`); `acceptTranslation`, `acceptAllTranslations`,
 `applyTranslation` -- one report-core `batch` of the accepted rows against
@@ -792,11 +812,12 @@ held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `d
 devDependencies no page imports (the absence of changes described in
 words in the builders to report-ai's `REQUEST_KINDS` being the
 translation alone and report-mcp's `PROMPTS` the two the sentence names,
-0085, and to report-builder-core and report-mcp being the packages beside
-report-ai that take it, the first calling its translation's run, its
-proposal and a stop alone, 0086, the second its request, its briefing's
-digest, its reader and its proposal alone, 0088), and to the published
-packages' manifests
+0085, and to report-builder-core, report-server and report-mcp being the
+packages beside report-ai that take it, the first calling its
+translation's run, its proposal and a stop alone, 0086, the second its
+briefings and its bound alone, 0084, the third its request, its bound on
+places, its briefing's digest, its reader and its proposal alone, 0088),
+and to the published packages' manifests
 ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md));
 and `src/groups.ts` is the list of pages. That is all the product code there is. The package path the plan proposes, each package depending only on those
 before it:
@@ -831,7 +852,9 @@ before it:
 6. `report-server-core` / `report-server` / `report-client` -- built: who
    may do what, a server that knows who is asking (0046) and keeps a
    template's draft and its images, and the client a host asks it with
-   (0049); then `report-viewer`.
+   (0049), and the model an embedder gives it, asked for an author under
+   report-ai's briefings, `report-server` depending on report-ai for them
+   (0084); then `report-viewer`.
 7. `report-data-provider` -- the only package allowed to depend on Formancy
    Data's contracts, at the exact release it was built against (0016);
    `report-server` may depend on Data's identity verifier alone (0047);
@@ -1322,7 +1345,9 @@ exactly what CI does:
   own code, runs on a read-only root, and reads its rate limit, proxies and
   origins (0046); a draft it saved is read back after a restart on the same
   volume, an image it kept is read back by its digest, and it saves a draft
-  on a read-only root (0049). Locally it needs Docker.
+  on a read-only root (0049); and it answers an author's `GET /v1/model`
+  none, with a digest for each briefing, its composition root giving no
+  model (0084). Locally it needs Docker.
 - **`e-invoice`** runs `node scripts/e-invoice.mjs --java <path>` after
   `pnpm build`, on the Java the register names (0027, 0031): Mustang,
   KoSIT's validator and veraPDF, fetched by URL into `.e-invoice-cache/`
@@ -1462,7 +1487,9 @@ Locally, run the same commands for what you changed.
   and refused stale after an edit, in `translation.ts` (0085);
   `server.ts`, the server made in its host's process and asked over a
   socket, a draft saved through the packed client, read back and a stale
-  save refused `draft-changed`;
+  save refused `draft-changed`, and, made with a scripted completer, its
+  model asked through report-ai's `askThrough` over the packed client's
+  `completeModel`, the trail recording no word of it (0084);
   `mcp.ts`, in a host of its own beside the SDK's client at the release
   report-mcp declares, the packed bin launched by the command npm linked
   through that client's stdio transport, its tools listed, a report

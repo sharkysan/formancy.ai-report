@@ -10,9 +10,17 @@
  * as the host's view, one button named `control`. A scenario with a
  * `store` makes it with the store `scenarioStore` gives it, which keeps
  * every image a person adds, or refuses each, and records what it kept.
+ * A scenario with a `model` makes it with the model `scenarioModel` gives
+ * it, which answers each turn it is asked with the next of its answers and
+ * holds a turn asked past them unanswered, and after each `do` waits until
+ * no run waits, or one waits on a turn the model holds, so that Stop can be
+ * pressed (0086).
  * - `click`: user-event's click on the element.
  * - `focus`: moves focus to the element, as tabbing to it would. In the
- *   outline that selects the row: focus and selection are one.
+ *   outline that selects the row: focus and selection are one; on a
+ *   review's toggle it selects where the row's word stands (0086). A click
+ *   on the toggle gives it the focus, which Safari and Firefox on macOS give
+ *   no clicked button, and so selects too.
  * - `press`: user-event's keyboard, the modifiers held around the key.
  * - `fill`: clears the field, types the text, and tabs away, which commits.
  * - `selectText`: focuses the text field and selects the characters from
@@ -97,6 +105,17 @@ export type ScenarioStep =
     }
   | { readonly expect: 'kept'; readonly says: string; readonly check: (kept: readonly AddedImage[]) => boolean }
 
+/**
+ * A model scripted turn by turn (0086): the first turn it is asked answers
+ * the first text, the next the next, across every run of the scenario, and
+ * a turn asked past the list is never answered, so that a run waits and
+ * Stop can be pressed. Each text is what a model writes, read by
+ * report-ai as any model's answer is.
+ */
+export interface ScenarioModel {
+  readonly answers: readonly string[]
+}
+
 export interface BuilderScenario {
   readonly name: string
   readonly locale: EditorLocale
@@ -107,4 +126,6 @@ export interface BuilderScenario {
   readonly host?: ScenarioHost
   /** Where the scenario's editor keeps images a person adds: a store that keeps each, or one that refuses each; none when absent. */
   readonly store?: 'keeps' | 'refuses'
+  /** The model the scenario's editor asks for a language's missing words; none, and nothing of a model's translation drawn, when absent. */
+  readonly model?: ScenarioModel
 }

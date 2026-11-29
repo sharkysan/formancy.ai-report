@@ -34,10 +34,11 @@ Taken by a script from the built Studio and held to the text it shows, as every 
 - **Archive as PDF/A-2b** any report that is no e-invoice, where your application asks; what a PDF/A cannot hold -- a CMYK JPEG, an SVG past its bounds, a title holding `&`, `<` or `>` -- is refused at that render ([0057](./docs/decisions/0057-a-report-that-is-no-e-invoice-is-drawn-as-a-pdf-a-2b-where-the-host-asks-for-one.md)).
 - **Chart it**: bar, line and pie charts of the detail rows, totalled as the tables are and laid out by Apache ECharts, not yet in the builders' palettes ([0052](./docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).
 - **One template, several languages**: a render prints in the one it names, and a word missing there refuses it ([0063](./docs/decisions/0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md)).
+- **Translate with a model you choose, reviewed word by word**: your application gives the editor its model, the model is asked for the words a language lacks and nothing else, and its answer, held to the format and the compiler, is a table in either builder of a word a row beside where it prints; a person accepts the words they can vouch for and applies them as one undo step, and nothing reaches the report before ([0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), [0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 - **Lay it out**: several tables over one list of lines, group headers kept with their rows, a first page of its own, text set above or below the line, fonts your application approves, pinned by digest, and SVG logos made of shapes alone -- no text, no embedded picture ([0062](./docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md), [0060](./docs/decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md), [0061](./docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md), [0043](./docs/decisions/0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md), [0030](./docs/decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
 - **Read your data where it lives**: your application's JSON, a formancy form's submissions, each against the form version that collected it, or a Formancy Data 0.5.0 server, best-effort ([0042](./docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md), [0016](./docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
 - **Let a coding agent work against Report's checks**: an MCP server, run by the agent's client, that describes the format and the commands, judges a report as the validator and a render would, within the size a draft may have, applies commands as the builders do, renders a report with sample data and reads each page's lines back from its PDF, and asks for a language's missing words exactly as Report asks a model, reading the agent's answer by the same reader into one batch, all with no server; and, given your server and the person's token, reads a template's draft and saves one as that person once nothing it can fix is left, never publishing ([0088](./docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](./docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md), [0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
-- **Keep drafts on a server**: it verifies your application's token offline and keeps each tenant's template drafts and images; it renders nothing yet ([0046](./docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), [0049](./docs/decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md)).
+- **Keep drafts on a server**: it verifies your application's token offline and keeps each tenant's template drafts and images, and asks the model your application gives it for an author's builder, under its own briefing; it renders nothing yet ([0046](./docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), [0049](./docs/decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), [0084](./docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
 
 What is planned next, and what is not planned at all, is in
 [the roadmap](./docs/roadmap.md).
@@ -92,9 +93,13 @@ from six countries are in [What the starters print](./docs/starters.md).
 > and asks a coding agent the same through report-mcp, whose answer it
 > reads by the same reader
 > ([0088](./docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)),
-> and the editor model's review of that answer, word by word, applied as
-> one undo step, which no builder draws yet
-> ([0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)). The
+> and the review of that answer, word by word, applied as one undo
+> step, which both builders draw at the top of their properties for an
+> editor your application gives a model, and the Studio does not offer yet
+> ([0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
+> and a server that asks the model its embedder gives under report-ai's
+> briefings, whose container has none
+> ([0084](./docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)). The
 > report format is still version "0", the draft: a report written now is
 > not promised to be read by a later release
 > ([0004](./docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).
@@ -237,15 +242,15 @@ The install gate runs these lines from the packed packages
 | [`@formancy/report-spec`](./packages/report-spec/README.md) | The report format, version 0 (a draft): its types, validation, a canonical hash, and the rules of payment codes, e-invoices, SVGs and fonts |
 | [`@formancy/report-documents`](./packages/report-documents/README.md) | The one PDF reader: a PDF read whole or refused, within measured bounds; nothing calls it yet |
 | [`@formancy/report-core`](./packages/report-core/README.md) | Commands over a report, a session with exact undo, and one compilation of every expression |
-| [`@formancy/report-ai`](./packages/report-ai/README.md) | A language's missing words asked of a model and its answer held to the format and the compiler as one batch of commands, on a model's turn in formancy's shapes: ask, read the answer, ask again with the latest complaint, stop, decline, or a person carries it by hand; report-builder-core holds its review, which no builder draws yet, and report-mcp asks a coding agent the same and reads its answer the same way |
+| [`@formancy/report-ai`](./packages/report-ai/README.md) | A language's missing words asked of a model and its answer held to the format and the compiler as one batch of commands, on a model's turn in formancy's shapes: ask, read the answer, ask again with the latest complaint, stop, decline, or a person carries it by hand; report-builder-core holds its review, which both builders draw, and report-mcp asks a coding agent the same and reads its answer the same way |
 | [`@formancy/report-runtime`](./packages/report-runtime/README.md) | Resolves a report against its data into a renderer-neutral document, every value decided once, and writes an e-invoice's XML |
 | [`@formancy/report-render-pdf`](./packages/report-render-pdf/README.md) | Draws that document with pdfmake, in Node and in a browser, or refuses it whole |
 | [`@formancy/report-render-docx`](./packages/report-render-docx/README.md) | Writes that document as a Word file, the same bytes for the same document, and refuses what belongs to its PDF |
 | [`@formancy/report-data-provider`](./packages/report-data-provider/README.md) | Reads a report's data from a Formancy Data 0.5.0 server, best-effort |
 | [`@formancy/report-forms`](./packages/report-forms/README.md) | Reads a formancy form's submissions against the version that collected each, starts a report from a version, and reviews a new one |
-| [`@formancy/report-server-core`](./packages/report-server-core/README.md) | Who may do what to a tenant's reports, the wire, and the use cases for drafts and images; no framework, no Node |
-| [`@formancy/report-server`](./packages/report-server/README.md) | The server, on Fastify: your application's token verified offline, a template's draft and its images |
-| [`@formancy/report-client`](./packages/report-client/README.md) | What your page asks that server with |
+| [`@formancy/report-server-core`](./packages/report-server-core/README.md) | Who may do what to a tenant's reports, the wire, and the use cases for drafts, images and the model; no framework, no Node |
+| [`@formancy/report-server`](./packages/report-server/README.md) | The server, on Fastify: your application's token verified offline, a template's draft and its images, and the model your application gives it, asked under Report's briefings |
+| [`@formancy/report-client`](./packages/report-client/README.md) | What your page asks that server with, the model among it |
 | [`@formancy/report-mcp`](./packages/report-mcp/README.md) | Report's checks for a coding agent, over the Model Context Protocol: the format described, a report validated and diagnosed, report-core's commands applied, a render's lines read back from its PDF, and a language's missing words asked as report-ai asks a model, the answer read by report-ai's reader into one batch, with nothing deployed; and, given the server and a person's token, a template's draft read and saved as that person |
 | [`@formancy/report-builder-core`](./packages/report-builder-core/README.md) | The editor model both builders render, a model's translation reviewed word by word among it; `BUILDER_SCENARIOS` is what each must do |
 | [`@formancy/report-builder-react`](./packages/report-builder-react/README.md) | The builder for React 19 |
@@ -337,12 +342,14 @@ and every run ends in a release report
 | | Tested with | Declared as |
 | --- | --- | --- |
 | `@formancy/builder-core` | 0.14.0 | `0.14.0` |
+| `@formancy/challenge` (transitive) | 0.14.0 |  |
 | `@formancy/core` (transitive) | 0.14.0 |  |
 | `@formancy/data-client` | 0.5.0 | `0.5.0` |
 | `@formancy/data-core` (transitive) | 0.5.0 |  |
 | `@formancy/data-identity` | 0.5.0 | `0.5.0` |
 | `@formancy/expressions` (transitive) | 0.13.0 |  |
 | `@formancy/expressions` | 0.14.0 | `0.14.0` |
+| `@formancy/server-core` | 0.14.0 | `0.14.0` |
 | `@formancy/spec` (transitive) | 0.13.0 |  |
 | `@formancy/spec` | 0.14.0 | `0.14.0` |
 | `@formancy/themes` | 0.14.0 | `0.14.0` |

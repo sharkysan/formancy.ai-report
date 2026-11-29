@@ -64,6 +64,124 @@ the name the words a person writes hold beside them. The start page's
 guard of "No changes described in words in the builders" now holds
 report-mcp to report-ai's translation too, by the values it calls.
 
+**Both builders draw a model's translation for a person to review word by
+word, and the shared scenarios hold them to it**
+([0086](docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
+The editor model held the review, and a host that gave it a model saw
+nothing on screen. Now, for an editor given a model, the React and the
+Angular builder each draw it at the top of the properties pane, above
+what is selected's own fields: a group named "A model's translation"
+holding Ask, Stop while the model is asked, the part's own live region,
+the review -- a region named by its heading, a table of the rows with the
+report's own word, where it stands, the model's and a toggle named by both
+texts, `aria-pressed` as the row is accepted, then Accept all, Apply and
+Review again -- the notes under it, a list named for what it is, and
+Discard. The focus moving into a row, or a click on its toggle, which
+Safari and Firefox on macOS follow with no focus, selects where its word
+stands, so the design view shows the place,
+and the part stands above the fields that selection changes, so nothing
+above the row moves. Once the button the keyboard stood on there is gone
+-- Apply done, Stop as the run ends, Review again, Discard -- the
+keyboard goes to Apply, else Ask, which asks for the rest, else the
+language switch, never the page. Neither builder decides anything of it:
+`translation.tsx` and `translation.ts` draw report-builder-core's state,
+which gains the part's `label`, the notes' `notesLabel` and the word each
+toggle shows, all in the three catalogues. `BUILDER_SCENARIOS` gains five, run by both builders
+with axe over each end in three languages and by the core against the
+model, each with a `ScenarioModel` -- `{ answers }`, a script answering
+turn by turn and holding a turn past its list, so that Stop can be
+pressed -- which `scenarioModel` makes the editor's model of: two words of
+the French accepted, applied as one step and undone; an expression the
+compiler refuses never offered; a decline said, and a run stopped; and a
+word a person wrote kept, Apply refused and Review again leaving it out;
+and a review held as a scenario ends, so that axe audits one.
+`report-builder.css` gains `styles/translation.css`, and
+`REPORT_PARTS` the part's hooks; the Angular builder exports
+`ReportTranslation`. The Studio's parity test compares both trees with a
+review held and its journey audits both with one, on editors given a
+model that the Studio's own do not have yet; the install gate draws a held
+review in both builders on a server. The start page's "No Excel, CSV or
+HTML" said nothing writes a report's tables as text, and report-mcp's
+render check gives a coding agent each page's printed lines as text
+(0089): it now says nothing writes them as a workbook or as CSV, and names
+the render check, in the source on GitHub and in no release yet, as what
+it is, a check of a render and no export of one; its guard fails once
+report-mcp is built without `render_check`.
+
+**A VAT category's rate is read by value in time linear in its length.**
+`@formancy/report-spec`'s `vatCategoryBreaks` tells standard rated
+categories apart by their rates without the zeros that do not change
+them, and read each with a pattern, `\.?0+$`, that was tried again at
+every zero of a run a digit ends: a rate of `1.`, a run of zeros and a
+`1` took time in the square of the run -- about a quarter of a second at
+16,384 zeros, four seconds at 65,536 and a minute at 262,144, a whole
+report definition's bound, measured on Node 24.21 on 29 November 2026.
+Nothing in the function holds a rate to `checkVatRate` first, as its
+comment asks of a caller. It now reads a rate once from its end and
+gives every string the answer the pattern gave: a case holds the two to
+each other over the rates the suite names, strings `checkVatRate`
+refuses and runs of 4,096 zeros among them, and a million random strings
+were compared once when it changed. Found by CodeQL, alert 11,
+`js/polynomial-redos`.
+
+**An author's builder can ask a model through Report's own server, which
+writes the briefing and asks the completer its embedder gives**
+([0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
+report-ai's `askThrough` needed a host's server that writes the briefing by
+the kind, reads none a page sends and compares the digest with its own
+(0085), and every host had to write one. `createReportServer` now takes
+`model: { provider, model, completer, rateLimit? }`, the completer the
+embedder's composition root builds over its provider's SDK with the key it
+keeps, in formancy's server-core's `Completer` shape, so that a completer
+formancy's adapters make fits. Two routes: `GET /v1/model` says the model,
+or none -- a 200, `provider` and `model` both `null`, since none is how a
+deployment ships -- and the digest of each briefing; `POST /v1/model/complete`
+takes `{ kind, user, briefing }` and asks under report-ai's
+`modelBriefing` for the kind, a `system` in the body never read, answering
+the model's text, the provider's decline, or a refusal of its own:
+`model-not-configured` 404, `unknown-request-kind` and `request-empty` 400,
+`briefing-differs` 409 for a page of another release, `request-too-large`
+413 past report-ai's `MAX_MODEL_REQUEST_BYTES` of the body as sent,
+`model-rate-limited` 429 past ten a minute per author, counted after the
+token beside the per-address limit and for no one who may not ask, its
+sentence asking the person to ask again later, since the window is the
+embedder's and `completeModel` throws it without the `Retry-After` header,
+`model-truncated` and
+`model-unavailable` 502, `model-timed-out` 504 after `MODEL_TIMEOUT_MS`,
+300 s, chosen and not measured, and `model-cancelled` 499 for a client
+gone, whose completer is told at once, a listener of its that throws
+caught rather than left to end the process. Only authors ask: `model.read` and
+`model.ask` are an author's actions alone, so whoami lists them for an
+author. The trail's event for a request to the model gains `model`, the
+kind, the user part's length and how it ended, and the provider's status
+where it gave one; never the text, the answer or the provider's words.
+report-client gains `model()` and `completeModel(request, turn?)`, the
+`complete` report-ai's `askThrough` takes: `askThrough(reports.completeModel)`
+is the `AskModel` a builder's host gives its editor; it throws a refusal,
+its sentence the run's reason. The container gives the server no model,
+reads no model setting, stops on `FORMANCY_REPORT_MODEL_PROVIDER`,
+`FORMANCY_REPORT_MODEL_API_KEY` and `FORMANCY_REPORT_MODEL` as on any
+setting it does not read, and answers `GET /v1/model` none, until formancy
+releases its providers' adapters. The endpoint is narrowed, not closed: an
+author can still ask the model anything under Report's briefing, which the
+capacity, the limit, the size, the time and the trail bound and record.
+report-server-core's suite holds the port to `@formancy/server-core`
+0.14.0's types, a devDependency of that suite alone, type imports only, so
+nothing of it runs; the recheck it takes would bring a platform executable
+and a JAR no review here has read, so pnpm-workspace.yaml's
+`ignoredOptionalDependencies` keeps those out of the lockfile and of
+node_modules, which pnpm 12.4.2 applies, and a guard fails where one
+lands. report-server now depends on report-ai, and through it on report-core and
+`@formancy/expressions`, for the briefing table, and its image copies
+both, the corpus's and the runtime's manifests beside them, and installs
+and builds by production dependencies, since pnpm runs no script where a
+package report-ai's suite takes is missing. Besides: a request with a body
+whose client went while its token was checked is answered 400
+`bad-request` where its token is, as is one that names its media type and
+carries none, and so is one event in the trail, where
+Fastify's reader waited for the body for good and the request was neither
+answered nor recorded, on the draft slice's routes too.
+
 **A coding agent can read a template's draft on Report's server and save
 one, as the person whose token their host gives it, through
 `@formancy/report-mcp`'s server half**

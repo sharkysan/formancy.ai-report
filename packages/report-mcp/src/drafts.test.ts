@@ -128,7 +128,7 @@ describe('whoami', () => {
       tenant: 'acme',
       roles: ['report-authors'],
       capacities: ['author'],
-      actions: ['template.list', 'draft.read', 'draft.save', 'asset.keep', 'asset.read', 'version.read', 'version.restore'],
+      actions: ['template.list', 'draft.read', 'draft.save', 'asset.keep', 'asset.read', 'version.read', 'version.restore', 'model.read', 'model.ask'],
     })
     expect(author.summary).toContain('save_draft is theirs')
     const publisher = await whoAmI(clientAs({ roles: ['report-publishers'] }))

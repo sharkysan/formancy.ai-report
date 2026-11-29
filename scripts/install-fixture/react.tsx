@@ -36,6 +36,7 @@ import {
   HOST_VIEW,
   structureProblems,
 } from './structure.js'
+import { editorAsking, editorWithReview } from './structure-translation.js'
 
 /**
  * Which of React's builds runs: the gate sets NODE_ENV=production for the
@@ -153,6 +154,27 @@ if (translated.children.length !== 1 || translatedRoot === undefined || typeof t
 wrong.push(...structureProblems(translatedRoot, translating.state()).map((problem) => `in two languages: ${problem}`))
 translating.dispose()
 
+// Drawn a seventh time with a model's translation held for review (0086):
+// the part above the properties, its live region, the review's region with
+// a toggle a row, Apply, and the notes under it.
+const reviewing = await editorWithReview()
+const reviewed = readMarkup(render(<ReportBuilder editor={reviewing} />))
+const [reviewedRoot] = reviewed.children
+if (reviewed.children.length !== 1 || reviewedRoot === undefined || typeof reviewedRoot === 'string')
+  throw new Error('the markup with a review held is not one editor root')
+wrong.push(...structureProblems(reviewedRoot, reviewing.state()).map((problem) => `with a model's translation held for review: ${problem}`))
+reviewing.dispose()
+
+// Drawn an eighth time with a model asked and its run waiting (0086): Ask
+// unavailable, Stop, and the part's live region saying so.
+const asking = editorAsking()
+const asked = readMarkup(render(<ReportBuilder editor={asking} />))
+const [askedRoot] = asked.children
+if (asked.children.length !== 1 || askedRoot === undefined || typeof askedRoot === 'string')
+  throw new Error('the markup with a model asked is not one editor root')
+wrong.push(...structureProblems(askedRoot, asking.state()).map((problem) => `with a model asked: ${problem}`))
+asking.dispose()
+
 // A host's own view of the state, through the hook the package exports.
 function Title({ editor: shown }: { readonly editor: ReportEditor }): ReactElement {
   return <h1>{useEditorState(shown).document.title}</h1>
@@ -165,5 +187,5 @@ editor.dispose()
 if (wrong.length > 0) throw new Error(`the React builder, drawn on the server by React's ${build} build:\n- ${wrong.join('\n- ')}`)
 
 console.log(
-  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state`,
+  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state`,
 )

@@ -1,10 +1,11 @@
 import { provideZonelessChangeDetection } from '@angular/core'
 import type { ApplicationRef } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
-import { createReportEditor, EDITOR_LOCALES, SCENARIO_PNG } from '@formancy/report-builder-core'
-import type { EditorAction, EditorLocale, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
+import { createReportEditor, EDITOR_LOCALES, editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
+import type { EditorAction, EditorLocale, EditorModel, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
 import { ReportBuilder } from '@formancy/report-builder-react'
 import { openReportSession } from '@formancy/report-core'
+import type { ReportSession } from '@formancy/report-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { computeAccessibleDescription, computeAccessibleName, getRole } from 'dom-accessibility-api'
@@ -43,6 +44,10 @@ import { studioStarters } from './starters/starters.js'
  * The editor keeps images as the Studio's does (0033), so both builders
  * draw Add image… and the report's images; its store answers only when the
  * walk lets it, so the state while an image is being added is compared.
+ * And it is given a model, which the Studio's own editors are not yet, so
+ * that both draw a model's translation of the language the walk adds
+ * (0086): the model answers only when the walk lets it, so the state while
+ * it is asked is compared too.
  *
  * The normalisation is the gate's, for the same reasons
  * (apps/studio/scripts/accessible-tree.mjs): a relation by id is left out,
@@ -155,6 +160,33 @@ interface Mounted {
   readonly app: ApplicationRef
   /** Lets the store answer for the image being added. */
   readonly release: () => void
+  /** Lets the model answer the turn it was asked. */
+  readonly answer: () => void
+  /** The session the editor is over, whose document a state the walk names is checked against. */
+  readonly session: ReportSession
+}
+
+/** How many of the words it is asked the walk's model writes: the rest it leaves, so the review is short and its notes say so. */
+const WRITTEN = 3
+
+/**
+ * A model that answers the turn it is asked once the walk lets it: the
+ * first `WRITTEN` words it was asked written as their source behind "fr",
+ * their spaces at either end kept, and nothing else.
+ */
+function heldModel(): { readonly model: EditorModel; readonly answer: () => void } {
+  let answer = (): void => undefined
+  const ask: EditorModel['ask'] = (prompt) =>
+    new Promise<string>((resolve) => {
+      answer = () => {
+        const asked = JSON.parse(prompt.user) as { readonly into: string; readonly words: readonly { readonly key: string; readonly source: string }[] }
+        const words = asked.words
+          .slice(0, WRITTEN)
+          .map(({ key, source }): [string, string] => [key, source.replace(/\S(?:[\s\S]*\S)?/, (core) => `fr ${core}`)])
+        resolve(JSON.stringify({ into: asked.into, words: Object.fromEntries(words), expressions: {} }))
+      }
+    })
+  return { model: { ask }, answer: () => answer() }
 }
 
 let mounted: Mounted | undefined
@@ -176,7 +208,13 @@ async function mountBoth(report: unknown, locale: EditorLocale): Promise<Mounted
   if (!opening.ok) throw new Error('the starter did not open')
   let answer = (): void => undefined
   const images = { keep: () => new Promise<KeptImage>((resolve) => (answer = () => resolve({ ok: true }))) }
-  const editor = createReportEditor(opening.session, { locale, hostView: { name: PREVIEW_NAME, shown: true, place: 'middle' }, images })
+  const translator = heldModel()
+  const editor = createReportEditor(opening.session, {
+    locale,
+    hostView: { name: PREVIEW_NAME, shown: true, place: 'middle' },
+    images,
+    model: translator.model,
+  })
   const react = document.body.appendChild(document.createElement('div'))
   render(<ReportBuilder editor={editor} hostView={<button type="button">{STAND_IN}</button>} />, { container: react })
   const angular = document.body.appendChild(document.createElement('div'))
@@ -187,7 +225,7 @@ async function mountBoth(report: unknown, locale: EditorLocale): Promise<Mounted
   })
   app.bootstrap(StudioAngularBuilder, angular.appendChild(document.createElement('report-studio-builder')))
   await app.whenStable()
-  mounted = { editor, react, angular, app, release: () => answer() }
+  mounted = { editor, react, angular, app, release: () => answer(), answer: translator.answer, session: opening.session }
   return mounted
 }
 
@@ -229,20 +267,30 @@ const select = (node: OutlineNode | null): EditorAction =>
  * and the e-invoice deleted and brought back (0044); a language the
  * report is not written in added at the report's level, chosen in the
  * bar, a row of each kind selected in it, a word written in it, and the
- * language removed (0063); an image being added, Add image… pressed while
- * it is, and the image listed, then removed; undo and redo; each pane; the
+ * language removed (0063) -- before it is, a model asked for the words it
+ * lacks, its run waiting, its answer held for review, said under the
+ * report's own language, a row of it accepted, Apply refused once the
+ * report moved, the answer reviewed again and applied (0086); an image
+ * being added, Add image… pressed while it is, and the image listed, then
+ * removed; undo and redo; each pane; the
  * zoom; and the Preview shown in the middle again, a pane hidden and shown
  * beside it, the Preview placed beside the builder and back, and hidden.
  */
-async function walk({ editor, react, angular, app, release }: Mounted): Promise<string[]> {
+async function walk({ editor, react, angular, app, release, answer, session }: Mounted): Promise<string[]> {
   const states: string[] = []
   const same = async (state: string): Promise<void> => {
     await app.whenStable()
     expect(tree(angular), `${state}: the Angular builder's tree, against the React builder's`).toEqual(tree(react))
     states.push(state)
   }
-  const dispatch = async (action: EditorAction, state: string): Promise<void> => {
+  /**
+   * `action` dispatched, and the two trees compared under `state`'s name;
+   * with `reached`, only once it holds of the editor, so that a state the
+   * walk names and never reached is not compared under that name.
+   */
+  const dispatch = async (action: EditorAction, state: string, reached?: () => boolean): Promise<void> => {
     act(() => void editor.dispatch(action))
+    if (reached !== undefined && !reached()) throw new Error(`${state}: the walk did not reach it`)
     await same(state)
   }
 
@@ -334,6 +382,40 @@ async function walk({ editor, react, angular, app, release }: Mounted): Promise<
   const word = editor.state().properties.fields.find((field) => field.missing === true)
   if (word === undefined) throw new Error('a text in the language added shows no word to write')
   await dispatch({ type: 'setProperty', key: word.key, value: 'Mot' }, 'a word written in the language added')
+  // A model's translation of the rest, at the top of the properties
+  // (0086), each state the walk names held of the editor before both trees
+  // are compared at it: a walk that compared another state under its name
+  // would pass two builders that differ where it says they agree.
+  let asking: Promise<unknown> = Promise.resolve()
+  act(() => void (asking = editor.askTranslation()))
+  if (editor.state().translation?.busy !== true) throw new Error('the model is not being asked')
+  await same('a model asked for the words the language added lacks')
+  await act(async () => {
+    answer()
+    await asking
+  })
+  const row = editor.state().translation?.review?.rows[0]
+  if (row === undefined) throw new Error('the model’s answer holds no row to review')
+  await same('a model’s translation held for review')
+  const ownLanguage = editor.state().languages.declared.find((each) => each.own)?.locale ?? ''
+  const languageName = editor.state().languages.declared.find((each) => each.locale === language)?.name ?? language
+  await dispatch({ type: 'setLanguage', locale: ownLanguage }, 'the review held, said under the report’s own language', () => {
+    const now = editor.state()
+    return (
+      now.languages.edited === ownLanguage && now.translation?.status === editorText(now.locale)('translation.status.elsewhereHeld', { language: languageName })
+    )
+  })
+  await dispatch({ type: 'setLanguage', locale: language }, 'the review held, back in its language')
+  await dispatch({ type: 'acceptTranslation', key: row.key, accepted: true }, 'a row of it accepted')
+  await dispatch({ type: 'setProperty', key: word.key, value: 'Autre mot' }, 'the report moved under the review')
+  await dispatch({ type: 'applyTranslation' }, 'Apply refused, the report having moved', () => editor.state().translation?.review?.reviewAgain != null)
+  await dispatch({ type: 'reviewTranslationAgain' }, 'the answer reviewed again')
+  const written = (): string | undefined =>
+    session
+      .document()
+      .translations?.find((each) => each.locale === language)
+      ?.words.find((entry) => entry.word === row.source)?.text
+  await dispatch({ type: 'applyTranslation' }, 'the accepted word applied', () => editor.state().translation?.review == null && written() === row.text)
   await dispatch({ type: 'removeLanguage', locale: language }, 'the language removed')
   await dispatch(select(null), 'the report selected again')
   const file = { name: 'logo.png', size: SCENARIO_PNG.length, arrayBuffer: async () => Uint8Array.from(SCENARIO_PNG).buffer }
@@ -384,6 +466,9 @@ describe('the two builders, side by side over one editor', () => {
             'the QR-bill deleted',
             'the language added shown',
             'a word written in the language added',
+            'a model’s translation held for review',
+            'Apply refused, the report having moved',
+            'the accepted word applied',
             'an image being added',
             'the image removed',
             'zoomed in',

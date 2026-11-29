@@ -33,7 +33,6 @@ describe('the floor of a peer range', () => {
 const manifests = new Map([
   ['@formancy/report-spec', { dependencies: {} }],
   ['@formancy/report-core', { dependencies: { '@formancy/report-spec': '0.1.0' } }],
-  ['@formancy/report-ai', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0', '@noble/hashes': '2.4.0' } }],
   ['@formancy/report-builder-core', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   ['@formancy/report-runtime', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0', decimal: '1.0.0' } }],
   ['@formancy/report-render-pdf', { dependencies: { '@formancy/report-runtime': '0.1.0', pdfmake: '0.3.11' } }],
@@ -45,8 +44,9 @@ const manifests = new Map([
     '@formancy/report-builder-angular',
     { dependencies: { '@formancy/report-builder-core': '0.1.0', tslib: '^2.8.0' }, peerDependencies: { '@angular/core': '^22.0.0' } },
   ],
+  ['@formancy/report-ai', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   ['@formancy/report-server-core', { dependencies: {} }],
-  ['@formancy/report-server', { dependencies: { '@formancy/report-server-core': '0.1.0', fastify: '5.12.7' } }],
+  ['@formancy/report-server', { dependencies: { '@formancy/report-ai': '0.1.0', '@formancy/report-server-core': '0.1.0', fastify: '5.12.7' } }],
   ['@formancy/report-client', { dependencies: { '@formancy/report-server-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   [
     '@formancy/report-mcp',
@@ -120,9 +120,17 @@ describe('the projects the gate installs', () => {
   // or any package it never declared fails there, where the Node host,
   // which installs them all, would pass it (0046). The client is beside
   // it, with what it declares, so that the packed client is asked of the
-  // packed server over a socket (0049).
+  // packed server over a socket (0049), and report-ai, with which a host's
+  // page asks the server's model through the client (0084).
   test('install the server and its client with only the packages they declare, transitively, and no framework', () => {
-    expect(named('server')?.packages).toEqual(['@formancy/report-client', '@formancy/report-server', '@formancy/report-server-core', '@formancy/report-spec'])
+    expect(named('server')?.packages).toEqual([
+      '@formancy/report-ai',
+      '@formancy/report-client',
+      '@formancy/report-core',
+      '@formancy/report-server',
+      '@formancy/report-server-core',
+      '@formancy/report-spec',
+    ])
     expect(named('server')?.framework).toEqual({})
     expect(named('server')?.at).toBeNull()
     expect(named('node')?.packages).not.toContain('@formancy/report-server')
@@ -150,9 +158,10 @@ describe('the projects the gate installs', () => {
   // The MCP's host is a Node host with report-mcp and what it declares --
   // the runtime and the renderer, since its render check (0089), the
   // client and server-core, since its server half, and report-ai, since
-  // its translation (0085) -- and the packed server
-  // beside it, with what that declares, so that the bin saves a draft to
-  // the server a person's host runs, as the server's own host asks it;
+  // its translation (0085) -- and the packed server beside it, with what
+  // that declares, report-ai among it, whose briefings the server asks a
+  // model under (0084), so that the bin saves a draft to the server a
+  // person's host runs, as the server's own host asks it;
   // nothing else, so an MCP that imported a builder without declaring it
   // fails there, where the Node host would pass it. The SDK's client beside
   // it is the release report-mcp declares, read from its manifest, so the

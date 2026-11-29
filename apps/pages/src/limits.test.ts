@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { REQUEST_KINDS } from '@formancy/report-ai'
-import { PROMPTS } from '@formancy/report-mcp'
+import { PROMPTS, TOOL_DEFINITIONS } from '@formancy/report-mcp'
 import { COMPONENT_KINDS, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { collapsed } from './checks/read.js'
@@ -100,12 +100,19 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // packages/ are the PDF's and the Word writer (0068), the two the
   // sentence names: a third report-render-* -- a workbook's, a web
   // page's -- fails here until the sentence is read again. A writer named
-  // otherwise is review's.
-  test("says no Excel, CSV or HTML while the renderers published are the PDF's and the Word writer", () => {
+  // otherwise is review's. report-mcp's render check gives a coding agent
+  // each page's printed lines as text (0089), which a host may run too --
+  // the install gate's `mcp.ts` does -- to check a render; the sentence
+  // names it as the one text written of a report, and says what it is for,
+  // read again on 29 November 2026, which review holds of it: a report-mcp
+  // built without its render check, read from its built dist, fails here
+  // until the sentence is read again.
+  test("says no Excel, CSV or HTML while the renderers published are the PDF's and the Word writer, and names the render check while report-mcp has it", () => {
     expect(inputs.packages.filter((name) => name.startsWith('@formancy/report-render-'))).toEqual([
       '@formancy/report-render-docx',
       '@formancy/report-render-pdf',
     ])
+    expect(Object.keys(TOOL_DEFINITIONS)).toContain('render_check')
   })
 
   // "No codes but QR codes" was read against these kinds, the chart among
@@ -209,34 +216,36 @@ describe('what the start page says Formancy Report does not do yet', () => {
   })
 
   // "No changes described in words in the builders" is true while neither
-  // builder asks a model for anything but a language's missing words. The
-  // published packages that take report-ai are the builders' editor model,
-  // report-builder-core (0086), and report-mcp (0088); what the editor
-  // model's source calls of report-ai is the translation's run and
-  // proposal and a stop, and what report-mcp's calls is the translation's
-  // request, its bound on places, its briefing's digest, and its reader
-  // and proposal, which an
-  // agent's own model answers outside the builders -- neither the turn
-  // itself, `askChecked`, with which it could ask a kind of its own; and
-  // report-ai asks a model for a language's missing words and nothing
-  // else: its REQUEST_KINDS, read from its built dist, is the translation
-  // alone (0085), and holds no request for a change a person describes --
-  // an `edit`, or any kind added after it -- so a kind added, another
-  // package taking report-ai, or another of its values called fails here
-  // until the sentence is read again (0083 held the list empty). The
-  // sentence's last clause says what is outside the builders: report-mcp's
-  // prompts, which an agent's own model reads (0088), to write a template
-  // from a description and to translate one, the latter through the
-  // request report-ai makes. They are read from its built dist too, so a
-  // prompt added fails here until the sentence is read again. A package
-  // that asked a model through code of its own is review's.
-  test("says no change is described in words in the builders while their editor model and report-mcp take report-ai's translation alone, report-ai asks for missing words alone, and report-mcp offers the prompts the sentence names", () => {
+  // builder asks a model for anything but a language's missing words.
+  // Three published packages take report-ai. The builders' editor model,
+  // report-builder-core (0086), calls the translation's run and proposal
+  // and a stop, never the turn itself, `askChecked`, with which it could ask
+  // a kind of its own. Report's server, report-server (0084), takes the
+  // briefings it asks its embedder's model under, by REQUEST_KINDS' kinds,
+  // and the bound its body is held to, never a run. report-mcp (0088)
+  // takes the translation's request, its bound on places, its briefing's
+  // digest, and its reader and proposal, which an agent's own model
+  // answers outside the builders, and never a run either. And report-ai
+  // asks a model for a language's missing words and nothing else: its
+  // REQUEST_KINDS, read from its built dist, is the translation alone
+  // (0085), and holds no request for a change a person describes -- an
+  // `edit`, or any kind added after it -- so a kind added, another package
+  // taking report-ai, or another of its values called fails here until the
+  // sentence is read again (0083 held the list empty). The sentence's last
+  // clause says what is outside the builders: report-mcp's prompts, which
+  // an agent's own model reads (0088), to write a template from a
+  // description and to translate one, the latter through the request
+  // report-ai makes. They are read from its built dist too, so a prompt
+  // added fails here until the sentence is read again. A package that
+  // asked a model through code of its own is review's.
+  test("says no change is described in words in the builders while their editor model takes report-ai's translation alone, the server its briefings and report-mcp its request and reader, report-ai asks for missing words alone, and report-mcp offers the prompts the sentence names", () => {
     expect(inputs.packages).toEqual(expect.arrayContaining(['@formancy/report-ai', '@formancy/report-mcp']))
     expect(REQUEST_KINDS).toEqual(['translation'])
     expect(Object.keys(PROMPTS).sort()).toEqual(['translate_a_report', 'write_a_report'])
     expect(inputs.packages.filter((name) => name !== '@formancy/report-ai' && Object.hasOwn(declared(name), '@formancy/report-ai'))).toEqual([
       '@formancy/report-builder-core',
       '@formancy/report-mcp',
+      '@formancy/report-server',
     ])
     expect(valuesFrom('report-builder-core', '@formancy/report-ai')).toEqual(['createStop', 'proposeTranslation', 'translateMissing'])
     expect(valuesFrom('report-mcp', '@formancy/report-ai')).toEqual([
@@ -247,6 +256,7 @@ describe('what the start page says Formancy Report does not do yet', () => {
       'readAnswer',
       'translationRequest',
     ])
+    expect(valuesFrom('report-server', '@formancy/report-ai')).toEqual(['MAX_MODEL_REQUEST_BYTES', 'REQUEST_KINDS', 'briefingDigest', 'modelBriefing'])
   })
 
   // "No consistent read from Formancy Data" is true while the one package

@@ -12,10 +12,22 @@
  * `selectText` step selects characters with the field's own
  * `setSelectionRange`, since user-event's keyboard extends no selection
  * with Shift and an arrow, and the selection is what a run's button sends
- * (0061).
+ * (0061). A scenario with a model makes its editor with the model
+ * `scenarioModel` gives it, and each step it does waits until no run waits,
+ * or one waits on a turn the model holds (0086).
  */
 import { createReportEditor } from '@formancy/report-builder-core'
-import type { AddedImage, EditorLocale, ImageStore, ReportEditor, ScenarioFile, ScenarioHost, ScenarioQuery, ScenarioStep } from '@formancy/report-builder-core'
+import type {
+  AddedImage,
+  EditorLocale,
+  ImageStore,
+  ReportEditor,
+  ScenarioFile,
+  ScenarioHost,
+  ScenarioQuery,
+  ScenarioScript,
+  ScenarioStep,
+} from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
@@ -39,22 +51,29 @@ export interface Mounted {
   readonly editor: ReportEditor
   readonly user: ReturnType<typeof userEvent.setup>
   readonly view: RenderResult
+  /** The scenario's model, which a step waits for. */
+  readonly script?: ScenarioScript
 }
 
 /**
  * A builder over a new session of `report`, mounted into the document; with
  * `host`, its editor made with that view of the host's, and the builder
  * given, as the view, the one button the scenario names; with `images`,
- * its editor made with that store.
+ * its editor made with that store; with `script`, with its model.
  */
-export function mount(report: ReportDefinition, locale: EditorLocale = 'en', host?: ScenarioHost, images?: ImageStore): Mounted {
+export function mount(report: ReportDefinition, locale: EditorLocale = 'en', host?: ScenarioHost, images?: ImageStore, script?: ScenarioScript): Mounted {
   const session = sessionOver(report)
-  const editor = createReportEditor(session, { locale, ...(host === undefined ? {} : { hostView: host }), ...(images === undefined ? {} : { images }) })
+  const editor = createReportEditor(session, {
+    locale,
+    ...(host === undefined ? {} : { hostView: host }),
+    ...(images === undefined ? {} : { images }),
+    ...(script === undefined ? {} : { model: script.model }),
+  })
   const user = userEvent.setup()
   const view = render(
     host === undefined ? <ReportBuilder editor={editor} /> : <ReportBuilder editor={editor} hostView={<button type="button">{host.control}</button>} />,
   )
-  return { session, editor, user, view }
+  return { session, editor, user, view, ...(script === undefined ? {} : { script }) }
 }
 
 /**
@@ -169,7 +188,17 @@ async function upload(user: Mounted['user'], editor: ReportEditor, button: HTMLE
  * comment in report-builder-core describes; `kept`, what the scenario's
  * store kept.
  */
-export async function runStep(step: ScenarioStep, { user, session, editor }: Mounted, kept: readonly AddedImage[] = []): Promise<void> {
+export async function runStep(step: ScenarioStep, mounted: Mounted, kept: readonly AddedImage[] = []): Promise<void> {
+  await stepOnce(step, mounted, kept)
+  // The model's run, where the step started or ended one: what it came to is drawn, and the keyboard moved after it, before the next step looks.
+  const { script, editor } = mounted
+  if ('do' in step && script !== undefined) {
+    await waitFor(() => expect(script.settled(editor.state()), 'the model’s run is still on its way').toBe(true))
+    await act(async () => undefined)
+  }
+}
+
+async function stepOnce(step: ScenarioStep, { user, session, editor }: Mounted, kept: readonly AddedImage[]): Promise<void> {
   if ('do' in step) {
     switch (step.do) {
       case 'click':

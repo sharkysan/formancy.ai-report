@@ -64,6 +64,22 @@ export const REPORT_PARTS = [
   'property-error',
   /** The sentence under a field at a word in a language besides the report's own: which language it writes, and where the word stands (0063). */
   'property-note',
+  /**
+   * A model's translation of the language edited (0086), at the top of the
+   * properties pane: a group named by the part's label, holding its Ask,
+   * its Stop, its own live region, the review, the notes and its Discard.
+   */
+  'translation',
+  /** Ask, which the keyboard goes to once a review it stood in is applied or gone, where words remain. */
+  'translation-ask',
+  /** The part's own live region, named by the part's label. */
+  'translation-status',
+  /** The review: a region named by its heading, its table of rows, Accept all, Apply and Review again. */
+  'translation-review',
+  /** Apply, which the keyboard goes to first once the button it stood on in the part is gone. */
+  'translation-apply',
+  /** What the answer says outside its rows, a sentence an item. */
+  'translation-notes',
   'diagnostics',
   'diagnostic',
   /** The live region that says what an action did. */

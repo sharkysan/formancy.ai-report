@@ -15,6 +15,22 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
 
+# Optional dependencies never installed. `@formancy/server-core` 0.14.0, a
+# devDependency of report-server-core's against-formancy.test.ts alone, takes
+# recheck, whose optional packages are a GraalVM executable for each platform
+# and a JAR, 24 to 34 MB each, that no review here has read; that suite reads
+# formancy's types alone and never loads recheck (0084). pnpm 12.4.2 leaves an
+# optional dependency named here out of the lockfile and of node_modules (its
+# CHANGELOG, 12.4.2, #14729), and scripts/ignored-optional.test.mjs fails if
+# any recheck build reaches either.
+ignoredOptionalDependencies:
+  - recheck-jar
+  - recheck-linux-arm64
+  - recheck-linux-x64
+  - recheck-macos-arm64
+  - recheck-macos-x64
+  - recheck-windows-x64
+
 # Shared dependency versions live here so the packages cannot drift apart.
 # They are formancy.ai-data's, so one machine serves both repositories.
 catalog:

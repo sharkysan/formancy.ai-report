@@ -121,6 +121,24 @@ keyboard goes where the outcome's `then` says, the pressed button of the
 run that holds the text now. A run bound to a value is a select, and is
 set whole.
 
+**A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
+where the host gives the editor a model (`createReportEditor`'s `model`):
+at the top of the properties pane, above what is selected's own fields,
+a group named by its label holds Ask, which calls `editor.askTranslation()`,
+Stop while the model is asked, the part's own live region, the review --
+a region named by its heading, a table of the rows, each with a toggle
+named by both texts and `aria-pressed` as it is accepted, Accept all,
+Apply and Review again -- the notes under it, a list named by the state,
+and Discard. The focus moving to a row's toggle selects where its word
+stands, so the design view shows the place, and so does a click on it,
+which gives the toggle the focus itself, since Safari and Firefox on macOS
+focus no clicked button, so that the keyboard stays on it. Once the button
+the keyboard stood on there is gone -- Apply done, Stop as the run ends,
+Review again, Discard -- the keyboard
+goes to Apply, else Ask, else the language switch, else the first field,
+never the page. What may be applied, what a run's ending says and where
+it waits are report-builder-core's; `translation.tsx` draws them.
+
 **`useEditorState(editor)`** is the subscription on its own, for a host
 that shows something of the editor's state outside the builder.
 
@@ -263,6 +281,15 @@ jsdom with Testing Library and user-event:
   way out, the panes, a text field's own keys, every pointer drag above,
   the pointer read inside the sheet's border, and the keyboard kept on a
   problem when another is listed before it.
+- **A model's translation**: `translation.test.tsx` holds every name the
+  part gives -- its group, its live region, the review's region, each
+  row's toggle and the word it shows, the columns -- to the catalogue's
+  words in each language, read from the catalogue rather than the state,
+  nothing drawn without a model, a click that focuses nothing selecting
+  where a row's word stands, a toggle pressed counted on Apply, and
+  Discard, and an undo that takes the review's language, sending the
+  keyboard to Ask and to the first field.
+  The scenarios walk the review with a scripted model (0086).
 - **Images**: `image-chooser.test.tsx` gives the file input `files` and a
   `value` that behave as a browser's, where clearing the value empties the
   files, and holds the file taken before the input is cleared, the input

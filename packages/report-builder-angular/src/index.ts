@@ -13,6 +13,7 @@ export { ReportProblems } from './problems'
 export { ReportProperties } from './properties'
 export { ReportStatus } from './status'
 export { ReportToolbar } from './toolbar'
+export { ReportTranslation } from './translation'
 
 // An editor's state as a signal, for a host's own views of it.
 export { injectEditorState } from './editor-state'

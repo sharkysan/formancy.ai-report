@@ -16,6 +16,7 @@ import { emptyReport } from '@formancy/report-spec'
 import type { ReportDefinition, TextComponent } from '@formancy/report-spec'
 import { elementsIn, spokenText } from './markup.js'
 import type { MarkupElement } from './markup.js'
+import { translationProblems } from './structure-translation.js'
 
 /**
  * The report the builders are drawn over: a blank one whose body holds a
@@ -451,5 +452,6 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     'there is no live region',
   )
 
+  wrong.push(...translationProblems(root, state, form))
   return wrong
 }
