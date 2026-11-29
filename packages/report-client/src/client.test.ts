@@ -158,7 +158,7 @@ describe('against report-server', () => {
         tenant: 'acme',
         roles: ['report-authors'],
         capacities: ['author'],
-        actions: ['template.list', 'draft.read', 'draft.save', 'asset.keep', 'asset.read', 'version.read', 'version.restore'],
+        actions: ['template.list', 'draft.read', 'draft.save', 'asset.keep', 'asset.read', 'version.read', 'version.restore', 'model.read', 'model.ask'],
       },
     })
     expect(await client({ token: () => signed({ roles: ['readers'] }) }).whoami()).toEqual({
