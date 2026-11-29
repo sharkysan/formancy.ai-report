@@ -2465,7 +2465,7 @@
       ]
     },
     "0056": {
-      "reviewed": "sha256:dd8331e8b560aae1ca93fc46af3a197c558bc7811b30bdea564fcb4e5c64375f",
+      "reviewed": "sha256:c1ca8d13c532b78a772dd9d1867b33a6d91500e5b77ecdca89c818e1d68390c2",
       "limitations": [
         {
           "area": "release",
@@ -3640,7 +3640,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:318c16a91d636134922d521839a7cde3e45d887f06fd36bffb3ca6c399b9bd99",
+      "reviewed": "sha256:355d2b8beb60b202d1bdc9143dc0953f61b35690e0df83d3713da67632add1e3",
       "limitations": [
         {
           "area": "server",
@@ -3677,7 +3677,7 @@
         },
         {
           "area": "server",
-          "says": "A request with a body, or naming its media type, whose client went while its token was checked is recorded as 400 bad-request, the sentence for a request that could not be read, though it was its client that went.",
+          "says": "A request with a body, or one naming its media type by a method Fastify reads a body of, whose client went while its token was checked is recorded as 400 bad-request, the sentence for a request that could not be read, though it was its client that went.",
           "heldBy": "packages/report-server/src/audit.test.ts"
         },
         {
@@ -3701,7 +3701,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:8484fab6203395c6e074bfbaaf727bc479443235ebeede0bd1d5769eaafc1968",
+      "reviewed": "sha256:36e49dc32f56831913ba1d08629260c125d0e6e2a6550677b64afd1285d7850a",
       "limitations": [
         {
           "area": "editing",

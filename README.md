@@ -91,7 +91,7 @@ from six countries are in [What the starters print](./docs/starters.md).
 > ([0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)),
 > and the editor model's review of that answer, word by word, applied as
 > one undo step, which no builder draws yet
-> ([0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).,
+> ([0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
 > and a server that asks the model its embedder gives under report-ai's
 > briefings, whose container has none
 > ([0084](./docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)). The

@@ -381,6 +381,39 @@ describe('a client that leaves', () => {
       { operation: 'draft.save', status: 400, outcome: 'bad-request', identified: true },
     ])
   })
+
+  // Fastify reads no body of a GET, a HEAD or a TRACE, whatever media type
+  // it names, so such a request whose client went while its token was
+  // checked is answered by its route as ever, to nobody, and recorded as
+  // what it answered: taken for one whose body went with its client, it
+  // would be recorded 400 bad-request, a refusal it never met.
+  test('is recorded as what its route answered when it named a media type with a GET and went while its token was checked', async () => {
+    let release: () => void = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    let arrived: () => void = () => {}
+    const asked = new Promise<void>((resolve) => (arrived = resolve))
+    const slow: ReportVerifier = async (token) => {
+      arrived()
+      await held
+      return verifyIdentity(token)
+    }
+    const audited = await server({ verifyIdentity: slow })
+    await audited.listen({ host: '127.0.0.1', port: 0 })
+    const { port } = audited.server.address() as AddressInfo
+    const closed = new Promise<void>((resolve) => audited.server.once('request', (_request, response) => response.once('close', () => resolve())))
+    const request = httpRequest({ host: '127.0.0.1', port, path: '/v1/whoami', headers: { authorization: 'Bearer good', 'content-type': 'application/json' } })
+    request.on('error', () => {})
+    request.end()
+    await asked
+    request.destroy()
+    await closed
+    release()
+    for (let wait = 0; wait < 40 && events.length === 0; wait += 1) await new Promise((resolve) => setTimeout(resolve, 25))
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(events.map(({ operation, status, outcome, identified }) => ({ operation, status, outcome, identified }))).toEqual([
+      { operation: 'whoami', status: 200, outcome: 'ok', identified: true },
+    ])
+  })
 })
 
 describe('two requests waiting on one connection', () => {

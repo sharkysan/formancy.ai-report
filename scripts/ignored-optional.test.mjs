@@ -23,8 +23,12 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** Whether `name` is a build of recheck's: its JAR or a platform's executable, by the names recheck gives them. */
 const isRecheckBuild = (name) => name.startsWith('recheck-')
 
-/** The file names a build of recheck ships its code as. */
-const BUILD_FILES = new Set(['recheck.exe', 'recheck.jar'])
+/**
+ * The file names a build of recheck ships its code as: recheck 4.6.2's
+ * lib/main.js runs `recheck` on Linux and macOS, `recheck.exe` on Windows,
+ * and `recheck.jar` where neither is there.
+ */
+const BUILD_FILES = new Set(['recheck', 'recheck.exe', 'recheck.jar'])
 
 /** `ignoredOptionalDependencies` of the pnpm-workspace.yaml at `root`. */
 export function ignoredOptional(root = repo) {
@@ -42,16 +46,21 @@ function lockedPackages(lockfile) {
 /**
  * What is wrong with the install at `root`: a build of recheck, or a package
  * the list ignores, that the lockfile installs; one in node_modules/.pnpm,
- * by its directory or by a file a build ships; and an optional dependency
- * of an installed recheck that the list does not name.
+ * by its directory or by a file a build ships; an optional dependency of an
+ * installed recheck that the list does not name; and a recheck the lockfile
+ * installs whose manifest is not there to read, which would leave its
+ * builds untold rather than found to be none.
  */
 export function recheckProblems(root = repo) {
   const problems = []
   const ignored = ignoredOptional(root)
+  const rechecks = new Set()
   for (const locked of lockedPackages(readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8'))) {
     const name = locked.slice(0, locked.lastIndexOf('@'))
     if (isRecheckBuild(name) || ignored.includes(name)) problems.push(`pnpm-lock.yaml installs ${locked}, a build of recheck`)
+    if (name === 'recheck') rechecks.add(locked)
   }
+  const read = new Set()
   const store = join(root, 'node_modules', '.pnpm')
   for (const entry of existsSync(store) ? readdirSync(store) : []) {
     // `<name>@<version>`, a scope's `/` written `+`, holding its own package at node_modules/<name>.
@@ -61,11 +70,14 @@ export function recheckProblems(root = repo) {
     const files = existsSync(own) ? readdirSync(own) : []
     for (const file of files) if (BUILD_FILES.has(file)) problems.push(`node_modules/.pnpm/${entry}/node_modules/${name}/${file} is a build of recheck`)
     if (name === 'recheck' && files.includes('package.json')) {
+      read.add(entry)
       const optional = Object.keys(JSON.parse(readFileSync(join(own, 'package.json'), 'utf8')).optionalDependencies ?? {})
       for (const build of optional)
         if (!ignored.includes(build)) problems.push(`${entry} declares ${build}, which pnpm-workspace.yaml's ignoredOptionalDependencies does not name`)
     }
   }
+  for (const locked of rechecks)
+    if (!read.has(locked)) problems.push(`pnpm-lock.yaml installs ${locked}, and node_modules/.pnpm holds no manifest of it to read its builds from`)
   return problems
 }
 
@@ -87,32 +99,39 @@ const LOCKFILE = "lockfileVersion: '9.0'\n\npackages:\n\n  recheck@4.6.2:\n    r
 const RECHECK = JSON.stringify({ name: 'recheck', optionalDependencies: { 'recheck-jar': '4.6.2', 'recheck-windows-x64': '4.6.2' } })
 
 describe("recheck's builds", () => {
+  /** A root of the workspace, the lockfile and the recheck it installs, with `more` beside them. */
+  const installed = (more = {}) =>
+    fixture({
+      'pnpm-workspace.yaml': WORKSPACE,
+      'pnpm-lock.yaml': LOCKFILE,
+      'node_modules/.pnpm/recheck@4.6.2/node_modules/recheck/package.json': RECHECK,
+      ...more,
+    })
+
   // The check is only worth what it finds: each way a build could arrive --
-  // in the lockfile, as a store directory, as the file it ships, or as a
-  // build a later recheck declares and the list does not name -- is found
-  // here, against a root made for the case, before the real one is judged.
+  // in the lockfile, as a store directory, as the file it ships (recheck's
+  // own lib/main.js runs `recheck` on Linux and macOS, `recheck.exe` on
+  // Windows, and `recheck.jar` where neither is there), or as a build a
+  // later recheck declares and the list does not name -- is found here,
+  // against a root made for the case, before the real one is judged; and a
+  // recheck the lockfile installs whose manifest is nowhere to read is a
+  // problem of its own, since its builds could then not be told at all.
   test('are found in the lockfile, in node_modules, by the files they ship, and as a build the list does not name', () => {
-    expect(recheckProblems(fixture({ 'pnpm-workspace.yaml': WORKSPACE, 'pnpm-lock.yaml': LOCKFILE }))).toEqual([])
-    expect(recheckProblems(fixture({ 'pnpm-workspace.yaml': WORKSPACE, 'pnpm-lock.yaml': `${LOCKFILE}\n  recheck-windows-x64@4.6.2: {}\n` }))).toEqual([
+    expect(recheckProblems(installed())).toEqual([])
+    expect(recheckProblems(installed({ 'pnpm-lock.yaml': `${LOCKFILE}\n  recheck-windows-x64@4.6.2: {}\n` }))).toEqual([
       'pnpm-lock.yaml installs recheck-windows-x64@4.6.2, a build of recheck',
     ])
-    expect(
-      recheckProblems(
-        fixture({
-          'pnpm-workspace.yaml': WORKSPACE,
-          'pnpm-lock.yaml': LOCKFILE,
-          'node_modules/.pnpm/recheck-jar@4.6.2/node_modules/recheck-jar/recheck.jar': 'PK',
-        }),
-      ),
-    ).toEqual([
+    expect(recheckProblems(installed({ 'node_modules/.pnpm/recheck-jar@4.6.2/node_modules/recheck-jar/recheck.jar': 'PK' }))).toEqual([
       'node_modules/.pnpm holds recheck-jar@4.6.2, a build of recheck',
       'node_modules/.pnpm/recheck-jar@4.6.2/node_modules/recheck-jar/recheck.jar is a build of recheck',
     ])
+    expect(recheckProblems(installed({ 'node_modules/.pnpm/recheck-linux-x64@4.6.2/node_modules/recheck-linux-x64/recheck': 'ELF' }))).toEqual([
+      'node_modules/.pnpm holds recheck-linux-x64@4.6.2, a build of recheck',
+      'node_modules/.pnpm/recheck-linux-x64@4.6.2/node_modules/recheck-linux-x64/recheck is a build of recheck',
+    ])
     expect(
       recheckProblems(
-        fixture({
-          'pnpm-workspace.yaml': WORKSPACE,
-          'pnpm-lock.yaml': LOCKFILE,
+        installed({
           'node_modules/.pnpm/recheck@4.6.2/node_modules/recheck/package.json': JSON.stringify({
             name: 'recheck',
             optionalDependencies: { 'recheck-jar': '4.6.2', 'recheck-windows-x64': '4.6.2', 'recheck-windows-arm64': '4.6.2' },
@@ -120,23 +139,17 @@ describe("recheck's builds", () => {
         }),
       ),
     ).toEqual(["recheck@4.6.2 declares recheck-windows-arm64, which pnpm-workspace.yaml's ignoredOptionalDependencies does not name"])
-    expect(
-      recheckProblems(
-        fixture({
-          'pnpm-workspace.yaml': WORKSPACE,
-          'pnpm-lock.yaml': LOCKFILE,
-          'node_modules/.pnpm/recheck@4.6.2/node_modules/recheck/package.json': RECHECK,
-        }),
-      ),
-    ).toEqual([])
+    expect(recheckProblems(fixture({ 'pnpm-workspace.yaml': WORKSPACE, 'pnpm-lock.yaml': LOCKFILE }))).toEqual([
+      'pnpm-lock.yaml installs recheck@4.6.2, and node_modules/.pnpm holds no manifest of it to read its builds from',
+    ])
   })
 
   // On this checkout: none in the lockfile, none in node_modules, and the
-  // list naming every build the installed recheck declares. A pnpm that
-  // stopped applying the list, a recheck that added a build, or a list cut
-  // short would put an executable nobody read on every machine that installs.
+  // list naming every build the installed recheck declares, read from its
+  // manifest. A pnpm that stopped applying the list, a recheck that added a
+  // build, or a list cut short would put an executable nobody read on every
+  // machine that installs.
   test('are nowhere in this checkout’s lockfile or node_modules, and the list names every one recheck declares', () => {
-    expect(ignoredOptional()).toEqual(expect.arrayContaining(['recheck-jar', 'recheck-windows-x64', 'recheck-linux-x64']))
     expect(recheckProblems()).toEqual([])
   })
 })

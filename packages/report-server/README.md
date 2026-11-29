@@ -98,7 +98,8 @@ digest that is not the server's for the kind, a page of another release,
 measured as it is sent, 413 `request-too-large`; and past ten requests a
 minute per author, the token's tenant and subject, counted after the token
 beside the per-address limit and for no one who may not ask, 429
-`model-rate-limited`, its `Retry-After` saying how long to wait. It answers the
+`model-rate-limited`, its sentence asking the person to ask again later and
+its `Retry-After` header saying when, for a client that reads headers. It answers the
 model's text `{ text }`, the provider's refusal `{ declined }`, an answer
 cut off 502 `model-truncated`, a provider not reached 502
 `model-unavailable`, its status in the log and its words nowhere, and,

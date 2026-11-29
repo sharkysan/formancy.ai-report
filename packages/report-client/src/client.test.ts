@@ -491,23 +491,15 @@ describe('against what is not report-server', () => {
   // completeModel throws what the API refused, and its message is the
   // run's reason a builder shows the person (0084): it is the sentence the
   // rebuild gives the code, never the body's, which a gateway may have
-  // filled with what the request carried. The model's codes carry no
-  // field, so each is rebuilt from its code alone.
-  test('throws every model refusal in the sentence the rebuild gives its code, the refusal beside it, and nothing else of the body', async () => {
-    const token = 'eyJ-a-token-planted-under-a-model-code'
-    const codes = [
-      'model-not-configured',
-      'unknown-request-kind',
-      'request-empty',
-      'briefing-differs',
-      'request-too-large',
-      'model-rate-limited',
-      'model-truncated',
-      'model-unavailable',
-      'model-timed-out',
-      'model-cancelled',
-    ] as const
-    for (const code of codes) {
+  // filled with what the request carried. Every code REFUSALS holds is sent
+  // as completeModel's answer, so a code a later release adds is held too:
+  // one that carries no field is thrown in its own sentence, the refusal as
+  // its cause, and one that carries a field, sent without it, is no answer
+  // of the API's, thrown naming the route -- the four FIELDS reads.
+  test('throws every refusal REFUSALS holds in the sentence the rebuild gives its code, and nothing else of the body', async () => {
+    const token = 'eyJ-a-token-planted-under-every-code'
+    const unanswered: string[] = []
+    for (const code of Object.keys(REFUSALS) as (keyof typeof REFUSALS)[]) {
       const { fetch } = answering(() => Response.json({ code, message: token, echo: token }, { status: 502 }))
       const thrown = await client(fetch)
         .completeModel({ kind: 'translation', user: '{}', briefing: 'x' })
@@ -515,10 +507,18 @@ describe('against what is not report-server', () => {
           () => undefined,
           (error: unknown) => error,
         )
-      expect((thrown as Error).message, code).toBe(REFUSALS[code].message)
-      expect((thrown as Error).cause, code).toEqual({ ok: false, status: 502, refusal: REFUSALS[code] })
-      expect(JSON.stringify((thrown as Error).cause), code).not.toContain(token)
+      expect(thrown, code).toBeInstanceOf(Error)
+      expect((thrown as Error).message, code).not.toContain(token)
+      if ((thrown as Error).cause === undefined) {
+        unanswered.push(code)
+        expect((thrown as Error).message, code).toContain('POST /v1/model/complete')
+      } else {
+        expect((thrown as Error).message, code).toBe(REFUSALS[code].message)
+        expect((thrown as Error).cause, code).toEqual({ ok: false, status: 502, refusal: REFUSALS[code] })
+        expect(JSON.stringify((thrown as Error).cause), code).not.toContain(token)
+      }
     }
+    expect(unanswered.sort()).toEqual(['asset-not-kept', 'draft-changed', 'image-refused', 'report-invalid'])
   })
 
   // The rule a bearer token is held to before anything is sent, exported

@@ -30,7 +30,9 @@ the model's text, the provider's decline, or a refusal of its own:
 413 past report-ai's `MAX_MODEL_REQUEST_BYTES` of the body as sent,
 `model-rate-limited` 429 past ten a minute per author, counted after the
 token beside the per-address limit and for no one who may not ask, its
-sentence sending the person to `Retry-After`, `model-truncated` and
+sentence asking the person to ask again later, since the window is the
+embedder's and `completeModel` throws it without the `Retry-After` header,
+`model-truncated` and
 `model-unavailable` 502, `model-timed-out` 504 after `MODEL_TIMEOUT_MS`,
 300 s, chosen and not measured, and `model-cancelled` 499 for a client
 gone, whose completer is told at once, a listener of its that throws

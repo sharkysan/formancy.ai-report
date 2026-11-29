@@ -786,9 +786,10 @@ held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `d
 devDependencies no page imports (the absence of changes described in
 words in the builders to report-ai's `REQUEST_KINDS` being the
 translation alone and report-mcp's `PROMPTS` the two the sentence names,
-0085, and to report-builder-core being the one package beside report-ai
-that takes it, calling its translation's run, its proposal and a stop
-alone, 0086), and to the published packages' manifests
+0085, and to report-builder-core and report-server being the packages
+beside report-ai that take it, the one calling its translation's run, its
+proposal and a stop alone, 0086, the other its briefings and its bound
+alone, 0084), and to the published packages' manifests
 ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md));
 and `src/groups.ts` is the list of pages. That is all the product code there is. The package path the plan proposes, each package depending only on those
 before it:

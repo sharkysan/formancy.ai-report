@@ -109,12 +109,16 @@ describe('the wire', () => {
 
   // The model's window is the embedder's, `model.rateLimit`, so a fixed
   // sentence that named a time -- "wait a minute" -- would tell the person
-  // something false under a window of an hour; the answer's Retry-After
-  // says how long, and the sentence sends the person to it.
-  test('sends a person the model refused for its rate to the answer’s Retry-After, and names no time', () => {
+  // something false under a window of an hour. Nor may it send them to the
+  // answer's Retry-After: report-client's completeModel throws the
+  // sentence without the headers, a builder shows the sentence alone, and
+  // a page on another origin cannot read the header, which the grant
+  // exposes not. The sentence names neither, and asks the person to ask
+  // again later.
+  test('tells a person the model refused for its rate to ask again later, naming neither a time nor a header', () => {
     const { message } = REFUSALS['model-rate-limited']
-    expect(message).toContain('Retry-After')
-    expect(message).not.toMatch(/\d|second|minute|hour|day/)
+    expect(message).toMatch(/ask again later\.$/)
+    expect(message).not.toMatch(/\d|second|minute|hour|day|retry-after|header/i)
   })
 
   // A client may show the sentence and not the code, so two codes with one

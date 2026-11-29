@@ -1,6 +1,6 @@
 # 0084 — A model is asked through the host, and Report's server asks the completer its embedder gives, under the briefing it writes
 
-- **Status:** accepted; numbered before 0085 and merged after it, and after 0088, 0089 and 0090; narrows [0002](0002-depend-on-upstream-never-copy-it.md) for report-server-core's `model.ts` port alone -- `CompletionPrompt`, `Cancellation`, `Completion` and `Completer`, formancy 0.14.0's server-core shapes -- until formancy releases a completer port other products may take, as [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md) narrows it for report-ai's turn; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
+- **Status:** accepted; numbered before 0085 and merged after it, and after 0086, 0088, 0089 and 0090; narrows [0002](0002-depend-on-upstream-never-copy-it.md) for report-server-core's `model.ts` port alone -- `CompletionPrompt`, `Cancellation`, `Completion` and `Completer`, formancy 0.14.0's server-core shapes -- until formancy releases a completer port other products may take, as [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md) narrows it for report-ai's turn; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
 - **Date:** 2026-11-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -32,8 +32,10 @@
     `actions.test.ts`: `model.read` and `model.ask` are an author's alone,
     and whoami lists each exactly where `can` allows it. `wire.test.ts`:
     the two routes, each named in the trail by the action it takes, and the
-    refusals, each a fixed sentence, `model-rate-limited`'s sending the
-    person to the answer's `Retry-After` and naming no time.
+    refusals, each a fixed sentence, `model-rate-limited`'s asking the
+    person to ask again later and naming neither a time nor a header, which
+    report-client's `completeModel` throws without and a page on another
+    origin cannot read.
   - **The port, held to formancy's.**
     `packages/report-server-core/src/against-formancy.test.ts`, with
     `@formancy/server-core` at exactly 0.14.0 as a devDependency of
@@ -46,10 +48,12 @@
     of formancy's server-core, and none of recheck.
   - **recheck's builds kept off every machine.** `scripts/ignored-optional.test.mjs`
     in `pnpm test:repo`: no `recheck-*` package in pnpm-lock.yaml or in
-    `node_modules/.pnpm`, no `recheck.exe` or `recheck.jar` in a package
+    `node_modules/.pnpm`, no `recheck`, `recheck.exe` or `recheck.jar`,
+    the files recheck 4.6.2's `lib/main.js` runs, in a package
     there, and every optional dependency of the recheck the lockfile
     installs named in pnpm-workspace.yaml's `ignoredOptionalDependencies`,
-    each held first against a root made for the case.
+    read from that recheck's own manifest, which must be found, each held
+    first against a root made for the case.
   - **The routes.** `packages/report-server/src/model-route.test.ts`,
     through `createReportServer`: `GET /v1/model` answers an author 200 with
     `provider` and `model` both `null` where the embedder gave none, and
@@ -87,7 +91,9 @@
     for the failure, and never its words; no `model` member for a request
     refused before it was asked; and a request whose body went with a
     client gone while its token was checked one event, `bad-request`, and
-    so is one that named its media type and carried no body.
+    so is one that named its media type and carried no body, where its
+    method is one Fastify reads a body of; a GET that named one is recorded
+    as what its route answered.
   - **The client.** `packages/report-client/src/client.test.ts`, against
     report-server: `model()` answers the server's `GET /v1/model`, none and
     a model's names alike; report-ai's `askThrough(reports.completeModel)`
@@ -124,8 +130,10 @@
     naming it and report-ai's digest, report-ai's `askThrough` over the
     packed client's `completeModel` answered under report-ai's briefing,
     and the trail's two events, the second with its `model` member and no
-    word of what was asked. `apps/pages/src/limits.test.ts` holds that no
-    published package but report-server takes report-ai.
+    word of what was asked. `apps/pages/src/limits.test.ts` holds that the
+    published packages beside report-ai that take it are
+    report-builder-core and report-server, the server calling of it its
+    briefings and its bound alone.
   - **Seen failing** on 28 November 2026, each fault planted and put back:
     the briefing taken from the body (one case in the use cases' suite,
     one in the routes'); the kind looked up by `in` (one); the digest
@@ -136,7 +144,12 @@
     cancellation listener's throw left uncaught (one in the use cases'
     suite, two in the routes', the close's an unhandled error that would
     have ended the process); a publisher counted by the limiter (one); a
-    media type with no body left to Fastify's reader (one); the rate's
+    media type with no body left to Fastify's reader (one); on 29
+    November, a GET that named a media type answered 400 (one), the
+    sentence sending the person to `Retry-After` (one), the Linux build's
+    `recheck` not looked for (one), the installed recheck's manifest not
+    found and its builds passed for none (one), and a model code thrown in
+    the body's sentence, every code derived from `REFUSALS` (one); the rate's
     sentence naming a minute (one); `Completion`'s `cause` made optional,
     which the differential refused at the typecheck, and a pair the
     matcher takes, which left the `@ts-expect-error` unused (TS2578); the
@@ -263,8 +276,11 @@ the page reads the answer against with its own.**
   and subject, after the token and the body and before the use case, and
   only where `can` gives the person `model.ask`, so that a request the use
   case answers forbidden takes no author's place in it; 429
-  `model-rate-limited` with `Retry-After`, the sentence sending the person
-  to it, since the window is the embedder's; beside it the per-address limit
+  `model-rate-limited`, with `Retry-After` for a client that reads its
+  headers, its sentence asking the person to ask again later and naming
+  neither a time nor the header, since the window is the embedder's,
+  report-client's `completeModel` throws the sentence without the headers,
+  and a page on another origin cannot read the header; beside it the per-address limit
   every route but `/health` has still counts the route, before any token.
   `MODEL_TIMEOUT_MS`, 300 s, chosen as `REQUEST_TIMEOUT_MS` and not measured
   against any provider. A client that goes is heard from its response's
@@ -273,7 +289,8 @@ the page reads the answer against with its own.**
   Node destroys the request, and Fastify's reader, which comes after the
   token, waited for it for good, so the request was neither answered nor in
   the trail, on the draft slice's routes as on this one; and Fastify reads
-  a request that names its media type even where it carries no body. The
+  a request that names its media type even where it carries no body,
+  unless its method is GET, HEAD or TRACE, whose route answers as ever. The
   API's hook now answers either where its token is, to nobody, 400
   `bad-request`,
   a request that could not be read, so that it is one event; nothing of it
@@ -316,7 +333,10 @@ the page reads the answer against with its own.**
   scratch), seen on a scratch workspace and on this one before it was
   added; no lifecycle script of recheck's runs, since it declares none and
   pnpm runs none it is not allowed to, and `allowBuilds` names none of it.
-  `scripts/ignored-optional.test.mjs` fails where a build reaches either.
+  `scripts/ignored-optional.test.mjs` fails where a build reaches either,
+  by its package or by the file it ships, `recheck`, `recheck.exe` or
+  `recheck.jar`, and where the installed recheck's manifest is not there
+  to read its builds from.
 - **The image** copies report-ai and report-core beside report-spec and
   report-server-core, and the manifests alone of the corpus and the
   runtime, which report-ai's suite takes and without which pnpm runs no
@@ -378,7 +398,10 @@ dependencies, so a workspace package added to report-ai's suite needs its
 manifest copied too, which `dockerfile.test.ts` says. A timeout chosen
 rather than measured can cut a long answer a provider would have finished;
 the person asks for the rest (0085). A completer that never listens to its
-cancellation runs on after the 504 or the 499, paid for, until it ends. A
+cancellation runs on after the 504 or the 499, paid for, until it ends;
+one whose abort listener throws is caught by `told` and leaves no trace,
+in the answer, the trail or the log, so an adapter that fails to abort is
+found by its own logs or its provider's bill. A
 499 is no status HTTP defines; nobody reads it, and the trail records it. A
 request whose client went during its token check, a body or a media type
 with it, is answered `bad-request`,
