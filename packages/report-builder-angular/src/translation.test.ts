@@ -132,6 +132,31 @@ describe('a model’s translation, in Angular', () => {
     expect(screen.getByRole('button', { name, pressed: true })).toBeTruthy()
   })
 
+  // Safari, and Firefox on macOS, take the focus from a field a person
+  // clicks away from and give it to no button: the click's selection then
+  // swapped the form under a field that had gone, and the properties' own
+  // hand-off put the keyboard into the new form, away from the review the
+  // person was working through. The toggle takes the focus itself as it is
+  // clicked, so the keyboard stays on it.
+  test('keeps the keyboard on a toggle clicked from a field, where the click focuses nothing', async () => {
+    const t = editorText('en')
+    const { editor, settle } = await mounted('en', true)
+    click(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    await screen.findByRole('region', { name: t('translation.heading', { language: nameOf(editor.state(), 'fr-CH'), count: 4 }) })
+    await settle()
+    const row = editor.state().translation?.review?.rows.find((candidate) => candidate.source === 'Introduction')
+    if (row === undefined) throw new Error('no row of the introduction is held for review')
+    const title = screen.getByRole('textbox', { name: t('field.title') })
+    title.focus()
+    title.blur()
+    await settle()
+    const toggle = screen.getByRole('button', { name: t('translation.acceptOne', { text: row.text, source: row.source }) })
+    fireEvent.click(toggle)
+    await settle()
+    expect(screen.getByRole('treeitem', { name: 'Introduction', selected: true })).toBeTruthy()
+    expect(document.activeElement).toBe(toggle)
+  })
+
   // A host that arranges the parts itself places ReportTranslation over its
   // editor whether or not it gave the editor a model: over one given none,
   // the part draws nothing, not even its group, rather than a named group

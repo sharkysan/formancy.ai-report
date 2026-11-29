@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core'
 import type { ApplicationRef } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
-import { createReportEditor, EDITOR_LOCALES, SCENARIO_PNG } from '@formancy/report-builder-core'
+import { createReportEditor, EDITOR_LOCALES, editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
 import type { EditorAction, EditorLocale, EditorModel, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
 import { ReportBuilder } from '@formancy/report-builder-react'
 import { openReportSession } from '@formancy/report-core'
@@ -283,8 +283,14 @@ async function walk({ editor, react, angular, app, release, answer, session }: M
     expect(tree(angular), `${state}: the Angular builder's tree, against the React builder's`).toEqual(tree(react))
     states.push(state)
   }
-  const dispatch = async (action: EditorAction, state: string): Promise<void> => {
+  /**
+   * `action` dispatched, and the two trees compared under `state`'s name;
+   * with `reached`, only once it holds of the editor, so that a state the
+   * walk names and never reached is not compared under that name.
+   */
+  const dispatch = async (action: EditorAction, state: string, reached?: () => boolean): Promise<void> => {
     act(() => void editor.dispatch(action))
+    if (reached !== undefined && !reached()) throw new Error(`${state}: the walk did not reach it`)
     await same(state)
   }
 
@@ -392,19 +398,24 @@ async function walk({ editor, react, angular, app, release, answer, session }: M
   if (row === undefined) throw new Error('the model’s answer holds no row to review')
   await same('a model’s translation held for review')
   const ownLanguage = editor.state().languages.declared.find((each) => each.own)?.locale ?? ''
-  await dispatch({ type: 'setLanguage', locale: ownLanguage }, 'the review held, said under the report’s own language')
+  const languageName = editor.state().languages.declared.find((each) => each.locale === language)?.name ?? language
+  await dispatch({ type: 'setLanguage', locale: ownLanguage }, 'the review held, said under the report’s own language', () => {
+    const now = editor.state()
+    return (
+      now.languages.edited === ownLanguage && now.translation?.status === editorText(now.locale)('translation.status.elsewhereHeld', { language: languageName })
+    )
+  })
   await dispatch({ type: 'setLanguage', locale: language }, 'the review held, back in its language')
   await dispatch({ type: 'acceptTranslation', key: row.key, accepted: true }, 'a row of it accepted')
   await dispatch({ type: 'setProperty', key: word.key, value: 'Autre mot' }, 'the report moved under the review')
-  await dispatch({ type: 'applyTranslation' }, 'Apply refused, the report having moved')
-  if (editor.state().translation?.review?.reviewAgain == null) throw new Error('Apply was not refused for the report having moved')
+  await dispatch({ type: 'applyTranslation' }, 'Apply refused, the report having moved', () => editor.state().translation?.review?.reviewAgain != null)
   await dispatch({ type: 'reviewTranslationAgain' }, 'the answer reviewed again')
-  await dispatch({ type: 'applyTranslation' }, 'the accepted word applied')
-  const written = session
-    .document()
-    .translations?.find((each) => each.locale === language)
-    ?.words.find((entry) => entry.word === row.source)?.text
-  if (editor.state().translation?.review != null || written !== row.text) throw new Error('the accepted word was not applied')
+  const written = (): string | undefined =>
+    session
+      .document()
+      .translations?.find((each) => each.locale === language)
+      ?.words.find((entry) => entry.word === row.source)?.text
+  await dispatch({ type: 'applyTranslation' }, 'the accepted word applied', () => editor.state().translation?.review == null && written() === row.text)
   await dispatch({ type: 'removeLanguage', locale: language }, 'the language removed')
   await dispatch(select(null), 'the report selected again')
   const file = { name: 'logo.png', size: SCENARIO_PNG.length, arrayBuffer: async () => Uint8Array.from(SCENARIO_PNG).buffer }

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { REQUEST_KINDS } from '@formancy/report-ai'
-import { PROMPTS } from '@formancy/report-mcp'
+import { PROMPTS, TOOL_DEFINITIONS } from '@formancy/report-mcp'
 import { COMPONENT_KINDS, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { collapsed } from './checks/read.js'
@@ -104,12 +104,15 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // each page's printed lines as text (0089), which a host may run too --
   // the install gate's `mcp.ts` does -- to check a render; the sentence
   // names it as the one text written of a report, and says what it is for,
-  // read again on 29 November 2026, which review holds of it.
-  test("says no Excel, CSV or HTML while the renderers published are the PDF's and the Word writer", () => {
+  // read again on 29 November 2026, which review holds of it: a report-mcp
+  // built without its render check, read from its built dist, fails here
+  // until the sentence is read again.
+  test("says no Excel, CSV or HTML while the renderers published are the PDF's and the Word writer, and names the render check while report-mcp has it", () => {
     expect(inputs.packages.filter((name) => name.startsWith('@formancy/report-render-'))).toEqual([
       '@formancy/report-render-docx',
       '@formancy/report-render-pdf',
     ])
+    expect(Object.keys(TOOL_DEFINITIONS)).toContain('render_check')
   })
 
   // "No codes but QR codes" was read against these kinds, the chart among

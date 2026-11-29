@@ -19,8 +19,8 @@
  * - `focus`: moves focus to the element, as tabbing to it would. In the
  *   outline that selects the row: focus and selection are one; on a
  *   review's toggle it selects where the row's word stands (0086). A click
- *   on the toggle selects it too, whether or not the browser focuses a
- *   button it clicks, which Safari and Firefox on macOS do not.
+ *   on the toggle gives it the focus, which Safari and Firefox on macOS give
+ *   no clicked button, and so selects too.
  * - `press`: user-event's keyboard, the modifiers held around the key.
  * - `fill`: clears the field, types the text, and tabs away, which commits.
  * - `selectText`: focuses the text field and selects the characters from

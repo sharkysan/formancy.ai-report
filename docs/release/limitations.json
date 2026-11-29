@@ -3763,7 +3763,7 @@
       ]
     },
     "0086": {
-      "reviewed": "sha256:16ef4c906323aebf194a549fa9679b4385a630b83b4037d18fc11503991c7bc0",
+      "reviewed": "sha256:0f5cdee1e57d9a61595cd180c684f3e281e522db509127f2798e0af1c7899d39",
       "limitations": [
         {
           "area": "builders",
@@ -3788,7 +3788,7 @@
         },
         {
           "area": "builders",
-          "says": "Moving the focus into a row of a model's review selects where its word stands, as any selection does, so a refused value left typed in a property field of what was selected before is let go of."
+          "says": "Moving the focus into a row of a model's review, or clicking its toggle, selects where its word stands, as any selection does, so a refused value left typed in a property field of what was selected before is let go of; in Safari and Firefox on macOS, which focus no clicked button, a click on a toggle straight from a field lets go of a value that field refused as the person left it, with the reason shown under it."
         },
         {
           "area": "editing",

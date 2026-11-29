@@ -721,7 +721,8 @@ its run and its review, each run with a stop of its own and only the one
 in flight landing (`translation-review.ts`); the state's `translation`
 holds Ask, counting the language's `word-missing`, the part's status, the
 review's rows, each where its word stands in the editor's words, what its
-focus selects and a toggle named by both texts, and the notes outside the
+focus, or a click on its toggle, selects and a toggle named by both texts,
+and the notes outside the
 rows, the answer's `later` and `noRoom` among them (`translation-words.ts`,
 `model-translation.ts`); `acceptTranslation`, `acceptAllTranslations`,
 `applyTranslation` -- one report-core `batch` of the accepted rows against

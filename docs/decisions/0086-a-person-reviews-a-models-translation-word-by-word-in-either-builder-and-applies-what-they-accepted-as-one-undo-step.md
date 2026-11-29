@@ -138,18 +138,26 @@
     Studio's `parity.test.tsx` compares the two trees with a run waiting, a
     review held, said under the report's own language, a row accepted,
     Apply refused once the report moved, the answer reviewed again and
-    applied, the walk refusing to compare a state it did not reach -- a run
-    waiting, Apply refused with Review again offered, the word written --
-    under that state's name; its `journey.test.tsx` audits both builders
+    applied, the walk refusing to compare a state it did not reach under
+    that state's name, each held of the editor between the action and the
+    comparison -- a run waiting, the review said under the report's own
+    language, Apply refused with Review again offered, the word written; its `journey.test.tsx` audits both builders
     with a review held
     and a row accepted, axe and a name on every control. The install
     gate's `scripts/install-fixture/structure-translation.ts` holds what
     both draw on a server of a review held after Apply was refused, from
-    the tarballs, to report-builder-core's README: the part, Ask, Stop,
-    the live region, the review's columns, its sources and texts marked
+    the tarballs, to report-builder-core's README, and of one whose run
+    waits, Stop drawn: the part, Ask, Stop exactly while a run waits, the
+    live region, the review's columns, its sources and texts marked
     with the language each is written in, its toggles, Accept all, Apply,
     Review again, the notes after it, named, and Discard. The browser gate compares no state with a
     review held: the Studio's editors have no model yet.
+  - **A clicked toggle keeps the keyboard.** Each builder's
+    `translation.test` focuses the title's field, takes the focus from it
+    as Safari does, clicks a toggle whose word stands in a text, and finds
+    the text selected and the keyboard on the toggle, never in the form
+    the selection drew; seen failing, before the toggle took the focus, in
+    each builder, the keyboard in the text's field.
   - **The builders' half, seen failing on 29 November 2026**, each fault
     planted in the source and the file put back: the keyboard left on the
     page's body once the part's button it stood on went, in React and in
@@ -175,8 +183,10 @@
     by a rule of its own (the one `css.test.ts` case, each way), and the
     Studio's walk not moving the report before Apply (the walk refusing,
     for Apply was not refused), the notes drawn as a list with no name, in
-    React (the second, fourth and fifth scenarios), and Review again not
-    drawn, in React (the fourth and fifth).
+    React (the second, fourth and fifth scenarios), Review again not
+    drawn, in React (the fourth and fifth), and the walk sent to the
+    review's own language in place of the report's (the walk refusing the
+    state it names).
 
 ## Context
 
@@ -239,15 +249,19 @@ review is report-builder-core's, so that both builders draw the same one.**
   stands in, or the title -- the proposed text, and a toggle, `accepted`
   for `aria-pressed`, named *Accept "Facture" for "Rechnung"*, by both
   texts and never the text alone. **One word at a time**: each row names
-  what the focus moving into it selects, the first component or column its
-  word stands in, so that the design view shows its place; the builders
+  what the focus moving into it, or a click on its toggle, selects, the
+  first component or column its word stands in, so that the design view
+  shows its place -- a click gives the toggle the focus first, which
+  Safari and Firefox on macOS give no clicked button, so that it selects as
+  a focus does and the keyboard stays on the toggle; the builders
   draw the part at the top of the properties pane, above what is
-  selected's own fields and whatever is selected, so that a row's focus,
-  which changes what is selected, reflows nothing above the row and leaves
-  the review where it is. Moving the focus into a row is a selection like
-  any other, so it lets go of a refused value typed into a field of what
-  was selected, as selecting another outline row does: the value belongs
-  to a field the pane no longer draws. *Accept all*, *Apply the accepted
+  selected's own fields and whatever is selected, so that a row's focus or
+  click, which changes what is selected, reflows nothing above the row and
+  leaves the review where it is. Moving the focus into a row, or clicking
+  its toggle, is a selection like any other, so it lets go of a refused
+  value typed into a field of what was selected, as selecting another
+  outline row does: the value belongs to a field the pane no longer
+  draws. *Accept all*, *Apply the accepted
   words: 3*, and the part's *Discard*.
   An answer with no row to apply is held for its status and its notes, not
   for review, and Ask is offered again (formancy.ai 0161).

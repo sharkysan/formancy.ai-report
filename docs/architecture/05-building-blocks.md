@@ -502,7 +502,8 @@ adds it to the action; what it sets, and where the keyboard goes then, is
 the model's ([0061](../decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)).
 Where the host gave the editor a model, each draws a model's translation at
 the top of the properties, above the form, and decides nothing of it: a
-row's focus selects where its word stands, Ask calls `askTranslation`, and
+row's focus, or a click on its toggle, which takes the focus first,
+selects where its word stands, Ask calls `askTranslation`, and
 once the button the keyboard stood on there is gone the keyboard goes to
 Apply, Ask or the language switch, never the page ([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 

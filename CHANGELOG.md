@@ -51,7 +51,8 @@ HTML" said nothing writes a report's tables as text, and report-mcp's
 render check gives a coding agent each page's printed lines as text
 (0089): it now says nothing writes them as a workbook or as CSV, and names
 the render check, in the source on GitHub and in no release yet, as what
-it is, a check of a render and no export of one.
+it is, a check of a render and no export of one; its guard fails once
+report-mcp is built without `render_check`.
 
 **An author's builder can ask a model through Report's own server, which
 writes the briefing and asks the completer its embedder gives**

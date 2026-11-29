@@ -131,8 +131,10 @@ named by both texts and `aria-pressed` as it is accepted, Accept all,
 Apply and Review again -- the notes under it, a list named by the state,
 and Discard. The focus moving to a row's toggle selects where its word
 stands, so the design view shows the place, and so does a click on it,
-which Safari and Firefox on macOS do not follow with a focus. Once the button the keyboard stood on there is gone --
-Apply done, Stop as the run ends, Review again, Discard -- the keyboard
+which gives the toggle the focus itself, since Safari and Firefox on macOS
+focus no clicked button, so that the keyboard stays on it. Once the button
+the keyboard stood on there is gone -- Apply done, Stop as the run ends,
+Review again, Discard -- the keyboard
 goes to Apply, else Ask, else the language switch, else the first field,
 never the page. What may be applied, what a run's ending says and where
 it waits are report-builder-core's; `translation.tsx` draws them.

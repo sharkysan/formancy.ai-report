@@ -853,9 +853,11 @@ so the choices are made here.
     `toggle` (`aria-label`), `aria-pressed` as `accepted`, dispatching
     `acceptTranslation` with the row's key and the other state. The focus
     moving to a toggle dispatches `select` of the row's `target`, or of
-    nothing where it is null, the title being the report's own, and so
-    does a click on it before it accepts, whether or not the browser
-    focuses a button it clicks, which Safari and Firefox on macOS do not.
+    nothing where it is null, the title being the report's own; a click on
+    it gives it the focus before it accepts, which Safari and Firefox on
+    macOS give no clicked button, so that it selects as a focus does and the
+    keyboard stays on the toggle as the selection swaps the form, rather
+    than follow the properties' hand-off into the new one.
     The `lang` of a source is the locale of the language the state marks
     `own`. After the table, Accept all, Apply
     (`data-report-part="translation-apply"`) and, while it is not null,

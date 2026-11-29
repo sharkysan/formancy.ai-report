@@ -152,12 +152,14 @@ What is Angular's own:
   accepted, Accept all, Apply and Review again -- the notes under it, a
   list named by the state, and Discard. The focus moving to a row's toggle
   selects where its word stands, and so does a click on it, which Safari
-  and Firefox on macOS do not follow with a focus. Over an editor given no
+  and Firefox on macOS do not follow with a focus: the toggle takes the
+  focus itself, so that the keyboard stays on it. Over an editor given no
   model it draws nothing, not even its group, so a host that places it
-  itself places nothing there. Once the button the keyboard stood on there is gone -- Apply
-  done, Stop as the run ends, Review again, Discard -- the root puts the
-  keyboard on Apply, else Ask, else the language switch, else the first
-  field, after the render (`ReportEditorRoot`'s `translation` focus).
+  itself places nothing there. Once the button the keyboard stood on there
+  is gone -- Apply done, Stop as the run ends, Review again, Discard --
+  the root puts the keyboard on Apply, else Ask, else the language switch,
+  else the first field, after the render (`ReportEditorRoot`'s
+  `translation` focus).
 - **Drag and drop is HTML's**, from the palette, from a canvas box or from an
   outline row, onto the sheet (the nearest place, `targetNear`, read inside
   the sheet's border) or onto a row (before or after it, `targetBeside`). A

@@ -47,6 +47,27 @@ export async function editorWithReview(): Promise<ReportEditor> {
 }
 
 /**
+ * A model's translation asked for and waiting (0086): the same report, in
+ * a Swiss German editor whose model is the scenario's script with no answer
+ * to give, so that its first turn waits for good: the part with Ask
+ * unavailable, Stop, and its live region saying a model is being asked.
+ * The run ends as the host disposes of the editor.
+ */
+export function editorAsking(): ReportEditor {
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === STAGE_REPORT_ID)
+  const script = scenario === undefined ? undefined : scenarioModel({ ...scenario, model: { answers: [] } })
+  if (scenario === undefined || script === undefined) throw new Error('no shared scenario has a model to ask')
+  const opening = openReportSession(scenario.report())
+  if (!opening.ok) throw new Error('the report the model translates did not open a session')
+  const editor = createReportEditor(opening.session, { locale: 'de-CH', model: script.model })
+  if (!editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }).ok) throw new Error('the editor did not show the French')
+  // Never answered: the run waits until the editor is disposed, which ends it as disposed.
+  void editor.askTranslation()
+  if (editor.state().translation?.busy !== true) throw new Error('the model is not being asked, so there is no Stop to see drawn')
+  return editor
+}
+
+/**
  * Everything about a model's translation in `root` that is not as
  * report-builder-core's README says (0086): with a model and the
  * properties shown, one group named by the part's label, before the

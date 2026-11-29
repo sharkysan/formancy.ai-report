@@ -14,8 +14,10 @@
  * `aria-disabled` and still pressed through, so the editor says why. Ask
  * calls `editor.askTranslation()`, which takes time and is no action. The
  * focus moving to a row's toggle selects where its word stands, so the
- * design view shows the place, and so does a click on it, which Safari and
- * Firefox on macOS do not follow with a focus; the part stands above the
+ * design view shows the place; a click on it gives it the focus first,
+ * which Safari and Firefox on macOS give no clicked button, so it selects
+ * as a focus does and the keyboard stays on it as the selection swaps the
+ * form; the part stands above the
  * fields that selection changes, so nothing above the row moves. The notes
  * beside the rows are a list named by the state. Over an editor given no
  * model the part draws nothing, not even its group, so a host that places
@@ -68,7 +70,7 @@ import { ReportEditorRoot } from './root'
                       [attr.aria-label]="row.toggle"
                       [attr.aria-pressed]="row.accepted"
                       (focus)="select(row)"
-                      (click)="select(row); act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })"
+                      (click)="press($event, row)"
                     >{{ review.accept }}</button>
                   </td>
                 </tr>
@@ -110,8 +112,20 @@ export class ReportTranslation {
     void this.root.editor().askTranslation()
   }
 
-  /** The focus moving into a row, or a click on its toggle, which not every browser follows with a focus: where its word stands selected, so the design view shows it, the keyboard left on the toggle. */
+  /** The focus moving into a row: where its word stands selected, so the design view shows it, the keyboard left on the toggle. */
   protected select(row: TranslationReviewRow): void {
     this.root.dispatch(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })
+  }
+
+  /**
+   * A toggle pressed. Safari and Firefox on macOS give a clicked button no
+   * focus: the toggle takes it, which selects as a focus does and makes it
+   * where the keyboard last stood, so that the selection swapping the form
+   * leaves the keyboard here rather than in the new form; then the row is
+   * accepted, or taken back.
+   */
+  protected press(event: Event, row: TranslationReviewRow): void {
+    ;(event.currentTarget as HTMLElement).focus()
+    this.act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })
   }
 }
