@@ -7,7 +7,9 @@ the format described, a report validated and diagnosed as the validator
 and a render judge it and held to the size a draft may have, and
 report-core's commands applied as the builders apply them, and the
 report rendered with the data an agent passes in, each page's lines read
-back from the PDF with PDF.js. Those tools need
+back from the PDF with PDF.js, and a language's missing words asked for
+exactly as `@formancy/report-ai` asks a model, the agent's answer read by
+report-ai's own reader into one batch of commands. Those tools need
 nothing but their arguments: no server, no file, no network; the server
 reads one file, its own manifest, for the version it reports, and the
 renderer and PDF.js read their own. Given Report's server and the
@@ -17,8 +19,9 @@ templates, a template's draft, and a save, sent only once the checks
 pass. Nothing here publishes, keeps an image or takes an address, no PDF
 leaves it, and
 no input names a URL, a path or a file. Decisions
-[0088](../../docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)
-and [0089](../../docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)
+[0088](../../docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+[0089](../../docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)
+and [0085](../../docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)
 are why, after formancy's `@formancy/mcp`
 ([formancy.ai 0056](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0056-agents-get-the-checks.md)).
 
@@ -78,7 +81,7 @@ started with. One setting without the other, a token pasted where its
 reference goes, a variable unset or under `FORMANCY_REPORT_`, a relative
 file or a URL report-client refuses stops the bin at start, with a line on
 standard error naming the setting and no value, and exit 1. With neither,
-the five tools that need nothing are the bin's only ones, and the
+the tools that need nothing are the bin's only ones, and the
 instructions the server hands a client say which four are missing and
 why.
 
@@ -93,12 +96,14 @@ why.
 | `whoami` | report-client's `whoami()`: who the server takes the token's holder to be -- subject, tenant, roles -- and the capacities and actions the operator's role policy gives them, and whether `draft.save`, which `save_draft` needs, is among them |
 | `list_templates` | the tenant's templates, each by its id with its newest draft's revision and title |
 | `read_draft` | a template's newest draft: its report, its version `{ revision, digest }`, which `save_draft` takes as `from`, who saved it, and the report's hash, which `apply_commands` takes as `expectedHash`; a draft of another format, or whose report this release's validator refuses, is said as such |
-| `save_draft` | a report judged first as `validate_report` judges it and sent unless it holds what an agent can fix -- the validator's errors, `MAX_REPORT_BYTES`, an error of its own, a language's other than `word-missing` -- as the template's next draft; a draft whose languages still lack words is saved, and the answer's `lacking` names each such language, how many words it lacks and, in `forPerson`, the payment part's, which a person writes; an error of its own in the payment part or the e-invoice refuses it and is named for the person, `forPerson` in the refusal. It is sent from `from`, the version it replaces, with `If-Match`, or with no `from` as its first, with `If-None-Match: *`; a save from a draft somebody has saved over since is refused `draft-changed`, `standing` the revision that stands, nothing written. The server's own refusals -- an id that is not the template's, an image it does not keep, a role that does not save -- come back by their codes, with what to do; it keeps no image and never publishes |
+| `save_draft` | a report judged first as `validate_report` judges it and sent unless it holds what an agent can fix -- the validator's errors, `MAX_REPORT_BYTES`, an error of its own, a language's other than `word-missing` -- as the template's next draft; a draft whose languages still lack words is saved, and the answer's `lacking` names each such language, how many words it lacks and, in `forPerson`, the payment part's, which a person writes; an error of its own in the payment part or at an e-invoice's term refuses it and is named for the person, `personErrors` in the refusal, apart from a language's `forPerson`; a total the e-invoice's XML holds that the page does not print refuses it too, and is the agent's to print. It is sent from `from`, the version it replaces, with `If-Match`, or with no `from` as its first, with `If-None-Match: *`; a save from a draft somebody has saved over since is refused `draft-changed`, `standing` the revision that stands, nothing written. The server's own refusals -- an id that is not the template's, an image it does not keep, a role that does not save -- come back by their codes, with what to do; it keeps no image and never publishes |
 | `render_check` | the report rendered as a host renders it: report-spec's validator, the runtime's `resolveReport` with the `data`, `parameters`, `locale`, `timeZone` and `mode` given, a final render unless `preview` is asked for, and the renderer's `renderPdf`; then the PDF read back with pdfjs-dist 6.4.299, the corpus's pin, its runs joined into lines by the corpus's `pageLines` rule: `{ rendered, pages: [{ page, lines }], warnings, manifest }`, or the first refusal by its package's codes. Each image or font the report or its data names comes in `assets` as `{ asset, digest, mediaType, base64 }`, held to its digest before anything resolves. The report is held to `MAX_REPORT_BYTES`, the data to the runtime's `MAX_DETAIL_ROWS` and `MAX_STRING_LENGTH`, the PDF to `MAX_CHECK_PAGES`, 40, and the answer to `MAX_ANSWER_BYTES`, the report's own bound, refused whole past it. The PDF is never answered |
+| `missing_words` | report-ai's `translationRequest` for a `language` the report declares, as a builder's model is asked it: `request`, the request's own JSON -- each word and each expression that prints words the language lacks, under a key of the request's own, `w1`, `e1`, with three places a word, an expression with the type it `gives` and what it `reads`, and the language's words so far, `translated` -- the `briefing` a model answers under, `{ text, digest }`, `later`, what a further request asks once these land, `noRoom`, the lists `MAX_WORDS` leaves no room in, `forPerson`, the payment part's words, never asked, and the report's `hash`. A request report-ai refuses past `MAX_MODEL_REQUEST_BYTES` is refused `request-too-large`, a language not declared, or the report's own, `not-found` |
+| `propose_translation` | the agent's `answer` to that request, a text or a JSON value, read by report-ai's `readAnswer` and `checkTranslation` against the request made again of the report given, and held by its `proposeTranslation` to the characters a report prints, a word's spaces at either end, the validator and the compiler: `{ commands, expectedHash, refused, dropped, leftEmpty, stillMissing, later, noRoom, forPerson }`, the commands `apply_commands` takes as they are, as one edit, with that hash, each entry refused with report-ai's reason and sentence, dropped with why, or left empty; never `isError` for a refused entry. An answer report-ai does not read is refused with the complaint a model is told, a decline answered as one. `expectedHash`, the hash `missing_words` answered, is required: a report that is not that one is refused `stale-document`, since a key names an entry of that request alone. Both answers are held to `MAX_ANSWER_BYTES`, refused whole past it |
 
 Every answer is one envelope, `{ ok, summary, data }`, as text for the
 model and as structured content for the client; a refusal is `isError`,
-never a thrown error, and an edit applied is never `isError`. The five tools that need nothing are annotated read-only and closed-world,
+never a thrown error, and an edit applied is never `isError`. The tools that need nothing are annotated read-only and closed-world,
 so a host may run them without asking; `whoami`, `list_templates` and
 `read_draft` read-only and open-world; `save_draft` writing, never
 destructively -- every revision is kept beside the ones before it -- and
@@ -109,17 +114,24 @@ said in its own sentence, a network that failed by Node's code alone, and
 a save with no answer is said not known to be written. Two prompts come with the server:
 `write_a_report`, which starts from `describe_format` and ends with
 `validate_report` -- until it answers ok, or nothing is left but the words
-it lists in `forPerson`, named to the person -- and `render_check`, and `translate_a_report`, which works from the
-`word-missing` diagnostics through `addLanguage`, `translateWord` and
-`translateExpression`, leaving what `validate_report` lists in
-`forPerson` -- the QR-bill's message, which prints on the slip and in
-the code a bank reads -- to a person, by report-core's `missingWords`,
-the rule report-ai's request reads too.
+it lists in `forPerson`, named to the person -- and `render_check`, and `translate_a_report`, which adds the
+language with `addLanguage`, then asks `missing_words`, answers its
+request, has `propose_translation` read the answer and `apply_commands`
+apply its commands, and asks again until nothing is asked, before
+`validate_report` and, where it is registered, `save_draft`; where a
+request is too large for one turn, a few of the `word-missing`
+diagnostics by hand, through `translateWord` and
+`translateExpression`. It leaves what `missing_words` and
+`validate_report` list in `forPerson` -- the QR-bill's message, which
+prints on the slip and in the code a bank reads -- to a person, by
+report-core's `missingWords`, the rule report-ai's request reads.
 
 ## As a library
 
-`describeFormat`, `checkReport`, `listCommands`, `applyCommands` and
-`renderCheck` are the tools as plain functions from JSON to JSON, and
+`describeFormat`, `checkReport`, `listCommands`, `applyCommands`,
+`renderCheck`, `missingWordsRequest` and `translationProposal` are the
+tools as plain functions from JSON to JSON, `MAX_ANSWER_BYTES`,
+`RENDER_CHECK_REFUSALS` and `TRANSLATION_REFUSALS` what they refuse, and
 `whoAmI`, `listTemplates`, `readDraft` and `saveDraft` the server's, each
 of the one method of a report-client it asks; `createReportMcpServer({ client? })` is the server,
 to connect to a transport of the host's, the four registered where a
@@ -153,12 +165,26 @@ says each argument's shape -- a string, an object, a location -- and not
 what it is for; report-core's declarations and README say which string of
 `updateComponent` is the component's id. A refused batch answers the
 first refusal word for word, which names what was refused but not which
-of the commands it was.
+of the commands it was. `propose_translation` reads an answer against
+the report `missing_words` was asked of, by its hash, and nothing else: an
+agent that edited the report between the two asks again, where a
+builder's review proposes a held answer on the report as it stands. Every
+`missing_words` answer carries the briefing, 2,084 bytes of JSON, and
+lists in `forPerson` every place a payment-part word stands, which the
+request never carries: a report whose slip's word stands in some
+thousands of runs is refused `answer-too-large`, though report-ai would
+ask a model its request, and its words are translated by hand from
+`validate_report`'s `word-missing`. Nothing runs a model against the tools: an
+answer is read as report-ai reads a model's, and whether an agent writes
+a good one is the agent's.
 
 ## Dependencies
 
 `@formancy/report-spec`, `@formancy/report-core`,
 `@formancy/report-runtime` and `@formancy/report-render-pdf`;
+`@formancy/report-ai`, whose request, briefing, reader and proposal the
+translation's two tools are, and which brings nothing from npm the
+packages before it do not;
 `@formancy/report-client`, which the four tools ask the server through,
 and `@formancy/report-server-core`, whose routes and wire types they
 read; the MCP SDK,

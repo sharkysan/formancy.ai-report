@@ -286,16 +286,16 @@ export async function saveDraft(client: Pick<ReportClient, 'saveDraft'>, templat
   }
   const judged = judgedForSave(report)
   if ('refused' in judged) {
-    const { refused, forPerson } = judged
-    // An error of its own where a person writes -- the payment part, the e-invoice -- is the person's to fix, as forPerson names a word (#116's re-review, N14).
+    const { refused, personErrors } = judged
+    // An error of its own where a person writes -- the payment part, an e-invoice's term -- is the person's to fix (#116's re-review, N14); a total the page does not print is the agent's (N16).
     const person =
-      forPerson.length === 0
+      personErrors.length === 0
         ? ''
-        : ` Of its own errors, those in the payment part or the e-invoice are a person's to fix, since a person writes those parts: ${forPerson.map(({ code, path }) => `${code} at ${path}`).join(', ')}. Ask the person.`
+        : ` Of its own errors, those in the payment part or at the e-invoice's terms are a person's to fix, since a person writes those: ${personErrors.map(({ code, path }) => `${code} at ${path}`).join(', ')}. Ask the person.`
     return {
       ok: false,
       summary: `Nothing was sent: save_draft sends a report once nothing an agent can fix is left -- the validator's errors, MAX_REPORT_BYTES, an error of its own, a language's other than a word it lacks. ${refused.summary}${person}`,
-      data: forPerson.length === 0 ? refused.data : { ...(refused.data as Readonly<Record<string, unknown>>), forPerson },
+      data: personErrors.length === 0 ? refused.data : { ...(refused.data as Readonly<Record<string, unknown>>), personErrors },
     }
   }
   const { report: checked, lacking } = judged

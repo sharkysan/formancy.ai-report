@@ -5,9 +5,10 @@ import { emptyReport, MAX_REPORT_BYTES } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import { describe, expect, test, vi } from 'vitest'
-import { bounded, MAX_ANSWER_BYTES, MAX_CHECK_PAGES, renderCheck } from './render.js'
+import { bounded, MAX_CHECK_PAGES, renderCheck } from './render.js'
 import type { CheckedPage, RenderCheckInput } from './render.js'
 import { bytesOf, quotationOf, STARTER_ASSETS } from './test-support.js'
+import { MAX_ANSWER_BYTES } from './tools.js'
 import type { ToolResult } from './tools.js'
 
 /**

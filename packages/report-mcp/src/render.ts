@@ -25,7 +25,7 @@
 import { DATA_MODES, RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { DataMode, ImageBytes, ImageRef, RenderManifest, ReportData, RuntimeError } from '@formancy/report-runtime'
 import { assetDigest, MAX_REPORT_BYTES, validateReport } from '@formancy/report-spec'
-import { bytesOf, invalid, plural } from './tools.js'
+import { bytesOf, invalid, MAX_ANSWER_BYTES, plural } from './tools.js'
 import type { ToolResult } from './tools.js'
 
 /**
@@ -34,15 +34,6 @@ import type { ToolResult } from './tools.js'
  * height already needs more, and never cuts it short.
  */
 export const MAX_CHECK_PAGES = 40
-
-/**
- * The most bytes an answer's data may have as JSON: the bound the report
- * itself is held to, so that a check's data is no larger than the largest
- * report an agent may send, though a client may show it twice, as the
- * text and as the structure, as it does an edit's report (0088). Past it
- * the answer is refused, with the page count, and no line of it is cut.
- */
-export const MAX_ANSWER_BYTES = MAX_REPORT_BYTES
 
 /** What a render check refuses of the call itself, before or after the packages it asks have judged. */
 export const RENDER_CHECK_REFUSALS = [

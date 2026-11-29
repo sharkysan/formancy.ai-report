@@ -10,6 +10,51 @@ later.
 
 ## Unreleased
 
+**A coding agent is asked for a language's missing words exactly as
+report-ai asks a model, and its answer is read by report-ai's own reader,
+through `@formancy/report-mcp`'s new `missing_words` and
+`propose_translation`**
+([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+[0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
+The translate prompt had an agent read `word-missing` and write each
+translation by hand, a second way to ask for a language's words, with no
+keys, no places, no expression's type and reads, and texts held by the
+validator alone, where a builder's model's are held to the characters a
+report prints, a word's spaces and the compiler. `missing_words` answers
+report-ai's `translationRequest` for a language the report declares --
+each word and expression it lacks under a key of the request's own, where
+it stands, what an expression gives and reads, and the language's words
+so far -- with the briefing a model answers under and its digest, what a
+later request asks, the lists with no room left, the payment part's
+words, which a person writes and are never asked, and the report's hash.
+`propose_translation` reads the agent's answer by `readAnswer` and
+`checkTranslation` against that request, holds it by `proposeTranslation`,
+and answers the commands that stand, which `apply_commands` applies as
+one edit with the hash it answers, and every entry refused, dropped or
+left empty, with why; never as an error for a refused entry. It takes the
+hash `missing_words` answered and refuses another report `stale-document`,
+since a key names an entry of that request alone and would otherwise land
+a text on another word. A request past `MAX_MODEL_REQUEST_BYTES` is refused
+as report-ai refuses it, and either answer past `MAX_ANSWER_BYTES` whole:
+measured, the briefing took no answer there in any shape tried whose
+request report-ai would send, but every place a payment-part word stands, which the answer
+lists and the request never carries, can -- 4,000 runs of the slip's word
+in a report of 149,854 bytes answer 287,454 for a request of 3,923.
+The briefing, 2,084 bytes of JSON, rides in every `missing_words` answer,
+the one place every agent asked for the words reads. The translate prompt
+now leads through `missing_words`, the answer, `propose_translation` and
+`apply_commands`, asked again until nothing is asked, then
+`validate_report`, and a save where `save_draft` is registered. report-mcp
+now depends on report-ai, which brings nothing from npm it did not install
+already. After #116's review: a save refused for a total an e-invoice's XML
+holds and its page does not print no longer names a person, since
+printing it is the agent's work -- a category's total had been named for
+the person, the invoice's own for nobody -- and the errors a person fixes
+in a refused save's data are `personErrors`, where they were `forPerson`,
+the name the words a person writes hold beside them. The start page's
+guard of "No changes described in words in the builders" now holds
+report-mcp to report-ai's translation too, by the values it calls.
+
 **A coding agent can read a template's draft on Report's server and save
 one, as the person whose token their host gives it, through
 `@formancy/report-mcp`'s server half**

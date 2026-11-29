@@ -35,6 +35,7 @@
     "check:pkg": "publint && attw --pack . --profile esm-only"
   },
   "dependencies": {
+    "@formancy/report-ai": "workspace:*",
     "@formancy/report-client": "workspace:*",
     "@formancy/report-core": "workspace:*",
     "@formancy/report-render-pdf": "workspace:*",

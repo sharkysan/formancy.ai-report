@@ -642,8 +642,20 @@ under the SDK's 10 MiB stdio bound, which the description names; a
 language's words in the payment part are listed for a person,
 `forPerson`, by report-core's `missingWords`, and the translate prompt
 leaves them out
-([0089](docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)). It stands on report-spec,
-report-core, the runtime, the renderer, the SDK at exactly 1.32.2, zod at
+([0089](docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)).
+`translation.ts`'s `missing_words` answers report-ai's
+`translationRequest` for a language the report declares, its JSON read
+back, with the briefing and its digest, `later`, `noRoom`, `forPerson`
+and the report's hash, and `propose_translation` reads an agent's answer
+by report-ai's `readAnswer` and `checkTranslation` against the request
+made again of the report whose hash it is given, refused
+`stale-document` otherwise, into `proposeTranslation`'s commands, which
+`apply_commands` takes with the hash it answers, never `ok: false` for a
+refused entry; both held to `MAX_ANSWER_BYTES`, now `tools.ts`'s, and a
+request past `MAX_MODEL_REQUEST_BYTES` refused as report-ai refuses it;
+the translate prompt leads through them, `save_draft` named only where it
+is registered (0085, 0088). It stands on report-spec,
+report-core, report-ai, the runtime, the renderer, the SDK at exactly 1.32.2, zod at
 exactly 4.6.7 and pdfjs-dist at exactly 6.4.299, which
 `scripts/mirrored-pdfjs.test.mjs` holds to the corpus's; `main.ts`
 alone touches the process, and `src/composition.test.ts` reads every
@@ -657,7 +669,9 @@ and `save_draft` ask it through report-client as that person, a save
 sent once nothing an agent can fix is left -- a language that lacks words
 saved, its payment-part words named for a person -- from `If-Match` or
 `If-None-Match: *`, `draft-changed` answered with the revision that
-stands, and `MCP_ROUTES` the routes they ask; without both, the four are
+stands, and `MCP_ROUTES` the routes they ask, a refused save naming the errors a
+person fixes as `personErrors` -- the payment part's and the e-invoice's
+terms', never a total its page does not print; without both, the four are
 not registered and the instructions say why
 ([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)).
 A verdict reads report-core's `diagnoseByLanguage`, every declared
@@ -690,7 +704,9 @@ word's spaces at either end -- then the validator through `tryEdit` and
 `languageDiagnostics`, refusing an entry alone, and gives one batch against
 the report's hash. That payment-part rule is report-core's
 `missingWords`, which report-mcp's verdict reads too, so its translate
-prompt leaves the same words to a person. The recorded answers
+prompt leaves the same words to a person; and report-mcp's
+`missing_words` and `propose_translation` ask a coding agent this
+request and read its answer by this reader (0088). The recorded answers
 are `fixtures/answers/`
 ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
 report-builder-core holds that proposal for a person's review, and no
@@ -770,9 +786,11 @@ held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `d
 devDependencies no page imports (the absence of changes described in
 words in the builders to report-ai's `REQUEST_KINDS` being the
 translation alone and report-mcp's `PROMPTS` the two the sentence names,
-0085, and to report-builder-core being the one package beside report-ai
-that takes it, calling its translation's run, its proposal and a stop
-alone, 0086), and to the published packages' manifests
+0085, and to report-builder-core and report-mcp being the packages beside
+report-ai that take it, the first calling its translation's run, its
+proposal and a stop alone, 0086, the second its request, its briefing's
+digest, its reader and its proposal alone, 0088), and to the published
+packages' manifests
 ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md));
 and `src/groups.ts` is the list of pages. That is all the product code there is. The package path the plan proposes, each package depending only on those
 before it:
@@ -821,7 +839,8 @@ before it:
 9. `report-mcp` -- Report's checks for a coding agent, a published bin
    speaking the Model Context Protocol over stdio (0088): on report-spec,
    report-core, the runtime and the renderer, the last two for its render
-   check (0089), and on the client and server-core for its server half; the
+   check (0089), on report-ai for its translation's request and reader
+   (0085), and on the client and server-core for its server half; the
    SDK, zod and pdfjs-dist at exact releases, pdfjs-dist the corpus's; no
    server over HTTP, no address taken.
 

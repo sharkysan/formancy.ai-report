@@ -3640,7 +3640,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:52b60a5e05a94b49b0aae785bc07634a27e7836192bda3e7b5cd534bd9529167",
+      "reviewed": "sha256:c9b17377fc25421420e1a598a357214b05cd1d7c10ff7fa415afbc367fd58891",
       "limitations": [
         {
           "area": "editing",
@@ -3748,7 +3748,7 @@
       ]
     },
     "0088": {
-      "reviewed": "sha256:20e8fe2a221dec8a52fabcd84edbfe85053bd0e18ed096b213bf91868ff10f53",
+      "reviewed": "sha256:f219e08b62cbce8f739515116112ecad914b2c2ad9c1e3f8b0edabc4e3812406",
       "limitations": [
         {
           "area": "release",
@@ -3837,6 +3837,30 @@
         {
           "area": "testing",
           "says": "The MCP's bin has been launched by the SDK's stdio client alone, in the install gate and by hand on Windows, and by no agent's client, so whether a given client launches it is that client's."
+        },
+        {
+          "area": "editing",
+          "says": "propose_translation reads an agent's answer only against the report missing_words was asked of, by the hash it answered: an agent that edits the report between the two is refused stale-document and asks again, where a builder proposes an answer it holds on the report as it stands.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "missing_words answers report-ai's briefing beside every request, 2,084 bytes of JSON, twice in a client that shows an answer's text and its structure."
+        },
+        {
+          "area": "editing",
+          "says": "An answer of missing_words or propose_translation past MAX_ANSWER_BYTES, 256 KiB of its data as JSON, is refused whole: a proposal of long texts comes to nothing until the agent answers fewer keys at once, and missing_words lists every place a payment-part word stands, which the request never carries, so a report whose slip's word stands in some thousands of runs is refused, 4,000 runs in a report of 149,854 bytes answering 287,454 for a request of 3,923, and its words are translated by hand.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A total an e-invoice's XML holds that its page does not print refuses save_draft as an error of the report's own and is named for no person, since printing it is the page's, the agent's work; an error at one of the e-invoice's terms is named for the person, in personErrors.",
+          "heldBy": "packages/report-mcp/src/drafts.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "missing_words hands a coding agent's own model what report-ai's request hands a host's model -- the template's words, where each stands by its components' and columns' ids, and the language's words so far -- under the terms of whichever provider the agent's client uses.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
         }
       ]
     },

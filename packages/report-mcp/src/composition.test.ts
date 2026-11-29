@@ -69,7 +69,7 @@ const modules = modulesIn(here)
 /** The specifiers each module may import, and nothing else. */
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   'drafts.ts': ['@formancy/report-client', '@formancy/report-server-core', '@formancy/report-spec', './settings.js', './tools.js'],
-  'index.ts': ['./tools.js', './render.js', './drafts.js', './server.js'],
+  'index.ts': ['./tools.js', './render.js', './translation.js', './drafts.js', './server.js'],
   'main.ts': ['node:fs/promises', '@modelcontextprotocol/sdk/server/stdio.js', './server.js', './settings.js'],
   'pdf-text.ts': ['@formancy/report-runtime', 'pdfjs-dist/legacy/build/pdf.mjs', 'pdfjs-dist/types/src/display/api.js'],
   'render.ts': ['@formancy/report-runtime', '@formancy/report-spec', '@formancy/report-render-pdf', './pdf-text.js', './tools.js'],
@@ -86,9 +86,11 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
     './render.js',
     './settings.js',
     './tools.js',
+    './translation.js',
   ],
   'settings.ts': ['node:path', '@formancy/report-client'],
   'tools.ts': ['@formancy/report-core', '@formancy/report-spec'],
+  'translation.ts': ['@formancy/report-ai', '@formancy/report-spec', './tools.js'],
 }
 
 /** The one module that may touch the process, and the one that may make a `require`, with the one argument it may give it. */
@@ -306,6 +308,8 @@ describe('what each module may reach', () => {
       ['settings.ts', "import { readFile } from 'node:fs/promises'"],
       ['settings.ts', "console.error('the token is', token)"],
       ['drafts.ts', "import { readFile } from 'node:fs/promises'"],
+      ['translation.ts', "import { createReportClient } from '@formancy/report-client'"],
+      ['translation.ts', "import { renderPdf } from '@formancy/report-render-pdf'"],
     ]
     // Every way that gets past, named at once, rather than the first.
     expect(planted.filter(([name, way]) => problemsOf(name, way).length === 0).map(([name, way]) => `${name}: ${way}`)).toEqual([])

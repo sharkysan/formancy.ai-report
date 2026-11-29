@@ -771,6 +771,22 @@ proposal: keys the request asked, strings, the language asked, what the
 format and the compiler accept, never a command but the two that write a
 translation. What a steered text says is caught by the reviewer alone.
 
+A coding agent is asked the same request through report-mcp's
+`missing_words`, and its answer read by the same reader through
+`propose_translation`
+([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+2026-11-29): the same checks hold it, and nobody but the agent's person
+reviews it, since the agent applies the commands itself. The template's
+words leave for whichever provider the agent's client uses. The request is
+made again of the report each call is given and an answer read only
+against the report whose hash `missing_words` answered, so an agent that
+edited the report between the two asks again. Every answer of
+`missing_words` lists each place a payment-part word stands, which the
+request never carries, so a report whose slip's word stands in some
+thousands of runs is refused `answer-too-large` though report-ai would ask
+a model its request: measured on 29 November 2026, 4,000 runs in a report
+of 149,854 bytes asked 3,923 bytes and answered 287,454.
+
 ### Tax and invoicing law nobody here checks
 
 The euro invoice's samples print each country's standard VAT rate as one

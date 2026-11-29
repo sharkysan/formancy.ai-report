@@ -33,6 +33,7 @@ describe('the floor of a peer range', () => {
 const manifests = new Map([
   ['@formancy/report-spec', { dependencies: {} }],
   ['@formancy/report-core', { dependencies: { '@formancy/report-spec': '0.1.0' } }],
+  ['@formancy/report-ai', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0', '@noble/hashes': '2.4.0' } }],
   ['@formancy/report-builder-core', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   ['@formancy/report-runtime', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0', decimal: '1.0.0' } }],
   ['@formancy/report-render-pdf', { dependencies: { '@formancy/report-runtime': '0.1.0', pdfmake: '0.3.11' } }],
@@ -51,6 +52,7 @@ const manifests = new Map([
     '@formancy/report-mcp',
     {
       dependencies: {
+        '@formancy/report-ai': '0.1.0',
         '@formancy/report-client': '0.1.0',
         '@formancy/report-core': '0.1.0',
         '@formancy/report-render-pdf': '0.1.0',
@@ -103,6 +105,7 @@ describe('the projects the gate installs', () => {
       '@formancy/report-spec',
     ])
     expect(named('node')?.packages).toEqual([
+      '@formancy/report-ai',
       '@formancy/report-builder-core',
       '@formancy/report-core',
       '@formancy/report-render-pdf',
@@ -145,8 +148,9 @@ describe('the projects the gate installs', () => {
   })
 
   // The MCP's host is a Node host with report-mcp and what it declares --
-  // the runtime and the renderer, since its render check (0089), and the
-  // client and server-core, since its server half -- and the packed server
+  // the runtime and the renderer, since its render check (0089), the
+  // client and server-core, since its server half, and report-ai, since
+  // its translation (0085) -- and the packed server
   // beside it, with what that declares, so that the bin saves a draft to
   // the server a person's host runs, as the server's own host asks it;
   // nothing else, so an MCP that imported a builder without declaring it
@@ -156,6 +160,7 @@ describe('the projects the gate installs', () => {
   // fact (0088).
   test('install the MCP with only the packages it declares, the server beside it, and the SDK’s client at the release it declares', () => {
     expect(named('mcp')?.packages).toEqual([
+      '@formancy/report-ai',
       '@formancy/report-client',
       '@formancy/report-core',
       '@formancy/report-mcp',

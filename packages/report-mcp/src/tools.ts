@@ -84,6 +84,17 @@ const hasError = (found: readonly Diagnostic[]): boolean => found.some(({ severi
 /** The UTF-8 length of `report`'s JSON: how report-spec states `MAX_REPORT_BYTES` is measured, and what a server counts of a draft's body. */
 export const bytesOf = (report: unknown): number => new TextEncoder().encode(JSON.stringify(report)).byteLength
 
+/**
+ * The most bytes the data of an answer that is no report may have as JSON
+ * -- a render check's lines, a translation's request or its proposal --
+ * measured as `bytesOf` measures a report: the bound the report itself is
+ * held to, so that such data is no larger than the largest report an agent
+ * may send, though a client may show it twice, as the text and as the
+ * structure, as it does an edit's report (0088, 0089). Past it the answer
+ * is refused whole, and nothing of it is cut.
+ */
+export const MAX_ANSWER_BYTES = MAX_REPORT_BYTES
+
 /** Whether `verdict`'s report is past the bound a draft is held to. */
 const tooLarge = (verdict: Verdict): boolean => verdict.size.code !== undefined
 
@@ -170,8 +181,22 @@ function judged(report: unknown): { readonly result: ToolResult; readonly accept
   }
 }
 
-/** Where the e-invoice stands in a report's JSON, by the definition's own key: a person's to write, as the payment part is (0044). */
+/** Where the e-invoice's terms stand in a report's JSON, under the definition's own key: a person's to write, as the payment part is (0044). */
 const E_INVOICE = `/${'eInvoice' satisfies keyof ReportDefinition}/`
+
+/**
+ * What report-core says of the page that prints an e-invoice, wherever it
+ * stands: a total the XML holds that no text or table prints -- at
+ * `/eInvoice` for the invoice's own totals, under `/eInvoice/vat/` for a
+ * category's. It is fixed by printing the total, the page's and the
+ * agent's work, and by no term a person writes, so it is never named for
+ * the person (#116's review, N16).
+ */
+const UNPRINTED_TOTAL = 'e-invoice-total-unprinted' satisfies DiagnosticCode
+
+/** Whether `found`, a diagnostic of the report's own, is an error a person fixes: one in the payment part, or at one of the e-invoice's terms. */
+const forAPerson = ({ severity, code, path }: Diagnostic): boolean =>
+  severity === 'error' && (inPaymentPart(path) || (path.startsWith(E_INVOICE) && code !== UNPRINTED_TOTAL))
 
 /** The diagnostic a language gives for each word it lacks: an error of a draft being translated, which a save takes. */
 const WORD_MISSING = 'word-missing' satisfies DiagnosticCode
@@ -192,23 +217,24 @@ export interface Lacking {
  * A word missing refuses that language's render and no save, as a builder
  * and the server hold a report being translated (0063): gated on it, an
  * agent that left the payment part's words to a person, as it is told to,
- * could never save. Otherwise the report the validator returned, and each
+ * could never save. A refusal names, as `personErrors`, the errors of the
+ * report's own a person fixes -- `forAPerson`'s -- apart from a language's
+ * `forPerson`, the words a person writes, which a save takes (#116's
+ * review, N17). Otherwise the report the validator returned, and each
  * language that still lacks words, with those a person writes.
  */
 export function judgedForSave(
   report: unknown,
-): { readonly refused: ToolResult; readonly forPerson: readonly Diagnostic[] } | { readonly report: ReportDefinition; readonly lacking: readonly Lacking[] } {
+):
+  { readonly refused: ToolResult; readonly personErrors: readonly Diagnostic[] } | { readonly report: ReportDefinition; readonly lacking: readonly Lacking[] } {
   const { result, accepted } = judged(report)
-  if (accepted === undefined) return { refused: result, forPerson: [] }
+  if (accepted === undefined) return { refused: result, personErrors: [] }
   const { verdict } = accepted
   const toFix =
     tooLarge(verdict) ||
     hasError(verdict.diagnostics) ||
     verdict.languages.some(({ diagnostics }) => diagnostics.some(({ severity, code }) => severity === 'error' && code !== WORD_MISSING))
-  if (toFix) {
-    const forPerson = verdict.diagnostics.filter(({ severity, path }) => severity === 'error' && (inPaymentPart(path) || path.startsWith(E_INVOICE)))
-    return { refused: result, forPerson }
-  }
+  if (toFix) return { refused: result, personErrors: verdict.diagnostics.filter(forAPerson) }
   const lacking = verdict.languages.flatMap(({ locale, diagnostics, forPerson }) => {
     const missing = diagnostics.filter(({ code }) => code === WORD_MISSING).length
     return missing === 0 ? [] : [{ locale, missing, forPerson }]

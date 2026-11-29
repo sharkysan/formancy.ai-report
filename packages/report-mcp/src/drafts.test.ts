@@ -2,7 +2,7 @@ import { createReportClient } from '@formancy/report-client'
 import type { ReportClient } from '@formancy/report-client'
 import { missingWords } from '@formancy/report-core'
 import type { MissingWord, MissingWords } from '@formancy/report-core'
-import { INVOICE, QUOTATION, STARTER_IMAGES } from '@formancy/report-corpus'
+import { E_INVOICE, INVOICE, QUOTATION, STARTER_IMAGES } from '@formancy/report-corpus'
 import { draftTag, REFUSALS, ROUTES } from '@formancy/report-server-core'
 import { emptyReport, MAX_REPORT_BYTES, reportHash, validateReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
@@ -74,6 +74,12 @@ async function keepImagesOf(report: ReportDefinition): Promise<void> {
     const kept = await builder.keepImage(image.bytes, image.digest, image.mediaType)
     if (!kept.ok) throw new Error(`the image ${digest} was refused: ${kept.refusal.code}`)
   }
+}
+
+/** Each error of `report`'s own, as `code path`, as validate_report answers them. */
+function checkReportErrors(report: ReportDefinition): readonly string[] {
+  const { diagnostics } = dataOf<{ diagnostics: readonly { severity: string; code: string; path: string }[] }>(checkReport(report))
+  return diagnostics.flatMap(({ severity, code, path }) => (severity === 'error' ? [`${code} ${path}`] : []))
 }
 
 /** The version a save answered, as the next save names it. */
@@ -367,9 +373,11 @@ describe('save_draft', () => {
   })
 
   // A person's draft can hold an error of its own in the payment part or
-  // the e-invoice -- an amount reading a field since removed -- which the
-  // agent is told a person writes: refused, as an error of its own is, and
-  // named for the person, as forPerson names a word (#116's re-review, N14).
+  // at an e-invoice's term -- an amount reading a field since removed --
+  // which the agent is told a person writes: refused, as an error of its
+  // own is, and named for the person (#116's re-review, N14), as
+  // personErrors, apart from a language's forPerson, the words a person
+  // writes, which a save takes (N17).
   test('names an error of its own that stands in the payment part for the person, and sends nothing', async () => {
     const broken = valid({ ...INVOICE.report, paymentPart: { ...INVOICE.report.paymentPart, amount: { cel: 'totals.nope' } } })
     const answer = await saveDraft(clientAs(), 'invoice', broken)
@@ -377,9 +385,40 @@ describe('save_draft', () => {
     expect(answer.summary).toContain('Nothing was sent')
     expect(answer.summary).toContain('/paymentPart/amount/cel')
     expect(answer.summary).toContain('Ask the person')
-    expect(dataOf<{ forPerson: readonly { path: string; severity: string }[] }>(answer).forPerson).toEqual([
+    expect(dataOf<{ personErrors: readonly { path: string; severity: string }[] }>(answer).personErrors).toEqual([
       expect.objectContaining({ path: '/paymentPart/amount/cel', severity: 'error' }),
     ])
+    expect(answer.data).not.toHaveProperty('forPerson')
+    expect(asked).toEqual([])
+  })
+
+  // Where a person writes and where an agent does, for an e-invoice: its
+  // terms are the person's, so an error at one -- a date reading a field
+  // since removed -- is named for them; a total its XML holds that the page
+  // does not print stands at /eInvoice, or under /eInvoice/vat/ for a
+  // category's, and is fixed by printing it, the agent's work. Named for
+  // the person, the agent would ask somebody else to add a line to the page
+  // it is writing (#116's review, N16).
+  test('names an error at an e-invoice’s term for the person, and a total the page does not print for nobody', async () => {
+    const term = valid({ ...E_INVOICE.report, eInvoice: { ...E_INVOICE.report.eInvoice, issued: { cel: 'header.nope' } } })
+    const termAnswer = await saveDraft(clientAs(), 'e-invoice', term)
+    expect(termAnswer.ok).toBe(false)
+    expect(dataOf<{ personErrors: readonly { path: string }[] }>(termAnswer).personErrors).toEqual([
+      expect.objectContaining({ path: expect.stringMatching(/^\/eInvoice\/issued\//) }),
+    ])
+    expect(termAnswer.summary).toContain('Ask the person')
+    const unprinted = dataOf<{ report: ReportDefinition }>(
+      applyCommands(E_INVOICE.report, [
+        { command: 'removeComponent', args: ['grand'] },
+        { command: 'removeComponent', args: ['vat-standard'] },
+      ]),
+    ).report
+    const paths = checkReportErrors(unprinted)
+    expect(paths).toEqual(expect.arrayContaining(['e-invoice-total-unprinted /eInvoice', 'e-invoice-total-unprinted /eInvoice/vat/0']))
+    const pageAnswer = await saveDraft(clientAs(), 'e-invoice', unprinted)
+    expect(pageAnswer.ok).toBe(false)
+    expect(pageAnswer.data).not.toHaveProperty('personErrors')
+    expect(pageAnswer.summary).not.toContain('Ask the person')
     expect(asked).toEqual([])
   })
 

@@ -876,6 +876,9 @@ importers:
 
   packages/report-mcp:
     dependencies:
+      '@formancy/report-ai':
+        specifier: workspace:*
+        version: link:../report-ai
       '@formancy/report-client':
         specifier: workspace:*
         version: link:../report-client

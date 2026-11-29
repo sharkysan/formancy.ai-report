@@ -290,7 +290,7 @@ briefing is measured nowhere.
 | The proposal: a word a person wrote meanwhile never overwritten, a changed source dropped, an expression that prints words no longer dropped as one, what no longer fits the room dropped at its entries; an expression that does not compile, reads another member or gives another type refused with report-core's sentence; a character no report prints, written or by an escape, a word's spaces not its source's, a header past its bound and a text past `MAX_TEXT_LENGTH` refused at their entries, the rest kept; every entry left refused where a finding stands at none; one undo step against the report's hash, any subset, `stale-document` once it moved, the same answer read again | `report-ai/src/translation/proposal.test.ts`, `texts.test.ts` |
 | The bounds: the bound held to the corpus by the factors its comment states, each entry's bytes without the body's own, one byte past it refused before anything is asked, no body a run hands a host past it, counted as a server counts the JSON it reads, at most `MAX_BATCH_COMMANDS` entries and the room `MAX_WORDS` leaves, and a language with no room left said so | `report-ai/src/translation/bounds.test.ts` |
 | Through a host's server: the kind, the user part and the digest sent, never the briefing; a prompt briefed otherwise, a kind Report does not ask and a body past the bound, by its JSON, refused before `complete`; a decline, one with no reason, an error and a stop | `report-ai/src/ask-through.test.ts` |
-| The start page's "No changes described in words in the builders", held to the built `REQUEST_KINDS` being the translation alone, to report-builder-core being the one published package beside report-ai that takes it, calling of it the translation's run, its proposal and a stop alone (0086), and to report-mcp's built `PROMPTS` being the two the sentence names | `apps/pages/src/limits.test.ts` |
+| The start page's "No changes described in words in the builders", held to the built `REQUEST_KINDS` being the translation alone, to report-builder-core and report-mcp being the published packages beside report-ai that take it, the first calling of it the translation's run, its proposal and a stop alone (0086), the second its request, its briefing's digest, its reader and its proposal alone (0088, 2026-11-29), and to report-mcp's built `PROMPTS` being the two the sentence names | `apps/pages/src/limits.test.ts` |
 | The packed package | The install gate's `scripts/install-fixture/translation.ts`: the quotation's French asked of a scripted server through `askThrough`, proposed, applied as one step and refused stale after an edit, from the packed report-ai; the package README's example is its lines (`scripts/readme-example.test.mjs`) |
 
 **A model's translation, reviewed in the editor.** report-builder-core
@@ -715,7 +715,7 @@ as that person, and send a save once nothing an agent can fix is left
 |---|---|
 | The routes asked exactly `MCP_ROUTES`, none a version's; a save from `If-Match` or with `If-None-Match: *`; a report with what an agent can fix never sent, and one whose language lacks words saved, the payment part's named for the person; a template that is no report id refused before anything is sent; `draft-changed` answered with the revision that stands; a refusal by its code with what to do; an answer of another shape, a gateway's page and a lost save said and never read into -- against report-server itself through a recording fetch | `report-mcp/src/drafts.test.ts` |
 | Both settings or neither; a variable's token read once and a file's before each request; a setting refused at start in a sentence that quotes no value; a planted token in no answer, instruction or line the bin writes, on every path | `report-mcp/src/main.test.ts` |
-| Without a server the five and the instructions naming the four; with one the nine, their annotations, and a save, a read and a stale save through the protocol | `report-mcp/src/server.test.ts` |
+| Without a server the tools that need nothing and the instructions naming the four; with one every tool, their annotations, and a save, a read and a stale save through the protocol | `report-mcp/src/server.test.ts` |
 | report-client made in `settings.ts` alone, named for its types elsewhere, and the network named by no module | `report-mcp/src/composition.test.ts` |
 | report-client's `whoami` | `report-client/src/client.test.ts` |
 | The verdict's languages from one diagnosis, equal to `diagnose`'s, `languageDiagnostics`' and `missingWords`' | `report-core/src/diagnostics/diagnose-by-language.test.ts` |
@@ -725,6 +725,24 @@ What it does not see: a host's identity provider, a gateway in front of
 the server, or a server deployed anywhere but the suites' own process and
 the install gate's host; and whether an agent's client hands its model
 the instructions that say why the four are missing.
+
+**What an agent is asked to translate.** The MCP's `missing_words` and
+`propose_translation` ask an agent what report-ai asks a model for a
+language's missing words, and read its answer by report-ai's reader,
+held to the hash of the report the request was made of
+([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+[0085](../decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)):
+
+| Where | What holds it |
+|---|---|
+| Every starter asked exactly report-ai's request, by value, with its briefing, its digest and the report's hash; the payment part's words never asked and named for the person; a language not declared `not-found`; a request past `MAX_MODEL_REQUEST_BYTES` refused by report-ai's code; a report a save takes, its slip's word in thousands of runs, its request small, answered at exactly `MAX_ANSWER_BYTES` and refused one byte past it; every recorded answer read as report-ai reads a model's, into the same commands, hash, refusals and drops, a decline and an answer it does not read among them; the batch applied by `apply_commands` leaving report-ai's candidate and refused stale over a later edit; an answer to another report's request refused; a proposal past `MAX_ANSWER_BYTES` refused whole | `report-mcp/src/translation.test.ts` |
+| The two through the protocol: an answer that refuses an entry proposed as no `isError`, its batch applied, a stale hash `isError`; the translate prompt leading through them in order, `save_draft` named only where it is registered | `report-mcp/src/server.test.ts` |
+| `translation.ts` importing report-ai, report-spec and the package's own `tools.ts` alone | `report-mcp/src/composition.test.ts` |
+| The packed bin asking for the quotation's French, under the briefing the packed report-ai gives, reading an answer into a batch and applying it, the French title `Offre` | The install gate's `mcp.ts` |
+
+What it does not see: an agent's model writing an answer -- the answers
+read are report-ai's recorded ones and a script's -- and whether a
+client hands the briefing to its model as the answer gives it.
 
 **What it does not see.** A rule or a border through a row, a shape over a
 line, a clipped glyph, white text on white: none is text or an image to

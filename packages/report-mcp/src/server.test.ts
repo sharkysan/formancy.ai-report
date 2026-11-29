@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { createReportClient } from '@formancy/report-client'
 import { wordExpressions } from '@formancy/report-core'
-import { QUOTATION, STARTERS } from '@formancy/report-corpus'
+import { QUOTATION, SALES_REPORT, STARTERS } from '@formancy/report-corpus'
 import { STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import { DATA_MODES } from '@formancy/report-runtime'
 import { REFUSALS } from '@formancy/report-server-core'
@@ -91,17 +91,25 @@ describe('the tools a client can see', () => {
   // A tool missing is one an agent never calls; one added without a
   // description is one it calls for the wrong reason. Without a server,
   // the four that need one are not there to be called and refused.
-  test('are the five that need nothing, each with the description TOOL_DEFINITIONS holds', async () => {
+  test('are those that need nothing, each with the description TOOL_DEFINITIONS holds', async () => {
     const { tools } = await (await connect()).listTools()
-    expect(tools.map(({ name }) => name).sort()).toEqual(['apply_commands', 'describe_commands', 'describe_format', 'render_check', 'validate_report'])
+    expect(tools.map(({ name }) => name).sort()).toEqual([
+      'apply_commands',
+      'describe_commands',
+      'describe_format',
+      'missing_words',
+      'propose_translation',
+      'render_check',
+      'validate_report',
+    ])
     expect(tools.map(({ name }) => name).sort()).toEqual([...LOCAL_TOOLS].sort())
     for (const tool of tools) expect(tool.description, tool.name).toBe(TOOL_DEFINITIONS[tool.name as keyof typeof TOOL_DEFINITIONS])
   })
 
-  // Given Report's server, the four that ask it are registered beside the
-  // five: whoami, the list, a draft's read and its save, and nothing that
-  // publishes.
-  test('are the nine, given a server, the four that ask it among them', async () => {
+  // Given Report's server, the four that ask it are registered beside
+  // those that need nothing: whoami, the list, a draft's read and its save,
+  // and nothing that publishes.
+  test('are every tool, given a server, the four that ask it among them', async () => {
     const { tools } = await (await connect(withServer())).listTools()
     expect(tools.map(({ name }) => name).sort()).toEqual(Object.keys(TOOL_DEFINITIONS).sort())
     expect([...SERVER_TOOLS].sort()).toEqual(['list_templates', 'read_draft', 'save_draft', 'whoami'])
@@ -137,6 +145,13 @@ describe('the tools a client can see', () => {
     // A word a language lacks is saved and named, the payment part's for a person: told it refuses the save, an agent would translate the slip.
     expect(TOOL_DEFINITIONS.save_draft).toContain('other than word-missing')
     expect(TOOL_DEFINITIONS.save_draft).toContain('forPerson')
+    // The request and the answer are one turn's: told nothing of the hash, an agent would answer one report's request on another (0085).
+    expect(TOOL_DEFINITIONS.missing_words).toContain('once the language is added')
+    expect(TOOL_DEFINITIONS.missing_words).toContain('propose_translation with the hash this answers')
+    expect(TOOL_DEFINITIONS.missing_words).toContain('forPerson')
+    expect(TOOL_DEFINITIONS.propose_translation).toContain('the hash missing_words answered')
+    expect(TOOL_DEFINITIONS.propose_translation).toContain('stale-document')
+    expect(TOOL_DEFINITIONS.propose_translation).toContain('It applies nothing')
   })
 
   // validate_report checks what the validator, the draft's size and a
@@ -153,8 +168,8 @@ describe('the tools a client can see', () => {
 
   // Unannotated, a tool reads as destructive and open-world, so a host that
   // runs read-only tools without asking would ask about every check, and
-  // one that trusts annotations could not tell a check from a save. The
-  // five that need nothing change nothing and reach nowhere; the three
+  // one that trusts annotations could not tell a check from a save. Those
+  // that need nothing change nothing and reach nowhere; the three
   // that read the server reach it and change nothing; save_draft alone
   // writes, a new revision beside the old (0049), so never destructively,
   // and twice is not once.
@@ -168,7 +183,7 @@ describe('the tools a client can see', () => {
   })
 
   // One envelope for all, declared, so a client learns it once; a schema
-  // per tool would be nine places for `data` to drift.
+  // per tool would be a place for `data` to drift in each.
   test('each declare the one result envelope', async () => {
     const { tools } = await (await connect(withServer())).listTools()
     expect(tools).toHaveLength(Object.keys(TOOL_DEFINITIONS).length)
@@ -201,7 +216,7 @@ describe('the tools a client can see', () => {
   // authority, which one day refuses a report report-spec accepts.
   test('take a report as any JSON value, for report-spec to judge', async () => {
     const { tools } = await (await connect(withServer())).listTools()
-    for (const name of ['validate_report', 'apply_commands', 'render_check', 'save_draft']) {
+    for (const name of ['validate_report', 'apply_commands', 'render_check', 'missing_words', 'propose_translation', 'save_draft']) {
       const report = (tools.find((tool) => tool.name === name)?.inputSchema.properties as Record<string, Record<string, unknown>> | undefined)?.report
       expect(report, name).toBeDefined()
       expect(
@@ -209,6 +224,10 @@ describe('the tools a client can see', () => {
         name,
       ).toEqual([])
     }
+    // An answer, likewise, is report-ai's reader's to judge: a schema of it here would refuse what that reader reads, a fence or a sentence around the object among it.
+    const answer = (tools.find((tool) => tool.name === 'propose_translation')?.inputSchema.properties as Record<string, Record<string, unknown>> | undefined)
+      ?.answer
+    expect(Object.keys(answer ?? { missing: true }).filter((key) => key !== 'description')).toEqual([])
   })
 
   // The one field a client tells two installations apart by: typed, it
@@ -337,6 +356,45 @@ describe('calling them', () => {
   })
 })
 
+describe('a translation through the protocol', () => {
+  // Every argument survives the trip under the name a model is told -- the
+  // report, the language, the answer and the hash -- and a proposal that
+  // refused an entry arrives as no error, as an edit applied does: told it
+  // failed, a client may fold away the commands that stand. The batch it
+  // answers is applied by apply_commands with the hash it answers.
+  test('asks for the words, reads the answer into a batch, and applies it as one edit', async () => {
+    const client = await connect()
+    const added = (await client.callTool({
+      name: 'apply_commands',
+      arguments: { report: SALES_REPORT.report, commands: [{ command: 'addLanguage', args: ['fr-CH'] }] },
+    })) as Answer
+    const report = added.structuredContent?.data?.report
+    const asked = (await client.callTool({ name: 'missing_words', arguments: { report, language: 'fr-CH' } })) as Answer
+    expect(asked.isError).toBeUndefined()
+    const { hash, request } = asked.structuredContent?.data as { hash: string; request: { words: readonly { key: string; source: string }[] } }
+    // Every word written as itself but the second, whose space at its end is taken off: refused, that entry alone.
+    const words = Object.fromEntries(request.words.map(({ key, source }, index) => [key, index === 1 ? source.trimEnd() : source]))
+    expect(words['w2']).not.toBe(request.words[1]?.source)
+    const proposed = (await client.callTool({
+      name: 'propose_translation',
+      arguments: { report, language: 'fr-CH', answer: { into: 'fr-CH', words }, expectedHash: hash },
+    })) as Answer
+    expect(proposed.isError).toBeUndefined()
+    const { commands, expectedHash, refused } = proposed.structuredContent?.data as { commands: unknown[]; expectedHash: string; refused: { key: string }[] }
+    expect(refused.map(({ key }) => key)).toEqual(['w2'])
+    expect(commands).toHaveLength(request.words.length - 1)
+    const applied = (await client.callTool({ name: 'apply_commands', arguments: { report, commands, expectedHash } })) as Answer
+    expect(applied.isError).toBeUndefined()
+    expect(applied.structuredContent?.data).toMatchObject({ changed: true })
+    const stale = (await client.callTool({
+      name: 'propose_translation',
+      arguments: { report: applied.structuredContent?.data?.report, language: 'fr-CH', answer: { into: 'fr-CH', words }, expectedHash: hash },
+    })) as Answer
+    expect(stale.isError).toBe(true)
+    expect(stale.structuredContent?.data).toMatchObject({ refusal: { code: 'stale-document' } })
+  })
+})
+
 describe('render_check through the protocol', () => {
   // Every argument survives the trip under the name a model is told: the
   // report, its data, its parameters, the locale, the zone, the mode and
@@ -411,16 +469,19 @@ describe('the prompts a client can see', () => {
   })
 
   // formancy.ai 0112 left this unchecked: a tool renamed or removed leaves
-  // a prompt telling a model to call what is not there.
-  test('name only tools the server registers', async () => {
-    const client = await connect()
-    const { tools } = await client.listTools()
-    const registered = new Set(tools.map(({ name }) => name))
-    for (const name of Object.keys(PROMPTS)) {
-      const { messages } = await client.getPrompt({ name, arguments: { description: 'a delivery note', language: 'fr-CH' } })
-      const named = [...promptText(messages).matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1])
-      expect(named.length, name).toBeGreaterThan(1)
-      for (const tool of named) expect(registered.has(tool ?? ''), `${name} names ${String(tool)}`).toBe(true)
+  // a prompt telling a model to call what is not there. Without a server
+  // and with one, since the translate prompt ends with a save only where
+  // save_draft is registered.
+  test('name only tools the server registers, with a server and without', async () => {
+    for (const client of [await connect(), await connect(withServer())]) {
+      const { tools } = await client.listTools()
+      const registered = new Set(tools.map(({ name }) => name))
+      for (const name of Object.keys(PROMPTS)) {
+        const { messages } = await client.getPrompt({ name, arguments: { description: 'a delivery note', language: 'fr-CH' } })
+        const named = [...promptText(messages).matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1])
+        expect(named.length, name).toBeGreaterThan(1)
+        for (const tool of named) expect(registered.has(tool ?? ''), `${name} names ${String(tool)}`).toBe(true)
+      }
     }
   })
 
@@ -453,13 +514,32 @@ describe('the prompts a client can see', () => {
     expect(translate).toContain('name those to the person')
   })
 
+  // The agent is asked what a builder's model is asked and read by the same
+  // reader (0085): the prompt leads through missing_words, the answer,
+  // propose_translation and apply_commands before validate_report judges
+  // the language, and a save only where save_draft is registered. Out of
+  // that order an agent applies an answer nothing read, or validates
+  // before anything landed.
+  test('lead a model translating a report from missing_words through propose_translation and apply_commands to validate_report', async () => {
+    const without = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
+    const order = ['`missing_words`', '`propose_translation`', '`apply_commands` with those commands', '`validate_report`. A']
+    const at = order.map((step) => without.indexOf(step))
+    expect(at.every((index) => index > -1)).toBe(true)
+    expect(at).toEqual(at.toSorted((a, b) => a - b))
+    expect(without).not.toContain('save_draft')
+    const given = promptText((await (await connect(withServer())).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
+    expect(given.indexOf('`save_draft`')).toBeGreaterThan(given.indexOf('`validate_report`. A'))
+  })
+
   // A translation is keyed by the word's exact text, the one thing a model
-  // gets wrong first; the prompt names the language it was asked for and
-  // the diagnostic that lists what that language lacks.
-  test('tell a model translating a report to work from word-missing, by the report’s own commands', async () => {
+  // gets wrong first; where a request is too large for one turn, the
+  // prompt sends the agent to the diagnostic that lists what the language
+  // lacks, and to the report's own commands.
+  test('tell a model translating a report how to work from word-missing, by the report’s own commands, where a request is too large', async () => {
     const { messages } = await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })
     const said = promptText(messages)
     expect(said).toContain('fr-CH')
+    expect(said).toContain('request-too-large')
     expect(said).toContain('word-missing')
     // The payment part's words are a person's (0088, 2026-11-28): the prompt tells the agent to leave out what validate_report lists for one, by the verdict's own key.
     expect(said).toContain('forPerson')

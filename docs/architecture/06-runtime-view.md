@@ -1556,11 +1556,11 @@ main.ts: the environment, read once ──▶ settings.ts's readSettings
    ├─ one without the other, a token pasted where its reference goes, a
    │  variable unset or under FORMANCY_REPORT_, a relative file, a URL
    │  report-client refuses ──▶ one line on standard error, no value; exit 1
-   ├─ neither ──▶ the five tools that need nothing; the instructions say
+   ├─ neither ──▶ the tools that need nothing; the instructions say
    │              which four are missing and the settings that bring them
    ▼
 createReportClient({ server: the URL, token }), the one client;
-createReportMcpServer({ client }): the five and the four
+createReportMcpServer({ client }): those and the four
    │
    ▼
 save_draft { template, report, from? }                drafts.ts
@@ -1599,3 +1599,60 @@ What the bin adds is that it sends a save once nothing an agent can fix is left,
 token where the setting names it before every request when that is a
 file, and hands on of an answer only what it can read as its route's
 wire type ([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)).
+
+## 6.26 An agent's translation, from missing_words to one edit
+
+```
+an agent's client, a report and a language it declares (apply_commands addLanguage)
+   │
+   ▼
+missing_words { report, language }                     report-mcp's translation.ts
+   ├─ no report the validator accepts ──▶ its errors; nothing asked
+   ├─ a language not declared, or the report's own ──▶ not-found
+   ▼
+translationRequest(report, language)                   report-ai (6.23), the builders' own
+   ├─ its longest body past MAX_MODEL_REQUEST_BYTES ──▶ request-too-large;
+   │                                                   a few words by hand instead
+   ├─ a word standing anywhere in the payment part ──▶ forPerson, never asked
+   ▼
+{ request: its JSON read back, keyed w1, e1, with places, gives and reads,
+  briefing: { text, digest }, later, noRoom, forPerson, hash }
+   ├─ past MAX_ANSWER_BYTES ──▶ answer-too-large, whole
+   ▼
+the agent's own model writes the answer the briefing asks for
+   │
+   ▼
+propose_translation { report, language, answer, expectedHash: that hash }
+   ├─ the report given is not the one the hash names ──▶ stale-document,
+   │                                                     no hash; ask again
+   ▼
+the request made again ──▶ readAnswer(the answer, or its JSON written out)
+   ├─ a decline ──▶ answered as one; nothing proposed
+   ▼
+checkTranslation(reading, request)                     report-ai's reader
+   ├─ no object, no locale or another, a member no object of strings, a
+   │  decline with no reason ──▶ refused, with the complaint a model is told
+   ▼
+proposeTranslation(report, answer) ──▶ { commands: the rows' steps, expectedHash,
+   │                                     refused, dropped, leftEmpty, stillMissing,
+   │                                     later, noRoom, forPerson }, ok whatever
+   │                                     its entries came to
+   ├─ past MAX_ANSWER_BYTES ──▶ answer-too-large, whole; fewer keys at once
+   ▼
+apply_commands { report, commands, expectedHash }      the builders' registry (6.1)
+   ├─ the report moved ──▶ stale-document; nothing changes
+   ▼
+the new report: missing_words again until it asks for nothing, then
+validate_report, and save_draft where it is registered (6.25)
+```
+
+The agent is asked what a builder's model is asked and read by the same
+reader: report-mcp makes no request and judges no entry of its own, and
+what lands is report-ai's proposal, applied as one edit by the session the
+builders use. What a builder holds in memory between the ask and the
+answer -- the request the keys name -- a call holds by the report's hash,
+since the request is made again of the report each tool is given; the
+agent is the model, so no turn is asked again and nothing reaches a
+provider but through the agent's own client
+([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+[0085](../decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
