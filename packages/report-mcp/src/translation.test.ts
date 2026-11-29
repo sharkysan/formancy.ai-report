@@ -81,7 +81,7 @@ function withLanguage(report: ReportDefinition): { readonly report: ReportDefini
  * A payment-part word as missing_words and propose_translation name it:
  * its kind, its source, the first MAX_PLACES of the places report-core
  * finds it at, and how many more -- every place being validate_report's,
- * which lists them all (#117's review, N1).
+ * which lists them all (#120's review, N1).
  */
 const named = ({ kind, source, paths }: { readonly kind: string; readonly source: string; readonly paths: readonly string[] }) => {
   // The payment part's place first, where the person writes the word, and then the others in document order (N4).
@@ -226,7 +226,7 @@ describe('missing_words', () => {
 
   // The largest request report-ai sends a model -- a plain report of 26
   // runs, its longest body exactly MAX_MODEL_REQUEST_BYTES, the reviewer's
-  // shape of #117 -- is answered whole: held to MAX_ANSWER_BYTES, the bound
+  // shape in #120's review -- is answered whole: held to MAX_ANSWER_BYTES, the bound
   // of a render check's data, its answer was refused, though report-ai
   // would ask a model the very request (F1). No bound refuses it now, and
   // its line is within the one every answer the format allows fits.
@@ -246,7 +246,7 @@ describe('missing_words', () => {
   // itself at the largest the format allows, fits with it in the line the
   // client's stdio transport reads, so that no answer ends a client's
   // session. The worst payment part the format admits is answered within
-  // it (#117's review, F2, F3, N6).
+  // it (#120's re-review, F2, F3, N6).
   test('fits every answer the format allows in the line the client’s stdio transport reads', () => {
     expect(longestLine()).toBeLessThanOrEqual(STDIO_DEFAULT_MAX_BUFFER_SIZE)
     // The slack the proof leaves, which a place it does not foresee could take: a new optional key on a kind (0088).
@@ -282,7 +282,7 @@ describe('missing_words', () => {
   // as deep as the format nests, at the last column, in the longest
   // region; and every place's own part, after its component, is no longer
   // than LONGEST_PLACE's, the longest of them exactly as long. What it
-  // misses is a new optional key on a kind it has (#117's review, F4).
+  // misses is a new optional key on a kind it has (#120's re-review, F4).
   test('holds every place a word can stand at, of every kind, to LONGEST_PLACE', () => {
     let longest = 0
     for (const [kind, component] of Object.entries(DEEPEST)) {
@@ -616,7 +616,7 @@ function manyWords(report: ReportDefinition, count: number): ReportDefinition {
 }
 
 /**
- * The reviewer's shape of #117, a plain report whose request report-ai
+ * The reviewer's shape in #120's review, a plain report whose request report-ai
  * still sends at its largest: 26 runs of one paragraph, every one
  * `MAX_TEXT_LENGTH` characters but the last, whose length is the longest
  * that keeps the request's longest body within `MAX_MODEL_REQUEST_BYTES`,
@@ -829,7 +829,7 @@ describe('propose_translation', () => {
   // A decline's reason is the agent's own, which it holds: echoed, a
   // reason of any length would go out twice, as the text and the
   // structure, past every bound an answer has, as a refused text would
-  // (#117's review, F2).
+  // (#120's review, F2).
   test('answers a decline as one, and echoes none of its reason, however long', () => {
     const key = Object.keys(JSON.parse(answerText('decline')) as object)[0] as string
     const reason = 'I do not write this language well enough. '.repeat(7_200)
@@ -842,7 +842,7 @@ describe('propose_translation', () => {
   // The exported function is a library's as well as the tool's: called
   // with no hash, it would read the answer against the request of whatever
   // report it is given, which the tool's schema alone kept from happening
-  // (#117's review, N6). A hash that is no string is refused, as a stale one.
+  // (#120's review, N6). A hash that is no string is refused, as a stale one.
   test('refuses an answer whose hash is no string, as stale', () => {
     for (const given of [undefined, null, 42]) {
       expect(dataOf<Refusal>(translationProposal(report, locale, answerText('whole'), given)).refusal.code, String(given)).toBe('stale-document')
@@ -851,7 +851,7 @@ describe('propose_translation', () => {
 
   // An agent told to ask again for whatever is left would ask, round after
   // round, for the words it left empty, which the briefing tells it to
-  // leave when unsure (#117's review, F3): the summary says where asking
+  // leave when unsure (#120's review, F3): the summary says where asking
   // again stops.
   test('says to ask again for the rest, but not for what the agent left empty or saw refused twice', () => {
     const result = translationProposal(report, locale, answerText('partial'), hash)

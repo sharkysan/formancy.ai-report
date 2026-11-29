@@ -252,10 +252,10 @@ describe('an e-invoice’s diagnostics', () => {
   // save names it for a person (N16): a code report-core adds that the
   // table does not hold would be named for whoever its path says, the
   // page's work handed to a person or the reverse. Every one is held,
-  // enumerated from report-core's own list (#117's review, N5).
+  // enumerated from report-core's own list (#120's review, N5).
   test('are each classified, every one report-core names, and each the page’s', () => {
     expect(Object.keys(E_INVOICE_DIAGNOSTICS).toSorted()).toEqual(DIAGNOSTIC_CODES.filter((code) => code.startsWith('e-invoice-')).toSorted())
-    // Both are fixed by what the page prints, the agent's work: a term's would be named for the person (#117's review, N1).
+    // Both are fixed by what the page prints, the agent's work: a term's would be named for the person (#120's re-review, N1).
     expect(E_INVOICE_DIAGNOSTICS).toEqual({ 'e-invoice-total-unprinted': 'page', 'e-invoice-format-differs': 'page' })
   })
 })

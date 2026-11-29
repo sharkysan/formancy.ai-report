@@ -122,7 +122,7 @@ type MissingWord = TranslationRequest['forPerson'][number]
  * `MAX_PLACES` of the places report-core finds it at, report-ai's bound on
  * the places a request tells, the payment part's first, and how many
  * others. A word that stands in thousands of places was answered with
- * every one, which the request never carries (#117's review, N1);
+ * every one, which the request never carries (#120's review, N1);
  * validate_report lists them all.
  */
 export interface PersonsWord {
@@ -192,7 +192,7 @@ export interface WordsAnswerParts {
  * it is built, so that the proof in `translation.test.ts` -- every answer
  * the format allows fits the line the client's stdio transport reads --
  * builds it the same way, and a member added here is a member it measures
- * (#117's review, F3). The request's JSON is read back, so that an agent
+ * (#120's re-review, F3). The request's JSON is read back, so that an agent
  * reads it as structure, and with its briefing and the briefing's digest;
  * where nothing is asked, neither (N3).
  */
@@ -279,7 +279,7 @@ function proposed(proposal: TranslationProposal, answer: TranslationAnswer): Too
   ].join('')
   // Every word-missing names one source, and the payment part's stay missing whatever is applied, so the rest is what an agent translates.
   const rest = stillMissing.length - forPerson.length
-  // The briefing has the agent leave "" for a word it is unsure of, which the next request asks again: asking stops there (#117's review, F3).
+  // The briefing has the agent leave "" for a word it is unsure of, which the next request asks again: asking stops there (#120's review, F3).
   const still =
     rest === 0
       ? ` With them applied, ${locale} lacks nothing an agent translates.`

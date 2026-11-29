@@ -537,7 +537,7 @@ describe('the prompts a client can see', () => {
   // unsure of, or never stop. It stops once all that is asked is what the
   // agent left empty or saw refused the same way twice, and nothing is left
   // for later, which another round asks, and has those named to the person
-  // beside the payment part's (#117's review, F3, N3).
+  // beside the payment part's (#120's review, F3, and its re-review, N3).
   test('tell a model translating a report to stop at what it left empty or saw refused twice, and to name those to the person', async () => {
     const said = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
     expect(said).toContain('Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice')

@@ -1,6 +1,6 @@
 # 0088 — An agent gets Report's checks over the Model Context Protocol, from a server of Report's own
 
-- **Status:** accepted for the tools that need nothing, the prompts and report-core's two derivations; its server half, the four tools that read and save a template's draft through report-client as the person whose token the host gives, and the two settings they ask with, built on 2026-11-28, and after its review the same day a save gated on what an agent can fix, a language that lacks words saved and its payment-part words named for a person, a refusal rebuilt from its code by report-client, its field held to what the server writes there, a template held to the id rule, an error of its own where a person writes named for the person, and both prompts stopping once nothing but the payment part's words is left; a verdict's languages diagnosed from one diagnosis of the report, 2026-11-28; its render check is [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)'s; an edit applied past the size bound answered as no error, 2026-11-27; a language's words in the payment part listed for a person and left out by the translate prompt, 2026-11-28; given report-ai on 2026-11-29, `missing_words` and `propose_translation`, which ask an agent what report-ai asks a model for a language's missing words and read its answer by report-ai's own reader into the batch `apply_commands` takes, the request made again from the report given and held to the hash `missing_words` answered, the briefing answered beside the request -- not in a tool's description, which every session reads, or in the translate prompt, which a client need not offer, since the answer is the one place every agent asked for the words reads, as it writes its answer -- the translate prompt led through them; and after #116's review the same day, a total an e-invoice's page does not print named for nobody, and a refused save's errors for a person named `personErrors`, apart from a language's `forPerson`; and after B4's review the same day, `missing_words` refused for no size, so that every request report-ai sends a model is answered whole, where the bound of a render check's data had refused one, and proved to fit the line a client's stdio transport reads for every answer the format allows, a payment-part word named by its first `MAX_PLACES` places, the payment part's first, and a count of the rest, a decline answered without its reason, a hash that is no string refused as stale, the translate prompt stopping at what the agent left empty or saw refused twice, and the e-invoice's diagnostics classified over report-core's codes; extends [0008](0008-edits-are-commands-and-a-refused-edit-changes-nothing.md); follows formancy.ai 0056 and 0112
+- **Status:** accepted for the tools that need nothing, the prompts and report-core's two derivations; its server half, the four tools that read and save a template's draft through report-client as the person whose token the host gives, and the two settings they ask with, built on 2026-11-28, and after its review the same day a save gated on what an agent can fix, a language that lacks words saved and its payment-part words named for a person, a refusal rebuilt from its code by report-client, its field held to what the server writes there, a template held to the id rule, an error of its own where a person writes named for the person, and both prompts stopping once nothing but the payment part's words is left; a verdict's languages diagnosed from one diagnosis of the report, 2026-11-28; its render check is [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)'s; an edit applied past the size bound answered as no error, 2026-11-27; a language's words in the payment part listed for a person and left out by the translate prompt, 2026-11-28; given report-ai on 2026-11-29, `missing_words` and `propose_translation`, which ask an agent what report-ai asks a model for a language's missing words and read its answer by report-ai's own reader into the batch `apply_commands` takes, the request made again from the report given and held to the hash `missing_words` answered, the briefing answered beside the request -- not in a tool's description, which every session reads, or in the translate prompt, which a client need not offer, since the answer is the one place every agent asked for the words reads, as it writes its answer -- the translate prompt led through them; and after #116's review the same day, a total an e-invoice's page does not print named for nobody, and a refused save's errors for a person named `personErrors`, apart from a language's `forPerson`; and after #120's review the same day, `missing_words` refused for no size, so that every request report-ai sends a model is answered whole, where the bound of a render check's data had refused one, and proved to fit the line a client's stdio transport reads for every answer the format allows, a payment-part word named by its first `MAX_PLACES` places, the payment part's first, and a count of the rest, a decline answered without its reason, a hash that is no string refused as stale, the translate prompt stopping at what the agent left empty or saw refused twice, and the e-invoice's diagnostics classified over report-core's codes; extends [0008](0008-edits-are-commands-and-a-refused-edit-changes-nothing.md); follows formancy.ai 0056 and 0112
 - **Date:** 2026-11-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -383,7 +383,7 @@
     host planned without report-ai, by `scripts/install-hosts.test.mjs`.
     The long proposal's case failed first as written, on texts of
     `MAX_TEXT_LENGTH` for headers and titles the format holds to
-    `MAX_LABEL_LENGTH`, and holds runs now. After B4's review, each new
+    `MAX_LABEL_LENGTH`, and holds runs now. After #120's review, each new
     case against the code as it stood: the reviewer's shape refused; the
     bound not derived; the slip's word answered with every place; the
     starters' and the invoice's `forPerson` with every path; a language
@@ -393,7 +393,7 @@
     summary and the prompt sending the agent back until nothing was asked;
     and, planted, an e-invoice code left out of `E_INVOICE_DIAGNOSTICS`,
     and the start page's guard on the values report-mcp now calls. After
-    the re-review: against the code as it stood, the payment part's place
+    #120's re-review: against the code as it stood, the payment part's place
     not first, a list with no room said to be asked once these land, and
     the prompt's stop with nothing said of what is left for later; and,
     planted, `LONGEST_PLACE` one character shorter, the proof counting a
@@ -638,7 +638,7 @@ tools check before they act.**
   is refused with the complaint a model is told, by its problem's kind;
   a decline is answered as one, `declined: true`, nothing proposed and
   its reason, the agent's own, not echoed, as a refused entry's text is
-  not, so that a reason of any length costs nothing (B4's review, F2). A
+  not, so that a reason of any length costs nothing (#120's review, F2). A
   proposal is `ok`
   whatever its entries came to, so never `isError` for a refused one: it
   was made, and what it refused is asked again, as an edit applied is
@@ -666,7 +666,7 @@ tools check before they act.**
   by the same code and numbers, `request-too-large`, the rule the
   builders meet, and the prompt sends the agent to a few words by hand.
   **What `missing_words` answers is report-ai's request, and what the
-  format bounds beside it** (B4's review, F1, N1). As first built it was
+  format bounds beside it** (#120's review, F1, N1). As first built it was
   held to `MAX_ANSWER_BYTES`, the bound of a render check's data, and the
   record said that the briefing did not take an answer past it: the
   reviewer's shape refutes that, an empty report with its title written
@@ -684,7 +684,7 @@ tools check before they act.**
   `propose_translation` alike; `validate_report` lists every place. And
   no bound refuses `missing_words`: a bound derived to answer every
   request report-ai sends could never fire, so it is a proof held by a
-  test instead (B4's re-review). `wordsAnswer` is the one builder of the
+  test instead (#120's re-review). `wordsAnswer` is the one builder of the
   answer, so that a member added there is a member the proof measures;
   `translation.test.ts` builds with it the longest answer the format
   allows -- the longest locale `LOCALE` admits, the briefing, every count
@@ -724,7 +724,7 @@ tools check before they act.**
   term's, is `E_INVOICE_DIAGNOSTICS`, typed over every code report-core
   names with `e-invoice-`, so that a code report-core adds does not
   compile until somebody says whose it is, and held to report-core's
-  `DIAGNOSTIC_CODES` by `tools.test.ts` (B4's review, N5). That list, in a
+  `DIAGNOSTIC_CODES` by `tools.test.ts` (#120's review, N5). That list, in a
   refused save's data, was `forPerson`, the name a language's list of the
   words a person writes holds beside it in the same answer; it is
   `personErrors` (N17).
