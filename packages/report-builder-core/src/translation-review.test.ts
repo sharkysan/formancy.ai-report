@@ -130,6 +130,7 @@ describe('asking a model for the words a language lacks', () => {
       status: '',
       review: null,
       notes: [],
+      notesLabel: 'Notes on the model’s answer',
     })
     expect(editor.dispatch({ type: 'setLanguage', locale: 'de-CH' })).toEqual({ ok: true })
     expect(translation(editor).ask).toBeNull()

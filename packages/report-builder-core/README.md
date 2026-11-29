@@ -610,7 +610,8 @@ builder renders* sets out, from the state below, decided here once.
   toggle shows ("Accept"), so that a person who says what they see presses
   it (WCAG 2.5.3). Then `acceptAll`, `apply`, counting what is accepted,
   and, once Apply was refused, `reviewAgain`. `label` names the part's
-  group and its own live region ("A model’s translation"). A builder
+  group and its own live region ("A model’s translation"), and
+  `notesLabel` the list of its notes. A builder
   draws the part at the top of the properties pane, above what is
   selected's own fields and whatever is selected, since a row's focus
   selects where its word stands: the review stays where it is, and nothing
@@ -852,13 +853,17 @@ so the choices are made here.
     `toggle` (`aria-label`), `aria-pressed` as `accepted`, dispatching
     `acceptTranslation` with the row's key and the other state. The focus
     moving to a toggle dispatches `select` of the row's `target`, or of
-    nothing where it is null, the title being the report's own; a click
-    focuses it, and selects so too. After the table, Accept all, Apply
+    nothing where it is null, the title being the report's own, and so
+    does a click on it before it accepts, whether or not the browser
+    focuses a button it clicks, which Safari and Firefox on macOS do not.
+    The `lang` of a source is the locale of the language the state marks
+    `own`. After the table, Accept all, Apply
     (`data-report-part="translation-apply"`) and, while it is not null,
     Review again, each `aria-disabled` where it is not `available` and
     still sent;
-  - the notes, while there are any: a list
-    (`data-report-part="translation-notes"`), a sentence an item;
+  - the notes, while there are any: a list named `notesLabel`
+    (`aria-label`), with `data-report-part="translation-notes"`, after the
+    review, a sentence an item;
   - Discard, while `discard` is not null.
 
   The keyboard never drops from the part to the page: once the button it
@@ -967,20 +972,24 @@ bytes in the package: `SCENARIO_PNG`, a 2 × 1 PNG whose digest is pinned as
 `SCENARIO_PNG_DIGEST`, taken by `node:crypto`, so the first scenario holds
 `assetDigest` to it; a GIF; and an SVG.
 
-Four are about a model's translation (0086), each with the scenario's
+Five are about a model's translation (0086), each with the scenario's
 `model`, a script that answers each turn it is asked with the next of its
 `answers` and holds a turn asked past them, so that a run waits and Stop
 can be pressed: French asked for, its review held, a row's focus selecting
 where its word stands, two words accepted, by Enter and by a click,
 applied as one step, the problems counting two fewer, the keyboard on Ask,
 and both undone at once; an expression the model wrote that does not
-compile refused under the rows with the compiler's reason and offered in
-none; a model that declines saying why, and a run asked again, waiting
+compile refused in the notes beside the rows, with the compiler's own
+sentence, and offered in none; a model that declines saying why, and a run asked again, waiting
 with Stop, stopped, and asking nothing more; and a word a person wrote
 while the review was held, Apply refused for it, Review again leaving it
 out with every row that stays still accepted, the keyboard on Apply, and
 Apply then writing the model's words beside the person's, the keyboard on
-the language switch, French lacking nothing. A runner makes their editor
+the language switch, French lacking nothing; and a review held once Apply
+was refused, as the scenario ends, with its rows, its notes, Review again
+and Discard, so that axe audits a held review in each language. The two
+whose model writes an expression the compiler refuses open the report
+`STAGE_REPORT_ID` names, which a test finds them by. A runner makes their editor
 with the model `scenarioModel` gives the scenario, and after each step
 waits until no run waits, or one waits on a turn the model holds
 (`ScenarioScript.settled`).

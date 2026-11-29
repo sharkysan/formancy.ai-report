@@ -18,6 +18,7 @@ import {
   REPORT_PARTS,
   scenarioModel,
   scenarioReport,
+  STAGE_REPORT_ID,
   WORKBENCH_CLASSES,
 } from '@formancy/report-builder-core'
 import { emptyReport } from '@formancy/report-spec'
@@ -135,7 +136,7 @@ async function languageHooks(): Promise<{ readonly parts: Set<string | null>; re
  */
 async function translationHooks(): Promise<Set<string | null>> {
   TestBed.resetTestingModule()
-  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().parameters.length > 0)
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === STAGE_REPORT_ID)
   const script = scenario === undefined ? undefined : scenarioModel(scenario)
   if (scenario === undefined || script === undefined) throw new Error('no scenario has a model whose answer is refused in part')
   const mounted = await mountBuilder(createReportEditor(sessionOver(scenario.report()), { model: script.model }))

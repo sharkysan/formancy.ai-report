@@ -149,9 +149,12 @@ What is Angular's own:
   `editor.askTranslation()`, Stop while the model is asked, the part's own
   live region, the review -- a region named by its heading, a table of the
   rows, each with a toggle named by both texts and `aria-pressed` as it is
-  accepted, Accept all, Apply and Review again -- the notes under it, and
-  Discard. The focus moving to a row's toggle selects where its word
-  stands. Once the button the keyboard stood on there is gone -- Apply
+  accepted, Accept all, Apply and Review again -- the notes under it, a
+  list named by the state, and Discard. The focus moving to a row's toggle
+  selects where its word stands, and so does a click on it, which Safari
+  and Firefox on macOS do not follow with a focus. Over an editor given no
+  model it draws nothing, not even its group, so a host that places it
+  itself places nothing there. Once the button the keyboard stood on there is gone -- Apply
   done, Stop as the run ends, Review again, Discard -- the root puts the
   keyboard on Apply, else Ask, else the language switch, else the first
   field, after the render (`ReportEditorRoot`'s `translation` focus).
@@ -268,7 +271,9 @@ runs.
   part gives -- its group, its live region, the review's region, each
   row's toggle and the word it shows, the columns -- to the catalogue's
   words in each language, read from the catalogue rather than the state,
-  nothing drawn without a model, a toggle pressed counted on Apply, and
+  nothing drawn without a model, placed by a host over an editor given
+  none drawing nothing at all, a click that focuses nothing selecting
+  where a row's word stands, a toggle pressed counted on Apply, and
   Discard, and an undo that takes the review's language, sending the
   keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).

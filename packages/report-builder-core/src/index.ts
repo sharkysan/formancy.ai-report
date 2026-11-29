@@ -62,5 +62,5 @@ export type { BuilderScenario, HostViewAction, KeyModifier, ScenarioFile, Scenar
 export { scenarioReport } from './scenario-report.js'
 export { SCENARIO_PNG, SCENARIO_PNG_DIGEST, SCENARIO_REFUSAL, scenarioStore } from './scenario-images.js'
 export type { ScenarioStore } from './scenario-images.js'
-export { scenarioModel } from './scenario-translation.js'
+export { scenarioModel, STAGE_REPORT_ID } from './scenario-translation.js'
 export type { ScenarioScript } from './scenario-translation.js'

@@ -9,19 +9,24 @@
  * words are those both builders' scenarios review. Found by role and
  * accessible name, but for two reads of the DOM: the word a toggle shows,
  * which its name holds and Testing Library cannot tell apart from it, and
- * the form's first field, which has no name of its own to find it by.
+ * the form's first field, which has no name of its own to find it by,
+ * and, where the part draws nothing, the element it stands on, which then
+ * has no role to find it by.
  * Discard, and an undo that takes the review's language away, each send
  * the keyboard on rather than drop it on the page.
  */
+import { ChangeDetectionStrategy, Component, input, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { BUILDER_SCENARIOS, createReportEditor, editorText, EDITOR_LOCALES, scenarioModel, scenarioReport } from '@formancy/report-builder-core'
-import type { BuilderScenario, EditorLocale, EditorState, TranslationReview } from '@formancy/report-builder-core'
-import { screen, within } from '@testing-library/angular'
+import type { BuilderScenario, EditorLocale, EditorState, ReportEditor, TranslationReview } from '@formancy/report-builder-core'
+import { fireEvent, render, screen, within } from '@testing-library/angular'
 import { afterEach, describe, expect, test } from 'vitest'
+import { ReportEditorRoot } from './root'
 import { mountBuilder } from './test-mount'
 import type { Mounted } from './test-mount'
 import { sessionOver } from './test-support'
 import { click, press } from './test-user'
+import { ReportTranslation } from './translation'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -40,6 +45,17 @@ async function mounted(locale: EditorLocale, model: boolean): Promise<Mounted> {
   editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })
   await builder.settle()
   return builder
+}
+
+/** A host's own arrangement: the editor's root, and the translation's part alone in it. */
+@Component({
+  selector: 'test-translation-host',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportEditorRoot, ReportTranslation],
+  template: '<div [reportEditor]="editor()"><div reportTranslation></div></div>',
+})
+class TranslationHost {
+  readonly editor = input.required<ReportEditor>()
 }
 
 describe('a model’s translation, in Angular', () => {
@@ -96,6 +112,41 @@ describe('a model’s translation, in Angular', () => {
     await settle()
     expect(screen.getByRole('button', { name, pressed: true })).toBe(document.activeElement)
     expect(screen.getByRole('button', { name: t('translation.apply', { count: 1 }) }).getAttribute('aria-disabled')).toBeNull()
+  })
+
+  // Safari, and Firefox on macOS, focus no button a pointer clicks: a
+  // toggle that selected where its word stands on focus alone would show
+  // a person who clicks it nothing of the place. A click with no focus
+  // before it selects, and accepts.
+  test('selects where a row’s word stands on a click that focuses nothing', async () => {
+    const t = editorText('en')
+    const { editor, settle } = await mounted('en', true)
+    click(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    await screen.findByRole('region', { name: t('translation.heading', { language: nameOf(editor.state(), 'fr-CH'), count: 4 }) })
+    const row = editor.state().translation?.review?.rows.find((candidate) => candidate.source === 'Introduction')
+    if (row === undefined) throw new Error('no row of the introduction is held for review')
+    const name = t('translation.acceptOne', { text: row.text, source: row.source })
+    fireEvent.click(screen.getByRole('button', { name, pressed: false }))
+    await settle()
+    expect(screen.getByRole('treeitem', { name: 'Introduction', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name, pressed: true })).toBeTruthy()
+  })
+
+  // A host that arranges the parts itself places ReportTranslation over its
+  // editor whether or not it gave the editor a model: over one given none,
+  // the part draws nothing, not even its group, rather than a named group
+  // with nothing in it or a part that throws on a state it does not have.
+  test('draws nothing, placed by a host over an editor given no model', async () => {
+    const view = await render(TranslationHost, {
+      componentInputs: { editor: createReportEditor(sessionOver(scenario.report())) },
+      providers: [provideZonelessChangeDetection()],
+    })
+    await view.fixture.whenStable()
+    const part = (view.fixture.nativeElement as HTMLElement).querySelector('[reportTranslation]')
+    expect(part?.hasAttribute('role')).toBe(false)
+    expect(part?.hasAttribute('data-report-part')).toBe(false)
+    expect(part?.childElementCount).toBe(0)
+    expect(screen.queryAllByRole('group')).toEqual([])
   })
 
   // Discard takes its own button away with the review: the keyboard,

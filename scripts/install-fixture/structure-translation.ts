@@ -5,7 +5,7 @@
  * server renderer wrote must hold. Apart from structure.ts because a
  * model's review changes for reasons of its own.
  */
-import { BUILDER_SCENARIOS, createReportEditor, scenarioModel } from '@formancy/report-builder-core'
+import { BUILDER_SCENARIOS, createReportEditor, editorText, scenarioModel, STAGE_REPORT_ID } from '@formancy/report-builder-core'
 import type { EditorState, ReportEditor, ReportPart } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import { elementsIn, spokenText } from './markup.js'
@@ -16,13 +16,15 @@ import type { MarkupElement } from './markup.js'
  * report whose model writes an expression the compiler refuses, in a Swiss
  * German editor given that scenario's model, French chosen and asked for,
  * the answer held -- every run of a model here is the scenario's script,
- * under Node, from the tarballs -- and its first row accepted: the part at
- * the top of the properties, Ask unavailable while the review is held, the
- * part's live region, the review's region with a row a word, each toggle
- * named by both texts, Apply, and the notes under it.
+ * under Node, from the tarballs -- its first row accepted, the note's word
+ * written by a person and Apply refused for it: the part at the top of the
+ * properties, Ask unavailable while the review is held, the part's live
+ * region saying why, the review's region with a row a word, each toggle
+ * named by both texts, Accept all, Apply, Review again, the notes under it
+ * and Discard.
  */
 export async function editorWithReview(): Promise<ReportEditor> {
-  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().parameters.length > 0)
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === STAGE_REPORT_ID)
   const script = scenario === undefined ? undefined : scenarioModel(scenario)
   if (scenario === undefined || script === undefined) throw new Error('no shared scenario has a model whose answer is refused in part')
   const opening = openReportSession(scenario.report())
@@ -35,6 +37,12 @@ export async function editorWithReview(): Promise<ReportEditor> {
   if (row === undefined || !editor.dispatch({ type: 'acceptTranslation', key: row.key, accepted: true }).ok)
     throw new Error('the review holds no row to accept')
   if (editor.state().translation?.notes.length === 0) throw new Error('the review says nothing under its rows, so there are no notes to see drawn')
+  // The note written meanwhile, by a person: Apply is refused for it, and Review again is drawn.
+  if (!editor.dispatch({ type: 'select', id: 'note' }).ok) throw new Error('the scenario report has no note to write in French')
+  const word = editor.state().properties.fields.find((field) => field.missing === true)
+  if (word === undefined || !editor.dispatch({ type: 'setProperty', key: word.key, value: 'Remarque' }).ok) throw new Error('the note’s word was not written')
+  if (editor.dispatch({ type: 'applyTranslation' }).ok || editor.state().translation?.review?.reviewAgain == null)
+    throw new Error('Apply was not refused once the report moved, so there is no Review again to see drawn')
   return editor
 }
 
@@ -43,13 +51,16 @@ export async function editorWithReview(): Promise<ReportEditor> {
  * report-builder-core's README says (0086): with a model and the
  * properties shown, one group named by the part's label, before the
  * properties' form; Ask by its part, saying its label, unavailable where
- * the state says; the part's own live region, named by the label, saying
- * the status; the review, a region named by its heading, its columns'
- * headers, a row header a source, a toggle a row named by both texts,
- * showing the word the state gives and pressed as the row is accepted,
- * and Apply by its part, unavailable where the state says; and the notes,
- * an item a sentence. Without a model, or with the properties hidden,
- * nothing of it.
+ * the state says; Stop exactly while a run waits; the part's own live
+ * region, named by the label, saying the status; the review, a region
+ * named by its heading, its columns' headers, a row header a source in
+ * the report's own language, the text in the language edited, a toggle a
+ * row named by both texts, showing the word the state gives and pressed as
+ * the row is accepted, Accept all, Apply by its part and Review again
+ * exactly while the state offers it, each unavailable where the state
+ * says; the notes after the review, a list named by the state, an item a
+ * sentence; and Discard exactly while the state offers it. Without a
+ * model, or with the properties hidden, nothing of it.
  */
 export function translationProblems(root: MarkupElement, state: EditorState, form: MarkupElement | undefined): string[] {
   const wrong: string[] = []
@@ -61,6 +72,15 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
     elementsIn(within).filter((element) => attribute(element, 'data-report-part') === part)
   const tagged = (tag: string, within: MarkupElement): MarkupElement[] => elementsIn(within).filter((element) => element.tag === tag)
   const unavailable = (element: MarkupElement | undefined): boolean => attribute(element, 'aria-disabled') === 'true'
+  /** The buttons in `within` saying `label`, a toggle aside. */
+  const saying = (label: string, within: MarkupElement): MarkupElement[] =>
+    tagged('button', within).filter((button) => attribute(button, 'aria-pressed') === undefined && spokenText(button) === label)
+  /** Whether `label`'s buttons are one, unavailable as `button` says, where the state offers `button`, and none where it does not. */
+  const offered = (button: { readonly label: string; readonly available: boolean } | null, label: string, within: MarkupElement): boolean => {
+    const found = saying(label, within)
+    return button === null ? found.length === 0 : found.length === 1 && unavailable(found[0]) === !button.available
+  }
+  const t = editorText(state.locale)
   const translation = state.hidden.includes('properties') ? null : state.translation
   const drawn = parts('translation')
   if (translation === null) {
@@ -82,6 +102,8 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
       : asks.length === 1 && spokenText(asks[0] as MarkupElement) === translation.ask.label && unavailable(asks[0]) === !translation.ask.available,
     `Ask is not drawn as the state says, ${translation.ask?.label ?? 'none'}`,
   )
+  expect(saying(translation.stop, part).length === (translation.busy ? 1 : 0), 'Stop is not drawn exactly while a run waits')
+  expect(offered(translation.discard, t('translation.discard'), part), 'Discard is not drawn exactly as the state offers it')
   const statuses = parts('translation-status', part)
   expect(
     statuses.length === 1 &&
@@ -103,6 +125,16 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
     const columns = tagged('th', within).filter((header) => attribute(header, 'scope') === 'col')
     const sources = tagged('th', within).filter((header) => attribute(header, 'scope') === 'row')
     const toggles = tagged('button', within).filter((button) => attribute(button, 'aria-pressed') !== undefined)
+    const own = state.languages.declared.find((language) => language.own)?.locale
+    const texts = tagged('td', within).filter((cell) => attribute(cell, 'lang') !== undefined)
+    expect(
+      sources.every((source) => attribute(source, 'lang') === own) &&
+        texts.length === review.rows.length &&
+        review.rows.every((row, at) => attribute(texts[at], 'lang') === state.languages.edited && spokenText(texts[at] as MarkupElement) === row.text),
+      `the review's sources are not marked ${String(own)} and its texts ${state.languages.edited}, the language each is written in`,
+    )
+    expect(offered(review.acceptAll, review.acceptAll.label, within), `Accept all is not drawn as the state says, ${review.acceptAll.label}`)
+    expect(offered(review.reviewAgain, t('translation.reviewAgain'), within), 'Review again is not drawn exactly as the state offers it')
     expect(
       columns.map((header) => spokenText(header)).join('|') ===
         [review.columns.source, review.columns.where, review.columns.text, review.columns.accepted].join('|'),
@@ -132,13 +164,16 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
   }
   const notes = parts('translation-notes', part)
   const items = notes[0] === undefined ? [] : tagged('li', notes[0])
+  const [drawnReview] = reviews
   expect(
     translation.notes.length === 0
       ? notes.length === 0
       : notes.length === 1 &&
+          attribute(notes[0], 'aria-label') === translation.notesLabel &&
+          (drawnReview === undefined || everything.indexOf(drawnReview) < everything.indexOf(notes[0] as MarkupElement)) &&
           items.length === translation.notes.length &&
           translation.notes.every((note, at) => spokenText(items[at] as MarkupElement) === note),
-    'the notes are not a list of the sentences the state says',
+    `the notes are not a list named ${translation.notesLabel}, after the review, of the sentences the state says`,
   )
   return wrong
 }

@@ -77,12 +77,8 @@
   font-weight: 500;
 }
 
-/* A row accepted: its toggle on, drawn as a run's pressed Subscript is,
-   in what the person acts on. */
-[data-report-part='translation-review'] button[aria-pressed='true'] {
-  border-color: var(--wb-signal);
-  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
-}
+/* A row accepted: its toggle on, drawn by the rule that draws a run's
+   pressed Subscript, in properties.css. */
 
 /* What the answer says outside its rows, a sentence a line. */
 [data-report-part='translation-notes'] {

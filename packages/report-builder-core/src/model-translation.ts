@@ -70,6 +70,8 @@ export interface TranslationState {
    * with no room left, and how many the model left untranslated.
    */
   readonly notes: readonly string[]
+  /** The notes' list's name, so that what is said beside the rows is found apart from them. */
+  readonly notesLabel: string
 }
 
 /** The review: a region named by its heading, a table of rows, and its buttons. */

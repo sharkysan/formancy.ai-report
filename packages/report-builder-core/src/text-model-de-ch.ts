@@ -14,6 +14,7 @@ export const MODEL_DE_CH: ModelCatalogue = {
   'translation.accepted': 'Angenommen',
   'translation.acceptOne': '«{text}» für «{source}» annehmen',
   'translation.acceptRow': 'Annehmen',
+  'translation.notes': 'Hinweise zur Antwort des Modells',
   'translation.acceptAll': 'Alle annehmen',
   'translation.apply': 'Die angenommenen Wörter übernehmen: {count}',
   'translation.discard': 'Verwerfen',

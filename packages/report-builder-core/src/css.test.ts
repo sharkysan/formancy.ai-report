@@ -307,19 +307,21 @@ describe('report-builder.css', () => {
     }
   })
 
-  // A row accepted is its toggle pressed (0086), drawn as a run's pressed
-  // Subscript is: a toggle drawn otherwise looks like a button that did
-  // nothing, and the review's one cue for a sighted person of what Apply
-  // will write is that it looks on.
-  test('draws an accepted row’s toggle as a run’s pressed button is drawn', () => {
-    const rules = [...RULES.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((match) => ({
-      selectors: selectorsOf((match[1] ?? '').trim()),
-      body: (match[2] ?? '').trim(),
-    }))
-    const bodyOf = (selector: string): string | undefined => rules.find((rule) => rule.selectors.includes(selector))?.body
-    const run = bodyOf("[data-report-part='property-group'] > button[aria-pressed='true']")
-    expect(run).toMatch(/--wb-signal/)
-    expect(bodyOf("[data-report-part='translation-review'] button[aria-pressed='true']")).toBe(run)
+  // A row accepted is its toggle pressed (0086), drawn by the rule that
+  // draws a run's pressed Subscript, one list, as an unavailable button is
+  // drawn by the unavailable tool's: a toggle drawn otherwise looks like a
+  // button that did nothing, and the review's one cue for a sighted person
+  // of what Apply will write is that it looks on. Every rule that dresses a
+  // run's pressed button dresses the toggle in the same list, and no rule
+  // dresses the toggle alone.
+  test('draws an accepted row’s toggle by the rules that draw a run’s pressed button', () => {
+    const RUN = "[data-report-part='property-group'] > button[aria-pressed='true']"
+    const TOGGLE = "[data-report-part='translation-review'] button[aria-pressed='true']"
+    const lists = [...RULES.matchAll(/([^{}]+)\{/g)].map((match) => selectorsOf((match[1] ?? '').trim()))
+    const runs = lists.filter((list) => list.includes(RUN))
+    expect(runs.length).toBeGreaterThanOrEqual(1)
+    for (const list of runs) expect(list).toContain(TOGGLE)
+    expect(lists.filter((list) => list.some((selector) => selector.includes("[data-report-part='translation-review'] button[aria-pressed")))).toEqual(runs)
   })
 
   // The source-size guard counts stylesheets, each file on its own; the

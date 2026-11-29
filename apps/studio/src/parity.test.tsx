@@ -5,6 +5,7 @@ import { createReportEditor, EDITOR_LOCALES, SCENARIO_PNG } from '@formancy/repo
 import type { EditorAction, EditorLocale, EditorModel, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
 import { ReportBuilder } from '@formancy/report-builder-react'
 import { openReportSession } from '@formancy/report-core'
+import type { ReportSession } from '@formancy/report-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { computeAccessibleDescription, computeAccessibleName, getRole } from 'dom-accessibility-api'
@@ -161,6 +162,8 @@ interface Mounted {
   readonly release: () => void
   /** Lets the model answer the turn it was asked. */
   readonly answer: () => void
+  /** The session the editor is over, whose document a state the walk names is checked against. */
+  readonly session: ReportSession
 }
 
 /** How many of the words it is asked the walk's model writes: the rest it leaves, so the review is short and its notes say so. */
@@ -222,7 +225,7 @@ async function mountBoth(report: unknown, locale: EditorLocale): Promise<Mounted
   })
   app.bootstrap(StudioAngularBuilder, angular.appendChild(document.createElement('report-studio-builder')))
   await app.whenStable()
-  mounted = { editor, react, angular, app, release: () => answer(), answer: translator.answer }
+  mounted = { editor, react, angular, app, release: () => answer(), answer: translator.answer, session: opening.session }
   return mounted
 }
 
@@ -273,7 +276,7 @@ const select = (node: OutlineNode | null): EditorAction =>
  * zoom; and the Preview shown in the middle again, a pane hidden and shown
  * beside it, the Preview placed beside the builder and back, and hidden.
  */
-async function walk({ editor, react, angular, app, release, answer }: Mounted): Promise<string[]> {
+async function walk({ editor, react, angular, app, release, answer, session }: Mounted): Promise<string[]> {
   const states: string[] = []
   const same = async (state: string): Promise<void> => {
     await app.whenStable()
@@ -373,9 +376,13 @@ async function walk({ editor, react, angular, app, release, answer }: Mounted): 
   const word = editor.state().properties.fields.find((field) => field.missing === true)
   if (word === undefined) throw new Error('a text in the language added shows no word to write')
   await dispatch({ type: 'setProperty', key: word.key, value: 'Mot' }, 'a word written in the language added')
-  // A model's translation of the rest, at the top of the properties (0086).
+  // A model's translation of the rest, at the top of the properties
+  // (0086), each state the walk names held of the editor before both trees
+  // are compared at it: a walk that compared another state under its name
+  // would pass two builders that differ where it says they agree.
   let asking: Promise<unknown> = Promise.resolve()
   act(() => void (asking = editor.askTranslation()))
+  if (editor.state().translation?.busy !== true) throw new Error('the model is not being asked')
   await same('a model asked for the words the language added lacks')
   await act(async () => {
     answer()
@@ -384,13 +391,20 @@ async function walk({ editor, react, angular, app, release, answer }: Mounted): 
   const row = editor.state().translation?.review?.rows[0]
   if (row === undefined) throw new Error('the model’s answer holds no row to review')
   await same('a model’s translation held for review')
-  await dispatch({ type: 'setLanguage', locale: editor.state().languages.declared[0]?.locale ?? '' }, 'the review held, said under the report’s own language')
+  const ownLanguage = editor.state().languages.declared.find((each) => each.own)?.locale ?? ''
+  await dispatch({ type: 'setLanguage', locale: ownLanguage }, 'the review held, said under the report’s own language')
   await dispatch({ type: 'setLanguage', locale: language }, 'the review held, back in its language')
   await dispatch({ type: 'acceptTranslation', key: row.key, accepted: true }, 'a row of it accepted')
   await dispatch({ type: 'setProperty', key: word.key, value: 'Autre mot' }, 'the report moved under the review')
   await dispatch({ type: 'applyTranslation' }, 'Apply refused, the report having moved')
+  if (editor.state().translation?.review?.reviewAgain == null) throw new Error('Apply was not refused for the report having moved')
   await dispatch({ type: 'reviewTranslationAgain' }, 'the answer reviewed again')
   await dispatch({ type: 'applyTranslation' }, 'the accepted word applied')
+  const written = session
+    .document()
+    .translations?.find((each) => each.locale === language)
+    ?.words.find((entry) => entry.word === row.source)?.text
+  if (editor.state().translation?.review != null || written !== row.text) throw new Error('the accepted word was not applied')
   await dispatch({ type: 'removeLanguage', locale: language }, 'the language removed')
   await dispatch(select(null), 'the report selected again')
   const file = { name: 'logo.png', size: SCENARIO_PNG.length, arrayBuffer: async () => Uint8Array.from(SCENARIO_PNG).buffer }

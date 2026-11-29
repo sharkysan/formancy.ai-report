@@ -14,8 +14,12 @@
  * `aria-disabled` and still pressed through, so the editor says why. Ask
  * calls `editor.askTranslation()`, which takes time and is no action. The
  * focus moving to a row's toggle selects where its word stands, so the
- * design view shows the place; the part stands above the fields that
- * selection changes, so nothing above the row moves. Where the keyboard
+ * design view shows the place, and so does a click on it, which Safari and
+ * Firefox on macOS do not follow with a focus; the part stands above the
+ * fields that selection changes, so nothing above the row moves. The notes
+ * beside the rows are a list named by the state. Over an editor given no
+ * model the part draws nothing, not even its group, so a host that places
+ * it itself places nothing there. Where the keyboard
  * goes once the button it stood on here is gone is the root's (`root.ts`).
  */
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
@@ -26,74 +30,77 @@ import { ReportEditorRoot } from './root'
   selector: 'div[reportTranslation]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    role: 'group',
-    'data-report-part': 'translation',
-    '[attr.aria-label]': 'part().label',
+    // The part only while the editor has one to draw: a host that places this part over an editor given no model gets nothing of it.
+    '[attr.role]': 'part() === null ? null : "group"',
+    '[attr.data-report-part]': 'part() === null ? null : "translation"',
+    '[attr.aria-label]': 'part()?.label ?? null',
   },
   template: `
-    @if (part().ask; as ask) {
-      <button type="button" data-report-part="translation-ask" [attr.aria-disabled]="ask.available ? null : 'true'" (click)="askTranslation()">{{ ask.label }}</button>
-    }
-    @if (part().busy) {
-      <button type="button" (click)="act({ type: 'stopTranslation' })">{{ part().stop }}</button>
-    }
-    <p role="status" data-report-part="translation-status" [attr.aria-label]="part().label">{{ part().status }}</p>
-    @if (part().review; as review) {
-      <section data-report-part="translation-review" [attr.aria-label]="review.heading">
-        <span aria-hidden="true">{{ review.heading }}</span>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{{ review.columns.source }}</th>
-              <th scope="col">{{ review.columns.where }}</th>
-              <th scope="col">{{ review.columns.text }}</th>
-              <th scope="col">{{ review.columns.accepted }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of review.rows; track row.key) {
+    @if (part(); as shown) {
+      @if (shown.ask; as ask) {
+        <button type="button" data-report-part="translation-ask" [attr.aria-disabled]="ask.available ? null : 'true'" (click)="askTranslation()">{{ ask.label }}</button>
+      }
+      @if (shown.busy) {
+        <button type="button" (click)="act({ type: 'stopTranslation' })">{{ shown.stop }}</button>
+      }
+      <p role="status" data-report-part="translation-status" [attr.aria-label]="shown.label">{{ shown.status }}</p>
+      @if (shown.review; as review) {
+        <section data-report-part="translation-review" [attr.aria-label]="review.heading">
+          <span aria-hidden="true">{{ review.heading }}</span>
+          <table>
+            <thead>
               <tr>
-                <th scope="row" [attr.lang]="own()">{{ row.source }}</th>
-                <td>{{ row.where }}</td>
-                <td [attr.lang]="root.state().languages.edited">{{ row.text }}</td>
-                <td>
-                  <button
-                    type="button"
-                    [attr.aria-label]="row.toggle"
-                    [attr.aria-pressed]="row.accepted"
-                    (focus)="select(row)"
-                    (click)="act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })"
-                  >{{ review.accept }}</button>
-                </td>
+                <th scope="col">{{ review.columns.source }}</th>
+                <th scope="col">{{ review.columns.where }}</th>
+                <th scope="col">{{ review.columns.text }}</th>
+                <th scope="col">{{ review.columns.accepted }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
-        <button type="button" [attr.aria-disabled]="review.acceptAll.available ? null : 'true'" (click)="act({ type: 'acceptAllTranslations' })">{{ review.acceptAll.label }}</button>
-        <button type="button" data-report-part="translation-apply" [attr.aria-disabled]="review.apply.available ? null : 'true'" (click)="act({ type: 'applyTranslation' })">{{ review.apply.label }}</button>
-        @if (review.reviewAgain; as again) {
-          <button type="button" [attr.aria-disabled]="again.available ? null : 'true'" (click)="act({ type: 'reviewTranslationAgain' })">{{ again.label }}</button>
-        }
-      </section>
-    }
-    @if (part().notes.length > 0) {
-      <ul data-report-part="translation-notes">
-        @for (note of part().notes; track $index) {
-          <li>{{ note }}</li>
-        }
-      </ul>
-    }
-    @if (part().discard; as discard) {
-      <button type="button" [attr.aria-disabled]="discard.available ? null : 'true'" (click)="act({ type: 'discardTranslation' })">{{ discard.label }}</button>
+            </thead>
+            <tbody>
+              @for (row of review.rows; track row.key) {
+                <tr>
+                  <th scope="row" [attr.lang]="own()">{{ row.source }}</th>
+                  <td>{{ row.where }}</td>
+                  <td [attr.lang]="root.state().languages.edited">{{ row.text }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      [attr.aria-label]="row.toggle"
+                      [attr.aria-pressed]="row.accepted"
+                      (focus)="select(row)"
+                      (click)="select(row); act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })"
+                    >{{ review.accept }}</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <button type="button" [attr.aria-disabled]="review.acceptAll.available ? null : 'true'" (click)="act({ type: 'acceptAllTranslations' })">{{ review.acceptAll.label }}</button>
+          <button type="button" data-report-part="translation-apply" [attr.aria-disabled]="review.apply.available ? null : 'true'" (click)="act({ type: 'applyTranslation' })">{{ review.apply.label }}</button>
+          @if (review.reviewAgain; as again) {
+            <button type="button" [attr.aria-disabled]="again.available ? null : 'true'" (click)="act({ type: 'reviewTranslationAgain' })">{{ again.label }}</button>
+          }
+        </section>
+      }
+      @if (shown.notes.length > 0) {
+        <ul data-report-part="translation-notes" [attr.aria-label]="shown.notesLabel">
+          @for (note of shown.notes; track $index) {
+            <li>{{ note }}</li>
+          }
+        </ul>
+      }
+      @if (shown.discard; as discard) {
+        <button type="button" [attr.aria-disabled]="discard.available ? null : 'true'" (click)="act({ type: 'discardTranslation' })">{{ discard.label }}</button>
+      }
     }
   `,
 })
 export class ReportTranslation {
   protected readonly root = inject(ReportEditorRoot)
-  /** The part, drawn only while the state has one: the builder's template asks before it draws this. */
-  protected readonly part = computed(() => this.root.state().translation as TranslationState)
+  /** The part, or null for an editor given no model, which draws nothing of it. */
+  protected readonly part = computed<TranslationState | null>(() => this.root.state().translation)
   /** The report's own language, whose words the sources are, for a screen reader to speak each in; the language edited is the model's. */
-  protected readonly own = computed(() => this.root.state().languages.declared[0]?.locale ?? null)
+  protected readonly own = computed(() => this.root.state().languages.declared.find((language) => language.own)?.locale ?? null)
 
   protected act(action: EditorAction): void {
     this.root.dispatch(action)
@@ -103,7 +110,7 @@ export class ReportTranslation {
     void this.root.editor().askTranslation()
   }
 
-  /** The focus moving into a row: where its word stands selected, so the design view shows it, the keyboard left on the toggle. */
+  /** The focus moving into a row, or a click on its toggle, which not every browser follows with a focus: where its word stands selected, so the design view shows it, the keyboard left on the toggle. */
   protected select(row: TranslationReviewRow): void {
     this.root.dispatch(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })
   }

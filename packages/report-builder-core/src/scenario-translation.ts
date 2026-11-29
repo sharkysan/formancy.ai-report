@@ -5,9 +5,11 @@
  * applied as one undo step, and undone; a model's expression that does
  * not compile refused with the compiler's reason, under the rows and never
  * among them; a model that declines saying why, and a run stopped asking
- * nothing more; and a word a person wrote while the review was held, Apply
- * refused for it and Review again leaving it out. A runner makes a
- * scenario's editor with the model `scenarioModel` gives it.
+ * nothing more; a word a person wrote while the review was held, Apply
+ * refused for it and Review again leaving it out; and a review held once
+ * Apply was refused, as a scenario ends, so that axe audits it with its
+ * notes, Review again and Discard. A runner makes a scenario's editor with
+ * the model `scenarioModel` gives it.
  *
  * The answers are what a model writes, keyed as report-ai's request keys
  * what it asks -- the title first, then each word in document order, then
@@ -35,6 +37,15 @@ const WORDS = { w1: 'Visite du site', w2: 'Constatations', w3: 'Présentation', 
 /** The expression a report of the second scenario prints words with, and the French a model writes for it that the compiler refuses: a string added to a boolean. */
 const STAGE = 'params.draft ? "Draft" : "Final"'
 const UNCOMPILED = '"Brouillon" + params.draft'
+/**
+ * The sentence report-core's compiler refuses it with, in French, as
+ * report-ai hands it on: written out here, so that a refusal said in
+ * other words, or a reason lost on the way to the notes, fails.
+ */
+const COMPILER_SAYS = `in ${FRENCH}, no such overload: string + bool`
+
+/** The id of the report the scenarios whose model writes an expression the compiler refuses open: what a test finds them by. */
+export const STAGE_REPORT_ID = 'site-visit-stage'
 
 /** What a model writes for the French, as report-ai reads an answer: the language, and a text per key. */
 const answer = (expressions: Readonly<Record<string, string>> = {}): string => JSON.stringify({ into: FRENCH, words: WORDS, expressions })
@@ -52,6 +63,7 @@ function withStage(): ReportDefinition {
   const report = scenarioReport()
   return inFrench({
     ...report,
+    id: STAGE_REPORT_ID,
     parameters: [{ id: 'draft', type: 'boolean', label: 'Draft', required: false, default: false }],
     regions: {
       ...report.regions,
@@ -114,7 +126,9 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
   const ask = (count: number): ScenarioQuery => button(t('translation.ask', { count }))
   const toggle = (text: string, source: string, pressed?: boolean): ScenarioQuery => button(t('translation.acceptOne', { text, source }), pressed)
   const review = (count: number): ScenarioQuery => ({ role: 'region', name: t('translation.heading', { language, count }) })
-  const part: ScenarioQuery = { role: 'group', name: t('translation.label') }
+  /** What the answer says beside its rows: a list of its own, named, after the review. */
+  const notes: ScenarioQuery = { role: 'list', name: t('translation.notes') }
+  const refused = t('translation.refused', { text: UNCOMPILED, source: STAGE, reason: COMPILER_SAYS })
   const said: ScenarioQuery = { role: 'status', name: t('translation.label') }
   /** The editor's own live region, the one status with no name. */
   const editorSaid: ScenarioQuery = { role: 'status', name: '' }
@@ -180,8 +194,8 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
         { expect: 'text', ...said, text: ready(4, 1) },
         { expect: 'present', ...toggle(WORDS.w4, 'Note', false) },
         { expect: 'absent', ...toggle(UNCOMPILED, STAGE) },
-        // Under the rows, the entry refused and the sentence that refused it; the reason after the colon is report-core's.
-        { expect: 'text', ...part, text: t('translation.refused', { text: UNCOMPILED, source: STAGE, reason: '' }) },
+        // In the notes beside the rows, the entry refused and the sentence report-core's compiler refused it with.
+        { expect: 'text', ...notes, text: refused },
         { do: 'click', ...button(t('translation.acceptAll')) },
         { do: 'click', ...button(t('translation.apply', { count: 4 })) },
         {
@@ -231,11 +245,7 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
         { do: 'click', ...button(t('translation.reviewAgain')) },
         { expect: 'absent', ...toggle(WORDS.w3, 'Introduction') },
         { expect: 'present', ...toggle(WORDS.w2, 'Findings', true) },
-        {
-          expect: 'text',
-          ...part,
-          text: t('translation.dropped.writtenMeanwhile', { list: t('translation.quoted', { text: 'Introduction' }), language }),
-        },
+        { expect: 'text', ...notes, text: t('translation.dropped.writtenMeanwhile', { list: t('translation.quoted', { text: 'Introduction' }), language }) },
         // Review again's own button is gone: the keyboard goes to Apply, every row that stays still accepted.
         { expect: 'focused', ...button(t('translation.apply', { count: 3 })) },
         { do: 'press', key: 'Enter' },
@@ -246,6 +256,31 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
         },
         // French lacks nothing now, so there is no Ask: the keyboard goes to the language switch.
         { expect: 'focused', ...switcher },
+      ],
+    ),
+    // A review a person is still to act on, held as the scenario ends, so
+    // that axe audits it as it stands: its rows, Apply refused and said, the
+    // notes beside the rows, Review again and Discard.
+    scenario(
+      'a review held once Apply was refused keeps its rows, its notes, Review again and Discard',
+      withStage,
+      [answer({ e1: UNCOMPILED })],
+      [
+        chooseFrench(5),
+        { do: 'click', ...ask(5) },
+        { expect: 'present', ...review(4) },
+        { do: 'click', role: 'treeitem', name: 'Note' },
+        { do: 'fill', role: PROPERTY_ROLES.multiline, name: t('field.text'), text: 'Remarque écrite' },
+        { expect: 'document', says: 'the person’s word is written in French', check: (report) => frenchOf(report, 'Note') === 'Remarque écrite' },
+        { do: 'click', ...button(t('translation.acceptAll')) },
+        { do: 'click', ...button(t('translation.apply', { count: 4 })) },
+        { expect: 'text', ...said, text: t('translation.status.stale') },
+        { expect: 'present', ...review(4) },
+        { expect: 'present', ...toggle(WORDS.w4, 'Note', true) },
+        { expect: 'present', ...button(t('translation.reviewAgain')) },
+        { expect: 'present', ...button(t('translation.discard')) },
+        { expect: 'text', ...notes, text: refused },
+        { expect: 'document', says: 'nothing of the model’s is written', check: (report) => frenchWords(report) === 1 },
       ],
     ),
   ]

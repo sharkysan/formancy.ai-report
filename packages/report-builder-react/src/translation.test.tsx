@@ -15,7 +15,7 @@
  */
 import { BUILDER_SCENARIOS, editorText, EDITOR_LOCALES, scenarioModel, scenarioReport } from '@formancy/report-builder-core'
 import type { BuilderScenario, EditorState, TranslationReview } from '@formancy/report-builder-core'
-import { act, cleanup, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mount } from './test-support.js'
 
@@ -81,6 +81,24 @@ describe('a model’s translation, in React', () => {
     await user.click(screen.getByRole('button', { name, pressed: false }))
     expect(screen.getByRole('button', { name, pressed: true })).toBe(document.activeElement)
     expect(screen.getByRole('button', { name: t('translation.apply', { count: 1 }) }).getAttribute('aria-disabled')).toBeNull()
+  })
+
+  // Safari, and Firefox on macOS, focus no button a pointer clicks: a
+  // toggle that selected where its word stands on focus alone would show
+  // a person who clicks it nothing of the place. A click with no focus
+  // before it selects, and accepts.
+  test('selects where a row’s word stands on a click that focuses nothing', async () => {
+    const t = editorText('en')
+    const { editor, user } = mount(scenario.report(), 'en', undefined, undefined, scenarioModel(scenario))
+    act(() => void editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))
+    await user.click(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    await screen.findByRole('region', { name: t('translation.heading', { language: nameOf(editor.state(), 'fr-CH'), count: 4 }) })
+    const row = editor.state().translation?.review?.rows.find((candidate) => candidate.source === 'Introduction')
+    if (row === undefined) throw new Error('no row of the introduction is held for review')
+    const name = t('translation.acceptOne', { text: row.text, source: row.source })
+    fireEvent.click(screen.getByRole('button', { name, pressed: false }))
+    expect(screen.getByRole('treeitem', { name: 'Introduction', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name, pressed: true })).toBeTruthy()
   })
 
   // Discard takes its own button away with the review: the keyboard,

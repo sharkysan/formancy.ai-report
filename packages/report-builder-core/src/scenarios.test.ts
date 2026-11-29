@@ -23,7 +23,8 @@
  * label holding Ask, which calls `askTranslation`, Stop, its own status
  * named by the label, the review -- a region named by its heading, a
  * toggle a row, whose focus, or click, selects where its word stands,
- * Accept all, Apply and Review again -- the notes and Discard; the
+ * Accept all, Apply and Review again -- the notes, a list named by the
+ * state, and Discard; the
  * keyboard staying on a button of the part as its words change, and
  * going, once the button it stood on is gone, to Apply, else Ask, else
  * the language switch, else the first field. After each step the driver
@@ -494,7 +495,15 @@ class Driver {
     if (query.role === 'status') return statusText(this.t, this.state, query.name)
     const part = partOf(this.state)
     if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
+    const notes = this.notesOf(query)
+    if (notes !== undefined) return notes
     throw new Error(`no text read of the ${query.role} ${query.name}`)
+  }
+
+  /** The notes beside a model's rows, a list named by the state, drawn while there are any: what its text holds, or undefined where it is not drawn. */
+  private notesOf(query: ScenarioQuery): string | undefined {
+    const part = partOf(this.state)
+    return query.role === 'list' && part !== null && part.notes.length > 0 && part.notesLabel === query.name ? part.notes.join(' ') : undefined
   }
 
   private field(query: ScenarioQuery) {
@@ -532,6 +541,8 @@ class Driver {
         )
       case 'status':
         return statusText(this.t, state, query.name) !== undefined
+      case 'list':
+        return this.notesOf(query) !== undefined
       case 'combobox':
         if (this.switcher(query)) return state.languages.declared.length > 1
         return shown(state, 'properties') && state.properties.fields.some((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role)

@@ -3701,7 +3701,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:36e49dc32f56831913ba1d08629260c125d0e6e2a6550677b64afd1285d7850a",
+      "reviewed": "sha256:cf3dc97c43d6b0296749594855adde28ed834e123f70b2ef252261dbd5db6e03",
       "limitations": [
         {
           "area": "editing",
@@ -3763,16 +3763,20 @@
       ]
     },
     "0086": {
-      "reviewed": "sha256:3f68f2ac47e76473b3d7ab26f469fb3895b1d99f05879bca8b4d1e8dc47da354",
+      "reviewed": "sha256:8db59f7ef3879e5209a5fcabcc0f01546fccf18b87e73eb9ced17962c680e91f",
       "limitations": [
         {
           "area": "builders",
-          "says": "Both builders draw a model's translation only for an editor its host gives a model, and the Studio gives its own editors none yet, so the demo shows no review and the browser gate compares none.",
+          "says": "Both builders draw a model's translation only for an editor its host gives a model: an editor given none draws nothing of it, and a person is offered no Ask.",
           "heldBy": "packages/report-builder-react/src/translation.test.tsx"
         },
         {
           "area": "builders",
-          "says": "A model's review stands at the top of the properties pane, which a narrow screen shows alone and a person may hide: hidden, nothing of the review is drawn, and its run goes on, said again once the pane is shown."
+          "says": "The Studio gives its editors no model yet, so the demo shows no review of a model's translation and the browser gate compares none in Chromium; the two builders' trees with a review held are compared in jsdom alone."
+        },
+        {
+          "area": "builders",
+          "says": "A model's review stands at the top of the properties pane, which a narrow screen shows alone and a person may hide: hidden, nothing of the review is drawn while its run goes on, and shown again, the part's live region is drawn already holding its sentence, which a screen reader reads where it stands and does not announce."
         },
         {
           "area": "editing",

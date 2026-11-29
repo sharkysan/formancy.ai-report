@@ -16,6 +16,7 @@ export const MODEL_EN = {
   'translation.accepted': 'Accepted',
   'translation.acceptOne': 'Accept “{text}” for “{source}”',
   'translation.acceptRow': 'Accept',
+  'translation.notes': 'Notes on the model’s answer',
   'translation.acceptAll': 'Accept all',
   'translation.apply': 'Apply the accepted words: {count}',
   'translation.discard': 'Discard',

@@ -153,6 +153,7 @@ function translationState(
     status: '',
     review: null,
     notes: [],
+    notesLabel: t('translation.notes'),
   }
   if (held === null) return idle
   const language = languageName(held.locale, locale)

@@ -14,13 +14,15 @@
  * still pressed through, so the editor says why. Ask calls
  * `editor.askTranslation()`, which takes time and is no action. The focus
  * moving to a row's toggle selects where its word stands, so the design
- * view shows the place; the part stands above the fields that selection
- * changes, so nothing above the row moves. Where the keyboard goes once
+ * view shows the place, and so does a click on it, which Safari and
+ * Firefox on macOS do not follow with a focus; the part stands above the
+ * fields that selection changes, so nothing above the row moves. The
+ * notes beside the rows are a list named by the state. Where the keyboard goes once
  * the button it stood on here is gone is the builder's root's
  * (report-builder.tsx).
  */
 import type { ReactElement } from 'react'
-import type { EditorAction, EditorState, TranslationButton, TranslationState } from '@formancy/report-builder-core'
+import type { EditorAction, EditorState, TranslationButton, TranslationReviewRow, TranslationState } from '@formancy/report-builder-core'
 
 export interface TranslationProps {
   readonly state: EditorState
@@ -42,7 +44,9 @@ function Press({ button, part, press }: { readonly button: TranslationButton; re
 export function Translation({ state, translation, act, ask }: TranslationProps): ReactElement {
   const { review } = translation
   // The report's own language, whose words the sources are, and the one the model wrote in, for a screen reader to speak each in.
-  const own = state.languages.declared[0]?.locale
+  const own = state.languages.declared.find((language) => language.own)?.locale
+  /** Where the row's word stands selected, so the design view shows it: on focus, and on a click, which not every browser follows with a focus. */
+  const select = (row: TranslationReviewRow): void => act(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })
   return (
     <div role="group" aria-label={translation.label} data-report-part="translation">
       {translation.ask === null ? null : <Press button={translation.ask} part="translation-ask" press={ask} />}
@@ -79,8 +83,11 @@ export function Translation({ state, translation, act, ask }: TranslationProps):
                       type="button"
                       aria-label={row.toggle}
                       aria-pressed={row.accepted}
-                      onFocus={() => act(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })}
-                      onClick={() => act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })}
+                      onFocus={() => select(row)}
+                      onClick={() => {
+                        select(row)
+                        act({ type: 'acceptTranslation', key: row.key, accepted: !row.accepted })
+                      }}
                     >
                       {review.accept}
                     </button>
@@ -95,7 +102,7 @@ export function Translation({ state, translation, act, ask }: TranslationProps):
         </section>
       )}
       {translation.notes.length === 0 ? null : (
-        <ul data-report-part="translation-notes">
+        <ul aria-label={translation.notesLabel} data-report-part="translation-notes">
           {translation.notes.map((note, at) => (
             // A note is a sentence, and two may say the same: its place is its key.
             <li key={`note-${String(at)}`}>{note}</li>
