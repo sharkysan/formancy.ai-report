@@ -139,6 +139,22 @@ goes to Apply, else Ask, else the language switch, else the first field,
 never the page. What may be applied, what a run's ending says and where
 it waits are report-builder-core's; `translation.tsx` draws them.
 
+**A turn a person carries** ([0087](../../docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)),
+where the editor's model is a relay: inside the part, after its live
+region, a region named "Take this request to a model" holds which turn
+it is and what to do, what leaves with the request, the request in a
+read-only box, Copy -- on a retry what was wrong, and the whole request
+beside it -- the link to the chat the host names, opened in a new tab with
+`noopener noreferrer`, the answer box, Check this answer, Use it anyway
+once a paste held no object, and its own live region. Copy writes the
+clipboard and tells the editor; refused, the request's text is selected.
+A turn the part has not drawn takes the keyboard to Copy; one found
+waiting, or drawn before another language hid it, leaves it where it
+was, by report-builder-core's `relayTurnArrived`; once an answer is checked the
+keyboard waits for the review's Apply or the next turn's Copy.
+`relay.tsx` draws what report-builder-core decides, and sends nothing
+anywhere.
+
 **`useEditorState(editor)`** is the subscription on its own, for a host
 that shows something of the editor's state outside the builder.
 
@@ -290,6 +306,16 @@ jsdom with Testing Library and user-event:
   Discard, and an undo that takes the review's language, sending the
   keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).
+- **A turn carried by hand**: `relay.test.tsx` holds every name the turn
+  gives to the catalogue's words in each language, the chat's link and
+  its `target` and `rel`; presses every Copy, the first turn's and a
+  retry's two, with `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and
+  `window.open` spied, none called, user-event's clipboard holding what
+  each copies; a refused clipboard selecting the request's text and
+  saying so; Use it anyway drawn only after a paste with no object and
+  gone once it is edited; and a turn arriving taking the keyboard to Copy,
+  where one found waiting does not. The scenarios carry a turn with a
+  relay (0087).
 - **Images**: `image-chooser.test.tsx` gives the file input `files` and a
   `value` that behave as a browser's, where clearing the value empties the
   files, and holds the file taken before the input is cleared, the input

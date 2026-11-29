@@ -753,6 +753,18 @@ the proposal's hash, labelled with the language and the count --
 actions; and every word is in `text-model-*.ts`, spread into the three
 catalogues
 ([0086](docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
+The model may be a relay, `{ relay, chat? }`, report-ai's `createRelay`
+and the chat a host names, whose turn a person carries to a chat of
+their own and back: `relay-turn.ts` decides what a turn shows -- the
+request as one text, on a retry what was wrong with the whole request
+beside it, which turn of how many, what leaves with it, a sentence for
+each kind pinned beside the claims its test checks against the request
+the run builds, and the answer box, held for its turn alone -- and
+`editRelayAnswer`, `answerRelay`, refused as `no-object` until Use it
+anyway, and `copyRelay` are actions; both builders draw it inside the
+part (`relay.tsx`, `relay.ts`), Copy writing the clipboard and a turn
+arriving taking the keyboard to it
+([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 Beside them, `@formancy/report-corpus` is test support and is never published:
 the adversarial report fixtures, the starter reports, the reader and
 checks that prove a rendered PDF against them, a rasteriser for page images,
@@ -795,6 +807,8 @@ objects hashed with every stream inflated, `IMAGE_KINDS`, an image of each
 kind PDFKit embeds, and the renderer trial that chose pdfmake. `apps/studio` is the
 playground that puts both builders and a PDF.js preview on one page
 ([0013](docs/decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)),
+each starter's editor asking a relay of its own, whose turn a visitor
+carries to the chat `STUDIO_CHAT` names, Claude at its front door (0087),
 never published as a package and served at formancy.ai/report/
 ([0018](docs/decisions/0018-the-studio-demo-is-served-at-formancy-ai-report.md));
 the PDF.js viewer lives there and in no published package. `apps/pages` is
@@ -814,7 +828,9 @@ words in the builders to report-ai's `REQUEST_KINDS` being the
 translation alone and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
 packages beside report-ai that take it, the first calling its
-translation's run, its proposal and a stop alone, 0086, the second its
+translation's run, its proposal and a stop, 0086, and for the shared
+scenario that carries a turn by hand a relay and the request it shows,
+`createRelay` and `translationRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
 places, its briefing's digest, its reader and its proposal alone, 0088),
 and to the published packages' manifests
@@ -1155,8 +1171,13 @@ What holds this section:
   platform's file chooser, the input empty again, placed, printed, undone
   and redone, an SVG refused and one cleaned, and nothing sent: no request
   but to `blob:` and `data:` and query-free GETs of the files the build
-  wrote, no WebSocket (`gate-images.mjs`, 0033), and no request or
-  connection hint to any origin but the built Studio's, its faces included
+  wrote, no WebSocket (`gate-images.mjs`, 0033), a model's turn carried
+  by hand on the invoice in each builder, the request read back from the
+  clipboard holding none of the values of its data or its QR-bill long
+  enough to tell from a word, the answer pasted, applied, French lacking
+  no word, and undone, no window opened (`gate-translate.mjs`, 0087), and
+  no request or connection hint to any origin but the built Studio's, its
+  faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).
 - **The pages' browser gate**, `apps/pages/scripts/browser-test.mjs`, run
   as `pnpm --filter @formancy/report-pages test:browser` in the same job,
@@ -1185,7 +1206,9 @@ What holds this section:
   (formancy.ai-data 0038).
 - **The two builders' accessible trees, compared with each other**:
   `apps/studio/src/parity.test.tsx` in jsdom, over every starter in three
-  languages, and the browser gate's `gate-parity.mjs` in Chromium. Release
+  languages, and the browser gate's `gate-parity.mjs` in Chromium, a
+  model's turn waiting, a paste with no object and the review it brings
+  among its states (0087). Release
   gate G3 rests on them (`docs/release/gates.json`).
 
 What nothing holds yet, said: `builder.css`'s geometry, and the colours

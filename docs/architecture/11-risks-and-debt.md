@@ -785,7 +785,7 @@ model is the template's words, where each stands by its ids, and the
 language's words so far, under that provider's terms, and nothing here says
 it is private. A word that stands in a QR-bill's message is always a
 person's to write in what report-ai asks, so a report with a bill is never
-translated whole by report-ai. report-builder-core holds a proposal for review (0086), which both builders draw for an editor a host gives a model, and the Studio gives its own none yet
+translated whole by report-ai. report-builder-core holds a proposal for review (0086), which both builders draw for an editor a host gives a model, and the Studio gives its own a relay whose turn a visitor carries (0087)
 ([0085](../decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
 
 A template is untrusted, and its words are what a model reads: a header
@@ -821,6 +821,20 @@ take. An agent stops at the words it
 left empty or saw refused twice, and at those a list has no room for,
 and names them to the person, so a language it translated may still
 lack words a person writes or makes room for.
+
+A turn carried by hand, as the Studio's are, puts the request on the
+clipboard, and pasting it into a chat gives it to that service under the
+visitor's own account and terms; the turn says what leaves, a sentence
+pinned beside the claims its test checks, and nothing parses the words.
+A pasted answer is not bound to the request it answers: one from another
+chat, another report or a person's hand is read like any, and the review
+and the request's keys are all that stand against it. The clipboard is
+measured in Chromium alone. And Chromium cannot draw the invoice in French:
+its ICU groups fr-CH's digits with U+202F, where Node's writes an
+apostrophe, and the Studio's Roboto has no glyph for it, so an amount of a
+thousand or more is refused there, which the browser gate found and checks
+no French Preview for until the two agree
+([0087](../decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 
 ### Tax and invoicing law nobody here checks
 

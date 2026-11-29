@@ -126,6 +126,7 @@ describe('asking a model for the words a language lacks', () => {
       ask: { label: `Ask a model for the missing words: ${String(missing(editor))}`, available: true },
       busy: false,
       stop: 'Stop asking',
+      relay: null,
       discard: null,
       status: '',
       review: null,

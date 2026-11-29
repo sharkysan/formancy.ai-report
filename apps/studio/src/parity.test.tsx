@@ -2,7 +2,9 @@ import { provideZonelessChangeDetection } from '@angular/core'
 import type { ApplicationRef } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
 import { createReportEditor, EDITOR_LOCALES, editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
-import type { EditorAction, EditorLocale, EditorModel, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
+import { createRelay } from '@formancy/report-ai'
+import type { RequestKind } from '@formancy/report-ai'
+import type { EditorAction, EditorLocale, EditorState, KeptImage, OutlineNode, ReportEditor } from '@formancy/report-builder-core'
 import { ReportBuilder } from '@formancy/report-builder-react'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
@@ -15,6 +17,7 @@ import { STUDIO_EDITOR, STUDIO_SLOT } from './builder/angular-editor.js'
 import { PREVIEW_NAME } from './layout.js'
 import { decodeStarters, encodeStarters } from './starters/codec.js'
 import { studioStarters } from './starters/starters.js'
+import { STUDIO_CHAT } from './workspace.js'
 
 /**
  * The two builders' accessible trees, compared in jsdom: React's and
@@ -44,10 +47,12 @@ import { studioStarters } from './starters/starters.js'
  * The editor keeps images as the Studio's does (0033), so both builders
  * draw Add image… and the report's images; its store answers only when the
  * walk lets it, so the state while an image is being added is compared.
- * And it is given a model, which the Studio's own editors are not yet, so
- * that both draw a model's translation of the language the walk adds
- * (0086): the model answers only when the walk lets it, so the state while
- * it is asked is compared too.
+ * And it is given a model as the Studio's own are, a relay with the
+ * Studio's chat, so that both draw a model's translation of the language
+ * the walk adds (0086) and the turn a person carries for it (0087): the
+ * walk carries the turn by the editor's own actions, so the states while
+ * it waits, a copy the browser refused and a paste with no object are
+ * compared too.
  *
  * The normalisation is the gate's, for the same reasons
  * (apps/studio/scripts/accessible-tree.mjs): a relation by id is left out,
@@ -160,8 +165,6 @@ interface Mounted {
   readonly app: ApplicationRef
   /** Lets the store answer for the image being added. */
   readonly release: () => void
-  /** Lets the model answer the turn it was asked. */
-  readonly answer: () => void
   /** The session the editor is over, whose document a state the walk names is checked against. */
   readonly session: ReportSession
 }
@@ -170,23 +173,18 @@ interface Mounted {
 const WRITTEN = 3
 
 /**
- * A model that answers the turn it is asked once the walk lets it: the
- * first `WRITTEN` words it was asked written as their source behind "fr",
- * their spaces at either end kept, and nothing else.
+ * What a model writes for the request `text` asks, pasted back: the first
+ * `WRITTEN` words it asks written as their source behind "fr", their
+ * spaces at either end kept, and nothing else.
  */
-function heldModel(): { readonly model: EditorModel; readonly answer: () => void } {
-  let answer = (): void => undefined
-  const ask: EditorModel['ask'] = (prompt) =>
-    new Promise<string>((resolve) => {
-      answer = () => {
-        const asked = JSON.parse(prompt.user) as { readonly into: string; readonly words: readonly { readonly key: string; readonly source: string }[] }
-        const words = asked.words
-          .slice(0, WRITTEN)
-          .map(({ key, source }): [string, string] => [key, source.replace(/\S(?:[\s\S]*\S)?/, (core) => `fr ${core}`)])
-        resolve(JSON.stringify({ into: asked.into, words: Object.fromEntries(words), expressions: {} }))
-      }
-    })
-  return { model: { ask }, answer: () => answer() }
+function answerTo(text: string): string {
+  // The request is the briefing, a blank line, and what the run asks, which is JSON and stands last.
+  const asked = JSON.parse(text.slice(text.lastIndexOf('\n\n{') + 2)) as {
+    readonly into: string
+    readonly words: readonly { readonly key: string; readonly source: string }[]
+  }
+  const words = asked.words.slice(0, WRITTEN).map(({ key, source }): [string, string] => [key, source.replace(/\S(?:[\s\S]*\S)?/, (core) => `fr ${core}`)])
+  return JSON.stringify({ into: asked.into, words: Object.fromEntries(words), expressions: {} })
 }
 
 let mounted: Mounted | undefined
@@ -208,12 +206,11 @@ async function mountBoth(report: unknown, locale: EditorLocale): Promise<Mounted
   if (!opening.ok) throw new Error('the starter did not open')
   let answer = (): void => undefined
   const images = { keep: () => new Promise<KeptImage>((resolve) => (answer = () => resolve({ ok: true }))) }
-  const translator = heldModel()
   const editor = createReportEditor(opening.session, {
     locale,
     hostView: { name: PREVIEW_NAME, shown: true, place: 'middle' },
     images,
-    model: translator.model,
+    model: { relay: createRelay<RequestKind>(), chat: STUDIO_CHAT },
   })
   const react = document.body.appendChild(document.createElement('div'))
   render(<ReportBuilder editor={editor} hostView={<button type="button">{STAND_IN}</button>} />, { container: react })
@@ -225,7 +222,7 @@ async function mountBoth(report: unknown, locale: EditorLocale): Promise<Mounted
   })
   app.bootstrap(StudioAngularBuilder, angular.appendChild(document.createElement('report-studio-builder')))
   await app.whenStable()
-  mounted = { editor, react, angular, app, release: () => answer(), answer: translator.answer, session: opening.session }
+  mounted = { editor, react, angular, app, release: () => answer(), session: opening.session }
   return mounted
 }
 
@@ -268,15 +265,17 @@ const select = (node: OutlineNode | null): EditorAction =>
  * report is not written in added at the report's level, chosen in the
  * bar, a row of each kind selected in it, a word written in it, and the
  * language removed (0063) -- before it is, a model asked for the words it
- * lacks, its run waiting, its answer held for review, said under the
- * report's own language, a row of it accepted, Apply refused once the
- * report moved, the answer reviewed again and applied (0086); an image
+ * lacks, its turn waiting to be carried, a copy of it the browser refused,
+ * a paste with no object and Use it anyway, its answer pasted and held
+ * for review (0087), said under the report's own language, a row of it
+ * accepted, Apply refused once the report moved, the answer reviewed again
+ * and applied (0086); an image
  * being added, Add image… pressed while it is, and the image listed, then
  * removed; undo and redo; each pane; the
  * zoom; and the Preview shown in the middle again, a pane hidden and shown
  * beside it, the Preview placed beside the builder and back, and hidden.
  */
-async function walk({ editor, react, angular, app, release, answer, session }: Mounted): Promise<string[]> {
+async function walk({ editor, react, angular, app, release, session }: Mounted): Promise<string[]> {
   const states: string[] = []
   const same = async (state: string): Promise<void> => {
     await app.whenStable()
@@ -388,10 +387,19 @@ async function walk({ editor, react, angular, app, release, answer, session }: M
   // would pass two builders that differ where it says they agree.
   let asking: Promise<unknown> = Promise.resolve()
   act(() => void (asking = editor.askTranslation()))
-  if (editor.state().translation?.busy !== true) throw new Error('the model is not being asked')
-  await same('a model asked for the words the language added lacks')
+  await waitFor(() => expect(editor.state().translation?.relay).not.toBeNull())
+  await same('a model’s turn waiting to be carried')
+  const request = editor.state().translation?.relay?.copy.text ?? ''
+  await dispatch(
+    { type: 'copyRelay', text: request, copied: false },
+    'a copy of the request the browser refused',
+    () => editor.state().translation?.relay?.status !== '',
+  )
+  await dispatch({ type: 'editRelayAnswer', text: 'Here is the French.' }, 'a paste with no object in it')
+  await dispatch({ type: 'answerRelay' }, 'the paste checked, Use it anyway offered', () => editor.state().translation?.relay?.anyway != null)
+  await dispatch({ type: 'editRelayAnswer', text: answerTo(request) }, 'the answer pasted')
   await act(async () => {
-    answer()
+    editor.dispatch({ type: 'answerRelay' })
     await asking
   })
   const row = editor.state().translation?.review?.rows[0]
@@ -466,6 +474,8 @@ describe('the two builders, side by side over one editor', () => {
             'the QR-bill deleted',
             'the language added shown',
             'a word written in the language added',
+            'a model’s turn waiting to be carried',
+            'the paste checked, Use it anyway offered',
             'a model’s translation held for review',
             'Apply refused, the report having moved',
             'the accepted word applied',

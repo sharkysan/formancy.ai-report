@@ -140,7 +140,10 @@ if (!asked.ok) throw new Error(`the run ended ${asked.ended}: ${asked.reason ?? 
 - **`createRelay()`** is an `AskModel` a person carries: `waiting()` holds
   the turn and `relayMessage(prompt)` the text to copy, and `answer(text)`
   takes the paste, keeping the turn waiting where it holds no object unless
-  sent `{ anyway: true }`. One turn at a time; a stop clears it.
+  sent `{ anyway: true }`. One turn at a time; a stop clears it. Given to
+  report-builder-core's editor as its model, `{ relay, chat? }`, both
+  builders draw the turn and the Studio gives one to each starter's editor
+  ([0087](../../docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 
 Every name and shape of the turn is formancy 0.14.0's, its
 `AuthoringPrompt` named `ModelPrompt` and generic over the kind, and

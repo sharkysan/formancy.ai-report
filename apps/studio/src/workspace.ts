@@ -12,13 +12,36 @@
  * made with the one store the page keeps images in (0033), so an image
  * added in one starter's builder, in either framework, is one the
  * Preview's lookup answers for.
+ *
+ * And each with a model of its own: a relay, whose turn the visitor
+ * carries to a chat of their own and back (0087). The Studio asks no other
+ * site for anything (0023, 0051), so it calls no model; the relay is
+ * report-ai's, asked by the editor's run as any host's model is, and the
+ * answer pasted back is read by the same reader. A relay for each starter's
+ * editor, so that a turn waiting on one starter never makes another's
+ * busy, and a turn asked in React waits in Angular, since the editor
+ * outlives the switch.
  */
+import { createRelay } from '@formancy/report-ai'
+import type { RequestKind } from '@formancy/report-ai'
 import { createReportEditor } from '@formancy/report-builder-core'
-import type { EditorLocale, ImageStore, ReportEditor } from '@formancy/report-builder-core'
+import type { EditorLocale, ImageStore, RelayChat, ReportEditor } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
 import { MIDDLE, placeIn, PREVIEW_NAME } from './layout.js'
 import type { StudioStarter } from './starters/codec.js'
+
+/**
+ * Where a visitor takes the model's turn: a chat of their own, in a new
+ * tab, as formancy.ai's playground names it (formancy.ai 0160), the
+ * owner's choice of 28 November 2026. The one place the Studio names a
+ * service: neither builder names one, and without this the turn's link is
+ * not drawn and the request is copied all the same. A link is navigation
+ * the visitor chooses, not a request the page makes, and the address is
+ * the chat's front door: no word of the request is ever put in it, where
+ * it would sit in a history, a log and a referrer.
+ */
+export const STUDIO_CHAT: RelayChat = { name: 'Claude', href: 'https://claude.ai/new' }
 
 export interface Opened {
   readonly starter: StudioStarter
@@ -63,11 +86,12 @@ export function createWorkspace(
       const opening = openReportSession(starter.report)
       if (!opening.ok)
         throw new Error(`the starter '${id}' is not a valid report: ${opening.errors.map((error) => `${error.path} ${error.message}`).join('; ')}`)
-      // Each starter opens with its PDF in sight, where the window has room for it.
+      // Each starter opens with its PDF in sight, where the window has room for it, and asks a relay of its own.
       const editor = createReportEditor(opening.session, {
         locale,
         hostView: { name: PREVIEW_NAME, shown: true, place: placeIn(room) },
         ...(images === undefined ? {} : { images }),
+        model: { relay: createRelay<RequestKind>(), chat: STUDIO_CHAT },
       })
       const made = { starter, session: opening.session, editor }
       opened.set(id, made)

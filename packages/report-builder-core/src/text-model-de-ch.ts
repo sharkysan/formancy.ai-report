@@ -73,4 +73,27 @@ export const MODEL_DE_CH: ModelCatalogue = {
   'translation.discarded': 'Die Übersetzung eines Modells auf {language} verworfen. Nichts wurde übernommen.',
   'translation.forgotten': 'Der Lauf wurde verworfen, bevor das Modell antwortete, und nichts von seiner Antwort wird gehalten.',
   'translation.forgottenRemoved': '{language} wurde entfernt, bevor das Modell antwortete, und nichts von seiner Antwort wird gehalten.',
+
+  'relay.title': 'Diese Anfrage zu einem Modell bringen',
+  'relay.turn': 'Runde {attempt} von höchstens {limit}',
+  'relay.first': 'Kopieren Sie die Anfrage in einen Chat mit einem Modell, und fügen Sie dessen ganze Antwort unten ein.',
+  'relay.retry': 'Diese Antwort hat nicht funktioniert. Kopieren Sie, was falsch war, in denselben Chat, und fügen Sie die neue Antwort unten ein.',
+  'relay.leaves.translation':
+    'Der Builder sendet die Anfrage nirgendwohin. Ausser dem, was dem Modell über das Format gesagt wird, enthält die Anfrage die Wörter, die {language} fehlen, und von einem Ausdruck darunter den Typ, den er ergibt, und die Namen, die er liest; wo jedes im Bericht steht; und die Wörter, die {language} bisher hat. Sie enthält keine Daten des Berichts, nichts von seinem Zahlteil und nichts von seiner E-Rechnung. Was Sie kopieren, landet in Ihrer Zwischenablage; fügen Sie es in einen Chat ein, geben Sie es diesem Dienst unter Ihrem eigenen Konto.',
+  'relay.request': 'Die Anfrage',
+  'relay.copy': 'Anfrage kopieren',
+  'relay.copyFollowUp': 'Kopieren, was falsch war',
+  'relay.copyAll': 'Neuer Chat? Die ganze Anfrage kopieren',
+  'relay.open': '{name} in einem neuen Tab öffnen',
+  'relay.answer': 'Die Antwort des Modells',
+  'relay.check': 'Diese Antwort prüfen',
+  'relay.anyway': 'Trotzdem verwenden',
+  'relay.copied': 'Kopiert. Fügen Sie es in den Chat ein.',
+  'relay.copyRefused': 'Dieser Browser hat das Kopieren nicht erlaubt. Der Text ist im Feld der Anfrage markiert: Kopieren Sie ihn von dort.',
+  'relay.noObject':
+    'In dieser Antwort ist kein JSON-Objekt. Kopieren Sie die ganze Antwort samt Codeblock, oder verwenden Sie sie trotzdem, dann erfährt es das Modell.',
+  'relay.nothingWaiting': 'Keine Anfrage wartet darauf, zu einem Modell gebracht zu werden.',
+  'relay.noAnswer': 'Fügen Sie zuerst die Antwort des Modells ein.',
+  'relay.checkFirst': 'Prüfen Sie diese Antwort zuerst: «Trotzdem verwenden» gilt einer Antwort ohne JSON-Objekt.',
+  'relay.notThisTurn': 'Dieser Text ist nicht die wartende Anfrage: Kopieren Sie sie erneut.',
 }

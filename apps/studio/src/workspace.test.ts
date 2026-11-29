@@ -1,11 +1,11 @@
 import { SCENARIO_PNG } from '@formancy/report-builder-core'
 import type { AddedImage } from '@formancy/report-builder-core'
 import { setTitle } from '@formancy/report-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { MIDDLE } from './layout.js'
 import { BLANK } from './starters/starters.js'
 import { setWidth } from './test-width.js'
-import { createWorkspace } from './workspace.js'
+import { createWorkspace, STUDIO_CHAT } from './workspace.js'
 
 const OTHER = { ...BLANK, id: 'other', report: { ...BLANK.report, id: 'other' } }
 
@@ -58,6 +58,32 @@ describe('the workspace', () => {
     const bare = createWorkspace([BLANK])
     expect(bare.open('blank').editor.state().images.store).toBe(false)
     bare.dispose()
+  })
+
+  // The Studio calls no model (0023, 0051): each editor's model is a relay
+  // whose turn the visitor carries (0087). One relay for the page would
+  // take one turn at a time, so a turn waiting on one starter would end a
+  // run asked on another as busy; the editor outlives a framework's
+  // switch, so each starter's own relay is the one either builder draws.
+  test('gives each starter’s editor a relay of its own, naming the chat, so a turn waiting on one never makes another busy', async () => {
+    const french = (starter: typeof BLANK) => ({ ...starter, report: { ...starter.report, translations: [{ locale: 'fr-CH', words: [], expressions: [] }] } })
+    const workspace = createWorkspace([french(BLANK), french(OTHER)])
+    const editors = ['blank', 'other'].map((id) => workspace.open(id).editor)
+    const runs = editors.map((editor) => {
+      expect(editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }).ok).toBe(true)
+      return editor.askTranslation()
+    })
+    for (const editor of editors) await vi.waitFor(() => expect(editor.state().translation?.relay).not.toBeNull())
+    for (const editor of editors) {
+      expect(editor.state().translation).toMatchObject({ busy: true, relay: { turn: 1, chat: { label: 'Open Claude in a new tab', href: STUDIO_CHAT.href } } })
+      editor.dispatch({ type: 'stopTranslation' })
+    }
+    expect(await Promise.all(runs)).toEqual([
+      { ok: false, code: 'not-answered', message: 'Stopped. Nothing has been applied.' },
+      { ok: false, code: 'not-answered', message: 'Stopped. Nothing has been applied.' },
+    ])
+    expect(STUDIO_CHAT).toEqual({ name: 'Claude', href: 'https://claude.ai/new' })
+    workspace.dispose()
   })
 
   // A starter the list does not have is a bug in the page, said as one.

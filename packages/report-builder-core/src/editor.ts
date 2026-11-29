@@ -13,7 +13,8 @@
  * -- are `views.ts`'s, its drag `dragging.ts`'s, its images `images.ts`'s,
  * what adds or removes a part or a group `part-actions.ts`'s, what sets
  * a run below or above the line `baselines.ts`'s and a model's
- * translation `translation-review.ts`'s: each is lent what it needs of the
+ * translation `translation-review.ts`'s, a turn a person carries through a
+ * relay among it `relay-turn.ts`'s: each is lent what it needs of the
  * editor, and every action of each runs through the one `dispatch` here.
  *
  * `state()` is the same frozen object until something changes, which is
@@ -64,7 +65,12 @@ export interface ReportEditorOptions {
   readonly hostView?: HostViewOptions
   /** Where an image a person adds is kept (0033). Without it the builders draw no Add image…, and the report's images are the host's alone to declare. */
   readonly images?: ImageStore
-  /** A model the editor may ask for the words a language lacks, its answer reviewed word by word (0086). Without it the state's `translation` is null, and the builders draw nothing of it. */
+  /**
+   * A model the editor may ask for the words a language lacks, its answer
+   * reviewed word by word (0086): the host's `ask`, or a relay a person
+   * carries, with the chat the host names (0087). Without it the state's
+   * `translation` is null, and the builders draw nothing of it.
+   */
   readonly model?: EditorModel
 }
 
@@ -126,6 +132,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     adding: null,
     language: null,
     translation: null,
+    relay: null,
   }
   let derived: Derived | undefined
   let cached: EditorState | undefined
@@ -516,6 +523,9 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     applyTranslation: () => translating.apply(),
     discardTranslation: () => translating.discard(),
     reviewTranslationAgain: () => translating.reviewAgain(),
+    editRelayAnswer: (action) => translating.relay.edit(action.text),
+    answerRelay: (action) => translating.relay.answer(action.anyway === true),
+    copyRelay: (action) => translating.relay.copied(action.text, action.copied),
   }
 
   return {
@@ -528,7 +538,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
           undoLabel: shownLabel(session.undoLabel(), t, locale),
           redoLabel: shownLabel(session.redoLabel(), t, locale),
         }
-        const translation = translating.view(now, local.translation)
+        const translation = translating.view(now, local.translation, local.relay)
         cached = buildState(now, { revision: session.revision(), history }, local, locale, t, dragging.targets, images, translation)
       }
       return cached

@@ -3763,16 +3763,12 @@
       ]
     },
     "0086": {
-      "reviewed": "sha256:1164c9622ad6e2b6161a8f91b6b74eafd114672d546fa5dc2b8f99203d9ee1dc",
+      "reviewed": "sha256:5eb5343966b00ce414176ce1c300b3a4814a84070f80249f67def33871d8397f",
       "limitations": [
         {
           "area": "builders",
           "says": "Both builders draw a model's translation only for an editor its host gives a model: an editor given none draws nothing of it, and a person is offered no Ask.",
           "heldBy": "packages/report-builder-react/src/translation.test.tsx"
-        },
-        {
-          "area": "builders",
-          "says": "The Studio gives its editors no model yet, so the demo shows no review of a model's translation and the browser gate compares none in Chromium; the two builders' trees with a review held are compared in jsdom alone."
         },
         {
           "area": "builders",
@@ -3813,6 +3809,56 @@
         {
           "area": "release",
           "says": "`@formancy/report-builder-core` now installs `@formancy/report-ai`, and with it `@formancy/spec` and `@noble/hashes` at exactly 2.4.0, in every host of either builder, whether or not it gives the editor a model."
+        }
+      ]
+    },
+    "0087": {
+      "reviewed": "sha256:8ebd19ac645f91811c000a53c09d63599d72ef5a9181c03874409b343976f584",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The request a person carries leaves with them: Copy puts the report's words a language lacks, where each stands, an expression's type and the names it reads, and the language's words so far on the clipboard, and pasting it into a chat gives them to that service under the person's own account and terms; the turn says so, and calls nothing private.",
+          "heldBy": "packages/report-builder-core/src/relay-turn.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The sentence of what leaves with a request is pinned in each language beside a list of what it claims, which its test checks against the request the run builds; nothing parses the words, so whether they say what the list says is a person's reading, made unavoidable by the pin and not made correct by it.",
+          "heldBy": "packages/report-builder-core/src/relay-turn.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An answer pasted into a relay is not bound to the request it answers: one from another chat, another report or a person's hand is read like any model's, and only the review and the request's keys -- an entry under a key the request did not hold is dropped -- stand against it."
+        },
+        {
+          "area": "editing",
+          "says": "Each turn carried by hand is two pastes, and a run takes up to three turns; a paste with no JSON object costs a paste and not a turn, but a paste that holds some object and no translation costs a turn.",
+          "heldBy": "packages/report-builder-core/src/relay-turn.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Copy needs the browser's leave to write the clipboard, a secure context and a person's press, measured in Chromium alone; refused, the request's text is selected in its box for the person to copy by hand.",
+          "heldBy": "packages/report-builder-react/src/relay.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The chat a host names is a link to a page on another site, which the person opens in a new tab and which carries nothing of the request; what that site records of the visit is its own. The Studio names Claude at its front door, and a host that names none gets no link."
+        },
+        {
+          "area": "builders",
+          "says": "Once an answer pasted into a relay is checked, the keyboard stands on the page while the run reads it, and goes to the review's Apply, or to the next turn's Copy, once the run has come to it."
+        },
+        {
+          "area": "builders",
+          "says": "In the Studio every starter's properties now begin with a model's part, an empty group with a silent live region where the report's own language is edited, since every starter's editor is given a model."
+        },
+        {
+          "area": "rendering",
+          "says": "In Chromium a report printed in fr-CH with an amount of a thousand or more is refused by the renderer: Chromium's ICU groups fr-CH's digits with U+202F, where Node's writes an apostrophe, and the Studio's Roboto has no glyph for it; the browser gate carries a turn into French on the invoice and holds the French whole by the bar's switch, and checks no French Preview until the runtime's formatting and the renderer's faces agree."
+        },
+        {
+          "area": "release",
+          "says": "`@formancy/report-builder-core`'s source calls report-ai's `createRelay` and `translationRequest` for the shared scenario that carries a turn by hand, and the start page's guard lists both beside the translation's run, its proposal and a stop.",
+          "heldBy": "apps/pages/src/limits.test.ts"
         }
       ]
     },

@@ -29,6 +29,13 @@
  * going, once the button it stood on is gone, to Apply, else Ask, else
  * the language switch, else the first field. After each step the driver
  * waits for the scenario's model, as a framework's runner does (0086).
+ * Where the model is a relay, its turn inside the part while it waits: a
+ * region named by its heading, the request box, Copy -- pressed, the
+ * clipboard taking what it copies -- the chat's link, the answer box,
+ * whose `fill` hands the editor what was pasted, Check this answer and Use
+ * it anyway, and its own status named by the heading; a turn arriving
+ * puts the keyboard on Copy, which is described by which turn it is
+ * (0087).
  *
  * It is the third reading of that contract, on purpose and only here: it
  * shows that every name a scenario looks for is one the state gives, and that
@@ -44,7 +51,7 @@ import { createReportEditor } from './editor.js'
 import type { ReportEditor } from './editor.js'
 import { actionForKey } from './keys.js'
 import type { EditorState, HideablePanel, OutlineNode, Selection } from './model.js'
-import type { TranslationState } from './model-translation.js'
+import type { TranslationRelay, TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import type { PropertyGroup } from './model-properties.js'
 import { HIDEABLE_PANELS } from './model.js'
@@ -53,6 +60,7 @@ import { scenarioStore } from './scenario-images.js'
 import type { ScenarioStore } from './scenario-images.js'
 import { scenarioModel } from './scenario-translation.js'
 import type { ScenarioScript } from './scenario-translation.js'
+import { relayTurnArrived } from './relay-turn.js'
 import { scenarioReport } from './scenario-report.js'
 import { SCENARIO_ACTIONS, SCENARIO_EXPECTATIONS } from './scenario-steps.js'
 import type { BuilderScenario, ScenarioFile, ScenarioHost, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
@@ -152,6 +160,15 @@ function partButtons(state: EditorState): PartButton[] {
   const found: PartButton[] = []
   if (part.ask !== null) found.push({ slot: 'ask', name: part.ask.label })
   if (part.busy) found.push({ slot: 'stop', name: part.stop, action: { type: 'stopTranslation' } })
+  const { relay } = part
+  if (relay !== null) {
+    // Copy, as a builder presses it: the clipboard takes the text, and the editor is told so.
+    found.push({ slot: 'copy', name: relay.copy.label, action: { type: 'copyRelay', text: relay.copy.text, copied: true } })
+    if (relay.copyAll !== null)
+      found.push({ slot: 'copyAll', name: relay.copyAll.label, action: { type: 'copyRelay', text: relay.copyAll.text, copied: true } })
+    found.push({ slot: 'check', name: relay.check.label, action: { type: 'answerRelay' } })
+    if (relay.anyway !== null) found.push({ slot: 'anyway', name: relay.anyway.label, action: { type: 'answerRelay', anyway: true } })
+  }
   const { review } = part
   if (review !== null) {
     for (const row of review.rows)
@@ -184,9 +201,47 @@ function partText(part: TranslationState): string {
           review.apply.label,
           review.reviewAgain?.label,
         ]
-  return [part.ask?.label, part.busy ? part.stop : undefined, part.status, ...table, ...part.notes, part.discard?.label]
+  const { relay } = part
+  return [
+    part.ask?.label,
+    part.busy ? part.stop : undefined,
+    part.status,
+    ...(relay === null ? [] : [relayText(relay)]),
+    ...table,
+    ...part.notes,
+    part.discard?.label,
+  ]
     .filter((said) => said !== undefined && said !== '')
     .join(' ')
+}
+
+/** Everything a turn a person carries says, as its region's text content holds it: its sentences, its boxes' labels, its buttons and its link. */
+function relayText(relay: TranslationRelay): string {
+  return [
+    relay.attempt,
+    relay.guide,
+    relay.leaves,
+    relay.request.label,
+    relay.copy.label,
+    relay.copyAll?.label,
+    relay.chat?.label,
+    relay.answer.label,
+    relay.check.label,
+    relay.anyway?.label,
+    relay.status,
+  ]
+    .filter((said) => said !== undefined && said !== '')
+    .join(' ')
+}
+
+/** The turn a person is to carry, as the properties draw it: none while they are hidden. */
+const relayOf = (state: EditorState): TranslationRelay | null => partOf(state)?.relay ?? null
+
+/** A box of the turn: the request's, read-only, or the answer's, by its label. */
+function relayBox(state: EditorState, query: ScenarioQuery): { readonly label: string; readonly value: string } | undefined {
+  const relay = relayOf(state)
+  if (relay === null || query.role !== 'textbox') return undefined
+  return [relay.request, relay.answer].find((box) => box.label === query.name)
 }
 
 /** What selecting `target` dispatches: a component or a column, or nothing, the report's own, for the title. */
@@ -229,6 +284,8 @@ function statusText(t: EditorText, state: EditorState, name: string): string | u
     return !shown(state, 'diagnostics') ? undefined : state.diagnostics.length === 0 ? name : `${name} ${state.diagnostics.length}`
   const part = partOf(state)
   if (part !== null && name === part.label) return part.status
+  const relay = relayOf(state)
+  if (relay !== null && name === relay.heading) return relay.status
   return name === '' ? state.status.text : undefined
 }
 
@@ -242,6 +299,8 @@ class Driver {
   private where: { readonly role: string; readonly name: string } | null = null
   /** The button of a model's translation the keyboard is on, by which it is: it stays there as its words change, Ask's count among them. */
   private onPart: string | null = null
+  /** The last turn a person carries that the part drew, kept across a gap with none, as a builder keeps it (0087). */
+  private lastTurn: number | undefined
   /** The group whose button the keyboard is on, and which of its buttons: the button stays where it is as its words change, Add to Remove and back. */
   private onGroup: { readonly key: string; readonly button: number } | null = null
   /** The characters a `selectText` step selected in a field, by its name, and what the field showed: a browser keeps them until the field's value changes. */
@@ -479,6 +538,9 @@ class Driver {
    * edited, a field by its error and its note.
    */
   private description(query: ScenarioQuery): string {
+    // Copy, by which turn of how many it is and what to do with it.
+    const relay = relayOf(this.state)
+    if (query.role === 'button' && relay !== null && relay.copy.label === query.name) return `${relay.attempt} ${relay.guide}`
     if (query.role !== 'img') {
       const { error, note } = this.field(query)
       return [error, note].filter((said) => said !== undefined).join(' ')
@@ -495,6 +557,8 @@ class Driver {
     if (query.role === 'status') return statusText(this.t, this.state, query.name)
     const part = partOf(this.state)
     if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
+    const relay = relayOf(this.state)
+    if (query.role === 'region' && relay !== null && relay.heading === query.name) return relayText(relay)
     const notes = this.notesOf(query)
     if (notes !== undefined) return notes
     throw new Error(`no text read of the ${query.role} ${query.name}`)
@@ -528,7 +592,14 @@ class Driver {
           partOf(state)?.label === query.name
         )
       case 'region':
-        return query.name === this.middle() || partOf(state)?.review?.heading === query.name
+        return query.name === this.middle() || partOf(state)?.review?.heading === query.name || relayOf(state)?.heading === query.name
+      case 'link':
+        return relayOf(state)?.chat?.label === query.name
+      case 'textbox':
+        return (
+          relayBox(state, query) !== undefined ||
+          (shown(state, 'properties') && state.properties.fields.some((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role))
+        )
       case 'img':
         return state.view === 'design' && [state.canvas.paymentPart?.label, ...state.canvas.boxes.map((box) => box.label)].includes(query.name)
       case 'dialog':
@@ -555,6 +626,12 @@ class Driver {
     if ('do' in step) {
       await this.act(step)
       await this.settle()
+      // A turn the part has not drawn takes the keyboard to Copy; one drawn before, found again, does not (0087).
+      const turn = relayOf(this.state)?.turn
+      if (relayTurnArrived(this.lastTurn, turn)) {
+        this.lastTurn = turn
+        this.focusPart(partButtons(this.state).find((button) => button.slot === 'copy') as PartButton)
+      }
       this.followPart()
       return this.forgetChangedSelections()
     }
@@ -594,9 +671,13 @@ class Driver {
         else if (onRemove && this.focused !== null && !this.present(this.focused)) this.focusFirstField()
         return
       }
-      case 'fill':
-        this.editor.dispatch({ type: 'setProperty', key: this.field(step).key, value: step.text })
+      case 'fill': {
+        // The answer box hands the editor what was pasted into it, as it is typed; a field commits as it is left.
+        const box = relayBox(this.state, step)
+        if (box !== undefined && box === relayOf(this.state)?.answer) this.editor.dispatch({ type: 'editRelayAnswer', text: step.text })
+        else this.editor.dispatch({ type: 'setProperty', key: this.field(step).key, value: step.text })
         return
+      }
       case 'selectText': {
         const field = this.field(step)
         this.selections.set(field.label, { start: step.start, end: step.end, value: field.value })
@@ -642,9 +723,12 @@ class Driver {
       case 'focused':
         expect(this.focused).toEqual({ role: expectation.role, name: expectation.name })
         return void expect(this.present(expectation)).toBe(true)
-      case 'value':
+      case 'value': {
         if (this.switcher(expectation)) return void expect(this.state.languages.edited).toBe(expectation.value)
+        const box = relayBox(this.state, expectation)
+        if (box !== undefined) return void expect(box.value).toBe(expectation.value)
         return void expect(this.field(expectation).value).toBe(expectation.value)
+      }
       case 'text':
         return void expect(this.textOf(expectation)).toContain(expectation.text)
       case 'invalid':

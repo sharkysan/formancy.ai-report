@@ -10,6 +10,66 @@ later.
 
 ## Unreleased
 
+**In the Studio a visitor carries a model's turn by hand, and the answer
+pasted back is read as any model's**
+([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+The review of a model's translation was a feature a host could give its
+editor and nobody could try: the Studio asks no other site for anything
+(0023, 0051), so it could call no model. `ReportEditorOptions.model` is
+now `{ ask }` or `{ relay, chat? }`, report-ai's `createRelay` and the chat
+a host names, a relay of another shape, a chat that is no http or https
+link and an ask beside a relay refused as the editor is made. While the
+run waits on the relay, the state's `translation.relay` is the turn,
+decided once in report-builder-core's `relay-turn.ts`: the request as one
+text, the briefing, a blank line and what is asked; on a retry what was
+wrong, alone, with the whole request beside it for a new chat; which turn
+of how many; what leaves with the request -- for a translation the words
+the language lacks, of an expression its type and the names it reads,
+where each stands and the words so far, and none of the report's data,
+nothing of its payment part and nothing of its e-invoice -- a sentence
+pinned in three languages beside the claims its test checks against the
+request the run builds; and the answer box, held for its turn alone.
+Three actions carry it: `editRelayAnswer`, what is in the answer box;
+`answerRelay`, Check this answer, or `anyway`, Use it anyway, which only a
+paste with no JSON object offers and an edit takes back, refused before
+it as the new `EDITOR_REFUSAL_CODES` entry `no-object`; and `copyRelay`,
+what Copy wrote and whether the browser let it, a refusal shown in the
+request box. Both builders draw it inside the part as a region named
+"Take this request to a model" (`relay.tsx`, `relay.ts`): Copy writes the
+clipboard, and where the browser refuses selects the request's text and
+says so; a turn arriving takes the keyboard to Copy, described by which
+turn it is, and one found waiting as the builder is drawn again, or after
+another language, leaves it where the person put it (formancy.ai 0163),
+by one rule, `relayTurnArrived`; the chat is a link opened in a
+new tab with `noopener noreferrer`, carrying nothing of the request. Once
+an answer is checked, the keyboard waits for what the run comes to, the
+review's Apply or the next turn's Copy, rather than stop on Ask on the
+way; and the properties' first field is their form's, never a box of the
+turn above it. `REPORT_PARTS` gains `relay`, `relay-request`,
+`relay-copy`, `relay-answer` and `relay-status`, and `report-builder.css`
+dresses them. The Studio gives each starter's editor a relay of its own,
+so a turn waiting on one starter never makes another's busy, and a turn
+asked in React waits in Angular; it names Claude at its front door as the
+chat, as formancy.ai's playground does, the owner's choice; and it sends
+nothing: its policy and its gate are as they were, and the browser gate's
+`gate-translate.mjs` carries a turn through each builder on the invoice --
+the request read back from the clipboard holding none of the invoice's
+data or its QR-bill, the answer pasted, applied, French lacking no word,
+and undone -- while it counts every request and every window opened, and
+`gate-parity.mjs` compares
+the two builders' trees with the turn waiting and the review held.
+`BUILDER_SCENARIOS` gains the turn carried by hand, `ScenarioModel` a
+relay, `{ relay: true, chat }`, which `scenarioModel` makes the editor's
+model of. Every starter's properties in the Studio now begin with the
+part, an empty group where the report's own language is edited.
+report-builder-core's source now calls report-ai's `createRelay` and
+`translationRequest`, for that scenario alone, and the start page's guard
+lists them (0056). What the gate found and does not check yet: Chromium
+cannot draw the invoice in French, since its ICU groups fr-CH's digits
+with U+202F, where Node's writes an apostrophe, and the Studio's Roboto has
+no glyph for it, so an fr-CH amount of a thousand or more is refused by the
+renderer in a browser.
+
 **A coding agent is asked for a language's missing words exactly as
 report-ai asks a model, and its answer is read by report-ai's own reader,
 through `@formancy/report-mcp`'s new `missing_words` and

@@ -167,7 +167,7 @@ reviewing.dispose()
 
 // Drawn an eighth time with a model asked and its run waiting (0086): Ask
 // unavailable, Stop, and the part's live region saying so.
-const asking = editorAsking()
+const asking = await editorAsking()
 const asked = readMarkup(render(<ReportBuilder editor={asking} />))
 const [askedRoot] = asked.children
 if (asked.children.length !== 1 || askedRoot === undefined || typeof askedRoot === 'string')

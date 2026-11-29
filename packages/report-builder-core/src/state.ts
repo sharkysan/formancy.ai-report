@@ -48,6 +48,7 @@ import type { FieldError } from './properties.js'
 import { selected } from './selection.js'
 import type { EditorLocale, EditorText } from './text.js'
 import { formatZoom } from './text.js'
+import type { HeldRelay } from './relay-turn.js'
 import type { HeldTranslation } from './translation-review.js'
 
 /** What is the editor's own and never the report's: one person's view of it. */
@@ -68,6 +69,8 @@ export interface Local {
   readonly language: string | null
   /** A model's translation, held for the language it was asked for, whichever is edited (0086). */
   readonly translation: HeldTranslation | null
+  /** The turn a relay holds for a person to carry, and what was pasted for it, for an editor whose model is a relay (0087). */
+  readonly relay: HeldRelay | null
 }
 
 /** What the document and the language edited decide. */

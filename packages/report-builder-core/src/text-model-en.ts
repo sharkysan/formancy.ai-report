@@ -74,4 +74,34 @@ export const MODEL_EN = {
   'translation.discarded': 'Discarded the model’s translation into {language}. Nothing has been applied.',
   'translation.forgotten': 'The run was discarded before the model answered, and nothing it answers is held.',
   'translation.forgottenRemoved': '{language} was removed before the model answered, and nothing it answers is held.',
+
+  // A model's turn a person carries (0087): the request copied into a
+  // chat of their own, and its answer pasted back. formancy.ai's relay
+  // pane's words, the builder's where formancy's say the pane.
+  'relay.title': 'Take this request to a model',
+  'relay.turn': 'Turn {attempt} of at most {limit}',
+  'relay.first': 'Copy the request into a chat with a model, then paste its whole answer below.',
+  'relay.retry': 'That answer did not work. Copy what was wrong into the same chat, then paste the new answer below.',
+  // What THIS kind of request carries, chosen by `relayLeaves`
+  // (formancy.ai 0167): relay-turn.test.ts checks the request a run builds
+  // against a list of what the sentence claims, and pins the sentence, in
+  // every language, beside that list. Reworded here, it fails there, and
+  // the list is read again against the new words; nothing parses them.
+  'relay.leaves.translation':
+    'The builder sends the request nowhere. Besides what the model is told about the format, the request carries the words {language} lacks, and of an expression among them the type it gives and the names it reads; where each stands in the report; and the words {language} has so far. It carries none of the report’s data, nothing of its payment part and nothing of its e-invoice. What you copy goes on your clipboard, and pasting it into a chat gives it to that service under your own account.',
+  'relay.request': 'The request',
+  'relay.copy': 'Copy the request',
+  'relay.copyFollowUp': 'Copy what was wrong',
+  'relay.copyAll': 'New chat? Copy the whole request',
+  'relay.open': 'Open {name} in a new tab',
+  'relay.answer': 'The model’s answer',
+  'relay.check': 'Check this answer',
+  'relay.anyway': 'Use it anyway',
+  'relay.copied': 'Copied. Paste it into the chat.',
+  'relay.copyRefused': 'This browser did not let the page copy. The text is selected in the request box: copy it from there.',
+  'relay.noObject': 'There is no JSON object in that answer. Copy the whole answer, code block included, or use it anyway and the model is told.',
+  'relay.nothingWaiting': 'No request is waiting to be taken to a model.',
+  'relay.noAnswer': 'Paste the model’s answer first.',
+  'relay.checkFirst': 'Check this answer first: Use it anyway is for an answer with no JSON object in it.',
+  'relay.notThisTurn': 'That text is not the request waiting: copy it again.',
 } as const

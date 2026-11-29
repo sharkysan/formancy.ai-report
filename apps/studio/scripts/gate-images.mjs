@@ -162,7 +162,7 @@ async function press(editor, name, times) {
 }
 
 /** Every file `vite build` wrote, by its path under the Studio's base, read when the checks start: the build is there by then. */
-function builtFiles() {
+export function builtFiles() {
   const dist = fileURLToPath(new URL('../dist/', import.meta.url))
   return new Set(
     readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -176,7 +176,7 @@ function builtFiles() {
  * `blob:` or `data:` address, or a GET without a query of a file the build
  * wrote, under `studio`, the Studio's base.
  */
-function sendsNothing(method, address, studio, built) {
+export function sendsNothing(method, address, studio, built) {
   const url = new URL(address)
   if (url.protocol === 'blob:' || url.protocol === 'data:') return true
   if (method !== 'GET' || url.search !== '' || url.origin !== studio.origin || !url.pathname.startsWith(studio.pathname)) return false

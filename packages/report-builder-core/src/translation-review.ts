@@ -39,31 +39,60 @@
  * Lent what it needs of the editor, as `images.ts` is, and run through the
  * editor's one `dispatch`, but for `askTranslation`, which takes time and
  * is no action, as `addImage` is not (0008).
+ *
+ * **A model may be a relay** a person carries (0087): the run asks it as
+ * it asks a host's, and while its turn waits under the run's language the
+ * part shows the turn, `relay-turn.ts`'s; what the editor's listeners
+ * throw as a turn arrives, which no action of the editor's calls, is
+ * thrown by `askTranslation` once its run ends.
  */
 import { createStop, proposeTranslation, translateMissing } from '@formancy/report-ai'
-import type { AskModel, RequestKind, Stop, TranslationAnswer, TranslationProposal, TranslationResult } from '@formancy/report-ai'
+import type { AskModel, Relay, RequestKind, Stop, TranslationAnswer, TranslationProposal, TranslationResult } from '@formancy/report-ai'
 import { batch } from '@formancy/report-core'
 import type { Command, CommandOutcome, Refusal } from '@formancy/report-core'
 import { stepLabel } from './history.js'
 import { languageName, missingIn } from './languages.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
-import type { TranslationReviewRow, TranslationState } from './model-translation.js'
+import type { TranslationRelay, TranslationReviewRow, TranslationState } from './model-translation.js'
 import { refusalMessage } from './properties.js'
+import { chatOf, relayActions, relayOf, relayView } from './relay-turn.js'
+import type { HeldRelay, RelayChat } from './relay-turn.js'
 import type { Derived, Local } from './state.js'
 import { answerSentence, endedSentence, notesOf, rowsOf } from './translation-words.js'
 import type { TranslationWords } from './translation-words.js'
 import type { MessageId } from './text.js'
 
-/** A model the editor may ask for the words a language lacks (0086). */
-export interface EditorModel {
-  /** The host's model: report-ai's `askThrough` over the host's server, or a relay's `ask`, which a person carries. */
+/**
+ * A model the editor may ask for the words a language lacks (0086): the
+ * host's own `ask` -- report-ai's `askThrough` over the host's server, or
+ * any other -- or a relay, report-ai's `createRelay`, whose turn a person
+ * carries to a chat of their own, the editor showing the turn, and the
+ * chat the host names, if any (0087).
+ */
+export type EditorModel = { readonly ask: AskModel<RequestKind> } | { readonly relay: Relay<RequestKind>; readonly chat?: RelayChat }
+
+/** The model as the editor holds it: what a run asks, and, for a relay, the relay and its chat. */
+interface HeldModel {
   readonly ask: AskModel<RequestKind>
+  readonly relay?: Relay<RequestKind>
+  readonly chat?: RelayChat
 }
 
-/** The model a host gave, checked when the editor is made: one with no `ask` is the host's mistake, refused rather than met by a person later. */
-export function modelOf(model: EditorModel | undefined): EditorModel | undefined {
+/**
+ * The model a host gave, checked when the editor is made: one with no
+ * `ask`, a relay that is not report-ai's shape, a chat that is no link, or
+ * both an `ask` and a relay, is the host's mistake, refused rather than
+ * met by a person later.
+ */
+export function modelOf(model: EditorModel | undefined): HeldModel | undefined {
   if (model === undefined) return undefined
+  if (typeof model === 'object' && model !== null && 'relay' in model) {
+    if ('ask' in model) throw new RangeError('A model is an ask or a relay, not both: the editor asks the one it is given.')
+    const relay = relayOf(model.relay)
+    const chat = chatOf(model.chat)
+    return { ask: relay.ask, relay, ...(chat === undefined ? {} : { chat }) }
+  }
   if (typeof model?.ask !== 'function') throw new RangeError('A model needs an ask function: the editor asks it for the words a language lacks.')
   return { ask: model.ask }
 }
@@ -111,7 +140,7 @@ function elsewhere(held: HeldTranslation, derived: Derived): boolean {
  * state's `ask` and by the action.
  */
 function askRefusal(
-  model: EditorModel | undefined,
+  model: HeldModel | undefined,
   derived: Derived,
   held: HeldTranslation | null,
   { t, locale }: TranslationWords,
@@ -130,14 +159,16 @@ function askRefusal(
  * edited, or null for an editor given no model: the run as it is under
  * its own language, and elsewhere only where it waits or is held. `rows`
  * gives a proposal's rows as the state shows them, which the editor keeps
- * while the report, the language and the review are the same.
+ * while the report, the language and the review are the same; `relayed`
+ * the turn a person is to carry, if one waits, its language named.
  */
 function translationState(
-  model: EditorModel | undefined,
+  model: HeldModel | undefined,
   derived: Derived,
   held: HeldTranslation | null,
   words: TranslationWords,
   rows: (proposal: TranslationProposal, accepted: ReadonlySet<string>) => readonly TranslationReviewRow[],
+  relayed: (language: string) => TranslationRelay | null,
 ): TranslationState | null {
   if (model === undefined) return null
   const { t, locale } = words
@@ -149,6 +180,7 @@ function translationState(
     ask,
     busy: false,
     stop: t('translation.stop'),
+    relay: null,
     discard: null,
     status: '',
     review: null,
@@ -164,7 +196,7 @@ function translationState(
     if (held.state === 'asking') return { ...idle, status: t('translation.status.elsewhereAsking', { language }) }
     return reviewable(held) ? { ...idle, status: t('translation.status.elsewhereHeld', { language }) } : idle
   }
-  if (held.state === 'asking') return { ...idle, busy: true, status: t('translation.status.asking', { language }) }
+  if (held.state === 'asking') return { ...idle, busy: true, status: t('translation.status.asking', { language }), relay: relayed(language) }
   if (held.state === 'ended') return { ...idle, status: endedSentence(held.result, language, words) }
   const { proposal, answer, accepted, refusal } = held
   const notes = notesOf(proposal, answer, language, words)
@@ -205,10 +237,12 @@ const NONE: ReadonlySet<string> = new Set()
 type Forgotten = 'discarded' | 'removed' | 'disposed'
 
 /** The editor's translation actions over `lent`, asking `model`. */
-export function translationActions(model: EditorModel | undefined, lent: TranslationLent, words: TranslationWords) {
+export function translationActions(model: HeldModel | undefined, lent: TranslationLent, words: TranslationWords) {
   const { t, locale } = words
   /** The stop of the run in flight: a run that finds another here, or none, was forgotten, and lands nothing. */
   let running: Stop | undefined
+  /** Where what the editor's listeners throw as the latest run's turn arrives is kept, for its `askTranslation` to throw once it ends. */
+  let hearing: unknown[] | undefined
   /** Why each run no longer in flight was forgotten, by its stop. */
   const forgotten = new WeakMap<Stop, Forgotten>()
   /** The rows last shown, kept while the derivations, the review and what is accepted are the same. */
@@ -267,6 +301,26 @@ export function translationActions(model: EditorModel | undefined, lent: Transla
     return here ? (held as Extract<HeldTranslation, { readonly state: S }>) : lent.refuse('unavailable', t(absent))
   }
 
+  /** A relay's turns, followed for the run waiting under the language edited (0087). */
+  const relaying = relayActions(
+    model?.relay === undefined ? undefined : { relay: model.relay },
+    {
+      local: () => lent.local(),
+      setLocal: (next) => lent.setLocal(next),
+      refuse: (code, text) => lent.refuse(code, text),
+      asking() {
+        const held = heldHere(['asking'], 'relay.nothingWaiting')
+        return 'ok' in held ? held : undefined
+      },
+      heard(run) {
+        const errors = hearing ?? []
+        lent.act(run, errors)
+        if (hearing === undefined) lent.raise(errors)
+      },
+    },
+    t,
+  )
+
   /** Starts a run for the language edited, or refuses: what it asks over, and its stop. */
   function start(): { readonly stop: Stop; readonly locale: string; readonly derived: Derived } | EditorOutcome {
     const derived = lent.current()
@@ -306,16 +360,34 @@ export function translationActions(model: EditorModel | undefined, lent: Transla
   }
 
   return {
-    /** The editor disposed: the run in flight forgotten, its model told. */
-    dispose: () => forget('disposed'),
+    /** The editor disposed: the run in flight forgotten, its model told, and its relay no longer followed. */
+    dispose() {
+      try {
+        forget('disposed')
+      } finally {
+        relaying.dispose()
+      }
+    },
 
-    /** What the state shows of what is held, under the language `derived` edits, the rows kept while nothing they are made of changed. */
-    view(derived: Derived, held: HeldTranslation | null): TranslationState | null {
-      return translationState(model, derived, held, words, (proposal, accepted) => {
+    /**
+     * What the state shows of what is held, under the language `derived`
+     * edits, the rows kept while nothing they are made of changed, and the
+     * turn `relay` a person is to carry.
+     */
+    view(derived: Derived, held: HeldTranslation | null, relay: HeldRelay | null): TranslationState | null {
+      const rows = (proposal: TranslationProposal, accepted: ReadonlySet<string>): readonly TranslationReviewRow[] => {
         if (shown?.derived !== derived || shown.proposal !== proposal || shown.accepted !== accepted)
           shown = { derived, proposal, accepted, rows: rowsOf(proposal, accepted, derived, words) }
         return shown.rows
-      })
+      }
+      return translationState(model, derived, held, words, rows, (language) => (relay === null ? null : relayView(relay, model?.chat, language, t)))
+    },
+
+    /** `editRelayAnswer`, `answerRelay` and `copyRelay`: a turn a person carries (0087). */
+    relay: {
+      edit: (text: string) => relaying.edit(text),
+      answer: (anyway: boolean) => relaying.answer(anyway),
+      copied: (text: string, copied: boolean) => relaying.copied(text, copied),
     },
 
     /** `ReportEditor.askTranslation`. */
@@ -328,6 +400,7 @@ export function translationActions(model: EditorModel | undefined, lent: Transla
         return started as EditorOutcome
       }
       const { stop, locale: tag, derived } = started
+      hearing = errors
       // The model, the report and the language as they were when Ask was
       // pressed, whatever a listener did since. translateMissing resolves on
       // every ending, a host's error, an answer that is no text and a stop
@@ -336,7 +409,7 @@ export function translationActions(model: EditorModel | undefined, lent: Transla
       // `land` does of a proposal.
       let result: TranslationResult | undefined
       try {
-        result = await translateMissing((model as EditorModel).ask, derived.report, tag, { stop })
+        result = await translateMissing((model as HeldModel).ask, derived.report, tag, { stop })
       } catch (error) {
         if (running === stop) {
           running = undefined
@@ -346,6 +419,7 @@ export function translationActions(model: EditorModel | undefined, lent: Transla
       }
       const landed = result
       const outcome = landed === undefined ? undefined : lent.act(() => land(stop, tag, landed), errors)
+      if (hearing === errors) hearing = undefined
       lent.raise(errors)
       return outcome as EditorOutcome
     },

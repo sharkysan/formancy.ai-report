@@ -214,7 +214,12 @@ async function stepOnce(step: ScenarioStep, { user, session, editor }: Mounted, 
         const element = find(step)
         await user.clear(element)
         // Filling a field with nothing is clearing it: user-event has no keys to type for an empty text, and refuses one.
-        if (step.text !== '') await user.type(element, step.text)
+        // A brace or a bracket opens a key's name to user-event, and typed twice is one of itself: a model's answer is JSON (0087).
+        if (step.text !== '')
+          await user.type(
+            element,
+            step.text.replace(/[{[]/g, (opening) => opening.repeat(2)),
+          )
         return user.tab()
       }
       case 'selectText': {

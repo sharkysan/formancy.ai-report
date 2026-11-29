@@ -44,6 +44,12 @@ export interface TranslationState {
   /** Stop's label. */
   readonly stop: string
   /**
+   * The turn a person is to carry, for an editor whose model is a relay
+   * (0087): while its run waits under this language and the relay holds a
+   * turn, after the status; null otherwise.
+   */
+  readonly relay: TranslationRelay | null
+  /**
    * Discard what the part holds: offered with a review held under this
    * language, and with the sentence a language's removal left, under every
    * language, which it dismisses; null otherwise. While a run waits, Stop
@@ -72,6 +78,58 @@ export interface TranslationState {
   readonly notes: readonly string[]
   /** The notes' list's name, so that what is said beside the rows is found apart from them. */
   readonly notesLabel: string
+}
+
+/** A Copy of a turn: what it says, and the text it writes to the clipboard. */
+export interface RelayCopy {
+  readonly label: string
+  readonly text: string
+}
+
+/**
+ * A model's turn a person carries (0087): the request to copy into a chat
+ * of their own, and the box the answer is pasted back into, which the run
+ * reads as it reads any model's. A region named by its heading, inside the
+ * part.
+ */
+export interface TranslationRelay {
+  /**
+   * Which of this editor's turns it is, from 1: a builder takes the
+   * keyboard to Copy for a turn it has not drawn, and leaves it where the
+   * person put it for one it found waiting when it was drawn, or drew
+   * before another language hid it (formancy.ai 0163), by
+   * `relayTurnArrived`.
+   */
+  readonly turn: number
+  /** The region's name, and its live region's. */
+  readonly heading: string
+  /** Which turn of how many: "Turn 1 of at most 3". What describes Copy, with `guide`. */
+  readonly attempt: string
+  /** What to do with it: the first turn's sentence, or a retry's. */
+  readonly guide: string
+  /** What leaves with the request, for its kind: what it carries and what it does not (formancy.ai 0167). */
+  readonly leaves: string
+  /**
+   * The request box, read-only: its label, and what it shows -- what Copy
+   * copies, the whole request, briefing first, or on a retry what was
+   * wrong; and after a copy the browser refused, what that copy was to
+   * write, which a builder selects for the person to copy by hand.
+   */
+  readonly request: { readonly label: string; readonly value: string }
+  /** Copy: the whole request, or on a retry what was wrong, alone. */
+  readonly copy: RelayCopy
+  /** On a retry, the whole request, for a new chat; null on the first turn. */
+  readonly copyAll: RelayCopy | null
+  /** The chat the host names, a link opened in a new tab that carries nothing of the request; null where it names none. */
+  readonly chat: { readonly label: string; readonly href: string } | null
+  /** The answer box: its label, and what was pasted into it. */
+  readonly answer: { readonly label: string; readonly value: string }
+  /** Check this answer: unavailable while the box is blank, and still sent, so the editor says why. */
+  readonly check: TranslationButton
+  /** Use it anyway: offered once a paste was found to hold no JSON object, until it is edited; null otherwise. */
+  readonly anyway: TranslationButton | null
+  /** The relay's own polite live region: a copy made, a copy the browser refused, a paste with no object; empty otherwise. */
+  readonly status: string
 }
 
 /** The review: a region named by its heading, a table of rows, and its buttons. */

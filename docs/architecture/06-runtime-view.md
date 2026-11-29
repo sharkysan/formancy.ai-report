@@ -1727,3 +1727,38 @@ agent is the model, so no turn is asked again and nothing reaches a
 provider but through the agent's own client
 ([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
 [0085](../decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
+
+## 6.28 A model's turn carried by hand, from Copy to the review
+
+```
+the editor's model is a relay, { relay, chat }: the Studio's, one a starter
+   │
+   ▼
+editor.askTranslation() ──▶ translateMissing(relay.ask, …)        6.24, 6.23
+   │  the relay holds the turn; its subscriber, the editor, numbers it
+   ▼
+translation.relay: the request as one text, which turn of how many, what
+leaves, the chat's link; the keyboard on Copy, in either builder
+   │
+   ├─ Copy ──▶ the builder writes the clipboard ──▶ copyRelay(text, copied)
+   │            ├─ refused ──▶ the text in the request box, selected
+   │            └─ a turn gone since ──▶ nothing, said nowhere
+   ├─ the person pastes the chat's answer ──▶ editRelayAnswer(text)
+   ▼
+answerRelay ──▶ relay.answer(text): the run's own reader, readAnswer
+   ├─ no JSON object ──▶ no-object; the turn waits; Use it anyway offered,
+   │                     taken back by an edit; anyway ──▶ sent as it is
+   ▼
+the turn goes; the run reads the answer as any model's (6.23)
+   ├─ not a translation ──▶ the next turn: what was wrong alone, the whole
+   │                        request beside it, the answer box empty;
+   │                        the keyboard on Copy
+   ▼
+the review (6.24); the keyboard on Apply
+```
+
+Nothing after the paste differs from a host's model: the same run, the same
+reader, the same review. Nothing in it reaches the network: the Studio's
+page sends nothing, and the link to the chat is the visitor's to follow, in
+a new tab, carrying nothing of the request
+([0087](../decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).

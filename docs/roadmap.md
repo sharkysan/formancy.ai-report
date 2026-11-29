@@ -151,9 +151,18 @@ that lands it.
    builders.
 5. **A consistent read from Formancy Data**, once Data exports a snapshot
    ([0016](decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
-6. **AI that a person reviews**: an agent proposes report-core commands as
-   data, and a person sees what each would change and applies them in one
-   undo step, or none
+6. **AI that a person reviews**, beyond a language's missing words, which
+   a model is asked for and a person reviews word by word in either
+   builder, with their own model or, as in the Studio, one they carry the
+   turn to by hand
+   ([0085](decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md),
+   [0086](decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md),
+   [0087](decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)):
+   a change described in words, proposed as report-core commands with the
+   PDF before and after, and a problem explained with an expression that
+   compiles in its place, each a kind of request beside the translation,
+   which a person sees what it would change of and applies in one undo
+   step, or none
    ([0008](decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md));
    and, for the MCP server, which already reads and saves a draft as the
    person whose token it holds

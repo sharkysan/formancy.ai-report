@@ -3,7 +3,8 @@
  * properties pane, above what is selected's own fields
  * ([0086](../../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)):
  * a group named by the part's label holding Ask, Stop while a run waits,
- * the part's own live region, the review -- a region named by its heading,
+ * the part's own live region, the turn a person carries while its run
+ * waits on a relay (relay.tsx, 0087), the review -- a region named by its heading,
  * a table of the rows with a toggle each, Accept all, Apply and Review
  * again -- the notes under it, and Discard.
  *
@@ -26,6 +27,7 @@
  */
 import type { ReactElement } from 'react'
 import type { EditorAction, EditorState, TranslationButton, TranslationReviewRow, TranslationState } from '@formancy/report-builder-core'
+import { Relay } from './relay.js'
 
 export interface TranslationProps {
   readonly state: EditorState
@@ -61,6 +63,7 @@ export function Translation({ state, translation, act, ask }: TranslationProps):
       <p role="status" aria-label={translation.label} data-report-part="translation-status">
         {translation.status}
       </p>
+      <Relay relay={translation.relay} act={act} />
       {review === null ? null : (
         <section aria-label={review.heading} data-report-part="translation-review">
           <span aria-hidden="true">{review.heading}</span>

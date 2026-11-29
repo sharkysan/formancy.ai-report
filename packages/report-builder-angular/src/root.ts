@@ -277,7 +277,11 @@ export class ReportEditorRoot {
     const nowhere = document.activeElement === null || document.activeElement === document.body
     if (!(last instanceof Node) || last.isConnected || !nowhere) return null
     if (swapped) return { to: 'pane', panel: 'canvas' }
-    if (this.lastInTranslation) return { to: 'translation' }
+    // While the run still waits and the part is drawn -- an answer pasted into a relay and checked, its turn gone
+    // and its review not yet drawn -- the keyboard waits for what the run comes to: the review's Apply, or the
+    // next turn's Copy (0087).
+    const state = this.state()
+    if (this.lastInTranslation) return state.translation?.busy === true && !state.hidden.includes('properties') ? null : { to: 'translation' }
     return this.lastInProperties ? { to: 'pane', panel: 'properties' } : null
   }
 

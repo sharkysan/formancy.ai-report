@@ -97,6 +97,14 @@
 //     are missing, the title's French typed where the German is the
 //     field's placeholder, the report's own printed again, and both undone,
 //     the switch gone with the language (gate-languages.mjs, 0063);
+//   - in each builder, a model's turn carried by hand on the invoice:
+//     French added, the bill's message written by hand, a model asked for
+//     the rest and the keyboard on Copy, the request copied and read back
+//     from the clipboard, holding the heading and none of the values of
+//     the invoice's data or its QR-bill, the chat's link opening Claude's
+//     front door in a new tab, an answer pasted, the review applied, French
+//     lacking no word, and undone, nothing sent, no window opened, no
+//     WebSocket and no connection hint (gate-translate.mjs, 0087);
 //   - the page wears the released room: every variable the installed
 //     @formancy/themes/room.css sets, and its colour scheme, computed on
 //     the page as room.css gives it, at every pass (0034);
@@ -141,6 +149,7 @@ import { app, cutControls, downloaded, drawnPages, passes, rulesOnThePaper } fro
 import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
 import { gateRecorder } from './gate-results.mjs'
+import { translateChecks } from './gate-translate.mjs'
 import { builder, editorOf, open, previewInView, previewOf, selectRow, setField, settled, WITHIN } from './gate-steps.mjs'
 import { frameworkSwitch } from './gate-switch.mjs'
 import { wordChecks } from './gate-word.mjs'
@@ -423,6 +432,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
       words.add(await wordChecks(gate, page, state, { id }))
     }
     await interactions(gate, page, framework)
+    await translateChecks(gate, page, framework)
     if (framework === 'React') await frameworkSwitch(gate, page)
   }
   await refusal(gate, page, {

@@ -1,12 +1,13 @@
 /*
- * What both builders draw of a model's translation (0086), checked once,
+ * What both builders draw of a model's translation (0086), and of a turn a
+ * person carries through a relay (0087), checked once,
  * as structure.ts checks the rest of what report-builder-core's README
  * sets out: the editor a review is held in, and what of it the markup a
  * server renderer wrote must hold. Apart from structure.ts because a
  * model's review changes for reasons of its own.
  */
 import { BUILDER_SCENARIOS, createReportEditor, editorText, scenarioModel, STAGE_REPORT_ID } from '@formancy/report-builder-core'
-import type { EditorState, ReportEditor, ReportPart } from '@formancy/report-builder-core'
+import type { EditorState, ReportEditor, ReportPart, TranslationRelay } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import { elementsIn, spokenText } from './markup.js'
 import type { MarkupElement } from './markup.js'
@@ -47,22 +48,29 @@ export async function editorWithReview(): Promise<ReportEditor> {
 }
 
 /**
- * A model's translation asked for and waiting (0086): the same report, in
- * a Swiss German editor whose model is the scenario's script with no answer
- * to give, so that its first turn waits for good: the part with Ask
- * unavailable, Stop, and its live region saying a model is being asked.
- * The run ends as the host disposes of the editor.
+ * A model's translation asked for and waiting on a person (0086, 0087):
+ * the shared scenario that carries a turn by hand, in a Swiss German
+ * editor whose model is that scenario's relay, with its chat, so that its
+ * first turn waits for good: the part with Ask unavailable, Stop, its live
+ * region saying a model is being asked, and the turn -- the request box,
+ * Copy, the chat's link, the answer box, Check this answer and its own live
+ * region. The run ends as the host disposes of the editor.
  */
-export function editorAsking(): ReportEditor {
-  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === STAGE_REPORT_ID)
-  const script = scenario === undefined ? undefined : scenarioModel({ ...scenario, model: { answers: [] } })
-  if (scenario === undefined || script === undefined) throw new Error('no shared scenario has a model to ask')
+export async function editorAsking(): Promise<ReportEditor> {
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && 'relay' in candidate.model)
+  const script = scenario === undefined ? undefined : scenarioModel(scenario)
+  if (scenario === undefined || script === undefined) throw new Error('no shared scenario has a relay to ask')
   const opening = openReportSession(scenario.report())
   if (!opening.ok) throw new Error('the report the model translates did not open a session')
   const editor = createReportEditor(opening.session, { locale: 'de-CH', model: script.model })
   if (!editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }).ok) throw new Error('the editor did not show the French')
   // Never answered: the run waits until the editor is disposed, which ends it as disposed.
   void editor.askTranslation()
+  // The run hands the relay its turn on its way, a few promises after Ask.
+  for (let tick = 0; editor.state().translation?.relay == null; tick += 1) {
+    if (tick === 1000) throw new Error('the relay was handed no turn, so there is none to see drawn')
+    await Promise.resolve()
+  }
   if (editor.state().translation?.busy !== true) throw new Error('the model is not being asked, so there is no Stop to see drawn')
   return editor
 }
@@ -80,8 +88,16 @@ export function editorAsking(): ReportEditor {
  * the row is accepted, Accept all, Apply by its part and Review again
  * exactly while the state offers it, each unavailable where the state
  * says; the notes after the review, a list named by the state, an item a
- * sentence; and Discard exactly while the state offers it. Without a
- * model, or with the properties hidden, nothing of it.
+ * sentence; and Discard exactly while the state offers it. While a turn
+ * waits on a relay (0087), after the live region, one region named by the
+ * turn's heading holding which turn it is and what to do, both of which
+ * describe Copy, the request box read-only and named by its label, Copy
+ * by its part saying its label, the chat's link opening in a new tab with
+ * `noopener noreferrer` where the host names one, the answer box named by
+ * its label, Check this answer unavailable as the state says, no Use it
+ * anyway while the state offers none, and its own live region named by the
+ * heading; and no such region while none waits. Without a model, or with
+ * the properties hidden, nothing of it.
  */
 export function translationProblems(root: MarkupElement, state: EditorState, form: MarkupElement | undefined): string[] {
   const wrong: string[] = []
@@ -183,6 +199,7 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
       `Apply is not drawn as the state says, ${review.apply.label}`,
     )
   }
+  wrong.push(...relayProblems(part, translation.relay, parts, tagged))
   const notes = parts('translation-notes', part)
   const items = notes[0] === undefined ? [] : tagged('li', notes[0])
   const [drawnReview] = reviews
@@ -195,6 +212,88 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
           items.length === translation.notes.length &&
           translation.notes.every((note, at) => spokenText(items[at] as MarkupElement) === note),
     `the notes are not a list named ${translation.notesLabel}, after the review, of the sentences the state says`,
+  )
+  return wrong
+}
+
+/**
+ * Everything about a turn a person carries in the part `part` that is not
+ * as report-builder-core's README says (0087), `relay` the state's turn:
+ * the markup a server wrote, read for its names, its descriptions by id,
+ * its link and its live region.
+ */
+function relayProblems(
+  part: MarkupElement,
+  relay: TranslationRelay | null,
+  parts: (part: ReportPart, within?: MarkupElement) => MarkupElement[],
+  tagged: (tag: string, within: MarkupElement) => MarkupElement[],
+): string[] {
+  const wrong: string[] = []
+  const expect = (holds: boolean, what: string): void => {
+    if (!holds) wrong.push(what)
+  }
+  const drawn = parts('relay', part)
+  if (relay === null) {
+    expect(drawn.length === 0, 'a turn to carry is drawn where no turn waits')
+    return wrong
+  }
+  const [region] = drawn
+  expect(
+    drawn.length === 1 && region?.tag === 'section' && region.attributes.get('aria-label') === relay.heading,
+    `the turn is not one region named ${relay.heading}`,
+  )
+  if (region === undefined) return wrong
+  const everything = elementsIn(region)
+  const byId = (id: string): MarkupElement | undefined => everything.find((element) => element.attributes.get('id') === id)
+  const labelled = (box: MarkupElement | undefined, label: string): boolean => {
+    const id = box?.attributes.get('id')
+    return id !== undefined && tagged('label', region).some((each) => each.attributes.get('for') === id && spokenText(each) === label)
+  }
+  // HTML reads an attribute's name in any case, and React writes `readOnly` where Angular writes `readonly`.
+  const readOnly = (box: MarkupElement | undefined): boolean =>
+    box !== undefined && [...box.attributes.keys()].some((name) => name.toLowerCase() === 'readonly')
+  const [request] = parts('relay-request', region)
+  expect(
+    request?.tag === 'textarea' && readOnly(request) && labelled(request, relay.request.label),
+    `the request is not one read-only box named ${relay.request.label}`,
+  )
+  const [copy] = parts('relay-copy', region)
+  const described = (copy?.attributes.get('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => (byId(id) === undefined ? '' : spokenText(byId(id) as MarkupElement)))
+  expect(copy?.tag === 'button' && spokenText(copy) === relay.copy.label, `Copy is not drawn as the state says, ${relay.copy.label}`)
+  expect(described.join('|') === [relay.attempt, relay.guide].join('|'), 'Copy is not described by which turn it is and what to do with it')
+  const links = tagged('a', region)
+  expect(
+    relay.chat === null
+      ? links.length === 0
+      : links.length === 1 &&
+          links[0]?.attributes.get('href') === relay.chat.href &&
+          links[0].attributes.get('target') === '_blank' &&
+          links[0].attributes.get('rel') === 'noopener noreferrer' &&
+          spokenText(links[0]) === relay.chat.label,
+    'the chat is not one link the state names, opened in a new tab with noopener noreferrer',
+  )
+  const [answer] = parts('relay-answer', region)
+  expect(answer?.tag === 'textarea' && !readOnly(answer) && labelled(answer, relay.answer.label), `the answer is not one box named ${relay.answer.label}`)
+  const buttons = tagged('button', region)
+  const check = buttons.filter((button) => spokenText(button) === relay.check.label)
+  expect(
+    check.length === 1 && (check[0]?.attributes.get('aria-disabled') === 'true') === !relay.check.available,
+    `Check this answer is not drawn as the state says, ${relay.check.label}`,
+  )
+  expect(buttons.length === 2 + (relay.copyAll === null ? 0 : 1) + (relay.anyway === null ? 0 : 1), 'the turn draws other buttons than the state offers')
+  const statuses = parts('relay-status', region)
+  expect(
+    statuses.length === 1 &&
+      statuses[0]?.attributes.get('role') === 'status' &&
+      statuses[0].attributes.get('aria-label') === relay.heading &&
+      spokenText(statuses[0]) === relay.status,
+    `the turn's live region is not one status named ${relay.heading} saying ${relay.status}`,
+  )
+  expect(
+    everything.some((element) => spokenText(element) === relay.leaves),
+    'the turn does not say what leaves with it',
   )
   return wrong
 }
