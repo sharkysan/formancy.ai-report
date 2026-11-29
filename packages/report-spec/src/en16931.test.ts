@@ -30,7 +30,15 @@ import {
   eInvoiceBlank,
   xmlCharacterBreak,
 } from './en16931-texts.js'
-import { buyerIdentificationBreak, checkLineCategory, checkVatRate, sellerIdentificationBreaks, vatCategoryBreaks, vatReasonBreak } from './en16931-vat.js'
+import {
+  buyerIdentificationBreak,
+  byValue,
+  checkLineCategory,
+  checkVatRate,
+  sellerIdentificationBreaks,
+  vatCategoryBreaks,
+  vatReasonBreak,
+} from './en16931-vat.js'
 import { EN16931_RULES, en16931Rule, FULL_ADDRESS, neededBy } from './en16931.js'
 import type { PaymentCheck } from './payment-reference.js'
 import { EXPRESSION_NAMES, VALUE_SCOPES } from './values.js'
@@ -656,6 +664,23 @@ describe('the VAT categories', () => {
       { index: 3, field: 'code', rule: 'is a second exempt category, and the exempt lines have exactly one breakdown (BR-E-01)' },
       { index: 5, field: 'code', rule: 'is a second reverse-charged category, and the reverse-charged lines have exactly one breakdown (BR-AE-01)' },
     ])
+  })
+
+  // A rate's value decides which categories are one breakdown (BR-S-08),
+  // and it was read with `\.?0+$`, which took time in the square of a run
+  // of zeros that a digit ends: CodeQL's js/polynomial-redos, alert 11,
+  // is the guard for the time, and this case holds the answers to the
+  // pattern's. A reading that took a point no zero followed, more than one
+  // point, or the zeros of a rate with none, would part a breakdown in two
+  // or make two one, in a rate `checkVatRate` takes and in one it refuses,
+  // which `vatCategoryBreaks` is handed as well.
+  test('are read by value as the pattern read them, a rate the check refuses and a long run of zeros among them', () => {
+    const pattern = (rate: string): string => (rate.includes('.') ? rate.replace(/\.?0+$/, '') : rate)
+    const zeros = '0'.repeat(4096)
+    const rates = ['19.00', '5.50', '0.00', '0.0', '10', '100.00', '1.000.00', '.0', '0', '', '5.', '1..0', '10.010']
+    for (const rate of [...rates, `1.${zeros}`, `1.${zeros}1`, `.${zeros}`, `0.${zeros}5`, zeros, `${zeros}1`]) {
+      expect(byValue(rate), rate).toBe(pattern(rate))
+    }
   })
 
   // BR-CO-04: every line is in a category the invoice declares. The id is

@@ -71,9 +71,21 @@ export function buyerIdentificationBreak(has: { readonly vatId: boolean; readonl
  */
 const RATE = /^(?:0|[1-9]\d?)(?:\.\d{1,2})?$/
 
-/** A rate without the trailing zeros that do not change its value: 19.00 is 19, 5.50 is 5.5. */
-function byValue(rate: string): string {
-  return rate.includes('.') ? rate.replace(/\.?0+$/, '') : rate
+/**
+ * A rate without the trailing zeros that do not change its value: 19.00 is
+ * 19, 5.50 is 5.5. Where it holds a point, the zeros it ends with are
+ * taken away, then the point they followed: what `\.?0+$` took, read once
+ * from the end. That pattern was tried again at every zero of a run that a
+ * digit ends, which a rate of many zeros made quadratic, and
+ * `vatCategoryBreaks` holds no rate to `RATE` before it reads one. Not in
+ * the index: exported for the case that holds it to the pattern.
+ */
+export function byValue(rate: string): string {
+  if (!rate.includes('.')) return rate
+  let end = rate.length
+  while (rate[end - 1] === '0') end -= 1
+  if (end === rate.length) return rate
+  return rate.slice(0, rate[end - 1] === '.' ? end - 1 : end)
 }
 
 /** A rate below 0.5 by value: XPath's `round` makes it 0, which BR-CO-17 reads as a breakdown whose tax rounds to 0. */

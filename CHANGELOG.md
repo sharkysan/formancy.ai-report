@@ -54,6 +54,22 @@ the render check, in the source on GitHub and in no release yet, as what
 it is, a check of a render and no export of one; its guard fails once
 report-mcp is built without `render_check`.
 
+**A VAT category's rate is read by value in time linear in its length.**
+`@formancy/report-spec`'s `vatCategoryBreaks` tells standard rated
+categories apart by their rates without the zeros that do not change
+them, and read each with a pattern, `\.?0+$`, that was tried again at
+every zero of a run a digit ends: a rate of `1.`, a run of zeros and a
+`1` took time in the square of the run -- about a quarter of a second at
+16,384 zeros, four seconds at 65,536 and a minute at 262,144, a whole
+report definition's bound, measured on Node 24.21 on 29 November 2026.
+Nothing in the function holds a rate to `checkVatRate` first, as its
+comment asks of a caller. It now reads a rate once from its end and
+gives every string the answer the pattern gave: a case holds the two to
+each other over the rates the suite names, strings `checkVatRate`
+refuses and runs of 4,096 zeros among them, and a million random strings
+were compared once when it changed. Found by CodeQL, alert 11,
+`js/polynomial-redos`.
+
 **An author's builder can ask a model through Report's own server, which
 writes the briefing and asks the completer its embedder gives**
 ([0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
