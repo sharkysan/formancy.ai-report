@@ -157,8 +157,10 @@ describe('the projects the gate installs', () => {
   // The MCP's host is a Node host with report-mcp and what it declares --
   // the runtime and the renderer, since its render check (0089), and the
   // client and server-core, since its server half -- and the packed server
-  // beside it, with what that declares, so that the bin saves a draft to
-  // the server a person's host runs, as the server's own host asks it;
+  // beside it, with what that declares, report-ai among it, whose
+  // briefings the server asks a model under (0084), so that the bin saves a
+  // draft to the server a person's host runs, as the server's own host asks
+  // it;
   // nothing else, so an MCP that imported a builder without declaring it
   // fails there, where the Node host would pass it. The SDK's client beside
   // it is the release report-mcp declares, read from its manifest, so the
@@ -166,6 +168,7 @@ describe('the projects the gate installs', () => {
   // fact (0088).
   test('install the MCP with only the packages it declares, the server beside it, and the SDK’s client at the release it declares', () => {
     expect(named('mcp')?.packages).toEqual([
+      '@formancy/report-ai',
       '@formancy/report-client',
       '@formancy/report-core',
       '@formancy/report-mcp',
