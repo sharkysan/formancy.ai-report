@@ -298,13 +298,18 @@ holds the run for the language it was asked for, the rows a person
 accepts and the one undo step that applies them, so that both builders
 draw the same review ([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 The model is held alone, against a model scripted to answer when a case
-says so, from the request it was sent; no builder draws the review yet.
+says so, from the request it was sent; both builders' drawing of it by
+`BUILDER_SCENARIOS`, a model scripted turn by turn.
 
 | Where | What holds it |
 |---|---|
 | Ask offered where the language edited lacks words and refused elsewhere; the run waiting with Stop; held for its language and only said under another, every action refused there; a language removed taking its run and its review; rows accepted one at a time and all; Apply one undo step, labelled with the language and the count, against the proposal's hash; refused once the report moved, and Review again leaving out what a person wrote; Discard forgetting a waiting run; only the run in flight landing; each ending said as itself, a removal and a dispose among them; a host's `onCancel` and a relay's subscriber that throw, the state holding no run; what was refused, dropped, a person's, left and roomless said outside the rows; the rows kept while nothing they are made of changed | `report-builder-core/src/translation-review.test.ts` |
 | A proposal that throws, the run and its waiting let go of before the throw is handed on | `report-builder-core/src/translation-landing.test.ts`, report-ai's `proposeTranslation` replaced by one that throws |
-| Every word of it in each of the three catalogues, in each language's own words, with English's placeholders | `report-builder-core/src/text.test.ts` |
+| Every word of it in each of the three catalogues, in each language's own words, with English's placeholders, and each toggle's word in its name | `report-builder-core/src/text.test.ts` |
+| Both builders drawing it: asked, a row's focus selecting where its word stands, two words accepted and applied as one step and undone, the keyboard on Ask; an uncompiled expression refused and never offered; a decline said, a run stopped; Apply refused for a word a person wrote and Review again leaving it out, the keyboard on Apply, then on the language switch; a review held once Apply was refused, ending the scenario with its notes, Review again and Discard, so that axe audits a held review -- in three languages, with axe over each end | `report-builder-core/src/scenario-translation.ts`, run by each builder's `scenarios.test` and by the core's against the model |
+| Every name the part, its review and its toggles give, the catalogue's in each language; nothing without a model, Angular's placed by a host drawing nothing; a click that focuses nothing selecting where a row's word stands; Discard, and an undo that takes the language, sending the keyboard on | each builder's `translation.test`; Angular's `parts.test.ts` for the parts it renders |
+| The two trees the same with a run waiting, a review held, a row accepted, Apply refused and applied; axe and a name on every control with a review held | `apps/studio/src/parity.test.tsx`, `apps/studio/src/journey.test.tsx` |
+| What both draw of a held review on a server, as report-builder-core's README sets it out | The install gate's `scripts/install-fixture/structure-translation.ts`, from `react.tsx` and `angular.ts` |
 | The packed package | The install gate's `scripts/install-fixture/translation.ts`: the editor, given `askThrough` over the scripted server, holding the quotation's French for review and applying every row as one labelled step, from the packed report-builder-core |
 
 **A model asked through Report's server.** The server writes the briefing

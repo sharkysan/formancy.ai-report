@@ -6,12 +6,15 @@
 import type { ModelCatalogue } from './text-en.js'
 
 export const MODEL_DE_CH: ModelCatalogue = {
+  'translation.label': 'Übersetzung eines Modells',
   'translation.ask': 'Ein Modell nach den fehlenden Wörtern fragen: {count}',
   'translation.stop': 'Fragen anhalten',
   'translation.heading': '{language}: die Übersetzung eines Modells, zu prüfende Wörter: {count}',
   'translation.where': 'Wo es steht',
   'translation.accepted': 'Angenommen',
   'translation.acceptOne': '«{text}» für «{source}» annehmen',
+  'translation.acceptRow': 'Annehmen',
+  'translation.notes': 'Hinweise zur Antwort des Modells',
   'translation.acceptAll': 'Alle annehmen',
   'translation.apply': 'Die angenommenen Wörter übernehmen: {count}',
   'translation.discard': 'Verwerfen',

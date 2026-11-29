@@ -8,7 +8,7 @@ format and the compiler have accepted before a person sees it
 report-builder-core holds it for a person to review word by word and
 apply as one undo step
 ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
-which no builder draws yet. The turn underneath -- ask, read the JSON object
+which both builders draw. The turn underneath -- ask, read the JSON object
 the answer holds, ask again with the latest complaint, let a person stop
 the run, let the model decline, and let a person carry the turn by hand --
 is formancy's own, which `@formancy/builder-core` does not export and types

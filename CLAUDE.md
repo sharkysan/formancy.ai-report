@@ -709,8 +709,11 @@ the report's hash. That payment-part rule is report-core's
 prompt leaves the same words to a person. The recorded answers
 are `fixtures/answers/`
 ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
-report-builder-core holds that proposal for a person's review, and no
-builder draws it yet: `ReportEditorOptions.model`, `{ ask }`, and
+report-builder-core holds that proposal for a person's review, which
+both builders draw at the top of their properties (`translation.tsx`,
+`translation.ts`), held to each other by `scenario-translation.ts`'s
+scenarios, a `ScenarioModel` answering turn by turn and holding a turn
+past its answers: `ReportEditorOptions.model`, `{ ask }`, and
 `editor.askTranslation()`, no action, as `addImage` is none, run
 report-ai's `translateMissing` for the language edited, held by the editor
 for that language and only said under another, a language removed taking
@@ -718,7 +721,8 @@ its run and its review, each run with a stop of its own and only the one
 in flight landing (`translation-review.ts`); the state's `translation`
 holds Ask, counting the language's `word-missing`, the part's status, the
 review's rows, each where its word stands in the editor's words, what its
-focus selects and a toggle named by both texts, and the notes outside the
+focus, or a click on its toggle, selects and a toggle named by both texts,
+and the notes outside the
 rows, the answer's `later` and `noRoom` among them (`translation-words.ts`,
 `model-translation.ts`); `acceptTranslation`, `acceptAllTranslations`,
 `applyTranslation` -- one report-core `batch` of the accepted rows against

@@ -72,6 +72,17 @@ describe('the catalogue', () => {
       expect(EDITOR_TEXT['fr-CH'][id], id).not.toBe(EDITOR_TEXT.en[id])
     }
   })
+
+  // A row's toggle shows one word and is named by both texts (0086): a
+  // person who presses it by saying what they see, through speech input,
+  // says that word, and a name that did not hold it would find no button
+  // (WCAG 2.5.3, label in name). Case aside, as speech input compares.
+  test("names a review's toggle with the word it shows, in each language", () => {
+    for (const locale of EDITOR_LOCALES) {
+      const t = editorText(locale)
+      expect(t('translation.acceptOne', { text: 'Facture', source: 'Rechnung' }).toLowerCase(), locale).toContain(t('translation.acceptRow').toLowerCase())
+    }
+  })
 })
 
 describe('editorText', () => {

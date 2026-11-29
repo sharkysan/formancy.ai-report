@@ -122,6 +122,7 @@ describe('asking a model for the words a language lacks', () => {
     const held = heldModel()
     const { editor } = editing(held.model)
     expect(translation(editor)).toEqual({
+      label: 'A model’s translation',
       ask: { label: `Ask a model for the missing words: ${String(missing(editor))}`, available: true },
       busy: false,
       stop: 'Stop asking',
@@ -129,6 +130,7 @@ describe('asking a model for the words a language lacks', () => {
       status: '',
       review: null,
       notes: [],
+      notesLabel: 'Notes on the model’s answer',
     })
     expect(editor.dispatch({ type: 'setLanguage', locale: 'de-CH' })).toEqual({ ok: true })
     expect(translation(editor).ask).toBeNull()
@@ -196,6 +198,8 @@ describe('asking a model for the words a language lacks', () => {
     expect(rows.get('Introduction')).toMatchObject({ where: 'Introduction', target: { id: 'intro' }, toggle: 'Accept “fr Introduction” for “Introduction”' })
     expect(rows.get('Amount')).toMatchObject({ target: { id: 'lines', column: 'amount' } })
     expect(rows.get('Orders')).toMatchObject({ where: 'Title', target: null })
+    // What a toggle shows is a word its name holds, so a person who says what they see presses it (WCAG 2.5.3).
+    expect(translation(editor).review?.accept).toBe('Accept')
   })
 
   // A row's focus selects where its word stands, and the review is no part

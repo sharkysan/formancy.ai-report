@@ -81,9 +81,11 @@
   margin-inline-end: 0.375rem;
 }
 
-/* A run's Subscript or Superscript while the run is set so (0061): on,
+/* A run's Subscript or Superscript while the run is set so (0061), and a
+   row's toggle in a model's review while the row is accepted (0086): on,
    drawn as a selected outline row is, in what the person acts on. */
-[data-report-part='property-group'] > button[aria-pressed='true'] {
+[data-report-part='property-group'] > button[aria-pressed='true'],
+[data-report-part='translation-review'] button[aria-pressed='true'] {
   border-color: var(--wb-signal);
   background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
 }

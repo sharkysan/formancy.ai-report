@@ -10,6 +10,50 @@ later.
 
 ## Unreleased
 
+**Both builders draw a model's translation for a person to review word by
+word, and the shared scenarios hold them to it**
+([0086](docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
+The editor model held the review, and a host that gave it a model saw
+nothing on screen. Now, for an editor given a model, the React and the
+Angular builder each draw it at the top of the properties pane, above
+what is selected's own fields: a group named "A model's translation"
+holding Ask, Stop while the model is asked, the part's own live region,
+the review -- a region named by its heading, a table of the rows with the
+report's own word, where it stands, the model's and a toggle named by both
+texts, `aria-pressed` as the row is accepted, then Accept all, Apply and
+Review again -- the notes under it, a list named for what it is, and
+Discard. The focus moving into a row, or a click on its toggle, which
+Safari and Firefox on macOS follow with no focus, selects where its word
+stands, so the design view shows the place,
+and the part stands above the fields that selection changes, so nothing
+above the row moves. Once the button the keyboard stood on there is gone
+-- Apply done, Stop as the run ends, Review again, Discard -- the
+keyboard goes to Apply, else Ask, which asks for the rest, else the
+language switch, never the page. Neither builder decides anything of it:
+`translation.tsx` and `translation.ts` draw report-builder-core's state,
+which gains the part's `label`, the notes' `notesLabel` and the word each
+toggle shows, all in the three catalogues. `BUILDER_SCENARIOS` gains five, run by both builders
+with axe over each end in three languages and by the core against the
+model, each with a `ScenarioModel` -- `{ answers }`, a script answering
+turn by turn and holding a turn past its list, so that Stop can be
+pressed -- which `scenarioModel` makes the editor's model of: two words of
+the French accepted, applied as one step and undone; an expression the
+compiler refuses never offered; a decline said, and a run stopped; and a
+word a person wrote kept, Apply refused and Review again leaving it out;
+and a review held as a scenario ends, so that axe audits one.
+`report-builder.css` gains `styles/translation.css`, and
+`REPORT_PARTS` the part's hooks; the Angular builder exports
+`ReportTranslation`. The Studio's parity test compares both trees with a
+review held and its journey audits both with one, on editors given a
+model that the Studio's own do not have yet; the install gate draws a held
+review in both builders on a server. The start page's "No Excel, CSV or
+HTML" said nothing writes a report's tables as text, and report-mcp's
+render check gives a coding agent each page's printed lines as text
+(0089): it now says nothing writes them as a workbook or as CSV, and names
+the render check, in the source on GitHub and in no release yet, as what
+it is, a check of a render and no export of one; its guard fails once
+report-mcp is built without `render_check`.
+
 **A VAT category's rate is read by value in time linear in its length.**
 `@formancy/report-spec`'s `vatCategoryBreaks` tells standard rated
 categories apart by their rates without the zeros that do not change

@@ -8,12 +8,15 @@
  * stand in their sentence. A quotation's marks are each language's own.
  */
 export const MODEL_EN = {
+  'translation.label': 'A model’s translation',
   'translation.ask': 'Ask a model for the missing words: {count}',
   'translation.stop': 'Stop asking',
   'translation.heading': '{language}: a model’s translation, words to review: {count}',
   'translation.where': 'Where it stands',
   'translation.accepted': 'Accepted',
   'translation.acceptOne': 'Accept “{text}” for “{source}”',
+  'translation.acceptRow': 'Accept',
+  'translation.notes': 'Notes on the model’s answer',
   'translation.acceptAll': 'Accept all',
   'translation.apply': 'Apply the accepted words: {count}',
   'translation.discard': 'Discard',

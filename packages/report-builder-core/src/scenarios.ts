@@ -24,8 +24,9 @@
  * (`scenario-host-view.ts`), images (`scenario-images.ts`), the rows a
  * table's group header is kept with (`scenario-table-group.ts`), a
  * report's several tables (`scenario-tables.ts`), a report's languages
- * (`scenario-languages.ts`) and a run set below or above the line
- * (`scenario-baselines.ts`).
+ * (`scenario-languages.ts`), a run set below or above the line
+ * (`scenario-baselines.ts`) and a model's translation reviewed word by
+ * word (`scenario-translation.ts`).
  */
 import { emptyReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
@@ -42,6 +43,7 @@ import { body, scenarioReport } from './scenario-report.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { tablesScenarios } from './scenario-tables.js'
+import { translationScenarios } from './scenario-translation.js'
 import { contentLocale, editorText, formatZoom } from './text.js'
 import type { EditorLocale } from './text.js'
 
@@ -308,6 +310,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...tablesScenarios(locale),
     ...languageScenarios(locale),
     ...baselineScenarios(locale),
+    ...translationScenarios(locale),
   ]
 }
 

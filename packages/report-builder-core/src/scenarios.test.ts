@@ -18,7 +18,17 @@
  * the builder's keys, and taking the keyboard from the middle pane it
  * swapped. A run's button is pressed as its action says, and sends the
  * characters a `selectText` step selected in its group's field, while that
- * field still shows the text they were selected in (0061).
+ * field still shows the text they were selected in (0061). With a model,
+ * a model's translation at the top of the properties: a group named by its
+ * label holding Ask, which calls `askTranslation`, Stop, its own status
+ * named by the label, the review -- a region named by its heading, a
+ * toggle a row, whose focus, or click, selects where its word stands,
+ * Accept all, Apply and Review again -- the notes, a list named by the
+ * state, and Discard; the
+ * keyboard staying on a button of the part as its words change, and
+ * going, once the button it stood on is gone, to Apply, else Ask, else
+ * the language switch, else the first field. After each step the driver
+ * waits for the scenario's model, as a framework's runner does (0086).
  *
  * It is the third reading of that contract, on purpose and only here: it
  * shows that every name a scenario looks for is one the state gives, and that
@@ -34,12 +44,15 @@ import { createReportEditor } from './editor.js'
 import type { ReportEditor } from './editor.js'
 import { actionForKey } from './keys.js'
 import type { EditorState, HideablePanel, OutlineNode, Selection } from './model.js'
+import type { TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import type { PropertyGroup } from './model-properties.js'
 import { HIDEABLE_PANELS } from './model.js'
 import { PROPERTY_ROLES } from './model-properties.js'
 import { scenarioStore } from './scenario-images.js'
 import type { ScenarioStore } from './scenario-images.js'
+import { scenarioModel } from './scenario-translation.js'
+import type { ScenarioScript } from './scenario-translation.js'
 import { scenarioReport } from './scenario-report.js'
 import { SCENARIO_ACTIONS, SCENARIO_EXPECTATIONS } from './scenario-steps.js'
 import type { BuilderScenario, ScenarioFile, ScenarioHost, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
@@ -114,6 +127,71 @@ const paneName = (t: EditorText, panel: HideablePanel): string =>
 /** Whether the state draws the pane: every pane, but those hidden. */
 const shown = (state: EditorState, panel: HideablePanel): boolean => !state.hidden.includes(panel)
 
+/** A model's translation as the properties draw it, at their top: none without a model, or while they are hidden (0086). */
+const partOf = (state: EditorState): TranslationState | null => (shown(state, 'properties') ? state.translation : null)
+
+/**
+ * A button of a model's translation: which of them it is, which a builder
+ * keeps the keyboard on as its words change -- Ask, Stop, a row's toggle
+ * by its key, Accept all, Apply, Review again, Discard -- its name, and
+ * what pressing it does: Ask has no action, and calls `askTranslation`.
+ * A toggle's focus selects where its row's word stands.
+ */
+interface PartButton {
+  readonly slot: string
+  readonly name: string
+  readonly action?: EditorAction
+  readonly target?: Selection | null
+  readonly pressed?: boolean
+}
+
+/** The part's buttons, in the order a builder draws them. */
+function partButtons(state: EditorState): PartButton[] {
+  const part = partOf(state)
+  if (part === null) return []
+  const found: PartButton[] = []
+  if (part.ask !== null) found.push({ slot: 'ask', name: part.ask.label })
+  if (part.busy) found.push({ slot: 'stop', name: part.stop, action: { type: 'stopTranslation' } })
+  const { review } = part
+  if (review !== null) {
+    for (const row of review.rows)
+      found.push({
+        slot: `row ${row.key}`,
+        name: row.toggle,
+        action: { type: 'acceptTranslation', key: row.key, accepted: !row.accepted },
+        target: row.target,
+        pressed: row.accepted,
+      })
+    found.push({ slot: 'acceptAll', name: review.acceptAll.label, action: { type: 'acceptAllTranslations' } })
+    found.push({ slot: 'apply', name: review.apply.label, action: { type: 'applyTranslation' } })
+    if (review.reviewAgain !== null) found.push({ slot: 'reviewAgain', name: review.reviewAgain.label, action: { type: 'reviewTranslationAgain' } })
+  }
+  if (part.discard !== null) found.push({ slot: 'discard', name: part.discard.label, action: { type: 'discardTranslation' } })
+  return found
+}
+
+/** Everything the part says, as its text content holds it: its buttons, its status, its review's heading, columns and rows, and its notes. */
+function partText(part: TranslationState): string {
+  const { review } = part
+  const table =
+    review === null
+      ? []
+      : [
+          review.heading,
+          ...Object.values(review.columns),
+          ...review.rows.flatMap((row) => [row.source, row.where, row.text, review.accept]),
+          review.acceptAll.label,
+          review.apply.label,
+          review.reviewAgain?.label,
+        ]
+  return [part.ask?.label, part.busy ? part.stop : undefined, part.status, ...table, ...part.notes, part.discard?.label]
+    .filter((said) => said !== undefined && said !== '')
+    .join(' ')
+}
+
+/** What selecting `target` dispatches: a component or a column, or nothing, the report's own, for the title. */
+const selectOf = (target: Selection | null): EditorAction => (target === null ? { type: 'select', id: null } : { type: 'select', ...target })
+
 /** Every button the state shows, by name, and what activating it dispatches. */
 function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | undefined> {
   const found = toolbar(t, state)
@@ -149,6 +227,8 @@ function statusText(t: EditorText, state: EditorState, name: string): string | u
   if (name === t('zoom.label')) return state.zoomLabel
   if (name === t('pane.problems'))
     return !shown(state, 'diagnostics') ? undefined : state.diagnostics.length === 0 ? name : `${name} ${state.diagnostics.length}`
+  const part = partOf(state)
+  if (part !== null && name === part.label) return part.status
   return name === '' ? state.status.text : undefined
 }
 
@@ -158,7 +238,10 @@ class Driver {
   readonly t: EditorText
   readonly host: ScenarioHost | undefined
   readonly images: ScenarioStore | undefined
+  readonly script: ScenarioScript | undefined
   private where: { readonly role: string; readonly name: string } | null = null
+  /** The button of a model's translation the keyboard is on, by which it is: it stays there as its words change, Ask's count among them. */
+  private onPart: string | null = null
   /** The group whose button the keyboard is on, and which of its buttons: the button stays where it is as its words change, Add to Remove and back. */
   private onGroup: { readonly key: string; readonly button: number } | null = null
   /** The characters a `selectText` step selected in a field, by its name, and what the field showed: a browser keeps them until the field's value changes. */
@@ -167,8 +250,15 @@ class Driver {
     this.session = sessionOver(scenario.report())
     this.host = scenario.host
     this.images = scenarioStore(scenario)
+    this.script = scenarioModel(scenario)
     const images = this.images === undefined ? {} : { images: this.images.store }
-    this.editor = createReportEditor(this.session, { locale: scenario.locale, ...(scenario.host === undefined ? {} : { hostView: scenario.host }), ...images })
+    const model = this.script === undefined ? {} : { model: this.script.model }
+    this.editor = createReportEditor(this.session, {
+      locale: scenario.locale,
+      ...(scenario.host === undefined ? {} : { hostView: scenario.host }),
+      ...images,
+      ...model,
+    })
     this.t = editorText(scenario.locale)
   }
 
@@ -178,6 +268,11 @@ class Driver {
 
   /** Where the keyboard is: a group's button by what it says now, else where it was put. */
   get focused(): { readonly role: string; readonly name: string } | null {
+    const slot = this.onPart
+    if (slot !== null) {
+      const button = partButtons(this.state).find((candidate) => candidate.slot === slot)
+      return button === undefined ? this.where : { role: 'button', name: button.name }
+    }
     const on = this.onGroup
     const label = on === null ? undefined : propertyGroups(this.state).find((group) => group.key === on.key)?.actions[on.button]?.label
     return label === undefined ? this.where : { role: 'button', name: label }
@@ -185,7 +280,48 @@ class Driver {
 
   set focused(next: { readonly role: string; readonly name: string } | null) {
     this.onGroup = null
+    this.onPart = null
     this.where = next
+  }
+
+  /** The keyboard on the part's `button`. */
+  private onPartButton(button: PartButton): void {
+    this.focused = { role: 'button', name: button.name }
+    this.onPart = button.slot
+  }
+
+  /** The keyboard on the part's `button`, as a focus or a click puts it there: a row's toggle selects where its word stands first. */
+  private focusPart(button: PartButton): void {
+    if (button.target !== undefined) this.dispatch(selectOf(button.target), button.name)
+    this.onPartButton(button)
+  }
+
+  /**
+   * Where the keyboard goes once the part's button it stood on is gone --
+   * pressed, or a run that ended taking Stop away: Apply, else Ask, else
+   * the language switch, else the first field; never the page (0086).
+   */
+  private followPart(): void {
+    const slot = this.onPart
+    const buttons = partButtons(this.state)
+    if (slot === null || buttons.some((button) => button.slot === slot)) return
+    const next = buttons.find((button) => button.slot === 'apply') ?? buttons.find((button) => button.slot === 'ask')
+    if (next !== undefined) return this.onPartButton(next)
+    if (this.state.languages.declared.length > 1) this.focused = { role: 'combobox', name: this.t('language.label') }
+    else this.focusFirstField()
+  }
+
+  /**
+   * Waits until the scenario's model has come to rest: no run waits, or one
+   * waits on a turn the model holds. The script answers on the microtask
+   * queue and nothing in a run waits on a timer, so yielding a microtask at
+   * a time reaches the end; this package has no timers to wait on anyway.
+   */
+  private async settle(): Promise<void> {
+    for (let tick = 0; this.script !== undefined && !this.script.settled(this.state); tick += 1) {
+      if (tick === 1000) throw new Error('the model’s run never came to rest')
+      await Promise.resolve()
+    }
   }
 
   /** Whether `query` is the bar's switch between the report's languages, which stands there while it is written in more than one. */
@@ -267,8 +403,17 @@ class Driver {
     if (query.role === 'treeitem') return void this.selectRow(query.name)
     if (query.role === 'img') return void this.clickPicture(query.name)
     if (query.role !== 'button') throw new Error(`nothing to activate in a ${query.role}`)
+    const part = partButtons(this.state).find((button) => button.name === query.name)
+    if (part !== undefined) {
+      this.focusPart(part)
+      if (part.action !== undefined) return this.dispatch(part.action, part.name)
+      // Ask takes time and is no action: the step waits for the model once it is pressed.
+      void this.editor.askTranslation()
+      return undefined
+    }
     const shown = buttons(this.t, this.state)
-    if (!shown.has(query.name)) throw new Error(`no button ${query.name} among ${[...shown.keys()].join(' | ')}`)
+    if (!shown.has(query.name))
+      throw new Error(`no button ${query.name} among ${[...shown.keys(), ...partButtons(this.state).map((button) => button.name)].join(' | ')}`)
     const fromGroup = this.groupButton(query.name)
     const action = this.withSelection(shown.get(query.name), fromGroup?.group)
     const choosing = this.state.drag?.via === 'keyboard'
@@ -345,6 +490,22 @@ class Driver {
     return [box.overflows ? this.t('canvas.overflow') : undefined, box.missing].filter((said) => said !== undefined).join('. ')
   }
 
+  /** What an element's text content holds: a status's, or the whole of a model's translation, its notes among it. */
+  private textOf(query: ScenarioQuery): string | undefined {
+    if (query.role === 'status') return statusText(this.t, this.state, query.name)
+    const part = partOf(this.state)
+    if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
+    const notes = this.notesOf(query)
+    if (notes !== undefined) return notes
+    throw new Error(`no text read of the ${query.role} ${query.name}`)
+  }
+
+  /** The notes beside a model's rows, a list named by the state, drawn while there are any: what its text holds, or undefined where it is not drawn. */
+  private notesOf(query: ScenarioQuery): string | undefined {
+    const part = partOf(this.state)
+    return query.role === 'list' && part !== null && part.notes.length > 0 && part.notesLabel === query.name ? part.notes.join(' ') : undefined
+  }
+
   private field(query: ScenarioQuery) {
     const found = this.state.properties.fields.find((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role)
     if (found === undefined) throw new Error(`no ${query.role} ${query.name} among ${this.state.properties.fields.map((field) => field.label).join(' | ')}`)
@@ -363,10 +524,11 @@ class Driver {
       case 'group':
         return (
           (shown(state, 'outline') && state.outline.some((region) => region.label === query.name)) ||
-          (shown(state, 'properties') && propertyGroups(state).some((group) => group.label === query.name))
+          (shown(state, 'properties') && propertyGroups(state).some((group) => group.label === query.name)) ||
+          partOf(state)?.label === query.name
         )
       case 'region':
-        return query.name === this.middle()
+        return query.name === this.middle() || partOf(state)?.review?.heading === query.name
       case 'img':
         return state.view === 'design' && [state.canvas.paymentPart?.label, ...state.canvas.boxes.map((box) => box.label)].includes(query.name)
       case 'dialog':
@@ -374,10 +536,13 @@ class Driver {
       case 'button':
         return (
           (buttons(this.t, state).has(query.name) && (query.pressed === undefined || pressedOf(state, query.name) === query.pressed)) ||
+          partButtons(state).some((button) => button.name === query.name && (query.pressed === undefined || button.pressed === query.pressed)) ||
           this.hostControl(query.name)
         )
       case 'status':
         return statusText(this.t, state, query.name) !== undefined
+      case 'list':
+        return this.notesOf(query) !== undefined
       case 'combobox':
         if (this.switcher(query)) return state.languages.declared.length > 1
         return shown(state, 'properties') && state.properties.fields.some((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role)
@@ -389,6 +554,8 @@ class Driver {
   async step(step: ScenarioStep): Promise<void> {
     if ('do' in step) {
       await this.act(step)
+      await this.settle()
+      this.followPart()
       return this.forgetChangedSelections()
     }
     this.check(step)
@@ -401,6 +568,10 @@ class Driver {
       case 'focus':
         if (!this.present(step)) throw new Error(`nothing to focus: ${step.role} ${step.name}`)
         if (step.role === 'treeitem') return this.selectRow(step.name)
+        if (step.role === 'button') {
+          const part = partButtons(this.state).find((button) => button.name === step.name)
+          if (part !== undefined) return this.focusPart(part)
+        }
         this.focused = { role: step.role, name: step.name }
         return
       case 'press': {
@@ -475,8 +646,7 @@ class Driver {
         if (this.switcher(expectation)) return void expect(this.state.languages.edited).toBe(expectation.value)
         return void expect(this.field(expectation).value).toBe(expectation.value)
       case 'text':
-        expect(expectation.role).toBe('status')
-        return void expect(statusText(this.t, this.state, expectation.name)).toContain(expectation.text)
+        return void expect(this.textOf(expectation)).toContain(expectation.text)
       case 'invalid':
         return void expect(this.field(expectation).error ?? '').not.toBe('')
       case 'described':

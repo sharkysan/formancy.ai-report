@@ -1,6 +1,6 @@
 # 0086 — A person reviews a model's translation word by word in either builder, and applies what they accepted as one undo step
 
-- **Status:** accepted for the editor model, report-builder-core's; both builders' drawing of it, and the scenarios that hold them to it, come with a later pull request, which adds to Verified by; numbered while 0084 was held for a branch not yet merged, and merged after [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md) and [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md); extends [0012](0012-the-builders-are-native-and-share-one-session.md), whose one editor model it adds to, [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose one language at a time it reviews in, and [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), whose proposal it shows; reads again the start page's guard of [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md), under which report-builder-core is the one package that takes report-ai; follows formancy.ai 0157, 0161 and 0164, and departs from 0161 and 0164 in one place each, said below
+- **Status:** accepted; the editor model, report-builder-core's, first, then both builders' drawing of it, and the scenarios that hold them to it, in a pull request of their own of 29 November, which added to Verified by; numbered while 0084 was held for a branch not yet merged, and merged after [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md) and [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md); extends [0012](0012-the-builders-are-native-and-share-one-session.md), whose one editor model it adds to, [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md), whose one language at a time it reviews in, and [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), whose proposal it shows; reads again the start page's guard of [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md), under which report-builder-core and report-server are the packages beside report-ai that take it, report-builder-core for its translation's run, its proposal and a stop, and report-server, since [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md), for its briefings and its bound alone; follows formancy.ai 0157, 0161 and 0164, and departs from 0161 and 0164 in one place each, said below
 - **Date:** 2026-11-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -59,12 +59,13 @@
     placeholders, and Swiss French's colons and guillemets to their
     no-break spaces.
   - **The start page.** `apps/pages/src/limits.test.ts` holds "No changes
-    described in words in the builders" to report-builder-core being the
-    one published package beside report-ai that takes it, and to what its
-    source calls of it being `translateMissing`, `proposeTranslation` and
-    `createStop`, never the turn itself, with which it could ask a kind of
-    its own, and to none of its sources importing all of report-ai, `import
-    * as` or `export *`.
+    described in words in the builders" to report-builder-core and
+    report-server being the published packages beside report-ai that take
+    it, report-server, since 0084, for its briefings and its bound alone,
+    and to what report-builder-core's source calls of it being
+    `translateMissing`, `proposeTranslation` and `createStop`, never the
+    turn itself, with which it could ask a kind of its own, and to none of
+    its sources importing all of report-ai, `import * as` or `export *`.
   - **The packed package.** The install gate's
     `scripts/install-fixture/translation.ts`: report-builder-core's editor,
     given `askThrough` over the scripted server, asks for the quotation's
@@ -99,14 +100,93 @@
     * as` and `export *` planted in turn (one each); and after the
     re-review, a run that throws in its turns leaving the run waiting
     (one), and a listener's error thrown in place of the host's (one).
-  - **The builders' half, to come**, with the builders that draw it: the
-    scenarios of `scenario-translation.ts`, run by `report-builder-react`
-    and `report-builder-angular` with axe over the end of each in three
-    languages and by the core against the model; the two trees compared
-    with a review held; `css.test.ts` for the review's hooks; and
-    `structure.ts` for the review as report-builder-core's README describes
-    it; to be seen failing then: the focus left on the page's body after
-    Apply.
+  - **The builders' half.** The scenarios of
+    `packages/report-builder-core/src/scenario-translation.ts`, each with a
+    `ScenarioModel` that answers each turn with the next of its answers and
+    holds a turn asked past them, so that Stop can be pressed: French asked
+    for, a row's focus selecting where its word stands, two words accepted,
+    by Enter and by a click, and applied as one step, the problems two
+    fewer and the keyboard on Ask, and one undo taking both back; an
+    expression the model wrote that does not compile refused in the notes
+    beside the rows, a list named by the state, with report-core's own
+    sentence, "no such overload: string + bool", and offered in none; a decline said
+    with its reason, and a run asked again, waiting with Stop, stopped,
+    the keyboard on Ask and nothing written; and a word a person wrote
+    while the review was held, Apply refused for it, Review again leaving
+    it out with every row that stays still accepted, the keyboard on
+    Apply, and Apply writing the model's words beside the person's, the
+    keyboard on the language switch; and a review held once Apply was
+    refused, as the scenario ends, with its notes, Review again and
+    Discard, so that axe audits a held review -- run by
+    `report-builder-react`'s and
+    `report-builder-angular`'s `scenarios.test` with axe over the end of
+    each in three languages, and by the core's `scenarios.test.ts` against
+    the model. Each builder's `translation.test` holds the part's group,
+    its live region, the review's region, each toggle and the word it
+    shows, and the columns, to the catalogue's words in each language, read
+    from the catalogue and not from the state, nothing drawn without a
+    model, a click that focuses nothing selecting where a row's word
+    stands, Discard sending the keyboard to Ask, and an undo that takes the
+    language and its review sending it to the first field, and the Angular
+    builder's, placed by a host over an editor given no model, drawing
+    nothing, not even its group; the Angular builder's `parts.test.ts` the
+    parts it renders, a
+    review held among them, to `REPORT_PARTS`. `css.test.ts` holds the
+    part's unavailable buttons to an unavailable tool, hovered or not, and
+    an accepted row's toggle to a run's pressed button; `text.test.ts`
+    each toggle's word to its name in each language (WCAG 2.5.3). The
+    Studio's `parity.test.tsx` compares the two trees with a run waiting, a
+    review held, said under the report's own language, a row accepted,
+    Apply refused once the report moved, the answer reviewed again and
+    applied, the walk refusing to compare a state it did not reach under
+    that state's name, each held of the editor between the action and the
+    comparison -- a run waiting, the review said under the report's own
+    language, Apply refused with Review again offered, the word written; its `journey.test.tsx` audits both builders
+    with a review held
+    and a row accepted, axe and a name on every control. The install
+    gate's `scripts/install-fixture/structure-translation.ts` holds what
+    both draw on a server of a review held after Apply was refused, from
+    the tarballs, to report-builder-core's README, and of one whose run
+    waits, Stop drawn: the part, Ask, Stop exactly while a run waits, the
+    live region, the review's columns, its sources and texts marked
+    with the language each is written in, its toggles, Accept all, Apply,
+    Review again, the notes after it, named, and Discard. The browser gate compares no state with a
+    review held: the Studio's editors have no model yet.
+  - **A clicked toggle keeps the keyboard.** Each builder's
+    `translation.test` focuses the title's field, takes the focus from it
+    as Safari does, clicks a toggle whose word stands in a text, and finds
+    the text selected and the keyboard on the toggle, never in the form
+    the selection drew; seen failing, before the toggle took the focus, in
+    each builder, the keyboard in the text's field.
+  - **The builders' half, seen failing on 29 November 2026**, each fault
+    planted in the source and the file put back: the keyboard left on the
+    page's body once the part's button it stood on went, in React and in
+    Angular (the four scenarios in each, at Apply, Stop and Review again,
+    and each builder's Discard and undo cases); a row's focus selecting
+    nothing, in React (the first scenario); a toggle named by its text
+    alone, in React (each language's naming case, the accepted and the
+    undo cases, and three scenarios); the toggle's word typed in English,
+    in React (the Swiss German and Swiss French naming cases); the part's
+    live region left unnamed, in Angular (each language's naming case, the
+    undo case and the four scenarios); the notes' hook dropped, in Angular
+    (`parts.test.ts`); a script that answers past its list (the decline's
+    scenario in the core, in each language); a model's unavailable button
+    left out of the unavailable tool's rule, and an accepted toggle drawn
+    otherwise than a run's pressed button (one `css.test.ts` case each); a
+    toggle's word its name does not hold (`text.test.ts`); and a toggle in
+    React with no name and no word, built and drawn in the Studio, where
+    the two trees differed with the review held and the journey's case
+    found the button unnamed; and, after the review of the pull request, a
+    toggle that selects on focus alone, in each builder (the click case),
+    Angular's part drawing its group over an editor given no model (the
+    host's case), the toggle left out of the run's pressed rule and dressed
+    by a rule of its own (the one `css.test.ts` case, each way), and the
+    Studio's walk not moving the report before Apply (the walk refusing,
+    for Apply was not refused), the notes drawn as a list with no name, in
+    React (the second, fourth and fifth scenarios), Review again not
+    drawn, in React (the fourth and fifth), and the walk sent to the
+    review's own language in place of the report's (the walk refusing the
+    state it names).
 
 ## Context
 
@@ -169,15 +249,19 @@ review is report-builder-core's, so that both builders draw the same one.**
   stands in, or the title -- the proposed text, and a toggle, `accepted`
   for `aria-pressed`, named *Accept "Facture" for "Rechnung"*, by both
   texts and never the text alone. **One word at a time**: each row names
-  what the focus moving into it selects, the first component or column its
-  word stands in, so that the design view shows its place; the builders
+  what the focus moving into it, or a click on its toggle, selects, the
+  first component or column its word stands in, so that the design view
+  shows its place -- a click gives the toggle the focus first, which
+  Safari and Firefox on macOS give no clicked button, so that it selects as
+  a focus does and the keyboard stays on the toggle; the builders
   draw the part at the top of the properties pane, above what is
-  selected's own fields and whatever is selected, so that a row's focus,
-  which changes what is selected, reflows nothing above the row and leaves
-  the review where it is. Moving the focus into a row is a selection like
-  any other, so it lets go of a refused value typed into a field of what
-  was selected, as selecting another outline row does: the value belongs
-  to a field the pane no longer draws. *Accept all*, *Apply the accepted
+  selected's own fields and whatever is selected, so that a row's focus or
+  click, which changes what is selected, reflows nothing above the row and
+  leaves the review where it is. Moving the focus into a row, or clicking
+  its toggle, is a selection like any other, so it lets go of a refused
+  value typed into a field of what was selected, as selecting another
+  outline row does: the value belongs to a field the pane no longer
+  draws. *Accept all*, *Apply the accepted
   words: 3*, and the part's *Discard*.
   An answer with no row to apply is held for its status and its notes, not
   for review, and Ask is offered again (formancy.ai 0161).
@@ -292,8 +376,11 @@ any reason but a moved report is said in report-core's English, as every
 refusal from report-core is. Every sentence is written three times, in
 each catalogue. report-builder-core depends on report-ai now, and through
 it on `@formancy/spec` and `@noble/hashes` at exactly 2.4.0, which every
-host of either builder installs. Until the builders draw it, the review is
-a state a host can read and nothing on screen.
+host of either builder installs. The builders draw the review only for an
+editor its host gives a model, and the Studio gives its own none yet, so
+the browser gate holds no review; the part stands at the top of the
+properties pane, which a narrow screen shows alone and a person may hide,
+and hidden, nothing of the review is drawn while its run goes on.
 
 **What it forecloses.** Applying a model's words without this review, in
 either builder.

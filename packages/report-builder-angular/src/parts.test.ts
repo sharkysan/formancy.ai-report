@@ -16,7 +16,9 @@ import {
   editorText,
   REPORT_ATTRIBUTES,
   REPORT_PARTS,
+  scenarioModel,
   scenarioReport,
+  STAGE_REPORT_ID,
   WORKBENCH_CLASSES,
 } from '@formancy/report-builder-core'
 import { emptyReport } from '@formancy/report-spec'
@@ -125,6 +127,26 @@ async function languageHooks(): Promise<{ readonly parts: Set<string | null>; re
   }
 }
 
+/**
+ * The hooks of the builder given a model (0086), French chosen and the
+ * answer held of the scenario whose model writes an expression the
+ * compiler refuses: the part, its Ask, its live region, the review with
+ * its Apply, and the notes under it, which only a model's translation
+ * draws.
+ */
+async function translationHooks(): Promise<Set<string | null>> {
+  TestBed.resetTestingModule()
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === STAGE_REPORT_ID)
+  const script = scenario === undefined ? undefined : scenarioModel(scenario)
+  if (scenario === undefined || script === undefined) throw new Error('no scenario has a model whose answer is refused in part')
+  const mounted = await mountBuilder(createReportEditor(sessionOver(scenario.report()), { model: script.model }))
+  mounted.editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })
+  expect(await mounted.editor.askTranslation()).toEqual({ ok: true })
+  await mounted.settle()
+  const root = mounted.fixture.nativeElement as HTMLElement
+  return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
+}
+
 /** The data attributes of the root of a builder whose outline the person hid. */
 async function hiddenRoot(): Promise<string[]> {
   TestBed.resetTestingModule()
@@ -155,6 +177,9 @@ describe('the stylesheet’s hooks', () => {
     const languages = await languageHooks()
     expect(rendered.has('language')).toBe(false)
     for (const part of languages.parts) rendered.add(part)
+    // A model's translation is drawn only for an editor given a model (0086).
+    expect(rendered.has('translation')).toBe(false)
+    for (const part of await translationHooks()) rendered.add(part)
     expect(rendered).toEqual(new Set(REPORT_PARTS))
   })
 
