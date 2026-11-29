@@ -22,6 +22,7 @@ import { SETTINGS } from './settings.js'
 import { applyCommands, asSent, checkReport, describeFormat, listCommands, MAX_ANSWER_BYTES } from './tools.js'
 import type { LanguageVerdict } from './tools.js'
 import { missingWordsRequest, translationProposal } from './translation.js'
+import type { WordsLeft } from './translation.js'
 
 /**
  * Each tool's description, apart from its wiring. Exported and asserted,
@@ -68,8 +69,9 @@ export const TOOL_DEFINITIONS = {
     'Ask what a language a report declares still lacks, as Formancy Report asks a model for it: each word, and each expression that ' +
     'prints words, with no translation in that language, under a key of the request’s own -- w1, e1 -- with where it stands, an ' +
     'expression with the type it gives and the members it reads, which its translation must keep, and the language’s words so far, ' +
-    'for their register; beside it the briefing that says how to answer, and its digest. Also how many more are asked once these ' +
-    'land, the lists with no room left, and, in forPerson, the payment part’s words, which a person writes and are never asked. ' +
+    'for their register; beside it the briefing that says how to answer, and its digest. Also how many more are left -- asked once ' +
+    'these land, or, for the lists in noRoom, which have no room left, once a person makes room -- and, in forPerson, the payment ' +
+    'part’s words, which a person writes and are never asked. ' +
     'Call it once the language is added, answer the request as the briefing says, and pass the answer to propose_translation with ' +
     'the hash this answers.',
   propose_translation:
@@ -257,6 +259,8 @@ export function translationSteps(
 const WORD_MISSING = 'word-missing' satisfies DiagnosticCode
 const TRANSLATION_DIFFERS = 'translation-differs' satisfies DiagnosticCode
 const FOR_PERSON = 'forPerson' satisfies keyof LanguageVerdict
+/** The lists missing_words names as having no room left, by its answer's own key: what waits for a person to make room. */
+const NO_ROOM = 'noRoom' satisfies keyof WordsLeft
 
 /**
  * What somebody asks an agent to do with a report, each in the order that
@@ -323,15 +327,16 @@ export const PROMPTS = {
         '6. Call `missing_words` again, on the report `apply_commands` answered, and go on from step 3: what was left for later,',
         '   left empty or refused is asked again.',
         '   Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice,',
-        '   and nothing is left for later; otherwise go on from step 3. Name what you stopped at to the person,',
-        `   beside what ${FOR_PERSON} lists.`,
+        `   and nothing is left for later but what ${NO_ROOM} has no room for; otherwise go on from step 3.`,
+        `   Name what you stopped at to the person, beside what ${FOR_PERSON} lists, and what ${NO_ROOM} has no room for`,
+        '   as waiting until a person makes room in that list.',
         `7. If \`missing_words\` refuses the request as request-too-large, translate a few of the ${WORD_MISSING} diagnostics`,
         `   \`validate_report\` lists under ${language} by hand, with \`apply_commands\`: for a word,`,
         `   ${String(word)},`,
         `   and for an expression, ${String(expression)}. Then ask again.`,
         `8. Call \`validate_report\`. A ${TRANSLATION_DIFFERS} error means a translated expression prints another type or reads`,
-        `   other members than its source: write it again. Stop when nothing is listed under ${language} but what ${FOR_PERSON} names and what step 6 left to the person,`,
-        '   and name those to the person.',
+        `   other members than its source: write it again. Stop when nothing is listed under ${language} but what ${FOR_PERSON} names,`,
+        `   what step 6 left to the person and what ${NO_ROOM} has no room for, and name those to the person.`,
         shown,
       ]
     },

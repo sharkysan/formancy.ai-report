@@ -30,7 +30,12 @@
   it; and read again by [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md), under which report-server
   takes report-ai too, and held since by report-builder-core and
   report-server being the packages beside report-ai that take it, the
-  server calling of it its briefings and its bound alone
+  server calling of it its briefings and its bound alone; and read again
+  by [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md) (2026-11-29), under which report-mcp takes report-ai too,
+  held since by report-builder-core, report-server and report-mcp being
+  the packages beside report-ai that take it, report-mcp calling of it
+  the translation's request, reader and proposal, the briefing's digest
+  and its bound on places alone
 - **Date:** 2026-11-11
 - **Deciders:** Daniel Bacher
 - **Verified by:** the pages' suite, which CI's `test` job runs,

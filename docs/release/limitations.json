@@ -2465,7 +2465,7 @@
       ]
     },
     "0056": {
-      "reviewed": "sha256:c1ca8d13c532b78a772dd9d1867b33a6d91500e5b77ecdca89c818e1d68390c2",
+      "reviewed": "sha256:154a070da045a8238ee6cf580b3047f129e1a82ff3f69a4f9c77fd3ee1b8e74e",
       "limitations": [
         {
           "area": "release",
@@ -3701,7 +3701,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:2f9d7abcbd3ac3fb5e21c4c969e409d17cce004ce22dc621c8ecce9d4e3ecfab",
+      "reviewed": "sha256:ad344fa51c090e88a2fa1b511363a6c9ba6b42dd3ce543a70baf6f89df64537d",
       "limitations": [
         {
           "area": "editing",
@@ -3817,7 +3817,7 @@
       ]
     },
     "0088": {
-      "reviewed": "sha256:857c344e598ff978caa53fee1a2ce03f97dac6a46f767238fbf910475844e6ea",
+      "reviewed": "sha256:ec2df8cdd5e0557da397f677d04a36442ab373f71fedb84de33a1eea4afdf820",
       "limitations": [
         {
           "area": "release",
@@ -3938,7 +3938,7 @@
         },
         {
           "area": "editing",
-          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and nothing is left for later, and name those to the person, so a language an agent translated may still lack words a person writes.",
+          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and nothing is left for later but what a list has no room for, and name those to the person, what waits for room as waiting until a person makes room in that list, so a language an agent translated may still lack words a person writes or makes room for.",
           "heldBy": "packages/report-mcp/src/server.test.ts"
         }
       ]

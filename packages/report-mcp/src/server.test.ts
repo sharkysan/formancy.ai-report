@@ -14,7 +14,8 @@ import type { ReportMcpOptions } from './server.js'
 import { SETTINGS } from './settings.js'
 import { quotationOf, recordingFetch, STARTER_ASSETS, startReportServer } from './test-support.js'
 import type { RunningServer } from './test-support.js'
-import { applyCommands } from './tools.js'
+import { applyCommands, asSent } from './tools.js'
+import { missingWordsRequest } from './translation.js'
 
 /**
  * The server, driven through the real protocol by the SDK's own client
@@ -149,6 +150,8 @@ describe('the tools a client can see', () => {
     expect(TOOL_DEFINITIONS.missing_words).toContain('once the language is added')
     expect(TOOL_DEFINITIONS.missing_words).toContain('propose_translation with the hash this answers')
     expect(TOOL_DEFINITIONS.missing_words).toContain('forPerson')
+    // What a list has no room for is asked once a person makes room, not once these land: told it waits for the next batch, an agent would never stop (#120's final review, F1).
+    expect(TOOL_DEFINITIONS.missing_words).toContain('for the lists in noRoom, which have no room left, once a person makes room')
     expect(TOOL_DEFINITIONS.propose_translation).toContain('the hash missing_words answered')
     expect(TOOL_DEFINITIONS.propose_translation).toContain('stale-document')
     expect(TOOL_DEFINITIONS.propose_translation).toContain('It applies nothing')
@@ -371,6 +374,13 @@ describe('a translation through the protocol', () => {
     const report = added.structuredContent?.data?.report
     const asked = (await client.callTool({ name: 'missing_words', arguments: { report, language: 'fr-CH' } })) as Answer
     expect(asked.isError).toBeUndefined()
+    // What arrives is what the tool answers, whole: a registration that
+    // answered another tool's result, or dropped a part of the envelope,
+    // would hand a model a request report-ai never made (#120's final
+    // review, N1).
+    const sent = asSent(missingWordsRequest(report, 'fr-CH'))
+    expect(asked.content).toEqual(sent.content)
+    expect(asked.structuredContent).toEqual(sent.structuredContent)
     const { hash, request } = asked.structuredContent?.data as { hash: string; request: { words: readonly { key: string; source: string }[] } }
     // Every word written as itself but the second, whose space at its end is taken off: refused, that entry alone.
     const words = Object.fromEntries(request.words.map(({ key, source }, index) => [key, index === 1 ? source.trimEnd() : source]))
@@ -541,10 +551,25 @@ describe('the prompts a client can see', () => {
   test('tell a model translating a report to stop at what it left empty or saw refused twice, and to name those to the person', async () => {
     const said = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
     expect(said).toContain('Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice')
-    expect(said).toContain('and nothing is left for later; otherwise go on from step 3. Name what you stopped at to the person,')
-    expect(said).toContain('beside what forPerson lists')
-    expect(said).toContain('but what forPerson names and what step 6 left to the person')
+    expect(said).toContain('Name what you stopped at to the person, beside what forPerson lists')
+    expect(said).toContain('Stop when nothing is listed under fr-CH but what forPerson names,')
+    expect(said).toContain('what step 6 left to the person')
     expect(said).not.toContain('until it asks for nothing')
+  })
+
+  // While a list has no room, report-ai leaves its words for later and
+  // missing_words asks for none of them: a prompt that stopped only once
+  // nothing was left for later would never stop, and would send the agent
+  // to answer a request there is none of; step 8 would never stop either
+  // (#120's final review, F1). Both stop once nothing is left but what
+  // noRoom has no room for, which the agent names to the person as
+  // waiting for room.
+  test('tell a model translating a report to stop where a list has no room, and to name what waits for room to the person', async () => {
+    const said = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
+    expect(said).toContain('and nothing is left for later but what noRoom has no room for; otherwise go on from step 3.')
+    expect(said).toContain('beside what forPerson lists, and what noRoom has no room for')
+    expect(said).toContain('as waiting until a person makes room in that list')
+    expect(said).toContain('what step 6 left to the person and what noRoom has no room for, and name those to the person')
   })
 
   // A translation is keyed by the word's exact text, the one thing a model

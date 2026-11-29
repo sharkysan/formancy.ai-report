@@ -84,7 +84,7 @@ function withLanguage(report: ReportDefinition): { readonly report: ReportDefini
  * which lists them all (#120's review, N1).
  */
 const named = ({ kind, source, paths }: { readonly kind: string; readonly source: string; readonly paths: readonly string[] }) => {
-  // The payment part's place first, where the person writes the word, and then the others in document order (N4).
+  // The payment part's place first, where the person writes the word, and then the others in document order (#120's re-review, N4).
   const ordered = [...paths.filter((path) => path.startsWith('/paymentPart/')), ...paths.filter((path) => !path.startsWith('/paymentPart/'))]
   return { kind, source, places: ordered.slice(0, MAX_PLACES), otherPlaces: Math.max(0, paths.length - MAX_PLACES) }
 }
@@ -193,7 +193,7 @@ describe('missing_words', () => {
   // A language whose words an agent has written but for the slip's is one
   // with nothing to ask: told to answer an empty request, an agent would
   // spend a turn on nothing, or translate the slip to have something to say.
-  // So no request is answered, and no briefing to answer it under (N3).
+  // So no request is answered, and no briefing to answer it under (#120's review, N3).
   test('asks nothing of a language that lacks nothing an agent translates, and still names what a person writes', () => {
     const { report: added, locale } = withLanguage(INVOICE.report)
     let report = added
@@ -306,9 +306,9 @@ describe('missing_words', () => {
 
   // A payment-part word that stands in thousands of places was answered
   // with every place, which the request never carries, and took the answer
-  // past its bound for a report a save takes (N1): it is named by its first
+  // past its bound for a report a save takes (#120's review, N1): it is named by its first
   // MAX_PLACES places, the payment part's first, where the person writes
-  // it, though the walk meets it last (N4), and a count of the rest;
+  // it, though the walk meets it last (#120's re-review, N4), and a count of the rest;
   // validate_report lists every one.
   test('names a payment-part word by its first MAX_PLACES places and a count of the rest, however often it stands', () => {
     const { report, locale } = slipWordEverywhere(4_000)
@@ -348,7 +348,7 @@ describe('missing_words', () => {
       if (!outcome.ok) throw new Error(outcome.message)
       full = outcome.report
     }
-    // Nothing can be asked, and the language lacks words all the same: how many is said, and that none of them can be asked (N3).
+    // Nothing can be asked, and the language lacks words all the same: how many is said, and that none of them can be asked (#120's review, N3).
     const roomless = missingWordsRequest(full, locale)
     const left = requestOf(full, locale).later
     expect(left).toBeGreaterThan(0)

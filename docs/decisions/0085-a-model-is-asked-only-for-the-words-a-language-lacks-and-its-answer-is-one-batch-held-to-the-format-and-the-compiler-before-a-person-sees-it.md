@@ -132,8 +132,9 @@
   - **The start page.** `apps/pages/src/limits.test.ts` holds "No changes
     described in words in the builders" to report-ai's built
     `REQUEST_KINDS` being the translation alone, to no published package
-    but report-ai taking it -- since 0086 report-builder-core, and since
-    2026-11-29 report-mcp, each calling only the values its list names, the
+    but report-ai taking it -- since 0086 report-builder-core, since 0084
+    report-server, and since 2026-11-29 report-mcp, each calling only the
+    values its list names, the
     turn itself among none -- and to report-mcp's built `PROMPTS` being the
     two its last clause names; seen failing with `edit` written into the
     built list, and with a third prompt written into report-mcp's, and the

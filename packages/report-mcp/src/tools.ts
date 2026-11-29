@@ -211,7 +211,7 @@ type EInvoiceCode = Extract<DiagnosticCode, `e-invoice-${string}`>
 
 /**
  * Whose work fixes each diagnostic report-core names for an e-invoice,
- * wherever it stands (#116's review, N16, N5): the page's, `page`, which
+ * wherever it stands (#116's review, N16, and #120's review, N5): the page's, `page`, which
  * the agent writes, or a term's, `term`, which a person writes, and which
  * a refused save names for the person; every one today is the page's. `e-invoice-total-unprinted` stands at
  * `/eInvoice` for the invoice's own totals and under `/eInvoice/vat/` for

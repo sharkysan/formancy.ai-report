@@ -135,7 +135,7 @@ export interface PersonsWord {
 /** Where the payment part stands in a report's JSON, under the definition's own key. */
 const PAYMENT_PART = `/${'paymentPart' satisfies keyof ReportDefinition}/`
 
-/** `word` as an answer names it: the payment part's place first, where a person writes the word, though report-spec's walk meets it last (N4); then the others, in document order. */
+/** `word` as an answer names it: the payment part's place first, where a person writes the word, though report-spec's walk meets it last (#120's re-review, N4); then the others, in document order. */
 function named({ kind, source, paths }: MissingWord): PersonsWord {
   const ordered = [...paths.filter((path) => path.startsWith(PAYMENT_PART)), ...paths.filter((path) => !path.startsWith(PAYMENT_PART))]
   return { kind, source, places: ordered.slice(0, MAX_PLACES), otherPlaces: Math.max(0, paths.length - MAX_PLACES) }
@@ -163,12 +163,12 @@ export interface WordsLeft {
 function askedSaid(language: string, hash: string, asked: { readonly words: number; readonly expressions: number }, left: WordsLeft): string {
   const leftOut = leftOutSaid(left)
   if (asked.words + asked.expressions === 0) {
-    // Nothing can be asked and something is lacking only where a list has no room left: said as a language that lacks nothing, an agent would stop (N3).
+    // Nothing can be asked and something is lacking only where a list has no room left: said as a language that lacks nothing, an agent would stop (#120's review, N3).
     return left.later === 0
       ? `Nothing to ask: ${language} lacks no word an agent is asked for.${leftOut}`
       : `${language} lacks ${String(left.later)} words and expressions, none of which can be asked.${leftOut}`
   }
-  // What a list has no room for waits for a person to make room, not for the next batch (N2).
+  // What a list has no room for waits for a person to make room, not for the next batch (#120's re-review, N2).
   const until = left.noRoom.length === 0 ? 'asked once these land' : 'left until there is room for them, or until these land'
   const later = left.later === 0 ? '' : `, and ${String(left.later)} more are ${until}`
   return (
@@ -194,7 +194,7 @@ export interface WordsAnswerParts {
  * builds it the same way, and a member added here is a member it measures
  * (#120's re-review, F3). The request's JSON is read back, so that an agent
  * reads it as structure, and with its briefing and the briefing's digest;
- * where nothing is asked, neither (N3).
+ * where nothing is asked, neither (#120's review, N3).
  */
 export function wordsAnswer({ locale, hash, request, left, asked }: WordsAnswerParts): ToolResult {
   const data = {
@@ -311,7 +311,7 @@ function asText(answer: unknown): string {
  * request's keys; `proposeTranslation` holds each entry to the format and
  * the compiler against the report as given. Answered as the batch
  * `apply_commands` takes and its hash, with every entry refused, dropped or
- * left; a decline as one, whose reason, the agent's own, is not echoed (F2);
+ * left; a decline as one, whose reason, the agent's own, is not echoed (#120's review, F2);
  * or why the answer was not read. A proposal is never `ok: false` for a
  * refused entry: the proposal was made, and an entry refused is asked
  * again, as an edit applied is not for a diagnostic its report still gives

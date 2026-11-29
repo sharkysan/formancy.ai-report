@@ -49,18 +49,20 @@ rides in every `missing_words` answer, the one place every agent asked
 for the words reads. The translate prompt now leads through
 `missing_words`, the answer, `propose_translation` and `apply_commands`,
 asked again until all that is asked is what the agent left empty or saw
-refused the same way twice and nothing is left for later, which it names
-to the person beside the payment part's words, then `validate_report`, and a save where
+refused the same way twice and nothing is left for later but what a list
+has no room for, which it names to the person beside the payment part's
+words, what waits for room as waiting until a person makes room in that
+list, then `validate_report`, and a save where
 `save_draft` is registered. report-mcp
 now depends on report-ai, which brings nothing from npm it did not install
 already. After #116's review: a save refused for a total an e-invoice's XML
 holds and its page does not print no longer names a person, since
 printing it is the agent's work -- a category's total had been named for
-the person, the invoice's own for nobody, each of report-core's e-invoice
-codes now classified, so that a new one does not compile until it is --
-and the errors a person fixes
+the person, the invoice's own for nobody -- and the errors a person fixes
 in a refused save's data are `personErrors`, where they were `forPerson`,
-the name the words a person writes hold beside them. The start page's
+the name the words a person writes hold beside them; after #120's review,
+each of report-core's e-invoice codes is classified, so that a new one
+does not compile until it is. The start page's
 guard of "No changes described in words in the builders" now holds
 report-mcp to report-ai's translation too, by the values it calls.
 

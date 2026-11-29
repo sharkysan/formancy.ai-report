@@ -818,8 +818,9 @@ request, twice in a client that shows the text and the structure. The
 proof's guard of the places a word stands at misses a new optional key on
 a kind it has, which the buffer's slack, over a mebibyte, is left to
 take. An agent stops at the words it
-left empty or saw refused twice, and names them to the person, so a
-language it translated may still lack words a person writes.
+left empty or saw refused twice, and at those a list has no room for,
+and names them to the person, so a language it translated may still
+lack words a person writes or makes room for.
 
 ### Tax and invoicing law nobody here checks
 

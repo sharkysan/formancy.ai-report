@@ -1712,8 +1712,9 @@ apply_commands { report, commands, expectedHash }      the builders' registry (6
    ├─ the report moved ──▶ stale-document; nothing changes
    ▼
 the new report: missing_words again until it asks only for what the agent
-left empty or saw refused twice, named to the person, then validate_report,
-and save_draft where it is registered (6.25)
+left empty or saw refused twice, and leaves for later only what noRoom has
+no room for, each named to the person, then validate_report, and save_draft
+where it is registered (6.25)
 ```
 
 The agent is asked what a builder's model is asked and read by the same
