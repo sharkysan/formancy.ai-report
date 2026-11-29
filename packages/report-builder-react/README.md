@@ -282,7 +282,9 @@ jsdom with Testing Library and user-event:
   part gives -- its group, its live region, the review's region, each
   row's toggle and the word it shows, the columns -- to the catalogue's
   words in each language, read from the catalogue rather than the state,
-  nothing drawn without a model, and a toggle pressed counted on Apply.
+  nothing drawn without a model, a toggle pressed counted on Apply, and
+  Discard, and an undo that takes the review's language, sending the
+  keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).
 - **Images**: `image-chooser.test.tsx` gives the file input `files` and a
   `value` that behave as a browser's, where clearing the value empties the

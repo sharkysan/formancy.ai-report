@@ -310,11 +310,16 @@ class Driver {
     else this.focusFirstField()
   }
 
-  /** Waits until the scenario's model has come to rest: no run waits, or one waits on a turn the model holds. */
+  /**
+   * Waits until the scenario's model has come to rest: no run waits, or one
+   * waits on a turn the model holds. The script answers on the microtask
+   * queue and nothing in a run waits on a timer, so yielding a microtask at
+   * a time reaches the end; this package has no timers to wait on anyway.
+   */
   private async settle(): Promise<void> {
     for (let tick = 0; this.script !== undefined && !this.script.settled(this.state); tick += 1) {
-      if (tick === 100) throw new Error('the model’s run never came to rest')
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      if (tick === 1000) throw new Error('the model’s run never came to rest')
+      await Promise.resolve()
     }
   }
 

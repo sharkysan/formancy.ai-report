@@ -7,10 +7,13 @@
  *
  * The report and the model are the first scenario's that has one, so the
  * words are those both builders' scenarios review. Found by role and
- * accessible name, but for one read of the DOM: the word a toggle shows,
- * which its name holds and Testing Library cannot tell apart from it.
+ * accessible name, but for two reads of the DOM: the word a toggle shows,
+ * which its name holds and Testing Library cannot tell apart from it, and
+ * the form's first field, which has no name of its own to find it by.
+ * Discard, and an undo that takes the review's language away, each send
+ * the keyboard on rather than drop it on the page.
  */
-import { BUILDER_SCENARIOS, editorText, EDITOR_LOCALES, scenarioModel } from '@formancy/report-builder-core'
+import { BUILDER_SCENARIOS, editorText, EDITOR_LOCALES, scenarioModel, scenarioReport } from '@formancy/report-builder-core'
 import type { BuilderScenario, EditorState, TranslationReview } from '@formancy/report-builder-core'
 import { act, cleanup, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
@@ -78,5 +81,44 @@ describe('a model’s translation, in React', () => {
     await user.click(screen.getByRole('button', { name, pressed: false }))
     expect(screen.getByRole('button', { name, pressed: true })).toBe(document.activeElement)
     expect(screen.getByRole('button', { name: t('translation.apply', { count: 1 }) }).getAttribute('aria-disabled')).toBeNull()
+  })
+
+  // Discard takes its own button away with the review: the keyboard,
+  // dropped on the page, would leave the person nowhere; it goes to Ask,
+  // which the language still offers, and nothing reached the report.
+  test('forgets the review on Discard, the keyboard on Ask', async () => {
+    const t = editorText('en')
+    const { editor, user, session } = mount(scenario.report(), 'en', undefined, undefined, scenarioModel(scenario))
+    act(() => void editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))
+    await user.click(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    const heading = t('translation.heading', { language: nameOf(editor.state(), 'fr-CH'), count: 4 })
+    await screen.findByRole('region', { name: heading })
+    await user.click(screen.getByRole('button', { name: t('translation.discard') }))
+    expect(screen.queryByRole('region', { name: heading })).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    expect(session.revision()).toBe(0)
+  })
+
+  // An undo that takes the language away takes its review with it, the
+  // toggle the keyboard stood on among it, and the report is back in its
+  // own language, where there is no Ask, no Apply and no switch: the
+  // keyboard goes to the first field, never the page, and the part says
+  // what became of the review.
+  test('sends the keyboard to the first field when an undo takes the language and its review', async () => {
+    const t = editorText('en')
+    const { editor, user } = mount(scenarioReport(), 'en', undefined, undefined, scenarioModel(scenario))
+    act(() => void editor.dispatch({ type: 'setProperty', key: '/translations/-', value: 'fr-CH' }))
+    act(() => void editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))
+    const language = nameOf(editor.state(), 'fr-CH')
+    await user.click(screen.getByRole('button', { name: t('translation.ask', { count: 4 }) }))
+    await screen.findByRole('region', { name: t('translation.heading', { language, count: 4 }) })
+    const row = editor.state().translation?.review?.rows[0]
+    if (row === undefined) throw new Error('no row is held for review')
+    act(() => screen.getByRole('button', { name: t('translation.acceptOne', { text: row.text, source: row.source }) }).focus())
+    await user.keyboard('{Control>}z{/Control}')
+    expect(screen.queryByRole('combobox', { name: t('language.label') })).toBeNull()
+    expect(screen.getByRole('status', { name: t('translation.label') }).textContent).toBe(t('translation.status.removed', { language }))
+    const form = screen.getByRole('form', { name: editor.state().properties.heading })
+    expect(document.activeElement).toBe(form.querySelector('input, select, textarea'))
   })
 })

@@ -647,8 +647,11 @@ describe('a model’s translation, in the Studio', () => {
     const blank = workspace.open('blank').editor
     const translation = (): TranslationState => blank.state().translation as TranslationState
 
+    // The blank report's editor drawn, its title in its field: the Preview it prints is the walk's to hold, not this test's.
     await user.selectOptions(screen.getByRole('combobox', { name: 'Starter' }), 'blank')
-    await printed('blank', 'preview', 'Preview: printed.')
+    await waitFor(() =>
+      expect(within(editor()).getByRole<HTMLInputElement>('textbox', { name: words('field.title') }).value).toBe(blank.state().document.title),
+    )
     await user.type(within(editor()).getByRole('textbox', { name: words('field.addLanguage') }), 'fr-CH')
     await user.tab()
     await user.selectOptions(await within(editor()).findByRole('combobox', { name: words('language.label') }), 'fr-CH')

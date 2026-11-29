@@ -119,8 +119,10 @@
     the model. Each builder's `translation.test` holds the part's group,
     its live region, the review's region, each toggle and the word it
     shows, and the columns, to the catalogue's words in each language, read
-    from the catalogue and not from the state, and nothing drawn without a
-    model; the Angular builder's `parts.test.ts` the parts it renders, a
+    from the catalogue and not from the state, nothing drawn without a
+    model, Discard sending the keyboard to Ask, and an undo that takes the
+    language and its review sending it to the first field; the Angular
+    builder's `parts.test.ts` the parts it renders, a
     review held among them, to `REPORT_PARTS`. `css.test.ts` holds the
     part's unavailable buttons to an unavailable tool, hovered or not, and
     an accepted row's toggle to a run's pressed button; `text.test.ts`
@@ -134,6 +136,25 @@
     both draw on a server of a held review, from the tarballs, to
     report-builder-core's README. The browser gate compares no state with a
     review held: the Studio's editors have no model yet.
+  - **The builders' half, seen failing on 29 November 2026**, each fault
+    planted in the source and the file put back: the keyboard left on the
+    page's body once the part's button it stood on went, in React and in
+    Angular (the four scenarios in each, at Apply, Stop and Review again,
+    and each builder's Discard and undo cases); a row's focus selecting
+    nothing, in React (the first scenario); a toggle named by its text
+    alone, in React (each language's naming case, the accepted and the
+    undo cases, and three scenarios); the toggle's word typed in English,
+    in React (the Swiss German and Swiss French naming cases); the part's
+    live region left unnamed, in Angular (each language's naming case, the
+    undo case and the four scenarios); the notes' hook dropped, in Angular
+    (`parts.test.ts`); a script that answers past its list (the decline's
+    scenario in the core, in each language); a model's unavailable button
+    left out of the unavailable tool's rule, and an accepted toggle drawn
+    otherwise than a run's pressed button (one `css.test.ts` case each); a
+    toggle's word its name does not hold (`text.test.ts`); and a toggle in
+    React with no name and no word, built and drawn in the Studio, where
+    the two trees differed with the review held and the journey's case
+    found the button unnamed.
 
 ## Context
 

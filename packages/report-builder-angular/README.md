@@ -268,7 +268,9 @@ runs.
   part gives -- its group, its live region, the review's region, each
   row's toggle and the word it shows, the columns -- to the catalogue's
   words in each language, read from the catalogue rather than the state,
-  nothing drawn without a model, and a toggle pressed counted on Apply.
+  nothing drawn without a model, a toggle pressed counted on Apply, and
+  Discard, and an undo that takes the review's language, sending the
+  keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).
 - **The dependency closure:** the manifest, the installed tree and every
   import the published entry reaches. No React anywhere, and nothing imported
