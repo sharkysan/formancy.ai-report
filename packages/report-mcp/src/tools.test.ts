@@ -1,10 +1,10 @@
-import { describeCommands, diagnose, languageDiagnostics, reportFacts } from '@formancy/report-core'
+import { describeCommands, diagnose, DIAGNOSTIC_CODES, languageDiagnostics, reportFacts } from '@formancy/report-core'
 import { INVOICE, STARTERS, QUOTATION } from '@formancy/report-corpus'
 import { MAX_REPORT_BYTES, reportHash, reportWords, wordExpressionSites } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { quotationOf } from './test-support.js'
-import { applyCommands, checkReport, describeFormat, listCommands } from './tools.js'
+import { applyCommands, checkReport, describeFormat, E_INVOICE_DIAGNOSTICS, listCommands } from './tools.js'
 import type { ToolResult } from './tools.js'
 
 /**
@@ -244,6 +244,17 @@ describe('apply_commands', () => {
     const result = applyCommands({ reportSpecVersion: '9' }, [{ command: 'setTitle', args: ['Offerte'] }])
     expect(result.ok).toBe(false)
     expect(result.data).toEqual({ valid: false, errors: [expect.objectContaining({ code: 'unsupported-version' })] })
+  })
+})
+
+describe('an e-invoice’s diagnostics', () => {
+  // Whose work fixes an e-invoice's diagnostic decides whether a refused
+  // save names it for a person (N16): a code report-core adds that the
+  // table does not hold would be named for whoever its path says, the
+  // page's work handed to a person or the reverse. Every one is held,
+  // enumerated from report-core's own list (#117's review, N5).
+  test('are each classified, every one report-core names', () => {
+    expect(Object.keys(E_INVOICE_DIAGNOSTICS).toSorted()).toEqual(DIAGNOSTIC_CODES.filter((code) => code.startsWith('e-invoice-')).toSorted())
   })
 })
 

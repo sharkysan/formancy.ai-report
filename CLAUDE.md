@@ -645,16 +645,21 @@ leaves them out
 ([0089](docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)).
 `translation.ts`'s `missing_words` answers report-ai's
 `translationRequest` for a language the report declares, its JSON read
-back, with the briefing and its digest, `later`, `noRoom`, `forPerson`
-and the report's hash, and `propose_translation` reads an agent's answer
+back, with the briefing and its digest, `later`, `noRoom`, `forPerson`,
+each payment-part word by its first `MAX_PLACES` places and a count of the
+rest, and the report's hash, held to `MAX_WORDS_ANSWER_BYTES`, derived
+from report-ai's bound so that every request it sends is answered whole,
+and `propose_translation` reads an agent's answer
 by report-ai's `readAnswer` and `checkTranslation` against the request
 made again of the report whose hash it is given, refused
 `stale-document` otherwise, into `proposeTranslation`'s commands, which
 `apply_commands` takes with the hash it answers, never `ok: false` for a
-refused entry; both held to `MAX_ANSWER_BYTES`, now `tools.ts`'s, and a
-request past `MAX_MODEL_REQUEST_BYTES` refused as report-ai refuses it;
-the translate prompt leads through them, `save_draft` named only where it
-is registered (0085, 0088). It stands on report-spec,
+refused entry, a decline answered without its reason, the proposal held
+to `MAX_ANSWER_BYTES`, now `tools.ts`'s, and a request past
+`MAX_MODEL_REQUEST_BYTES` refused as report-ai refuses it; the translate
+prompt leads through them, stops at what the agent left empty or saw
+refused twice, and names `save_draft` only where it is registered (0085,
+0088). It stands on report-spec,
 report-core, report-ai, the runtime, the renderer, the SDK at exactly 1.32.2, zod at
 exactly 4.6.7 and pdfjs-dist at exactly 6.4.299, which
 `scripts/mirrored-pdfjs.test.mjs` holds to the corpus's; `main.ts`

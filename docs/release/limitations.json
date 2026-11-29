@@ -3748,7 +3748,7 @@
       ]
     },
     "0088": {
-      "reviewed": "sha256:f219e08b62cbce8f739515116112ecad914b2c2ad9c1e3f8b0edabc4e3812406",
+      "reviewed": "sha256:c7a0f7bbf87bb192c5201581d516bf58bc49badcddb6d6babb3754a7375b6ba2",
       "limitations": [
         {
           "area": "release",
@@ -3845,11 +3845,11 @@
         },
         {
           "area": "editing",
-          "says": "missing_words answers report-ai's briefing beside every request, 2,084 bytes of JSON, twice in a client that shows an answer's text and its structure."
+          "says": "missing_words answers report-ai's briefing beside every request it asks, twice in a client that shows an answer's text and its structure."
         },
         {
           "area": "editing",
-          "says": "An answer of missing_words or propose_translation past MAX_ANSWER_BYTES, 256 KiB of its data as JSON, is refused whole: a proposal of long texts comes to nothing until the agent answers fewer keys at once, and missing_words lists every place a payment-part word stands, which the request never carries, so a report whose slip's word stands in some thousands of runs is refused, 4,000 runs in a report of 149,854 bytes answering 287,454 for a request of 3,923, and its words are translated by hand.",
+          "says": "A proposal whose data is past MAX_ANSWER_BYTES, 256 KiB as JSON, is refused whole, so a proposal of long texts comes to nothing until the agent answers fewer keys at once; missing_words answers every request report-ai sends, under a bound derived from report-ai's and from the largest the format lets stand beside it, which reaches megabytes only for a payment part at the format's limits and stays within the SDK's stdio bound.",
           "heldBy": "packages/report-mcp/src/translation.test.ts"
         },
         {
@@ -3859,8 +3859,18 @@
         },
         {
           "area": "data",
-          "says": "missing_words hands a coding agent's own model what report-ai's request hands a host's model -- the template's words, where each stands by its components' and columns' ids, and the language's words so far -- under the terms of whichever provider the agent's client uses.",
+          "says": "missing_words hands a coding agent's own model what report-ai's request hands a host's model -- the template's words, where each stands by its components' and columns' ids, and the language's words so far -- and forPerson besides, the payment part's words with their first places, from the report the agent passed in, under the terms of whichever provider the agent's client uses.",
           "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "missing_words and propose_translation name a payment-part word by its first places, as many as report-ai names a request entry by, and a count of the rest, so the person is sent to validate_report, which lists every place, to find the others.",
+          "heldBy": "packages/report-mcp/src/translation.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The translate prompt has an agent stop once missing_words asks only for what it left empty, as the briefing tells it to leave a word it is unsure of, or what was refused the same way twice, and name those to the person, so a language an agent translated may still lack words a person writes.",
+          "heldBy": "packages/report-mcp/src/server.test.ts"
         }
       ]
     },

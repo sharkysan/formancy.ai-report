@@ -22,8 +22,8 @@ export { applyCommands, checkReport, describeFormat, listCommands, MAX_ANSWER_BY
 export type { ToolResult, Verdict } from './tools.js'
 export { MAX_CHECK_PAGES, RENDER_CHECK_REFUSALS, renderCheck } from './render.js'
 export type { CheckedPage, RenderCheckInput, RenderCheckRefusal } from './render.js'
-export { missingWordsRequest, TRANSLATION_REFUSALS, translationProposal } from './translation.js'
-export type { TranslationRefusal } from './translation.js'
+export { MAX_WORDS_ANSWER_BYTES, missingWordsRequest, TRANSLATION_REFUSALS, translationProposal } from './translation.js'
+export type { PersonsWord, TranslationRefusal } from './translation.js'
 export { listTemplates, MCP_ROUTES, readDraft, saveDraft, whoAmI } from './drafts.js'
 
 export { createReportMcpServer, PACKAGE_VERSION, PROMPTS, SERVER_TOOLS, TOOL_DEFINITIONS } from './server.js'

@@ -70,6 +70,33 @@ export interface LanguageVerdict {
   readonly forPerson: readonly MissingWord[]
 }
 
+/**
+ * What the protocol carries of an answer, in both its readings: the text a
+ * model reads, the summary and the data's JSON with no indentation, and the
+ * structure a client parses (formancy.ai 0112) -- a refusal `isError`, an
+ * edit applied never (0088, 2026-11-27). `server.ts` answers every tool
+ * with it, and a bound on what an answer may cost, as the SDK sends it,
+ * measures it.
+ */
+export function asSent({ ok, applied, summary, data }: ToolResult): {
+  content: { type: 'text'; text: string }[]
+  structuredContent: Record<string, unknown>
+  isError?: boolean
+} {
+  return {
+    content: [
+      {
+        type: 'text',
+        text: `${summary}
+
+${JSON.stringify(data)}`,
+      },
+    ],
+    structuredContent: { ok, summary, data },
+    ...(ok || applied === true ? {} : { isError: true }),
+  }
+}
+
 /** How many of `found` are errors, and how many warnings, in words. */
 function counted(found: readonly Diagnostic[]): string {
   const errors = found.filter(({ severity }) => severity === 'error').length
@@ -86,8 +113,9 @@ export const bytesOf = (report: unknown): number => new TextEncoder().encode(JSO
 
 /**
  * The most bytes the data of an answer that is no report may have as JSON
- * -- a render check's lines, a translation's request or its proposal --
- * measured as `bytesOf` measures a report: the bound the report itself is
+ * -- a render check's lines, a translation's proposal; missing_words is
+ * held to a bound of its own, derived from report-ai's -- measured as
+ * `bytesOf` measures a report: the bound the report itself is
  * held to, so that such data is no larger than the largest report an agent
  * may send, though a client may show it twice, as the text and as the
  * structure, as it does an edit's report (0088, 0089). Past it the answer
@@ -184,19 +212,30 @@ function judged(report: unknown): { readonly result: ToolResult; readonly accept
 /** Where the e-invoice's terms stand in a report's JSON, under the definition's own key: a person's to write, as the payment part is (0044). */
 const E_INVOICE = `/${'eInvoice' satisfies keyof ReportDefinition}/`
 
+/** The diagnostics report-core names for an e-invoice, by the prefix every one of their codes has. */
+type EInvoiceCode = Extract<DiagnosticCode, `e-invoice-${string}`>
+
 /**
- * What report-core says of the page that prints an e-invoice, wherever it
- * stands: a total the XML holds that no text or table prints -- at
- * `/eInvoice` for the invoice's own totals, under `/eInvoice/vat/` for a
- * category's. It is fixed by printing the total, the page's and the
- * agent's work, and by no term a person writes, so it is never named for
- * the person (#116's review, N16).
+ * Whose work fixes each diagnostic report-core names for an e-invoice,
+ * wherever it stands (#116's review, N16, N5): the page's, the agent's,
+ * or none of them a person's. `e-invoice-total-unprinted` stands at
+ * `/eInvoice` for the invoice's own totals and under `/eInvoice/vat/` for
+ * a category's, and is fixed by printing the total; `e-invoice-format-differs`
+ * stands at the run that prints it otherwise. Typed over every such code,
+ * so a code report-core adds does not compile here until somebody says
+ * whose it is, and exported for the guard that enumerates them.
  */
-const UNPRINTED_TOTAL = 'e-invoice-total-unprinted' satisfies DiagnosticCode
+export const E_INVOICE_DIAGNOSTICS: { readonly [C in EInvoiceCode]: 'page' } = {
+  'e-invoice-total-unprinted': 'page',
+  'e-invoice-format-differs': 'page',
+}
+
+/** Whether `code` is one of the e-invoice's that the page fixes, by the table above, and never by its key's lookup on any object. */
+const ofThePage = (code: DiagnosticCode): boolean => Object.hasOwn(E_INVOICE_DIAGNOSTICS, code)
 
 /** Whether `found`, a diagnostic of the report's own, is an error a person fixes: one in the payment part, or at one of the e-invoice's terms. */
 const forAPerson = ({ severity, code, path }: Diagnostic): boolean =>
-  severity === 'error' && (inPaymentPart(path) || (path.startsWith(E_INVOICE) && code !== UNPRINTED_TOTAL))
+  severity === 'error' && (inPaymentPart(path) || (path.startsWith(E_INVOICE) && !ofThePage(code)))
 
 /** The diagnostic a language gives for each word it lacks: an error of a draft being translated, which a save takes. */
 const WORD_MISSING = 'word-missing' satisfies DiagnosticCode

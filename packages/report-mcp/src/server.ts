@@ -19,8 +19,8 @@ import { z } from 'zod'
 import { listTemplates, readDraft, saveDraft, whoAmI } from './drafts.js'
 import { MAX_CHECK_PAGES, renderCheck } from './render.js'
 import { SETTINGS } from './settings.js'
-import { applyCommands, checkReport, describeFormat, listCommands, MAX_ANSWER_BYTES } from './tools.js'
-import type { LanguageVerdict, ToolResult } from './tools.js'
+import { applyCommands, asSent, checkReport, describeFormat, listCommands, MAX_ANSWER_BYTES } from './tools.js'
+import type { LanguageVerdict } from './tools.js'
 import { missingWordsRequest, translationProposal } from './translation.js'
 
 /**
@@ -138,26 +138,8 @@ const RESULT_SHAPE = {
   data: z.unknown().describe('The part an agent acts on.'),
 }
 
-/**
- * Both readings of an answer: the text a model reads, and the structure a
- * client parses without pulling JSON out of a string. The text's JSON has
- * no indentation, since a report is the largest thing in it and a model
- * needs no white space to read it. A refusal is `isError`, an answer to act
- * on, never a thrown error; an edit applied is not, though it is not `ok`
- * (0088, 2026-11-27): MCP's `isError` says the call ended in an error, and
- * a client may fold such an answer's content away.
- */
-function respond({ ok, applied, summary, data }: ToolResult): {
-  content: { type: 'text'; text: string }[]
-  structuredContent: Record<string, unknown>
-  isError?: boolean
-} {
-  return {
-    content: [{ type: 'text', text: `${summary}\n\n${JSON.stringify(data)}` }],
-    structuredContent: { ok, summary, data },
-    ...(ok || applied === true ? {} : { isError: true }),
-  }
-}
+/** An answer as the protocol carries it, `tools.ts`'s `asSent`: so that what a tool is bounded by and what it sends are one shape. */
+const respond = asSent
 
 /**
  * Every tool that needs nothing: it changes nothing anywhere and reaches
@@ -341,14 +323,16 @@ export const PROMPTS = {
         '4. Call `propose_translation` with the report, the language, your answer and the hash `missing_words` answered. It answers the',
         '   commands that stand and the expectedHash they are applied with, and each entry it refused or dropped, with why.',
         '5. Call `apply_commands` with those commands, as they are, and that expectedHash.',
-        '6. Call `missing_words` again, on the report `apply_commands` answered, and go on from step 3 until it asks for nothing: what',
-        '   was refused, left empty or left for later is asked again.',
+        '6. Call `missing_words` again, on the report `apply_commands` answered, and go on from step 3: what was left for later,',
+        '   left empty or refused is asked again.',
+        '   Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice,',
+        `   and name those to the person, beside what ${FOR_PERSON} lists.`,
         `7. If \`missing_words\` refuses the request as request-too-large, translate a few of the ${WORD_MISSING} diagnostics`,
         `   \`validate_report\` lists under ${language} by hand, with \`apply_commands\`: for a word,`,
         `   ${String(word)},`,
         `   and for an expression, ${String(expression)}. Then ask again.`,
         `8. Call \`validate_report\`. A ${TRANSLATION_DIFFERS} error means a translated expression prints another type or reads`,
-        `   other members than its source: write it again. Stop when nothing is listed under ${language} but what ${FOR_PERSON} names,`,
+        `   other members than its source: write it again. Stop when nothing is listed under ${language} but what ${FOR_PERSON} names and what step 6 left to the person,`,
         '   and name those to the person.',
         shown,
       ]

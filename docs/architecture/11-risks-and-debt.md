@@ -780,12 +780,17 @@ reviews it, since the agent applies the commands itself. The template's
 words leave for whichever provider the agent's client uses. The request is
 made again of the report each call is given and an answer read only
 against the report whose hash `missing_words` answered, so an agent that
-edited the report between the two asks again. Every answer of
-`missing_words` lists each place a payment-part word stands, which the
-request never carries, so a report whose slip's word stands in some
-thousands of runs is refused `answer-too-large` though report-ai would ask
-a model its request: measured on 29 November 2026, 4,000 runs in a report
-of 149,854 bytes asked 3,923 bytes and answered 287,454.
+edited the report between the two asks again. Every request report-ai
+sends a model is answered whole: `missing_words` is held to a bound
+derived from report-ai's and from the largest the format lets stand
+beside the request, as the protocol sends it, a payment-part word named
+by its first `MAX_PLACES` places and a count of the rest. That bound reaches
+megabytes only for a payment part at the format's limits, and stays
+within the SDK's stdio bound, which `translation.test.ts` holds; what an
+ordinary answer costs a model's context is its request, twice in a client
+that shows the text and the structure. An agent stops at the words it
+left empty or saw refused twice, and names them to the person, so a
+language it translated may still lack words a person writes.
 
 ### Tax and invoicing law nobody here checks
 

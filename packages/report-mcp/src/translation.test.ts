@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import {
   briefingDigest,
   checkTranslation,
   MAX_MODEL_REQUEST_BYTES,
+  MAX_PLACES,
   proposeTranslation,
   readAnswer,
   translationBriefing,
@@ -12,21 +14,29 @@ import type { TranslationAnswer, TranslationRequest } from '@formancy/report-ai'
 import { addLanguage, languageDiagnostics, MAX_BATCH_COMMANDS, missingWords, translateExpression, translateWord } from '@formancy/report-core'
 import { INVOICE, QUOTATION, SALES_REPORT, STARTERS } from '@formancy/report-corpus'
 import {
+  emptyReport,
+  MAX_EXPRESSION_LENGTH,
   MAX_INLINES,
-  MAX_REPORT_BYTES,
   MAX_TEXT_LENGTH,
   MAX_WORDS,
   reportHash,
   reportIn,
   reportWords,
-  validateReport,
   wordExpressionSites,
 } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
-import { applyCommands, bytesOf, MAX_ANSWER_BYTES } from './tools.js'
+import { applyCommands, asSent, bytesOf, MAX_ANSWER_BYTES } from './tools.js'
 import type { ToolResult } from './tools.js'
-import { missingWordsRequest, translationProposal, withinAnswer } from './translation.js'
+import {
+  LONGEST_PLACE,
+  MAX_WORDS_ANSWER_BYTES,
+  missingWordsRequest,
+  translationProposal,
+  withinAnswer,
+  WORDS_ENVELOPE_BYTES,
+  wordsEnvelope,
+} from './translation.js'
 
 /**
  * `missing_words` and `propose_translation` as plain functions (0085,
@@ -64,6 +74,19 @@ function withLanguage(report: ReportDefinition): { readonly report: ReportDefini
   return { report: added.report, locale }
 }
 
+/**
+ * A payment-part word as missing_words and propose_translation name it:
+ * its kind, its source, the first MAX_PLACES of the places report-core
+ * finds it at, and how many more -- every place being validate_report's,
+ * which lists them all (#117's review, N1).
+ */
+const named = ({ kind, source, paths }: { readonly kind: string; readonly source: string; readonly paths: readonly string[] }) => ({
+  kind,
+  source,
+  places: paths.slice(0, MAX_PLACES),
+  otherPlaces: Math.max(0, paths.length - MAX_PLACES),
+})
+
 /** report-ai's request for `locale` in `report`, as the builders' run makes it. */
 function requestOf(report: ReportDefinition, locale: string): TranslationRequest {
   const made = translationRequest(report, locale)
@@ -84,7 +107,7 @@ interface Asked {
   }
   readonly later: number
   readonly noRoom: readonly string[]
-  readonly forPerson: readonly { readonly kind: string; readonly source: string; readonly at: string }[]
+  readonly forPerson: readonly { readonly kind: string; readonly source: string; readonly places: readonly string[]; readonly otherPlaces: number }[]
 }
 
 interface Proposed {
@@ -127,7 +150,7 @@ describe('missing_words', () => {
         request: JSON.parse(request.user) as unknown,
         later: request.later,
         noRoom: request.noRoom,
-        forPerson: request.forPerson,
+        forPerson: request.forPerson.map(named),
       })
     }
   })
@@ -159,15 +182,16 @@ describe('missing_words', () => {
     ])
     expect(inPart.size).toBeGreaterThan(0)
     expect([...asked.request.words, ...asked.request.expressions].filter(({ source }) => inPart.has(source))).toEqual([])
-    expect(asked.forPerson).toEqual(missingWords(report, locale).paymentPart)
+    expect(asked.forPerson).toEqual(missingWords(report, locale).paymentPart.map(named))
     expect(asked.forPerson.map(({ source }) => source)).toEqual(['Rechnung '])
-    expect(result.summary).toContain('"Rechnung "')
+    expect(result.summary).toContain('forPerson')
     expect(result.summary).toContain('a person writes')
   })
 
   // A language whose words an agent has written but for the slip's is one
   // with nothing to ask: told to answer an empty request, an agent would
   // spend a turn on nothing, or translate the slip to have something to say.
+  // So no request is answered, and no briefing to answer it under (N3).
   test('asks nothing of a language that lacks nothing an agent translates, and still names what a person writes', () => {
     const { report: added, locale } = withLanguage(INVOICE.report)
     let report = added
@@ -178,9 +202,10 @@ describe('missing_words', () => {
     }
     const result = missingWordsRequest(report, locale)
     expect(result.ok).toBe(true)
-    expect(dataOf<Asked>(result).request.words).toEqual([])
+    expect(result.data).not.toHaveProperty('request')
+    expect(result.data).not.toHaveProperty('briefing')
     expect(result.summary).toContain('Nothing to ask')
-    expect(result.summary).toContain('"Rechnung "')
+    expect(result.summary).toContain('forPerson')
   })
 
   // report-ai throws a RangeError for a language the report declares no
@@ -197,43 +222,54 @@ describe('missing_words', () => {
     expect(own.summary).toContain("the report's own language")
   })
 
-  // What a request report-ai still sends can bring past the bound an
-  // answer is held to is what stands beside it: every place a payment-part
-  // word stands, in forPerson, which the request never carries. Measured on
-  // 29 November 2026, a request at its own bound left the answer below
-  // this one in every shape tried, so the briefing alone does not (0088).
-  // At the bound the answer is answered whole, and a byte past it refused
-  // whole, the request the same small one both times: never cut, which
-  // would drop a place the person is told, and never sent past what a
-  // client is told.
-  test('answers missing_words at exactly MAX_ANSWER_BYTES and refuses it a byte past, for a request report-ai still sends', () => {
-    const bytesAt = (runs: number, pad = 8): number => {
-      const { report, locale } = slipWordEverywhere(runs, pad)
-      return answerBytes(missingWordsRequest(report, locale))
-    }
-    // A run's place costs about the same each time, so the runs are counted to land within a word's length of the bound, and the word lands it on it.
-    const step = MAX_INLINES * 10
-    const per = (bytesAt(2 * step) - bytesAt(step)) / step
-    const runs = step + Math.floor((MAX_ANSWER_BYTES - bytesAt(step) - MAX_TEXT_LENGTH / 2) / per)
-    const pad = 8 + MAX_ANSWER_BYTES - bytesAt(runs)
-    expect(pad).toBeGreaterThan(8)
-    expect(pad).toBeLessThanOrEqual(MAX_TEXT_LENGTH)
-    const within = slipWordEverywhere(runs, pad)
-    const past = slipWordEverywhere(runs, pad + 1)
-    for (const { report, locale } of [within, past]) {
-      expect(validateReport(report).valid).toBe(true)
-      expect(bytesOf(report)).toBeLessThanOrEqual(MAX_REPORT_BYTES)
-      const made = translationRequest(report, locale)
-      expect(made.ok && made.request.bytes).toBeLessThan(MAX_MODEL_REQUEST_BYTES / 8)
-    }
-    const answered = missingWordsRequest(within.report, within.locale)
-    expect(answered.ok).toBe(true)
-    expect(bytesOf(answered.data)).toBe(MAX_ANSWER_BYTES)
-    const refused = missingWordsRequest(past.report, past.locale)
-    expect(refused.ok).toBe(false)
-    expect(dataOf<Refusal>(refused).refusal).toMatchObject({ code: 'answer-too-large', bytes: MAX_ANSWER_BYTES + 1, max: MAX_ANSWER_BYTES })
-    expect(refused.summary).toContain('forPerson')
-    expect(refused.summary).toContain('validate_report')
+  // The largest request report-ai sends a model -- a plain report of 26
+  // runs, its longest body exactly MAX_MODEL_REQUEST_BYTES, the reviewer's
+  // shape of #117 -- is answered whole: held to MAX_ANSWER_BYTES, the bound
+  // of a render check's data, its answer was refused, though report-ai
+  // would ask a model the very request (F1). The bound missing_words is
+  // held to is derived from report-ai's, so the two cannot disagree.
+  test('answers the largest request report-ai sends whole, within the bound derived from report-ai’s', () => {
+    const { report, locale } = atTheRequestBound()
+    expect(requestOf(report, locale).bytes).toBe(MAX_MODEL_REQUEST_BYTES)
+    const result = missingWordsRequest(report, locale)
+    expect(result.ok).toBe(true)
+    expect(bytesOf(result.data)).toBeGreaterThan(MAX_ANSWER_BYTES)
+    expect(bytesOf(asSent(result))).toBeLessThanOrEqual(MAX_WORDS_ANSWER_BYTES)
+  })
+
+  // The bound is report-ai's request, which the answer holds twice, as the
+  // structure and inside the text, each no longer than the body report-ai
+  // measures, and everything else the answer holds at the largest the
+  // format allows, as the SDK sends it: a bound typed here would one day
+  // disagree with report-ai's, and refuse a request it sends. And it is
+  // within what the transport carries, so that no answer it allows ends a
+  // client's session (0088).
+  test('derives its bound from report-ai’s and the largest envelope, within what the transport carries', () => {
+    expect(MAX_WORDS_ANSWER_BYTES).toBe(2 * MAX_MODEL_REQUEST_BYTES + WORDS_ENVELOPE_BYTES)
+    // Worked out from two small answers as the bin starts, it is the largest answer built whole.
+    expect(WORDS_ENVELOPE_BYTES).toBe(wordsEnvelope(Math.max(MAX_TEXT_LENGTH, MAX_EXPRESSION_LENGTH)))
+    expect(WORDS_ENVELOPE_BYTES).toBeGreaterThan(2 * bytesOf(translationBriefing()))
+    expect(MAX_WORDS_ANSWER_BYTES).toBeLessThanOrEqual(STDIO_DEFAULT_MAX_BUFFER_SIZE)
+    // The longest place is the format's, derived from its bounds: no word of any report the corpus holds stands deeper.
+    const places = STARTERS.flatMap(({ report }) => [...reportWords(report), ...wordExpressionSites(report)].map(({ path }) => path))
+    expect(places.length).toBeGreaterThan(100)
+    expect(Math.max(...places.map((path) => path.length))).toBeLessThanOrEqual(LONGEST_PLACE.length)
+  })
+
+  // A payment-part word that stands in thousands of places was answered
+  // with every place, which the request never carries, and took the answer
+  // past its bound for a report a save takes (N1): it is named by its first
+  // MAX_PLACES places, as the request names an entry, and a count of the
+  // rest; validate_report lists every one.
+  test('names a payment-part word by its first MAX_PLACES places and a count of the rest, however often it stands', () => {
+    const { report, locale } = slipWordEverywhere(4_000)
+    const [slip] = missingWords(report, locale).paymentPart
+    expect(slip?.paths).toHaveLength(4_001)
+    const result = missingWordsRequest(report, locale)
+    expect(result.ok).toBe(true)
+    expect(dataOf<Asked>(result).forPerson).toEqual([
+      { kind: 'word', source: 'Rechnung ', places: slip?.paths.slice(0, MAX_PLACES), otherPlaces: 4_001 - MAX_PLACES },
+    ])
   })
 
   // A language whose list has no room left lacks words all the same: said
@@ -248,17 +284,25 @@ describe('missing_words', () => {
     expect(dataOf<Asked>(first).later).toBeGreaterThanOrEqual(30)
     expect(first.summary).toContain(`and ${String(dataOf<Asked>(first).later)} more are asked once these land`)
     let full = added
-    for (const { source } of missingWords(added, locale)
-      .rest.filter(({ kind }) => kind === 'word')
-      .slice(0, MAX_WORDS)) {
-      const outcome = translateWord(full, locale, source, source)
+    const lacking = missingWords(added, locale).rest
+    for (const { kind, source } of [
+      ...lacking.filter(({ kind }) => kind === 'word').slice(0, MAX_WORDS),
+      ...lacking.filter(({ kind }) => kind === 'expression'),
+    ]) {
+      const outcome = kind === 'word' ? translateWord(full, locale, source, source) : translateExpression(full, locale, source, { cel: source })
       if (!outcome.ok) throw new Error(outcome.message)
       full = outcome.report
     }
+    // Nothing can be asked, and the language lacks words all the same: how many is said, and that none of them can be asked (N3).
     const roomless = missingWordsRequest(full, locale)
-    expect(dataOf<Asked>(roomless).noRoom).toEqual(['word'])
-    expect(dataOf<Asked>(roomless).request.words).toEqual([])
+    const left = requestOf(full, locale).later
+    expect(left).toBeGreaterThan(0)
+    expect(roomless.data).toMatchObject({ noRoom: ['word'], later: left })
+    expect(roomless.data).not.toHaveProperty('request')
+    expect(roomless.data).not.toHaveProperty('briefing')
+    expect(roomless.summary).toContain(`${locale} lacks ${String(left)} words and expressions, none of which can be asked`)
     expect(roomless.summary).toContain('no room left under MAX_WORDS for more words')
+    expect(roomless.summary).not.toMatch(/Nothing to ask|lacks nothing|lacks no word/)
   })
 
   // A request is made of a report the validator accepts, as the builders'
@@ -287,13 +331,11 @@ describe('missing_words', () => {
 /**
  * The invoice in French with its slip's word, "Rechnung ", in `runs` runs
  * of paragraphs in a section of a columns block, `MAX_INLINES` a
- * paragraph, so that each place's pointer is long and its run short, and
- * after them a paragraph of one word of `pad` characters, which the
- * request asks: a report a save takes, whose request report-ai still
- * sends, and whose missing_words lists every place of the slip's word in
- * forPerson, and grows by a byte with each character of `pad`.
+ * paragraph, so that each place's pointer is long and its run short: a
+ * report a save takes, whose request report-ai sends, and whose slip's
+ * word stands in every one of those places.
  */
-function slipWordEverywhere(runs: number, pad: number): { readonly report: ReportDefinition; readonly locale: string } {
+function slipWordEverywhere(runs: number): { readonly report: ReportDefinition; readonly locale: string } {
   const paragraphs = Array.from({ length: Math.ceil(runs / MAX_INLINES) }, (_, index) => ({
     id: `slip-${String(index)}`,
     kind: 'text' as const,
@@ -307,9 +349,8 @@ function slipWordEverywhere(runs: number, pad: number): { readonly report: Repor
       { width: 'fill' as const, components: [{ id: 'slip-gap', kind: 'spacer' as const, height: 4 }] },
     ],
   }
-  const padding = { id: 'pad', kind: 'text' as const, content: [{ kind: 'text' as const, text: `Wort ${'a'.repeat(pad - 'Wort '.length)}` }] }
   const { report } = INVOICE
-  return withLanguage({ ...report, regions: { ...report.regions, body: [...report.regions.body, block, padding] } } as ReportDefinition)
+  return withLanguage({ ...report, regions: { ...report.regions, body: [...report.regions.body, block] } })
 }
 
 /** `report` with `count` words at the head of its body, each a run of its own, `MAX_INLINES` a paragraph, told apart by their numbers. */
@@ -325,8 +366,39 @@ function manyWords(report: ReportDefinition, count: number): ReportDefinition {
   return { ...report, regions: { ...report.regions, body: [...paragraphs, ...report.regions.body] } }
 }
 
-/** The bytes of missing_words' data, answered or refused past the bound, which a refusal names. */
-const answerBytes = (result: ToolResult): number => (result.ok ? bytesOf(result.data) : (dataOf<Refusal>(result).refusal.bytes ?? Number.NaN))
+/**
+ * The reviewer's shape of #117, a plain report whose request report-ai
+ * still sends at its largest: 26 runs of one paragraph, every one
+ * `MAX_TEXT_LENGTH` characters but the last, whose length is the longest
+ * that keeps the request's longest body within `MAX_MODEL_REQUEST_BYTES`,
+ * found by bisection, and the title written in French.
+ */
+function atTheRequestBound(): { readonly report: ReportDefinition; readonly locale: string } {
+  const base = emptyReport('plain', 'T', 'de-CH')
+  const built = (last: number): ReportDefinition => {
+    const words = Array.from({ length: 26 }, (_, index) => {
+      const tag = `W${String(index).padStart(2, '0')}`
+      return tag + 'a'.repeat((index === 25 ? last : MAX_TEXT_LENGTH) - tag.length)
+    })
+    const report = {
+      ...base,
+      regions: { ...base.regions, body: [{ id: 'p', kind: 'text' as const, content: words.map((text) => ({ kind: 'text' as const, text })) }] },
+    }
+    const added = addLanguage(report, 'fr-CH')
+    if (!added.ok) throw new Error(added.message)
+    const titled = translateWord(added.report, 'fr-CH', 'T', 'T')
+    if (!titled.ok) throw new Error(titled.message)
+    return titled.report
+  }
+  let low = 4
+  let high = MAX_TEXT_LENGTH
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2)
+    if (translationRequest(built(middle), 'fr-CH').ok) low = middle
+    else high = middle
+  }
+  return { report: built(low), locale: 'fr-CH' }
+}
 
 /** `report` with `count` paragraphs at the head of its body, each a run of one word `length` characters long or its number alone, told apart by its number. */
 function wordsAtHead(report: ReportDefinition, count: number, length = 0): ReportDefinition {
@@ -372,7 +444,7 @@ describe('propose_translation', () => {
       const reading = readAnswer(text)
       if (reading?.kind === 'declined') {
         outcomes.add('declined')
-        expect(result, name).toMatchObject({ ok: true, data: { locale, declined: reading.reason } })
+        expect(result, name).toEqual(expect.objectContaining({ ok: true, data: { locale, declined: true } }))
         continue
       }
       const verdict = checkTranslation(reading, request)
@@ -396,7 +468,7 @@ describe('propose_translation', () => {
         stillMissing: proposal.stillMissing.length,
         later: verdict.value.later,
         noRoom: verdict.value.noRoom,
-        forPerson: proposal.forPerson,
+        forPerson: proposal.forPerson.map(named),
       })
     }
     // Each way an answer can come out, met by one recorded answer at least, so that the case holds each.
@@ -503,6 +575,40 @@ describe('propose_translation', () => {
     const result = translationProposal(report, locale, undefined, hash)
     expect(result.ok).toBe(false)
     expect(dataOf<Refusal>(result).refusal.code).toBe('not-json')
+  })
+
+  // A decline's reason is the agent's own, which it holds: echoed, a
+  // reason of any length would go out twice, as the text and the
+  // structure, past every bound an answer has, as a refused text would
+  // (decision 5; #117's review, F2).
+  test('answers a decline as one, and echoes none of its reason, however long', () => {
+    const key = Object.keys(JSON.parse(answerText('decline')) as object)[0] as string
+    const reason = 'I do not write this language well enough. '.repeat(7_200)
+    expect(bytesOf(reason)).toBeGreaterThan(300_000)
+    const result = translationProposal(report, locale, { [key]: reason }, hash)
+    expect(result).toEqual({ ok: true, summary: expect.any(String), data: { locale, declined: true } })
+    expect(bytesOf(asSent(result))).toBeLessThan(1_000)
+  })
+
+  // The exported function is a library's as well as the tool's: called
+  // with no hash, it would read the answer against the request of whatever
+  // report it is given, which the tool's schema alone kept from happening
+  // (#117's review, N6). A hash that is no string is refused, as a stale one.
+  test('refuses an answer whose hash is no string, as stale', () => {
+    for (const given of [undefined, null, 42]) {
+      expect(dataOf<Refusal>(translationProposal(report, locale, answerText('whole'), given)).refusal.code, String(given)).toBe('stale-document')
+    }
+  })
+
+  // An agent told to ask again for whatever is left would ask, round after
+  // round, for the words it left empty, which the briefing tells it to
+  // leave when unsure (#117's review, F3): the summary says where asking
+  // again stops.
+  test('says to ask again for the rest, but not for what the agent left empty or saw refused twice', () => {
+    const result = translationProposal(report, locale, answerText('partial'), hash)
+    expect(result.summary).toContain(
+      'call missing_words on the report it answers for the rest, unless all it asks is what you left empty or saw refused the same way twice: name those to the person',
+    )
   })
 
   // A language is asked for only where the report declares it, as

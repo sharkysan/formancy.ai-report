@@ -531,6 +531,20 @@ describe('the prompts a client can see', () => {
     expect(given.indexOf('`save_draft`')).toBeGreaterThan(given.indexOf('`validate_report`. A'))
   })
 
+  // The briefing tells a model to leave "" for a word it is unsure of, and
+  // missing_words asks for that word again on every round: a prompt that
+  // went on until nothing was asked would have an agent write what it was
+  // unsure of, or never stop. It stops once all that is asked is what the
+  // agent left empty or saw refused the same way twice, and has those
+  // named to the person beside the payment part's (#117's review, F3).
+  test('tell a model translating a report to stop at what it left empty or saw refused twice, and to name those to the person', async () => {
+    const said = promptText((await (await connect()).getPrompt({ name: 'translate_a_report', arguments: { language: 'fr-CH' } })).messages)
+    expect(said).toContain('Stop once it asks only for what you left "" or what `propose_translation` refused the same way twice')
+    expect(said).toContain('name those to the person, beside what forPerson lists')
+    expect(said).toContain('but what forPerson names and what step 6 left to the person')
+    expect(said).not.toContain('until it asks for nothing')
+  })
+
   // A translation is keyed by the word's exact text, the one thing a model
   // gets wrong first; where a request is too large for one turn, the
   // prompt sends the agent to the diagnostic that lists what the language

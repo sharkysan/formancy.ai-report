@@ -26,30 +26,39 @@ each word and expression it lacks under a key of the request's own, where
 it stands, what an expression gives and reads, and the language's words
 so far -- with the briefing a model answers under and its digest, what a
 later request asks, the lists with no room left, the payment part's
-words, which a person writes and are never asked, and the report's hash.
+words, which a person writes and are never asked, each by its first places,
+as many as the request names an entry by, and a count of the rest, and the report's hash; where nothing can
+be asked it answers neither request nor briefing, and says how many words
+a language with no room left still lacks.
 `propose_translation` reads the agent's answer by `readAnswer` and
 `checkTranslation` against that request, holds it by `proposeTranslation`,
 and answers the commands that stand, which `apply_commands` applies as
 one edit with the hash it answers, and every entry refused, dropped or
-left empty, with why; never as an error for a refused entry. It takes the
-hash `missing_words` answered and refuses another report `stale-document`,
-since a key names an entry of that request alone and would otherwise land
-a text on another word. A request past `MAX_MODEL_REQUEST_BYTES` is refused
-as report-ai refuses it, and either answer past `MAX_ANSWER_BYTES` whole:
-measured, the briefing took no answer there in any shape tried whose
-request report-ai would send, but every place a payment-part word stands, which the answer
-lists and the request never carries, can -- 4,000 runs of the slip's word
-in a report of 149,854 bytes answer 287,454 for a request of 3,923.
-The briefing, 2,084 bytes of JSON, rides in every `missing_words` answer,
-the one place every agent asked for the words reads. The translate prompt
-now leads through `missing_words`, the answer, `propose_translation` and
-`apply_commands`, asked again until nothing is asked, then
-`validate_report`, and a save where `save_draft` is registered. report-mcp
+left empty, with why; never as an error for a refused entry, and a
+decline as one, without echoing its reason. It takes the hash
+`missing_words` answered, and refuses another report, or a hash that is no
+string, `stale-document`, since a key names an entry of that request
+alone and would otherwise land a text on another word. A request past
+`MAX_MODEL_REQUEST_BYTES` is refused as report-ai refuses it, and every
+request report-ai sends is answered whole: `missing_words` is held to a
+bound derived from report-ai's and from the largest the format lets stand
+beside it, as the protocol sends it, within the SDK's stdio bound, where
+the bound of a render check's data had refused the largest request report-ai
+sends; a proposal's data stays held to `MAX_ANSWER_BYTES`. The briefing
+rides in every `missing_words` answer, the one place every agent asked
+for the words reads. The translate prompt now leads through
+`missing_words`, the answer, `propose_translation` and `apply_commands`,
+asked again until all that is asked is what the agent left empty or saw
+refused the same way twice, which it names to the person beside the
+payment part's words, then `validate_report`, and a save where
+`save_draft` is registered. report-mcp
 now depends on report-ai, which brings nothing from npm it did not install
 already. After #116's review: a save refused for a total an e-invoice's XML
 holds and its page does not print no longer names a person, since
 printing it is the agent's work -- a category's total had been named for
-the person, the invoice's own for nobody -- and the errors a person fixes
+the person, the invoice's own for nobody, each of report-core's e-invoice
+codes now classified, so that a new one does not compile until it is --
+and the errors a person fixes
 in a refused save's data are `personErrors`, where they were `forPerson`,
 the name the words a person writes hold beside them. The start page's
 guard of "No changes described in words in the builders" now holds
@@ -82,7 +91,7 @@ the person, `savedBy` their subject, with whatever their roles allow. It
 mints, refreshes, writes and logs no token, keeps no image, and never
 publishes; the routes it asks are `MCP_ROUTES`. Both settings or neither:
 one without the other, or a token pasted where its reference goes, stops
-the bin with one line that quotes no value; with neither, the five tools
+the bin with one line that quotes no value; with neither, the tools
 that need nothing are the only ones, and the server's instructions say
 why the four are missing. An answer of the server it cannot read is said,
 by its route and its status, and never guessed at. report-mcp now depends

@@ -1617,17 +1617,20 @@ translationRequest(report, language)                   report-ai (6.23), the bui
    ▼
 { request: its JSON read back, keyed w1, e1, with places, gives and reads,
   briefing: { text, digest }, later, noRoom, forPerson, hash }
-   ├─ past MAX_ANSWER_BYTES ──▶ answer-too-large, whole
+   │  forPerson: each word's kind, source, first MAX_PLACES places, otherPlaces
+   ├─ nothing asked ──▶ no request, no briefing; what no room leaves said
+   ├─ past MAX_WORDS_ANSWER_BYTES, derived from report-ai's ──▶ answer-too-large,
+   │                                                            which no request it sends reaches
    ▼
 the agent's own model writes the answer the briefing asks for
    │
    ▼
 propose_translation { report, language, answer, expectedHash: that hash }
-   ├─ the report given is not the one the hash names ──▶ stale-document,
-   │                                                     no hash; ask again
+   ├─ the report given is not the one the hash names, or the hash is no
+   │  string ──▶ stale-document, no hash; ask again
    ▼
 the request made again ──▶ readAnswer(the answer, or its JSON written out)
-   ├─ a decline ──▶ answered as one; nothing proposed
+   ├─ a decline ──▶ declined: true, its reason not echoed; nothing proposed
    ▼
 checkTranslation(reading, request)                     report-ai's reader
    ├─ no object, no locale or another, a member no object of strings, a
@@ -1642,8 +1645,9 @@ proposeTranslation(report, answer) ──▶ { commands: the rows' steps, expect
 apply_commands { report, commands, expectedHash }      the builders' registry (6.1)
    ├─ the report moved ──▶ stale-document; nothing changes
    ▼
-the new report: missing_words again until it asks for nothing, then
-validate_report, and save_draft where it is registered (6.25)
+the new report: missing_words again until it asks only for what the agent
+left empty or saw refused twice, named to the person, then validate_report,
+and save_draft where it is registered (6.25)
 ```
 
 The agent is asked what a builder's model is asked and read by the same
