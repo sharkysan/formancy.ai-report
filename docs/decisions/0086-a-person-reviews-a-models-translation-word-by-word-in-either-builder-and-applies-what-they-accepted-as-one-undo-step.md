@@ -174,7 +174,9 @@
     host's case), the toggle left out of the run's pressed rule and dressed
     by a rule of its own (the one `css.test.ts` case, each way), and the
     Studio's walk not moving the report before Apply (the walk refusing,
-    for Apply was not refused).
+    for Apply was not refused), the notes drawn as a list with no name, in
+    React (the second, fourth and fifth scenarios), and Review again not
+    drawn, in React (the fourth and fifth).
 
 ## Context
 
