@@ -27,7 +27,10 @@
   and held since by report-builder-core being the one package beside
   report-ai that takes it, calling of it the translation's run, its
   proposal and a stop alone, in place of no package but report-ai taking
-  it
+  it; and read again by [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md), under which report-server
+  takes report-ai too, and held since by report-builder-core and
+  report-server being the packages beside report-ai that take it, the
+  server calling of it its briefings and its bound alone
 - **Date:** 2026-11-11
 - **Deciders:** Daniel Bacher
 - **Verified by:** the pages' suite, which CI's `test` job runs,
