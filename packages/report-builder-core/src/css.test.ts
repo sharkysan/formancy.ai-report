@@ -324,6 +324,21 @@ describe('report-builder.css', () => {
     expect(lists.filter((list) => list.some((selector) => selector.includes("[data-report-part='translation-review'] button[aria-pressed")))).toEqual(runs)
   })
 
+  // A turn a person carries says its sentences in the ink and its own live
+  // region muted, as the part's own live region reads (0087): a rule for
+  // the turn's paragraphs that reached the live region would win over the
+  // live region's own by its weight and draw it in the ink. Every selector
+  // that dresses the turn's paragraphs leaves the live region out, and the
+  // live region's own rule draws it muted.
+  test('draws a turn’s live region muted, out of reach of the rule for the turn’s sentences', () => {
+    const lists = [...RULES.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((match) => ({ selectors: selectorsOf((match[1] ?? '').trim()), body: match[2] ?? '' }))
+    const sentences = lists.flatMap(({ selectors }) => selectors.filter((selector) => selector.startsWith("[data-report-part='relay'] > p")))
+    expect(sentences.length).toBeGreaterThan(0)
+    for (const selector of sentences) expect(selector).toContain(":not([data-report-part='relay-status'])")
+    const status = lists.filter(({ selectors }) => selectors.includes("[data-report-part='relay-status']"))
+    expect(status.map(({ body }) => /color:\s*var\(--wb-muted\)/.test(body))).toEqual([true])
+  })
+
   // The source-size guard counts stylesheets, each file on its own; the
   // editor's chrome is the report-specific part only, and the workbench has
   // the rest. A part past the budget is split by its reason to change, as

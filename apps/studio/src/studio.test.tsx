@@ -402,6 +402,73 @@ describe('the Studio', () => {
     expect(await violations()).toEqual([])
   })
 
+  // The Studio calls no model (0023, 0051): a visitor carries the turn
+  // (0087). Asked in React, the turn waits in Angular after the switch,
+  // the editor outliving it, and the keyboard stays where the visitor put
+  // it; the answer pasted there is read as any model's, reviewed, applied
+  // as one step and printed, and undone. Copy, pressed in React, puts the
+  // request on the clipboard, and nothing is sent on the way: no fetch, no
+  // request, no beacon and no window opened.
+  test('carries a model’s turn asked in React through Angular: the request copied, the answer pasted, reviewed, applied and printed', async () => {
+    const { workspace: opened, user } = mount()
+    await user.selectOptions(picker(), 'Quotation')
+    await screen.findByText('Preview: printed.')
+    const { session } = opened.open('quotation')
+    const own = session.document().title
+    act(() => {
+      session.apply((report) => ({ ok: true, report: frenchBut(report, own) }), { label: 'Write the quotation in French but its title' })
+    })
+    await user.selectOptions(language(), 'fr-CH')
+    const part = within(editor()).getByRole('group', { name: t('translation.label') })
+    await user.click(within(part).getByRole('button', { name: t('translation.ask', { count: 1 }) }))
+    const relay = await within(editor()).findByRole('region', { name: t('relay.title') })
+    const copy = within(relay).getByRole('button', { name: t('relay.copy') })
+    await waitFor(() => expect(document.activeElement).toBe(copy))
+    const request = within(relay).getByRole<HTMLTextAreaElement>('textbox', { name: t('relay.request') }).value
+    expect(request).toContain(JSON.stringify(own))
+    // From the Copy to the answer checked, every way the page could send the request is watched.
+    const sends = [vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))), vi.spyOn(XMLHttpRequest.prototype, 'open'), vi.fn(() => true)]
+    vi.stubGlobal('fetch', sends[0])
+    Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: sends[2] })
+    const opens = vi.spyOn(window, 'open').mockReturnValue(null)
+    // user-event's clipboard, read through its writes: reading it back reads a Blob, which jsdom's FileReader refuses of the Blob test-setup.ts gives the page.
+    const writes = vi.spyOn(navigator.clipboard, 'writeText')
+    await user.click(copy)
+    await waitFor(() => expect(writes).toHaveBeenCalledWith(request))
+    expect(
+      within(relay)
+        .getByRole('link', { name: t('relay.open', { name: 'Claude' }) })
+        .getAttribute('href'),
+    ).toBe('https://claude.ai/new')
+
+    await show(user, 'Angular')
+    const waiting = await within(editor()).findByRole('region', { name: t('relay.title') })
+    expect(within(waiting).getByRole<HTMLTextAreaElement>('textbox', { name: t('relay.request') }).value).toBe(request)
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Angular' }))
+    const asked = JSON.parse(request.slice(request.lastIndexOf('\n\n{') + 2)) as {
+      readonly words: readonly { readonly key: string; readonly source: string }[]
+    }
+    expect(asked.words.map(({ source }) => source)).toEqual([own])
+    const answer = JSON.stringify({ into: 'fr-CH', words: { [asked.words[0]?.key ?? 'w1']: 'Offre' }, expressions: {} })
+    await user.type(
+      within(waiting).getByRole('textbox', { name: t('relay.answer') }),
+      answer.replace(/[{[]/g, (opening) => opening.repeat(2)),
+    )
+    await user.click(within(waiting).getByRole('button', { name: t('relay.check') }))
+    for (const spy of [...sends, opens]) expect(spy).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    const review = await within(editor()).findByRole('region', { name: t('translation.heading', { language: 'French (Switzerland)', count: 1 }) })
+    await user.click(within(review).getByRole('button', { name: t('translation.acceptAll') }))
+    await user.click(within(review).getByRole('button', { name: t('translation.apply', { count: 1 }) }))
+    await waitFor(() => expect(seen.languages.at(-1)).toMatchObject({ locale: 'fr-CH', kind: 'printed' }), { timeout: 5000 })
+    expect(session.document().translations?.[0]?.words.find(({ word }) => word === own)?.text).toBe('Offre')
+    expect(title().value).toBe('Offre')
+    await user.click(tool('Undo'))
+    await waitFor(() => expect(title().value).toBe(''))
+    expect(await violations()).toEqual([])
+  })
+
   // The Studio opens on the invoice (0082): the picker on it, the bar
   // saying what it shows in the corpus's own words, the builder holding its
   // report and the Preview printing it. A Studio that opened the corpus's

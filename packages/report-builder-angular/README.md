@@ -160,6 +160,24 @@ What is Angular's own:
   the root puts the keyboard on Apply, else Ask, else the language switch,
   else the first field, after the render (`ReportEditorRoot`'s
   `translation` focus).
+- **A turn a person carries** ([0087](../../docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)),
+  where the editor's model is a relay: `ReportRelay`, inside the part
+  after its live region, a region named "Take this request to a model"
+  holding which turn it is and what to do, what leaves with the request,
+  the request in a read-only box, Copy -- on a retry what was wrong, and
+  the whole request beside it -- the link to the chat the host names,
+  opened in a new tab with `noopener noreferrer`, the answer box, Check
+  this answer, Use it anyway once a paste held no object, and its own live
+  region. Its host element is the region itself, drawn with the part
+  whether or not a turn waits, so that it tells a turn arriving, which
+  takes the keyboard to Copy, from one found waiting or drawn before
+  another language hid it, which leaves it where it was, by
+  report-builder-core's `relayTurnArrived`; while none waits it is
+  `hidden`, with no name and no hook, and takes no room in the part.
+  Copy writes the clipboard and tells the editor; refused, the request's
+  text is selected after the render. Once an answer is checked the root
+  waits for the review's Apply or the next turn's Copy. It sends nothing
+  anywhere.
 - **Drag and drop is HTML's**, from the palette, from a canvas box or from an
   outline row, onto the sheet (the nearest place, `targetNear`, read inside
   the sheet's border) or onto a row (before or after it, `targetBeside`). A
@@ -279,6 +297,17 @@ runs.
   Discard, and an undo that takes the review's language, sending the
   keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).
+- **A turn carried by hand**: `relay.test.ts` holds every name the turn
+  gives to the catalogue's words in each language, the chat's link and
+  its `target` and `rel`; presses every Copy, the first turn's and a
+  retry's two, with `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and
+  `window.open` spied, none called, a stand-in clipboard holding what each
+  copies, since jsdom has none; a refused clipboard selecting the
+  request's text and saying so, a second refusal of the same text too;
+  Use it anyway drawn only after a paste with no object and gone once it
+  is edited; and a turn arriving taking the keyboard to Copy, where one
+  found waiting does not. `parts.test.ts` holds its hooks to
+  `REPORT_PARTS`; the scenarios carry a turn with a relay (0087).
 - **The dependency closure:** the manifest, the installed tree and every
   import the published entry reaches. No React anywhere, and nothing imported
   that is not declared.

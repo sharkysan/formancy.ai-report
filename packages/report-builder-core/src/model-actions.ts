@@ -98,6 +98,18 @@ export type EditorAction =
   | { readonly type: 'applyTranslation' }
   | { readonly type: 'discardTranslation' }
   | { readonly type: 'reviewTranslationAgain' }
+  /**
+   * A model's turn a person carries through a relay (0087), each refused
+   * where no turn waits under the language edited: what was typed or
+   * pasted into the answer box, held for the turn waiting; the answer
+   * handed to the run, Check this answer, or, with `anyway`, Use it anyway,
+   * which a paste with no JSON object in it offers; and what Copy did --
+   * the text it wrote and whether the browser let it -- which only the
+   * builder that wrote the clipboard knows.
+   */
+  | { readonly type: 'editRelayAnswer'; readonly text: string }
+  | { readonly type: 'answerRelay'; readonly anyway?: boolean }
+  | { readonly type: 'copyRelay'; readonly text: string; readonly copied: boolean }
 
 /**
  * What a builder reads from a run's field when one of its buttons is
@@ -166,6 +178,8 @@ export const EDITOR_REFUSAL_CODES = [
   'changed',
   /** A model's run ended with no answer to hold: stopped, given up, unreachable, busy, declined, past its bound, or discarded before it answered; the state's status says which. */
   'not-answered',
+  /** An answer pasted into a relay with no JSON object in it: the turn still waits, and the state offers Use it anyway (0087). */
+  'no-object',
 ] as const
 
 export type EditorRefusalCode = (typeof EDITOR_REFUSAL_CODES)[number]

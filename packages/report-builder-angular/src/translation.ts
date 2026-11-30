@@ -3,7 +3,8 @@
  * properties pane, above what is selected's own fields
  * ([0086](../../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)):
  * a group named by the part's label holding Ask, Stop while a run waits,
- * the part's own live region, the review -- a region named by its heading,
+ * the part's own live region, the turn a person carries while its run
+ * waits on a relay (`relay.ts`, 0087), the review -- a region named by its heading,
  * a table of the rows with a toggle each, Accept all, Apply and Review
  * again -- the notes under it, and Discard. The React builder's
  * translation.tsx draws the same.
@@ -26,11 +27,13 @@
  */
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 import type { EditorAction, TranslationReviewRow, TranslationState } from '@formancy/report-builder-core'
+import { ReportRelay } from './relay'
 import { ReportEditorRoot } from './root'
 
 @Component({
   selector: 'div[reportTranslation]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportRelay],
   host: {
     // The part only while the editor has one to draw: a host that places this part over an editor given no model gets nothing of it.
     '[attr.role]': 'part() === null ? null : "group"',
@@ -46,6 +49,7 @@ import { ReportEditorRoot } from './root'
         <button type="button" (click)="act({ type: 'stopTranslation' })">{{ shown.stop }}</button>
       }
       <p role="status" data-report-part="translation-status" [attr.aria-label]="shown.label">{{ shown.status }}</p>
+      <section reportRelay></section>
       @if (shown.review; as review) {
         <section data-report-part="translation-review" [attr.aria-label]="review.heading">
           <span aria-hidden="true">{{ review.heading }}</span>

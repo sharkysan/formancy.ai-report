@@ -8,8 +8,12 @@
  * nothing more; a word a person wrote while the review was held, Apply
  * refused for it and Review again leaving it out; and a review held once
  * Apply was refused, as a scenario ends, so that axe audits it with its
- * notes, Review again and Discard. A runner makes a scenario's editor with
- * the model `scenarioModel` gives it.
+ * notes, Review again and Discard; and a model's turn carried by hand
+ * through a relay (0087): the turn arriving with the keyboard on Copy, the
+ * request read from its box, an answer with no object pasted and Use it
+ * anyway offered until it is edited, the answer pasted, checked, reviewed,
+ * applied and undone. A runner makes a scenario's editor with the model
+ * `scenarioModel` gives it.
  *
  * The answers are what a model writes, keyed as report-ai's request keys
  * what it asks -- the title first, then each word in document order, then
@@ -18,6 +22,8 @@
  * in the core's run of them, against the model alone, before either
  * builder's.
  */
+import { createRelay, translationRequest } from '@formancy/report-ai'
+import type { RequestKind } from '@formancy/report-ai'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { languageName } from './languages.js'
 import type { EditorState } from './model.js'
@@ -52,6 +58,21 @@ const answer = (expressions: Readonly<Record<string, string>> = {}): string => J
 
 /** Why a model declines: what it writes is an object whose one key is formancy's `DECLINE_KEY`, `declined`, holding this. */
 const DECLINED = 'These are names a customer chose, and a name is not translated.'
+
+/** The chat the relay's scenario names, at an address of the reserved `example` domain (RFC 2606). */
+const CHAT = { name: 'Example Chat', href: 'https://chat.example/new' } as const
+
+/**
+ * The request a relay shows for the French `report` lacks, as one text:
+ * the briefing, a blank line and what the run asks, verbatim -- written
+ * out here, so that a request trimmed, re-wrapped or cut on its way to the
+ * box fails.
+ */
+function requestFor(report: ReportDefinition): string {
+  const made = translationRequest(report, FRENCH)
+  if (!made.ok) throw new Error('the scenario report’s request is too large to ask')
+  return [made.request.system, '', made.request.user].join('\n')
+}
 
 /** `report` written in Swiss French too, with no word in it yet. */
 function inFrench(report: ReportDefinition = scenarioReport()): ReportDefinition {
@@ -98,6 +119,14 @@ export interface ScenarioScript {
  */
 export function scenarioModel(scenario: BuilderScenario): ScenarioScript | undefined {
   if (scenario.model === undefined) return undefined
+  if ('relay' in scenario.model) {
+    // The steps carry its turn: the step after Ask looks once the turn waits for them.
+    const relay = createRelay<RequestKind>()
+    return {
+      model: { relay, chat: scenario.model.chat },
+      settled: (state) => state.translation?.busy !== true || state.translation.relay !== null,
+    }
+  }
   const { answers } = scenario.model
   let turns = 0
   let holding = false
@@ -146,6 +175,12 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
     steps,
     model: { answers },
   })
+  // A turn a person carries (0087): the relay's region, its boxes and its buttons.
+  const relayed: ScenarioQuery = { role: 'region', name: t('relay.title') }
+  const copy = button(t('relay.copy'))
+  const answerBox: ScenarioQuery = { role: 'textbox', name: t('relay.answer') }
+  const check = button(t('relay.check'))
+  const anyway = button(t('relay.anyway'))
 
   return [
     scenario(
@@ -283,5 +318,50 @@ export function translationScenarios(locale: EditorLocale): readonly BuilderScen
         { expect: 'document', says: 'nothing of the model’s is written', check: (report) => frenchWords(report) === 1 },
       ],
     ),
+    {
+      name: 'carry the model’s turn by hand: the request read from its box, the answer pasted, checked, reviewed, applied and undone',
+      locale,
+      report: inFrench,
+      model: { relay: true, chat: CHAT },
+      steps: [
+        chooseFrench(4),
+        { do: 'click', ...ask(4) },
+        // The turn arrived while the part was drawn: the keyboard on Copy, which says which turn of how many it is.
+        { expect: 'focused', ...copy },
+        // Away to the report's own language and back while it waits: the turn is no news, and the keyboard stays on the switch.
+        { do: 'focus', ...switcher },
+        { do: 'choose', ...switcher, option: t('language.own', { name: languageName(inFrench().locale, locale) }) },
+        { expect: 'absent', ...relayed },
+        chooseFrench(4),
+        { expect: 'present', ...relayed },
+        { expect: 'focused', ...switcher },
+        { expect: 'described', ...copy, text: t('relay.turn', { attempt: 1, limit: 3 }) },
+        { expect: 'value', role: 'textbox', name: t('relay.request'), value: requestFor(inFrench()) },
+        { expect: 'text', ...relayed, text: t('relay.leaves.translation', { language }) },
+        { expect: 'present', role: 'link', name: t('relay.open', { name: CHAT.name }) },
+        { expect: 'absent', ...anyway },
+        // A copy that caught the chat's sentence and not its answer costs a paste, and offers Use it anyway until it is edited.
+        { do: 'fill', ...answerBox, text: 'Here is the French you asked for.' },
+        { do: 'click', ...check },
+        { expect: 'text', role: 'status', name: t('relay.title'), text: t('relay.noObject') },
+        { expect: 'present', ...anyway },
+        { do: 'fill', ...answerBox, text: answer() },
+        { expect: 'absent', ...anyway },
+        { do: 'click', ...check },
+        // Read as any model's answer is: the review, and the turn gone; the keyboard waited for the review, and is on Apply.
+        { expect: 'present', ...review(4) },
+        { expect: 'absent', ...relayed },
+        { expect: 'focused', ...button(t('translation.apply', { count: 0 })) },
+        { do: 'click', ...button(t('translation.acceptAll')) },
+        { do: 'click', ...button(t('translation.apply', { count: 4 })) },
+        {
+          expect: 'document',
+          says: 'the four words the pasted answer wrote are written in French',
+          check: (report) => frenchWords(report) === 4 && frenchOf(report, 'Findings') === WORDS.w2,
+        },
+        { do: 'click', ...button(t('action.undo')) },
+        { expect: 'document', says: 'one undo takes the four back', check: (report) => frenchWords(report) === 0 },
+      ],
+    },
   ]
 }

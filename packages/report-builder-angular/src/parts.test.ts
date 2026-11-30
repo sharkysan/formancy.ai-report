@@ -25,7 +25,7 @@ import { emptyReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { screen, within } from '@testing-library/angular'
 import { computeAccessibleDescription } from 'dom-accessibility-api'
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { mountBuilder, mountWithHostView } from './test-mount'
 import { sessionOver } from './test-support'
 import { choose, click, fill } from './test-user'
@@ -147,6 +147,25 @@ async function translationHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+/**
+ * The hooks of the builder whose model is a relay (0087), French asked for
+ * and its turn waiting: the turn's region, its request box, Copy, its
+ * answer box and its live region, which only a turn a person carries draws.
+ */
+async function relayHooks(): Promise<Set<string | null>> {
+  TestBed.resetTestingModule()
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && 'relay' in candidate.model)
+  const script = scenario === undefined ? undefined : scenarioModel(scenario)
+  if (scenario === undefined || script === undefined) throw new Error('no scenario has a relay for its model')
+  const mounted = await mountBuilder(createReportEditor(sessionOver(scenario.report()), { model: script.model }))
+  mounted.editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })
+  void mounted.editor.askTranslation()
+  await vi.waitFor(() => expect(mounted.editor.state().translation?.relay).not.toBeNull())
+  await mounted.settle()
+  const root = mounted.fixture.nativeElement as HTMLElement
+  return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
+}
+
 /** The data attributes of the root of a builder whose outline the person hid. */
 async function hiddenRoot(): Promise<string[]> {
   TestBed.resetTestingModule()
@@ -180,6 +199,9 @@ describe('the stylesheet’s hooks', () => {
     // A model's translation is drawn only for an editor given a model (0086).
     expect(rendered.has('translation')).toBe(false)
     for (const part of await translationHooks()) rendered.add(part)
+    // A turn a person carries is drawn only while a run waits on a relay (0087).
+    expect(rendered.has('relay')).toBe(false)
+    for (const part of await relayHooks()) rendered.add(part)
     expect(rendered).toEqual(new Set(REPORT_PARTS))
   })
 

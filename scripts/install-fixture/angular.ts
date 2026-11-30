@@ -126,7 +126,7 @@ const translating: ReportEditor = editorWithLanguages()
 /** And a seventh, a model's translation held for review, a row of it accepted (0086). */
 const reviewing: ReportEditor = await editorWithReview()
 /** And an eighth, a model asked and its run waiting: Stop drawn (0086). */
-const asking: ReportEditor = editorAsking()
+const asking: ReportEditor = await editorAsking()
 
 /**
  * A host's component, as a host writes it. ngc compiles its template with

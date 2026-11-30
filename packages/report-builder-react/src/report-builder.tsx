@@ -100,6 +100,12 @@ type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | EditorPane
  */
 const TRANSLATION_FOCUS = ['[data-report-part="translation-apply"]', '[data-report-part="translation-ask"]', '[data-report-part="language"]']
 
+/**
+ * The properties' first field: of their form, never a box of a model's
+ * turn a person carries, which stands in the pane above it (0087).
+ */
+const FIRST_FIELD = '[data-report-part="properties"] :is(input, select, textarea)'
+
 /** A field that keeps its own keys: Ctrl+Z in it undoes typing, not the report, and its arrows move its caret. A checkbox has no typing to undo. */
 function keepsItsKeys(element: EventTarget): boolean {
   if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
@@ -177,13 +183,13 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         case 'canvas':
           return (canvas.current ?? view.current)?.focus()
         case 'properties':
-          return fields.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
+          return fields.current?.querySelector<HTMLElement>(FIRST_FIELD)?.focus()
         case 'translation': {
           const next = TRANSLATION_FOCUS.reduce<HTMLElement | null>(
             (found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null,
             null,
           )
-          return (next ?? fields.current?.querySelector<HTMLElement>('input, select, textarea'))?.focus()
+          return (next ?? fields.current?.querySelector<HTMLElement>(FIRST_FIELD))?.focus()
         }
         case 'diagnostics':
           // The list, not its first entry: what is said first is how many there are.
@@ -226,10 +232,15 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
   // A model's translation whose button the keyboard stood on is gone --
   // Apply done, Stop as its run ended, Review again, Discard -- would leave
   // it on the page: it goes to Apply, Ask or the language switch (0086).
+  // While the run still waits and the part is drawn -- an answer pasted
+  // into a relay and checked, its turn gone and its review not yet drawn --
+  // it waits for what the run comes to: the review's Apply, or the next
+  // turn's Copy (0087).
   useLayoutEffect(() => {
     const last = lastFocused.current
     const dropped = document.activeElement === null || document.activeElement === document.body
-    if (lastInTranslation.current && last instanceof Node && !last.isConnected && dropped) focus('translation')
+    const waits = state.translation?.busy === true && !state.hidden.includes('properties')
+    if (lastInTranslation.current && last instanceof Node && !last.isConnected && dropped && !waits) focus('translation')
   }, [state, focus])
 
   /**

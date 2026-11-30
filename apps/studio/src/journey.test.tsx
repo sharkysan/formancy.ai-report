@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createReportEditor, editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
-import type { EditorModel, ImageStore, KeptImage, OutlineNode, TranslationState } from '@formancy/report-builder-core'
+import { editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
+import type { ImageStore, KeptImage, OutlineNode, TranslationState } from '@formancy/report-builder-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -13,10 +13,9 @@ import { decodeStarters, encodeStarters } from './starters/codec.js'
 import { studioImages } from './images/image-store.js'
 import { studioStarters } from './starters/starters.js'
 import { Studio } from './studio.js'
-import { PREVIEW_NAME } from './layout.js'
 import { violations } from './test-accessible.js'
 import { createWorkspace } from './workspace.js'
-import type { Opened, Workspace } from './workspace.js'
+import type { Workspace } from './workspace.js'
 
 /**
  * The Studio's journey as one person walks it, in jsdom: every starter the
@@ -29,9 +28,9 @@ import type { Opened, Workspace } from './workspace.js'
  * the blank report and chosen in the bar, the Preview refused for the
  * words it lacks (0063). What holds
  * across the steps rather than inside one is checked at each of them.
- * And, apart from the walk, a model's translation held for review in both
- * builders, on a page whose editors are given a model, which the Studio's
- * own are not yet (0086).
+ * And, apart from the walk, a model's turn carried by hand and its
+ * translation held for review, in both builders, through the relay the
+ * Studio gives each starter's editor (0086, 0087).
  *
  * The preview is the real pipeline -- the runtime, and the renderer's
  * browser entry, pdfmake's browser build with its virtual-file Roboto --
@@ -564,78 +563,39 @@ describe('the journey', () => {
 })
 
 /**
- * A model that answers the turns it was asked once the test lets it, every
- * word written as its source behind "fr", its spaces at either end kept,
- * and every expression as its own source (0086).
+ * What a model writes for the request `text` asks, as one pasted back from
+ * a chat: every word written as its source behind "fr", its spaces at
+ * either end kept, every expression as its own source, in a code block
+ * after a sentence of the chat's (0087).
  */
-function heldModel(): { readonly model: EditorModel; answer(): void } {
-  let answers: (() => void)[] = []
+function answerTo(text: string): string {
+  // The request is the briefing, a blank line, and what the run asks, which is JSON and stands last.
+  const asked = JSON.parse(text.slice(text.lastIndexOf('\n\n{') + 2)) as {
+    readonly into: string
+    readonly words: readonly { readonly key: string; readonly source: string }[]
+    readonly expressions: readonly { readonly key: string; readonly source: string }[]
+  }
   const french = (source: string): string => source.replace(/\S(?:[\s\S]*\S)?/, (core) => `fr ${core}`)
-  return {
-    model: {
-      ask: (prompt) =>
-        new Promise<string>((resolve) =>
-          answers.push(() => {
-            const asked = JSON.parse(prompt.user) as {
-              readonly into: string
-              readonly words: readonly { readonly key: string; readonly source: string }[]
-              readonly expressions: readonly { readonly key: string; readonly source: string }[]
-            }
-            const words = Object.fromEntries(asked.words.map(({ key, source }): [string, string] => [key, french(source)]))
-            const expressions = Object.fromEntries(asked.expressions.map(({ key, source }): [string, string] => [key, source]))
-            resolve(JSON.stringify({ into: asked.into, words, expressions }))
-          }),
-        ),
-    },
-    answer() {
-      for (const answer of answers) answer()
-      answers = []
-    },
-  }
-}
-
-/**
- * The Studio's workspace with each editor it opens given `model`: a second
- * editor over the session the workspace opened, made as the workspace
- * makes its own, its Preview in the design view's place, as jsdom's window
- * has no room beside the builder, and the page's store for images, but for
- * the model, which the Studio does not give its editors yet (0086).
- */
-function withModel(base: Workspace, model: EditorModel, images: ImageStore): Workspace {
-  const opened = new Map<string, Opened>()
-  return {
-    open(id) {
-      const known = opened.get(id)
-      if (known !== undefined) return known
-      const { starter, session } = base.open(id)
-      const editor = createReportEditor(session, { hostView: { name: PREVIEW_NAME, shown: true, place: 'middle' }, images, model })
-      const made = { starter, session, editor }
-      opened.set(id, made)
-      return made
-    },
-    dispose() {
-      for (const { editor } of opened.values()) editor.dispose()
-      opened.clear()
-      base.dispose()
-    },
-  }
+  const words = Object.fromEntries(asked.words.map(({ key, source }): [string, string] => [key, french(source)]))
+  const expressions = Object.fromEntries(asked.expressions.map(({ key, source }): [string, string] => [key, source]))
+  return `Here it is:\n\n\`\`\`json\n${JSON.stringify({ into: asked.into, words, expressions })}\n\`\`\``
 }
 
 describe('a model’s translation, in the Studio', () => {
-  // A review is a table of toggles, each named by two texts, beside a
-  // live region of its own and the editor's: a toggle left unnamed, a
-  // region named like another, or a part drawn outside every landmark is a
-  // review a screen reader cannot work through. Held, in each builder, and
-  // with a row accepted in the second, every state is audited as the
-  // journey's are.
-  test('held for review, passes axe and names every control, in both builders', async () => {
+  // A turn carried by hand and the review it brings are regions of their
+  // own inside the part, with boxes, buttons and live regions: a box left
+  // unnamed, a region named like another, or a part drawn outside every
+  // landmark is one a screen reader cannot work through. The Studio's own
+  // editors carry their turns through a relay (0087): the turn waiting,
+  // the review held in each builder, and a row accepted in the second,
+  // each state audited as the journey's are.
+  test('carried by hand and held for review, passes axe and names every control, in both builders', async () => {
     const served = new DOMParser().parseFromString(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8'), 'text/html')
     document.documentElement.lang = served.documentElement.lang
     document.title = served.title
     const listed = studioStarters(starters)
     const kept = studioImages(images)
-    const translator = heldModel()
-    workspace = withModel(createWorkspace(listed, { images: kept.store }), translator.model, kept.store)
+    workspace = createWorkspace(listed, { images: kept.store })
     const root = document.body.appendChild(document.createElement('div'))
     root.id = 'root'
     render(<Studio starters={listed} workspace={workspace} images={kept.resolve} />, { container: root })
@@ -657,8 +617,14 @@ describe('a model’s translation, in the Studio', () => {
     await user.selectOptions(await within(editor()).findByRole('combobox', { name: words('language.label') }), 'fr-CH')
     const part = within(editor()).getByRole('group', { name: words('translation.label') })
     await user.click(within(part).getByRole('button', { name: translation().ask?.label ?? 'no Ask' }))
-    await record('Blank, a model asked, in React')
-    translator.answer()
+    const carried = await within(editor()).findByRole('region', { name: words('relay.title') })
+    await record('Blank, a turn waiting to be carried, in React')
+    const request = within(carried).getByRole<HTMLTextAreaElement>('textbox', { name: words('relay.request') }).value
+    await user.type(
+      within(carried).getByRole('textbox', { name: words('relay.answer') }),
+      answerTo(request).replace(/[{[]/g, (opening) => opening.repeat(2)),
+    )
+    await user.click(within(carried).getByRole('button', { name: words('relay.check') }))
     await waitFor(() => expect(translation().review).not.toBeNull())
     const heading = translation().review?.heading ?? ''
     await within(editor()).findByRole('region', { name: heading })

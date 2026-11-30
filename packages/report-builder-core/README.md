@@ -91,6 +91,22 @@ import { askThrough } from '@formancy/report-ai'
 const editor = createReportEditor(opening.session, { model: { ask: askThrough(myServer) } })
 ```
 
+A host whose page may call no model gives a relay instead, report-ai's
+`createRelay`, and the chat to name, if any: a person carries each turn to
+a chat of their own and pastes the answer back, and the editor reads it as
+any model's (*A turn a person carries*, below). The Studio does this:
+
+```ts
+import { createRelay } from '@formancy/report-ai'
+
+const editor = createReportEditor(opening.session, {
+  model: { relay: createRelay(), chat: { name: 'Claude', href: 'https://claude.ai/new' } },
+})
+```
+
+A relay that is not report-ai's shape, a chat that is no http or https
+link, and an `ask` beside a relay are refused as the editor is made.
+
 **A host's image store.** A host that keeps the images a person adds
 gives the editor its store, and both builders then offer Add image…
 (*Images a person adds*, below):
@@ -361,8 +377,9 @@ const editor = createReportEditor(opening.session, {
   in the middle starts with `panel` on it.
 - **`translation`**: a model's translation of the language edited, for an
   editor given a model, and null without one: its Ask, whether a run
-  waits, the part's one status sentence, the review and the notes under
-  it (*A model's translation*, below).
+  waits, the turn a person carries while it waits on a relay, the part's
+  one status sentence, the review and the notes under it (*A model's
+  translation*, below).
 
 ## Actions
 
@@ -407,6 +424,9 @@ session's do.
 | `acceptTranslation(key, accepted)`, `acceptAllTranslations` | Accepts a row of the review held under the language edited by its key, or takes it back, or accepts every row; a toggle sent where it is already changes nothing and tells no listener. Refused (`not-found`) for a key that names no row, and (`unavailable`) with no review held there. |
 | `applyTranslation` | Applies the rows accepted as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Translate words into French (Switzerland): 3". Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, once the report moved since the model answered, the review kept with Review again beside it. |
 | `discardTranslation` | Forgets what is held under the language edited, a run waiting among it, its model told and its answer, when it comes, held for nobody; and, from any language, dismisses the sentence a language's removal left. Refused (`unavailable`) with nothing held there, and under another language than a run waiting or a review held, in the sentence the state says there. |
+| `editRelayAnswer(text)` | Holds what is in the answer box of the turn a relay holds, for that turn alone; an edit takes back Use it anyway. Refused (`unavailable`) with no turn waiting under the language edited, and under another language in the sentence the state says there (0087). |
+| `answerRelay(anyway?)` | Hands the answer box to the run, Check this answer, which the relay pre-checks by the run's own reader: with no JSON object in it, refused (`no-object`), the turn still waiting and Use it anyway offered, which `anyway` is, the answer then sent as it is. Refused (`unavailable`) with nothing pasted, and for `anyway` before a paste with no object. |
+| `copyRelay(text, copied)` | Says what Copy wrote and whether the browser let it, which only the builder that wrote the clipboard knows: "Copied." or, refused, the text shown in the request box for the person to copy by hand. A text no turn waiting copies -- a clipboard that answered after its turn went -- changes nothing and is said nowhere (`not-found`). |
 | `reviewTranslationAgain` | Reads the held answer again against the report as it stands, with no new turn: what a person wrote meanwhile left out, and each row that stays kept as accepted as it was. Refused (`unavailable`) with no answer held there, and under another language than a review held, in the sentence the state says there. |
 | `addItem(key)`, `removeItem(key)`, `moveItem(key, to)` | Adds an item to the end of the selection's list at `key`, removes the item at `key` (its list's pointer and its index, "/vat/1"), or moves it to the position `to`, each one step: an e-invoice's VAT categories, "Add VAT category", "Remove VAT category", "Move VAT category". Refused (`at-edge`) past either end, (`unavailable`) for an Add the state marks unavailable, saying why, and (`not-found`) for a key that names no list or item, a key that is no string among them. |
 
@@ -644,6 +664,46 @@ accepts it and corrects it in its field afterwards; group many rows by
 component; hold two languages' runs or reviews at once; and keep a run or
 a review whose language was removed.
 
+### A turn a person carries
+
+Where the editor's model is a relay
+([0087](../../docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)),
+the run asks it as any model, and while the run waits under its language
+and the relay holds a turn, `translation.relay` is that turn, decided here
+(`relay-turn.ts`), so both builders draw the same one and neither decides
+when a paste counts, which is the relay's, by the run's own reader:
+
+- `turn`, which of this editor's turns it is, from 1, which a builder moves
+  the keyboard by; `heading`, the region's name and its live region's
+  ("Take this request to a model"); `attempt`, which turn of how many
+  ("Turn 1 of at most 3"); and `guide`, what to do with it, the first
+  turn's or a retry's.
+- `leaves`, what leaves with the request, a sentence for each kind of
+  report-ai's `REQUEST_KINDS`, chosen by the kind the run set on the
+  prompt (formancy.ai 0167): for a translation, the words the language
+  lacks, of an expression among them its type and the names it reads,
+  where each stands and the words so far, and none of the report's data,
+  nothing of its payment part and nothing of its e-invoice. It is pinned
+  in each language beside the list of what it claims, which
+  `relay-turn.test.ts` checks against the request the run builds.
+- `request`, the read-only box: what Copy copies, the briefing, a blank
+  line and what is asked, verbatim, or on a retry what was wrong, alone;
+  after a copy the browser refused, what that copy was to write. `copy`,
+  its label and the text it writes; `copyAll`, on a retry, the whole
+  request, for a new chat.
+- `chat`, the link to the chat the host names, its label and its address,
+  which carries nothing of the request; null where it names none.
+- `answer`, the box the answer is pasted into, held for this turn alone,
+  so the next starts empty; `check`, unavailable while it is blank;
+  `anyway`, offered once a paste was found to hold no object, until it is
+  edited; and `status`, the turn's own live region: copied, a copy
+  refused, a paste with no object.
+
+What the editor's listeners throw as a turn arrives, which no action
+calls, is thrown by `askTranslation` once its run ends, never into the
+relay. A stop, a discard and a language removed take the turn with the
+run.
+
 ## What a builder renders
 
 Both builders render the same accessible structure. The scenarios find
@@ -868,13 +928,44 @@ so the choices are made here.
     review, a sentence an item;
   - Discard, while `discard` is not null.
 
+  While `relay` is not null, after the part's live region, the turn a
+  person carries (0087): a `section` named `relay.heading` (`aria-label`),
+  with `data-report-part="relay"`, its heading drawn in a `span` hidden
+  from the tree; then a paragraph each of `attempt`, `guide` and `leaves`;
+  the request box, a read-only `textarea` named by its `<label>`,
+  `request.label`, showing `request.value`, with
+  `data-report-part="relay-request"`; Copy, a button showing `copy.label`,
+  with `data-report-part="relay-copy"`, described (`aria-describedby`) by
+  the `attempt` and the `guide` paragraphs; on a retry a button showing
+  `copyAll.label`; while `chat` is not null, a link showing `chat.label` to
+  `chat.href`, `target="_blank"` and `rel="noopener noreferrer"`; the
+  answer box, a `textarea` named by its `<label>`, `answer.label`, with
+  `data-report-part="relay-answer"`, dispatching `editRelayAnswer` as it
+  is typed into; Check this answer, `aria-disabled` where `check` is not
+  available, dispatching `answerRelay`; while `anyway` is not null, a
+  button dispatching `answerRelay` with `anyway`; and the turn's own live
+  region, a `p` with `role="status"`, named `relay.heading`, with
+  `data-report-part="relay-status"`, drawn while it is empty. Copy writes
+  `copy.text`, or `copyAll.text`, to the clipboard and dispatches
+  `copyRelay` with it and whether the browser let it; refused, the builder
+  selects the request box's text once it shows it. A turn the part has not
+  drawn takes the keyboard to Copy; one the part finds when it is drawn,
+  or drew before another language hid it, leaves the keyboard where it is
+  (formancy.ai 0163): a builder keeps the last `turn` it drew across a gap
+  with none, and asks `relayTurnArrived(last, turn)`, the one rule. A
+  builder that draws the region while no turn waits draws it `hidden`,
+  with no name and no hook. It sends nothing anywhere.
+
   The keyboard never drops from the part to the page: once the button it
   stood on there is gone -- Apply done, Stop as its run ends, whether a
   person pressed it or the model answered, Review again, Discard, a row
   taken by an undo -- it goes to the first of the review's Apply, Ask, the
-  language switch and the properties' first field. So after Apply it is on
-  Ask, which asks for the rest, where words remain, and on the switch where
-  none do; after Stop on Ask; after Review again on Apply.
+  language switch and the properties' first field, the first of their
+  form's. So after Apply it is on Ask, which asks for the rest, where words
+  remain, and on the switch where none do; after Stop on Ask; after Review
+  again on Apply. While the run still waits and the part is drawn --
+  an answer checked, its turn gone and its review not drawn yet -- it waits
+  for what the run comes to: Apply, or the next turn's Copy.
 - **A live region** (`role="status"`, unnamed) showing `status.text`, each
   announcement a new element.
 
@@ -974,8 +1065,8 @@ bytes in the package: `SCENARIO_PNG`, a 2 × 1 PNG whose digest is pinned as
 `SCENARIO_PNG_DIGEST`, taken by `node:crypto`, so the first scenario holds
 `assetDigest` to it; a GIF; and an SVG.
 
-Five are about a model's translation (0086), each with the scenario's
-`model`, a script that answers each turn it is asked with the next of its
+Those about a model's translation (0086) each have, but for the last, the
+scenario's `model`, a script that answers each turn it is asked with the next of its
 `answers` and holds a turn asked past them, so that a run waits and Stop
 can be pressed: French asked for, its review held, a row's focus selecting
 where its word stands, two words accepted, by Enter and by a click,
@@ -991,7 +1082,15 @@ the language switch, French lacking nothing; and a review held once Apply
 was refused, as the scenario ends, with its rows, its notes, Review again
 and Discard, so that axe audits a held review in each language. The two
 whose model writes an expression the compiler refuses open the report
-`STAGE_REPORT_ID` names, which a test finds them by. A runner makes their editor
+`STAGE_REPORT_ID` names, which a test finds them by. The last carries
+the turn by hand (0087), its model a relay, `{ relay: true, chat }`: French
+asked for, the keyboard on Copy, described by which turn it is, the
+request read from its box, what leaves said, the chat's link, a paste with
+no object and Use it anyway offered until it is edited, the answer pasted
+with `fill` -- which a runner types as a person does, a brace or a
+bracket as itself -- Check this answer, the review, Apply and Undo; it
+waits after each step until no run waits, or one waits on a turn for the
+steps to carry. A runner makes their editor
 with the model `scenarioModel` gives the scenario, and after each step
 waits until no run waits, or one waits on a turn the model holds
 (`ScenarioScript.settled`).
@@ -1019,9 +1118,10 @@ compared with each other, in the Studio
 ([0012](../../docs/decisions/0012-the-builders-are-native-and-share-one-session.md)):
 side by side over one editor in jsdom, in all three languages, at each
 state of a walk by the editor's own actions, page 1 given a header of its
-own among them, which no starter has, and a model's translation asked for,
-held for review, refused once the report moved and applied, which the
-Studio's own editors have no model for (`apps/studio/src/parity.test.tsx`);
+own among them, which no starter has, and a model's translation asked for
+through a relay as the Studio's own editors ask theirs, its turn waiting,
+a copy of it refused and a paste with no object, held for review, refused
+once the report moved and applied (`apps/studio/src/parity.test.tsx`);
 and in Chromium, in the Studio's browser gate, for every starter at each
 state the same steps bring each builder to, as Playwright's snapshot and
 as Chromium's own tree read them (`apps/studio/scripts/gate-parity.mjs`).

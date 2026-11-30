@@ -80,6 +80,21 @@ export const REPORT_PARTS = [
   'translation-apply',
   /** What the answer says outside its rows, a sentence an item. */
   'translation-notes',
+  /**
+   * A model's turn a person carries (0087), inside the part while its run
+   * waits on a relay: a region named by its heading, holding the request
+   * box, Copy, the chat the host names, the answer box, Check this answer
+   * and Use it anyway, and its own live region.
+   */
+  'relay',
+  /** The request box, read-only: the text a refused copy leaves selected there. */
+  'relay-request',
+  /** Copy, which a turn arriving while the part is drawn takes the keyboard to. */
+  'relay-copy',
+  /** The answer box, where the model's answer is pasted. */
+  'relay-answer',
+  /** The relay's own live region, named by its heading. */
+  'relay-status',
   'diagnostics',
   'diagnostic',
   /** The live region that says what an action did. */

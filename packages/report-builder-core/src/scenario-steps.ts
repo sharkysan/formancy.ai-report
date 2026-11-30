@@ -14,7 +14,10 @@
  * it, which answers each turn it is asked with the next of its answers and
  * holds a turn asked past them unanswered, and after each `do` waits until
  * no run waits, or one waits on a turn the model holds, so that Stop can be
- * pressed (0086).
+ * pressed (0086); or, where the scenario's model is a relay, until no run
+ * waits, or one waits on a turn a person is to carry, which the steps
+ * carry by hand: the request read from its box, the answer pasted with
+ * `fill` (0087). The clipboard is the browser gate's.
  * - `click`: user-event's click on the element.
  * - `focus`: moves focus to the element, as tabbing to it would. In the
  *   outline that selects the row: focus and selection are one; on a
@@ -51,6 +54,7 @@
 import type { ReportDefinition } from '@formancy/report-spec'
 import type { AddedImage } from './image-store.js'
 import type { EditorAction } from './model-actions.js'
+import type { RelayChat } from './relay-turn.js'
 import type { EditorLocale } from './text.js'
 import type { HostViewOptions } from './views.js'
 
@@ -110,11 +114,10 @@ export type ScenarioStep =
  * the first text, the next the next, across every run of the scenario, and
  * a turn asked past the list is never answered, so that a run waits and
  * Stop can be pressed. Each text is what a model writes, read by
- * report-ai as any model's answer is.
+ * report-ai as any model's answer is. Or a relay, report-ai's, whose turn
+ * the scenario's steps carry, with the chat it names (0087).
  */
-export interface ScenarioModel {
-  readonly answers: readonly string[]
-}
+export type ScenarioModel = { readonly answers: readonly string[] } | { readonly relay: true; readonly chat: RelayChat }
 
 export interface BuilderScenario {
   readonly name: string

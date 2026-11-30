@@ -2,7 +2,8 @@
  * A model's translation of the language edited, reviewed word by word
  * (0086): the part at the top of the properties pane, its own live region,
  * the review's table of rows with a toggle each, its buttons and the notes
- * under it. It changes when the review does. Imported by
+ * under it, and the turn a person carries to a model through a relay
+ * (0087). It changes when the review does. Imported by
  * ../report-builder.css, whose header says what holds it.
  */
 
@@ -88,4 +89,66 @@
   font-size: 0.75rem;
   line-height: 1.45;
   color: var(--wb-ink);
+}
+
+/* ------------------------------------------------- a turn a person carries */
+
+/* The turn waiting on a relay (0087), a region inside the part: what it
+   is and what leaves with it, the request and the answer each a box the
+   width of the part, the request's read-only, and its own live region,
+   drawn while it is silent, as the part's is. */
+[data-report-part='relay'] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  flex-basis: 100%;
+  min-width: 0;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--wb-rule);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+[data-report-part='relay'] > span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wb-muted);
+}
+
+/* The turn's own sentences, but its live region, which reads muted as the
+   part's own does. */
+[data-report-part='relay'] > p:not([data-report-part='relay-status']) {
+  margin: 0;
+  color: var(--wb-ink);
+}
+
+[data-report-part='relay'] > label {
+  font-weight: 500;
+}
+
+[data-report-part='relay'] > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--wb-rule);
+  border-radius: 3px;
+  font-family: var(--wb-mono);
+  font-size: 0.75rem;
+  color: var(--wb-ink);
+  background: var(--wb-surface);
+  resize: vertical;
+}
+
+[data-report-part='relay'] > textarea:focus-visible {
+  outline: 2px solid var(--wb-signal);
+  outline-offset: 1px;
+}
+
+[data-report-part='relay-status'] {
+  margin: 0;
+  color: var(--wb-muted);
 }

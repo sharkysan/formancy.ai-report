@@ -42,6 +42,13 @@
 // `prune`). The next state takes the design view back from the toolbar, so
 // the states after it compare the design view as they did before.
 //
+// Since the Studio's editors carry a model's turn through a relay (0087),
+// the walk asks one for the words of a language it adds, and compares the
+// turn waiting, the report's own language chosen and the added one again
+// from the keyboard on the switch -- which the turn, found again, leaves
+// there in both -- a paste with no object and Use it anyway, and the
+// review the answer pasted brings.
+//
 // Run in the first pass of each layout report-builder.css draws the builder
 // in (gate-page.mjs's `passes()`): one pane at a time, where a step shows
 // the pane it needs from the toolbar as a person would, and every pane side
@@ -52,7 +59,8 @@
 import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
-import { builder, designViewOf, editorOf, open, showing } from './gate-steps.mjs'
+import { builder, designViewOf, editorOf, open, said, showing } from './gate-steps.mjs'
+import { answerTo } from './gate-translate.mjs'
 
 const FRAMEWORKS = ['React', 'Angular']
 
@@ -238,6 +246,59 @@ const STATES = [
         .getByRole('status')
         .filter({ hasText: /^VAT category 1: rate in per cent: / })
         .waitFor()
+    },
+  },
+  {
+    // French where the starter is not written in it, Romansh where it is, as the jsdom walk adds one (parity.test.tsx).
+    state: 'a model asked for the words of a language added, its turn waiting to be carried',
+    step: async (walk) => {
+      const { editor } = walk
+      const add = editor.getByRole('textbox', { name: said('field.addLanguage'), exact: true })
+      const toReport = editor.getByRole('button', { name: said('properties.report'), exact: true })
+      await showing(editor, 'Properties', add.or(toReport).first())
+      if ((await toReport.count()) === 1) await toReport.click()
+      const switcher = editor.getByRole('combobox', { name: said('language.label'), exact: true })
+      const declared = (await switcher.count()) === 1 ? await switcher.locator('option').evaluateAll((options) => options.map((option) => option.value)) : []
+      const language = declared.includes('fr-CH') ? 'rm-CH' : 'fr-CH'
+      await add.fill(language)
+      await add.press('Tab')
+      await switcher.selectOption(language)
+      const part = await showing(editor, 'Properties', editor.getByRole('group', { name: said('translation.label'), exact: true }))
+      await part.getByRole('button', { name: /^Ask a model for the missing words: \d+$/ }).click()
+      await editor.getByRole('region', { name: said('relay.title'), exact: true }).waitFor()
+    },
+  },
+  {
+    state: 'the report’s own language and the one added again while the turn waits, the keyboard left on the switch',
+    step: async ({ editor }) => {
+      const switcher = editor.getByRole('combobox', { name: said('language.label'), exact: true })
+      const relay = editor.getByRole('region', { name: said('relay.title'), exact: true })
+      const [own] = await switcher.locator('option').evaluateAll((options) => options.map((option) => option.value))
+      const added = await switcher.inputValue()
+      await switcher.focus()
+      await switcher.selectOption(own ?? '')
+      await relay.waitFor({ state: 'detached' })
+      await switcher.selectOption(added)
+      await relay.waitFor()
+    },
+  },
+  {
+    state: 'a paste with no object in it checked, Use it anyway offered',
+    step: async ({ editor }) => {
+      const relay = editor.getByRole('region', { name: said('relay.title'), exact: true })
+      await relay.getByRole('textbox', { name: said('relay.answer'), exact: true }).fill('Here is the translation.')
+      await relay.getByRole('button', { name: said('relay.check'), exact: true }).click()
+      await relay.getByRole('button', { name: said('relay.anyway'), exact: true }).waitFor()
+    },
+  },
+  {
+    state: 'the answer pasted and checked, a model’s translation held for review',
+    step: async ({ editor }) => {
+      const relay = editor.getByRole('region', { name: said('relay.title'), exact: true })
+      const request = await relay.getByRole('textbox', { name: said('relay.request'), exact: true }).inputValue()
+      await relay.getByRole('textbox', { name: said('relay.answer'), exact: true }).fill(answerTo(request, new Map()))
+      await relay.getByRole('button', { name: said('relay.check'), exact: true }).click()
+      await editor.getByRole('region', { name: /: a model’s translation, words to review: \d+$/ }).waitFor()
     },
   },
   ...['Outline', 'Design view', 'Properties', 'Problems'].map((pane) => ({

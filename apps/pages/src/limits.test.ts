@@ -220,7 +220,9 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // Three published packages take report-ai. The builders' editor model,
   // report-builder-core (0086), calls the translation's run and proposal
   // and a stop, never the turn itself, `askChecked`, with which it could ask
-  // a kind of its own. Report's server, report-server (0084), takes the
+  // a kind of its own; and, for the shared scenario that carries a turn by
+  // hand (0087), makes a relay, which asks nothing of its own, and reads
+  // the request it shows from the translation's, which asks nothing at all. Report's server, report-server (0084), takes the
   // briefings it asks its embedder's model under, by REQUEST_KINDS' kinds,
   // and the bound its body is held to, never a run. report-mcp (0088)
   // takes the translation's request, its bound on places, its briefing's
@@ -247,7 +249,13 @@ describe('what the start page says Formancy Report does not do yet', () => {
       '@formancy/report-mcp',
       '@formancy/report-server',
     ])
-    expect(valuesFrom('report-builder-core', '@formancy/report-ai')).toEqual(['createStop', 'proposeTranslation', 'translateMissing'])
+    expect(valuesFrom('report-builder-core', '@formancy/report-ai')).toEqual([
+      'createRelay',
+      'createStop',
+      'proposeTranslation',
+      'translateMissing',
+      'translationRequest',
+    ])
     expect(valuesFrom('report-mcp', '@formancy/report-ai')).toEqual([
       'MAX_PLACES',
       'briefingDigest',
