@@ -58,8 +58,10 @@
     point and one of a straight stroke draw. A mark of 5,000 points is
     read and one of 5,001 refused as `invalid-answer`. Refused at the
     field's path, quoting no point: more points than `maxPoints`, a point
-    outside the box, a coordinate that is no integer, and an answer of
-    both routes or of neither. formancy's unanswered answers read as null
+    outside the box, a coordinate that is no integer, an answer of both
+    routes or of neither, a typed name past `MAX_STRING_LENGTH` before it
+    is read, and, where the version states no box, a point past
+    `MAX_SVG_COORDINATE`. formancy's unanswered answers read as null
     in both members, a stroke of no points is skipped, and a typed name
     reads with the mark null and the reverse. With the mapping taken out,
     20 of the 21 cases of this file and `files.test.ts` failed.
@@ -83,7 +85,8 @@
     its words kept from the read. The digest is that of the bytes
     returned, which are a copy. The read's `images` answers the images it
     returned and nothing else. `filesToRead` names the header's stored
-    files and never a row's. No message holds a file's name, its storage
+    files and never a row's, and refuses a file stored past
+    `MAX_ASSET_BYTES` as the read would. No message holds a file's name, its storage
     key or its content type: that case was seen failing on a message made
     to name one.
   - **Untrusted.** `src/untrusted.test.ts`: a stored file and a signature
