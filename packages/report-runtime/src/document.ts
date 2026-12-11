@@ -43,6 +43,7 @@ import type {
   PageSizeName,
   QrBillCurrency,
   QrErrorCorrection,
+  SigningMark,
   Width,
   XRechnungTerms,
   XRechnungVersion,
@@ -338,8 +339,30 @@ export interface Section {
   readonly padding?: number
 }
 
+/**
+ * Where a signer signs or dates (0071): the box's room, `width` by
+ * `height` points, a rule along its foot as wide as the box, and the
+ * caption under the rule, in the block's style, printed as one, never
+ * split over pages. `signer`, the role a host maps to a person, is named
+ * in a final render alone: a preview's place prints the same and names
+ * none. An engine that cannot say where on its page it drew a place
+ * refuses one.
+ */
+export interface SigningPlace {
+  readonly kind: 'signingPlace'
+  /** The component's id, which a place is reported by. */
+  readonly id: string
+  readonly signer?: string
+  readonly mark: SigningMark
+  readonly width: number
+  readonly height: number
+  readonly caption: readonly Inline[]
+  readonly style?: TextStyle
+}
+
 /** Every block a region holds; a chart's types are `chart-document.ts`'s. */
-export type Block = Paragraph | Table | Image | QrCode | EpcQrCode | Chart | Rule | Rectangle | Spacer | PageBreak | KeepTogether | Columns | Section
+export type Block =
+  Paragraph | Table | Image | QrCode | EpcQrCode | Chart | Rule | Rectangle | Spacer | PageBreak | KeepTogether | Columns | Section | SigningPlace
 
 export interface PageSetup {
   readonly size: PageSizeName

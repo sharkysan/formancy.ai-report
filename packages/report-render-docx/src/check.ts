@@ -218,6 +218,13 @@ function checkBlock(block: Block, at: string, place: Place, walk: Walk): void {
     case 'section':
       checkSection(block, at, place, walk)
       return
+    case 'signingPlace':
+      // A place is where on a PDF's page a signer signs (0071), and a Word file's pages are Word's: no record has said how one prints here.
+      throw new RenderRefusal(
+        'unsupported',
+        `the signing place ${block.id} says where on a PDF's page a signer signs, and a Word file's pages are laid out by Word: print the report as a PDF`,
+        block.id,
+      )
     default:
       throw new RenderRefusal('unsupported', `${at} is a ${String((block as { kind?: unknown }).kind)} block, which a Word file does not hold`, at)
   }

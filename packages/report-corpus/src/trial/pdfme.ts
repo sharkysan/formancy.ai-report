@@ -332,6 +332,7 @@ async function flowingBox(
     case 'qrCode':
     case 'epcQrCode':
     case 'chart':
+    case 'signingPlace':
       throw new Error(`a ${block.kind} block reached the pdfme template`)
   }
 }

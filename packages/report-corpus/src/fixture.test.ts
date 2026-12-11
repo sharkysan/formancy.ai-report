@@ -237,6 +237,47 @@ describe('expectation', () => {
     // And in another cell of a table, its own or another's.
     const twice = { ...document, body: [table([...rows, ['Rounded', 'Amount due']])] }
     expect(expectation(twice, { maxPagesExpected: 1 }).keys).toEqual(['Net amount', 'Rounded'])
+    // And in a signing place's caption, which prints its words under its rule (0071).
+    const signed = {
+      ...document,
+      body: [table(rows), { kind: 'signingPlace', id: 'signs', mark: 'date', width: 120, height: 24, caption: [{ text: 'Amount due' }] } satisfies Block],
+    }
+    expect(expectation(signed, { maxPagesExpected: 1 }).keys).toEqual(['Net amount'])
+  })
+
+  // A signing place is found by what the document says it prints (0071): every place, wherever it stands -- in a column, a section, a
+  // keep-together block -- in document order, its caption's words as a line of extracted text has them; a preview's names no signer.
+  // Derived and never stated, so that no expectation finds a place the document does not hold, or leaves one unsought.
+  test('derives every signing place, in document order through every container', () => {
+    const place = (id: string, more: object = {}): Block => ({
+      kind: 'signingPlace',
+      id,
+      signer: 'tenant',
+      mark: 'signature',
+      width: 150,
+      height: 30,
+      caption: [
+        {
+          text: `  ${id}
+`,
+        },
+        { text: ' signs' },
+      ],
+      ...more,
+    })
+    const { signer: _none, ...preview } = place('preview') as Block & { readonly signer: string }
+    const body: Block[] = [
+      place('first'),
+      { kind: 'columns', columns: [{ width: 'fill', blocks: [{ kind: 'section', blocks: [place('in-column')] }] }] },
+      { kind: 'keepTogether', blocks: [text('Signed'), preview] },
+    ]
+    const places = expectation({ ...document, body }, { maxPagesExpected: 1 }).places
+    expect(places.map(({ id, signer, caption }) => [id, signer, caption])).toEqual([
+      ['first', 'tenant', 'first signs'],
+      ['in-column', 'tenant', 'in-column signs'],
+      ['preview', undefined, 'preview signs'],
+    ])
+    expect(places[0]).toEqual({ id: 'first', signer: 'tenant', mark: 'signature', width: 150, height: 30, caption: 'first signs' })
   })
 
   // A table's empty text prints where the table has no detail row, and nowhere else. Counted among the body's lines of a table that

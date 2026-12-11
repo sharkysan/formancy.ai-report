@@ -1,10 +1,11 @@
-import type { Content, CustomTableLayout } from 'pdfmake/interfaces.js'
-import type { Block, Columns, Image, ImageAsset, Inline, Paragraph, Rectangle, Rule, Section, TextStyle } from '@formancy/report-runtime'
+import type { CanvasLine, Content, CustomTableLayout } from 'pdfmake/interfaces.js'
+import type { Block, Columns, Image, ImageAsset, Inline, Paragraph, Rectangle, Rule, Section, SigningPlace, TextStyle } from '@formancy/report-runtime'
 import { base64 } from './bytes.js'
 import { startsOnPage, type Build, type Fields } from './build.js'
 import { chartContent } from './chart-content.js'
 import { epcContent } from './epc.js'
 import type { FaceWanted } from './host-fonts.js'
+import { PLACE_MARK } from './places.js'
 import { qrContent } from './qr.js'
 import { isShifted, loweredLineHeight } from './shifted.js'
 import { DEFAULT_SIZE, textProperties } from './style.js'
@@ -29,6 +30,9 @@ export const RULE_GAP = 3
 
 /** The weight a rectangle's outline is drawn at, inside its box: the table rules' weight. */
 export const OUTLINE = 0.5
+
+/** The weight a signing place's rule is drawn at along its box's foot (0071): the table rules' weight. */
+export const SIGNING_RULE = OUTLINE
 
 /** How far a node may start below the top of what it sits under and still be first there: rounding, not layout. */
 const AT_TOP = 0.5
@@ -223,6 +227,8 @@ function blockContent(block: Block, build: Build, scope: Scope): Content {
       return sectionContent(block, build, scope)
     case 'chart':
       return chartContent(block, build)
+    case 'signingPlace':
+      return signingPlaceContent(block, build, scope)
   }
 }
 
@@ -238,6 +244,40 @@ function paragraphContent(paragraph: Paragraph, build: Build, scope: Scope): Con
   if (scope.record) build.words.push({ node: content, width: scope.width, lines: MAX_WORD_LINES, what: at, subject: at })
   if (scope.record && paragraph.runs.some(isShifted)) build.shifted.push({ node: content, width: scope.width, subject: at })
   return content
+}
+
+/**
+ * A signing place (0071), one unbreakable stack in every pass, as a chart
+ * is: the box's room, a canvas as tall as the box whose line is stroked
+ * along its foot, as wide as the box, half its weight inside the box and
+ * half below it, which the canvas's margin takes; then the caption,
+ * `RULE_GAP` under the rule, laid out as wide as the box. The rule carries
+ * the place's mark (`places.ts`), which pdfmake copies with it wherever it
+ * moves it, and by which the place is read from the pages it drew.
+ */
+function signingPlaceContent(place: SigningPlace, build: Build, scope: Scope): Content {
+  const style = place.style ?? {}
+  const half = SIGNING_RULE / 2
+  const caption = {
+    text: place.caption.map((run) => inline(run, undefined, () => build.lineOf(runFace(place.style, run)))),
+    alignment: style.align ?? 'left',
+    ...textProperties(style, { size: DEFAULT_SIZE }, build.familyOf),
+    margin: [0, RULE_GAP, scope.width - place.width, 0] as [number, number, number, number],
+  }
+  if (scope.record)
+    build.words.push({ node: caption, width: place.width, lines: MAX_WORD_LINES, what: `the caption of the signing place ${place.id}`, subject: place.id })
+  // check.ts gives every place its mark before anything is built.
+  const rule = {
+    type: 'line',
+    x1: 0,
+    y1: place.height,
+    x2: place.width,
+    y2: place.height,
+    lineWidth: SIGNING_RULE,
+    lineColor: style.color ?? '#000000',
+    [PLACE_MARK]: build.places.get(place)!,
+  }
+  return { stack: [{ canvas: [rule as CanvasLine], margin: [0, 0, 0, half] }, caption], unbreakable: true }
 }
 
 /**

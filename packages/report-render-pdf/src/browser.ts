@@ -1,11 +1,13 @@
-import type { ResolvedDocument } from '@formancy/report-runtime'
+import { assetDigest, type ResolvedDocument } from '@formancy/report-runtime'
 import { engine } from './browser-engine.js'
 import type { RenderOptions } from './options.js'
+import type { PdfWithPlaces } from './places.js'
 import { render } from './render.js'
 
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
 export type { RefusalCode, ResolvedDocument } from '@formancy/report-runtime'
 export type { RenderOptions } from './options.js'
+export type { PdfWithPlaces, PlaceOnPage } from './places.js'
 
 /**
  * The renderer in a browser: pdfmake's browser build, its fonts virtual
@@ -20,6 +22,16 @@ export type { RenderOptions } from './options.js'
  * `RenderRefusal` saying why it was not printed, exactly as the Node entry
  * does: the same refusals, the same pages.
  */
-export function renderPdf(document: ResolvedDocument, options: RenderOptions): Promise<Uint8Array> {
-  return render(engine, document, options)
+export async function renderPdf(document: ResolvedDocument, options: RenderOptions): Promise<Uint8Array> {
+  return (await render(engine, document, options)).pdf
+}
+
+/**
+ * Renders `document` in a browser as `renderPdf` does, and says where each
+ * signing place that names a signer landed, with the PDF's SHA-256, exactly
+ * as the Node entry's `renderPdfWithPlaces` does (0071).
+ */
+export async function renderPdfWithPlaces(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithPlaces> {
+  const { pdf, places } = await render(engine, document, options)
+  return { pdf, places, digest: assetDigest(pdf) }
 }

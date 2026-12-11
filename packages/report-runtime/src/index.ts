@@ -24,6 +24,7 @@ export type {
   ResolvedFonts,
   Rule,
   Section,
+  SigningPlace,
   Spacer,
   Table,
   TableColumn,
@@ -108,7 +109,7 @@ export { MAX_KEEP_WITH_ROWS } from '@formancy/report-spec'
  * format does: `subscript` below the line, `superscript` above it.
  */
 export { BASELINE_SHIFTS } from '@formancy/report-spec'
-export type { BaselineShift } from '@formancy/report-spec'
+export type { BaselineShift, SigningMark } from '@formancy/report-spec'
 /**
  * What report-spec decides of a QR-bill that an engine needs to draw its
  * slip, handed on so that an engine, which depends on the runtime alone,

@@ -14,6 +14,10 @@ import type {
   TableRow,
 } from './document.js'
 import { footerPattern } from './footer-pattern.js'
+import { captionText, placesOf, type ExpectedPlace } from './places.js'
+import { normalise } from './text.js'
+
+export { normalise } from './text.js'
 
 /**
  * A fixture is a document an engine must render, or refuse, and what the PDF
@@ -270,6 +274,8 @@ export interface Expectation {
   readonly drawings: readonly ExpectedDrawing[]
   /** Every chart in the body, in document order through every container (`chartsOf`), each proved by `check-charts.ts` where `drawings.ts` placed it. */
   readonly charts: readonly ExpectedChart[]
+  /** Every signing place in the body, in document order through every container (`placesOf`), each found by its rule and its caption, its room empty (`check-places.ts`, 0071). */
+  readonly places: readonly ExpectedPlace[]
   /** The page header's and footer's images, each drawn at this size on every page that prints them: on every page but page 1 where `firstPage` is present. */
   readonly pageRegionImages: readonly ExpectedImage[]
   /**
@@ -282,8 +288,8 @@ export interface Expectation {
   readonly pageRegionShiftedRuns: readonly ExpectedShiftedRun[]
 }
 
-/** What a fixture states about itself; everything else in its expectation is derived, and the drawings it seeks and the charts it proves always are. */
-export type Stated = Pick<Expectation, 'maxPagesExpected'> & Partial<Omit<Expectation, 'maxPagesExpected' | 'drawings' | 'charts'>>
+/** What a fixture states about itself; everything else in its expectation is derived, and the drawings it seeks, the charts it proves and the signing places it finds always are. */
+export type Stated = Pick<Expectation, 'maxPagesExpected'> & Partial<Omit<Expectation, 'maxPagesExpected' | 'drawings' | 'charts' | 'places'>>
 
 /**
  * The expectation a document implies, with what the fixture states laid over
@@ -323,6 +329,8 @@ export function expectation(document: ResolvedDocument, stated: Stated): Expecta
     // Derived together and never stated, so that a drawing is never sought apart from the chart it proves (N3).
     drawings: drawingsOf(document.body),
     charts: chartsOf(document),
+    // Derived and never stated: a place is found by what the document says it prints (0071).
+    places: placesOf(document.body),
   }
 }
 
@@ -505,11 +513,6 @@ export function plainText(runs: readonly Inline[]): string | undefined {
   return normalise(runs.map((run) => ('text' in run ? run.text : '')).join(''))
 }
 
-/** Whitespace runs as one space, and none at either end: how a line of extracted text is compared. */
-export function normalise(text: string): string {
-  return text.replace(/\s+/g, ' ').trim()
-}
-
 /** The empty text `table` prints: its own where it has no detail row, and nothing where it has one. */
 const emptyTextOf = (table: Table): string => (table.rows.some((row) => row.kind === 'detail') ? '' : normalise(table.emptyText))
 
@@ -518,6 +521,7 @@ function printedLines(blocks: readonly Block[]): string[] {
   return blocks.flatMap((block): string[] => {
     if (block.kind === 'paragraph') return [normalise(block.runs.map((run) => ('text' in run ? run.text : '')).join(''))]
     if (block.kind === 'table') return [...(block.header ?? []), emptyTextOf(block), ...block.rows.flatMap((row) => row.cells)].map(normalise)
+    if (block.kind === 'signingPlace') return [captionText(block)]
     if (block.kind === 'columns') return block.columns.flatMap((column) => printedLines(column.blocks))
     return 'blocks' in block ? printedLines(block.blocks) : []
   })

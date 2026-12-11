@@ -1,5 +1,5 @@
 import { E_INVOICE_PREVIEW_LABEL, PREVIEW_LABEL, readCopyLabel, RenderRefusal } from '@formancy/report-runtime'
-import type { Block, EInvoiceFile, ResolvedDocument } from '@formancy/report-runtime'
+import type { Block, EInvoiceFile, ResolvedDocument, SigningPlace } from '@formancy/report-runtime'
 import { checkCopyLabel, checkEInvoice } from './e-invoice.js'
 import type { PdfA } from './pdfa.js'
 
@@ -38,6 +38,16 @@ import type { PdfA } from './pdfa.js'
  *
  * And it refuses, in whichever PDF/A, a title PDFKit cannot write into its
  * XMP (`checkPdfATitle`), naming the title and never quoting it.
+ *
+ * **A signing place is never drawn beside an e-invoice** (0071), whatever
+ * was asked: an invoice is signed by none of its parties, a Factur-X's
+ * invoice is the XML its PDF/A-3b embeds, which a service that seals the
+ * PDF would write the file again around, and an XRechnung's PDF says on
+ * every page it is not the invoice. report-spec refuses such a report; a
+ * document put together by hand -- the e-invoice gate's variants lay a
+ * sample's e-invoice on another document -- is refused here, naming the
+ * first place it holds, wherever it stands. A PDF/A-2b carries no invoice,
+ * and a place in one is drawn.
  */
 
 const refusal = (message: string, subject: string): RenderRefusal => new RenderRefusal('unsupported', message, subject)
@@ -46,6 +56,7 @@ const refusal = (message: string, subject: string): RenderRefusal => new RenderR
 export function checkPdfA(document: ResolvedDocument, asked: '2b' | undefined): PdfA | undefined {
   // An e-invoice it does not know is refused, never embedded as something else or drawn as a plain PDF (`e-invoice.ts`), whatever was asked.
   const eInvoice = document.eInvoice === undefined ? undefined : checkEInvoice(document.eInvoice)
+  if (eInvoice !== undefined) refuseSigningPlace(document)
   if (asked === '2b') refuseAs2b(eInvoice, document)
   // An XRechnung's PDF is a plain copy, labelled so on every page (0038): page 1 by its own header, where it has one (0060).
   if (eInvoice?.kind === 'xrechnung') {
@@ -83,6 +94,28 @@ function refuseAs2b(eInvoice: EInvoiceFile | undefined, { pageHeader, firstPageH
       )
     }
   }
+}
+
+/** Refuses `document`, which carries an e-invoice, where it holds a signing place, naming the first in document order. */
+function refuseSigningPlace({ pageHeader, firstPageHeader, pageFooter, body }: ResolvedDocument): void {
+  const place = firstPlace([...pageHeader, ...(firstPageHeader ?? []), ...pageFooter, ...body])
+  if (place !== undefined) {
+    throw refusal(
+      `the signing place ${place.id} stands in a document that carries an e-invoice, and an invoice is signed by none of its parties: a Factur-X's invoice is the XML its PDF/A-3b embeds, and an XRechnung's PDF is its labelled copy`,
+      place.id,
+    )
+  }
+}
+
+/** The first signing place among `blocks` and inside each container, in document order: walked without recursion, before check.ts bounds how deep blocks nest. */
+function firstPlace(blocks: readonly Block[]): SigningPlace | undefined {
+  const pending = [...blocks].reverse()
+  for (let block = pending.pop(); block !== undefined; block = pending.pop()) {
+    if (block.kind === 'signingPlace') return block
+    const inner = block.kind === 'columns' ? block.columns.flatMap((column) => column.blocks) : 'blocks' in block ? block.blocks : []
+    pending.push(...[...inner].reverse())
+  }
+  return undefined
 }
 
 /** Whether a page header opens as the runtime heads a preview's every page: a paragraph of its label, the one run. */

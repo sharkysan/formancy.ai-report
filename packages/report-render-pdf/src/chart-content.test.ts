@@ -828,7 +828,7 @@ describe('a render of charts', () => {
       const gaps: number[][] = []
       for (const faces of [SERIF, MONO]) {
         vi.mocked(drawChart).mockClear()
-        const read = await readPdf(await render(watched, { ...documentOf('Charts', [BARS, PIE]), fonts: { sans: faces } }, OPTIONS))
+        const read = await readPdf((await render(watched, { ...documentOf('Charts', [BARS, PIE]), fonts: { sans: faces } }, OPTIONS)).pdf)
         const own = new Set([postScriptName(faces.normal), postScriptName(faces.bold!)])
         for (const chart of [BARS, PIE]) expect(expectDrawn(read, chart).printed.filter(({ run }) => !own.has(unprefixed(run.font)))).toEqual([])
         const legend = drawingOf(BARS.id).words.filter(({ key }) => key.startsWith('legend/'))

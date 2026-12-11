@@ -6,7 +6,7 @@ import path from 'node:path'
 import { PassThrough } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import pdfmake from 'pdfmake'
-import type { Content, ContentSvg, CustomTableLayout, TDocumentDefinitions } from 'pdfmake/interfaces.js'
+import type { CanvasLine, Content, ContentSvg, CustomTableLayout, TDocumentDefinitions } from 'pdfmake/interfaces.js'
 import { rasterPixels, readAnnotations, readPdf, readPdfObjects, readXmp, type PdfTextItem } from '@formancy/report-corpus'
 import { RenderRefusal } from '@formancy/report-runtime'
 import { describe, expect, test, vi } from 'vitest'
@@ -471,6 +471,124 @@ describe("pdfmake's detached nodes, which a chart is drawn as", () => {
     expect(writer.context().availableHeight).toBe(160)
     writer.pushContext()
     expect(writer.context().availableHeight).toBeNaN()
+  })
+})
+
+describe("pdfmake's pages, which a signing place is read from (0071)", () => {
+  /** Roboto's line at 10 points: 2400 of 2048 units. */
+  const LINE_10 = (2400 / 2048) * 10
+  /** A rule 100 points long, 30 points down its canvas, as a signing place's is drawn along its box's foot, marked as the renderer marks one: by a property pdfmake does not know. */
+  const rule = (mark: number): CanvasLine & { readonly signingPlace: number } => ({
+    type: 'line',
+    x1: 0,
+    y1: 30,
+    x2: 100,
+    y2: 30,
+    lineWidth: 0.5,
+    signingPlace: mark,
+  })
+  /**
+   * On a page 300 by 200 points with margins of 20, as a render leaves
+   * pdfmake configured: an unbreakable stack of a rule and its caption at
+   * the top of page 1, a spacer that leaves 38.28 points of the body, and
+   * an unbreakable stack too tall for them -- a line, a rule and a caption
+   * with an id, 53.44 points -- which pdfmake moves to page 2 whole.
+   */
+  const content = (first: CanvasLine, second: CanvasLine): Content[] => [
+    { stack: [{ canvas: [first] }, { text: 'First' }], unbreakable: true },
+    { stack: [], margin: [0, 80, 0, 0] },
+    { stack: [{ text: 'Above' }, { canvas: [second] }, { text: 'Caption', id: 'caption' }], unbreakable: true },
+  ]
+  const definition = (first: CanvasLine, second: CanvasLine): TDocumentDefinitions => ({
+    pageSize: { width: 300, height: 200 },
+    pageMargins: [20, 20, 20, 20],
+    content: content(first, second),
+    defaultStyle: { font: 'Roboto', fontSize: 10 },
+  })
+
+  // The keep rules read where a node starts from pdfmake's hook, and a
+  // signing place is never read so: inside an unbreakable block pdfmake
+  // records every node where the block starts, the outer context's place
+  // (src/ElementWriter.js, `getCurrentPositionOnPage`), and once it moves
+  // the block to the next page it corrects the page of a text line with an
+  // id alone, never a top (src/ElementWriter.js, `addFragment`). Here the
+  // moved stack's line, its rule 30 points lower and its caption under the
+  // rule all say they start 141.72 points down, where the stack began on
+  // page 1, and only the caption says page 2. Were pdfmake to report each
+  // node where it is drawn, the hook would be a second account of where a
+  // place landed, and reading the pages pdfmake drew no longer the one
+  // account: this fails first.
+  test('reports every node of an unbreakable block where the block starts, and corrects a moved one’s page alone, for a text line with an id', async () => {
+    await renderPdf(fixture('one-row').document, { maxPages: 5 })
+    const seen: Record<string, readonly [number, number]> = {}
+    await pdfmake
+      .createPdf({
+        ...definition(rule(1), rule(2)),
+        pageBreakBefore: (node) => {
+          const name =
+            node.canvas === undefined
+              ? typeof node.text === 'string'
+                ? node.text
+                : undefined
+              : `rule ${(node.canvas[0] as ReturnType<typeof rule>).signingPlace}`
+          if (name !== undefined) seen[name] = [node.startPosition.pageNumber, Math.round(node.startPosition.top * 1000) / 1000]
+          return false
+        },
+      })
+      .getBuffer()
+    const start = Math.round((20 + 30 + LINE_10 + 80) * 1000) / 1000
+    expect(seen).toEqual({ 'rule 1': [1, 20], First: [1, 20], Above: [1, start], 'rule 2': [1, start], Caption: [2, start] })
+  })
+
+  // What a signing place is read from instead: pdfmake hands PDFKit's
+  // document the pages it draws, `_pdfMakePages` (src/Renderer.js,
+  // `renderPages`, marked "TODO: Why?"), each vector where it is drawn and
+  // with its own properties -- in a block moved whole too, since
+  // `addFragment` copies each vector with its own (`pack`) and moves the
+  // copy (`offsetVector`). Here the first rule is on page 1, 30 points
+  // under the body's top, and the moved one on page 2 under its line, each
+  // once, from the left margin 100 points across, on a page of the size
+  // pdfmake was given; and the PDF strokes each there. A pdfmake that drops
+  // `_pdfMakePages`, copies a vector without its own properties or leaves
+  // it where its block's layout began fails this first, and every render
+  // of a signing place with it.
+  test('hands PDFKit the pages it draws, each vector where it is drawn with its own properties kept, in a block moved whole as well', async () => {
+    await renderPdf(fixture('one-row').document, { maxPages: 5 })
+    type Drawn = {
+      readonly pageSize: { readonly width: number; readonly height: number }
+      readonly items: readonly { readonly type: string; readonly item: Record<string, unknown> }[]
+    }
+    const document = (await pdfmake.createPdf(definition(rule(1), rule(2))).getStream()) as unknown as PdfStream & { readonly _pdfMakePages: readonly Drawn[] }
+    const pages = document._pdfMakePages
+    const marked = pages.flatMap((page, index) =>
+      page.items.flatMap(({ type, item }) =>
+        type === 'vector' && typeof item['signingPlace'] === 'number'
+          ? [{ mark: item['signingPlace'], page: index + 1, x1: item['x1'], x2: item['x2'], y1: item['y1'], y2: item['y2'] }]
+          : [],
+      ),
+    )
+    const second = 20 + LINE_10 + 30
+    expect(marked).toEqual([
+      { mark: 1, page: 1, x1: 20, x2: 120, y1: 50, y2: 50 },
+      { mark: 2, page: 2, x1: 20, x2: 120, y1: expect.closeTo(second, 9), y2: expect.closeTo(second, 9) },
+    ])
+    expect(pages.map(({ pageSize }) => [pageSize.width, pageSize.height])).toEqual([
+      [300, 200],
+      [300, 200],
+    ])
+    const pdf = await readPdf(await collect(document))
+    const strokes = pdf.pages.map((page) =>
+      page.paths
+        .filter(({ paint }) => paint === 'stroke')
+        .map(({ subpaths }) =>
+          subpaths
+            .flat()
+            .flat()
+            .map((each) => Math.round(each * 1000) / 1000),
+        ),
+    )
+    const at = Math.round(second * 1000) / 1000
+    expect(strokes).toEqual([[[20, 50, 120, 50]], [[20, at, 120, at]]])
   })
 })
 
