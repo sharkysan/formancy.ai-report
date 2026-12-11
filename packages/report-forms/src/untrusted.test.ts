@@ -367,4 +367,46 @@ describe('a form and a submission are read as data', () => {
     expect(Object.getOwnPropertyDescriptor(header, '__proto__')?.value).toBe('Bern')
     expect(Object.getPrototypeOf(header)).toBe(Object.prototype)
   })
+
+  // A stored file and a signature are answers as any other (0070): a
+  // getter in either could answer one size to the check and another to the
+  // lookup, or a point inside the box to the check and another to the
+  // drawing; an own __proto__ would replace a copy's prototype; a hole in
+  // a stroke would draw a point nobody stored; and a stroke nested past
+  // any a mark holds would be walked as deep as it goes. Each is refused
+  // at the field's own path, as the bridge refuses such data in any
+  // answer, the getter never run, and the host never asked for a file.
+  test('refuses a getter, an own __proto__, a hole and a nesting past MAX_DOCUMENT_DEPTH in a stored file and a signature', () => {
+    const marked = formOf([
+      { key: 'photos', type: 'file' },
+      { key: 'signed', type: 'signature', box: [300, 100] },
+    ])
+    const signed = reportOf({ header: answers(field('photo', 'image', 'photos', { member: '1' }), field('mark', 'image', 'signed', { member: 'drawn' })) })
+    const file = { id: 'f1', name: 'a.png', contentType: 'image/png', storageKey: 'a' }
+    const asked: unknown[] = []
+    const files = (ref: unknown): undefined => {
+      asked.push(ref)
+      return undefined
+    }
+    const size = withGetter({ ...file }, 'size', 3)
+    const point = withGetter({}, 'drawn', [[[1, 1]]])
+    let deep: unknown = [1, 1]
+    for (let level = 0; level < MAX_DOCUMENT_DEPTH; level += 1) deep = [deep]
+    const cases: [string, unknown, string][] = [
+      ['a getter in a stored file', { photos: [size.object] }, 'photos'],
+      ['a getter in a signature', { signed: point.object }, 'signed'],
+      [
+        'an own __proto__ in a stored file',
+        { photos: [JSON.parse('{"id":"f1","name":"a.png","size":3,"contentType":"image/png","storageKey":"a","__proto__":{"polluted":true}}')] },
+        'photos',
+      ],
+      ['an own __proto__ in a signature', { signed: JSON.parse('{"drawn":[[[1,1]]],"__proto__":{"polluted":true}}') }, 'signed'],
+      // eslint-disable-next-line no-sparse-arrays -- a hole in a stroke is the input under test
+      ['a hole in a stroke', { signed: { drawn: [[[1, 1], , [2, 2]]] } }, 'signed'],
+      ['a stroke nested past the bound', { signed: { drawn: deep } }, 'signed'],
+    ]
+    for (const [what, data, key] of cases) expect(refusals(read(signed, marked, data, { files })), what).toEqual([`not-data /submission/data/${key}`])
+    expect([size.calls(), point.calls(), asked]).toEqual([0, 0, []])
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined()
+  })
 })

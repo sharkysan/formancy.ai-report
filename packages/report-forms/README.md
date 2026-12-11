@@ -15,7 +15,9 @@ for reading,
 [0045](../../docs/decisions/0045-a-report-generated-from-a-formancy-form-is-a-deterministic-first-draft-and-what-it-left-out-is-listed.md)
 for generating and
 [0048](../../docs/decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)
-for reviewing.
+for reviewing, and
+[0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)
+for a form's signature and photos.
 
 **The host hands the documents over.** For a report of one submission,
 the form version the submission answered and the submission, `{ id, data
@@ -112,7 +114,9 @@ version whose fields are where the report reads them prints.
 | `selectboxes` | `boolean` | one option, its `member`: ticked or not; `[]` ticks none |
 | `repeater` | the detail | one repeater's rows; a repeater in a repeater formancy refuses |
 | `group`, `page` | nothing | a group's fields are read by its key and theirs; a page is looked through |
-| `ranking`, `file`, `signature` | refused | as `unsupported-field` |
+| `file` | `image`, `integer` | in the header, one photo by its place, its `member`, `"1"` the first, a PNG or a JPEG from the bytes the host hands over (below); anywhere, how many files with no member |
+| `signature` | `image`, `string` | in the header, the drawn mark as an image, `member: 'drawn'`, drawn from its own strokes (below); anywhere, the typed name, `member: 'typed'` |
+| `ranking` | refused | as `unsupported-field` |
 | `static` | nothing | it holds no answer |
 
 The table is held to what the bridge reads, every kind at every report
@@ -170,6 +174,94 @@ No message and no path holds an answer: a refusal of what an answer holds,
 its keys as much as its values, stands at the field's own path. A read
 takes time linear in what it is handed, each version's scopes and option
 lists indexed once (`linear.test.ts`).
+
+## Print a signature and photos
+
+```ts
+import { filesToRead, readSubmission } from '@formancy/report-forms'
+
+const asked = filesToRead(inspectionReport, { form: inspectionForm, submission: inspectionSubmission })
+if (!asked.ok) throw new Error(asked.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+const fetched = new Map(asked.files.map(({ file }) => [file.storageKey, storedBytes(file.storageKey)]))
+const inspection = readSubmission(inspectionReport, { form: inspectionForm, submission: inspectionSubmission }, { files: (file) => fetched.get(file.storageKey) })
+if (!inspection.ok) throw new Error(inspection.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+const inspectionPrint = resolveReport(inspectionReport, inspection.data, { mode: 'final', creationDate: '2026-12-11T08:00:00Z', images: (ref) => inspection.images(ref) ?? approvedAssets(ref) })
+```
+
+The install gate runs these lines from the packed packages, and they are
+held to it (`scripts/readme-example.test.mjs`). formancy stores a file
+field's answer as stored files, `{ id, name, size, contentType, storageKey
+}`, never the bytes, and a signature as points or a name, never a picture
+([0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+The header reads them so:
+
+```json
+{ "id": "photo", "type": "image", "label": "Foto", "nullable": true, "form": { "path": "photos", "member": "1" } }
+{ "id": "photos", "type": "integer", "label": "Fotos", "nullable": true, "form": { "path": "photos" } }
+{ "id": "signature", "type": "image", "label": "Unterschrift", "nullable": true, "form": { "path": "signature", "member": "drawn" } }
+{ "id": "signedBy", "type": "string", "label": "Unterzeichnet", "nullable": true, "form": { "path": "signature", "member": "typed" } }
+```
+
+**Each photo from the bytes the host hands over, read once.** A place is
+a whole number from 1 written without a leading zero, `"1"` the first; a
+place past the files a submission holds is null, and one past the
+version's `maxItems` refused for that version as `version-lacks-field`.
+`filesToRead` lists exactly the stored files a read asks for, by the field
+and the place that reads each, so the host fetches those; the read asks
+`files` for each, with its storage key, its size and its content type,
+after every other answer is read, and of what comes back:
+
+- refuses a stored file past report-spec's `MAX_ASSET_BYTES` before the
+  host is asked, and bytes of another length than the stored `size`;
+- knows the picture by its bytes, by `sniffImage`, never by the stored
+  type or name, and reads a PNG or a JPEG and nothing else: an SVG, a
+  GIF, a WebP, a HEIC and a PDF are `invalid-file`;
+- writes it again by report-spec's `withoutJpegMetadata`, which reads it
+  whole by `imageHeader` -- a picture past `MAX_ASSET_SIDE` refused in its
+  words -- and drops a JPEG's Exif block, its position and thumbnail
+  among it, XMP, IPTC, an ICC profile, comments and a second image after
+  its end, an orientation of 2 to 8 alone written back;
+- pins what it returns by `assetDigest`, and copies it.
+
+A lookup that answers nothing is `missing-file`, and one that throws is
+`file-lookup-failed`, its exception kept from the read: a photo the host
+cannot hand over refuses the read, and never prints as nothing. The
+value is `{ asset, digest }`, the asset `form-image-` and the field's
+place in the header from 1, since a field's id may hold what an asset's
+may not; the read's `images`, a lookup of the runtime's shape, answers
+exactly the images it returned, by their asset and their digest, and
+nothing else, so a host asks it before its own approved assets. No
+message holds a file's name, its storage key or its content type.
+
+**A drawn mark as the drawing of its own strokes.** The mark is written as
+an SVG of one path, `fill="none"`, stroked black with round caps and
+joins, a subpath a stroke and a stroke of one point a line of no length;
+its stroke is `SIGNATURE_STROKE`, a hundred and fiftieth, of the larger
+side of the version's `box`, or of the strokes' own extent where it
+states none, and never under `MIN_SIGNATURE_STROKE`, one unit; its
+`viewBox` is the box, or the extent, widened by half the stroke on every
+side. report-spec's `cleanSvg` cleans it into the one form the renderer
+draws, and refuses one that costs more than `MAX_SVG_SEGMENTS` to paint:
+5,000 points where no stroke is of one point. An answer formancy's engine
+would refuse -- both routes or neither, a point outside the box or of
+coordinates that are no whole numbers, more points than `maxPoints` -- is
+`invalid-answer` at the field's path, quoting no point. A box with a side
+under 1, one that with its stroke reaches past `MAX_SVG_COORDINATE`, or a
+longer side more than `MAX_SIGNATURE_RATIO`, forty, times the shorter
+draws no mark: the drawn mark is `unsupported-field` for that version,
+and its typed name is read.
+
+**Unsigned is null**, in both members: a mark whose strokes hold no point,
+and a typed name `trim` leaves empty, formancy's own rule (`@formancy/core`'s
+`answered.ts` at v0.12.0), restated and held to its cases
+(`signature.test.ts`). A typed name is read as stored, with the mark
+null, and a mark with the name null.
+
+**Images in the header alone.** No component prints an image field of a
+row, so in a detail -- a repeater's rows, or one row per submission -- a
+file field is read as its count and a signature as its typed name, and an
+image reading of either is `unsupported-field`: `filesToRead` never names
+a row's file.
 
 ## Start a report from a form
 
@@ -418,8 +510,24 @@ printed of a field never null, and none at all are refused, and at most
 - **Lay a draft out for print.** A generated report is a first draft, a
   line for each answer under the form's own title; nobody would print it
   as it is, and an author makes it the report.
-- **Print a file or a signature.** Both are refused until the host can
-  approve them as image assets.
+- **Print a row's photo or mark.** A file's photo and a signature's mark
+  print in the header alone; a row reads a file's count and a typed name
+  (0070).
+- **Convert or scale a photo.** A HEIC, a WebP, a GIF and a PDF are
+  refused, and so is a photo past 4,096 pixels a side: a 12-megapixel
+  photo of 4,032 by 3,024 prints, a 48-megapixel one of 8,064 by 6,048
+  does not until the host scales it.
+- **Keep a photo's colour profile or its digest.** A JPEG's ICC profile is
+  dropped with its metadata, and the digest is that of the bytes written
+  again, not of the file uploaded: a host matches a printed photo to its
+  store by field and submission.
+- **Prove who signed.** A mark is a picture of a mark, one black stroke of
+  one width for every mark; nothing here, or in formancy, proves who drew
+  it, and a typed name prints in the report's face (formancy.ai 0083).
+- **Bound what one read copies.** The bridge holds a copy of each photo
+  it returns, up to 20 MB each, for as many image fields as the header
+  reads; nothing here bounds the total, and the renderer's
+  `MAX_IMAGE_DATA` bounds what one render embeds.
 - **Read a yes-or-no radio as a boolean.** A radio prints its label or its
   value; only the Data provider reads Data's `"true"` and `"false"` as one.
 - **Check a choice that offers nothing.** A select or a radio with no

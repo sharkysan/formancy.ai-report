@@ -31,7 +31,7 @@ import { diffSchemas } from '@formancy/spec'
 import { Findings, named } from './errors.js'
 import type { FormsError, FormsErrorCode } from './errors.js'
 import { readList, readParts } from './json.js'
-import { fieldAt, KINDS, planField, planRepeater, repeaterIn } from './kinds.js'
+import { fieldAt, KINDS, planField, planRepeater, readsOf, repeaterIn } from './kinds.js'
 import { blockedField, blockedRepeater, offeredPaths, pathIn, relabelled, reusedField } from './review-fields.js'
 import type { Baseline, Placing, Read, Review } from './review-fields.js'
 import { declaredMoves } from './review-moves.js'
@@ -145,7 +145,7 @@ function datasetItems(review: Review, read: Read): ReviewItem[] {
   const items: ReviewItem[] = []
   for (const [index, field] of read.contract.fields.entries()) {
     const f = new Findings()
-    const plan = planField(f, version, scope.scope, field, `/datasets/${read.role}/fields/${index}/form`, undefined)
+    const plan = planField(f, version, scope.scope, field, `/datasets/${read.role}/fields/${index}/form`, undefined, read.role)
     const item =
       plan === undefined
         ? blockedField(review, read, index, f.errors()[0] as FormsError, scope)
@@ -177,7 +177,7 @@ function addedItems(review: Review, reads: readonly Read[]): ReviewItem[] {
       if (change.kind !== 'field.added' || !path.startsWith(scope.prefix) || moved.has(path) || said.has(path)) continue
       const own = path.slice(scope.prefix.length)
       const def = own.includes('[]') ? undefined : fieldAt(review.version, scope.scope, own.split('.'))
-      if (def === undefined || !('reads' in KINDS[def.type]) || printed.has(own)) continue
+      if (def === undefined || readsOf(KINDS[def.type]).length === 0 || printed.has(own)) continue
       said.add(path)
       items.push({
         dataset: read.role,

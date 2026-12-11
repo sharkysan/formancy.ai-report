@@ -24,7 +24,7 @@ import type { DatasetContract, DatasetFormBinding, DatasetRole, FieldContract, F
 import type { Change } from '@formancy/spec'
 import { Findings, named } from './errors.js'
 import type { FormsError } from './errors.js'
-import { KINDS, planField, planRepeater, repeaterIn } from './kinds.js'
+import { KINDS, planField, planRepeater, readsOf, repeaterIn } from './kinds.js'
 import type { FieldPlan, ReadPlan } from './kinds.js'
 import { labelIn, relabelSteps } from './review-labels.js'
 import { changesAt } from './review-moves.js'
@@ -75,7 +75,7 @@ export function pathIn(field: FieldContract, version: Version): string | undefin
 /** How `field` is read in `version`, from its dataset's scope there; undefined where the version refuses it, or holds none of the dataset's rows. */
 function planIn(read: Read, field: FieldContract, version: Version): FieldPlan | undefined {
   const placing = read.scopeIn(version)
-  return placing === undefined ? undefined : planField(new Findings(), version, placing.scope, field, '', undefined)
+  return placing === undefined ? undefined : planField(new Findings(), version, placing.scope, field, '', undefined, read.role)
 }
 
 /** What the diff says a version did to a field that no longer prints, the likeliest cause first; and to one that prints otherwise labelled. */
@@ -157,16 +157,16 @@ function reviewedPaths(review: Review, read: Read, field: FieldContract, scope: 
 export function offeredPaths(review: Review, read: Read, scope: Placing): ReadonlySet<string> {
   const paths = new Set<string>()
   for (const field of read.contract.fields) {
-    if (planField(new Findings(), review.version, scope.scope, field, '', undefined) !== undefined) continue
+    if (planField(new Findings(), review.version, scope.scope, field, '', undefined, read.role) !== undefined) continue
     for (const path of movesOf(review.baselines, read, field, scope).moved) paths.add(path)
     for (const path of reviewedPaths(review, read, field, scope).keys()) paths.add(path)
   }
   return paths
 }
 
-/** Whether `field`, read at `path` in the new version, is read there. */
-const lifts = (review: Review, scope: Placing, field: FieldContract, path: string): boolean =>
-  planField(new Findings(), review.version, scope.scope, withOverride(field, review.version.hash, { path }), '', undefined) !== undefined
+/** Whether `field` of `read`, read at `path` in the new version, is read there. */
+const lifts = (review: Review, read: Read, scope: Placing, field: FieldContract, path: string): boolean =>
+  planField(new Findings(), review.version, scope.scope, withOverride(field, review.version.hash, { path }), '', undefined, read.role) !== undefined
 
 /** Whether nothing the diff from a version reports at `path`, a data path of the new version, says the field there is another: nothing added, removed, renamed or retyped there, and nothing moved away from it. */
 const unchangedAt = ({ changes, moves }: Baseline, path: string): boolean => {
@@ -189,12 +189,12 @@ function keptBy(review: Review, read: Read, field: FieldContract, scope: Placing
     if (
       placing === undefined ||
       placing.prefix !== scope.prefix ||
-      planField(new Findings(), handed.version, placing.scope, field, '', undefined) !== undefined
+      planField(new Findings(), handed.version, placing.scope, field, '', undefined, read.role) !== undefined
     )
       return false
     return (
-      planField(new Findings(), handed.version, placing.scope, withOverride(field, handed.version.hash, { path: to }), '', undefined) !== undefined &&
-      unchangedAt(handed, `${scope.prefix}${to}`)
+      planField(new Findings(), handed.version, placing.scope, withOverride(field, handed.version.hash, { path: to }), '', undefined, read.role) !==
+        undefined && unchangedAt(handed, `${scope.prefix}${to}`)
     )
   }
   return review.handed.filter((handed) => !Object.hasOwn(overrides, handed.version.hash) && !there(handed)).map(({ version }) => version.hash)
@@ -217,14 +217,14 @@ export function blockedField(review: Review, read: Read, index: number, refusal:
   const resolutions: (Resolution | undefined)[] = []
   for (const path of moved) {
     // Offered where it lifts the refusal alone: a field renamed and retyped in one version is not read by following the rename.
-    if (!lifts(review, scope, field, path)) continue
+    if (!lifts(review, read, scope, field, path)) continue
     const message = `reads the field at ${named(path)} from this version on, where the form's author declared it renamed: each version the review was handed goes on reading it where it did, and a later version that keeps it there prints without a review`
     resolutions.push(
       offered(on, 'follow-rename', message, followed(read.role, field, version.hash, path, keptBy(review, read, field, scope, path)), { declared: true }),
     )
   }
   for (const [path, from] of reviewedPaths(review, read, field, scope)) {
-    if (moved.has(path) || !lifts(review, scope, field, path)) continue
+    if (moved.has(path) || !lifts(review, read, scope, field, path)) continue
     const message = `reads the field at ${named(path)} in this version, where the form version ${from} the report names reads it and formancy's diff finds the same field; nobody declared it, and every other version is read as it was`
     resolutions.push(offered(on, 'follow-reviewed', message, overridden(read.role, field, version.hash, { path })))
   }
@@ -267,11 +267,14 @@ export function blockedField(review: Review, read: Read, index: number, refusal:
  * the new one among them, holds it as. A version that holds it as text,
  * read as a number where it spells one, prints its words today and would
  * refuse them as a number: the kind is all a review sees, so the
- * resolution names those versions and what it costs them.
+ * resolution names those versions and what it costs them. An image has no
+ * other type, and no field becomes one: none is offered for or to an
+ * image (0070).
  */
 function retypes(review: Review, read: Read, field: FieldContract): (Resolution | undefined)[] {
   const { version, baselines, on } = review
-  const types = new Set<FieldType>(Object.values(KINDS).flatMap((rule) => ('reads' in rule ? rule.reads : [])))
+  const types = new Set<FieldType>(Object.values(KINDS).flatMap(readsOf))
+  if (field.type === 'image') return []
   const readFrom = baselines.flatMap((baseline) => {
     const plan = pathIn(field, baseline.version) === undefined ? undefined : planIn(read, field, baseline.version)
     return plan === undefined || 'omitted' in plan ? [] : [{ baseline, plan }]
@@ -283,7 +286,7 @@ function retypes(review: Review, read: Read, field: FieldContract): (Resolution 
     return planIn(read, typed, version) !== undefined && readFrom.every(({ baseline }) => planIn(read, typed, baseline.version) !== undefined)
   }
   return [...types]
-    .filter((type) => type !== field.type && fits(type))
+    .filter((type) => type !== field.type && type !== 'image' && fits(type))
     .map((type) => {
       const cost =
         type === 'string' || textual.length === 0

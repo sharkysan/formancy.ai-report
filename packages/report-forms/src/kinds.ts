@@ -13,14 +13,31 @@
  * that nothing of it prints from that version; every version it does not
  * name is read at the binding's own path.
  */
-import type { DatasetFormBinding, FieldContract, FieldType } from '@formancy/report-spec'
+import type { DatasetFormBinding, DatasetRole, FieldContract, FieldType } from '@formancy/report-spec'
 import type { FieldDef, FieldOption, FieldType as FormKind } from '@formancy/spec'
 import type { Findings } from './errors.js'
 import { named } from './errors.js'
+import { boxRefusal } from './signature.js'
 import type { Scope, Version } from './version.js'
 
-/** How an answer of a kind is read: as stored, as a time of day, as rich text's plain text, by the number rule, as a yes or a no, as a choice, as a date, as an instant, a matrix row's column, or one option ticked. */
-export type Reading = 'text' | 'time' | 'rich' | 'number' | 'checkbox' | 'choice' | 'date' | 'instant' | 'matrix' | 'ticked'
+/**
+ * How an answer of a kind is read: as stored, as a time of day, as rich
+ * text's plain text, by the number rule, as a yes or a no, as a choice, as
+ * a date, as an instant, a matrix row's column, or one option ticked; a
+ * file field's count or its photo at a place, and a signature's drawn mark
+ * or its typed name (0070).
+ */
+export type Reading =
+  'text' | 'time' | 'rich' | 'number' | 'checkbox' | 'choice' | 'date' | 'instant' | 'matrix' | 'ticked' | 'count' | 'photo' | 'mark' | 'typed'
+
+/** How one report type reads a kind each type reads otherwise: a file field and a signature (0070). */
+export interface TypedReading {
+  readonly as: Reading
+  /** What a field names of it: a place in the list of files, `"1"` the first, or a signature's route; nothing, for a count. */
+  readonly member?: 'place' | 'drawn' | 'typed'
+  /** Whether only the header reads it: an image, which no component prints of a row. */
+  readonly header?: true
+}
 
 /** What a kind's answer is read as, or why it is not read. */
 export type KindRule =
@@ -33,10 +50,18 @@ export type KindRule =
       /** Whether it is a choice, which prints its label or its stored value. */
       readonly choice?: true
     }
+  | {
+      /** How each report type that reads it reads it. */
+      readonly by: { readonly [T in FieldType]?: TypedReading }
+    }
   | { readonly unsupported: string }
   | { readonly none: string }
 
-const AS_IMAGE = 'it would print as an image asset the host approves, which this release does not do yet; it is refused rather than printed as something else'
+/** The report types `rule` reads its kind as: none, for a kind the bridge reads nothing of. */
+export function readsOf(rule: KindRule): readonly FieldType[] {
+  if ('reads' in rule) return rule.reads
+  return 'by' in rule ? (Object.keys(rule.by) as FieldType[]) : []
+}
 
 /**
  * Every formancy kind, and what a report reads of its answer.
@@ -46,7 +71,9 @@ const AS_IMAGE = 'it would print as an image asset the host approves, which this
  * how Formancy Data writes a decimal into a form (formancy.ai-data 0008),
  * and the remedy for a number the number rule refuses. A time of day has
  * no report type and prints as stored. A matrix and ticked boxes are read
- * one row or one option a field.
+ * one row or one option a field. A file field is read as one photo by its
+ * place, in the header alone, or as how many files it holds; a signature
+ * as its drawn mark, in the header alone, or as its typed name (0070).
  */
 export const KINDS: { readonly [K in FormKind]: KindRule } = {
   text: { reads: ['string', 'integer', 'decimal'], as: 'text' },
@@ -63,8 +90,8 @@ export const KINDS: { readonly [K in FormKind]: KindRule } = {
   matrix: { reads: ['string'], as: 'matrix', member: 'row', choice: true },
   selectboxes: { reads: ['boolean'], as: 'ticked', member: 'option' },
   ranking: { unsupported: 'a ranking is an order of its options, which this release does not print' },
-  file: { unsupported: AS_IMAGE },
-  signature: { unsupported: AS_IMAGE },
+  file: { by: { image: { as: 'photo', member: 'place', header: true }, integer: { as: 'count' } } },
+  signature: { by: { image: { as: 'mark', member: 'drawn', header: true }, string: { as: 'typed', member: 'typed' } } },
   static: { none: 'static text shows the person filling in the form something, and holds no answer' },
   group: { none: "a group holds fields and no answer of its own: a field reads one of them, by the group's key and its own" },
   page: { none: 'a page is a step of the form and holds no answer' },
@@ -89,8 +116,10 @@ export interface ReadPlan {
   /** The field of the version that holds its answer. */
   readonly def: FieldDef
   readonly as: Reading
-  /** The matrix row or the option it reads. */
+  /** The matrix row or the option it reads, a file field's place, or a signature's route. */
   readonly member?: string
+  /** The asset an image it reads is named by: `form-image-` and the field's place in the header, from 1 (`read.ts`). */
+  readonly asset?: string
   /** Whether it prints a choice's label, rather than its stored value. */
   readonly label: boolean
   /** The options the version offers it, by value, the first of two that share one: a choice's, a matrix's columns, ticked boxes'. Indexed once, so no answer scans them. */
@@ -142,12 +171,58 @@ function memberRefusal(
   return values.some((each) => each.value === member) ? undefined : { code: 'version-lacks-field', why: `has no ${what} ${quoted(member)}` }
 }
 
+/** A file field's place, as a member names it: a whole number from 1, written without a leading zero. */
+const PLACE = /^[1-9][0-9]*$/
+
+/** Why a member does not fit a file field's or a signature's reading `typed` as `type`, or undefined when it does (0070). */
+function routeRefusal(
+  typed: TypedReading,
+  def: FieldDef,
+  type: FieldType,
+  member: string | undefined,
+): { readonly code: 'version-lacks-field' | 'version-retypes-field'; readonly why: string } | undefined {
+  switch (typed.member) {
+    case undefined:
+      return member === undefined ? undefined : { code: 'version-retypes-field', why: `names a member, and a ${def.type} field read as ${type} has none` }
+    case 'place': {
+      if (member === undefined)
+        return {
+          code: 'version-retypes-field',
+          why: 'is a file field, which a report reads one photo at a time, by its place, and the field names no place as its member',
+        }
+      if (!PLACE.test(member))
+        return { code: 'version-lacks-field', why: `has no place ${quoted(member)}: a place is a whole number from 1, written without a leading zero` }
+      return def.maxItems !== undefined && Number(member) > def.maxItems
+        ? { code: 'version-lacks-field', why: `takes no more than ${def.maxItems} files, so no submission of it holds one at place ${member}` }
+        : undefined
+    }
+    default: {
+      if (member === typed.member) return undefined
+      const other = typed.member === 'drawn' ? 'typed' : 'drawn'
+      return member === undefined || member === other
+        ? {
+            code: 'version-retypes-field',
+            why: `is a signature, which a report reads as ${type} by its route ${typed.member}, and the field names ${member === undefined ? 'no route' : `the route ${other}`}`,
+          }
+        : { code: 'version-lacks-field', why: `has no route ${quoted(member)}: a signature is drawn or typed` }
+    }
+  }
+}
+
 /**
  * How `field` is read in `version`, from `scope` -- the submission's, or a
- * repeater's rows' -- or undefined after reporting, at `where` in the
- * report, why the version cannot fill it.
+ * repeater's rows' -- where `role`'s fields are read, or undefined after
+ * reporting, at `where` in the report, why the version cannot fill it.
  */
-export function planField(f: Findings, version: Version, scope: Scope, field: FieldContract, where: string, inRows: string | undefined): FieldPlan | undefined {
+export function planField(
+  f: Findings,
+  version: Version,
+  scope: Scope,
+  field: FieldContract,
+  where: string,
+  inRows: string | undefined,
+  role: DatasetRole,
+): FieldPlan | undefined {
   const binding = field.form
   if (binding === undefined) return undefined
   const override = overrideFor(binding.overrides, version)
@@ -165,8 +240,33 @@ export function planField(f: Findings, version: Version, scope: Scope, field: Fi
   const rule = KINDS[def.type]
   if ('unsupported' in rule) return refuse('unsupported-field', `holds a ${def.type} field there: ${rule.unsupported}`)
   if ('none' in rule) return refuse('version-retypes-field', `holds a ${def.type} there: ${rule.none}`)
-  if (!rule.reads.includes(field.type))
-    return refuse('version-retypes-field', `holds a ${def.type} field there, read as ${rule.reads.join(' or ')}, and the report declares a ${field.type}`)
+  const reads = readsOf(rule)
+  if (!reads.includes(field.type))
+    return refuse('version-retypes-field', `holds a ${def.type} field there, read as ${reads.join(' or ')}, and the report declares a ${field.type}`)
+  if ('by' in rule) {
+    const typed = rule.by[field.type] as TypedReading
+    if (typed.header === true && role !== 'header')
+      return refuse(
+        'unsupported-field',
+        `holds a ${def.type} field there, which a report reads as an image in its header alone: no component prints an image of a row`,
+      )
+    const route = routeRefusal(typed, def, field.type, binding.member)
+    if (route !== undefined) return refuse(route.code, `${route.why} there`)
+    const box = typed.as === 'mark' ? boxRefusal(def.box) : undefined
+    if (box !== undefined) return refuse('unsupported-field', `holds a signature there whose box the bridge draws no mark in: ${box}`)
+    if (binding.read !== undefined)
+      return refuse('version-retypes-field', `holds a ${def.type} field there, which is no choice, and the field says how a choice prints`)
+    return {
+      field,
+      keys,
+      def,
+      as: typed.as,
+      ...(binding.member === undefined ? {} : { member: binding.member }),
+      label: false,
+      options: new Map(),
+      rows: new Set(),
+    }
+  }
   const fractional = (value: number | undefined): boolean => value !== undefined && !Number.isInteger(value)
   if (rule.as === 'number' && field.type === 'integer' && def.step !== undefined && (fractional(def.step) || fractional(def.min))) {
     return refuse('version-retypes-field', 'steps through fractions there, so it holds numbers an integer field does not print')

@@ -164,6 +164,7 @@ function readingOf(draft: Draft, def: FieldDef, path: string, where: string): Re
   }
   if ('none' in rule) return leftOut('static-excluded', rule.none)
   if ('unsupported' in rule) return leftOut('unsupported-excluded', `a ${def.type} field: ${rule.unsupported}`)
+  if ('by' in rule) return leftOut('unsupported-excluded', `a ${def.type} field: the generator lays none out yet`)
   switch (rule.as) {
     case 'text':
       return { type: 'string', prints: 'plain', notes: def.type === 'hidden' ? ['hidden-printed'] : [] }
