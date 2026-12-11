@@ -10,6 +10,43 @@ later.
 
 ## Unreleased
 
+**A formancy form's photos and its drawn signature print in a report's
+header**
+([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+An inspection or a handover printed from a form left out what it was
+filled in for: report-forms refused a file field and a signature as
+`unsupported-field` (0042). formancy stores neither as a picture -- a
+file as stored files, `{ id, name, size, contentType, storageKey }`, a
+signature as strokes of points or a typed name -- so report-forms now
+reads them so. In the header dataset a file field reads as an `image` by
+its place, `member: "1"` the first, and as an `integer`, its count; a
+signature as an `image`, `member: "drawn"`, and as a `string`, `member:
+"typed"`. In a row a file reads as its count and a signature as its
+typed name alone, since no component prints a row's image. The bridge
+fetches nothing: `filesToRead` lists the stored files a read asks for,
+the host hands their bytes over through `ReadOptions.files`, and the
+read's new `images` answers the runtime's lookup for exactly what it
+returned. A photo is a PNG or a JPEG known by its bytes, never by its
+stored type or name, held to its stored size, to `MAX_ASSET_BYTES` and
+to `MAX_ASSET_SIDE`, and a JPEG is written again by report-spec's new
+`withoutJpegMetadata`, which drops its Exif, XMP, IPTC and MPF blocks,
+its ICC profile, its comments and what follows its end, keeping its
+orientation alone, so that where and when a photo was taken does not
+reach the PDF. A drawn mark is written as an SVG of one stroked path, a
+subpath a stroke, in the version's box, which report-spec's `cleanSvg`
+cleans, so it prints as vectors as any approved SVG does; unsigned,
+formancy's own rule, reads as null. New codes say what failed:
+`invalid-file`, `missing-file` and `file-lookup-failed`. `generateReport`
+lays both out in the header -- a signature's label with the typed name
+and the mark under it, a file field of images as its count and up to
+four places, two to a row -- with the notes `signature-drawn-or-typed`,
+`photos-shown` and `files-excluded`; `reviewFormVersion` reads both as
+any field. report-spec's `data.ts` says a drawn mark and a photo arrive
+as an image and a typed name as text. The corpus's `PdfImage` gains
+`filters` and `stream`, and its expectation of a picture drawn `contain`
+the size it is drawn at. A 20 MB photo took 195 ms to read on one
+workstation; what a host meets is in the record's costs.
+
 **In the Studio a visitor carries a model's turn by hand, and the answer
 pasted back is read as any model's**
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).

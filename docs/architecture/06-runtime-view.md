@@ -1762,3 +1762,44 @@ reader, the same review. Nothing in it reaches the network: the Studio's
 page sends nothing, and the link to the chat is the visitor's to follow, in
 a new tab, carrying nothing of the request
 ([0087](../decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+
+## 6.29 A form's signature and photos, from the stored answer to the PDF
+
+```
+host: a submission whose photos formancy stored as { id, name, size,
+contentType, storageKey } and whose signature as { drawn } or { typed }
+   │
+   ▼
+filesToRead(report, input): the header's photo places, as a read plans them
+   │       refused as the read would be, before an answer of theirs is read
+   ▼
+the host fetches the bytes of each stored file listed, by its own store
+   ▼
+readSubmission(report, input, { files: (stored) => bytes })
+   ├─ every field planned, as in 6.12: a file by place or count, a
+   │  signature by drawn or typed, an image in a row unsupported-field
+   ├─ every other answer read; a drawn mark held to the version's box and
+   │  maxPoints, unsigned null, written as one stroked path and cleaned
+   │  by cleanSvg
+   ├─ then each photo: a stored size past MAX_ASSET_BYTES ──▶ invalid-file,
+   │  the host never asked
+   │       the lookup ──▶ nothing: missing-file; throws: file-lookup-failed
+   │       bytes of another length, no PNG or JPEG, past MAX_ASSET_SIDE
+   │       ──▶ invalid-file
+   ├─ a JPEG written again by withoutJpegMetadata, its orientation alone kept
+   ▼
+the field { asset: 'form-image-<n>', digest }, the bytes copied; the
+read's images answering exactly those
+   ▼
+resolveReport(report, data, { images: (ref) => read.images(ref) ?? approved(ref) })
+   ▼
+renderPdf: a photo an image object of its box, `contain`; a mark the
+paths of its strokes, as any SVG (6.10)
+```
+
+The bridge fetches nothing and asks for bytes only once every other
+answer is read, so a submission refused for another answer asks the host
+for nothing. A photo it cannot read refuses the read; it is never printed
+as nothing. What prints is what the read returned, pinned by its digest;
+the runtime still trusts the lookup it is given
+([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).

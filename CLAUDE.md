@@ -627,6 +627,27 @@ A path is never guessed from a name; a relabel is offered, and a new field
 or a reused key said, never followed; the override per version is the
 binding's, keyed by the version's hash
 ([0048](docs/decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)).
+A form's signature and photos print in the header alone: `kinds.ts` reads
+a file field there as an `image` by its place, `member` `"1"` the first,
+and as an `integer`, its count, and a signature as an `image` by `drawn`
+and a `string` by `typed`, a row reading the count and the typed name
+alone; `signature.ts` writes a drawn mark as an SVG of one stroked path, a
+subpath a stroke, in the version's box widened by half its stroke, which
+report-spec's `cleanSvg` cleans, a box it draws no mark in (`boxRefusal`,
+`MAX_SIGNATURE_RATIO`) refusing the mark alone, and reads formancy's
+unsigned, restated from its `answered.ts`, as null; `files.ts` reads each
+photo from the bytes the host's `files` lookup hands over, asked once
+every other answer is read and never past `MAX_ASSET_BYTES`, known by its
+bytes as a PNG or a JPEG, held to its stored size and to `imageHeader`, a
+JPEG written again by report-spec's `withoutJpegMetadata`, its orientation
+alone kept, and pinned by `assetDigest` as the asset `form-image-<n>`, the
+read's `images` answering the runtime for exactly those; `filesToRead`
+lists the stored files a read asks for; the generator lays both out
+(`generate-media.ts`), the typed name on the label's line, the mark under
+it and up to `MAX_GENERATED_PHOTOS` places two to a row, every box a
+hundredth inside the renderer's line; and the review reads them as any
+field, no type offered to or from an image
+([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
 `@formancy/report-builder-core` is the editor model over that session, and
 `@formancy/report-builder-react` and `@formancy/report-builder-angular` render
 it natively; `BUILDER_SCENARIOS` in the core is what both must do
