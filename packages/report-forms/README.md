@@ -183,9 +183,17 @@ import { filesToRead } from '@formancy/report-forms'
 const asked = filesToRead(inspectionReport, { form: inspectionForm, submission: inspectionSubmission })
 if (!asked.ok) throw new Error(asked.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
 const fetched = new Map(asked.files.map(({ file }) => [file.storageKey, storedBytes(file.storageKey)]))
-const inspection = readSubmission(inspectionReport, { form: inspectionForm, submission: inspectionSubmission }, { files: (file) => fetched.get(file.storageKey) })
+const inspection = readSubmission(
+  inspectionReport,
+  { form: inspectionForm, submission: inspectionSubmission },
+  { files: (file) => fetched.get(file.storageKey) },
+)
 if (!inspection.ok) throw new Error(inspection.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
-const inspectionPrint = resolveReport(inspectionReport, inspection.data, { mode: 'final', creationDate: '2026-12-11T08:00:00Z', images: (ref) => inspection.images(ref) ?? approvedAssets(ref) })
+const inspectionPrint = resolveReport(inspectionReport, inspection.data, {
+  mode: 'final',
+  creationDate: '2026-12-11T08:00:00Z',
+  images: (ref) => inspection.images(ref) ?? approvedAssets(ref),
+})
 ```
 
 The install gate runs these lines from the packed packages, and they are
