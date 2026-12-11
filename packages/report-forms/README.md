@@ -178,7 +178,7 @@ lists indexed once (`linear.test.ts`).
 ## Print a signature and photos
 
 ```ts
-import { filesToRead, readSubmission } from '@formancy/report-forms'
+import { filesToRead } from '@formancy/report-forms'
 
 const asked = filesToRead(inspectionReport, { form: inspectionForm, submission: inspectionSubmission })
 if (!asked.ok) throw new Error(asked.errors.map((error) => `${error.code} at ${error.path}`).join('; '))

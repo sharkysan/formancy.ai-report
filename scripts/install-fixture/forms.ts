@@ -13,13 +13,19 @@
  * draft was made from, its declared rename offered first and applied
  * through a report-core session against the hash it was computed for, the
  * version's visit then read, and the same resolution refused as stale.
- * consume.ts runs it and prints what it returns.
+ * And an inspection's drawn signature and photo (0070): the files a read
+ * asks for listed by the packed bridge, the photo's bytes handed over
+ * through the host's lookup, the mark drawn of its own strokes, and the
+ * read's images handed to the runtime, which renders them.
+ * consume.ts runs both and prints what they return.
  * It lives apart because it changes when the bridge does, and the rest of
  * consume.ts does not. The packages/report-forms README's examples are
  * these lines (scripts/readme-example.test.mjs).
  */
+import { crc32, deflateSync } from 'node:zlib'
 import { readSubmission, readSubmissions } from '@formancy/report-forms'
 import type { FormsError, SubmissionRead } from '@formancy/report-forms'
+import { filesToRead } from '@formancy/report-forms'
 import { generateReport } from '@formancy/report-forms'
 import type { Generated } from '@formancy/report-forms'
 import { reviewFormVersion } from '@formancy/report-forms'
@@ -27,6 +33,7 @@ import type { FormReview } from '@formancy/report-forms'
 import { openReportSession } from '@formancy/report-core'
 import { renderPdf } from '@formancy/report-render-pdf'
 import { resolveReport } from '@formancy/report-runtime'
+import type { ImageBytes, ImageRef } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { schemaHash } from '@formancy/spec'
 import { validateSchema } from '@formancy/spec/validate'
@@ -304,4 +311,148 @@ export async function formsRead(): Promise<string> {
     )
   }
   return `the form bridge read a submission of a site visit validated by @formancy/spec against its version, its labels in Swiss German, host-captured, its manifest naming the submission and the version's hash, and it rendered to a ${pdf.length}-byte PDF; it read two visits one a row, the manifest naming both; it generated a draft from the version, naming it, its one assumption listed, read the visit into it and rendered it to a ${draftPdf.length}-byte PDF; a version that moved a field it reads, and a hash that is not the form's, were refused; a version that renamed a group the draft reads was refused, naming the review, and reviewed against the version the draft was made from, its declared rename offered first, applied through a session against its hash, after which the version's visit read and the same resolution was stale`
+}
+
+/** A PNG of `width` by `height` pixels of 8-bit RGB, each `pixel` gives, every scanline unfiltered: a photo as small as a test needs. */
+function photo(width: number, height: number, pixel: (x: number, y: number) => readonly [number, number, number]): Uint8Array {
+  const chunk = (type: string, data: Uint8Array): Buffer => {
+    const typed = Buffer.concat([Buffer.from(type, 'latin1'), data])
+    const framed = Buffer.alloc(typed.length + 8)
+    framed.writeUInt32BE(data.length, 0)
+    typed.copy(framed, 4)
+    framed.writeUInt32BE(crc32(typed), typed.length + 4)
+    return framed
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  header.set([8, 2, 0, 0, 0], 8)
+  const scanlines: number[] = []
+  for (let y = 0; y < height; y++) {
+    scanlines.push(0)
+    for (let x = 0; x < width; x++) scanlines.push(...pixel(x, y))
+  }
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  return new Uint8Array(
+    Buffer.concat([signature, chunk('IHDR', header), chunk('IDAT', deflateSync(Uint8Array.from(scanlines))), chunk('IEND', new Uint8Array(0))]),
+  )
+}
+
+/** Reads an inspection's drawn signature and photo through the packed bridge and renders them (0070); throws on the first wrong, and says what held. */
+export async function formsSigned(): Promise<string> {
+  // An inspection at spec 4: a site, up to two photos, and a signature in a box of three by one.
+  const inspectionForm = {
+    specVersion: '4',
+    id: 'inspection',
+    title: 'Inspection',
+    model: {
+      fields: [
+        { key: 'site', type: 'text', label: 'Site' },
+        { key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'], maxItems: 2 },
+        { key: 'signature', type: 'signature', label: 'Signature', box: [300, 100] },
+      ],
+    },
+  }
+  const validation = validateSchema(inspectionForm)
+  if (!validation.valid) throw new Error(`the inspection form was refused by formancy's validator: ${validation.errors.map((error) => error.code).join(', ')}`)
+  const field = (id: string, type: 'image' | 'integer' | 'string', label: string, path: string, member?: string) =>
+    ({ id, type, label, nullable: true, form: { path, ...(member === undefined ? {} : { member }) } }) as const
+  const image = (id: string, of: string, width: number, height: number) =>
+    ({ id, kind: 'image', source: { kind: 'field', field: { dataset: 'header', field: of } }, width, height, fit: 'contain' }) as const
+  const inspectionReport: ReportDefinition = {
+    reportSpecVersion: '0',
+    id: 'inspection',
+    title: 'Abnahme',
+    locale: 'de-CH',
+    page: { size: 'A4', orientation: 'portrait', margins: { top: 56.69, right: 56.69, bottom: 56.69, left: 56.69 } },
+    styles: [],
+    datasets: {
+      header: {
+        id: 'inspection',
+        form: { kind: 'submission' },
+        fields: [
+          field('photo', 'image', 'Foto', 'photos', '1'),
+          field('photos', 'integer', 'Fotos', 'photos'),
+          field('signature', 'image', 'Unterschrift', 'signature', 'drawn'),
+          field('signedBy', 'string', 'Unterzeichnet', 'signature', 'typed'),
+        ],
+      },
+    },
+    parameters: [],
+    assets: [],
+    aggregates: [],
+    regions: {
+      reportHeader: [],
+      pageHeader: [],
+      body: [image('photo-image', 'photo', 160, 120), image('signature-image', 'signature', 180, 60)],
+      pageFooter: [],
+      summary: [],
+    },
+  }
+  // What the host keeps: the photo's bytes under the storage key formancy's server gave them, and the report's own approved assets, none here.
+  const kept = new Map([['inspections/7f3a/photo-1', photo(8, 6, (x, y) => [x * 30, y * 40, 120])]])
+  const storedBytes = (storageKey: string): Uint8Array | undefined => kept.get(storageKey)
+  const approved = new Map<string, ImageBytes>()
+  const approvedAssets = (ref: ImageRef): ImageBytes | undefined => approved.get(`${ref.asset} ${ref.digest}`)
+  const stored = kept.get('inspections/7f3a/photo-1') ?? new Uint8Array()
+  const inspectionSubmission = {
+    id: '2c41f0b2-9a9e-4f3c-9d7e-1b5a0f6e8c11',
+    data: {
+      site: 'Kramgasse 49, 3011 Bern',
+      photos: [{ id: 'file-1', name: 'IMG_0412.png', size: stored.length, contentType: 'image/png', storageKey: 'inspections/7f3a/photo-1' }],
+      signature: {
+        drawn: [
+          [
+            [20, 70],
+            [80, 30],
+            [140, 75],
+            [260, 40],
+          ],
+        ],
+      },
+    },
+  }
+
+  const asked = filesToRead(inspectionReport, { form: inspectionForm, submission: inspectionSubmission })
+  if (!asked.ok) throw new Error(asked.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+  const fetched = new Map(asked.files.map(({ file }) => [file.storageKey, storedBytes(file.storageKey)]))
+  const inspection = readSubmission(
+    inspectionReport,
+    { form: inspectionForm, submission: inspectionSubmission },
+    { files: (file) => fetched.get(file.storageKey) },
+  )
+  if (!inspection.ok) throw new Error(inspection.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+  const inspectionPrint = resolveReport(inspectionReport, inspection.data, {
+    mode: 'final',
+    creationDate: '2026-12-11T08:00:00Z',
+    images: (ref) => inspection.images(ref) ?? approvedAssets(ref),
+  })
+
+  const listed = JSON.stringify(asked.files.map((each) => [each.field, each.place, each.file.storageKey]))
+  if (listed !== JSON.stringify([['photo', 1, 'inspections/7f3a/photo-1']]))
+    throw new Error(`the files the read asks for were not listed as the photo's alone: ${listed}`)
+  const header = inspection.data.header ?? {}
+  const refOf = (value: unknown): ImageRef | undefined =>
+    typeof value === 'object' && value !== null && 'asset' in value && 'digest' in value ? (value as ImageRef) : undefined
+  const [photoRef, markRef] = [refOf(header['photo']), refOf(header['signature'])]
+  const mark = markRef === undefined ? undefined : inspection.images(markRef)
+  if (
+    photoRef === undefined ||
+    inspection.images(photoRef)?.mediaType !== 'image/png' ||
+    mark?.mediaType !== 'image/svg+xml' ||
+    !new TextDecoder().decode(mark.bytes).includes('<path d="M20 70 L80 30 L140 75 L260 40"') ||
+    header['photos'] !== '1' ||
+    header['signedBy'] !== null
+  ) {
+    throw new Error(`the inspection's photo and drawn signature were not read as images of the header: ${JSON.stringify(header)}`)
+  }
+  if (!inspectionPrint.ok)
+    throw new Error(
+      `the inspection read with its photo and signature did not resolve: ${inspectionPrint.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`,
+    )
+  const pdf = await renderPdf(inspectionPrint.document, { maxPages: 2 })
+  const written = Buffer.from(pdf).toString('latin1')
+  if (!written.startsWith('%PDF-') || written.split('/Subtype /Image').length !== 2)
+    throw new Error('the inspection did not render to a PDF holding its photo as its one image, the mark drawn as vectors')
+  return `the form bridge listed the one stored file an inspection's read asks for, read its photo from the bytes the host handed over and its signature as the drawing of its own strokes, and the runtime, given the read's images, rendered both to a ${pdf.length}-byte PDF, the photo its one image`
 }
