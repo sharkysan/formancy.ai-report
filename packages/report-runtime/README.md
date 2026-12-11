@@ -556,6 +556,19 @@ exactly when the report's is:
   prints which header is the renderer's to decide, and nothing here
   evaluates anything per page.
 
+## A signing place
+
+A report's `signingPlace` component, where a signer signs or dates
+([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)),
+resolves to a `signingPlace` block of its own: its id, its mark, its box
+and its style, and its caption's runs resolved as a paragraph's of the same
+content prints them, in the render's language. Its `signer`, a role, is
+named in a final render alone, as an e-invoice's XML is written in a final
+render alone: a preview's place is the same block without one, so no
+engine reports it as a place to sign. A place whose condition does not
+hold prints nothing. The runtime evaluates nothing per page: where a place
+lands is the renderer's, which alone knows the pages.
+
 ## A run below or above the line
 
 A paragraph's run carries the `baseline` its report's run sets,

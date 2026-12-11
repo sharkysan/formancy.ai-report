@@ -4,8 +4,11 @@
   *Left to the user* on 17 November 2026 ("do it, word first"): a place is
   withheld from both builders' palettes, and builder editing waits for a
   record of its own after this one merges. Numbered while 0067, 0068 and
-  0069 were held by branches not yet merged; 0069 is held still, for a
-  workbook's export. It extends
+  0069 were held by branches not yet merged; 0067 and 0068 have merged
+  since, and 0069, a workbook's export, is not built, so no workbook
+  writer refuses a place yet. Built on 11 December 2026: what the build
+  read where this record was silent, and the details it read otherwise,
+  are under *What the build read*, at the end of the decision. It extends
   [0003](0003-a-rendered-report-is-proved-on-the-pdf-it-produced.md),
   [0007](0007-a-report-definition-is-its-own-versioned-document.md),
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)
@@ -15,75 +18,113 @@
   writes of the places it reports the envelope a host sends for signing.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
-- **Verified by:** written at design, before the code. Each test below is
-  to be written first and watched failing. This list is then rewritten
-  with what was seen, as 0066's is.
-  - **The format.** report-spec's new `validate-signing-place.test.ts`,
-    and a case for each new code in `validate.test.ts`:
-    - A place's signer is a field key, and its mark is `signature` or
-      `date`.
-    - Its box is at least `MIN_SIGNING_PLACE` and within the printable
-      width.
-    - Its caption's runs are read as a caption's are.
-    - A place in the page header, the page footer or page 1's own header
-      is `misplaced-signing-place`.
-    - One in a report that carries an e-invoice is
-      `signing-place-in-e-invoice`.
-    - A place past `MAX_SIGNING_PLACES` is `too-many`.
-    - Its caption is among the words report-spec's walk gives a
-      translation (0063, `translation.test.ts`).
-  - **The core and the builders.**
-    - report-core's `parts.test.ts`: its caption's readers in `READERS`.
-    - builder-core's `palette.test.ts`: the kind withheld by `NOT_OFFERED`
-      and refused as an insert, its default held to the validator.
-    - builder-core's `geometry.test.ts`: its box and its rule drawn in the
-      design view.
-    - The outline's words for the kind, in the three languages the
-      scenarios run in.
-    - The builder scenarios still green in both builders.
-  - **The runtime.** A new `lower-signing-place.test.ts`: a place resolved
-    with its caption's runs, its signer named in a final render alone, and
-    a preview's place naming none.
-  - **pdfmake as it is.** report-render-pdf's `pdfmake.test.ts` gains two
-    cases.
-    - **The quirk this record does not rely on.** Inside an unbreakable
-      block, every node reports the block's start. When the block moves to
-      the next page, only a text line with an id is corrected, and that
-      for its page alone.
+- **Verified by:** each test below was written before the code it holds
+  and watched failing on 11 December 2026, under Node 24 on Windows 11.
+  - **The format.** report-spec's `src/validate-signing-place.test.ts`:
+    a place's signer a field key and its mark `signature` or `date`; each
+    side of its box at least `MIN_SIGNING_PLACE` and held to the page as a
+    rectangle's is; its caption literal text, fields and parameters, at
+    least one run, an expression, an aggregate, a page number, a detail
+    field and a baseline refused; a place in the page header, the page
+    footer and page 1's own header `misplaced-signing-place`, and in the
+    body, the report header, the summary and columns inside a
+    keep-together block admitted; every place of a report that carries an e-invoice, of either
+    kind, `signing-place-in-e-invoice`; and each place past
+    `MAX_SIGNING_PLACES`, counted through containers, `too-many`. Each new
+    code has its case in `src/validate.test.ts`, held to break where its
+    rule breaks and nowhere else; `src/words.test.ts` holds its caption
+    among the words a translation gives, named after the place, and
+    neither its signer nor its mark; `src/walk.test.ts` walks it in
+    document order. Before the kind was read, 14 of these cases failed.
+  - **The core, the model's request and the builders.** report-core's
+    `src/diagnostics/parts.test.ts` names what its caption reads, where it
+    reads it, after the place, which failed before `READERS` had the kind;
+    report-ai's `src/translation/places.test.ts` says its caption is the
+    words under where a signer signs, which failed before the kind had its
+    words. builder-core's `src/palette.test.ts` offers every kind but a
+    chart and a signing place, refuses both as an insert and holds each
+    default to the validator; `src/geometry.test.ts` draws a place as one
+    box, its room, its rule and its caption; `src/outline.test.ts` names it
+    by its kind and its caption; the words are in the three catalogues.
+    With the words and the kind's stubs in, 15 of the core's cases failed,
+    and 8 still with the palette, the labels and the geometry, until the
+    shared fixture's place stood in the body. React's
+    `src/accessibility.test.tsx`, which draws every kind, failed before
+    its fixture held a place. Both builders' scenarios, the Studio's
+    `src/parity.test.tsx` and `src/journey.test.tsx` pass with the kind
+    in the format.
+  - **The runtime.** `src/lower-signing-place.test.ts`: a place resolved
+    into a block of its own, its caption the runs a paragraph of the same
+    content prints; its signer named in a final render alone, a preview's
+    drawn the same without one; its style taken and its condition read.
+    All three failed before the kind was lowered.
+  - **pdfmake as it is.** report-render-pdf's `src/pdfmake.test.ts`, two
+    cases on the pdfmake 0.3.11 the renderer pins.
+    - **The quirk this record does not rely on.** Every node of an
+      unbreakable block reports the block's start, and a block moved to
+      the next page corrects the page of a text line with an id alone,
+      never its top. Watched failing with the drawn positions expected.
     - **What this record does rely on.** The pages pdfmake hands PDFKit's
       document (`_pdfMakePages`) hold each vector where it is drawn, with
-      its own properties kept, in a block moved whole as well.
-  - **On the PDF (0003).** report-render-pdf's new
-    `signing-places.test.ts`. Every place `renderPdfWithPlaces` reports is
-    held to the PDF it returned by the corpus's new `check-places.ts`: its
-    rule among the page's painted paths along the box's foot, from its
-    left to its right, and its caption's run under it, each within 0.01
-    pt. The cases:
-    - a place on page 1;
-    - a place pushed whole to the next page;
-    - a place second in a keep-together block that moves;
-    - a place in columns inside such a block;
-    - a place after a table that runs over pages;
-    - a place under page 1's own header (0060);
-    - a place on a landscape page.
-    And besides:
-    - Each place carries the width and height of the page pdfmake drew it
-      on, an A4 page upright and turned, held to that page's MediaBox read
-      back by PDF.js.
-    - A place wider than its column, and one taller than the body, are
-      each `content-too-large`.
-    - A preview reports none.
-    - The PDF of `renderPdfWithPlaces` is equal byte for byte to
-      `renderPdf`'s of the same document, and the digest it names is the
-      SHA-256 of those bytes.
-    - A resolved document that carries a place beside an e-invoice is
-      refused by `pdfa-check.ts`.
-    `check-places.test.ts` is watched failing with a box moved by one
-    point. The corpus's `expectation` and `verify` gain the kind: its
-    caption's words expected, and its room.
-  - **The other writers.** Whichever of this record, 0068's Word writer
-    and 0069's workbook merges second adds the refusal below with a test
-    in that writer's suite.
+      its own properties kept, in a block moved whole as well, and the
+      PDF strokes it there. Watched failing with each vector's own
+      properties taken off.
+  - **On the PDF (0003).** report-render-pdf's `src/signing-places.test.ts`
+    holds every place `renderPdfWithPlaces` reports to the PDF it returned
+    by the corpus's `placeProblems`, and the PDF to the document by
+    `verify`: its rule among the page's stroked paths along the box's
+    foot, from its left to its right, within 0.01 pt, its caption the
+    first line under the rule, and nothing drawn in its room. The cases:
+    a place on page 1, its box also stated in the test, at the body's top
+    and nine lines down; one pushed whole to the next page; one second in
+    a keep-together block that moves; three in columns inside such a
+    block; one after a table that runs over pages; one under page 1's own
+    header (0060); one on a landscape page. With every reported top moved
+    down one point, the seven failed, each strokes no rule there. And
+    besides: each place's page width and height held to the MediaBox
+    PDF.js reads, an A4 page upright and turned; the bytes equal to
+    `renderPdf`'s and the digest their SHA-256 by Node's crypto; a preview
+    and a document with no place report none; a place wider than its
+    column and one taller than the body, by its box or by a caption only
+    the body's pass measures, `content-too-large`, one in a page
+    footer `unsupported`, and so one of no size, of a mark or a signer no
+    report holds, with a page field, a run set off the line or no run in
+    its caption, the last watched failing before `check.ts` refused it;
+    and one beside a Factur-X or an XRechnung's copy put together by hand
+    refused as `unsupported` by `renderPdfWithPlaces` and `renderPdf`
+    both. Before `renderPdfWithPlaces` existed every case failed.
+    `src/places.test.ts` reads pages typed as pdfmake hands them over: the
+    places by page, then top, then left, a preview's found and not
+    reported, and a rule found nowhere, twice, or no pages at all refused,
+    naming the place; all three failed with the reader weakened.
+    `src/browser.test.ts` holds the browser entry's places to the Node
+    entry's, its PDF to its own `renderPdf`'s and its digest to those
+    bytes; watched failing with a place dropped.
+  - **The checks themselves.** report-corpus's `src/check-places.test.ts`
+    reads PDFs typed by hand: a box moved down, up, right or wider by one
+    point is refused, which four cases saw fail with the tolerance at 1.5
+    pt; so are a rule with other words under it, a caption beside the box,
+    text, an image or a path in the room, a page of another size or one the PDF lacks, a
+    signer, a mark or a box other than the document's, a place left out,
+    reported twice, not held or a preview's, and places out of order; a
+    wrapped caption is found by its first line, what touches the box's
+    edges is not in its room, and two places alike are two rules. `src/fixture.test.ts` derives every place in
+    document order through every container, and no key from a row its
+    caption prints again; both failed with the derivation broken.
+  - **The other writers.** report-render-docx's `src/refusals.test.ts`
+    refuses a place as `unsupported`, naming it by its id, in the body and
+    in a column of a keep-together block, after a block no engine prints
+    that stands before it and before one after it; watched failing, the
+    refusal naming `body[0]`. The corpus's
+    `src/check-docx.test.ts` derives that refusal by `wordRefusal`, which
+    failed without its line, and `src/trial/undrawn.test.ts` holds both
+    trial adapters to refusing one, which failed without the kind.
+  - **The packed packages.** The install gate's
+    `scripts/install-fixture/signing-places.ts`: a lease with a place for
+    each party validated and one in the page footer refused; its final
+    render through the packed `renderPdfWithPlaces` the bytes `renderPdf`
+    draws, named by the SHA-256 Node computes, both places on page 1 side
+    by side; its preview none.
 
 ## Context
 
@@ -144,6 +185,8 @@ held it there.
 **The writers being built beside this.** 0068 writes a resolved document
 as a Word file, and 0069 is reserved for a workbook. Each walks the
 resolved document's blocks, and neither knows a block this record adds.
+By the time this record was built 0068 had merged, and 0069 was not
+built.
 
 ## Decision
 
@@ -195,8 +238,9 @@ blocks.
 - builder-core's palette withholds it, as it withholds a chart
   (`NOT_OFFERED`), until both builders edit its signer, its mark, its box
   and its caption. Meanwhile its default is held to the validator. The
-  design view draws its box and its rule as it draws a rectangle, and the
-  outline names the kind in every language the builders speak.
+  design view draws it as one box, its room, its rule and its caption
+  together, as it draws a rectangle, and the outline names the kind, with
+  its caption, in every language the builders speak.
 
 **The runtime** resolves it into a block of its own, with its caption's
 runs. It names the block's signer in a final render alone, as it writes an
@@ -204,7 +248,10 @@ e-invoice in a final render alone (0027). A preview's place draws its rule
 and its caption, and names no signer.
 
 **The renderer** draws the block as one unbreakable stack: the box's room,
-the rule, the caption.
+the rule, the caption. The rule is 0.5 pt, centred on the box's foot, so
+half of it stands in the box; the caption stands 3 pt under the rule,
+laid out at the box's width, so a word wider than the box is refused as
+any paragraph's is.
 
 **Where each place landed is read from the pages pdfmake drew.**
 
@@ -259,16 +306,63 @@ foot from its left to its right, and its caption's run under the rule.
   `signingPlace` blocks in the resolved document that name a signer. That
   count is read from the document, not from the PDF.
 
-**A writer that is not the PDF's refuses a place.** 0068's Word writer and
-0069's workbook refuse a `signingPlace` block as `unsupported`, naming it,
-until a record of their own decides how it prints. A place says where on a
+**A writer that is not the PDF's refuses a place.** 0068's Word writer
+refuses a `signingPlace` block as `unsupported`, naming it by its id,
+until a record of its own decides how it prints. A place says where on a
 PDF's page a signer signs, and a file whose pages its reader lays out has
-no such place. Whichever of these records merges second adds that refusal,
-since an exhaustive switch over the block kinds makes the gap a type
-error.
+no such place. 0068 merged first, so this record adds that refusal. No
+workbook is written yet: 0069 is not built, and whichever record builds
+it meets the kind in its switch over the block kinds.
 
 **The Studio** shows the places in its Preview as the PDF draws them, and
 nothing more.
+
+**What the build read.** Where this record was silent the build took the
+reading that refuses. Where it read a detail otherwise than the first
+draft -- `renderPdf` refusing a place it cannot read back, the design
+view's one box, the caption held by its place on the PDF, and the
+workbook -- it says why. Each is held by the test it names, but the
+workbook, which is not built.
+
+- **A caption's runs** are literal text, fields and parameters, at least
+  one, none set below or above the line: an expression, an aggregate and a
+  page number are `not-one-of`, a baseline `misplaced-baseline`, and an
+  empty caption `too-few` (`validate-signing-place.test.ts`). A caption
+  says who signs; a computed one would say it differently in a preview.
+- **`too-many`** is reported at every place past the bound, not once.
+- **The renderer refuses again what the validator refuses**, for a
+  resolved document put together by hand: a place in a page region, a
+  box of no size, a mark or a signer no report holds, and a caption that
+  holds a page field, a baseline or no run, as `unsupported`
+  (`signing-places.test.ts`). And a place beside an e-invoice is refused
+  by `renderPdf` too, not only by `renderPdfWithPlaces`, since
+  `pdfa-check.ts` decides what every render draws. The refusal names the
+  first place in document order.
+- **Places are read whenever a document holds one**, `renderPdf`'s render
+  among them, so a pdfmake that dropped `_pdfMakePages` refuses `renderPdf`
+  as well, as `unsupported`, rather than print a report whose places
+  nobody could read back (`places.test.ts`). `renderPdf`'s signature and
+  bytes are unchanged (`signing-places.test.ts`).
+- **The least height** `bound.ts` counts for a place is its box, half its
+  rule and the gap; its caption is measured in the body's pass, which
+  refuses a place taller than the body, caption and all, as
+  `content-too-large`.
+- **The design view draws one box** for the place, its room, rule and
+  caption, where the first draft said "its box and its rule": the design
+  view draws a box a component, and none draws inside another's. Its
+  default is 180 by 36 pt, chosen, signed by a `signer` and captioned in
+  the report's language (`palette.test.ts`).
+- **The caption on the PDF is held by its place, not by a distance.**
+  `check-places.ts` holds the rule within 0.01 pt of the box's foot and
+  ends, and the caption as the first line under the rule between its
+  ends, opening with the caption's words, spaces aside. Where pdfmake puts
+  a line's baseline under the rule is its font's ascent, which the corpus
+  does not state again; the rule is what proves the box. The room is held
+  to no text, image or path inside it, 0.5 pt in from its edges.
+- **The page's size** is held to the viewport PDF.js reads, which is the
+  MediaBox, since PDFKit writes no CropBox.
+- **The workbook is dropped.** 0069 is not built, so no workbook writer
+  refuses a place, and nothing here tests one.
 
 ## Consequences
 
@@ -293,11 +387,12 @@ nothing more.
   that length with the same words under it could stand in for one.
 - **Chosen sizes.** `MIN_SIGNING_PLACE` and the box a starter gives are
   chosen. The room a service's tab needs is not measured (0072).
-- **The other writers refuse a place.** A report with a place has no Word
-  file and no workbook until their records decide otherwise.
-- **Merges in parallel.** 0067's starter, 0068's Word writer and 0069's
-  workbook are other branches. Whichever lands second meets this record's
-  block kind and the picker's order.
+- **The Word writer refuses a place.** A report with a place has no Word
+  file until a record decides otherwise.
+- **Merges in parallel.** 0070's form photos and signature are another
+  branch, and its documents and this record's meet in the changelog, the
+  architecture and the register of limitations. 0069's workbook, when it
+  is built, meets this record's block kind.
 
 **What it forecloses.**
 - a place in a page region;

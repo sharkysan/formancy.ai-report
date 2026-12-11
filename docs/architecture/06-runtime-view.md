@@ -1762,3 +1762,43 @@ reader, the same review. Nothing in it reaches the network: the Studio's
 page sends nothing, and the link to the chat is the visitor's to follow, in
 a new tab, carrying nothing of the request
 ([0087](../decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+
+## 6.29 A signing place, from the component to where it landed
+
+```
+the definition's signingPlace: signer, mark, box, caption
+   ├─ in the page header, the page footer or page 1's own ─▶ misplaced-signing-place
+   ├─ in a report that carries an e-invoice ───────────────▶ signing-place-in-e-invoice
+   ├─ a side under MIN_SIGNING_PLACE, a place past MAX_SIGNING_PLACES
+   ▼
+resolveReport: a signingPlace block, its caption's runs resolved;
+               its signer in a final render alone, a preview's none
+   ▼
+renderPdfWithPlaces, the one render renderPdf runs
+   ├─ beside an e-invoice, in a page region, a page field
+   │  or a baseline in its caption ──────────────────────────▶ unsupported
+   ├─ wider than where it stands, taller than the body ────▶ content-too-large
+   ├─ check.ts collects every place, in document order
+   ▼
+pdfmake lays out one unbreakable stack a place: its room, a 0.5 pt rule
+along its foot marked with the place's index, its caption under it; a kept
+block or a stack that does not fit moved whole, the rule with it
+   ▼
+finish: _pdfMakePages, the pages pdfmake handed PDFKit's document
+   ├─ a mark found other than once ────────────────────────▶ unsupported
+   ├─ page: its index + 1, and its width and height
+   ├─ box: the rule's left and right, its foot, its top the foot less the height
+   ▼
+{ pdf, places, digest }: the bytes renderPdf writes; every place that names
+a signer, by page, then top, then left; the PDF's SHA-256 by assetDigest
+```
+
+Where a place landed is read from what pdfmake drew, never from where its
+`pageBreakBefore` hook says a node starts, which inside an unbreakable
+block is the block's start and after a move corrects a text line's page
+alone; both are held on pdfmake 0.3.11 by
+`report-render-pdf/src/pdfmake.test.ts`. A preview names no signer, so it
+reports no place, and a host sends nothing it did not render final. What a
+host does with the places -- an envelope a signing service reads -- is not
+the renderer's
+([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).

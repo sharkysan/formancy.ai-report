@@ -10,6 +10,41 @@ later.
 
 ## Unreleased
 
+**A report marks where each signer signs and dates, and the renderer says
+where each place landed on the PDF it drew**
+([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+A report printed and signed had nowhere to say where, and a signing
+service puts a tab only where a host tells it to, which only the renderer
+knows. A new component, `signingPlace`, is a box a signer's mark goes in:
+`signer`, a role such as `tenant` and never a person, `mark`, `signature`
+or `date`, `width` and `height` in points, each at least
+`MIN_SIGNING_PLACE`, and a `caption` of literal text, fields and
+parameters under it, translated as every word is. A report holds at most
+`MAX_SIGNING_PLACES`, both bounds chosen and said so. It stands where it
+prints once -- the body, the report header, the summary, inside columns,
+sections and keep-together blocks -- and is refused in a page region as
+`misplaced-signing-place` and in a report that carries an e-invoice as
+`signing-place-in-e-invoice`, which no party signs. The runtime resolves
+it into a `signingPlace` block that names its signer in a final render
+alone. The renderer draws it as one unbreakable stack, the box's room, a
+0.5 pt rule along its foot and the caption under it, refusing one wider
+than where it stands or taller than the body as `content-too-large`, and
+a new entry beside `renderPdf`, `renderPdfWithPlaces`, in Node and in a
+browser, returns `{ pdf, places, digest }`: the same bytes, every place
+that names a signer with its page, that page's size and its box, by page,
+then top, then left, and the PDF's SHA-256. Where a place landed is read
+from the pages pdfmake drew, `_pdfMakePages`, by a mark its rule carries,
+and never from where pdfmake's hook says a node starts, which inside a
+kept block is the block's start and after a move corrects a text line's
+page alone; `pdfmake.test.ts` pins both. A preview reports none, a rule
+the pages hold other than once is refused, and so is a place beside an
+e-invoice in a document put together by hand. The cost: a pdfmake that
+drops that undocumented property fails every render with a place; the
+builders show a place in the design view and the outline and do not offer
+it yet; the Word writer refuses one as `unsupported`, naming it, since a
+Word file's pages are Word's; and a rule is known on the PDF by its
+length and its caption, as a drawing is by its size.
+
 **In the Studio a visitor carries a model's turn by hand, and the answer
 pasted back is read as any model's**
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).

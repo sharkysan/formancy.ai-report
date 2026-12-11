@@ -192,6 +192,13 @@ const editor = createReportEditor(opening.session, {
   component, with the properties every component has
   ([0052](../../docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md),
   [0055](../../docs/decisions/0055-the-runtime-resolves-a-chart-exactly-its-totals-as-every-total-and-every-word-it-prints.md)).
+  It withholds a signing place the same way, until a record of its own
+  gives the builders its signer, its mark, its box and its caption; one a
+  report holds is drawn in the design view as one box, its room, its rule
+  and its caption, and named in the outline by its kind and its caption.
+  Its default, held to the validator, is 180 by 36 points, signed by
+  `signer` and captioned in the report's language
+  ([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
   Where the report lacks what a kind needs (an image with nothing to
   draw, a table with no detail dataset), the entry says what to declare
   first. Table is offered beside a table the report already holds, as a

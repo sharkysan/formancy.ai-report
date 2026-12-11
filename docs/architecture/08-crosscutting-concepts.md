@@ -203,6 +203,11 @@ preview that lacks nothing and is of no e-invoice carries no label, is
 the same document as its final render, as the tests show for the
 quotation, and is drawn as a PDF/A-2b as that is (0057).
 
+A preview is never signed. Its signing places draw their rule and their
+caption and name no signer, so `renderPdfWithPlaces` reports none of them,
+and a host has nothing to send for signing but a final render's
+([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+
 ## 8.4 Untrusted input
 
 Templates, expressions, datasets, fonts, images and PDFs are untrusted even
