@@ -809,10 +809,36 @@ isDigest(value) // true where value is such a digest, by the rule a declaration 
   and its store names a file by it (0049), so that nothing a declaration
   accepts is a digest the store refuses.
 
+A photo's metadata is dropped here before it reaches a PDF, which
+PDFKit embeds a JPEG into whole (0070):
+
+```ts
+import { withoutJpegMetadata } from '@formancy/report-spec'
+
+withoutJpegMetadata(photo) // { ok: true, bytes }: the JPEG written again of what a decoder reads, its orientation alone kept of its Exif block
+withoutJpegMetadata(png) // { ok: true, bytes: png }: a PNG as it is
+```
+
+- **`withoutJpegMetadata`** keeps, up to the first image's end and in
+  their order, the segments a decoder reads -- the tables, the frame, the
+  restart interval and each scan with its data -- and Adobe's APP14; it
+  drops every other application segment (JFIF, Exif, XMP, IPTC, an ICC
+  profile, MPF), every comment, and whatever follows the first image's
+  end, a phone's second image among it. An orientation of 2 to 8 is
+  written back as an Exif block of that one tag, so a photo held upright
+  prints upright, and `imageHeader` reads the output at the input's size.
+  It refuses, in `imageHeader`'s words, what it cannot write again whole:
+  what `imageHeader` refuses, a segment past the end, fill bytes in a
+  scan, and a segment that is neither one a decoder reads nor metadata.
+  The form bridge writes every photo a form hands over through it; an
+  image a person adds in a builder keeps its metadata, as it does today
+  (`jpeg-metadata.test.ts`).
+
 What it does not do: inflate a PNG's image data, which needs a
 decompressor ES2023 does not have. The renderer does at print, so a PNG
 whose data does not inflate to the scanlines its header promises passes
-here and is refused there. Nothing decodes a JPEG's scan.
+here and is refused there. Nothing decodes a JPEG's scan, so a scan cut
+short inside its data is written as it came.
 
 ## A font's bytes
 

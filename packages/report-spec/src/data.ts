@@ -28,7 +28,7 @@ export type FormRead = (typeof FORM_READS)[number]
  */
 export interface FieldFormBinding {
   readonly path: string
-  /** A matrix row's value, whose chosen column the field prints, or a selectboxes option's value, whether it is ticked. */
+  /** A matrix row's value, whose chosen column the field prints; a selectboxes option's value, whether it is ticked; a file field's place, `1` the first, the photo there; or a signature's route, `drawn` or `typed` (0070). */
   readonly member?: string
   /** How a choice prints -- a select, a radio, a matrix row's column: `value`, its stored value; absent, its label. Only a string field reads a choice. */
   readonly read?: FormRead
@@ -76,11 +76,12 @@ export type DatasetFormBinding =
  *
  * Values of exact types arrive as strings, never as JavaScript numbers. An
  * `image` field's value is an approved asset -- its id and its `sha256:`
- * digest -- which the host resolves to bytes, never an address: a photo or
- * a signature captured with a form arrives this way, and prints only as an
- * image. A field that is not nullable never holds null; one that is prints
- * null as nothing. A field the data lacks altogether is the runtime's error,
- * never an empty string.
+ * digest -- which the host resolves to bytes, never an address: a photo and
+ * a drawn signature captured with a form arrive this way, the mark as the
+ * drawing of its own strokes, and a typed signature is text (0070). A field
+ * that is not nullable never holds null; one that is prints null as
+ * nothing. A field the data lacks altogether is the runtime's error, never
+ * an empty string.
  */
 export interface FieldContract {
   /** A field key: what an expression reads it as, `header.<id>` or `row.<id>`. */
