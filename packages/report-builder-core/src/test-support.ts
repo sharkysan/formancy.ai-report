@@ -109,6 +109,19 @@ const RICH: ReportDefinition = {
         components: [
           { id: 'note', kind: 'text', content: [{ kind: 'text', text: 'Note' }] },
           { id: 'box', kind: 'rectangle', width: 200, height: 40, fill: '#eeeeee' },
+          // Where the customer signs (0071), its caption naming them.
+          {
+            id: 'customer-signs',
+            kind: 'signingPlace',
+            signer: 'customer',
+            mark: 'signature',
+            width: 200,
+            height: 36,
+            caption: [
+              { kind: 'text', text: 'Signed for ' },
+              { kind: 'field', field: header('customer') },
+            ],
+          },
         ],
       },
       {
@@ -206,8 +219,12 @@ export function richBill(): PaymentPart {
 export function billedReport(): ReportDefinition {
   const rich = richReport()
   const summary = rich.regions.summary.filter((component) => component.kind !== 'epcQrCode')
-  // The slip's room is the foot of the page; the chart, like the EPC code, would take it from the body above.
-  const body = rich.regions.body.filter((component) => component.kind !== 'chart')
+  // The slip's room is the foot of the page; the chart, like the EPC code, would take it from the body above, and so would the signing place.
+  const body = rich.regions.body
+    .filter((component) => component.kind !== 'chart')
+    .map((component) =>
+      component.kind === 'section' ? { ...component, components: component.components.filter(({ kind }) => kind !== 'signingPlace') } : component,
+    )
   const report = { ...rich, regions: { ...rich.regions, body, summary }, paymentPart: richBill() }
   const outcome = validateReport(report)
   if (!outcome.valid) throw new Error(`the billed report is not valid: ${outcome.errors.map((error) => `${error.code} ${error.path}`).join(', ')}`)

@@ -270,6 +270,19 @@ const REPORT: ReportDefinition = {
             valueFormat: { kind: 'number', scale: 2, grouping: true },
             emptyText: 'No lines.',
           },
+          // Where the customer signs (0071), its caption naming them.
+          {
+            id: 'customer-signs',
+            kind: 'signingPlace',
+            signer: 'customer',
+            mark: 'signature',
+            width: 200,
+            height: 36,
+            caption: [
+              { kind: 'text', text: 'Signed for ' },
+              { kind: 'field', field: header('customer') },
+            ],
+          },
         ],
       },
       { id: 'seal-image', kind: 'image', source: { kind: 'asset', asset: 'seal' }, width: 200, height: 150, fit: 'cover' },
@@ -447,15 +460,18 @@ const PRINTED_TOTALS: readonly Component[] = [
  * The sample as an e-invoice, checked valid: its table prints the lines,
  * its EPC QR code asks for the amount due, and its summary ends with the
  * totals. Without its QR-bill, which asks for francs to a QR-IBAN, and an
- * e-invoice in euro to an IBAN refuses both; and its prices in euro, as
- * the e-invoice is, where the sample reads their currency from the header,
- * whose field it then drops. Every pointer into the rest is the sample's.
+ * e-invoice in euro to an IBAN refuses both; without its signing place,
+ * which no invoice holds (0071), the last of its section; and its prices
+ * in euro, as the e-invoice is, where the sample reads their currency from
+ * the header, whose field it then drops. Every pointer into the rest is
+ * the sample's.
  */
 export function eInvoiceSample(): ReportDefinition {
   const { paymentPart: _bill, ...report } = REPORT
-  const summary = report.regions.summary.map((component) =>
-    component.kind === 'epcQrCode' ? { ...component, amount: { cel: 'invoice.duePayable' } } : component,
-  )
+  const summary = report.regions.summary.map((component) => {
+    if (component.kind === 'section') return { ...component, components: component.components.filter(({ kind }) => kind !== 'signingPlace') }
+    return component.kind === 'epcQrCode' ? { ...component, amount: { cel: 'invoice.duePayable' } } : component
+  })
   const euro = { kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 } as const
   const body = report.regions.body.map((component) =>
     component.kind === 'table'

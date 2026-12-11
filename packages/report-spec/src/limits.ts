@@ -152,6 +152,21 @@ export const MAX_CHART_SERIES = CHART_PALETTE.length
 /** The least a chart's side: under an inch (72 points) holds no plot beneath its title and its labels. Chosen, not measured. */
 export const MIN_CHART_SIDE = 72
 
+/**
+ * The least side of a signing place's box (0071): room for a line of the
+ * renderer's default size, a date, with a little to spare. Chosen, not
+ * measured: nothing here measures the size a signing service draws its tab
+ * at (0072).
+ */
+export const MIN_SIGNING_PLACE = 12
+
+/**
+ * Signing places in a report, counting those inside containers (0071):
+ * a signature and a date for each of eight signers. Chosen, not measured:
+ * each is a tab a host sends, and a document of more signers is several.
+ */
+export const MAX_SIGNING_PLACES = 16
+
 /** Aggregates: each is a pass over the detail rows, per group, once per table that selects its rows (0062), and once overall. */
 export const MAX_AGGREGATES = 32
 

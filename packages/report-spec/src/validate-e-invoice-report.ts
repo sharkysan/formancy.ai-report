@@ -31,6 +31,7 @@ import { checkQrBillAccount } from './qr-bill.js'
 import type { TableComponent } from './table.js'
 import type { Ctx } from './validate-context.js'
 import { readRowValue } from './validate-inline.js'
+import { checkNoSigningPlace } from './validate-signing-place.js'
 import { literal } from './validate-payment-text.js'
 import type { InlineKind } from './values.js'
 import { walkRegions } from './walk.js'
@@ -284,6 +285,7 @@ export function checkEInvoiceReport(
   const broken = around.title === undefined || invoice.kind !== 'facturX' ? undefined : titleBreak(around.title)
   if (broken !== undefined) c.f.report('/title', 'invalid-e-invoice', broken)
   checkOneTable(c)
+  checkNoSigningPlace(c)
   const locations = around.regions && walkRegions(around.regions)
   if (locations !== undefined) checkLines(c, at(path, 'lines'), locations, invoice.named)
   checkPaymentCodes(c, around, locations, invoice.pays, invoice.account)

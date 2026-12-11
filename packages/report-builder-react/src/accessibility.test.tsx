@@ -130,6 +130,19 @@ function everyKind(): ReportDefinition {
           components: [
             { id: 'note', kind: 'text', content: [{ kind: 'text', text: 'Note' }] },
             { id: 'box', kind: 'rectangle', width: 200, height: 40, fill: '#eeeeee' },
+            // Where the customer signs (0071): drawn, and edited for nothing but what every component has.
+            {
+              id: 'customer-signs',
+              kind: 'signingPlace',
+              signer: 'customer',
+              mark: 'signature',
+              width: 200,
+              height: 36,
+              caption: [
+                { kind: 'text', text: 'Signed for ' },
+                { kind: 'field', field: header('customer') },
+              ],
+            },
           ],
         },
         {

@@ -33,9 +33,9 @@ describe('insertComponent', () => {
     ['into a keep-together block', { region: 'body', parent: 'keep', index: 1 }, 'body:keep', ['box', 'new', 'note']],
     [
       'into a section',
-      { region: 'summary', parent: 'closing', index: 4 },
+      { region: 'summary', parent: 'closing', index: 5 },
       'summary:closing',
-      ['threshold', 'statistics', 'signature-image', 'site-chart', 'new'],
+      ['threshold', 'statistics', 'signature-image', 'site-chart', 'customer-signs', 'new'],
     ],
     ['into a column of a columns block', { region: 'reportHeader', parent: 'heading', column: 1, index: 0 }, 'reportHeader:heading:1', ['new', 'title']],
   ] as const)('places a component %s', (_name, location, where, ids) => {

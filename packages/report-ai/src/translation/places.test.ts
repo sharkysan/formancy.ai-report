@@ -53,6 +53,26 @@ describe('the place a word stands in', () => {
     expect(phrase({ path, ...(componentId === undefined ? {} : { componentId }), ...(columnId === undefined ? {} : { columnId }) })).toBe(said)
   })
 
+  // A signing place's caption is the words under the line a signer signs
+  // on (0071): told as a paragraph's run, a model would write a sentence
+  // where a few words name who signs.
+  test("says a signing place's caption is the words under where a signer signs", () => {
+    const place = {
+      id: 'approved',
+      kind: 'signingPlace',
+      signer: 'owner',
+      mark: 'signature',
+      width: 200,
+      height: 36,
+      caption: [{ kind: 'text', text: 'Approved by' }],
+    } as const
+    const signed = { ...report, regions: { ...report.regions, summary: [...report.regions.summary, place] } }
+    const at = `/regions/summary/${String(report.regions.summary.length)}`
+    expect(placesOf(signed)({ path: `${at}/caption/0/text`, componentId: 'approved' })).toBe(
+      "a run of the caption under signing place 'approved', the line a signer signs or dates on, in the summary, after the body",
+    )
+  })
+
   // A place the format gains before anybody names it here is still told
   // the model as something, by its property's key, and never dropped: a
   // word told nowhere would leave a header and a sentence alike.

@@ -111,6 +111,7 @@ describe('the outline', () => {
       notes: 'Section',
       note: 'Note',
       box: 'Rectangle',
+      'customer-signs': 'Signing place: Signed for [Customer]',
       keep: 'Keep together',
       kept: '[expression]',
       break: 'Page break',
@@ -119,6 +120,22 @@ describe('the outline', () => {
       'order-code': 'QR code: Orders for [Customer]',
       'pay-code': 'EPC payment code: Franz Mustermänn',
     })
+  })
+
+  // A signing place is named by its kind and the words under it, in each
+  // language the scenarios run in (0071): a row named in English alone
+  // would be a word a German or a French author cannot read.
+  test('labels a signing place by its kind and its caption, in each language the builders speak', () => {
+    const label = (locale: 'en' | 'de-CH' | 'fr-CH'): string | undefined =>
+      editorOver(richReport(), { locale })
+        .editor.state()
+        .outline.flatMap((region) => flat(region.nodes))
+        .find(({ id }) => id === 'customer-signs')?.label
+    expect([label('en'), label('de-CH'), label('fr-CH')]).toEqual([
+      'Signing place: Signed for [Customer]',
+      'Unterschriftsstelle: Signed for [Customer]',
+      'Emplacement de signature : Signed for [Customer]',
+    ])
   })
 
   // Two items with one name cannot be told apart by a screen reader, and a

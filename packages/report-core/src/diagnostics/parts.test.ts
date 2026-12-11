@@ -173,6 +173,19 @@ describe('a chart', () => {
   })
 })
 
+describe('a signing place (0071)', () => {
+  // Its caption is the report's own words and a name it reads, read as a
+  // paragraph's in its place and named after the place: a field only a
+  // caption reads would be warned of as fetched for nothing, and a review
+  // that removed it would leave the caption reading a field that is gone.
+  test('names what its caption reads, where it reads it, after the place', () => {
+    const parts = reportParts(sampleReport())
+    expect(parts.named.filter((use) => use.componentId === 'customer-signs')).toEqual([
+      { kind: 'field', field: { dataset: 'header', field: 'customer' }, path: '/regions/summary/0/components/4/caption/1', componentId: 'customer-signs' },
+    ])
+  })
+})
+
 describe('a QR code', () => {
   // A QR code encodes what its content prints, read as a paragraph in its
   // place is read: the fields, parameters and aggregates it names are used,

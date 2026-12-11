@@ -58,6 +58,8 @@ const BAND_GAP = 14
 const PAGE_BREAK = 8
 /** Room above and below a rule, so a hairline can be clicked. */
 const RULE_ROOM = 2
+/** A signing place's rule, drawn as a hairline: the renderer's thickness decides what prints. */
+const SIGNING_RULE = 0.5
 
 /** Rounded to the hundredth, as points are stored and as pixels are worth drawing. */
 function hundredths(value: number): number {
@@ -155,6 +157,12 @@ export function layoutReport(report: ReportDefinition): Layout {
       case 'qrCode':
       case 'epcQrCode':
         return record(component.size, component.size, component.size > width)
+      // Its box's room, its rule, and its caption under the rule, as wide as the box (0071).
+      case 'signingPlace': {
+        const size = fontSize(component)
+        const lines = Math.max(1, Math.ceil((characters(component.caption) * CHARACTER_WIDTH * size) / Math.max(component.width, 1)))
+        return record(component.height + SIGNING_RULE + 2 * RULE_ROOM + lines * size * LINE_HEIGHT, component.width, component.width > width)
+      }
       case 'line':
         return record(component.thickness + 2 * RULE_ROOM)
       case 'spacer':

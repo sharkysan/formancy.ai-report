@@ -37,6 +37,8 @@ export interface Ctx {
   readonly componentIds: Map<string, string>
   /** Where each table over the detail dataset is, in the order they were read: the bound counts them, and an e-invoice holds one (0062). */
   readonly tables: string[]
+  /** Where each signing place is, in the order they were read: the bound counts them, and an e-invoice holds none (0071). */
+  readonly signingPlaces: string[]
   /** What the margins leave of the page, once they are known to leave enough; fixed sizes are measured against it. */
   printable: PageDimensions | undefined
 }
@@ -47,6 +49,7 @@ export function newContext(): Ctx {
     declared: { styles: undefined, datasets: undefined, parameters: undefined, assets: undefined, aggregates: undefined, nullable: new Map() },
     componentIds: new Map(),
     tables: [],
+    signingPlaces: [],
     printable: undefined,
   }
 }
