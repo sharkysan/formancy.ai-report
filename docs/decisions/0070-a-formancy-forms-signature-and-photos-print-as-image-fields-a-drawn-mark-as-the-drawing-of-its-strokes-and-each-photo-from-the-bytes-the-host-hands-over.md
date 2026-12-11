@@ -153,7 +153,9 @@
     to the runtime, which renders the photo as the PDF's one image.
     `scripts/readme-example.test.mjs` holds the report-forms README's
     "Print a signature and photos" to those lines; it failed with seven
-    lines missing before the fixture held them.
+    lines missing before the fixture held them. `pnpm test:e2e:install`
+    passed whole on 12 December 2026, on Windows 11 under Node 24.21.0,
+    the inspection's PDF 1,867 bytes.
 
 ## Context
 
