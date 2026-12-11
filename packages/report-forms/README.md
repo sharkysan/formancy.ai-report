@@ -444,6 +444,15 @@ item for each thing the version did that the report meets:
 - **A field the version added** is said, in the scope of a dataset the
   report reads, and never added. **A version that names its form by
   another id** is said: it may be another form.
+- **A signature and photos** are reviewed as any field (0070): a photo's
+  place and a signature's mark are offered no other type, an image being
+  read as nothing else, and a text where the report reads a signature
+  blocks both its fields. A changed `box`, which formancy's diff calls
+  `field.changed`, and a widened `accept`, which it calls
+  `field.constraintTightened`, are compatible: each mark is drawn in its
+  own version's box, and a file the version then admits that is no PNG
+  and no JPEG is refused at the read. A relabel says the new label on the
+  line and on each of the field's fields.
 
 A resolution is offered only where the session takes it and, where it
 changes a field's type or whether it may be null, it leaves no expression

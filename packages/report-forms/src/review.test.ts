@@ -1,6 +1,6 @@
 import { openReportSession } from '@formancy/report-core'
 import type { CommandDescriptor, ReportSession } from '@formancy/report-core'
-import { E_INVOICE_EXEMPT_PAID } from '@formancy/report-corpus'
+import { E_INVOICE_EXEMPT_PAID, encodePng } from '@formancy/report-corpus'
 import { MAX_DETAIL_ROWS } from '@formancy/report-runtime'
 import { reportHash, validateReport, walkComponents } from '@formancy/report-spec'
 import type { Component, DatasetContract, DatasetFormBinding, FieldContract, ReportDefinition } from '@formancy/report-spec'
@@ -9,7 +9,7 @@ import type { FormSchema } from '@formancy/spec'
 import { describe, expect, test } from 'vitest'
 import { reviewFormVersion } from './review.js'
 import type { FormReview, ReviewItem } from './review.js'
-import { formOf, generate, generatedFrom, headerOf, read, readData, refusals } from './test-support.js'
+import { formOf, generate, generatedFrom, headerOf, lookupOf, read, readData, refusals, stored } from './test-support.js'
 
 /**
  * A form version that removes, moves or retypes a field a report prints
@@ -764,6 +764,107 @@ describe('reviewFormVersion, a relabel', () => {
     if (!done.ok) throw new Error(done.message)
     expect(itemsOf(reviewed(relabelled, reworded.document())).status).toBe('compatible')
     expect(summary(itemsOf(reviewed(relabelled)).items)).toEqual([['detail', 'area', 'field.relabelled', false, ['relabel']]])
+  })
+})
+
+describe('reviewFormVersion, a signature and photos', () => {
+  /** A visit of a site, its photos and a signature, as 0070 reads them; and the report generated from it. */
+  const MEDIA_FIELDS: readonly Field[] = [
+    { key: 'site', type: 'text', label: 'Site' },
+    { key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'], maxItems: 2 },
+    { key: 'sign', type: 'signature', label: 'Signed', box: [300, 100] },
+  ]
+  const MEDIA = formOf([...MEDIA_FIELDS])
+  const SIGNED: ReportDefinition = generatedFrom(generate(MEDIA, { id: 'visit', locale: 'en' })).report
+  const PHOTO = encodePng(4, 3, () => [200, 120, 40])
+  const SCAN = new TextEncoder().encode('%PDF-1.7\n%%EOF\n')
+  const { lookup } = lookupOf({ photo: PHOTO, scan: SCAN })
+  const mediaOf = (form: unknown, report: ReportDefinition = SIGNED): FormReview => reviewFormVersion(report, { form, versions: [MEDIA] })
+  const edited = (key: string, change: (field: Field) => Field | undefined): Record<string, unknown> => formOf(changed(MEDIA_FIELDS, key, change))
+
+  /** `report` with every resolution of `kind` the review of `form` offers applied, one review after another, as a host applies them. */
+  function allApplied(form: unknown, kind: string, report: ReportDefinition = SIGNED): ReportDefinition {
+    for (;;) {
+      const item = itemsOf(mediaOf(form, report)).items.find((each) => each.resolutions.some((resolution) => resolution.kind === kind))
+      if (item === undefined) return report
+      report = resolved(mediaOf(form, report), item.field, kind, report)
+    }
+  }
+
+  // Photos moved by a declared rename are refused where the report reads
+  // them, as any field: the review offers to follow the rename, first, for
+  // the count and each place, and once followed reads the photos where the
+  // rename put them, the version made from still read where they were.
+  test('offers to follow a declared rename of photos, and reads them where it put them once followed', () => {
+    const renamed = edited('photos', (field) => ({ ...field, key: 'pictures', renamedFrom: 'photos' }))
+    const review = itemsOf(mediaOf(renamed))
+    expect(review.status).toBe('blocked')
+    expect(summary(review.items)).toEqual(
+      ['photos', 'photos_1', 'photos_2'].map((field) => ['header', field, 'field.renamed', true, ['follow-rename', 'print-nothing', 'remove']]),
+    )
+    const followed = allApplied(renamed, 'follow-rename')
+    expect(itemsOf(mediaOf(renamed, followed)).status).toBe('compatible')
+    const header = headerOf(read(followed, renamed, { site: 'Bern', pictures: [stored('photo', PHOTO)] }, { files: lookup }))
+    expect([header['photos'], typeof header['photos_1'], header['photos_2']]).toEqual(['1', 'object', null])
+    expect(headerOf(read(followed, MEDIA, { site: 'Bern', photos: [stored('photo', PHOTO)] }, { files: lookup }))['photos']).toBe('1')
+  })
+
+  // A text where the report reads a signature holds neither a mark nor a
+  // name by `typed`: each of the signature's fields is refused for that
+  // version, and blocks, and an image field has no other type to offer.
+  test('blocks a signature retyped to a text, offering no type for its mark', () => {
+    const retyped = edited('sign', (field) => ({ key: field.key, type: 'text', label: field['label'] }))
+    const review = itemsOf(mediaOf(retyped))
+    expect(review.status).toBe('blocked')
+    expect(summary(review.items)).toEqual([
+      ['header', 'sign_drawn', 'field.typeChanged', true, ['print-nothing', 'remove']],
+      ['header', 'sign_typed', 'field.typeChanged', true, ['print-nothing', 'remove']],
+    ])
+  })
+
+  // formancy's diff has no rule for a signature's box and calls the field
+  // changed. Nothing the report reads changed: each submission's mark is
+  // drawn in its own version's box. A review that blocked on it would stop
+  // every report of the form for a field it reads as it did.
+  test('a changed box is compatible, each mark drawn in its own version’s box', () => {
+    const wider = edited('sign', (field) => ({ ...field, box: [600, 100] }))
+    expect(diffSchemas(MEDIA as unknown as FormSchema, wider as unknown as FormSchema).map((change) => `${change.kind} ${change.path}`)).toEqual([
+      'field.changed model.fields.sign',
+    ])
+    expect(itemsOf(mediaOf(wider))).toMatchObject({ status: 'compatible', items: [] })
+    const outside = { site: 'Bern', sign: { drawn: [[[500, 50]]] } }
+    expect(refusals(read(SIGNED, MEDIA, outside))).toEqual(['invalid-answer /submission/data/sign'])
+    expect(typeof headerOf(read(SIGNED, wider, outside))['sign_drawn']).toBe('object')
+  })
+
+  // A widened accept is a constraint of either direction to formancy's
+  // diff, which reports it as tightened. The report reads the photos as it
+  // did, so it prints; a file the version then admits that is no PNG and
+  // no JPEG is refused at the read, never printed as something else.
+  test('a widened accept is compatible, and a file it admits that is no photo is refused at the read', () => {
+    const widened = edited('photos', (field) => ({ ...field, accept: ['image/*', 'application/pdf'] }))
+    expect(diffSchemas(MEDIA as unknown as FormSchema, widened as unknown as FormSchema).map((change) => `${change.kind} ${change.path}`)).toEqual([
+      'field.constraintTightened model.fields.photos',
+    ])
+    expect(itemsOf(mediaOf(widened))).toMatchObject({ status: 'compatible', items: [] })
+    const scanned = read(SIGNED, widened, { site: 'Bern', photos: [stored('scan', SCAN, { contentType: 'application/pdf' })] }, { files: lookup })
+    expect(refusals(scanned)).toEqual(['invalid-file /submission/data/photos/0'])
+  })
+
+  // The form calls its signature something else now: the line that
+  // prints a typed name says the old label before it, and each of the
+  // signature's fields is labelled by it. The review offers the new label
+  // for each, so the draft never says one label over another's mark.
+  test('relabels the signature’s line and each of its fields', () => {
+    const relabelled = edited('sign', (field) => ({ ...field, label: 'Signature' }))
+    const review = itemsOf(mediaOf(relabelled))
+    expect(summary(review.items)).toEqual([
+      ['header', 'sign_drawn', 'field.relabelled', false, ['relabel']],
+      ['header', 'sign_typed', 'field.relabelled', false, ['relabel']],
+    ])
+    const applied = allApplied(relabelled, 'relabel')
+    expect(texts(applied)).toContain('Signature: {field}')
+    expect(applied.datasets.header?.fields.filter((field) => field.id.startsWith('sign')).map((field) => field.label)).toEqual(['Signature', 'Signature'])
   })
 })
 
