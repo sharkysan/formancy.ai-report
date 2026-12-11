@@ -291,6 +291,19 @@ the hash computed of it -- and writes a report a person starts from:
 - **A group is a section** headed by its label, as deep as the format
   nests sections; a deeper one stands in the section around it. A matrix
   and ticked boxes are a section of a line a row or an option.
+- **A signature** is its label's line, which prints a typed name, and the
+  mark under it in a box of the version's box's proportions, three to one
+  where it states none, as wide as the line at the most and 60 pt high,
+  drawn `contain` and hidden where a name was typed. Its two fields,
+  `<key>_drawn` and `<key>_typed`, are both nullable: nobody need sign
+  ([0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+- **Photos**, of a file field whose `accept` admits images alone --
+  `image/*`, an image's media type or an image's extension -- are the
+  count's line, then up to four places, or the version's `maxItems` where
+  that is fewer, two to a row, four by three, each shown where the count
+  reaches it. Any other file field may hold a document, and is left out,
+  said. In a table's rows, a signature and a file field are left out,
+  said: no component prints an image of a row.
 - **A page is nothing**: it is a step of filling the form in, never a page
   break.
 - **One table**: `detail: { kind: 'repeater', repeater }` makes the rows of
@@ -321,9 +334,12 @@ report itself (below).
 
 **The notes** list, in model order, by a code from `NOTE_CODES` and the
 field's place in the form, what the draft left out -- a static text, a
-file, a signature, a ranking, ticked boxes whose options a deployment
-resolves or that offer none, a repeater the table does not read -- and
-what it assumed: each number's reading, each box, a time of day and a
+ranking, ticked boxes whose options a deployment resolves or that offer
+none, a signature whose box no mark is drawn in, a signature or a file
+field in a table's rows, a file field that may hold a document, a
+repeater the table does not read -- and what it assumed: a signature
+drawn or typed, photos past the places shown printed as their count,
+each number's reading, each box, a time of day and a
 rich text printed as text, a hidden field printed though the person never
 saw it, a choice that prints its value or the host's labels, a field
 labelled by its key and a row by its value, a label in the default

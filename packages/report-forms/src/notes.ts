@@ -30,8 +30,10 @@ export const NOTE_CODES = [
   'table-landscape',
   /** A static text: it shows the person filling in the form something and holds no answer. */
   'static-excluded',
-  /** A field this release prints nothing of: a file, a signature, a ranking, or ticked boxes whose options a deployment resolves or that offer none. */
+  /** A field this release prints nothing of: a ranking, ticked boxes whose options a deployment resolves or that offer none, a signature whose box no mark is drawn in, and a signature or a file field in a table's rows (0070). */
   'unsupported-excluded',
+  /** A file field whose `accept` is absent or admits more than images: it may hold a document as well as a photo, and a report prints photos alone (0070). */
+  'files-excluded',
   /** A repeater the table does not read: a report has one detail dataset, or none was asked for. */
   'repeater-excluded',
   /** A group, a matrix or ticked boxes deeper than the format nests sections: its heading and its lines stand in the section around it. */
@@ -52,6 +54,10 @@ export const NOTE_CODES = [
   'choice-host-labels',
   /** A choice that offers no option and names no source: it prints its stored value, since it has no label to print. */
   'choice-value',
+  /** A signature, drawn or typed: the mark prints in a box under its label's line, hidden where a name was typed, which prints on that line (0070). */
+  'signature-drawn-or-typed',
+  /** A file field that may hold more files than the places the report shows for photos: past them, a submission's photos print as their count alone (0070). */
+  'photos-shown',
   /** A field, a group or a repeater with no label, or a blank one: labelled by its key; a row or an option by its value. */
   'unlabelled',
   /** A label the version's catalogue in the report's locale lacks: in its default locale's words, as formancy shows it. */

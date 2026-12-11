@@ -37,7 +37,7 @@ export interface Planned {
 }
 
 /** A field id taken in a dataset: the data path of the field that took it, and the member, by its place, where a row or an option took it. */
-interface Taken {
+export interface Taken {
   readonly path: string
   readonly member?: { readonly what: 'row' | 'option'; readonly place: number }
 }
@@ -155,6 +155,13 @@ const NOTED: { readonly [K in NoteCode]?: string } = {
   'choice-value': 'offers no option and names no source, so its answer has no label: it prints its stored value',
 }
 
+/** Why a field a reading of its own lays out in the header is left out of a table's rows: a cell prints text, and no component an image of a row (0070). */
+const BY_ROW: Readonly<Record<string, string>> = {
+  file: "a file field in a table's rows: a cell prints no photo, and no component prints an image of a row",
+  signature:
+    "a signature in a table's rows: a cell prints no mark, and a column of typed names would print blank for every mark drawn, which reads as unsigned",
+}
+
 /** How `def` is read, or undefined after listing why it prints nothing. */
 function readingOf(draft: Draft, def: FieldDef, path: string, where: string): Reading | undefined {
   const rule = KINDS[def.type]
@@ -164,7 +171,8 @@ function readingOf(draft: Draft, def: FieldDef, path: string, where: string): Re
   }
   if ('none' in rule) return leftOut('static-excluded', rule.none)
   if ('unsupported' in rule) return leftOut('unsupported-excluded', `a ${def.type} field: ${rule.unsupported}`)
-  if ('by' in rule) return leftOut('unsupported-excluded', `a ${def.type} field: the generator lays none out yet`)
+  // In the header a signature and a file field are laid out apart (`generate-media.ts`): what reaches here stands in a table's rows (0070).
+  if ('by' in rule) return leftOut('unsupported-excluded', BY_ROW[def.type] ?? `a ${def.type} field in a table's rows`)
   switch (rule.as) {
     case 'text':
       return { type: 'string', prints: 'plain', notes: def.type === 'hidden' ? ['hidden-printed'] : [] }
@@ -216,7 +224,7 @@ interface Line {
 }
 
 /** What `label`, had for `what` at `where`, says of how it was had: by its `by` where it had none, or in the default locale's words. */
-function saidOf(label: Label, where: string, what: string, by: string): GenerateNote[] {
+export function saidOf(label: Label, where: string, what: string, by: string): GenerateNote[] {
   if (label.said === 'unlabelled')
     return [{ code: 'unlabelled', path: where, message: `${what} has no label in the form version, so it is labelled by its ${by}` }]
   if (label.said === 'label-default-locale')
@@ -263,7 +271,7 @@ function linesOf(
 }
 
 /** The characters a line's label holds: a text's, less the colon and the space before its value. */
-const MAX_LINE_LABEL = MAX_TEXT_LENGTH - 2
+export const MAX_LINE_LABEL = MAX_TEXT_LENGTH - 2
 
 /**
  * The parts `def` declares -- each line, and its label as a field -- and
@@ -330,15 +338,7 @@ export function leaf(draft: Draft, def: FieldDef, place: Place, where: string, r
   const keys = [...place.keys, def.key]
   const path = `${place.target}${def.key}`
   const reading = readingOf(draft, def, path, where)
-  if (reading === undefined) return []
-  if (keys.length > MAX_FORM_PATH_KEYS) {
-    draft.f.report(
-      where,
-      'path-too-long',
-      `${named(path)} stands ${keys.length} keys deep in its dataset's scope, and a binding names at most ${MAX_FORM_PATH_KEYS}`,
-    )
-    return []
-  }
+  if (reading === undefined || tooDeep(draft, keys, path, where)) return []
   const grid = heading === undefined ? undefined : labelOf(draft, heading, '')
   const label = grid !== undefined && grid.said !== 'unlabelled' ? grid : labelOf(draft, def.label, def.key)
   const planned = partsOf(draft, def, reading, label, path, where, role)
@@ -351,7 +351,7 @@ export function leaf(draft: Draft, def: FieldDef, place: Place, where: string, r
     )
     return []
   }
-  const nullable = def.required !== true || place.hideable || draft.hidden.has(path)
+  const nullable = mayBeNull(draft, def, place, path)
   for (const code of reading.notes) note(draft, code, where, `${named(path)} ${code === 'number-decimal' ? decimalWhy(reading.scale) : NOTED[code]}`)
   draft.notes.push(...planned.said)
   if (!nullable)
@@ -362,16 +362,7 @@ export function leaf(draft: Draft, def: FieldDef, place: Place, where: string, r
       path,
       ...(part.member === undefined || reading.members === undefined ? {} : { member: { what: reading.members.what, place: part.member.place + 1 } }),
     }
-    const taken = draft.ids[role].get(part.id)
-    if (taken !== undefined) {
-      draft.f.report(
-        where,
-        'colliding-ids',
-        `${described(taker)} and ${described(taken)} would both be one field of the report; a report's field ids are unique, and neither is renamed by likeness to tell them apart`,
-      )
-      return []
-    }
-    draft.ids[role].set(part.id, taker)
+    if (!claimed(draft, role, part.id, taker, where)) return []
     const binding: FieldFormBinding = {
       path: keys.join('.'),
       ...(part.member === undefined ? {} : { member: part.member.value }),
@@ -388,6 +379,37 @@ export function leaf(draft: Draft, def: FieldDef, place: Place, where: string, r
     fields.push({ field, line: part.line, prints: reading.prints })
   }
   return fields
+}
+
+/** Whether `keys`, the path of the field at `path`, are more than a binding names, after refusing them at `where`. */
+export function tooDeep(draft: Draft, keys: readonly string[], path: string, where: string): boolean {
+  if (keys.length <= MAX_FORM_PATH_KEYS) return false
+  draft.f.report(
+    where,
+    'path-too-long',
+    `${named(path)} stands ${keys.length} keys deep in its dataset's scope, and a binding names at most ${MAX_FORM_PATH_KEYS}`,
+  )
+  return true
+}
+
+/** Whether `def`, at `path` in `place`, may hold no answer: unless the version requires it and no rule hides it, what holds it or its page. */
+export function mayBeNull(draft: Draft, def: FieldDef, place: Place, path: string): boolean {
+  return def.required !== true || place.hideable || draft.hidden.has(path)
+}
+
+/** Whether `id` is `taker`'s in `role`'s dataset, now; or none, after refusing two fields that would share it at `where`. */
+export function claimed(draft: Draft, role: 'header' | 'detail', id: string, taker: Taken, where: string): boolean {
+  const taken = draft.ids[role].get(id)
+  if (taken === undefined) {
+    draft.ids[role].set(id, taker)
+    return true
+  }
+  draft.f.report(
+    where,
+    'colliding-ids',
+    `${described(taker)} and ${described(taken)} would both be one field of the report; a report's field ids are unique, and neither is renamed by likeness to tell them apart`,
+  )
+  return false
 }
 
 /** What took a field id, as a message names it: its path, and its member's place, never the member's value. */

@@ -1,4 +1,4 @@
-import { expectation, readPdf, SITE_VISIT_HIGH, SITE_VISIT_SUBMISSION_V2, SITE_VISIT_V2, verify } from '@formancy/report-corpus'
+import { encodePng, expectation, readPdf, SITE_VISIT_HIGH, SITE_VISIT_SUBMISSION_V2, SITE_VISIT_V2, verify } from '@formancy/report-corpus'
 import type { PdfTextItem } from '@formancy/report-corpus'
 import { renderPdf } from '@formancy/report-render-pdf'
 import { resolveReport } from '@formancy/report-runtime'
@@ -6,7 +6,7 @@ import { schemaHash } from '@formancy/spec'
 import fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { FORMS_ERROR_CODES } from './errors.js'
-import { formOf, generate, generatedFrom, readData, readMany, readOne, SUBMISSION } from './test-support.js'
+import { formOf, generate, generatedFrom, lookupOf, readData, readMany, readOne, stored, SUBMISSION } from './test-support.js'
 
 /**
  * A generated report reads the submissions of the version it was made
@@ -112,6 +112,10 @@ interface Node {
 const MARK = '§'
 
 const option = (value: string) => ({ value, label: `${MARK}Option ${value}` })
+
+/** A photo a visit attached, as the host hands its bytes over. */
+const PHOTO = encodePng(4, 3, (x, y) => [x * 60, y * 80, 120])
+const FILES = lookupOf({ 'photo-1': PHOTO, 'photo-2': PHOTO }).lookup
 const OPTIONS = [option('a'), option('b c'), option('d-e')]
 
 /** One leaf of each shape the generator reads differently, required or not, and the answer a visit gives it. */
@@ -134,6 +138,21 @@ const SHAPES: readonly { readonly node: Node; readonly answer?: unknown }[] = [
   { node: { type: 'matrix', rows: OPTIONS, options: OPTIONS }, answer: { a: 'd-e', 'b c': 'a', 'd-e': 'b c' } },
   { node: { type: 'static', label: `${MARK}Read me` } },
   { node: { type: 'file' } },
+  { node: { type: 'file', label: `${MARK}Photos`, accept: ['image/png', '.jpg'], maxItems: 3 }, answer: [stored('photo-1', PHOTO), stored('photo-2', PHOTO)] },
+  {
+    node: { type: 'signature', label: `${MARK}Signed`, box: [300, 100] },
+    answer: {
+      drawn: [
+        [
+          [10, 10],
+          [20, 30],
+          [40, 20],
+        ],
+        [[200, 50]],
+      ],
+    },
+  },
+  { node: { type: 'signature' }, answer: { typed: 'Anna Muster' } },
   { node: { type: 'ranking', options: OPTIONS } },
 ]
 
@@ -144,6 +163,8 @@ const answerOf = (node: Node): unknown =>
       shape.type === node.type &&
       shape['step'] === node['step'] &&
       shape['optionsSource'] === node['optionsSource'] &&
+      shape['accept'] === node['accept'] &&
+      shape['box'] === node['box'] &&
       (shape.type !== 'number' || shape['min'] === node['min']),
   )?.answer
 
@@ -224,7 +245,8 @@ describe('any form formancy accepts', () => {
   // table the renderer refused, would be a draft that does not print, and
   // a test of one form would not see it. Over models of every leaf the
   // generator reads differently, required or not, in groups, pages and
-  // repeaters, the table any repeater or one row per submission or none:
+  // repeaters, a signature drawn or typed and photos among them (0070),
+  // the table any repeater or one row per submission or none:
   // each draft is generated twice alike, the runtime compiles it
   // (`generate`), and the bridge reads into it a submission that answered
   // nothing and one that answered every field, the second resolved in a
@@ -258,14 +280,19 @@ describe('any form formancy accepts', () => {
               ? readMany(
                   outcome.report,
                   { forms: [form], submissions: [{ id: SUBMISSION, formHash: schemaHash(form), data }], complete: true },
-                  { labels: regions },
+                  { labels: regions, files: FILES },
                 )
-              : readOne(outcome.report, { form, submission: { id: SUBMISSION, data } }, { labels: regions })
+              : readOne(outcome.report, { form, submission: { id: SUBMISSION, data } }, { labels: regions, files: FILES })
           const empty = readOf({})
           expect(empty.ok ? [] : empty.errors).toEqual([])
           const full = readOf(answered(fields))
           if (!full.ok) throw new Error(`a visit that answered every field was refused: ${JSON.stringify(full.errors)}`)
-          const resolution = resolveReport(outcome.report, full.data, { mode: 'final', creationDate: '2026-10-22T08:00:00Z', timeZone: 'Europe/Zurich' })
+          const resolution = resolveReport(outcome.report, full.data, {
+            mode: 'final',
+            creationDate: '2026-10-22T08:00:00Z',
+            timeZone: 'Europe/Zurich',
+            images: full.images,
+          })
           if (!resolution.ok) throw new Error(`a visit that answered every field did not resolve: ${JSON.stringify(resolution.errors)}`)
           if (drafts % RENDER_EVERY !== 1) return
           const pdf = await readPdf(await renderPdf(resolution.document, { maxPages: 50 }))

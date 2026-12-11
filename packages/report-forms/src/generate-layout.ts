@@ -11,6 +11,18 @@
  * portrait page gives `MIN_COLUMN_WIDTH` each, and landscape up to as many
  * as a landscape page gives; a table of more is refused (`generate.ts`).
  *
+ * A signature's mark and a file field's photos are images of the header in
+ * boxes of fixed size (0070): the mark's of its box's proportions, as wide
+ * as the page's line at the most and `MAX_MARK_HEIGHT` high, under the
+ * line that prints a typed name, and hidden where one was typed; the
+ * photos two to a row, each half the line less `PHOTO_GAP`, four by three,
+ * each shown where the count reaches its place. A box is worked out in
+ * whole hundredths of a point, the unit a length is stored in, and stands
+ * a hundredth inside the line: the renderer works the line out from the
+ * paper and the margins, and finds 481.8999… where report-spec's
+ * `printableArea` says 481.9, so a box of the line's very width would be
+ * refused as wider than it.
+ *
  * Every id is the next of its kind -- `line-3`, `section-1` -- so the same
  * outline is laid out alike every time, and no id is made of a key the
  * format's syntax for ids would refuse. Every style declared is used, and
@@ -19,6 +31,7 @@
 import { MAX_TABLE_COLUMNS, printableArea } from '@formancy/report-spec'
 import type { Component, DatasetRole, Inline, Orientation, PageSettings, PrintStyle, Regions, TableColumn } from '@formancy/report-spec'
 import type { Planned } from './generate-fields.js'
+import type { MediaBlock } from './generate-media.js'
 import type { Block } from './generate-walk.js'
 
 /** A generated report's margins: 20 mm a side, as report-spec's empty report has them. */
@@ -92,18 +105,79 @@ function valueOf(planned: Planned, role: DatasetRole): Inline {
   return { kind: 'field', field: ref, format: { kind: 'number', scale: prints.scale, grouping: true } }
 }
 
-/** The components a body's blocks lay out as, and the table's columns where it has one. */
-function componentsOf(blocks: readonly Block[], detail: readonly Planned[], ids: Ids): Component[] {
+/** The highest a signature's mark is drawn, in points: about five lines, room for a hand's mark and no more (0070). */
+export const MAX_MARK_HEIGHT = 60
+
+/** The room between two photos of a row, in points. */
+export const PHOTO_GAP = 12
+
+/** A length of `hundredths` of a point, as a box states it. */
+const points = (hundredths: number): number => hundredths / 100
+
+/** The room a box has on a line `width` wide, in whole hundredths of a point: a hundredth inside the line. */
+const room = (width: number): number => Math.round(width * 100) - 1
+
+/** The box of a mark of `ratio`, width to height, on a line `width` wide: as wide as the room where that is no higher than `MAX_MARK_HEIGHT`, and that high otherwise. */
+export function markBox(ratio: number, width: number): { readonly width: number; readonly height: number } {
+  const wide = room(width)
+  return wide / ratio <= MAX_MARK_HEIGHT * 100
+    ? { width: points(wide), height: points(Math.floor(wide / ratio)) }
+    : { width: points(Math.floor(MAX_MARK_HEIGHT * 100 * ratio)), height: MAX_MARK_HEIGHT }
+}
+
+/** The image of the header's field `planned`, in a box `width` by `height`, shown where `when` holds. */
+function imageOf(planned: Planned, size: { readonly width: number; readonly height: number }, when: string, ids: Ids, kind: string): Component {
+  const field = { dataset: 'header' as const, field: planned.field.id }
+  return { id: ids.of(kind), kind: 'image', source: { kind: 'field', field }, ...size, fit: 'contain', visibleWhen: { cel: when } }
+}
+
+/** The components a signature or a file field of photos lays out as, on a line `width` wide. */
+function mediaComponents(block: MediaBlock, width: number, ids: Ids): Component[] {
+  const line = (planned: Planned): Component => ({
+    id: ids.of('line'),
+    kind: 'text',
+    keepWithNext: true,
+    content: [text(labelled(planned.line)), valueOf(planned, 'header')],
+  })
+  if (block.kind === 'signature')
+    return [line(block.typed), imageOf(block.drawn, markBox(block.ratio, width), `header["${block.typed.field.id}"] == null`, ids, 'signature')]
+  const side = Math.floor((room(width) - PHOTO_GAP * 100) / 2)
+  const size = { width: points(side), height: points(Math.floor((side * 3) / 4)) }
+  // A count the version proves always there is no null the compiler lets a condition ask after.
+  const count = `header["${block.count.field.id}"]`
+  const reaches = (place: number): string => (block.count.field.nullable ? `${count} != null && ${count} >= ${place}` : `${count} >= ${place}`)
+  const photo = (index: number): Component[] => {
+    const planned = block.places[index]
+    return planned === undefined ? [] : [imageOf(planned, size, reaches(index + 1), ids, 'photo')]
+  }
+  const rows: Component[] = []
+  for (let index = 0; index < block.places.length; index += 2)
+    rows.push({
+      id: ids.of('photos'),
+      kind: 'columns',
+      columns: [
+        { width: points(side + PHOTO_GAP * 100), components: photo(index) },
+        { width: 'fill', components: photo(index + 1) },
+      ],
+    })
+  return [line(block.count), ...rows]
+}
+
+/** The components a body's blocks lay out as, on a line `width` wide, and the table's columns where it has one. */
+function componentsOf(blocks: readonly Block[], detail: readonly Planned[], width: number, ids: Ids): Component[] {
   const heading = (label: string): Component => ({ id: ids.of('heading'), kind: 'text', style: STYLES.heading.id, keepWithNext: true, content: [text(label)] })
   return blocks.flatMap((block): Component[] => {
     switch (block.kind) {
       case 'line':
         return [{ id: ids.of('line'), kind: 'text', content: [text(labelled(block.planned.line)), valueOf(block.planned, 'header')] }]
       case 'section': {
-        if (block.flat) return [heading(block.heading), ...componentsOf(block.blocks, detail, ids)]
+        if (block.flat) return [heading(block.heading), ...componentsOf(block.blocks, detail, width, ids)]
         const id = ids.of('section')
-        return [{ id, kind: 'section', components: [heading(block.heading), ...componentsOf(block.blocks, detail, ids)] }]
+        return [{ id, kind: 'section', components: [heading(block.heading), ...componentsOf(block.blocks, detail, width, ids)] }]
       }
+      case 'signature':
+      case 'photos':
+        return mediaComponents(block, width, ids)
       case 'table': {
         const columns = detail.map((planned, index): TableColumn => ({
           id: `column-${index + 1}`,
@@ -121,18 +195,23 @@ function componentsOf(blocks: readonly Block[], detail: readonly Planned[], ids:
   })
 }
 
-/** How many components `components` hold, those in sections included, as a region counts them. */
+/** How many components `components` hold, those in sections and in columns included, as a region counts them. */
 export function counted(components: readonly Component[]): number {
-  return components.reduce((sum, component) => sum + 1 + (component.kind === 'section' ? counted(component.components) : 0), 0)
+  return components.reduce((sum, component) => {
+    if (component.kind === 'section') return sum + 1 + counted(component.components)
+    if (component.kind === 'columns') return sum + 1 + component.columns.reduce((slots, slot) => slots + counted(slot.components), 0)
+    return sum + 1
+  }, 0)
 }
 
-/** The regions and the styles of a report titled `title`, of `blocks` and the table's `detail`. */
+/** The regions and the styles of a report titled `title`, of `blocks` and the table's `detail`, on a line `width` wide. */
 export function laidOut(
   title: string,
   blocks: readonly Block[],
   detail: readonly Planned[],
+  width: number,
 ): { readonly regions: Regions; readonly styles: readonly PrintStyle[] } {
-  const body = componentsOf(blocks, detail, new Ids())
+  const body = componentsOf(blocks, detail, width, new Ids())
   // A section is headed, flat or not, and holds every other section and any table in it.
   const headed = blocks.some((block) => block.kind === 'section' || (block.kind === 'table' && block.heading !== undefined))
   return {
