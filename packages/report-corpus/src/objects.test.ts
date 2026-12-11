@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { deflateSync } from 'node:zlib'
-import { PDFDocument, PDFName, type PDFObject, type PDFRef, PDFString } from '@pdfme/pdf-lib'
+import { PDFContext, PDFDocument, PDFName, PDFNumber, type PDFObject, type PDFRef, PDFString } from '@pdfme/pdf-lib'
 import { getDocument, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { TDocumentDefinitions } from 'pdfmake/interfaces.js'
 import { describe, expect, test } from 'vitest'
@@ -246,6 +246,28 @@ describe('readPdfObjects', () => {
     expect(Buffer.from(jpeg!.stream).equals(Buffer.from(kinds[1]!.bytes))).toBe(true)
     const png = read.find(({ filters }) => filters.includes('FlateDecode'))
     expect(png!.stream[0]! & 0x0f).toBe(8)
+  })
+
+  // PDFKit names one filter, but a PDF may name none, its samples as they
+  // are, or several applied in turn: a reader that took only a name would
+  // say an unfiltered image was filtered by something, or drop the second
+  // of two. One of another type is refused, as every key read here is.
+  test('reads an image of no filter as none, of several in their order, and refuses a filter that is no name', async () => {
+    const withFilter = async (filter: PDFObject | undefined): Promise<Uint8Array> => {
+      const document = await PDFDocument.create({ updateMetadata: false })
+      document.addPage()
+      const dict = { Type: 'XObject', Subtype: 'Image', Width: 1, Height: 1, ...(filter === undefined ? {} : { Filter: filter }) }
+      document.context.register(document.context.stream(new Uint8Array([0]), dict))
+      return document.save()
+    }
+    const filtersOf = async (filter: PDFObject | undefined): Promise<string[][]> =>
+      (await readPdfObjects(await withFilter(filter))).images.map(({ filters }) => [...filters])
+    // A filter is a direct object, so one made in a context of its own is written as it is.
+    const context = PDFContext.create()
+    expect(await filtersOf(undefined)).toEqual([[]])
+    expect(await filtersOf(context.obj([]))).toEqual([[]])
+    expect(await filtersOf(context.obj([PDFName.of('ASCIIHexDecode'), PDFName.of('FlateDecode')]))).toEqual([['ASCIIHexDecode', 'FlateDecode']])
+    await expect(readPdfObjects(await withFilter(PDFNumber.of(7)))).rejects.toThrow(/PDFArray/)
   })
 
   // That a PDF holds no action, form or JavaScript is proved from the
