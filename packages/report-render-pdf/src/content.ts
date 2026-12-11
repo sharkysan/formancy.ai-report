@@ -264,8 +264,8 @@ function signingPlaceContent(place: SigningPlace, build: Build, scope: Scope): C
     ...textProperties(style, { size: DEFAULT_SIZE }, build.familyOf),
     margin: [0, RULE_GAP, scope.width - place.width, 0] as [number, number, number, number],
   }
-  if (scope.record)
-    build.words.push({ node: caption, width: place.width, lines: MAX_WORD_LINES, what: `the caption of the signing place ${place.id}`, subject: place.id })
+  // check.ts refuses a place in a page region, so its caption is the body's, built once a pass and recorded in every one.
+  build.words.push({ node: caption, width: place.width, lines: MAX_WORD_LINES, what: `the caption of the signing place ${place.id}`, subject: place.id })
   // check.ts gives every place its mark before anything is built.
   const rule = {
     type: 'line',
