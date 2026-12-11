@@ -34,9 +34,10 @@ export const MIN_SIGNATURE_STROKE = 1
 
 /**
  * How many times its shorter side a box's longer side may be. Chosen, so
- * that the generator's box for a mark of such proportions, the printable
- * width of a portrait A4 page, is a line high at least: 481.9 pt wide is
- * 12.05 pt high, a line of the renderer's 10 pt text (`generate-print.test.ts`).
+ * that the generator's box for a mark of such proportions, as wide as a
+ * portrait A4 page's printable width allows, is a line high at least:
+ * 481.89 pt wide is 12.04 pt high, over the 11.72 pt a line of the
+ * draft's body takes on the PDF (`generate-print.test.ts`).
  */
 export const MAX_SIGNATURE_RATIO = 40
 
