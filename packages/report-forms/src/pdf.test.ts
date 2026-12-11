@@ -198,6 +198,9 @@ function onPage(box: { readonly x: number; readonly top: number }, point: readon
   return [left + (point[0] - VIEW_BOX[0]) * MARK_SCALE, top + (point[1] - VIEW_BOX[1]) * MARK_SCALE]
 }
 
+/** Whether `bytes` holds `part`, byte for byte, at some offset. */
+const holds = (bytes: Uint8Array, part: readonly number[]): boolean => bytes.some((_, at) => part.every((byte, index) => bytes[at + index] === byte))
+
 /** The two points' distance, in points. */
 const distance = (a: readonly [number, number], b: readonly [number, number]): number => Math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -284,11 +287,9 @@ describe('a signature and photos printed', () => {
       const returned = read.images(read.data.header?.['photo3'] as { readonly asset: string; readonly digest: string })
       const objects = (await readPdfObjects(bytes)).images
       const jpeg = objects.find((each) => each.filters.includes('DCTDecode'))
-      expect(Buffer.from(jpeg?.stream ?? []).equals(Buffer.from(returned?.bytes ?? [1]))).toBe(true)
-      const hex = Buffer.from(jpeg?.stream ?? []).toString('hex')
-      expect([hex.includes(Buffer.from(WHERE.gpsTag).toString('hex')), hex.includes(Buffer.from(WHERE.comment).toString('hex')), hex.includes('ffe1')]).toEqual(
-        [false, false, false],
-      )
+      const stream = jpeg?.stream ?? new Uint8Array()
+      expect([stream.length > 0, [...stream]]).toEqual([true, [...(returned?.bytes ?? [])]])
+      expect([holds(stream, WHERE.gpsTag), holds(stream, WHERE.comment), holds(stream, [0xff, 0xe1])]).toEqual([false, false, false])
       expect(objects.filter((each) => each.filters.includes('FlateDecode') && each.softMask === undefined).map((each) => [each.width, each.height])).toEqual(
         expect.arrayContaining([
           [40, 30],
