@@ -5,6 +5,7 @@ import { verify } from './checks.js'
 import { chartsOf, drawingsOf, epcCodes, expectation, type Expectation, type Fixture, type Stated } from './fixture.js'
 import { footerPattern } from './footer-pattern.js'
 import { hostFonts } from './fixtures/host-fonts.js'
+import { encodePng } from './fixtures/png.js'
 
 const page = { size: 'A4', orientation: 'portrait', margins: { top: 36, right: 40, bottom: 36, left: 40 } } as const
 const text = (value: string): Block => ({ kind: 'paragraph', runs: [{ text: value }] })
@@ -154,6 +155,46 @@ describe('expectation', () => {
     expect(derived.pageRegionImages).toEqual([
       { kind: 'vector', width: 30, height: 20 },
       { kind: 'raster', width: 40, height: 20 },
+    ])
+  })
+
+  // A photo of other proportions than its box is drawn `contain`, scaled
+  // to fit and centred, as the renderer draws it from its header's size
+  // (0070): a portrait photo in a box of four by three is as high as the
+  // box and narrower. Expected at the box's size, every such photo would
+  // fail, and a check that took any size would pass one drawn stretched;
+  // `cover` fills the box, and a picture the header cannot read is
+  // expected at the box, as the renderer refuses it.
+  test('expects a picture drawn `contain` at the size its pixels scale to in its box, and `cover` at the box', () => {
+    const photo = (id: string, bytes: Uint8Array, fit: 'contain' | 'cover'): Block => ({
+      kind: 'image',
+      asset: { id, mediaType: 'image/png', bytes },
+      width: 160,
+      height: 120,
+      fit,
+    })
+    const upright = encodePng(30, 40, () => [10, 10, 10])
+    const derived = expectation(
+      {
+        ...document,
+        body: [
+          photo('upright', upright, 'contain'),
+          photo(
+            'wide',
+            encodePng(40, 30, () => [10, 10, 10]),
+            'contain',
+          ),
+          photo('cropped', upright, 'cover'),
+          photo('unread', new Uint8Array(), 'contain'),
+        ],
+      },
+      { maxPagesExpected: 1 },
+    )
+    expect(derived.images).toEqual([
+      { kind: 'raster', width: 160, height: 120, drawn: { width: 90, height: 120 } },
+      { kind: 'raster', width: 160, height: 120 },
+      { kind: 'raster', width: 160, height: 120 },
+      { kind: 'raster', width: 160, height: 120 },
     ])
   })
 

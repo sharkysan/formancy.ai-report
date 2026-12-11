@@ -629,6 +629,15 @@ describe('verify checks what a fixture states about its text and pages', () => {
     expect(await problems(definition(ROWS, { extra: [{ image: png(), width: 10, height: 20 }] }), stated)).toEqual([
       expect.stringMatching(/^checks: page 2: an image at 40, [\d.]+ is drawn 10 × 20 pt; the document draws it 20 × 20$/),
     ])
+    // A picture drawn `contain` in a box of other proportions is held to the size it is drawn at, not its box (0070).
+    const contained = {
+      ...fixture,
+      expect: { ...fixture.expect, images: [{ kind: 'raster' as const, width: 20, height: 20, drawn: { width: 10, height: 20 } }] },
+    }
+    expect(await problems(definition(ROWS, { extra: [{ image: png(), width: 10, height: 20 }] }), contained)).toEqual([])
+    expect(await problems(definition(ROWS, { extra: [{ image: png(), width: 20, height: 20 }] }), contained)).toEqual([
+      expect.stringMatching(/^checks: page 2: an image at 40, [\d.]+ is drawn 20 × 20 pt; the document draws it 10 × 20$/),
+    ])
   })
 })
 

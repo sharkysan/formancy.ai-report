@@ -1,4 +1,5 @@
 import { EPC_CAPTION, faceKey, readFont, type ResolvedFonts } from '@formancy/report-runtime'
+import { imageHeader } from '@formancy/report-spec'
 import type {
   BaselineShift,
   Block,
@@ -74,7 +75,7 @@ export interface ExpectedTable {
 }
 
 /**
- * An image's size on the page, in points, and how it is drawn: a PNG or a
+ * An image's box on the page, in points, and how it is drawn: a PNG or a
  * JPEG as an image the PDF embeds, an SVG as vectors, painted inside a clip
  * of its box (0030).
  */
@@ -82,6 +83,13 @@ export interface ExpectedImage {
   readonly kind: 'raster' | 'vector'
   readonly width: number
   readonly height: number
+  /**
+   * The size a PNG or a JPEG drawn `contain` in a box of other proportions
+   * is drawn at in a PDF, scaled to fit and centred, as the renderer draws
+   * it from the size report-spec's `imageHeader` reads -- a portrait photo
+   * in a box of four by three (0070); absent where it is drawn at its box.
+   */
+  readonly drawn?: { readonly width: number; readonly height: number }
 }
 
 /**
@@ -358,9 +366,23 @@ function paragraphsOf(blocks: readonly Block[]): Paragraph[] {
   })
 }
 
-/** The images among `blocks`, in document order: an SVG drawn as vectors, any other as an image. */
+/**
+ * The images among `blocks`, in document order: an SVG drawn as vectors in
+ * its box, any other as an image -- `cover` filling its box, `contain` at
+ * the size its pixels scale to in it where that is not its box, as the
+ * renderer draws it from the size report-spec's `imageHeader` reads, a
+ * photo of other proportions than its box among them (0070), and at its
+ * box where the header reads none, which the renderer refuses.
+ */
 function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
-  const expected = ({ asset, width, height }: Image): ExpectedImage => ({ kind: asset.mediaType === 'image/svg+xml' ? 'vector' : 'raster', width, height })
+  const expected = ({ asset, width, height, fit }: Image): ExpectedImage => {
+    if (asset.mediaType === 'image/svg+xml') return { kind: 'vector', width, height }
+    const header = fit === 'contain' ? imageHeader(asset.bytes) : undefined
+    if (header === undefined || !header.ok) return { kind: 'raster', width, height }
+    const scale = Math.min(width / header.width, height / header.height)
+    const drawn = { width: header.width * scale, height: header.height * scale }
+    return { kind: 'raster', width, height, ...(drawn.width === width && drawn.height === height ? {} : { drawn }) }
+  }
   return flatten(blocks).flatMap((block) => (block.kind === 'image' ? [expected(block)] : []))
 }
 
