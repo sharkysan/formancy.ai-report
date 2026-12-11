@@ -867,6 +867,19 @@ describe('what the format cannot hold is refused', () => {
       { id: 'r', locale: 'en' },
     )
     expect(generationRefusals(taken)).toEqual(['colliding-ids /form/model/fields/1'])
+    // And the other way round: a photo's place a field before it took is refused at the file field.
+    const placed = generate(
+      formOf([
+        { key: 'shots_1', type: 'text' },
+        { key: 'shots', type: 'file', accept: ['image/png'] },
+      ]),
+      { id: 'r', locale: 'en' },
+    )
+    expect(generationRefusals(placed)).toEqual(['colliding-ids /form/model/fields/1'])
+    // A label no font draws is refused for a signature as for any field.
+    expect(generationRefusals(generate(formOf([{ key: 'sign', type: 'signature', label: 'Signed' }]), { id: 'r', locale: 'en' }))).toEqual([
+      'label-unprintable /form/model/fields/0',
+    ])
     const key = (length: number): string => `s${'x'.repeat(length - 1)}`
     const signed = (length: number) => generate(formOf([{ key: key(length), type: 'signature' }]), { id: 'r', locale: 'en' })
     expect(generationRefusals(signed(59))).toEqual(['id-too-long /form/model/fields/0'])

@@ -1,3 +1,4 @@
+import { MAX_STRING_LENGTH } from '@formancy/report-runtime'
 import { checkSvg, cleanSvg, MAX_SVG_COORDINATE, MAX_SVG_SEGMENTS } from '@formancy/report-spec'
 import { schemaHash } from '@formancy/spec'
 import { describe, expect, test } from 'vitest'
@@ -221,7 +222,8 @@ describe('a drawn mark', () => {
       ['another key', BOXED, { drawn: [[[1, 1]]], colour: 'blue' }],
       ['a point of three numbers', BOXED, { drawn: [[[1, 1, 1]]] }],
       ['a point that is no list', BOXED, { drawn: [[{ x: 1, y: 1 }]] }],
-      ['a stroke that is no list', BOXED, { drawn: [[1, 1]] }],
+      ['a stroke of numbers', BOXED, { drawn: [[1, 1]] }],
+      ['a stroke that is no list', BOXED, { drawn: [7] }],
       ['strokes that are no list', BOXED, { drawn: { 0: [[1, 1]] } }],
       ['a typed name that is no text', BOXED, { typed: 7 }],
       ['a list', BOXED, [[[1, 1]]]],
@@ -232,6 +234,29 @@ describe('a drawn mark', () => {
       expect(refusals(outcome), what).toEqual(['invalid-answer /submission/data/signed'])
       if (!outcome.ok) for (const error of outcome.errors) expect(error.message, what).not.toMatch(/301|12\.5|Anna|99/)
     }
+    // Where the version states no box, a point is bounded by nothing
+    // formancy holds; one past the coordinates a drawing may have is
+    // refused, said so, never drawn elsewhere.
+    const far = read(REPORT, unboxed, {
+      signed: {
+        drawn: [
+          [
+            [0, 0],
+            [MAX_SVG_COORDINATE + 1, 0],
+          ],
+        ],
+      },
+    })
+    expect(refusals(far)).toEqual(['invalid-answer /submission/data/signed'])
+    expect(far.ok || far.errors[0]?.message).toContain('past the coordinates a drawing may have')
+    // A typed name longer than a value may be is refused before it is
+    // read, as every string answer is, never trimmed or cut short; the
+    // longest one a value may hold is read whole.
+    const long = read(REPORT, BOXED, { signed: { typed: 'Anna'.padEnd(MAX_STRING_LENGTH + 1, 'a') } })
+    expect(refusals(long)).toEqual(['invalid-answer /submission/data/signed'])
+    expect(long.ok || long.errors[0]?.message).toContain('refused before it is read')
+    const longest = 'Anna'.padEnd(MAX_STRING_LENGTH, 'a')
+    expect(headerOf(read(REPORT, BOXED, { signed: { typed: longest } }))).toEqual({ mark: null, name: longest })
     // A point on the box's edge is inside it, as formancy's engine holds it.
     expect(drawn([[[300, 100]]])).toContain('M300 100 L300 100')
     // The bound is the version's: the same three points read where it takes them.

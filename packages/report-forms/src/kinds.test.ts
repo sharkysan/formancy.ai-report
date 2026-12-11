@@ -448,6 +448,8 @@ describe('the mapping', () => {
     expect(refused(field('x', 'string', 'signed', { member: 'drawn' }))).toEqual(['version-retypes-field'])
     expect(refused(field('x', 'string', 'signed'))).toEqual(['version-retypes-field'])
     expect(refused(field('x', 'string', 'signed', { member: 'name' }))).toEqual(['version-lacks-field'])
+    // A signature is no choice, so a typed name read as a choice's stored value is not read.
+    expect(refused(field('x', 'string', 'signed', { member: 'typed', read: 'value' }))).toEqual(['version-retypes-field'])
     // The last place the version takes is read; with no maxItems, any place is.
     expect(headerOf(read(reportOf({ header: answers(field('x', 'image', 'photos', { member: '3' })) }), form, {}))).toEqual({ x: null })
     const unbounded = formOf([{ key: 'photos', type: 'file' }])

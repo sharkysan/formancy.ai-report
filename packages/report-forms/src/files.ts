@@ -105,7 +105,7 @@ export class ReadImages {
 
   readonly lookup: AssetResolver = (ref): ImageBytes | undefined => {
     if (typeof ref !== 'object' || ref === null) return undefined
-    const held = typeof ref.asset === 'string' ? this.#held.get(ref.asset) : undefined
+    const held = this.#held.get(ref.asset)
     return held === undefined || held.digest !== ref.digest ? undefined : { mediaType: held.mediaType, bytes: held.bytes.slice() }
   }
 }

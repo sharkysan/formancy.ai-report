@@ -161,6 +161,9 @@ describe('a photo', () => {
     expect(outcome.images({ asset: 'logo', digest: first.digest })).toBeUndefined()
     expect(outcome.images({ asset: 'form-image-3', digest: first.digest })).toBeUndefined()
     expect(outcome.images(null as never)).toBeUndefined()
+    // A reference of another shape, from a host that passes on what it was given, is no image it returned.
+    expect(outcome.images({ asset: 1, digest: first.digest } as never)).toBeUndefined()
+    expect(outcome.images('form-image-1' as never)).toBeUndefined()
     // A place past the files the submission holds is null, and asks for nothing.
     const one = lookupOf({ a: PNG })
     expect(headerOf(read(REPORT, FORM, { photos: [stored('a', PNG)] }, { files: one.lookup }))).toMatchObject({
@@ -221,6 +224,15 @@ describe('filesToRead', () => {
       ok: false,
       errors: [{ code: 'hash-mismatch', path: '/formHash' }],
     })
+    // And a photo's answer it would refuse before asking for its bytes: a file stored past MAX_ASSET_BYTES is never fetched.
+    const huge = { photos: [stored('a', PNG, { size: MAX_ASSET_BYTES + 1 })], rows: [] }
+    expect(filesToRead(report, { form: FORM, submission: { id: SUBMISSION, data: huge } })).toMatchObject({
+      ok: false,
+      errors: [{ code: 'invalid-file', path: '/submission/data/photos/0' }],
+    })
+    // A report that reads no header asks for no file, whatever the rows hold.
+    const rowsAlone = reportOf({ detail: rowsOf('rows', field('shots', 'integer', 'shots')) })
+    expect(filesToRead(rowsAlone, { form: FORM, submission: { id: SUBMISSION, data } })).toEqual({ ok: true, files: [] })
   })
 })
 
