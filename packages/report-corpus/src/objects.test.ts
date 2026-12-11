@@ -230,6 +230,24 @@ describe('readPdfObjects', () => {
     expect(Buffer.from(bytes).toString('latin1')).toContain(`/SMask ${String(masked[0]!.softMask)} 0 R`)
   })
 
+  // That a JPEG reaches the PDF as the very bytes a host's reader wrote --
+  // a photo with its metadata dropped (0070) -- is proved on its image
+  // object's stream, which PDFKit copies in whole under DCTDecode. A
+  // reader that gave no stream, or a stream with its filter applied,
+  // could hold a photo to nothing; this one gives each image's filters by
+  // name and its stream as the file holds it: the JPEG byte for byte, the
+  // PNGs' samples deflated.
+  test('reads each image object’s filters and its stream as the file holds it, a JPEG’s the very bytes', async () => {
+    const kinds = ['png-rgb', 'jpeg-colour'].map((id) => IMAGE_KINDS.find((each) => each.id === id)!)
+    const images = Object.fromEntries(kinds.map((asset) => [asset.id, `data:${asset.mediaType};base64,${Buffer.from(asset.bytes).toString('base64')}`]))
+    const read = (await readPdfObjects(await pdfmakePdf({ content: kinds.map((asset) => ({ image: asset.id, width: 32 })), images }))).images
+    const jpeg = read.find(({ filters }) => filters.includes('DCTDecode'))
+    expect(read.map(({ filters }) => filters).sort()).toEqual([['DCTDecode'], ['FlateDecode']])
+    expect(Buffer.from(jpeg!.stream).equals(Buffer.from(kinds[1]!.bytes))).toBe(true)
+    const png = read.find(({ filters }) => filters.includes('FlateDecode'))
+    expect(png!.stream[0]! & 0x0f).toBe(8)
+  })
+
   // That a PDF holds no action, form or JavaScript is proved from the
   // keys of its catalog and of the catalog's /Names, and a reader that
   // saw no keys would pass every claim of "no action". This one reads,
