@@ -32,11 +32,13 @@ import { Findings, named } from './errors.js'
 import type { FormsError, FormsErrorCode } from './errors.js'
 import { readList, readParts } from './json.js'
 import { fieldAt, KINDS, planField, planRepeater, readsOf, repeaterIn } from './kinds.js'
+import type { ReadPlan } from './kinds.js'
 import { blockedField, blockedRepeater, offeredPaths, pathIn, relabelled, reusedField } from './review-fields.js'
 import type { Baseline, Placing, Read, Review } from './review-fields.js'
 import { declaredMoves } from './review-moves.js'
 import { offering } from './review-resolutions.js'
 import type { Resolution } from './review-resolutions.js'
+import { boxRefusal } from './signature.js'
 import { readVersion } from './version.js'
 import type { Version } from './version.js'
 
@@ -151,10 +153,27 @@ function datasetItems(review: Review, read: Read): ReviewItem[] {
         ? blockedField(review, read, index, f.errors()[0] as FormsError, scope)
         : 'omitted' in plan
           ? undefined
-          : (reusedField(review, read, index, scope) ?? relabelled(review, read, index, plan))
+          : (unboxedMark(review, read, index, scope, plan) ?? reusedField(review, read, index, scope) ?? relabelled(review, read, index, plan))
     if (item !== undefined) items.push(item)
   }
   return items
+}
+
+/**
+ * The item for a signature's mark read in a version whose box the bridge
+ * draws no mark in (0070): each submission of it signed by drawing is
+ * refused at the read, and one signed by typing prints, so the mark
+ * blocks, and the review says the box, which formancy's diff calls a
+ * change of the field and no more. Undefined for any other field.
+ */
+function unboxedMark(review: Review, read: Read, index: number, scope: Placing, plan: ReadPlan): ReviewItem | undefined {
+  const box = plan.as === 'mark' ? boxRefusal(plan.def.box) : undefined
+  if (box === undefined) return undefined
+  const path = `/datasets/${read.role}/fields/${index}/form`
+  return blockedField(review, read, index, { path, code: 'unsupported-field', message: '' }, scope, {
+    what: `holds it as a signature whose box has ${box}`,
+    refused: 'its submissions signed by drawing are refused (unsupported-field) until a resolution is applied; one signed by typing prints',
+  })
 }
 
 /**

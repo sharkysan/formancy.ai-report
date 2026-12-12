@@ -17,7 +17,6 @@ import type { DatasetFormBinding, DatasetRole, FieldContract, FieldType } from '
 import type { FieldDef, FieldOption, FieldType as FormKind } from '@formancy/spec'
 import type { Findings } from './errors.js'
 import { named } from './errors.js'
-import { boxRefusal } from './signature.js'
 import type { Scope, Version } from './version.js'
 
 /**
@@ -101,7 +100,7 @@ export const KINDS: { readonly [K in FormKind]: KindRule } = {
 }
 
 /** What lifts a field's refusal for one version: a review of it, which says what the version did and offers what would print, where anything would (0048). */
-const LIFTED = 'reviewFormVersion, a review of that version, offers what lifts this, where anything does'
+export const LIFTED = 'reviewFormVersion, a review of that version, offers what lifts this, where anything does'
 
 /** What lifts the detail's: a review of it offers to read the rows elsewhere and nothing more, so the refusal says so. */
 const LIFTED_ROWS =
@@ -259,8 +258,6 @@ export function planField(
       )
     const route = routeRefusal(typed, def, field.type, binding.member)
     if (route !== undefined) return refuse(route.code, `${route.why} there`)
-    const box = typed.as === 'mark' ? boxRefusal(def.box) : undefined
-    if (box !== undefined) return refuse('unsupported-field', `holds a signature there whose box the bridge draws no mark in: ${box}`)
     if (binding.read !== undefined)
       return refuse('version-retypes-field', `holds a ${def.type} field there, which is no choice, and the field says how a choice prints`)
     return {

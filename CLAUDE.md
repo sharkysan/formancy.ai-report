@@ -635,7 +635,8 @@ and a `string` by `typed`, a row reading the count and the typed name
 alone; `signature.ts` writes a drawn mark as an SVG of one stroked path, a
 subpath a stroke, in the version's box widened by half its stroke, which
 report-spec's `cleanSvg` cleans, a box it draws no mark in (`boxRefusal`,
-`MAX_SIGNATURE_RATIO`) refusing the mark alone, and reads formancy's
+`MAX_SIGNATURE_RATIO`) refusing a submission signed by drawing alone and
+blocking the review on the mark, and reads formancy's
 unsigned, restated from its `answered.ts`, as null; `files.ts` reads each
 photo from the bytes the host's `files` lookup hands over, asked once
 every other answer is read and never past `MAX_ASSET_BYTES`, known by its

@@ -256,8 +256,11 @@ coordinates that are no whole numbers, more points than `maxPoints` -- is
 `invalid-answer` at the field's path, quoting no point. A box with a side
 under 1, one that with its stroke reaches past `MAX_SVG_COORDINATE`, or a
 longer side more than `MAX_SIGNATURE_RATIO`, forty, times the shorter
-draws no mark: the drawn mark is `unsupported-field` for that version,
-and its typed name is read.
+draws no mark: a submission of that version signed by drawing is refused
+as `unsupported-field` at the field's path, since printing its mark as
+nothing would read as unsigned, and one signed by typing, or not at all,
+is read. `reviewFormVersion` blocks on such a version's mark, saying the
+box, and offers to print nothing of it or to remove it.
 
 **Unsigned is null**, in both members: a mark whose strokes hold no point,
 and a typed name `trim` leaves empty, formancy's own rule (`@formancy/core`'s

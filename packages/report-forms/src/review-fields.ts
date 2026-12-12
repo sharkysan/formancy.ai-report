@@ -208,8 +208,20 @@ function keptRows(review: Review, form: Extract<DatasetFormBinding, { kind: 'rep
   return review.handed.filter((handed) => !Object.hasOwn(overrides, handed.version.hash) && !there(handed)).map(({ version }) => version.hash)
 }
 
-/** The item for a field the version refuses, and what would lift the refusal, a declared rename first. */
-export function blockedField(review: Review, read: Read, index: number, refusal: FormsError, scope: Placing): ReviewItem {
+/**
+ * The item for a field the version refuses, and what would lift the
+ * refusal, a declared rename first. `said` says what the version did and
+ * which submissions are refused, where the diff's name and the refusal's
+ * code say neither: a signature's box no mark is drawn in (0070).
+ */
+export function blockedField(
+  review: Review,
+  read: Read,
+  index: number,
+  refusal: FormsError,
+  scope: Placing,
+  said?: { readonly what: string; readonly refused: string },
+): ReviewItem {
   const field = read.contract.fields[index] as FieldContract
   const { version, baselines, on } = review
   const { moved, kinds } = movesOf(baselines, read, field, scope)
@@ -245,7 +257,8 @@ export function blockedField(review: Review, read: Read, index: number, refusal:
     if (refusal.code === 'version-retypes-field') resolutions.push(...retypes(review, read, field))
   }
   resolutions.push(removing.resolution)
-  const what = DONE[change ?? ''] ?? DONE[refusal.code] ?? 'refuses it'
+  const what = said?.what ?? DONE[change ?? ''] ?? DONE[refusal.code] ?? 'refuses it'
+  const refused = said?.refused ?? `its submissions are refused (${refusal.code}) until a resolution is applied`
   const part =
     removing.part === undefined
       ? ''
@@ -257,7 +270,7 @@ export function blockedField(review: Review, read: Read, index: number, refusal:
     ...(change === undefined ? {} : { change }),
     blocks: true,
     code: refusal.code,
-    message: `the ${read.role} field ${field.id}: the form version ${version.hash} ${what}, so its submissions are refused (${refusal.code}) until a resolution is applied${part}`,
+    message: `the ${read.role} field ${field.id}: the form version ${version.hash} ${what}, so ${refused}${part}`,
     resolutions: resolutions.filter((resolution) => resolution !== undefined),
   }
 }

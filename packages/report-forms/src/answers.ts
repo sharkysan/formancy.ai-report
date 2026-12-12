@@ -32,9 +32,10 @@ import { refOf, sizeRefusal, storedFiles } from './files.js'
 import type { ReadImages, StoredFileRef } from './files.js'
 import { copyJson, readList, readRecord } from './json.js'
 import type { Read, Unreadable } from './json.js'
+import { LIFTED } from './kinds.js'
 import type { FieldPlan, ReadPlan } from './kinds.js'
 import { decimalDigits, integerDigits } from './numbers.js'
-import { markOf, readSignature } from './signature.js'
+import { boxRefusal, markOf, readSignature } from './signature.js'
 import type { Scope, Version } from './version.js'
 
 /** One record of a submission, read once: its answers as read, its groups' records and its repeaters' rows. */
@@ -166,7 +167,7 @@ type Turned =
   | { readonly ok: true; readonly value: unknown }
   | {
       readonly ok: false
-      readonly code: 'invalid-answer' | 'unknown-answer' | 'unknown-option' | 'unresolved-label' | 'inexact-number' | 'invalid-file'
+      readonly code: 'invalid-answer' | 'unknown-answer' | 'unknown-option' | 'unresolved-label' | 'inexact-number' | 'invalid-file' | 'unsupported-field'
       readonly why: string
       /** The place in the list it stands at, where it is one stored file's. */
       readonly place?: number
@@ -249,6 +250,14 @@ function signature(plan: ReadPlan, value: unknown, context: AnswerContext): Turn
   const { signed } = read
   if (plan.as === 'typed') return turned(signed !== null && 'typed' in signed ? signed.typed : null)
   if (signed === null || !('drawn' in signed)) return turned(null)
+  // Refused where a mark was drawn, and only there: a name typed in the same version reads, and printing the mark as nothing would read as unsigned.
+  const box = boxRefusal(plan.def.box)
+  if (box !== undefined)
+    return {
+      ok: false,
+      code: 'unsupported-field',
+      why: `the form version ${context.version.hash} holds a signature whose box has ${box}, so no mark drawn in it is read: ${LIFTED}`,
+    }
   const mark = markOf(signed.drawn, plan.def.box)
   return 'why' in mark ? invalid(mark.why) : turned(context.images.add(plan.asset as string, 'image/svg+xml', mark.bytes))
 }

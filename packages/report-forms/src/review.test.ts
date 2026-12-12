@@ -855,6 +855,21 @@ describe('reviewFormVersion, a signature and photos', () => {
     expect(typeof headerOf(read(SIGNED, wider, outside))['sign_drawn']).toBe('object')
   })
 
+  // A box the bridge draws no mark in refuses each submission of the
+  // version signed by drawing, and the review blocks on the mark alone.
+  // formancy's diff calls the field changed, as it does any box: a review
+  // that said a row or an option changed would send the report's author
+  // looking for what did not. It says the box, and that a name typed prints.
+  test('blocks the mark of a box no mark is drawn in, saying so, and reads the typed name', () => {
+    const narrow = edited('sign', (field) => ({ ...field, box: [4100, 100] }))
+    const review = itemsOf(mediaOf(narrow))
+    expect(summary(review.items)).toEqual([['header', 'sign_drawn', 'field.changed', true, ['print-nothing', 'remove']]])
+    expect(review.items[0]?.message).toBe(
+      `the header field sign_drawn: the form version ${schemaHash(narrow)} holds it as a signature whose box has a side more than 40 times the other, which a report lays out no taller than a line, so its submissions signed by drawing are refused (unsupported-field) until a resolution is applied; one signed by typing prints`,
+    )
+    expect(headerOf(read(SIGNED, narrow, { site: 'Bern', sign: { typed: 'Anna Schär' } }))['sign_typed']).toBe('Anna Schär')
+  })
+
   // A widened accept is a constraint of either direction to formancy's
   // diff, which reports it as tightened. The report reads the photos as it
   // did, so it prints; a file the version then admits that is no PNG and

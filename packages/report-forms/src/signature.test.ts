@@ -307,28 +307,32 @@ describe('a drawn mark', () => {
 })
 
 describe('the box', () => {
-  /** The codes a read of the mark and the name refuses with in a version of `box`, or none where it reads both. */
-  function boxed(box: readonly [number, number]): { readonly mark: string[]; readonly name: string[] } {
+  /**
+   * What one report of both members reads of a version of `box`: of a
+   * submission signed by typing, and the codes it refuses one signed by
+   * drawing with, none where it draws the mark.
+   */
+  function boxed(box: readonly [number, number]): { readonly typed: unknown; readonly drawn: string[] } {
     const form = formOf([{ key: 'signed', type: 'signature', box }])
-    const codes = (id: string, type: 'image' | 'string', member: string): string[] => {
-      const outcome = read(reportOf({ header: answers(field(id, type, 'signed', { member })) }), form, {})
-      if (!outcome.ok) for (const error of outcome.errors) expect(error.message).toContain(schemaHash(form))
-      return outcome.ok ? [] : refusals(outcome)
-    }
-    return { mark: codes('mark', 'image', 'drawn'), name: codes('name', 'string', 'typed') }
+    const typed = headerOf(read(REPORT, form, { signed: { typed: 'Anna Schär' } }))
+    const outcome = read(REPORT, form, { signed: { drawn: [[[0, 0]]] } })
+    if (!outcome.ok) for (const error of outcome.errors) expect(error.message).toContain(schemaHash(form))
+    return { typed, drawn: outcome.ok ? [] : refusals(outcome) }
   }
 
-  // A box no mark can be drawn in makes the mark unsupported for the
-  // version, so every answer of it is left unread rather than each one
-  // refused: a side under one unit, a box that, widened by its stroke,
-  // reaches past MAX_SVG_COORDINATE, which cleanSvg refuses, and one whose
-  // longer side is more than MAX_SIGNATURE_RATIO times its shorter, which
-  // the generator could not lay out at a line's height. Each is held at
-  // its bound and one past it. The typed name, which no box draws, is read
-  // in each.
-  test('refuses a mark in a box no mark is drawn in, at each bound and one past it, and reads the typed name', () => {
-    const refused = { mark: ['unsupported-field /datasets/header/fields/0/form'], name: [] }
-    const both = { mark: [], name: [] }
+  // A box no mark can be drawn in leaves the mark unread for the version:
+  // a side under one unit, a box that, widened by its stroke, reaches past
+  // MAX_SVG_COORDINATE, which cleanSvg refuses, and one whose longer side
+  // is more than MAX_SIGNATURE_RATIO times its shorter, which the
+  // generator could not lay out at a line's height. Each is held at its
+  // bound and one past it. A submission signed by drawing is refused,
+  // since printing its mark as nothing would read as unsigned; one signed
+  // by typing reads, in the same report, its name beside a null mark,
+  // where refusing the field would refuse every submission of the version.
+  test('refuses a mark drawn in a box no mark is drawn in, at each bound and one past it, and reads a typed name beside it', () => {
+    const typed = { mark: null, name: 'Anna Schär' }
+    const refused = { typed, drawn: ['unsupported-field /submission/data/signed'] }
+    const both = { typed, drawn: [] }
     expect(boxed([1, 1])).toEqual(both)
     expect(boxed([0.999, 1])).toEqual(refused)
     expect(boxed([1, 0.999])).toEqual(refused)
@@ -343,6 +347,8 @@ describe('the box', () => {
     expect(boxed([401, 10])).toEqual(refused)
     expect(boxed([10, 400])).toEqual(both)
     expect(boxed([10, 401])).toEqual(refused)
+    // Unsigned reads as null in both, whatever the box.
+    expect(headerOf(read(REPORT, formOf([{ key: 'signed', type: 'signature', box: [401, 10] }]), { signed: null }))).toEqual({ mark: null, name: null })
   })
 
   // The widest box's mark is drawn whole: its viewBox within the bound
