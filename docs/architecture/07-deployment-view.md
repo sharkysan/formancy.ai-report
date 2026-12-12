@@ -33,6 +33,13 @@ it; its tarball carries its built files, its README and its licence files and
 not the excerpt of the service's OpenAPI file its tests read, which the
 install gate's `packed-files.mjs` holds
 ([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+Its second writer writes the payload a signing service the host runs
+itself takes beside the PDF, which the host uploads to its own address
+with its own key, so a host may keep the documents it sends for signing
+on its own network; nothing of that service is deployed, published or
+run here, and its tests' facts are typed by hand, nothing of the
+service's copied
+([0091](../decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
 
 No container image is published. The container gate builds the server's
 image from each checkout and runs it, and what the release report says of

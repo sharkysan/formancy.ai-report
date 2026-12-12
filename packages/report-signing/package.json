@@ -1,7 +1,7 @@
 {
   "name": "@formancy/report-signing",
   "version": "0.3.0",
-  "description": "Formancy Report's envelope writer: a final render and the signing places it reports, written as the JSON body of a signing service's create-envelope request, each tab where the renderer says the place landed, which the host sends with its own account. Sends nothing, holds no credential. No framework, no DOM, no Node, no network. Source-available, as every Formancy Report package.",
+  "description": "Formancy Report's envelope writers: a final render and the signing places it reports, written as the JSON body of a signing service's create-envelope request, or as the payload a self-hosted one takes beside the PDF, each tab or field where the renderer says the place landed, which the host sends with its own account. Sends nothing, holds no credential. No framework, no DOM, no Node, no network. Source-available, as every Formancy Report package.",
   "keywords": [
     "formancy",
     "report",

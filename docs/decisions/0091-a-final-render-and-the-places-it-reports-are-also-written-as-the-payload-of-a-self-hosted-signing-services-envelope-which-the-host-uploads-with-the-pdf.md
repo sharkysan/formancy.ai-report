@@ -1,50 +1,107 @@
 # 0091 — A final render and the places it reports are also written as the payload of a Documenso envelope, the self-hosted signing service's v2 API, by a second pure writer beside 0072's, which the host uploads with the PDF and sends with its own account; a document that prints a placeholder the service would read is refused
 
-- **Status:** proposed. The user asked on 30 November 2026 for a writer
-  for a self-hosted signing service as an option beside 0072's, Documenso
-  or DocuSeal, and chose Documenso first on 11 December 2026, once their
-  APIs were read (*Context*). Two choices are the user's, as in 0072,
-  under *Left to the user*: a check that sends to a running service, and
-  whether the product pages name it. Built after
+- **Status:** accepted for the build on 12 December 2026. The user asked
+  on 30 November 2026 for a writer for a self-hosted signing service as an
+  option beside 0072's, Documenso or DocuSeal, and chose Documenso first
+  on 11 December 2026, once their APIs were read (*Context*). The two
+  choices under *Left to the user* -- a check that sends to a running
+  service, and whether the product pages name it -- stay the user's, and
+  are open. Until the user answers, the build follows the recommendations
+  there: no CI gate runs the service, and no product page names it. Built
+  after
   [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
-  whose package it joins. It extends
-  [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md),
-  whose places now carry their page's size
+  whose package it joins and whose refusals it shares, on the places
+  [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)
+  reports, each of which already carries its page's size. Built on 12
+  December 2026: what the build read where this record was silent, and
+  the details it read otherwise, are under *What the build read*, at the
+  end of the decision.
 - **Date:** 2026-12-11
 - **Deciders:** Daniel Bacher
-- **Verified by:** written at design, before the code. Each test below is
-  to be written first and watched failing. This list is then rewritten
-  with what was seen, as 0066's is.
+- **Verified by:** each test below was written before the code it holds
+  and watched failing on 12 December 2026, under Node 24 on Windows 11.
+  Against a writer that threw, every case of the three new suites failed
+  but the one that holds the bounds' constants, which were there.
   - **The writer.** `@formancy/report-signing`'s
-    `envelope-create-payload.test.ts`:
-    - Each part is written as this record says, and nothing else.
-    - Each position is the place's box as a percentage of its page's
-      width or height, rounded to four places, for an A4 page upright
-      and turned and an A3 page turned.
-    - A place whose box leaves its page is refused, at the edge and one
-      hundredth of a point past it.
-    - There is one recipient per role, in the order of each role's first
-      place, and each role's places are its fields.
-    - Each refusal below is tested. Its message names a role and a limit,
-      and never a name, an address or an id of the host's.
-    - Every length is counted in UTF-16 code units, at the bound and one
-      past it, and an astral character counts two.
-  - **The placeholder.** `placeholders.test.ts`: a document whose title,
-    a paragraph, a table's cell, a page header, a page footer or a chart's
-    word prints `{{` is refused, and one that prints `{ {` or `}}` alone
-    is written.
-  - **The page's size.** 0071's `signing-places.test.ts` holds it: each place
-    carries the width and height of the page pdfmake drew it on, A4
-    upright and turned, held to the PDF's MediaBox read back by PDF.js.
-  - **The API's shapes.** `documenso-shapes.test.ts`: the payload parses,
-    and each property, type, enumerated value and bound it writes is one
-    of the facts this record lists, typed in that test by hand with the
-    address it was read at. No excerpt of the service's files is in the
-    repository.
-  - **The install gate.** The `signing` host 0072 adds holds this writer
-    too, type-checked with neither Node's nor the DOM's types; and the
-    Node host writes the handover starter's payload (0073) from a render
-    through the packed renderer and parses it.
+    `src/envelope-create-payload.test.ts`: each part of a lease's payload
+    exactly, three places of two roles on two pages, its keys in their
+    order, and the PDF handed back the very bytes drawn, with no base64 in
+    the payload; the subject and the message left out where not given;
+    each field's edges in percent of its page, rounded to four places, on
+    A4 upright and turned, A3 turned and a page of odd size, at the
+    origin, and each edge within six ten-thousandths of a point of its
+    box's; a field whose box ends at its page's edge ending at 100, and a
+    box a hundredth of a point past the right edge or the foot refused;
+    one recipient per role in the order of its first place; the title, a
+    name, an email, the subject and the message written at the bound and
+    refused one past it, counted in UTF-16 code units, an astral character
+    counting two; a signing order of 0 and 100 written and -1, 101, 1.5,
+    `NaN`, `Infinity`, `"1"`, `undefined` and `null` refused; and every
+    refusal below by its code, its message naming a role and a limit and
+    quoting none of the host's names, addresses, ids or texts. Each was
+    then broken on purpose and watched failing: a field's side rounded in
+    place of its far edge failed the positions and the edge at 100; a
+    position measured from the foot, or truncated, failed the parts and
+    the positions; no `identifier` failed the parts, the positions and the
+    facts; lengths counted in code points failed the five bounds.
+  - **The placeholder.** `src/placeholders.test.ts`: two opening braces
+    together refused wherever the runtime's document holds them -- the
+    title, a paragraph, a table's cell and header, the page header and
+    footer, page 1's own header, a chart's title, category, tick, value
+    and legend, a signing place's caption, a paragraph in a section in a
+    column in a block kept together, and a QR-bill's slip -- naming the
+    part and quoting nothing; any two braces together, not only the
+    pattern documented today; a text that ends with an opening brace
+    refused wherever it stands, and a placeholder split across a literal
+    run and a field's value refused both ways round, through the runtime's
+    own `resolveReport`; `{ {`, `}}`, a brace not at the end and braces
+    apart written; a block of a kind the walk was never told of read; no
+    bytes read; what is no plain data, and a document that is none,
+    refused as `invalid-document`; a document that refers to itself, and
+    one nested 100,000 sections deep, walked to the end; and what reading
+    every text costs pinned. Broken on purpose: a text ending with a brace
+    written failed its three cases; the documented pattern alone refused
+    failed the wider one and the pin; the body alone walked failed the
+    six other parts; known kinds alone walked failed the table's cell and
+    the unknown kind; a call a level failed the deep document; bytes read
+    as data failed theirs; what is no plain data passed over failed
+    `invalid-document`; a message quoting the text failed all fifteen
+    places; a part the document has not got named by its key failed its
+    case.
+  - **A mark the writer has no field for.** `src/marks.test.ts` runs both
+    writers against a report-spec whose `SIGNING_MARKS` has a third mark:
+    a place checked against report-spec's list and written as a date
+    failed the payload's case as it fails 0072's.
+  - **The page's size.** 0071's `signing-places.test.ts` holds it, as it
+    did before this record: each place carries the width and height of
+    the page pdfmake drew it on, A4 upright and turned, held to the PDF's
+    MediaBox read back by PDF.js.
+  - **The API's shapes.** `src/documenso-shapes.test.ts`: every property
+    the writer writes is one of the facts read, of its type, among its
+    values and within its bounds, and every fact is reached; each bound
+    and list the writer exports is the fact's; each fact names the
+    address it was read at, among three; and a payload of the wrong
+    shapes is found. A title's bound one higher failed the bounds, the
+    facts and the bounds' own case. No excerpt of the service's files is
+    in the repository.
+  - **The install gate.** `scripts/install-hosts.test.mjs` holds the
+    `signing` host to the writers and what they declare, report-spec and
+    the runtime with what it declares, and failed on the manifest as it
+    was; the host type-checks the payload's writer with ES2023's library
+    alone (`signing.ts`). The Node host resolves the flat handover starter
+    (0073) final, draws it through the packed `renderPdfWithPlaces` and
+    writes its payload, each field where its place landed, and refuses
+    the handover whose remarks print a placeholder
+    (`envelope-create-payload.ts`); run against the built packages under
+    Node, it failed with a position measured from the foot and with the
+    placeholder's refusal taken out. report-render-pdf's
+    `install-fixture.test.ts` holds the gate's copy of the starter
+    (`handover.ts`) to the corpus's, and failed on a defect's number
+    changed in the copy. The gate itself, `pnpm test:e2e:install`, was not
+    run in the build: it installs every host at once, past the memory the
+    machine had free. The two new consumers were type-checked against the
+    built declarations with `skipLibCheck` off, and CI's `install` job
+    runs the gate.
 
 ## Context
 
@@ -59,9 +116,9 @@ no text of either. It reads facts and writes its own code.
   corner, with page numbers from 1. A box in points maps exactly. Its API
   is versioned in the path, and it says what it removes and when.
 - **DocuSeal** takes one JSON body with the PDF inside it, which is
-  simpler. But its reference calls a field's area "exact pixel
-  coordinates", while its own response examples are fractions of the
-  page, such as an `x` of 0.403. It states no origin, and no policy for
+  simpler. But its reference calls a field's area exact coordinates in
+  pixels, while its own response examples are fractions of the page,
+  such as an `x` of 0.403. It states no origin, and no policy for
   versions was found.
 
 A writer that has to place a field exactly cannot be written from a
@@ -97,17 +154,19 @@ and
   - No bound is stated on how many recipients or fields there are, or on
     a file's size.
 - **A field.** `type` is one of eleven, among them `SIGNATURE` and
-  `DATE`, "the date the field was completed". `page` is from 1.
-  `positionX`, `positionY`, `width` and `height` are numbers from 0 to
-  100: "percentage values (0-100) relative to the PDF page", `positionX`
-  "from left edge", `positionY` "from top edge". `fieldMeta` is optional.
-  A field names its file by `identifier`, which is optional. The fields
-  page says a field that names no file goes on the first. No rounding and
-  no least size is stated. Answers write each position back as a decimal in
+  `DATE`, which records the day the field was completed. `page` is from
+  1. `positionX`, `positionY`, `width` and `height` are numbers from 0 to
+  100, each a percentage of the page: `positionX` from its left edge,
+  `positionY` from its top edge. `fieldMeta` is optional. A field names
+  its file by `identifier`, which is optional. The fields page was read
+  to say that a field that names no file goes on the first, which the
+  build read otherwise on 12 December 2026 (*What the build read*). No
+  rounding and no least size is stated. Answers write each position back as a decimal in
   a string.
-- **Placeholders.** "This endpoint automatically scans uploaded PDFs for
-  placeholder patterns like `{{signature, r1}}` and creates fields at
-  those locations." No switch to turn that off was found.
+- **Placeholders.** The create route scans the PDFs it is given for
+  placeholders, two opening braces, a field's type, a recipient's number
+  and two closing braces, and creates a field where it finds one. No
+  switch to turn that off was found.
 - **What changes.** API v1, the v2 endpoints for documents and templates
   and `/api/v2-beta` are removed on 1 March 2027. Envelopes replace
   them. This writer writes for `/envelope/create` alone.
@@ -147,12 +206,13 @@ sends nothing and reads no answer.
   `email` and the `signingOrder` the host gives.
 - **Each recipient's `fields`**: a `SIGNATURE` field for each of its
   places of mark `signature`, and a `DATE` field for each of mark `date`.
-  Each has its `page`, and its box as `positionX`, `positionY`, `width`
-  and `height`: each the box's side or corner divided by its page's width
-  or height, times 100, rounded to four places. On a page up to A3 that
-  is within a thousandth of a point. No `fieldMeta` and no `identifier`
-  are written, since the envelope holds one file. The field covers the
-  box, which a Docusign tab could not (0072).
+  Each has its `page`, `identifier` 0, the first file, and its box as
+  `positionX`, `positionY`, `width` and `height`: each edge of the box
+  divided by its page's width or height, times 100, rounded to four
+  places, and each side the difference of two rounded edges. On a page
+  up to A3 each edge is within six ten-thousandths of a point. No
+  `fieldMeta` is written. The field covers the box, which a Docusign tab
+  could not (0072).
 - **`meta`**: `signingOrder` and `distributionMethod` as the host says,
   each with no default, and `subject` and `message` where it gives them.
   Whether people are mailed is the host's to say each time, as in 0072.
@@ -160,23 +220,25 @@ sends nothing and reads no answer.
   neither.
 
 **A place's page size comes from 0071.** A percentage needs the page's
-size, and the writer reads no PDF. 0071's `renderPdfWithPlaces` therefore
+size, and the writer reads no PDF. 0071's `renderPdfWithPlaces` already
 gives each place the width and height of its page, in points, read from
-the same page pdfmake drew it on. 0072's writer ignores them.
+the same page pdfmake drew it on, and 0072's writer holds a box to its
+page by them; nothing in 0071 changes.
 
 **It refuses, writing nothing:**
 
-- **What 0072's writer refuses** of a render: a render that reports no
-  place, a PDF that is not the one its digest names, and a role and its
-  signers out of step.
-- **A place off its page**: a box whose right or bottom edge passes its
-  page's, which 0071 should never report.
-- **A document that prints `{{`** in any run of any block, header,
-  footer or chart word: the text the service would scan. `document` is
-  the resolved document the render drew. The writer walks its text with
-  a walk of its own and refuses any run that holds the two characters
-  together, rather than only the pattern documented today, which the
-  service may widen.
+- **What 0072's writer refuses** of a render, by the same checks, moved
+  out of it and shared: a render that is none or reports no place, a
+  place no final render reports, a box off its page, a PDF that is not
+  the one its digest names, and a role and its signers out of step.
+- **A document that prints `{{`** in any string of the resolved
+  document, block, header, footer, chart word or slip, or a string that
+  ends with `{`, after which the next may begin with one: the text the
+  service would scan. `document` is the resolved document the render
+  drew. The writer walks it with a walk of its own and refuses any
+  string that holds the two characters together, rather than only the
+  pattern documented today, which the service may widen; a document that
+  is not one the runtime resolves is refused as such.
 - **Lengths**, each counted in UTF-16 code units, as 0072 counts them:
   - a title that is empty or past 255;
   - a name that is empty or past 255;
@@ -188,8 +250,8 @@ the same page pdfmake drew it on. 0072's writer ignores them.
   - a recipient's `signingOrder` that is not a whole number from 0 to
     100, as 0072 bounds a routing order.
 
-Its messages name a role and a limit, and never a name, an address or an
-id.
+Its messages name a role, a part of the document and a limit, and never
+a name, an address, an id or a text of the host's.
 
 **Tested without a service.** Four things hold the writer:
 
@@ -197,7 +259,7 @@ id.
 - the facts above, typed by hand in a test with the address each was
   read at;
 - the install gate, from a report to the parsed payload;
-- 0071's proof that each place, and now its page's size, is what the PDF
+- 0071's proof that each place, and its page's size, is what the PDF
   holds.
 
 No file of the service's is copied, so no excerpt is held to a digest as
@@ -205,16 +267,133 @@ No file of the service's is copied, so no excerpt is held to a digest as
 or when the facts are read again, which the record's date says to do
 before each release that ships the writer.
 
-**The names.** The function and its files are named by what they write,
-"the payload of an envelope's creation", and the service's name is in
-none of them, as 0072 keeps Docusign's out. The package's README says the
+**The names.** The function and its modules are named by what they
+write, "the payload of an envelope's creation", and the service's name is
+in none of them, as 0072 keeps Docusign's out. The package's README says the
 first time that it writes "the payload of an envelope for the Documenso
 API v2". It adds a sentence that Documenso is the name of its owner,
 which does not sponsor or endorse Formancy Report, and shows no logo.
 
 **`report-signing` depends on report-runtime** as well as report-spec,
 for the resolved document's type that the placeholder walk reads. It
-stays with no framework, Node, DOM, network or credential.
+stays with no framework, Node, DOM, network or credential. Its code
+imports nothing of the runtime; its declarations name the runtime's
+document, so a host installs the runtime, and what it declares, for its
+types.
+
+**What the build read.** Where this record was silent the build took the
+reading that refuses. Where it read a detail otherwise than the record, it
+says why. The writer's details are held by `envelope-create-payload.test.ts`,
+`placeholders.test.ts` and `marks.test.ts`, the facts by
+`documenso-shapes.test.ts` and the starter's payload by the install gate;
+the names and the sentence on the owner are held by review.
+
+- **The walk reads every string of the document.** `placeholders.ts`
+  walks the resolved document as data: every list and every plain
+  object, by a stack and a set of what it has seen, so a document that
+  refers to itself or nests a hundred thousand sections deep ends, and
+  every string in it is a text it holds. There is no case for any kind of
+  block: a kind the runtime adds is walked as it stands. The walk is typed
+  by the runtime's `ResolvedDocument` through one table, `PARTS`, keyed by
+  each of its parts, which a refusal names, so a part the runtime adds
+  fails to compile until it is named. A byte array -- an image's, a
+  font's -- is passed over; anything else -- a `Map`, a `Date`, a
+  function, a class's instance -- is no document the runtime resolves,
+  and is refused as `invalid-document`, as is a document that is no
+  object or lacks its body, its page header and footer or its title.
+- **What the PDF prints is in the document.** The build read the
+  renderer for words of its own. A page field prints digits. The place's
+  mark, `PLACE_MARK`, is a key on pdfmake's content, never text. A
+  QR-bill's slip prints its headings and values from the document's
+  payment part. A chart's words are its block's. The one word the
+  renderer prints of its own is the EPC caption, "Zahlen mit Code", which
+  holds no brace. So every text the PDF prints is a string the walk reads.
+- **What the walk refuses that the PDF does not print as text.** A string
+  the walk reads may be printed only as a code's modules or not at all:
+  a QR code's or an EPC QR code's payload, a QR-bill's payload, a table's empty text where it has rows, a pie's value
+  where its labels are off, and the document's title, which is the PDF's
+  metadata. A report whose data puts two braces together in any of them
+  is refused, though the service would find nothing; the over-refusal is
+  pinned in `placeholders.test.ts`. What the walk cannot see is an
+  image's pixels, and whether the service's reading joins two braces
+  across a space, a line's end or a character that prints nothing:
+  `{ {` is written.
+- **A placeholder split across two strings.** The record refused `{{` in
+  a run. The runtime keeps a literal run and a field's value as two runs,
+  so `Bemerkung: {` and a value that begins with `{` print `{{` together
+  and neither run holds it. The build refuses, beside a string that holds
+  two opening braces together, a string that ends with one, wherever it
+  stands: what prints after it, the next run, the next cell or the next
+  line, may begin with one. It is tested through the runtime's own
+  `resolveReport`, the literal run first and the field first. A brace
+  anywhere else, braces apart and closing braces alone are written.
+- **The document is not bound to the render.** The writer reads the
+  document it is handed, and nothing shows that it is the one the render
+  was drawn from: a host that hands over another document -- an earlier
+  draft, another customer's -- has its text read in place of the PDF's,
+  and a placeholder the PDF prints is not seen. That is pinned in
+  `envelope-create-payload.test.ts`. The README says to hand over the
+  document `resolveReport` resolved and the render `renderPdfWithPlaces`
+  drew of it, as plainly as it says what 0072's digest does not show.
+- **Each edge is rounded, not each side.** The record rounded a field's
+  corner and its side. The build rounds its four edges, each in whole
+  millionths of the page, and writes its side as the difference, so a
+  box that ends at its page's edge ends at 100 and two boxes that meet
+  meet. Each edge is within half a millionth of its page, six
+  ten-thousandths of a point on a side up to A3's long one, 1,190.55
+  points, rather than the record's thousandth.
+- **The first file is named.** On 11 December 2026 the record read that
+  a field that names no file goes on the first. Read again on 12
+  December 2026, that default is stated for the file a field is placed on
+  by the call that adds fields to an envelope that exists, by another
+  property; for `/envelope/create`, the OpenAPI file states none, and the
+  documents page gives `identifier` as a file's index from 0 or its name.
+  The writer follows what the service serves today and writes
+  `identifier` 0 on every field.
+- **What else was read again on 12 December 2026.** The OpenAPI file was
+  served with the SHA-256 the record names, and every other fact it
+  lists was as recorded, with two details: a recipient's `name` has no
+  least length, so an empty one is refused by a rule chosen here; and a
+  field's `page` is typed a number from 1, not a whole number, where the
+  writer writes a whole one. The record's proposal quoted a few phrases
+  of the service's pages; the record says them in its own words.
+- **Shared, not copied.** What both writers refuse of a render, its
+  places and its signers moved out of 0072's writer, which kept its tests
+  unchanged: `places.ts` holds the render's shape, the places by role
+  with each mark mapped through a writer's own table typed by every
+  `SigningMark`, a box held to its page, and the digest; `signers.ts`
+  the signers given, the signer for a role, a signer given for no role,
+  never quoted, and an email; `texts.ts`'s `heldText` a text's
+  well-formedness and its bound.
+- **The shapes the record left open.** `signers` is keyed by role, each
+  `{ name, email, signingOrder }`. The new codes are `invalid-signing-order`,
+  the envelope's order or a recipient's, `invalid-distribution`,
+  `invalid-document` and `placeholder`. The bounds are exported, the
+  API's five and `MAX_PAYLOAD_SIGNING_ORDER` and
+  `PAYLOAD_POSITION_PLACES`, chosen here. An empty subject or message is
+  written, since the API bounds them and does not require them.
+- **The order of the checks.** The order and the distribution, the
+  texts, the render's shape, the document's, the signers' presence, the
+  places and the recipients, a signer given for no role, the document's
+  texts, and only then the PDF's digest, so a document refused is never
+  hashed.
+- **No size is bounded.** The service states no bound on a file or a
+  request, and the writer keeps none, so a PDF of any size is handed back
+  for the part `files`; a limit of the service, of the host's own server
+  or of a proxy before it refuses it after the upload, and the host
+  learns it from the answer.
+- **The facts' test names the service.** The function and the writer's
+  modules are named by what they write. `documenso-shapes.test.ts` names
+  the service, since the facts it holds are that service's; it is in no
+  tarball, which holds the manifest, the README, the licence files and
+  `dist/` alone.
+- **The install gate's starter is a copy.** The corpus is never
+  published, so the Node host carries the flat handover as it carries
+  the quotation, in `scripts/install-fixture/handover.ts`, held to the
+  starter by report-render-pdf's `install-fixture.test.ts`. The `signing`
+  host installs the runtime and what it declares beside report-spec. The
+  writer's code imports nothing of the runtime; its declarations name the
+  runtime's document.
 
 ## Consequences
 
@@ -235,10 +414,23 @@ stays with no framework, Node, DOM, network or credential.
 - **Facts typed by hand.** With no excerpt, a test holds the writer to
   what was read, not to the service's file. A changed API is found by a
   send or by reading again, not by CI.
-- **A document refused for `{{`.** A report that must print two braces
-  together cannot be sent through this writer, though 0072's sends it.
-- **A dependency on report-runtime**, which a host signing through 0072
-  alone also installs.
+- **A document refused for `{{`, or for a text ending in `{`.** A report
+  that must print two braces together, or a brace at a text's end, cannot
+  be sent through this writer, though 0072's sends it; nor one whose code,
+  empty text or metadata holds them, which the PDF does not print as
+  text.
+- **The document is not bound to the render.** The writer reads the
+  text of the document it is handed. A host that hands over a document
+  other than the one the render was drawn from has the wrong text read,
+  and a placeholder the PDF prints goes unseen. Hand over the document
+  `resolveReport` resolved and the render `renderPdfWithPlaces` drew of
+  it, and change neither.
+- **No size bound.** The service states none and the writer keeps none,
+  so a PDF too large for the service, the host's server or a proxy is
+  refused only after it is uploaded.
+- **A dependency on report-runtime**, and through it report-core,
+  `@formancy/expressions` and uqr, which a host signing through 0072
+  alone also installs, for the types alone.
 - **Four places.** A position rounded to four places is not the place's
   own digits. What the service stores of them was not read.
 - **Licence and trademark** were read for facts, not judged by a lawyer,
@@ -284,6 +476,15 @@ word the PDF prints (0003).
 **An excerpt of the OpenAPI file, as 0072 has.** Rejected. The file is
 the AGPL server's output and states no licence, and Report copies no
 AGPL text into a repository whose packages are not under it.
+
+**Binding the document to the render.** Not chosen. The renderer could
+return, beside the PDF's digest, a digest of the document it drew, and
+the writer hash the document it is handed and compare. It would catch a
+document handed over by mistake. It asks 0071's result for one more
+part, and a canonical hash of a resolved document, bytes and all, that
+nothing here defines; and, like the PDF's digest, it shows nothing of a
+host that builds both by hand. It is the next step if a host is seen to
+mix them up.
 
 **A package of its own.** Rejected. Two writers of one input share their
 refusals and their tests. A host installs one package for either service.

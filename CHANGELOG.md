@@ -10,6 +10,40 @@ later.
 
 ## Unreleased
 
+**A final render and the places it reports are also written as the
+payload of an envelope for the Documenso API v2, a signing service you may
+run yourself, which your application uploads beside the PDF with its own
+key**
+([0091](docs/decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
+A host that keeps its documents on its own network had no writer for a
+service it runs itself. `@formancy/report-signing` has a second function,
+`envelopeCreatePayload({ render, document, signers, title, signingOrder,
+distribution, subject?, message? })`, which gives `{ payload, pdf }`: the
+JSON text of the part `payload` of the service's `POST /envelope/create`,
+and the render's very bytes for the part `files`, which your application
+posts as one `multipart/form-data` request before it asks the service to
+distribute the envelope. One `SIGNER` for each role a place names, in the
+order of the role's first place; a `SIGNATURE` or a `DATE` field for each
+place, on its page of the first file, covering its box, each edge in
+percent of its page rounded to four places; the envelope's signing order
+and distribution, which you say every time. It refuses what
+`envelopeDefinition` refuses of a render, its places and its signers, by
+the same checks, now shared; the API's lengths in UTF-16 code units; a
+signing order no whole number from 0 to 100; and a resolved document any
+of whose texts holds two opening braces together or ends with one,
+because the service scans the PDF for placeholders and would place a
+field wherever a customer's text printed one -- a text the PDF prints
+only as a code, or not at all, is refused too. It reads the document you
+hand it, which nothing binds to the render: hand over the one the render
+was drawn from. It bounds no size, since the service states none. The
+package now depends on `@formancy/report-runtime` for that document's
+type, which brings report-core, `@formancy/expressions` and uqr with it;
+its code imports nothing of it. The facts are typed by hand in a test,
+each with the address it was read at, and nothing of the service's is
+copied; nothing here has sent one, and the install gate writes the flat
+handover's payload from a render the packed renderer drew. Documenso is
+the name of its owner, which does not sponsor or endorse Formancy Report.
+
 **A flat's handover is a starter generated from a formancy form and
 finished by commands**
 ([0073](docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).

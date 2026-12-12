@@ -76,13 +76,13 @@ const FACTS: Readonly<Record<string, Fact>> = {
   'recipients[].signingOrder': { at: OPENAPI, type: 'integer', minimum: 0 },
   'recipients[].fields': { at: OPENAPI, type: 'array' },
   'recipients[].fields[]': { at: OPENAPI, type: 'object', required: ['type', 'page', 'positionX', 'positionY', 'width', 'height'] },
-  // A string or a whole number from 0; "File index (0 for first file) or filename", the documents page says.
+  // A string or a whole number from 0: the documents page gives it as a file's index, 0 the first, or the file's name.
   'recipients[].fields[].identifier': { at: `${OPENAPI} and ${DOCUMENTS}`, type: 'integer', minimum: 0 },
   'recipients[].fields[].type': { at: `${OPENAPI} and ${FIELDS}`, type: 'string', values: FIELD_TYPES },
   // A number from 1, not a whole number: the writer writes a whole one.
   'recipients[].fields[].page': { at: OPENAPI, type: 'number', minimum: 1 },
-  // "Horizontal position from left edge (0 = left edge)", "Vertical position from top edge (0 = top edge)", and the width and height
-  // "as percentage of page width" and "of page height", the fields page says.
+  // Each a percentage of the page, the fields page says: across from its left edge, down from its top edge, and the width and
+  // height of its width and its height.
   'recipients[].fields[].positionX': { at: `${OPENAPI} and ${FIELDS}`, type: 'number', minimum: 0, maximum: 100 },
   'recipients[].fields[].positionY': { at: `${OPENAPI} and ${FIELDS}`, type: 'number', minimum: 0, maximum: 100 },
   'recipients[].fields[].width': { at: `${OPENAPI} and ${FIELDS}`, type: 'number', minimum: 0, maximum: 100 },

@@ -363,8 +363,8 @@ refuses a place as `unsupported`, naming it
 ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 `@formancy/report-signing` writes that result as an envelope definition
 for the Docusign™ eSignature REST API v2.1, which the host posts with its
-own account: `envelopeDefinition`, in `envelope-definition.ts`, on
-report-spec alone, takes the render by a type of its own, `RenderWithPlaces`
+own account: `envelopeDefinition`, in `envelope-definition.ts`, takes
+the render by a type of its own, `RenderWithPlaces`
 (`render.ts`), and gives the request's JSON text -- one document, the PDF
 in base64 (`base64.ts`, ES2023's library alone); a signer for each role a
 place names, numbered in the order of its first place; a Sign Here or a
@@ -385,14 +385,39 @@ as `renderPdfWithPlaces` returned it. It sends nothing and holds no
 account, token or address. `openapi.test.ts` holds every property it
 writes to an excerpt of the service's OpenAPI file at one commit, by that
 file's digest, kept in `fixtures/openapi/` outside the manifest's
-`files`; the install gate's `signing` host holds the writer with
-report-spec alone and neither Node's types nor the DOM's, its
+`files`; the install gate's `signing` host holds the writers with
+report-spec and the runtime alone and neither Node's types nor the DOM's, its
 `packed-files.mjs` the tarball to its manifest, README, licence files and
 `dist/`, and the Node host writes the envelope of a render the packed
 renderer drew (`envelope-definition.ts`); nothing here has sent one. The
 product pages do not name the service, and the mark is written as 0072's
 "The name and the words" says
 ([0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+Beside it, `envelopeCreatePayload`, in `envelope-create-payload.ts`,
+writes the same render and the runtime's resolved document it was drawn
+from as the payload of an envelope for the Documenso API v2, a service a
+host may run itself: `{ payload, pdf }`, the JSON text of the part
+`payload` of `POST /envelope/create` -- a `SIGNER` for each role, a
+`SIGNATURE` or a `DATE` field for each place on the first file, each
+edge in percent of its page rounded to `PAYLOAD_POSITION_PLACES`, the
+envelope's signing order and distribution the host's every time -- and
+the render's very bytes for the part `files`, which the host uploads as
+one multipart request with its own key. What both writers refuse of a
+render, its places and its signers is shared (`places.ts`, `signers.ts`,
+`texts.ts`'s `heldText`); the payload's writer refuses besides, as
+`placeholder`, a document any of whose strings holds two opening braces
+together or ends with one, the service scanning the PDF for placeholders,
+read by one walk of the document as data with no case for any kind of
+block (`placeholders.ts`), so report-signing depends on report-runtime for
+that type and none of its code; it reads the document it is handed,
+which nothing binds to the render, and bounds no size, the service
+stating none. `documenso-shapes.test.ts` holds the payload to the facts
+read of the service's OpenAPI file and documentation, typed by hand with
+the address each was read at, nothing of the AGPL service's copied; the
+Node host writes the flat handover's payload (`envelope-create-payload.ts`,
+its starter copied in `handover.ts`); nothing here has sent one, and no
+product page names the service
+([0091](docs/decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
 A report may be written in several languages: its own `locale` and the
 `translations` beside it, each a language's words keyed by their exact
 text in the report's own and the expressions that print words keyed by
@@ -955,11 +980,12 @@ before it:
    Beside it, `report-render-docx` -- the Word writer, on the runtime,
    fflate and pako alone, never on the renderer: the same resolved input,
    a Word file out or a refusal; no framework, no Node, no DOM, no network
-   (0068). After it, `report-signing` -- the envelope writer, on
-   report-spec alone, never on the renderer whose result it takes by a
-   type of its own: a final render and its places in, the JSON body a
-   signing service takes out or a refusal; no framework, no Node, no DOM,
-   no network, no credential (0072).
+   (0068). After it, `report-signing` -- the envelope writers, on
+   report-spec and the runtime's types, never on the renderer whose result
+   they take by a type of their own: a final render and its places in, and
+   the resolved document for the second, the JSON body a signing service
+   takes, or a self-hosted one's payload beside the PDF, out or a refusal;
+   no framework, no Node, no DOM, no network, no credential (0072, 0091).
 6. `report-server-core` / `report-server` / `report-client` -- built: who
    may do what, a server that knows who is asking (0046) and keeps a
    template's draft and its images, and the client a host asks it with

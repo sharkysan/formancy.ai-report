@@ -260,6 +260,24 @@ its digest again is not seen, nor is a place on a page the PDF does not
 have, so that rests on the host handing the render over as it was
 returned.
 
+### A self-hosted service's payload nothing here has sent
+
+The payload of a self-hosted signing service's envelope is held to facts
+read of the service's OpenAPI file and documentation on 11 and 12
+December 2026, typed by hand in a test, since the service is under a
+licence whose text this repository copies none of; a change to its API
+is noticed only when a person reads it again, before each release that
+ships the writer, or when the owner's check by hand sends one. Whether
+the service accepts the payload and where it draws each field are
+unknown until then. The writer reads every text of the resolved document
+it is handed for a placeholder the service would read, and nothing binds
+that document to the render: a host that hands over another has the
+wrong text read. It refuses texts the PDF prints only as a code, or not
+at all, and cannot see an image's pixels or whether the service joins
+two braces across a space or a line's end. No size is bounded, since the
+service states none
+([0091](../decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
+
 ### A raised run makes no room of its own, and a lowered one spaces its line
 
 pdfmake lays a line out as though such a run stood on it, and moves the

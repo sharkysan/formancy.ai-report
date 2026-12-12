@@ -1906,3 +1906,59 @@ writer never sees, are chosen, not measured.
 What the service then does -- whether it accepts the body, where it draws
 each tab, what it does to the PDF -- is not seen here
 ([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+
+## 6.32 A self-hosted service's payload, from a final render to the two parts the host uploads
+
+```
+resolveReport(final) ──▶ document ──▶ renderPdfWithPlaces ──▶ { pdf, places, digest }   6.29
+   ▼
+envelopeCreatePayload({ render, document, signers, title, signingOrder,
+                        distribution, subject?, message? })
+   ├─ an order neither PARALLEL nor SEQUENTIAL ───────────▶ invalid-signing-order
+   ├─ a distribution neither EMAIL nor NONE ───────────────▶ invalid-distribution
+   ├─ the title empty or past 255, the subject past 254, the
+   │  message past 5,000; any of them no string, or a lone
+   │  surrogate ───────────────────────────────────────────▶ invalid-text
+   ├─ a render that is none ───────────────────────────────▶ invalid-render
+   ├─ a document no object, without its body, page header,
+   │  page footer or title ────────────────────────────────▶ invalid-document
+   ├─ no signers at all ───────────────────────────────────▶ unmatched-role
+   ├─ the places, held as 6.31 holds them ─────────────────▶ no-place, invalid-place
+   ▼
+each role, in the order of its first place: a SIGNER
+   ├─ no signer given for it ──────────────────────────────▶ unmatched-role
+   ├─ its email not one @ between two parts, or past 254 ──▶ invalid-email, invalid-text
+   ├─ its signingOrder no whole number from 0 to 100 ──────▶ invalid-signing-order
+   ├─ its name empty or past 255 ──────────────────────────▶ invalid-text
+   ├─ a SIGNATURE field a signature place, a DATE field a date place:
+   │  its page, identifier 0, each edge in percent of its page,
+   │  rounded to four places, each side the difference of two edges
+   ▼
+a signer given for a role no place names, never quoted ────▶ unmatched-role
+   ▼
+every string of the document, walked as data with no case for
+any kind of block, bytes passed over
+   ├─ what is no plain data ───────────────────────────────▶ invalid-document
+   ├─ a text holding {{, or ending with { ─────────────────▶ placeholder, the part
+   ▼                                                         named, nothing quoted
+the PDF's SHA-256 against the render's digest ─────────────▶ other-pdf
+   ▼
+{ payload: JSON text of title, type, recipients and meta, pdf: the very bytes }
+   ▼
+the host posts both as one multipart request to /envelope/create with its
+own key, then asks the service to distribute; Report sends nothing
+```
+
+The service scans the PDFs it is given for placeholders and places a
+field at each, so the writer reads every text the document holds before
+anything is written: what the PDF prints is a string of the document,
+and a string that ends with an opening brace is refused because what
+prints after it may begin with one. The walk reads the document it is
+handed, and nothing binds that document to the render: a host that
+hands over another has the wrong text read. Texts the PDF does not print
+as text -- a code's payload, a table's empty text where it has rows, the
+document's title -- are refused as well. No size is bounded, since the
+service states none, and the document is refused before the PDF is
+hashed. What the service then does -- whether it accepts the payload,
+where it draws each field -- is not seen here
+([0091](../decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).

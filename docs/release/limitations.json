@@ -4261,6 +4261,57 @@
           "heldBy": "apps/studio/src/preview/pdf-view.test.tsx"
         }
       ]
+    },
+    "0091": {
+      "reviewed": "sha256:672714a60cdec7da5957a02d5d28d134a96871f7f5c166983c15c4c543b04130",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "No test sends a payload: whether the self-hosted signing service accepts what `envelopeCreatePayload` writes, and where it draws each field within its place, are unknown until a check by hand against a running service, which 0091 leaves to the owner and which stays open."
+        },
+        {
+          "area": "rendering",
+          "says": "A report any of whose texts holds two opening braces together, or ends with an opening brace, has no payload, refused as `placeholder` though the PDF prints nothing the service would read where the text stands in a code's payload, a table's empty text where it has rows or the document's title.",
+          "heldBy": "packages/report-signing/src/placeholders.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The writer reads the text of the resolved document it is handed, and nothing binds that document to the render: a host that hands over another has the wrong text read, and a placeholder the PDF prints goes unseen.",
+          "heldBy": "packages/report-signing/src/envelope-create-payload.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "An image's pixels are not read, and whether the service joins two braces across a space, a line's end or a character that prints nothing was not read: `{ {` is written.",
+          "heldBy": "packages/report-signing/src/placeholders.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A field's edges are its box's in percent of its page rounded to four places, each within six ten-thousandths of a point on a page up to A3, and a date field prints in the service's face, size and format, not the report's.",
+          "heldBy": "packages/report-signing/src/envelope-create-payload.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "No size is bounded: the service states none, so a PDF too large for it, for the host's server or for a proxy is refused only after it is uploaded."
+        },
+        {
+          "area": "format",
+          "says": "Every length is counted in UTF-16 code units, and the email rule, an empty name refused and a signing order from 0 to 100 are the writer's own, so a name, an address or an order the service would take may be refused.",
+          "heldBy": "packages/report-signing/src/envelope-create-payload.test.ts"
+        },
+        {
+          "area": "release",
+          "says": "`@formancy/report-signing` depends on `@formancy/report-runtime` for the type of the document the payload's writer reads, so a host that signs through either writer installs the runtime, report-core, `@formancy/expressions` and uqr, though the writers' code imports none of them."
+        },
+        {
+          "area": "testing",
+          "says": "The payload's shapes are held to facts read of the service's OpenAPI file and documentation on 11 and 12 December 2026, typed by hand in a test with the address each was read at and nothing of the service's copied; a change to the API is noticed only when a person reads them again.",
+          "heldBy": "packages/report-signing/src/documenso-shapes.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "The whole PDF, every name it prints and every picture in it, goes to the signing service the host runs, and is kept where the host keeps that service's data."
+        }
+      ]
     }
   }
 }
