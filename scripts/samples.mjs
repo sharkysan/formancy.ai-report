@@ -106,8 +106,9 @@ const counted = (count, one, many) => (count === 1 ? one : `${String(count)} ${m
 /**
  * What `document`, a resolved document, holds that a reader looks for in
  * its file: its tables, charts and pictures, a QR code, an EPC QR code, a
- * Swiss QR-bill, a first page of its own and text set below or above the
- * line. Read from the document the PDF is drawn from, never from what its
+ * Swiss QR-bill, a first page of its own, text set below or above the
+ * line, and its places to sign, which a Word file is refused for (0071).
+ * Read from the document the PDF is drawn from, never from what its
  * starter was written to show; a picture of a region is counted once, though
  * every page prints it.
  */
@@ -124,6 +125,7 @@ export function holdingsOf(document) {
     ...(document.paymentPart === undefined ? [] : ['a Swiss QR-bill']),
     ...((document.firstPageHeader?.length ?? 0) > 0 ? ['a first page of its own'] : []),
     ...(objects.some((each) => typeof each.text === 'string' && typeof each.baseline === 'string') ? ['text set above or below the line'] : []),
+    ...some('signingPlace', 'a place to sign', 'places to sign'),
   ]
 }
 

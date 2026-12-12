@@ -1,4 +1,4 @@
-import { STARTERS, verifyDocx, wordRefusal } from '@formancy/report-corpus'
+import { placesOf, STARTERS, verifyDocx, wordRefusal, type Starter } from '@formancy/report-corpus'
 import { readCopyLabel } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { fixtureOf, refusalOf, resolved, written } from './testing/support.js'
@@ -9,8 +9,9 @@ import { fixtureOf, refusalOf, resolved, written } from './testing/support.js'
  * final render and as a preview, and its Word file written and proved on
  * the file -- or refused, by the code and the subject this suite names
  * for it. The table below is record 0068's, starter by starter, as record
- * 0074 changed it for the euro invoice, 0076 for the sales report and
- * 0075 for the invoice and the payment reminder: a
+ * 0074 changed it for the euro invoice, 0076 for the sales report,
+ * 0075 for the invoice and the payment reminder and 0073 for the flat
+ * handover: a
  * starter
  * that is written where the record says refused, or the other way round,
  * fails here, and so does one the table does not name. An e-invoice's
@@ -49,6 +50,8 @@ const STARTER_FILES: Readonly<Record<string, Outcome>> = {
   'e-invoice-xrechnung': { final: refused('eInvoice'), preview: refused('pageHeader') },
   // Draws a bar chart and a pie, each Word's own chart since 0076, written from the runtime's block with no ECharts.
   'sales-report': 'written',
+  // Marks where the owner signs and dates (0073): a place says where on a PDF's page a signer signs, and a Word file's pages are Word's (0071).
+  'flat-handover': { final: refused('owner-signature'), preview: refused('owner-signature') },
 }
 
 // A starter added to the corpus is read before it is said to export: an e-invoice is refused, and must say so here.
@@ -96,8 +99,12 @@ describe.each(STARTERS.filter((starter) => starter.report.eInvoice !== undefined
   },
 )
 
-test('the starters that are e-invoices are the two the table names as refused', () => {
-  expect(STARTERS.filter((starter) => starter.report.eInvoice !== undefined).map((starter) => starter.id)).toEqual(
+/** Whether `starter` marks a place to sign (0071), which a Word file cannot hold: read from its document, as the corpus finds a place. */
+const marksAPlace = (starter: Starter): boolean => placesOf(resolved(starter, { mode: 'final' }).body).length > 0
+
+// Each refused starter is refused for what it is: an e-invoice for its XML or its label, and a starter that marks a place to sign for that place (0073).
+test('the starters the table names as refused are the e-invoices and the starters that mark a place to sign', () => {
+  expect(STARTERS.filter((starter) => starter.report.eInvoice !== undefined || marksAPlace(starter)).map((starter) => starter.id)).toEqual(
     Object.entries(STARTER_FILES).flatMap(([id, outcome]) => (outcome === 'written' ? [] : [id])),
   )
 })

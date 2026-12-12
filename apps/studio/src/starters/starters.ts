@@ -4,8 +4,11 @@
  * the e-invoice (0044) and its template as an XRechnung beside it, billing
  * a buyer of its own (0065), the site visit generated from a formancy form (0045), the
  * order confirmation and the product data sheet (0064), the payment
- * reminder (0066), and the monthly sales report with its charts (0067),
- * each with its synthetic data, and a blank report to build from nothing.
+ * reminder (0066), the monthly sales report with its charts (0067), and
+ * the flat handover generated from a formancy form and finished by
+ * commands, with a tenant's mark, photos and the owner's places to sign
+ * (0073), each with its synthetic data, and a blank report to build from
+ * nothing.
  * The Studio opens on the invoice, which the picker lists first (0082).
  */
 import { editorText } from '@formancy/report-builder-core'

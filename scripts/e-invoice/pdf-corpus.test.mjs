@@ -145,6 +145,19 @@ describe('the variants', () => {
     ])
   })
 
+  // A starter that marks a place to sign (0071) is drawn as no PDF/A-3b:
+  // the renderer refuses a place beside an e-invoice, so its variant would
+  // be refused, not judged, and one of the starter with its places taken
+  // out would be another document than the starter, judged in its place
+  // (0073). None is asked of it, and one that drew it is refused.
+  test('draw no starter that marks a place to sign, which the renderer refuses beside an e-invoice', () => {
+    const starters = PDF_VARIANTS.flatMap((variant) => (variant.draws.starter === undefined ? [] : [{ id: variant.draws.starter }]))
+    expect(variantProblems([...starters, { id: 'flat-handover', places: true }])).toEqual([])
+    expect(variantProblems(starters.map((starter) => (starter.id === 'quotation' ? { ...starter, places: true } : starter)))).toEqual([
+      'a PDF variant draws the starter quotation, which marks a place to sign, and the renderer refuses a place beside an e-invoice (0071)',
+    ])
+  })
+
   // The blocks a sample's page does not draw, after it on a page of their
   // own -- every image kind once, a QR code, a rectangle, a rule -- and the
   // logo in the header of every page: a variant that lost one of them would

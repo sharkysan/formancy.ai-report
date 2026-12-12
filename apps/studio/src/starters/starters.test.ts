@@ -32,6 +32,7 @@ describe("the Studio's starters", () => {
       'Product data sheet',
       'Payment reminder',
       'Sales report',
+      'Flat handover',
       'Blank',
     ])
   })

@@ -48,9 +48,12 @@ function request(id: string, overrides: Partial<PreviewRequest> = {}): PreviewRe
  * The euro invoice, which an EPC QR code pays, is written since 0074,
  * the sales report, whose bar chart and pie are each Word's own chart in
  * the file, since 0076, and the invoice and the payment reminder, whose
- * QR-bill's slip is a page of the file's own, since 0075.
+ * QR-bill's slip is a page of the file's own, since 0075. The flat
+ * handover is refused in either render for the first place it marks for
+ * the owner to sign, which says where on a PDF's page a signer signs
+ * (0071, 0073).
  */
-const WORD: Readonly<Record<string, 'written' | { readonly preview: string; readonly final: 'copy' }>> = {
+const WORD: Readonly<Record<string, 'written' | { readonly preview: string; readonly final: 'copy' | { readonly refused: string } }>> = {
   'service-inspection': 'written',
   quotation: 'written',
   'grouped-equipment': 'written',
@@ -64,6 +67,7 @@ const WORD: Readonly<Record<string, 'written' | { readonly preview: string; read
   'payment-reminder': 'written',
   'e-invoice': { preview: 'pageHeader', final: 'copy' },
   'e-invoice-xrechnung': { preview: 'pageHeader', final: 'copy' },
+  'flat-handover': { preview: 'owner-signature', final: { refused: 'owner-signature' } },
 }
 
 // pdfmake's browser build warns, outside a browser, that it has no local
@@ -102,6 +106,7 @@ describe('the preview pipeline', () => {
       'product-data-sheet': 'Produktdatenblatt',
       'payment-reminder': 'Mahnung',
       'sales-report': 'Umsatzbericht',
+      'flat-handover': 'Wohnungsübergabe',
     }
     if (id !== 'blank') expect(pdf.pages.flatMap((page) => page.items.map((item) => item.text)).join(' ')).toContain(titles[id] ?? `(no title for ${id})`)
     // The Preview opens at the QR-bill of a document that carries one, and
@@ -309,7 +314,7 @@ describe('the preview pipeline', () => {
       if (!resolved.ok) throw new Error(`${id} was refused`)
       const { document } = resolved
       const expected = WORD[id]
-      if (expected !== undefined && expected !== 'written' && mode === 'final') {
+      if (expected !== undefined && expected !== 'written' && expected.final === 'copy' && mode === 'final') {
         // The Word file of an e-invoice's final render is its copy's (0077): held to the copy this case resolves for itself, which
         // every header of the file opens with the label of, and never to the document the PDF was drawn from, which is the invoice.
         const copy = resolveReport(asked.report, asked.starter.data, {
@@ -340,7 +345,7 @@ describe('the preview pipeline', () => {
         const fixture = { id, title: id, document, maxPages: PREVIEW_PAGE_LIMIT, expect: expectation(document, { maxPagesExpected: PREVIEW_PAGE_LIMIT }) }
         expect(await verifyDocx(fixture, readDocx(outcome.word.docx))).toEqual([])
       } else {
-        const refusal = { code: 'unsupported', subject: expected.preview }
+        const refusal = { code: 'unsupported', subject: mode === 'final' && expected.final !== 'copy' ? expected.final.refused : expected.preview }
         expect(outcome.word).toEqual({ kind: 'refused', refusal: { ...refusal, message: expect.stringMatching(/print (the report|the preview) as a PDF$/) } })
         expect(wordRefusal(document)).toEqual(refusal)
       }

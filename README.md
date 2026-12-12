@@ -69,6 +69,7 @@ writes
 | Product data sheet | 1 | de-CH | a picture, text set above or below the line | [PDF](./samples/product-data-sheet.pdf) · [Word](./samples/product-data-sheet.docx) |
 | Payment reminder | 1 | de-CH | 2 tables, a picture, a Swiss QR-bill, a first page of its own | [PDF](./samples/payment-reminder.pdf) · [Word](./samples/payment-reminder.docx) |
 | Sales report | 2 | de-CH | a table, 2 charts, a picture, a first page of its own | [PDF](./samples/sales-report.pdf) · [Word](./samples/sales-report.docx) |
+| Flat handover | 2 | de-CH | a table, 4 pictures, a first page of its own, 2 places to sign | [PDF](./samples/flat-handover.pdf) · No Word file: the signing place owner-signature says where on a PDF's page a signer signs, and a Word file's pages are laid out by Word: print the report as a PDF |
 
 <!-- end generated -->
 
