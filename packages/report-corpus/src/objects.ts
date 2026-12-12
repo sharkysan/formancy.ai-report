@@ -54,6 +54,25 @@ export interface PdfObjects {
   readonly outputIntents: readonly PdfOutputIntent[]
   /** Every image object the file holds, soft masks among them, in the order of their numbers. */
   readonly images: readonly PdfImage[]
+  /** Every font dictionary the file holds, in the order of their numbers: a font PDFKit embeds, and the font it descends to. */
+  readonly fonts: readonly PdfFont[]
+}
+
+/**
+ * A font dictionary, and the text its /ToUnicode map gives each code: what
+ * a reader of the PDF's text is given for a glyph before it normalises
+ * anything. PDF.js reads every space, U+00A0 and U+202F among them, as
+ * U+0020; the map holds the character PDFKit was handed (0092).
+ */
+export interface PdfFont {
+  /** The object's number. */
+  readonly object: number
+  /** /Subtype: `Type0` for a font PDFKit embeds, `CIDFontType2` for the font it descends to. */
+  readonly subtype: string | undefined
+  /** /BaseFont, its subset's tag kept: `BZZZZZ+Roboto-Regular`. */
+  readonly baseFont: string | undefined
+  /** Each code /ToUnicode maps and its text, in the order of the codes; none where the font has no map. */
+  readonly toUnicode: readonly (readonly [code: number, text: string])[]
 }
 
 export interface PdfImage {
@@ -165,6 +184,7 @@ export async function readPdfObjects(bytes: Uint8Array): Promise<PdfObjects> {
     embeddedFiles,
     outputIntents: dictionariesIn(catalog.lookupMaybe(key('OutputIntents'), PDFArray)).map(outputIntent),
     images: imagesIn(context),
+    fonts: fontsIn(context),
   }
 }
 
@@ -196,6 +216,74 @@ function imagesIn(context: PDFContext): PdfImage[] {
       }
     })
     .sort((a, b) => a.object - b.object)
+}
+
+/** Every font dictionary, by number, wherever it stands, with its /ToUnicode map read where it has one. */
+function fontsIn(context: PDFContext): PdfFont[] {
+  return context
+    .enumerateIndirectObjects()
+    .filter((entry): entry is [PDFRef, PDFDict] => entry[1] instanceof PDFDict && entry[1].get(key('Type')) === key('Font'))
+    .map(([ref, dict]) => {
+      const map = streamAt(dict, 'ToUnicode')
+      return {
+        object: ref.objectNumber,
+        subtype: nameOf(dict, 'Subtype'),
+        baseFont: nameOf(dict, 'BaseFont'),
+        toUnicode: map === undefined ? [] : toUnicodeOf(new TextDecoder('latin1').decode(inflated(map)), ref.objectNumber),
+      }
+    })
+    .sort((a, b) => a.object - b.object)
+}
+
+/** A CMap's hexadecimal string, `<0041>`, and the brackets of an array. */
+const CMAP_TOKEN = /<[0-9A-Fa-f\s]*>|\[|\]|[^\s<>[\]]+/g
+
+/**
+ * The codes a /ToUnicode CMap maps and each one's text (ISO 32000-1,
+ * 9.10.3), from its bfchar sections, `<code> <text>`, and its bfrange
+ * sections, `<low> <high> <text>`, the text's last byte counted up across
+ * the range, or `<low> <high> [<text> ...]`, a text for each code. Each
+ * text is UTF-16BE. Anything else where a code or a text belongs, and a
+ * text of an odd number of bytes, is refused, as every key here is.
+ */
+function toUnicodeOf(cmap: string, object: number): [number, string][] {
+  const refused = (why: string): Error => new Error(`the /ToUnicode map of font ${String(object)} ${why}`)
+  const entries: [number, string][] = []
+  for (const [, kind, body = ''] of cmap.matchAll(/\bbegin(bfchar|bfrange)\b([\s\S]*?)\bend\1\b/g)) {
+    const tokens = body.match(CMAP_TOKEN) ?? []
+    let at = 0
+    const bytes = (): number[] => {
+      const token = tokens[at++]
+      const digits = token?.startsWith('<') === true ? token.slice(1, -1).replace(/\s/g, '') : undefined
+      if (digits === undefined || digits.length % 2 !== 0) throw refused(`holds ${JSON.stringify(token)} where a hexadecimal string belongs`)
+      return Array.from({ length: digits.length / 2 }, (_, index) => Number.parseInt(digits.slice(2 * index, 2 * index + 2), 16))
+    }
+    const code = (): number => bytes().reduce((value, byte) => value * 256 + byte, 0)
+    const text = (units: number[]): string => {
+      if (units.length % 2 !== 0) throw refused('holds a text of an odd number of bytes, which is no UTF-16')
+      return String.fromCharCode(...Array.from({ length: units.length / 2 }, (_, index) => (units[2 * index] ?? 0) * 256 + (units[2 * index + 1] ?? 0)))
+    }
+    while (at < tokens.length) {
+      if (kind === 'bfchar') {
+        entries.push([code(), text(bytes())])
+        continue
+      }
+      const [low, high] = [code(), code()]
+      if (tokens[at] === '[') {
+        at += 1
+        for (let each = low; each <= high; each++) entries.push([each, text(bytes())])
+        if (tokens[at++] !== ']') throw refused(`holds more texts than the range <${low.toString(16)}> to <${high.toString(16)}> has codes`)
+        continue
+      }
+      const first = bytes()
+      for (let each = low; each <= high; each++) {
+        const last = (first.at(-1) ?? 0) + each - low
+        if (last > 0xff) throw refused('counts a text past its last byte')
+        entries.push([each, text([...first.slice(0, -1), last])])
+      }
+    }
+  }
+  return entries.sort((a, b) => a[0] - b[0])
 }
 
 /** The names `dict`'s /Filter gives, one or an array of them, without the slash; a filter of another type throws, as every key read here does. */

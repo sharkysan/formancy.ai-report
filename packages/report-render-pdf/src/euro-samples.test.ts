@@ -301,11 +301,12 @@ describe('the euro invoice samples', () => {
   // thousand euro or more was refused whole. The runtime prints U+00A0 in
   // its place (0092): the French sample at ten times its quantities prints
   // on one page in Roboto, each amount and total the reference computes as
-  // Intl groups it for fr-FR, its thousands parted by a space and by no
-  // other character as PDF.js reads them back -- it reads U+00A0 as
-  // U+0020 -- and a code that asks for the total printed.
+  // Intl groups it for fr-FR, its digits in groups of three, and a code
+  // that asks for the total printed. Which space parts the groups is not
+  // seen here: PDF.js normalises every space to U+0020 as it reads a
+  // page's text. `grouping.test.ts` reads it from the font's map.
   test(
-    'the French sample at ten times its quantities prints its amounts of a thousand or more in Roboto, grouped by a no-break space',
+    'the French sample at ten times its quantities prints its amounts of a thousand or more, with their digits, its totals and its code',
     async () => {
       const french = tenfold(EURO_INVOICE_SAMPLES.find((sample) => sample.id === 'euro-invoice-fr') as Starter)
       const says = SAYS['euro-invoice-fr']
