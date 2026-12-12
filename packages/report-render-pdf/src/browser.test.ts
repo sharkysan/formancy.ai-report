@@ -272,8 +272,6 @@ describe('the browser entry', () => {
     TIMEOUT,
   )
 
-  // A browser preview that differs from itself on every render cannot be
-  // compared with anything.
   // A host that renders in a browser sends the places the browser entry
   // reports (0071): read from its own pdfmake's pages, they are where the
   // Node entry says, a pair side by side in a block moved to page 2; its
@@ -318,6 +316,8 @@ describe('the browser entry', () => {
     TIMEOUT,
   )
 
+  // A browser preview that differs from itself on every render cannot be
+  // compared with anything.
   test('renders the same document to the same bytes', async () => {
     const { document, maxPages } = fixture('images')
     const [first, second] = await Promise.all([renderInBrowser(document, { maxPages }), renderInBrowser(document, { maxPages })])

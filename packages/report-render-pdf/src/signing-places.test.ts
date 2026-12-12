@@ -57,22 +57,25 @@ async function landed(document: ResolvedDocument, maxPagesExpected = 3): Promise
 }
 
 describe('where each place landed, on the PDF it was read from', () => {
-  // The plain case: a place under a line on page 1, its box where the line ends, its left the page's margin.
+  // The plain cases: a place first in the body, at its very top, under one line and under nine, on page 1, its left the page's margin and
+  // its top where the lines before it end -- stated here, and held on the PDF to its rule within 0.01 pt by `placeProblems`.
   test(
-    'a place on page 1',
+    'a place on page 1, at the body’s top, one line down and nine lines down',
     async () => {
-      const { places } = await landed(documentOf('page one', [paragraph('Signed in Zürich'), place('tenant-signs', 'tenant', 'Tenant')]))
-      expect(places).toEqual([
-        {
-          id: 'tenant-signs',
-          signer: 'tenant',
-          mark: 'signature',
-          page: 1,
-          pageWidth: 595.28,
-          pageHeight: 841.89,
-          box: { left: 40, top: expect.closeTo(BODY_TOP + LINE_9, 6), width: 180, height: 36 },
-        },
-      ])
+      for (const before of [0, 1, 9]) {
+        const { places } = await landed(documentOf('page one', [...lines(before), place('tenant-signs', 'tenant', 'Tenant')]))
+        expect(places, `${before} lines before it`).toEqual([
+          {
+            id: 'tenant-signs',
+            signer: 'tenant',
+            mark: 'signature',
+            page: 1,
+            pageWidth: 595.28,
+            pageHeight: 841.89,
+            box: { left: 40, top: expect.closeTo(BODY_TOP + before * LINE_9, 6), width: 180, height: 36 },
+          },
+        ])
+      }
     },
     TIMEOUT,
   )
@@ -181,7 +184,7 @@ describe('where each place landed, on the PDF it was read from', () => {
     TIMEOUT,
   )
 
-  // A writer that places a tab as a share of its page reads no PDF (0072): the page's size it is given is the one pdfmake drew it on,
+  // A writer that places a tab as a share of its page reads no PDF: the page's size it is given is the one pdfmake drew it on,
   // which is the MediaBox PDFKit writes and PDF.js reads back, upright and turned.
   test(
     'each place carries the width and height of the page it was drawn on, A4 upright and turned',
@@ -202,7 +205,7 @@ describe('where each place landed, on the PDF it was read from', () => {
 describe('what a render with places is', () => {
   const document = documentOf('signed', [paragraph('Signed in Zürich'), place('tenant-signs', 'tenant', 'Tenant')])
 
-  // One render, its PDF the one `renderPdf` gives and named by its digest: a host sends the very bytes the places were read from (0072).
+  // One render, its PDF the one `renderPdf` gives and named by its digest: a host sends for signing the very bytes the places were read from.
   test(
     'the same bytes as renderPdf, named by their SHA-256',
     async () => {
@@ -214,13 +217,16 @@ describe('what a render with places is', () => {
   )
 
   // A preview names no signer (the runtime's), so it reports no place: a preview sent for signing would be signed. Its rule and its
-  // caption are drawn all the same, and the expectation finds them.
+  // caption are drawn all the same, and the expectation finds them; a signer is no word the page prints, so the preview's PDF is the
+  // final render's, byte for byte.
   test(
-    'a preview reports none, and draws its places',
+    'a preview reports none, and draws its places as the final render does',
     async () => {
       const { signer: _none, ...preview } = place('tenant-signs', 'tenant', 'Tenant')
-      const { places } = await landed(documentOf('preview', [paragraph('Signed in Zürich'), preview]))
+      const previewed = documentOf('signed', [paragraph('Signed in Zürich'), preview])
+      const { places } = await landed(previewed)
       expect(places).toEqual([])
+      expect(await renderPdf(previewed, { maxPages: 20 })).toEqual(await renderPdf(document, { maxPages: 20 }))
     },
     TIMEOUT,
   )

@@ -156,7 +156,7 @@ export const MIN_CHART_SIDE = 72
  * The least side of a signing place's box (0071): room for a line of the
  * renderer's default size, a date, with a little to spare. Chosen, not
  * measured: nothing here measures the size a signing service draws its tab
- * at (0072).
+ * at, which is the service's.
  */
 export const MIN_SIGNING_PLACE = 12
 

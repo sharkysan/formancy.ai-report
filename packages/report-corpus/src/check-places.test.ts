@@ -189,7 +189,7 @@ describe('a place reported where the PDF draws it', () => {
     expect(placesDrawn(read({ ...touching, items: [...touching.items, ...ONE.items] }), [PLACE])).toEqual([])
   })
 
-  // A page of another size than the report says would place a tab as a share of the wrong page (0072).
+  // A page of another size than the report says: a writer that places a tab as a share of its page would place it on the wrong page.
   test('a page of another size than reported', () => {
     expect(placeProblems(read(ONE), [{ ...REPORTED, pageWidth: 841.89, pageHeight: 595.28 }], [PLACE])).toEqual([
       'the signing place tenant-signs is reported on a page 841.89 × 595.28 pt, and page 1 is 595.28 × 841.89 pt',
