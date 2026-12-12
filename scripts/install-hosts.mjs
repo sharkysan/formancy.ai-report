@@ -160,17 +160,19 @@ export const HOSTS = {
       { name: 'browser build', command: ['node', 'build.mjs', '--platform', 'browser', '--exports', '@formancy/report-client'] },
     ],
   },
-  // A host that writes the envelope a signing service takes (0072): the
-  // writer and what it declares, report-spec, and nothing else, so a writer
-  // that imported the renderer whose result it takes, or any package it
-  // never declared, fails here, where the Node host would pass it. Bundled
+  // A host that writes what a signing service takes (0072, 0091): the
+  // writers and what they declare -- report-spec, and the runtime, with
+  // what it declares, for the resolved document the payload's writer reads
+  // (0091) -- and nothing else, so a writer that imported the renderer
+  // whose result it takes, or any package it never declared, fails here,
+  // where the Node host would pass it. Bundled
   // for a browser, as the client's is, but checked with neither the DOM's
   // types nor Node's: a writer runs in a page, a worker or a server alike,
   // so a declaration that names a `Blob` or a `Buffer` fails here. Its last
   // step lists the files the packed writer holds, which are to be its
   // manifest, its README, its licence files and its dist/ alone, so that a
-  // tarball carrying the OpenAPI excerpt its tests read fails. The writer
-  // is run on a render in the Node host, where the renderer is.
+  // tarball carrying the OpenAPI excerpt its tests read fails. The writers
+  // are run on a render in the Node host, where the renderer is.
   signing: {
     serves: '@formancy/report-signing',
     browser: true,
