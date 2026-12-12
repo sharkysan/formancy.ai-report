@@ -1,16 +1,21 @@
 # 0091 — A final render and the places it reports are also written as the payload of a Documenso envelope, the self-hosted signing service's v2 API, by a second pure writer beside 0072's, which the host uploads with the PDF and sends with its own account; a document that prints a placeholder the service would read is refused
 
-- **Status:** accepted for the build on 12 December 2026. The user asked
+- **Status:** proposed, and built on 12 December 2026. The user asked
   on 30 November 2026 for a writer for a self-hosted signing service as an
   option beside 0072's, Documenso or DocuSeal, and chose Documenso first
-  on 11 December 2026, once their APIs were read (*Context*). The two
-  choices under *Left to the user* -- a check that sends to a running
-  service, and whether the product pages name it -- stay the user's, and
-  are open. Until the user answers, the build follows the recommendations
-  there: no CI gate runs the service, and no product page names it. Built
+  on 11 December 2026, once their APIs were read (*Context*). To writing
+  this record as a draft the user said "ok" on 11 December 2026, and to
+  going on with the plan that ends in building it, "resume" on 12
+  December 2026. The user has not accepted the record: the two choices
+  under *Left to the user* -- a check that sends to a running service,
+  and whether the product pages name it -- are the user's, and open.
+  Until the user answers, the build follows the recommendations there: no
+  CI gate runs the service, and no product page names it. Built
   after
   [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
-  whose package it joins and whose refusals it shares, on the places
+  whose package it joins, whose checks on a render, its places and its
+  signers it moves into modules both writers share, word for word, and to
+  whose package it adds report-runtime, on the places
   [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)
   reports, each of which already carries its page's size. Built on 12
   December 2026: what the build read where this record was silent, and
@@ -28,10 +33,12 @@
     order, and the PDF handed back the very bytes drawn, with no base64 in
     the payload; the subject and the message left out where not given;
     each field's edges in percent of its page, rounded to four places, on
-    A4 upright and turned, A3 turned and a page of odd size, at the
+    A4 upright and turned and A3 turned, an odd box on A3, at the
     origin, and each edge within six ten-thousandths of a point of its
-    box's; a field whose box ends at its page's edge ending at 100, and a
-    box a hundredth of a point past the right edge or the foot refused;
+    box's; a field whose box ends at the edge of a page 200 points square
+    ending at 100, and a box a hundredth of a point past the right edge or
+    the foot refused; a box on a page too large to write in percent
+    refused, and a box of no size written;
     one recipient per role in the order of its first place; the title, a
     name, an email, the subject and the message written at the bound and
     refused one past it, counted in UTF-16 code units, an astral character
@@ -51,15 +58,20 @@
     and legend, a signing place's caption, a paragraph in a section in a
     column in a block kept together, and a QR-bill's slip -- naming the
     part and quoting nothing; any two braces together, not only the
-    pattern documented today; a text that ends with an opening brace
-    refused wherever it stands, and a placeholder split across a literal
-    run and a field's value refused both ways round, through the runtime's
-    own `resolveReport`; `{ {`, `}}`, a brace not at the end and braces
-    apart written; a block of a kind the walk was never told of read; no
+    pattern documented today; an opening brace that ends a text or a line
+    of it, white space aside, refused wherever it stands, before a line
+    feed, a carriage return and a line feed, a line separator, a paragraph
+    separator, a tab and a no-break space; a placeholder split across a
+    literal run and a field's value refused both ways round, and across a
+    line break inside a field's value, through the runtime's own
+    `resolveReport`; `{ {` on one line, `}}`, a brace with something after
+    it on its line and braces apart written; a block of a kind the walk was never told of read; no
     bytes read; what is no plain data, and a document that is none,
     refused as `invalid-document`; a document that refers to itself, and
     one nested 100,000 sections deep, walked to the end; and what reading
-    every text costs pinned. Broken on purpose: a text ending with a brace
+    every text costs pinned, a QR code's text, an EPC QR code's payload, a
+    QR-bill's payload, a table's empty text, a bar's value with its labels
+    off and a pie's slice's value among it. Broken on purpose: a text ending with a brace
     written failed its three cases; the documented pattern alone refused
     failed the wider one and the pin; the body alone walked failed the
     six other parts; known kinds alone walked failed the table's cell and
@@ -67,11 +79,27 @@
     as data failed theirs; what is no plain data passed over failed
     `invalid-document`; a message quoting the text failed all fifteen
     places; a part the document has not got named by its key failed its
-    case.
+    case. After a review, the same day: a brace before a line feed, a
+    carriage return and a line feed or a line separator in a field's value,
+    and a brace before white space at a value's end that a paragraph
+    beginning with a brace follows, were written, and failed their two
+    cases; the pin of what reading every text costs failed with the walk
+    passing over a code's payload, a slice, an empty text and a code's
+    text, and again with it passing over a series whose labels are off.
   - **A mark the writer has no field for.** `src/marks.test.ts` runs both
     writers against a report-spec whose `SIGNING_MARKS` has a third mark:
     a place checked against report-spec's list and written as a date
     failed the payload's case as it fails 0072's.
+  - **0072's words and codes kept.** `src/envelope-definition.test.ts`
+    pins each of the eleven messages 0072's writer refuses a place with,
+    word for word, and failed against the shared check, which had
+    reworded three of them;
+    and pins `SIGNING_REFUSAL_CODES`, 0072's first in their order and
+    0091's after them, and failed with 0091's among 0072's.
+    `src/runtime-types.test.ts` reads every module of the source and holds
+    each statement that names report-runtime to importing types alone; it
+    failed with a value import, and with a type written inline in braces,
+    added to `placeholders.ts`.
   - **The page's size.** 0071's `signing-places.test.ts` holds it, as it
     did before this record: each place carries the width and height of
     the page pdfmake drew it on, A4 upright and turned, held to the PDF's
@@ -154,7 +182,7 @@ and
   - No bound is stated on how many recipients or fields there are, or on
     a file's size.
 - **A field.** `type` is one of eleven, among them `SIGNATURE` and
-  `DATE`, which records the day the field was completed. `page` is from
+  `DATE`, which records the day a signer completes it. `page` is from
   1. `positionX`, `positionY`, `width` and `height` are numbers from 0 to
   100, each a percentage of the page: `positionX` from its left edge,
   `positionY` from its top edge. `fieldMeta` is optional. A field names
@@ -167,7 +195,7 @@ and
   placeholders, two opening braces, a field's type, a recipient's number
   and two closing braces, and creates a field where it finds one. No
   switch to turn that off was found.
-- **What changes.** API v1, the v2 endpoints for documents and templates
+- **What changes.** API v1, v2's document and template endpoints
   and `/api/v2-beta` are removed on 1 March 2027. Envelopes replace
   them. This writer writes for `/envelope/create` alone.
 - **The licences.** The repository is AGPL-3.0
@@ -232,21 +260,25 @@ page by them; nothing in 0071 changes.
   place no final render reports, a box off its page, a PDF that is not
   the one its digest names, and a role and its signers out of step.
 - **A document that prints `{{`** in any string of the resolved
-  document, block, header, footer, chart word or slip, or a string that
-  ends with `{`, after which the next may begin with one: the text the
-  service would scan. `document` is the resolved document the render
+  document, block, header, footer, chart word or slip, or a string in
+  which `{` ends the string or a line of it, white space aside, after
+  which what prints next may begin with one: the text the service would
+  scan. `document` is the resolved document the render
   drew. The writer walks it with a walk of its own and refuses any
   string that holds the two characters together, rather than only the
   pattern documented today, which the service may widen; a document that
   is not one the runtime resolves is refused as such.
 - **Lengths**, each counted in UTF-16 code units, as 0072 counts them:
   - a title that is empty or past 255;
-  - a name that is empty or past 255;
-  - an email that is empty or past 254;
+  - a name past 255;
+  - an email past 254;
   - a subject past 254, and a message past 5,000.
 - **Rules chosen here, not the API's**:
-  - an email that is not one `@` between two non-empty parts, as in
-    0072, rather than the service's own pattern, which is its text;
+  - a name that is empty, which the API admits;
+  - an email that is empty, which the API admits, or that is not one `@`
+    between two non-empty parts, as in 0072, rather than the service's
+    own pattern, which is its text; so a recipient who signs by a link
+    alone, under `distribution` `NONE`, with no email, cannot be written;
   - a recipient's `signingOrder` that is not a whole number from 0 to
     100, as 0072 bounds a routing order.
 
@@ -310,23 +342,30 @@ the names and the sentence on the owner are held by review.
   holds no brace. So every text the PDF prints is a string the walk reads.
 - **What the walk refuses that the PDF does not print as text.** A string
   the walk reads may be printed only as a code's modules or not at all:
-  a QR code's or an EPC QR code's payload, a QR-bill's payload, a table's empty text where it has rows, a pie's value
-  where its labels are off, and the document's title, which is the PDF's
-  metadata. A report whose data puts two braces together in any of them
+  a QR code's or an EPC QR code's payload, a QR-bill's payload, a
+  table's empty text where it has rows, a bar's or a line's value where
+  its labels are off, a pie's slice's value, which prints only inside its
+  legend entry, and the document's title, which is the PDF's metadata. A report whose data puts two braces together in any of them
   is refused, though the service would find nothing; the over-refusal is
   pinned in `placeholders.test.ts`. What the walk cannot see is an
   image's pixels, and whether the service's reading joins two braces
-  across a space, a line's end or a character that prints nothing:
-  `{ {` is written.
+  across a space or a character that prints nothing on one line: `{ {`
+  is written.
 - **A placeholder split across two strings.** The record refused `{{` in
   a run. The runtime keeps a literal run and a field's value as two runs,
   so `Bemerkung: {` and a value that begins with `{` print `{{` together
   and neither run holds it. The build refuses, beside a string that holds
-  two opening braces together, a string that ends with one, wherever it
+  two opening braces together, a string in which an opening brace ends
+  the string or a line of it, white space after it aside, wherever it
   stands: what prints after it, the next run, the next cell or the next
-  line, may begin with one. It is tested through the runtime's own
-  `resolveReport`, the literal run first and the field first. A brace
-  anywhere else, braces apart and closing braces alone are written.
+  line, may begin with one. A line of a text is what JavaScript breaks
+  it at: a line feed, a carriage return, a line separator and a paragraph
+  separator. A line the renderer wraps inside a text is not seen: whether
+  pdfmake ever ends a wrapped line just after a brace, and what the
+  service then reads, were not read. It is tested through the runtime's
+  own `resolveReport`, the literal run first, the field first and a
+  line break inside the field's value. A brace anywhere else, braces
+  apart and closing braces alone are written.
 - **The document is not bound to the render.** The writer reads the
   document it is handed, and nothing shows that it is the one the render
   was drawn from: a host that hands over another document -- an earlier
@@ -344,9 +383,8 @@ the names and the sentence on the owner are held by review.
   points, rather than the record's thousandth.
 - **The first file is named.** On 11 December 2026 the record read that
   a field that names no file goes on the first. Read again on 12
-  December 2026, that default is stated for the file a field is placed on
-  by the call that adds fields to an envelope that exists, by another
-  property; for `/envelope/create`, the OpenAPI file states none, and the
+  December 2026, that default belongs to the call that adds fields to an
+  envelope that exists, where another property names a field's file; for `/envelope/create`, the OpenAPI file states none, and the
   documents page gives `identifier` as a file's index from 0 or its name.
   The writer follows what the service serves today and writes
   `identifier` 0 on every field.
@@ -359,16 +397,22 @@ the names and the sentence on the owner are held by review.
   of the service's pages; the record says them in its own words.
 - **Shared, not copied.** What both writers refuse of a render, its
   places and its signers moved out of 0072's writer, which kept its tests
-  unchanged: `places.ts` holds the render's shape, the places by role
-  with each mark mapped through a writer's own table typed by every
-  `SigningMark`, a box held to its page, and the digest; `signers.ts`
+  unchanged and its messages word for word: `places.ts` holds the
+  render's shape, the places by role with each mark mapped through a
+  writer's own table typed by every `SigningMark` and refused in the
+  writer's own words, `PlaceWords`, a tab's or a field's, a box held to
+  its page, and the digest; `signers.ts`
   the signers given, the signer for a role, a signer given for no role,
   never quoted, and an email; `texts.ts`'s `heldText` a text's
   well-formedness and its bound.
 - **The shapes the record left open.** `signers` is keyed by role, each
   `{ name, email, signingOrder }`. The new codes are `invalid-signing-order`,
   the envelope's order or a recipient's, `invalid-distribution`,
-  `invalid-document` and `placeholder`. The bounds are exported, the
+  `invalid-document` and `placeholder`, after 0072's in
+  `SIGNING_REFUSAL_CODES`, so a host whose switch over
+  `SigningRefusalCode` is exhaustive handles four more. A box on a page so
+  large that its edges in millionths pass the largest number is
+  `invalid-place`, rather than a position JSON would write as `null`. The bounds are exported, the
   API's five and `MAX_PAYLOAD_SIGNING_ORDER` and
   `PAYLOAD_POSITION_PLACES`, chosen here. An empty subject or message is
   written, since the API bounds them and does not require them.
@@ -392,8 +436,9 @@ the names and the sentence on the owner are held by review.
   the quotation, in `scripts/install-fixture/handover.ts`, held to the
   starter by report-render-pdf's `install-fixture.test.ts`. The `signing`
   host installs the runtime and what it declares beside report-spec. The
-  writer's code imports nothing of the runtime; its declarations name the
-  runtime's document.
+  writer's code imports nothing of the runtime, which
+  `runtime-types.test.ts` holds; its declarations name the runtime's
+  document.
 
 ## Consequences
 
@@ -414,11 +459,11 @@ the names and the sentence on the owner are held by review.
 - **Facts typed by hand.** With no excerpt, a test holds the writer to
   what was read, not to the service's file. A changed API is found by a
   send or by reading again, not by CI.
-- **A document refused for `{{`, or for a text ending in `{`.** A report
-  that must print two braces together, or a brace at a text's end, cannot
-  be sent through this writer, though 0072's sends it; nor one whose code,
-  empty text or metadata holds them, which the PDF does not print as
-  text.
+- **A document refused for `{{`, or for a `{` that ends a line.** A
+  report that must print two braces together, or a brace at the end of a
+  text or of a line of it, cannot be sent through this writer, though
+  0072's sends it; nor one whose code, empty text, unlabelled value or
+  metadata holds them, which the PDF does not print as text.
 - **The document is not bound to the render.** The writer reads the
   text of the document it is handed. A host that hands over a document
   other than the one the render was drawn from has the wrong text read,
@@ -431,6 +476,8 @@ the names and the sentence on the owner are held by review.
 - **A dependency on report-runtime**, and through it report-core,
   `@formancy/expressions` and uqr, which a host signing through 0072
   alone also installs, for the types alone.
+- **Four codes more.** `SigningRefusalCode` gains four codes, after
+  0072's: a host with an exhaustive switch over it handles them.
 - **Four places.** A position rounded to four places is not the place's
   own digits. What the service stores of them was not read.
 - **Licence and trademark** were read for facts, not judged by a lawyer,

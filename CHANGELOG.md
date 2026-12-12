@@ -30,15 +30,21 @@ and distribution, which you say every time. It refuses what
 `envelopeDefinition` refuses of a render, its places and its signers, by
 the same checks, now shared; the API's lengths in UTF-16 code units; a
 signing order no whole number from 0 to 100; and a resolved document any
-of whose texts holds two opening braces together or ends with one,
-because the service scans the PDF for placeholders and would place a
-field wherever a customer's text printed one -- a text the PDF prints
-only as a code, or not at all, is refused too. It reads the document you
+of whose texts holds two opening braces together, or one that ends the
+text or a line of it, white space aside, because the service scans the
+PDF for placeholders and would place a field wherever a customer's text
+printed one -- a text the PDF prints only as a code, or not at all, is
+refused too: a code's payload, a table's empty text, a value whose
+labels are off and a pie's value. It reads the document you
 hand it, which nothing binds to the render: hand over the one the render
 was drawn from. It bounds no size, since the service states none. The
 package now depends on `@formancy/report-runtime` for that document's
 type, which brings report-core, `@formancy/expressions` and uqr with it;
-its code imports nothing of it. The facts are typed by hand in a test,
+its code imports nothing of it, which a test holds. `SigningRefusalCode`
+gains four codes, after 0072's, `invalid-signing-order`,
+`invalid-distribution`, `invalid-document` and `placeholder`: a host with
+an exhaustive switch over it must handle them. `envelopeDefinition`
+refuses as it did, in the same words, now pinned by a test. The facts are typed by hand in a test,
 each with the address it was read at, and nothing of the service's is
 copied; nothing here has sent one, and the install gate writes the flat
 handover's payload from a render the packed renderer drew. Documenso is

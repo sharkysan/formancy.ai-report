@@ -10,7 +10,8 @@ of an envelope for the Documenso API v2, a signing service you may run
 yourself -- the JSON part your application uploads beside the PDF, with
 its own key. Each takes the result of `@formancy/report-render-pdf`'s
 `renderPdfWithPlaces` and the person your application names for each
-role, and gives text. They send nothing, and hold no account id, no key,
+role: the first gives the body as text, the second `{ payload, pdf }`,
+the payload as text and the render's very bytes. They send nothing, and hold no account id, no key,
 no token and no address. Why the first is a package of its own, what it
 writes part by part, and what it refuses and why, is decision
 [0072](../../docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md);
@@ -111,7 +112,7 @@ by `MAX_PAYLOAD_TITLE`, `MAX_PAYLOAD_NAME`, `MAX_PAYLOAD_EMAIL`,
 | `other-pdf` | A PDF whose SHA-256 is not the digest the render names: one swapped or changed after the render, its digest kept |
 | `invalid-render` | A render that is no render: no object, a PDF that is no `Uint8Array`, places that are no array, or a digest that is no string |
 | `unmatched-role` | A role a place names that no signer is given for, a signer given for no role, and no signers at all |
-| `invalid-place` | A place no final render reports: no object, a signer that is no role, an id that is no identifier or another place's, a mark this writer has no tab for, a page that is no whole number from 1, a page of no width or height, or a box that is no numbers from 0 or reaches past its page's right edge or its foot |
+| `invalid-place` | A place no final render reports: no object, a signer that is no role, an id that is no identifier or another place's, a mark the writer has no tab or field for, a page that is no whole number from 1, a page of no width or height, or a box that is no numbers from 0 or reaches past its page's right edge or its foot; and the payload's, a box on a page so large that its edges in percent are no numbers |
 | `invalid-text` | A name, an email or a `clientUserId` that is empty or past `MAX_SIGNER_TEXT`, a document name that is empty, a subject that is empty or past `MAX_EMAIL_SUBJECT`, a message past `MAX_EMAIL_BLURB`, and any of them that is no string or holds a lone surrogate |
 | `invalid-email` | An email that is not one `@` between two parts that are not empty |
 | `invalid-routing-order` | A `routingOrder` that is not a whole number from 1 to `MAX_ROUTING_ORDER`, written in digits without a leading zero |
@@ -121,7 +122,7 @@ by `MAX_PAYLOAD_TITLE`, `MAX_PAYLOAD_NAME`, `MAX_PAYLOAD_EMAIL`,
 | `invalid-signing-order` | The payload's: an envelope's order that is neither `PARALLEL` nor `SEQUENTIAL`, or a signer's `signingOrder` that is not a whole number from 0 to `MAX_PAYLOAD_SIGNING_ORDER` |
 | `invalid-distribution` | The payload's: a distribution that is neither `EMAIL` nor `NONE` |
 | `invalid-document` | The payload's: a document that is not one the runtime resolves -- no object, no body, page header, page footer or title, or holding what is no plain data |
-| `placeholder` | The payload's: a document any of whose texts holds two opening braces together, or ends with one, which the service would read as a placeholder |
+| `placeholder` | The payload's: a document any of whose texts holds two opening braces together, or one that ends the text or a line of it, white space aside, which the service would read as a placeholder |
 
 `MAX_ENVELOPE_BYTES` is `MAX_REQUEST_BYTES`, the most the API takes in one
 request, headers and all, less `HEADER_HEADROOM_BYTES`, 64 KiB kept for
@@ -170,14 +171,18 @@ client does.
 the PDFs it is given for placeholders and places a field at each, so a
 customer's text that printed two braces would give a signer a field the
 report never placed. The writer reads every text of `document` and
-refuses one that holds two opening braces together or ends with one. It
+refuses one that holds two opening braces together, or one that ends the
+text or a line of it, white space aside, after which what prints next
+may begin with one. It
 reads the document you hand it, and nothing shows that it is the one the
 render was drawn from: hand over the document `resolveReport` resolved
 and the render `renderPdfWithPlaces` drew of it, and change neither, or a
 placeholder the PDF prints goes unseen. It refuses too a text the PDF
 does not print as text -- a code's payload, a table's empty text where it
-has rows, the document's title -- and cannot see an image's pixels, nor
-whether the service joins two braces across a space or a line's end.
+has rows, a value whose labels are off, a pie's value, the document's
+title -- and cannot see an image's pixels, nor whether the service joins
+two braces across a space on one line, or where the renderer wraps a
+line.
 
 What the payload holds:
 
@@ -209,8 +214,14 @@ uploaded.
   is not seen. Nor is the document bound to the render: the payload's
   writer reads the text of the document it is handed.
 - **A brace refused.** A report whose texts put two opening braces
-  together, or end one with a brace, has no payload, though it has an
-  envelope.
+  together, or end a text or a line of it with a brace, has no payload,
+  though it has an envelope.
+- **Four codes more.** `SigningRefusalCode` holds the payload's four
+  codes after the envelope definition's: a switch over it that is
+  exhaustive handles them.
+- **An email for every signer.** The payload's writer refuses an empty
+  name or email, which the API admits, so a recipient who signs by a
+  link alone, under `NONE`, with no email, cannot be written.
 - **The whole PDF goes to the service**, every name it prints among it,
   to be kept where your account's data centre is.
 - **A completed document is signed under the service's certificate**, not

@@ -3340,7 +3340,7 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:2f5ff87dda209f8d570a82a0ff77b5c43e0d6bd661abbf0eb85bbe16e5c5ff90",
+      "reviewed": "sha256:89363a90218db6912f38022310d8b6277215cb945e43e7d84268b82561750b14",
       "limitations": [
         {
           "area": "rendering",
@@ -4263,7 +4263,7 @@
       ]
     },
     "0091": {
-      "reviewed": "sha256:672714a60cdec7da5957a02d5d28d134a96871f7f5c166983c15c4c543b04130",
+      "reviewed": "sha256:50e90e213931d618f998caac150775f8822eb6eac4e7fc772e1cfbc9d0ff30ad",
       "limitations": [
         {
           "area": "rendering",
@@ -4271,7 +4271,7 @@
         },
         {
           "area": "rendering",
-          "says": "A report any of whose texts holds two opening braces together, or ends with an opening brace, has no payload, refused as `placeholder` though the PDF prints nothing the service would read where the text stands in a code's payload, a table's empty text where it has rows or the document's title.",
+          "says": "A report any of whose texts holds two opening braces together, or one that ends the text or a line of it, white space aside, has no payload, refused as `placeholder` though the PDF prints nothing the service would read where the text stands in a code's payload, a table's empty text where it has rows, a value whose labels are off, a pie's value or the document's title.",
           "heldBy": "packages/report-signing/src/placeholders.test.ts"
         },
         {
@@ -4281,7 +4281,7 @@
         },
         {
           "area": "rendering",
-          "says": "An image's pixels are not read, and whether the service joins two braces across a space, a line's end or a character that prints nothing was not read: `{ {` is written.",
+          "says": "An image's pixels are not read, and whether the service joins two braces across a space or a character that prints nothing on one line, or after a line the renderer wraps, was not read: `{ {` is written.",
           "heldBy": "packages/report-signing/src/placeholders.test.ts"
         },
         {
@@ -4295,12 +4295,18 @@
         },
         {
           "area": "format",
-          "says": "Every length is counted in UTF-16 code units, and the email rule, an empty name refused and a signing order from 0 to 100 are the writer's own, so a name, an address or an order the service would take may be refused.",
+          "says": "Every length is counted in UTF-16 code units, and the email rule, an empty name or email refused and a signing order from 0 to 100 are the writer's own, so a name, an address or an order the service would take may be refused, and a recipient who signs by a link alone, under `NONE`, with no email, cannot be written.",
           "heldBy": "packages/report-signing/src/envelope-create-payload.test.ts"
         },
         {
           "area": "release",
-          "says": "`@formancy/report-signing` depends on `@formancy/report-runtime` for the type of the document the payload's writer reads, so a host that signs through either writer installs the runtime, report-core, `@formancy/expressions` and uqr, though the writers' code imports none of them."
+          "says": "`@formancy/report-signing` depends on `@formancy/report-runtime` for the type of the document the payload's writer reads, so a host that signs through either writer installs the runtime, report-core, `@formancy/expressions` and uqr, though the writers' code imports none of them.",
+          "heldBy": "packages/report-signing/src/runtime-types.test.ts"
+        },
+        {
+          "area": "release",
+          "says": "`SigningRefusalCode` gains four codes after 0072's, `invalid-signing-order`, `invalid-distribution`, `invalid-document` and `placeholder`, so a host whose switch over it is exhaustive must handle them.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
         },
         {
           "area": "testing",

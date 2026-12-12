@@ -273,8 +273,9 @@ unknown until then. The writer reads every text of the resolved document
 it is handed for a placeholder the service would read, and nothing binds
 that document to the render: a host that hands over another has the
 wrong text read. It refuses texts the PDF prints only as a code, or not
-at all, and cannot see an image's pixels or whether the service joins
-two braces across a space or a line's end. No size is bounded, since the
+at all, and cannot see an image's pixels, whether the service joins
+two braces across a space on one line, or where the renderer wraps a
+line. No size is bounded, since the
 service states none
 ([0091](../decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
 

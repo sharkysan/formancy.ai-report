@@ -11,7 +11,14 @@
   reports, and stands beside the roadmap's signed PDF, which it leaves
   where it is. Built on 12 December 2026: what the build read where this
   record was silent, and the details it read otherwise, are under *What
-  the build read*, at the end of the decision.
+  the build read*, at the end of the decision. Extended by
+  [0091](decisions\0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md),
+  proposed and built on 12 December 2026, which writes the same render's
+  places as a self-hosted service's envelope payload in this package,
+  moves this writer's checks on a render, its places and its signers into
+  modules both writers share, its messages word for word, adds four codes
+  after its own to `SIGNING_REFUSAL_CODES`, and adds report-runtime to
+  the package's dependencies, for its types.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds

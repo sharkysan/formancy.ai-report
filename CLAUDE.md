@@ -385,8 +385,9 @@ as `renderPdfWithPlaces` returned it. It sends nothing and holds no
 account, token or address. `openapi.test.ts` holds every property it
 writes to an excerpt of the service's OpenAPI file at one commit, by that
 file's digest, kept in `fixtures/openapi/` outside the manifest's
-`files`; the install gate's `signing` host holds the writers with
-report-spec and the runtime alone and neither Node's types nor the DOM's, its
+`files`; the install gate's `signing` host holds the writers with what
+they declare alone -- report-spec, and the runtime with report-core,
+`@formancy/expressions` and uqr -- and neither Node's types nor the DOM's, its
 `packed-files.mjs` the tarball to its manifest, README, licence files and
 `dist/`, and the Node host writes the envelope of a render the packed
 renderer drew (`envelope-definition.ts`); nothing here has sent one. The
@@ -406,10 +407,12 @@ one multipart request with its own key. What both writers refuse of a
 render, its places and its signers is shared (`places.ts`, `signers.ts`,
 `texts.ts`'s `heldText`); the payload's writer refuses besides, as
 `placeholder`, a document any of whose strings holds two opening braces
-together or ends with one, the service scanning the PDF for placeholders,
+together or one that ends it or a line of it, white space aside, the
+service scanning the PDF for placeholders,
 read by one walk of the document as data with no case for any kind of
 block (`placeholders.ts`), so report-signing depends on report-runtime for
-that type and none of its code; it reads the document it is handed,
+that type and none of its code, which `runtime-types.test.ts` holds; it
+reads the document it is handed,
 which nothing binds to the render, and bounds no size, the service
 stating none. `documenso-shapes.test.ts` holds the payload to the facts
 read of the service's OpenAPI file and documentation, typed by hand with

@@ -1939,7 +1939,7 @@ a signer given for a role no place names, never quoted ────▶ unmatched
 every string of the document, walked as data with no case for
 any kind of block, bytes passed over
    ├─ what is no plain data ───────────────────────────────▶ invalid-document
-   ├─ a text holding {{, or ending with { ─────────────────▶ placeholder, the part
+   ├─ a text holding {{, or { ending it or a line of it ───▶ placeholder, the part
    ▼                                                         named, nothing quoted
 the PDF's SHA-256 against the render's digest ─────────────▶ other-pdf
    ▼
@@ -1952,12 +1952,14 @@ own key, then asks the service to distribute; Report sends nothing
 The service scans the PDFs it is given for placeholders and places a
 field at each, so the writer reads every text the document holds before
 anything is written: what the PDF prints is a string of the document,
-and a string that ends with an opening brace is refused because what
-prints after it may begin with one. The walk reads the document it is
+and a string in which an opening brace ends the string or a line of
+it, white space aside, is refused because what prints after it may
+begin with one. The walk reads the document it is
 handed, and nothing binds that document to the render: a host that
 hands over another has the wrong text read. Texts the PDF does not print
-as text -- a code's payload, a table's empty text where it has rows, the
-document's title -- are refused as well. No size is bounded, since the
+as text -- a code's payload, a table's empty text where it has rows, a
+value whose labels are off, a pie's value, the document's title -- are
+refused as well. No size is bounded, since the
 service states none, and the document is refused before the PDF is
 hashed. What the service then does -- whether it accepts the payload,
 where it draws each field -- is not seen here
