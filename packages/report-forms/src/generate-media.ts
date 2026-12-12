@@ -76,7 +76,7 @@ export function photosAlone(accept: readonly string[] | undefined): boolean {
 interface Part {
   readonly id: string
   readonly type: FieldType
-  readonly member?: string
+  readonly member: string
   readonly nullable: boolean
 }
 
@@ -191,7 +191,7 @@ export function mediaOf(
       type: part.type,
       label: fitted,
       nullable: part.nullable,
-      form: { path: keys.join('.'), ...(part.member === undefined ? {} : { member: part.member }) },
+      form: { path: keys.join('.'), member: part.member },
     }
     return { field, line: label.text, prints: 'plain' }
   })
