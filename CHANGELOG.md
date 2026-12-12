@@ -36,10 +36,14 @@ then top, then left, and the PDF's SHA-256. Where a place landed is read
 from the pages pdfmake drew, `_pdfMakePages`, by a mark its rule carries,
 and never from where pdfmake's hook says a node starts, which inside a
 kept block is the block's start and after a move corrects a text line's
-page alone; `pdfmake.test.ts` pins both. A preview reports none, a rule
-the pages hold other than once is refused, and so is a place beside an
-e-invoice in a document put together by hand. The cost: a pdfmake that
-drops that undocumented property fails every render with a place; the
+page alone; `pdfmake.test.ts` pins both. A preview reports none, and a
+rule the pages hold other than once, or drawn otherwise than a place's,
+is refused; so, in a document put together by hand, is a place beside an
+e-invoice, one whose signer is no field key, and two of one id, which a
+host would key two tabs by. `renderPdf` reads no place, so a report drawn
+without asking where its places landed draws as it did. The cost: a
+pdfmake that drops that undocumented property fails every
+`renderPdfWithPlaces` of a report with a place; the
 builders show a place in the design view and the outline and do not offer
 it yet; the Word writer refuses one as `unsupported`, naming it, since a
 Word file's pages are Word's; and a rule is known on the PDF by its

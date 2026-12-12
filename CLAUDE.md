@@ -354,7 +354,8 @@ places, digest }`: each place's page, that page's size and its box, read
 in `finish` from the pages pdfmake handed PDFKit's document
 (`places.ts`'s `readPlaces`, `_pdfMakePages`, which `pdfmake.test.ts`
 pins) and never from the hook's `startPosition`, a mark found other than
-once refused as `unsupported`, a preview reporting none, and
+once or a rule drawn otherwise than a place's refused as `unsupported`,
+`renderPdf` reading none, a preview reporting none, and
 `pdfa-check.ts` refusing a place beside an e-invoice; the corpus's
 `check-places.ts` holds each reported place to its rule and its caption
 on the PDF, `placesDrawn` among `verify`'s checks; and the Word writer

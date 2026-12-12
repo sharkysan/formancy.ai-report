@@ -14,12 +14,13 @@
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)
   and
   [0011](0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md).
-  [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)
-  writes of the places it reports the envelope a host sends for signing.
+  Record 0072, on a branch of its own, writes of the places it reports
+  the envelope a host sends for signing.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds
-  and watched failing on 11 December 2026, under Node 24 on Windows 11.
+  and watched failing on 11 December 2026, under Node 24 on Windows 11;
+  those a review of the build asked for, on 12 December 2026.
   - **The format.** report-spec's `src/validate-signing-place.test.ts`:
     a place's signer a field key and its mark `signature` or `date`; each
     side of its box at least `MIN_SIGNING_PLACE` and held to the page as a
@@ -74,29 +75,50 @@
     by the corpus's `placeProblems`, and the PDF to the document by
     `verify`: its rule among the page's stroked paths along the box's
     foot, from its left to its right, within 0.01 pt, its caption the
-    first line under the rule, and nothing drawn in its room. The cases:
-    a place on page 1, its box also stated in the test, at the body's top
-    and nine lines down; one pushed whole to the next page; one second in
-    a keep-together block that moves; three in columns inside such a
-    block; one after a table that runs over pages; one under page 1's own
-    header (0060); one on a landscape page. With every reported top moved
-    down one point, the seven failed, each strokes no rule there. And
+    first line under the rule, and nothing drawn in its room but the
+    ground it stands on. The cases: a place on page 1 at the body's very
+    top, one line down and nine lines down, its box also stated in the
+    test, its top to within half a millionth of a point, the nine lines'
+    case watched failing with a top reported one point low past 150 pt
+    down the page; one pushed whole to the next page; one second in a
+    keep-together block that moves; three in columns inside such a block;
+    one inside a filled section, a signature block on a grey band, which
+    failed on the corpus's room check until it admitted the fill under
+    the place; one after a table that runs over pages; one under page 1's
+    own header (0060); one on a landscape page. With every reported top
+    moved down one point, the seven cases of 11 December failed, each
+    strokes no rule there. And
     besides: each place's page width and height held to the MediaBox
     PDF.js reads, an A4 page upright and turned; the bytes equal to
     `renderPdf`'s and the digest their SHA-256 by Node's crypto; a preview
-    and a document with no place report none; a place wider than its
+    and a document with no place report none, the preview drawn as the
+    final render's bytes, watched failing with the signer printed after
+    the caption; a place wider than its
     column and one taller than the body, by its box or by a caption only
     the body's pass measures, `content-too-large`, one in a page
-    footer `unsupported`, and so one of no size, of a mark or a signer no
-    report holds, with a page field, a run set off the line or no run in
-    its caption, the last watched failing before `check.ts` refused it;
+    footer `unsupported`, and so one of no size, of a mark no report
+    holds, of a signer that is no field key -- not text, empty or a
+    person's name, by report-spec's `isFieldKey`, which the runtime hands
+    on, the empty one watched admitted by the check of text alone that
+    stood before it -- with a
+    page field, a run set off the line or no run in its caption, the last
+    watched failing before `check.ts` refused it; two places of one id, in
+    a block or beside a preview's, watched drawn before `check.ts` refused
+    them;
     and one beside a Factur-X or an XRechnung's copy put together by hand
     refused as `unsupported` by `renderPdfWithPlaces` and `renderPdf`
     both. Before `renderPdfWithPlaces` existed every case failed.
     `src/places.test.ts` reads pages typed as pdfmake hands them over: the
     places by page, then top, then left, a preview's found and not
     reported, and a rule found nowhere, twice, or no pages at all refused,
-    naming the place; all three failed with the reader weakened.
+    naming the place; all three failed with the reader weakened. A rule
+    whose end is no number, which slopes, or which is not its box's width
+    within 0.01 pt is refused, naming the place, and the box reported is
+    the place's own; watched failing, nothing refused. And which entry
+    reads the places, each entry's engine handing over no pages:
+    `renderPdf` draws, in Node and in a browser, and reads none, watched
+    failing while every render read its places; `renderPdfWithPlaces`
+    refuses, watched failing with the browser entry asking for none.
     `src/browser.test.ts` holds the browser entry's places to the Node
     entry's, its PDF to its own `renderPdf`'s and its digest to those
     bytes; watched failing with a place dropped.
@@ -108,7 +130,12 @@
     signer, a mark or a box other than the document's, a place left out,
     reported twice, not held or a preview's, and places out of order; a
     wrapped caption is found by its first line, what touches the box's
-    edges is not in its room, and two places alike are two rules. `src/fixture.test.ts` derives every place in
+    edges is not in its room, and two places alike are two rules. A fill
+    under the whole room, stroked nowhere and painted before the rule, is
+    the ground the place stands on; a fill over part of the room, one
+    stroked, and one painted after the rule are refused: watched failing
+    before the check admitted the fill, and again with the stroke left out
+    of its rule. `src/fixture.test.ts` derives every place in
     document order through every container, and no key from a row its
     caption prints again; both failed with the derivation broken.
   - **The other writers.** report-render-docx's `src/refusals.test.ts`
@@ -319,10 +346,9 @@ nothing more.
 
 **What the build read.** Where this record was silent the build took the
 reading that refuses. Where it read a detail otherwise than the first
-draft -- `renderPdf` refusing a place it cannot read back, the design
-view's one box, the caption held by its place on the PDF, and the
-workbook -- it says why. Each is held by the test it names, but the
-workbook, which is not built.
+draft -- the design view's one box, the caption held by its place on
+the PDF, the room's ground, and the workbook -- it says why. Each is held
+by the test it names, but the workbook, which is not built.
 
 - **A caption's runs** are literal text, fields and parameters, at least
   one, none set below or above the line: an expression, an aggregate and a
@@ -332,17 +358,27 @@ workbook, which is not built.
 - **`too-many`** is reported at every place past the bound, not once.
 - **The renderer refuses again what the validator refuses**, for a
   resolved document put together by hand: a place in a page region, a
-  box of no size, a mark or a signer no report holds, and a caption that
-  holds a page field, a baseline or no run, as `unsupported`
-  (`signing-places.test.ts`). And a place beside an e-invoice is refused
+  box of no size, a mark no report holds, a signer that is no field key,
+  held to report-spec's own `isFieldKey`, which the runtime hands on
+  rather than the renderer copying it, two places of one id, which
+  report-spec refuses as `duplicate-component-id` and a host keys a
+  place's tab by, and a caption that holds a page field, a baseline or no
+  run, as `unsupported` (`signing-places.test.ts`). And a place beside an
+  e-invoice is refused
   by `renderPdf` too, not only by `renderPdfWithPlaces`, since
   `pdfa-check.ts` decides what every render draws. The refusal names the
   first place in document order.
-- **Places are read whenever a document holds one**, `renderPdf`'s render
-  among them, so a pdfmake that dropped `_pdfMakePages` refuses `renderPdf`
-  as well, as `unsupported`, rather than print a report whose places
-  nobody could read back (`places.test.ts`). `renderPdf`'s signature and
-  bytes are unchanged (`signing-places.test.ts`).
+- **`renderPdf` reads no place**, as the Decision says. The first build
+  read places in every render of a document that held one, `renderPdf`'s
+  too, and no test held it; the review of 12 December put it back.
+  `renderPdfWithPlaces` alone reads them, and refuses as `unsupported`
+  where it cannot (`places.test.ts`, each entry's engine handing over no
+  pages); the bytes of both are one (`signing-places.test.ts`).
+- **A rule is read whole.** `readPlaces` refuses as `unsupported`, naming
+  the place, a rule whose ends are not finite numbers, which slopes, or
+  whose length is not its box's width within 0.01 pt, PDFKit's six
+  decimals; and the box it reports is the place's own width and height,
+  never the rule's length (`places.test.ts`).
 - **The least height** `bound.ts` counts for a place is its box, half its
   rule and the gap; its caption is measured in the body's pass, which
   refuses a place taller than the body, caption and all, as
@@ -358,7 +394,14 @@ workbook, which is not built.
   ends, opening with the caption's words, spaces aside. Where pdfmake puts
   a line's baseline under the rule is its font's ascent, which the corpus
   does not state again; the rule is what proves the box. The room is held
-  to no text, image or path inside it, 0.5 pt in from its edges.
+  to no text, image or path inside it, 0.5 pt in from its edges, but its
+  ground: a path filled and stroked nowhere, painted before the rule,
+  whose box covers the whole room to within 0.5 pt, as pdfmake paints a
+  section's fill before what the section holds. A path stroked over the
+  room is refused all the same, the reading that refuses, since the
+  check does not trace where a stroke runs; and text or an image over
+  the room is refused whatever its order, since the page's text and
+  images are not read in order with its paths.
 - **The page's size** is held to the viewport PDF.js reads, which is the
   MediaBox, since PDFKit writes no CropBox.
 - **The workbook is dropped.** 0069 is not built, so no workbook writer

@@ -225,8 +225,10 @@ rule's vector, which pdfmake copies into the page without reading it
 ([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 `report-render-pdf/src/pdfmake.test.ts` holds both on the release the
 renderer pins. A pdfmake that drops the property, or stops copying a
-vector's own properties, refuses every render of a report with a place,
-`renderPdf`'s too, as `unsupported`; it never reports a place at a guess.
+vector's own properties, refuses every render through
+`renderPdfWithPlaces` of a report with a place as `unsupported`; it never
+reports a place at a guess. `renderPdf` reads no place, and draws such a
+report all the same.
 The place is known on the PDF by its rule's length and its caption, as a
 drawing is by its size, so a line of that length with the same words
 under it could stand in for one there. The builders do not offer a place

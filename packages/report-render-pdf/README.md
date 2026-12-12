@@ -777,13 +777,16 @@ hands PDFKit's document (`_pdfMakePages`), by a mark on the place's rule,
 and never from where pdfmake's `pageBreakBefore` hook says a node starts,
 which inside an unbreakable block is the block's start. `_pdfMakePages`
 is not pdfmake's API; `src/pdfmake.test.ts` holds 0.3.11 to it, and a
-place its pages hold other than once is refused as `unsupported`, in
-`renderPdf` too, never reported at a guess.
+place its pages hold other than once, or whose rule is drawn otherwise
+than a place's -- an end that is no number, a slope, a length other than
+its box's width -- is refused as `unsupported`, never reported at a
+guess. `renderPdf` reads no place.
 
 A place is refused as `content-too-large` where it is wider than where it
 stands, a column among it, or taller than the body, caption and all; and
 as `unsupported` in a page region, with a page field or a run set off the
-line in its caption or with no caption, and in a document that carries an
+line in its caption or with no caption, with a signer that is no field
+key, beside another of its id, and in a document that carries an
 e-invoice, which none of its parties signs. Each refusal names the place's id.
 `src/signing-places.test.ts` holds every place it reports to the PDF it
 returned, read back with PDF.js by the corpus's `placeProblems`.

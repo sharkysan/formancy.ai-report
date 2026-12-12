@@ -3237,7 +3237,7 @@
       ]
     },
     "0071": {
-      "reviewed": "sha256:156c763749987dbd27a20ebe9aeffd48016b4282eed7492426161588c8c2c0f8",
+      "reviewed": "sha256:4cb1b2d2aac526b433ac2dbe529ea8c5e72b75670f5b9d519ebecf8a6142a5eb",
       "limitations": [
         {
           "area": "builders",
@@ -3256,7 +3256,7 @@
         },
         {
           "area": "rendering",
-          "says": "Where a place landed is read from `_pdfMakePages`, a property pdfmake's own source marks \"TODO: Why?\", so a pdfmake that drops it refuses every render of a report with a place as `unsupported`, `renderPdf`'s too, rather than report a place at a guess.",
+          "says": "Where a place landed is read from `_pdfMakePages`, a property pdfmake's own source marks \"TODO: Why?\", so a pdfmake that drops it refuses every render through `renderPdfWithPlaces` of a report with a place as `unsupported`, rather than report a place at a guess; `renderPdf` reads no place.",
           "heldBy": "packages/report-render-pdf/src/pdfmake.test.ts"
         },
         {
