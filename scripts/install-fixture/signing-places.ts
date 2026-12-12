@@ -70,6 +70,9 @@ function resolved(mode: 'final' | 'preview'): ResolvedDocument {
   return resolution.document
 }
 
+/** The lease drawn through the packed renderPdfWithPlaces, final or as a preview: what envelope-definition.ts writes an envelope of (0072). */
+export const leaseRendered = (mode: 'final' | 'preview'): Promise<PdfWithPlaces> => renderPdfWithPlaces(resolved(mode), { maxPages: 5 })
+
 export async function placesReported(): Promise<string> {
   if (!validateReport(lease).valid) throw new Error('the lease with two signing places did not validate')
   const footed = validateReport({ ...lease, regions: { ...lease.regions, pageFooter: [place('witness', 'Witness')] } })

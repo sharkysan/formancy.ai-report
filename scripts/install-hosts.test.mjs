@@ -48,6 +48,7 @@ const manifests = new Map([
   ['@formancy/report-server-core', { dependencies: {} }],
   ['@formancy/report-server', { dependencies: { '@formancy/report-ai': '0.1.0', '@formancy/report-server-core': '0.1.0', fastify: '5.12.7' } }],
   ['@formancy/report-client', { dependencies: { '@formancy/report-server-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
+  ['@formancy/report-signing', { dependencies: { '@formancy/report-spec': '0.1.0' } }],
   [
     '@formancy/report-mcp',
     {
@@ -73,11 +74,12 @@ const themes = JSON.parse(readFileSync(new URL('../apps/studio/package.json', im
 describe('the projects the gate installs', () => {
   // A project for every host and both ends of each builder's range; one
   // missing is a host nobody checks.
-  test("are a Node host, the server's, the client's and the MCP's, and each builder at the newest release its peers admit and at their floor", () => {
+  test("are a Node host, the server's, the client's, the envelope writer's and the MCP's, and each builder at the newest release its peers admit and at their floor", () => {
     expect(planProjects(manifests).map(({ name, consumer }) => `${name}: ${consumer}`)).toEqual([
       'node: consume.ts',
       'server: server.ts',
       'client: client.ts',
+      'signing: signing.ts',
       'mcp: mcp.ts',
       'react: react.tsx',
       'react-floor: react.tsx',
@@ -111,8 +113,46 @@ describe('the projects the gate installs', () => {
       '@formancy/report-render-pdf',
       '@formancy/report-runtime',
       '@formancy/report-server-core',
+      '@formancy/report-signing',
       '@formancy/report-spec',
     ])
+  })
+
+  // The envelope writer has a host of its own (0072): the writer and what
+  // it declares, report-spec, and nothing else, so a writer that imported
+  // the renderer it takes a render of, or any package it never declared,
+  // fails there, where the Node host, which installs them all, would pass
+  // it. It is a browser's -- bundled for one, and refused Node's types --
+  // and checked with neither Node's nor the DOM's types, so that a writer
+  // whose declarations named a `Buffer` or a `Blob` fails there. It stays
+  // in the Node host too, beside the renderer, so that the renderer's
+  // result is written as an envelope there, end to end, its type held to
+  // the writer's with skipLibCheck off. Its last step lists the packed
+  // files, so that a tarball carrying the OpenAPI excerpt its tests read
+  // fails.
+  test("install the envelope writer in a host of its own, with report-spec alone and neither Node's types nor the DOM's, and in the Node host beside the renderer", () => {
+    expect(named('signing')?.packages).toEqual(['@formancy/report-signing', '@formancy/report-spec'])
+    expect(named('signing')?.framework).toEqual({})
+    expect(named('signing')?.at).toBeNull()
+    expect(named('signing')?.browser).toBe(true)
+    expect(named('signing')?.tools).not.toHaveProperty(['@types/node'])
+    expect(named('signing')?.tsconfig.content.compilerOptions).toMatchObject({ lib: ['ES2023'], types: [], skipLibCheck: false })
+    expect(named('signing')?.tsconfig.content.include).toEqual(['signing.ts'])
+    expect(named('signing')?.steps.map((step) => step.command.join(' '))).toEqual([
+      'tsc -p tsconfig.signing.json',
+      'node build.mjs --platform browser --exports @formancy/report-signing',
+      'node packed-files.mjs @formancy/report-signing',
+    ])
+    expect(named('node')?.packages).toEqual(expect.arrayContaining(['@formancy/report-signing', '@formancy/report-render-pdf']))
+  })
+
+  // A host planned without what it serves checks nothing, and a Node host
+  // planned without the writer would never write an envelope of a render
+  // the packed renderer drew.
+  test('refuse to plan the envelope writer’s host, and the Node host, without the writer', () => {
+    expect(() => planProjects(new Map([...manifests].filter(([name]) => name !== '@formancy/report-signing')))).toThrow(
+      /@formancy\/report-signing was not packed, so the (signing|node) host/,
+    )
   })
 
   // The server's host is a Node host with the server and what it declares
@@ -206,7 +246,9 @@ describe('the projects the gate installs', () => {
   // guard keyed on the host's own types, one edit giving a browser's host
   // Node's types would also silence it; here that edit fails, and a Node
   // host is never mistaken for a browser's.
-  test("check each browser's host against the DOM's types alone, and every other host against Node's", () => {
+  // The envelope writer's host is a browser's with no DOM either (0072): a
+  // writer runs in a page, a worker or a server alike.
+  test("check each browser's host against the DOM's types alone, the envelope writer's against neither the DOM's nor Node's, and every other host against Node's", () => {
     const projects = planProjects(manifests)
     const browsers = projects.filter((project) => project.browser)
     expect(browsers.map((project) => project.name).sort()).toEqual([
@@ -217,11 +259,13 @@ describe('the projects the gate installs', () => {
       'react-app',
       'react-app-floor',
       'react-floor',
+      'signing',
     ])
     for (const project of projects.filter((each) => each.builder !== null)) expect(project.browser, project.name).toBe(true)
     for (const project of browsers) {
       expect(project.tsconfig.content.compilerOptions.types, project.name).toEqual([])
-      expect(project.tsconfig.content.compilerOptions.lib, project.name).toContain('DOM')
+      if (project.name === 'signing') expect(project.tsconfig.content.compilerOptions.lib).toEqual(['ES2023'])
+      else expect(project.tsconfig.content.compilerOptions.lib, project.name).toContain('DOM')
     }
     for (const project of projects.filter((each) => !each.browser)) expect(project.tsconfig.content.compilerOptions.types, project.name).toEqual(['node'])
   })

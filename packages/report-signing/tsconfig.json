@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // No Node and no browser: an envelope is written in a page, on a server
+    // and in a worker alike, and sent by the host. No @types/node and no DOM,
+    // so a `node:` import, a `fetch` or a `btoa` in src is a compile error
+    // rather than a review finding (0072).
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  // The suite reads the OpenAPI excerpt from fixtures/ and hashes with Node's
+  // crypto, and is checked by tsconfig.test.json.
+  "exclude": ["src/**/*.test.ts"]
+}

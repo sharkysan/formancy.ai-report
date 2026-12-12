@@ -743,6 +743,7 @@ describe('the install plan', () => {
       ['node', null],
       ['server', null],
       ['client', null],
+      ['signing', null],
       ['mcp', null],
       ['react', 'newest'],
       ['react-floor', 'floor'],
@@ -756,7 +757,7 @@ describe('the install plan', () => {
     expect(plan.hosts.find((host) => host.project === 'react-floor').peers).toEqual(
       Object.fromEntries(Object.entries(react).map(([name, range]) => [name, floorOf(range)])),
     )
-    expect(installPlanOf(new Map())).toEqual({ hosts: [], error: '@formancy/report-server was not packed, so the server host has nothing to check' })
+    expect(installPlanOf(new Map())).toEqual({ hosts: [], error: '@formancy/report-signing was not packed, so the node host would be checked without it' })
   })
 })
 

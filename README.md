@@ -33,7 +33,7 @@ Taken by a script from the built Studio and held to the text it shows, as every 
 - **Issue e-invoices**: a Factur-X / ZUGFeRD PDF/A-3b that embeds its EN 16931 XML, or an XRechnung 3.0 whose XML your application takes and sends; Report sends nothing. Mustang and KoSIT's validator judge the repository's e-invoice XML, and veraPDF and Mustang its Factur-X PDFs. France is not claimed ([0027](./docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md), [0031](./docs/decisions/0031-an-e-invoice-is-drawn-as-a-pdf-a-3b-that-embeds-its-xml.md), [0038](./docs/decisions/0038-a-reports-e-invoice-may-be-an-xrechnung-3-0-whose-xml-a-host-takes-and-whose-pdf-is-its-labelled-copy.md)).
 - **Archive as PDF/A-2b** any report that is no e-invoice, where your application asks; what a PDF/A cannot hold -- a CMYK JPEG, an SVG past its bounds, a title holding `&`, `<` or `>` -- is refused at that render ([0057](./docs/decisions/0057-a-report-that-is-no-e-invoice-is-drawn-as-a-pdf-a-2b-where-the-host-asks-for-one.md)).
 - **Chart it**: bar, line and pie charts of the detail rows, totalled as the tables are and laid out by Apache ECharts, not yet in the builders' palettes ([0052](./docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).
-- **Mark where to sign**: a signing place says where a signer, by a role your application maps to a person, signs or dates, and the renderer says where each place landed on the PDF it drew -- its page, that page's size and its box -- beside the PDF's digest, for an envelope your application sends; not yet in the builders' palettes, and refused in an e-invoice and in a Word file ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+- **Mark where to sign, and write what a signing service takes**: a signing place says where a signer, by a role your application maps to a person, signs or dates, and the renderer says where each place landed on the PDF it drew -- its page, that page's size and its box -- beside the PDF's digest; not yet in the builders' palettes, and refused in an e-invoice and in a Word file. That render is written as an envelope definition for the Docusign™ eSignature REST API v2.1, which your application posts with its own account: Report holds no account and sends nothing, and no test has sent an envelope yet ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md), [0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)). Docusign is a trademark of Docusign, Inc., which does not sponsor or endorse Formancy Report.
 - **One template, several languages**: a render prints in the one it names, and a word missing there refuses it ([0063](./docs/decisions/0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md)).
 - **Translate with a model you choose, reviewed word by word**: your application gives the editor its model, the model is asked for the words a language lacks and nothing else, and its answer, held to the format and the compiler, is a table in either builder of a word a row beside where it prints; a person accepts the words they can vouch for and applies them as one undo step, and nothing reaches the report before. Where your page may call no model, as the Studio may not, the model is a relay: a person copies the request into a chat of their own, the builder saying what leaves with it, and pastes the answer back, which is read as any model's ([0087](./docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md), [0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), [0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 - **Lay it out**: several tables over one list of lines, group headers kept with their rows, a first page of its own, text set above or below the line, fonts your application approves, pinned by digest, and SVG logos made of shapes alone -- no text, no embedded picture ([0062](./docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md), [0060](./docs/decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md), [0061](./docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md), [0043](./docs/decisions/0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md), [0030](./docs/decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
@@ -79,7 +79,7 @@ writes
 Every starter's page, the invoice in four languages and the euro invoice
 from six countries are in [What the starters print](./docs/starters.md).
 
-> **Status, 11 December 2026:** 0.3.0, a developer preview, is published
+> **Status, 12 December 2026:** 0.3.0, a developer preview, is published
 > on npm, and [its release](https://github.com/sharkysan/formancy.ai-report/releases/tag/v0.3.0)
 > carries the report of the run that gated it.
 > What 0.3.0 holds and leaves out is
@@ -107,6 +107,10 @@ from six countries are in [What the starters print](./docs/starters.md).
 > and signing places, whose renderer says where each landed on the PDF
 > it drew
 > ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)),
+> and `@formancy/report-signing`, which writes such a render as the
+> envelope a signing service takes, and which no release has published
+> yet nor any test sent
+> ([0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)),
 > and a formancy form's photos and drawn signature printed in a report's
 > header, each photo from the bytes your application hands over
 > ([0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)). The
@@ -212,7 +216,7 @@ Every picture in this section is taken by `node scripts/pictures.mjs`, in Chromi
 
 ## How it fits together
 
-![A hand-drawn sketch of Formancy Report's packages on a dark background, in four columns, Edit, Print, Data in and Serve: the Studio and the product pages at the top; the MCP server for a coding agent below them; the builders, the two renderers, the test support, the form bridge, the data provider, the server and its client below that; then report-builder-core, report-runtime and report-server-core; report-ai, the model's turn; report-core; and report-spec and report-documents at the bottom. The editing column is violet, the printing column teal, and what is never published is dashed](docs/images/architecture.svg)
+![A hand-drawn sketch of Formancy Report's packages on a dark background, in four columns, Edit, Print, Data in and Serve: the Studio and the product pages at the top; the MCP server for a coding agent below them; the builders, the two renderers, the test support, the form bridge, the data provider, the server and its client, and the envelope writer below that; then report-builder-core, report-runtime and report-server-core; report-ai, the model's turn; report-core; and report-spec and report-documents at the bottom. The editing column is violet, the printing column teal, and what is never published is dashed](docs/images/architecture.svg)
 
 A report is a document of its own, versioned and validated by
 `report-spec`. `report-core` changes it by commands with undo, and both
@@ -254,9 +258,17 @@ A report that marks where its signers sign is rendered by
 `renderPdfWithPlaces` from the same package, the one render: it returns
 `{ pdf, places, digest }`, the bytes `renderPdf` writes, every place of a
 final render with its page, that page's size and its box in points from
-the page's top-left corner, and the PDF's SHA-256, which an envelope for
-a signing service is written from
+the page's top-left corner, and the PDF's SHA-256
 ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+`envelopeDefinition`, from `@formancy/report-signing`, writes that result
+and the person your application names for each role as the body of the
+request that creates an envelope through the eSignature REST API, which
+your application posts with its own account and token, the render as
+`renderPdfWithPlaces` returned it; it refuses a preview, a PDF changed
+after the render while its digest is kept, and a role without its signer,
+and sends nothing
+([0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
+[the guide's section 8](./docs/getting-started.md#8-write-the-quotations-envelope-for-signing)).
 
 ## Packages
 
@@ -269,6 +281,7 @@ a signing service is written from
 | [`@formancy/report-runtime`](./packages/report-runtime/README.md) | Resolves a report against its data into a renderer-neutral document, every value decided once, and writes an e-invoice's XML |
 | [`@formancy/report-render-pdf`](./packages/report-render-pdf/README.md) | Draws that document with pdfmake, in Node and in a browser, or refuses it whole |
 | [`@formancy/report-render-docx`](./packages/report-render-docx/README.md) | Writes that document as a Word file, the same bytes for the same document, and refuses what belongs to its PDF |
+| [`@formancy/report-signing`](./packages/report-signing/README.md) | Writes a final render and the places it reports as the envelope a signing service takes, which your application posts with its own account; sends nothing |
 | [`@formancy/report-data-provider`](./packages/report-data-provider/README.md) | Reads a report's data from a Formancy Data 0.5.0 server, best-effort |
 | [`@formancy/report-forms`](./packages/report-forms/README.md) | Reads a formancy form's submissions against the version that collected each, its photos and its drawn signature as images, starts a report from a version, and reviews a new one |
 | [`@formancy/report-server-core`](./packages/report-server-core/README.md) | Who may do what to a tenant's reports, the wire, and the use cases for drafts, images and the model; no framework, no Node |

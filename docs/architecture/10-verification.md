@@ -217,6 +217,22 @@ is held to the PDF it returned, never to the content it handed pdfmake
 | The Word writer: a place refused as `unsupported`, naming it, in the body and in a column of a kept block, before what follows it | `report-render-docx/src/refusals.test.ts`; `report-corpus/src/check-docx.test.ts` for `wordRefusal` |
 | The packed packages | The install gate's `scripts/install-fixture/signing-places.ts`: a lease validated and one in the page footer refused, its final render through `renderPdfWithPlaces` the bytes `renderPdf` draws, named by the SHA-256 Node computes, both places on page 1 side by side, and its preview none |
 
+**An envelope, held to the API's own file and to the render it was
+written of.** No account is opened and nothing is sent, so the envelope
+a signing service takes is held by its writer's tests, by an excerpt of
+the service's OpenAPI file, and by the install gate, which writes the
+envelope of a render the packed renderer drew; whether the service
+accepts it, and where it draws each tab, is a check by hand that 0072
+leaves to the owner
+([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)):
+
+| Where | What holds it |
+|---|---|
+| The writer: each part exactly, the message and the `clientUserId` left out where not given; every corner rounded to the nearest whole point; one recipient per role in the order of its first place; each refusal by its code, its message naming a role and a limit and quoting none of the host's names, addresses, ids, places' ids or keys no place names, a render typed by hand with no box, a box past its page, no signers or a PDF that is no bytes among them; a PDF changed with its digest computed again, and a place on a page the PDF does not have, written, which the digest cannot see; every bound at itself and one past it, an astral character counting two; the routing orders written and refused; a body of exactly `MAX_ENVELOPE_BYTES`, `MAX_REQUEST_BYTES` less `HEADER_HEADROOM_BYTES`, written and one byte more refused; the PDF's very bytes, at each length modulo three, in the base64 | `report-signing/src/envelope-definition.test.ts` |
+| A mark report-spec adds, which the table typed by every mark refuses to compile without: one the table lacks at run time refused as `invalid-place`, never written as a Date Signed tab | `report-signing/src/marks.test.ts`, over a report-spec whose `SIGNING_MARKS` has a third mark |
+| The API's shapes: every property the writer writes, and only those, a property of its definition in the excerpt, of the type the excerpt states, a body of the wrong shapes found; the source the excerpt records, the commit and the SHA-256 of the file it was cut from, and the MIT notice by its SHA-256. That the excerpt's properties are the file's is review's, and was done on 12 December 2026 | `report-signing/src/openapi.test.ts`, over `report-signing/fixtures/openapi/` |
+| The packed packages | The install gate's `signing` host, the packed writer and report-spec alone, type-checked with neither the DOM's types nor Node's, bundled for a browser, and its tarball holding no file beside its manifest, its README, its licence files and its built files (`scripts/install-fixture/signing.ts`, `packed-files.mjs`); in the Node host, `scripts/install-fixture/envelope-definition.ts`: the lease of `signing-places.ts` drawn by the packed renderer, its result typed as the writer's, written, parsed, its document decoded to the very bytes and each tab at its place, and its preview refused as `no-place`; and the guide's section 8, run with its output held |
+
 **The firm's mark, on every page that prints it.** Which reports carry it
 is stated in the corpus's test, never read from the starters, and where it
 prints is read off the PDF the engine produced

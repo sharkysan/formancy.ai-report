@@ -3339,6 +3339,48 @@
         }
       ]
     },
+    "0072": {
+      "reviewed": "sha256:2f5ff87dda209f8d570a82a0ff77b5c43e0d6bd661abbf0eb85bbe16e5c5ff90",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "No test sends an envelope: whether the signing service accepts the body `envelopeDefinition` writes, where it draws each tab within its place and what it does to the PDF are unknown until a check by hand with an account, which 0072 places before the release that ships the writer."
+        },
+        {
+          "area": "rendering",
+          "says": "A tab stands at its place's top-left corner rounded to the nearest whole point, up to half a point off, with no scale, no size and none of the service's recommended adjustments, and a Date Signed tab prints the date in the service's face, size and format, not the report's.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A PDF of more than about 26 MB is refused as `too-large`, since its base64 inside the body passes the 35,651,584 bytes the service takes in one request less 64 KiB kept for the request's headers, a room chosen and not measured, and the writer writes no other way to send it.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "Every length is counted in UTF-16 code units, and the email rule and a routing order from 1 to 100 are the writer's own, so a name, an address or an order the service would take may be refused.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The render's digest shows only that its PDF is the one it named: a host that changes the PDF and computes its digest again sends tabs where the old pages put them, and a place on a page the PDF does not have is written, since the writer reads no PDF, so a host hands the render over as `renderPdfWithPlaces` returned it.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "The whole PDF, every name it prints and every picture in it, goes to the signing service and is kept where the host's account is, and a document completed there is signed under the service's certificate, not the host's."
+        },
+        {
+          "area": "licence",
+          "says": "Sending an envelope needs the host's own account with the signing service, a paid or partner production account for an integration key in production, under the host's own agreements with the service, and Report holds none of it."
+        },
+        {
+          "area": "testing",
+          "says": "The writer's shapes are held to an excerpt of the service's OpenAPI file at one commit, without its descriptions, its MIT notice beside it; a change to the API is noticed only when a person reads it again and moves the excerpt.",
+          "heldBy": "packages/report-signing/src/openapi.test.ts"
+        }
+      ]
+    },
     "0074": {
       "reviewed": "sha256:acb7b511c946ba661d1fba8fe228732e773398c45965202df0cd58e032ef37d7",
       "limitations": [

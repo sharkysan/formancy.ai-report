@@ -1,0 +1,165 @@
+{
+  "source": {
+    "repository": "https://github.com/docusign/OpenAPI-Specifications",
+    "commit": "22a381c4e956b7cd18fb61a98590e859225df717",
+    "file": "esignature.rest.swagger-v2.1.json",
+    "sha256": "77f1998c313d69701eca52cb80e860c2a4b7e97bdceea11fd0427f9405f06c2e",
+    "swagger": "2.0",
+    "info": {
+      "title": "Docusign eSignature REST API",
+      "version": "v2.1"
+    },
+    "host": "www.docusign.net",
+    "basePath": "/restapi"
+  },
+  "paths": {
+    "/v2.1/accounts/{accountId}/envelopes": {
+      "post": {
+        "operationId": "Envelopes_PostEnvelopes",
+        "parameters": [
+          {
+            "name": "envelopeDefinition",
+            "in": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/envelopeDefinition"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "dateSigned": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string"
+        },
+        "pageNumber": {
+          "type": "string"
+        },
+        "tabLabel": {
+          "type": "string"
+        },
+        "xPosition": {
+          "type": "string"
+        },
+        "yPosition": {
+          "type": "string"
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "documentBase64": {
+          "type": "string"
+        },
+        "documentId": {
+          "type": "string"
+        },
+        "fileExtension": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "envelopeDefinition": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/document"
+          }
+        },
+        "emailBlurb": {
+          "type": "string"
+        },
+        "emailSubject": {
+          "type": "string"
+        },
+        "recipients": {
+          "$ref": "#/definitions/EnvelopeRecipients"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "signer": {
+      "type": "object",
+      "properties": {
+        "clientUserId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "recipientId": {
+          "type": "string"
+        },
+        "routingOrder": {
+          "type": "string"
+        },
+        "tabs": {
+          "$ref": "#/definitions/EnvelopeRecipientTabs"
+        }
+      }
+    },
+    "signHere": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string"
+        },
+        "pageNumber": {
+          "type": "string"
+        },
+        "tabLabel": {
+          "type": "string"
+        },
+        "xPosition": {
+          "type": "string"
+        },
+        "yPosition": {
+          "type": "string"
+        }
+      }
+    },
+    "EnvelopeRecipients": {
+      "type": "object",
+      "properties": {
+        "signers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/signer"
+          }
+        }
+      }
+    },
+    "EnvelopeRecipientTabs": {
+      "type": "object",
+      "properties": {
+        "dateSignedTabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/dateSigned"
+          }
+        },
+        "signHereTabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/signHere"
+          }
+        }
+      }
+    }
+  }
+}
