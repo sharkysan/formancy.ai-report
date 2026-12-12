@@ -3339,6 +3339,31 @@
         }
       ]
     },
+    "0073": {
+      "reviewed": "sha256:7b4d19989ff660288dc1fff31e654a8c4371362b448376d6996345ca4cb58530",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The Studio opens the flat handover as a finished starter and shows no draft, no command and no form version reviewed: the review of the form’s second version is shown on the PDF in report-forms’ tests alone, until a record of its own puts it in the builders.",
+          "heldBy": "packages/report-forms/src/review-pdf.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The flat handover has no Word file, refused in either render for the owner’s place to sign (0071), and the e-invoice gate draws no PDF/A-3b variant of it, nor of any starter that marks a place, which the renderer refuses beside an e-invoice.",
+          "heldBy": "packages/report-render-docx/src/starters.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The handover’s room prints in each group’s heading and again on each row, as the generator wrote its table, and a defect’s own photo, which the form’s second version collects, prints nowhere, since no component prints a row’s image (0070).",
+          "heldBy": "packages/report-render-pdf/src/flat-handover.test.ts"
+        },
+        {
+          "area": "release",
+          "says": "The handover’s flat, address, people and defects are invented, its photos are made in code and show nothing of a flat, and it declares no translation, so the form’s English labels print in no render of it.",
+          "heldBy": "packages/report-corpus/src/forms/flat-handover.test.ts"
+        }
+      ]
+    },
     "0074": {
       "reviewed": "sha256:acb7b511c946ba661d1fba8fe228732e773398c45965202df0cd58e032ef37d7",
       "limitations": [

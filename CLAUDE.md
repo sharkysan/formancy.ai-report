@@ -841,6 +841,13 @@ invoices by a QR-bill in the customer's language
 the monthly sales report, whose bar chart and pie print the totals its
 one table of the same lines prints (`starters/sales-report.ts`,
 [0067](docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md)),
+the flat handover, the draft the generator writes of the corpus's
+handover form's version 1 finished by report-core commands held as data,
+`HANDOVER_FINISH`, its defects grouped by room, the tenant's mark and
+photos the bridge read, and a place for the owner to sign and date, held
+to the generator, report-core and the bridge in report-forms'
+`starter.test.ts` (`forms/flat-handover.ts`, `starters/flat-handover.ts`,
+[0073](docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)),
 `offLine`, the rule a run set off the line is read into its line by,
 which the renderer's tests' line reader takes,
 `readDocx`, which reads a Word file back by a zip walk and a closed

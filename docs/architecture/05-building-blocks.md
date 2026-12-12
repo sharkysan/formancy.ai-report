@@ -70,10 +70,10 @@ L0     report-documents        the one PDF reader: read whole or refused · the 
 beside report-corpus           private test support: the fixtures, the PDF reader and its
                                checks, readCodes, an SVG's drawings and their ink, a chart's
                                clip, marks and words, a reader of a PDF's objects and its
-                               XMP, the starters and samples, a formancy form in two
-                               versions, its submissions and a report generated from it, a
-                               reader of the e-invoice's XML, a reader of a Word file and
-                               its checks; over the runtime
+                               XMP, the starters and samples, two formancy forms in
+                               versions, their submissions and the reports generated from
+                               them, a reader of the e-invoice's XML, a reader of a Word
+                               file and its checks; over the runtime
 ```
 
 Each row's three middle columns are its manifest's: what it depends on
@@ -639,7 +639,9 @@ its regions from the document's `firstPageHeader` (`ExpectedFirstPage`),
 and `check-page.ts`'s `regionsOn` reads page 1 by its own header and every
 other page by the page header, a line of the other header on a page found
 wherever it stands
-([0060](../decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md)).
+([0060](../decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md)),
+exported for the renderer's test of the flat handover's headers
+([0073](../decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
 `expectation` expects a PNG or a JPEG drawn `contain` at the size its
 pixels scale to in its box, read by report-spec's `imageHeader`, as
 `drawn`, which `check-layout.ts` holds the page's image to, its box kept
@@ -705,6 +707,21 @@ by product line and a pie by region beside one table of the same lines
 grouped by the bar chart's category, every total to the centime, and its
 letterhead in page 1's own header
 ([0067](../decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md)).
+A starter is generated from a formancy form and finished by commands
+([0073](../decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)):
+the flat handover (`starters/flat-handover.ts`), the draft
+`generateReport` writes of version 1 of the corpus's handover form
+(`forms/flat-handover.ts`: two versions, the second renaming the room,
+declared, and adding a photo to each defect's row, a submission of each,
+and its photos' stored bytes, `handoverFile`), with `HANDOVER_FINISH`, a
+list of report-core commands held as data, applied in one batch: its
+defects sorted and grouped by room, each heading kept with two rows,
+page 1's own header and a running one from page 2, and a place for the
+owner to sign and one to date under the tenant's mark. Its report, data
+and images are what the generator, report-core and the bridge write,
+held to them by report-forms' `starter.test.ts`, as the site visit's
+draft is; `HANDOVER_IMAGES`, the mark's SVG and the three photos the
+bridge wrote, join `STARTER_IMAGES`.
 `starters/logo.ts` holds the firm's mark, `LOGO`: the corpus's
 `SVG_MARK`, named by the digest of its bytes as an approved asset is, and
 `LETTERHEAD`, the mark 15 mm square and the gap under it, which the

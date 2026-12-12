@@ -6,7 +6,10 @@
   *Left to the user* on 17 November 2026 ("do it, word first"): a flat's
   handover, and the Studio showing no form version reviewed until a record
   of its own. Numbered while 0067, 0068 and 0069 were held by branches not
-  yet merged; 0069 is held still, for a workbook's export. It prints
+  yet merged; 0067 and 0068 have merged since, and 0069, a workbook's
+  export, is not built. Built on 12 December 2026: what the build read
+  where this record was silent, and the details it read otherwise, are
+  under *What the build read*, at the end of the decision. It prints
   what
   [0070](0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md),
   [0059](0059-a-group-header-is-kept-on-its-page-with-as-many-of-its-groups-first-rows-as-the-report-states-or-as-fit.md),
@@ -18,81 +21,135 @@
   reviews.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
-- **Verified by:** written at design, before the code. Each test below is
-  to be written first and watched failing. This list is then rewritten
-  with what was seen, as 0066's is.
-  - **The form.** report-corpus's new `src/forms/flat-handover.test.ts`:
-    - Both versions are valid to the pinned `@formancy/spec`.
-    - Version 2 differs from version 1 by the declared rename and the
-      added photo alone, as formancy's `diffSchemas` reads them.
-    - Each submission's answers are of its own version's shapes.
-    - Its photos' bytes are two PNGs of different pixel sizes and a JPEG,
-      each of its stored size. The JPEG is upright, and carries an
-      invented Exif position and an XMP packet.
-    - Its mark's points stand inside the box.
+- **Verified by:**
+  - **The form.** report-corpus's `src/forms/flat-handover.test.ts`
+    holds version 2 to version 1 with the room renamed back and the row's
+    photo taken out, the rename declared by `renamedFrom`; each
+    submission's answers to its own version's keys, the first holding
+    more than fifteen defects out of the order of their references; the
+    photos' stored bytes to two PNGs of 64 by 48 and 48 by 64 pixels and
+    a JPEG of 48 by 32, upright, carrying an Exif GPS block and an XMP
+    packet, each of its stored size; and the mark's points to whole
+    numbers inside its 600 by 200 box. That both versions are valid to
+    the pinned `@formancy/spec`, and differ by the rename and the photo
+    as `diffSchemas` reads them, is held in report-forms, which depends
+    on formancy (below).
   - **Generated, then finished, then read.** report-forms'
-    `starter.test.ts`, since the corpus cannot import the bridge (the
-    bridge's tests import the corpus):
-    - **The report.** The generator's draft of version 1, named by its
-      hash, with the corpus's `HANDOVER_FINISH` applied by report-core in
-      one batch, is the starter's JSON exactly. So a change to the
-      generator shows here. The draft's notes are the ones this record
-      expects.
-    - **The data and the images.** The corpus's version-1 submission is
-      read through the bridge, with the corpus's file lookup handing over
-      the photos. The read's `data` is the starter's data exactly. Its
-      `images` -- the mark's SVG bytes, and each photo's digest, media
-      type and bytes -- are the corpus's `STARTER_IMAGES` entries for the
-      starter. So the corpus's copy of the mark and of the photos cannot
-      drift from what the bridge writes.
-  - **The starter.** `src/starters/flat-handover.test.ts`:
-    - its table grouped by room, keeping two rows;
-    - page 1's own header and the page header;
-    - two places of the role `owner`, a signature and a date;
-    - the report valid and opening with no diagnostic;
-    - its own data resolving in a final render with no warning.
-    `starters.test.ts` and `report-size.test.ts` hold it beside the
-    others.
-  - **On the PDF (0003).** report-render-pdf's new `flat-handover.test.ts`:
-    - **The defects** line by line, by the corpus's `verify`, grouped by
-      room.
-    - **The headings kept.** Each room's heading stands on the page of
-      its first two rows. The one that would stand at page 1's foot is
-      moved with them.
-    - **The headers.** Page 1's own header on page 1, and the running
-      header on page 2 alone (`regionsOn`).
-    - **The tenant's mark.** It is held to the answer's strokes, subpath
-      by subpath, as 0070's case holds one, and nothing is painted in the
-      band around it (`verifyInk`).
-    - **The photos.** The three photos are image objects at their boxes,
-      each known by its pixel size. The JPEG's stream is the bridge's
-      bytes, with no position in them (`readPdfObjects`). Their count's
-      line prints.
-    - **The owner's places.** The two places, reported by
-      `renderPdfWithPlaces`, are held to their rules and their captions
-      by `check-places.ts` on the last page.
-    - **Variants.** A typed signature prints the name and no drawing. A
-      submission of two photos prints two, and no empty box.
-    `pictures.test.ts`, `pdfa-2b.test.ts` and `languages.test.ts` take
-    it as they take every starter.
-  - **The review, on the PDF.** report-forms' `review-pdf.test.ts`:
-    - A version-2 handover is refused, naming the room's field and
-      version 2's hash.
-    - `reviewFormVersion` offers the declared rename first, labelled
-      declared. It says the added photo and follows nothing of it.
-    - The rename is applied as one batch, and the same handover prints
-      with version 2's labels and the same rooms.
-  - **The builders and the Studio.** `parity.test.tsx`, `journey.test.tsx`,
-    `preview/pipeline.test.ts` and the picker's labels. The browser gate,
-    and the README's pictures retaken by `node scripts/pictures.mjs`.
-  - **The e-invoice gate.** No PDF/A-3b variant, since the renderer
-    refuses a place beside an e-invoice (0071). The PDF/A-2b plan, which
-    takes every starter that is no e-invoice, has veraPDF judge it: the
-    mark's SVG, the photos and the places' rules among what the validator
-    reads. It is recorded with `--record`.
-  - **The Word writer.** Whichever of this record and 0068 merges second
-    names the starter in 0068's `starters.test.ts` as refused, for its
-    places (0071).
+    `src/starter.test.ts`, three cases: both versions valid and
+    `diffSchemas` of them one declared rename and one added field; the
+    draft `generateReport` writes of version 1 with `HANDOVER_FINISH`
+    applied by report-core's `batch` the starter's report to its hash,
+    the draft's notes the six this build expects, the fields always
+    present, the integer and the two decimals, and the signature drawn
+    or typed; and the version-1 submission read through the bridge, the
+    corpus's `handoverFile` handing over the photos, its `data` the
+    starter's exactly and its `images` the corpus's `HANDOVER_IMAGES`,
+    the mark's SVG and each photo's digest, media type and bytes.
+  - **The starter.** report-corpus's `src/starters/flat-handover.test.ts`:
+    the table sorted by reference and grouped by room, each heading kept
+    with two rows; the title and the flat in page 1's own header, and a
+    running header naming the flat and the page; two places of the role
+    `owner`, a signature and a date, side by side in columns under the
+    tenant's mark; the report valid, opening with no diagnostic; its
+    own data resolved in a final render with no warning, the source
+    naming the version-1 submission and its form's hash; and its images
+    among `STARTER_IMAGES`. `starters.test.ts` holds the thirteen
+    starters by id, the handover last; `logo.test.ts` holds it among the
+    reports that are no firm's letter and declare no mark;
+    `report-size.test.ts` holds it to `MAX_REPORT_BYTES` and `MAX_WORDS`
+    with every starter.
+  - **On the PDF (0003).** report-render-pdf's `src/flat-handover.test.ts`,
+    seven cases: every defect once by the corpus's `verify`, each row
+    known by its reference, under its room's heading, the rooms in the
+    order a `de-CH` collator gives them and each room's defects by
+    reference; each room's heading on the page of its first two rows,
+    the bedroom's moved with them to page 2, where kept with one it
+    would stand at page 1's foot; page 1's own header on page 1 and the
+    running header, "Seite 2" among it, on page 2 alone (`regionsOn`);
+    the tenant's mark held to the answer's strokes subpath by subpath
+    within 0.01 pt, and `verifyInk` finding no ink in the band around
+    it; the three photos as image objects at the boxes `contain` gives
+    them, 64 by 48 and 48 by 64 as FlateDecode and 48 by 32 as
+    DCTDecode, the JPEG's stream the bridge's bytes with no APP1 segment,
+    no GPS and no XMP in it (`readPdfObjects`), under "Fotos: 3"; the
+    owner's two places, reported by `renderPdfWithPlaces`, held to their
+    rules and captions by `placeProblems` on the last page, under the
+    mark; and a typed signature printing the name and no drawing, and a
+    submission of two photos printing two, the next line within a tenth
+    of a photo's box of their foot. `pictures.test.ts`, `pdfa-2b.test.ts`
+    and `languages.test.ts` take it as they take every starter; its
+    picture, page 2, is `docs/images/starter-flat-handover.png`.
+  - **The review, on the PDF.** report-forms' `src/review-pdf.test.ts`: a
+    version-2 handover refused as `version-lacks-field` at the room's
+    binding, the message naming the room and version 2's hash; the
+    review `blocked`, the room's item `field.renamed` offering the
+    declared rename first, then printing nothing and removing, and the
+    photo's item `field.added`, blocking nothing and offering nothing;
+    the blocking items' first resolutions applied as one `batch` against
+    the review's `reportHash`, the review then `review` with the photo's
+    item alone; the same handover printed, its rooms in version 2's
+    words, "Fotos: 2" and one page, by `verify`, its manifest naming
+    version 2; a version-1 handover still reading the starter's detail;
+    and one undo back to the review's `reportHash`.
+  - **The builders and the Studio.** The Studio's
+    `src/starters/starters.test.ts` and `src/studio.test.tsx` hold the
+    picker's labels, "Flat handover" last before Blank;
+    `src/preview/pipeline.test.ts` prints it through the browser entry,
+    "Wohnungsübergabe" among its text, and its Word file refused, in
+    either render, naming `owner-signature`; `src/journey.test.tsx`
+    previews it in both builders and renders it final, the Preview
+    saying why it has no Word file; `src/parity.test.tsx` walks it in
+    both builders in three languages. The browser gate walks it in
+    Chromium in both builders and holds its Preview's page 2 to
+    `docs/images/pictures.json`, its 16 lines and its drawings. On 12
+    December 2026, on Windows 11 in Chromium as `scripts/browsers.mjs`
+    launches it, a whole run passed: 8,321 checks over its thirteen
+    passes, the journey in eight of them, none failing. The README's
+    Studio pictures were retaken by `node scripts/pictures.mjs`, their
+    records naming the new option, the Angular builder's picture's bytes
+    changed and the others' not, and `test:pictures` walked all eleven
+    scenes.
+  - **The e-invoice gate.** `scripts/e-invoice/pdf-corpus.mjs`'s
+    `variantProblems` refuses a PDF/A-3b variant of a starter that marks
+    a place to sign, which the gate derives from the starter's report,
+    and draws none of the handover; the PDF/A-2b plan draws it as
+    `pdfa-2b-flat-handover.pdf`, which veraPDF accepts. Recorded with
+    `--record` on 12 December 2026 on Zulu 25.0.4.1, every other file
+    at the digest it had, and run again without it: 170.1 s in all,
+    Mustang 137.9 s, as the gate printed them. CI runs it on Java 17.
+  - **The Word writer.** report-render-docx's `src/starters.test.ts`
+    names the handover refused in both renders, the subject its first
+    place, `owner-signature`, and derives the starters the table names
+    as refused: the e-invoices and the starters that mark a place.
+    `samples/` holds its PDF and the writer's sentence in place of a
+    Word file, `scripts/samples.mjs` naming its "2 places to sign".
+  - **Seen failing, on 12 December 2026**, each before the code it holds
+    or with it taken out and put back:
+    - the corpus's two `flat-handover.test.ts` files before the form and
+      the starter existed, by their imports; `starters.test.ts` with twelve
+      ids and `logo.test.ts` with the handover unnamed;
+    - report-forms' `starter.test.ts` with the rename's `renamedFrom`
+      taken out, three differences where two were held, and the mark's
+      stroke written wider, the bridge's images no longer the corpus's;
+      with the commands' keep made three, the hash case;
+    - `review-pdf.test.ts` with the rename undeclared, the room's item
+      read as removed; and before the photos in columns were stated,
+      the corpus's expectation reading no image there;
+    - the renderer's `flat-handover.test.ts` with the starter broken six
+      ways at once -- the keep one row, the sort taken out, one point of
+      the mark moved, the JPEG's written bytes the stored ones, one place
+      signed by the tenant, page 1's own header taken out -- six of its
+      seven cases; and with the photos' and the signature's conditions
+      taken out, the variants' case, an empty box 177 pt tall after two
+      photos;
+    - report-render-docx's `starters.test.ts` without the handover's row,
+      four cases;
+    - `scripts/e-invoice/pdf-corpus.test.mjs`'s case before
+      `variantProblems` took places, and the gate's tests before the run
+      was recorded;
+    - the Studio's picker test without "Flat handover"; and
+      `scripts/samples.test.mjs`'s case before `holdingsOf` named places
+      to sign.
 
 ## Context
 
@@ -180,6 +237,63 @@ added photo without following it, since a row prints no image (0070).
 **The Studio** opens it as a starter, last in the picker. Its Preview
 draws the mark, the photos and the places as the PDF does. It shows no
 draft, no command and no review. Nothing sends.
+
+**What the build read.** Where this record was silent the build took the
+reading that refuses. Where it read a detail otherwise than the record,
+it says why. Each is held by the test it names.
+
+- **Formancy's checks stand in report-forms.** The record put both
+  versions' validity and `diffSchemas` in the corpus's form test. The
+  corpus does not depend on `@formancy/spec`, and taking it for one test
+  would be a second place the pin is read; report-forms depends on it at
+  the exact release, so its `starter.test.ts` holds both. The corpus's
+  test holds the difference by its own reading: version 2 with the room
+  renamed back and the photo taken out is version 1.
+- **"Applied in one batch"** is one report-core `batch` of the first
+  resolution of every item that blocks, the declared rename, against the
+  review's `reportHash`: one undo step back to the report the review was
+  computed for (`review-pdf.test.ts`). An item that blocks nothing is
+  applied in no batch.
+- **The room's column stays.** The generator writes the room as a column
+  of the defects' table, and "nothing else is changed by hand" is read
+  as written: the room prints in its heading and again on each row. A
+  command that took the column out would be a change the record did not
+  decide.
+- **The heading moved with its rows is the bedroom's.** The data is
+  written so that, kept with one row, the bedroom's heading and its
+  first row stand at page 1's foot, and kept with two, the heading
+  stands with its first two rows on page 2 (the renderer's
+  `flat-handover.test.ts`).
+- **The PDF/A-3b variant is refused, not left out.** The gate's
+  `variantProblems` refuses a PDF/A-3b variant of any starter that marks
+  a place to sign, read from its report by report-spec's walk, rather
+  than the gate leaving the handover out by its id: a later starter with
+  a place is held the same (`pdf-corpus.test.mjs`).
+- **The Word file is refused in both renders**, naming the first place in
+  document order, `owner-signature`, as 0071's writer does.
+  report-render-docx's table of starters derives the ones it names
+  refused, the e-invoices and the starters that mark a place, rather
+  than listing them, and `samples/` gives the writer's sentence in place
+  of the file.
+- **Two copies of the expectation, put back in step.** report-render-pdf's
+  test copy of the corpus's expectation (`src/testing/documents.ts`) did
+  not give a photo fitted by `contain` the size it is drawn at, which the
+  corpus's has since 0070; the handover's photos found it, and it now
+  reads the image's header as the corpus's does. The corpus exports
+  `regionsOn`, which held the headers of 0060's starters within it alone.
+- **The photos in columns are stated in the review's case.** The corpus's
+  `expectation` flattens a block kept together and no columns, so it
+  expects no image in the photos' columns; `review-pdf.test.ts` states
+  the images from the document with its columns lifted, as the renderer's
+  test copy does, and the corpus's reading is left as it is.
+- **`HANDOVER_FINISH` is typed by report-core's `StepDescriptor`**,
+  imported for its type alone from a devDependency the corpus held
+  already; its build writes the type into its declarations, and nothing
+  of report-core runs in it.
+- **The samples name its places.** `scripts/samples.mjs`'s `holdingsOf`
+  names "2 places to sign" among what a PDF holds, so that the row whose
+  Word file is refused says what it is refused for
+  (`scripts/samples.test.mjs`).
 
 ## Consequences
 

@@ -993,6 +993,15 @@ the table; each slice by the turn it sweeps, its legend entry its region's
 total and its share rounded once; and its letterhead on page 1 alone and
 its running header from page 2
 ([0067](../../docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md)).
+`flat-handover.test.ts` proves the flat handover, generated from a
+formancy form and finished by commands: every defect under its room's
+heading, the bedroom's heading moved to page 2 with its first two rows,
+page 1's own header and the running header, the tenant's mark subpath by
+subpath with no ink around it, each photo an image object at its box, the
+JPEG the bridge's bytes with no position in them, and the owner's two
+places as `renderPdfWithPlaces` reports them; and a typed signature, and
+two photos where three were taken
+([0073](../../docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
 `samples.test.ts` does the same for the corpus's invoice samples,
 the invoice in German, French, Italian and English: one page each, its
 totals in its locale's format, its slip's headings in its language and in

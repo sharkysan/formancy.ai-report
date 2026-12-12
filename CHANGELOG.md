@@ -10,6 +10,45 @@ later.
 
 ## Unreleased
 
+**A flat's handover is a starter generated from a formancy form and
+finished by commands**
+([0073](docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
+0070 printed a form's photos and its drawn signature, and 0071 marked
+where a report is signed, and no starter printed either; the one starter
+from a form, the site visit, is the generator's draft as it stands, so a
+person never saw a draft finished. Every existing starter is unchanged.
+- **The form**, the corpus's `forms/flat-handover.ts`: a handover of an
+  invented flat in two versions, the second renaming the room `space`,
+  declared, and adding a photo to each defect's row; a submission of each,
+  the first with three photos made in code, two PNGs and an upright JPEG
+  that carries an invented position, and a tenant's mark of three
+  strokes.
+- **The starter**, `FLAT_HANDOVER`, "Wohnungsübergabe" in Swiss German:
+  the draft `generateReport` writes of version 1 with `HANDOVER_FINISH`,
+  a list of report-core commands, applied in one batch -- the defects
+  sorted by reference and grouped by room, each room's heading kept with
+  its first two rows, page 1's own header with the title and the flat, a
+  running header from page 2, and under the tenant's mark a place for
+  the owner to sign and one to date. Its data and pictures are what the
+  bridge reads of the version-1 submission; report-forms'
+  `starter.test.ts` holds the report, the data and the pictures to the
+  generator, report-core and the bridge, so that a change to any of them
+  shows there.
+- **Proved on the PDF**: report-render-pdf's `flat-handover.test.ts`
+  holds every defect under its room, the bedroom's heading moved to page
+  2 with its first two rows, both headers, the mark subpath by subpath,
+  the photos as image objects with no position in the JPEG, the owner's
+  places as `renderPdfWithPlaces` reports them, a typed name and two
+  photos; and report-forms' `review-pdf.test.ts` refuses a version-2
+  handover until the review's declared rename is applied as one batch,
+  then prints it grouped by the same rooms.
+- **The Studio offers it**, "Flat handover", last; it shows the finished
+  starter and no draft, command or review, which waits for a record of
+  its own. Its Word file is refused for its places, in the Preview and in
+  `samples/`, which now names a starter's places to sign; and the
+  e-invoice gate judges it as a PDF/A-2b and refuses a PDF/A-3b variant
+  of any starter that marks a place, recorded again.
+
 **A formancy form's photos and its drawn signature print in a report's
 header**
 ([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
