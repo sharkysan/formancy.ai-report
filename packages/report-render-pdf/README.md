@@ -854,8 +854,11 @@ is refused until report-spec reads CFF outlines and a PDF/A-3b proves one.
   a page count's digits are held to their paragraph's face too. There is no fallback
   across faces: a character a mapped face lacks is refused, not drawn in
   another. An fr-FR amount, which Intl groups with a narrow no-break space
-  (U+202F) that Roboto lacks, is refused where `sans` is Roboto; Swiss
-  amounts, de-CH and fr-CH alike, print.
+  (U+202F) that Roboto lacks, prints all the same: the runtime prints
+  every U+202F Intl writes as a no-break space, U+00A0, which Roboto draws
+  ([0092](../../docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
+  A U+202F the data or the author wrote is refused where `sans` is Roboto,
+  as any character its face lacks.
 
 A QR-bill's slip and an EPC QR code's caption, and nothing else, print in
 **Liberation Sans 2.1.5**, regular and bold, under the SIL Open Font

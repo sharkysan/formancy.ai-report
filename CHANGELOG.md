@@ -10,6 +10,26 @@ later.
 
 ## Unreleased
 
+**A French invoice of a thousand euro or more prints**
+([0092](docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
+French has grouped its thousands with U+202F, the narrow no-break space,
+since CLDR 34, and Roboto, the renderer's default face, has no glyph for
+it, so an fr-FR or fr-BE amount of 1 000 or more was refused by the
+renderer, in Node and in a browser, and in a browser an fr-CH one too,
+whose digits Chromium's ICU groups the same way: the Studio's Preview
+could not print the invoice in French. `@formancy/report-runtime` now
+prints every U+202F that `Intl` writes into a number, an amount, a
+percentage or a date as U+00A0, the no-break space, in every locale and
+whatever the face, so that the PDF and the Word file print one text.
+What you notice: a French PDF that was refused now prints; a formatted
+value holds U+00A0 where it held U+202F, a gap as wide as a space, in the
+resolved document, the PDF's text and the Word file, and in a face that
+draws U+202F, such as Liberation Serif, too; and an fr-CH amount still
+groups with an apostrophe under Node and with a space in Chromium. A
+U+202F your data or your template typed is not changed, and is refused
+where its face lacks it, as before. The Studio's browser gate now holds
+the French invoice's heading to the Preview's paper.
+
 **A final render and the places it reports are also written as the
 payload of an envelope for the Documenso API v2, a signing service you may
 run yourself, which your application uploads beside the PDF with its own

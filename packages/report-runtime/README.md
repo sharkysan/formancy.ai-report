@@ -11,6 +11,15 @@ decision
 It also holds the one rule every engine draws a code's symbol by
 ([A code's symbol](#a-codes-symbol)).
 
+A value is formatted by the engine's `Intl`, for the locale the render
+prints in, and every character of it is the engine's ICU's but one: each
+narrow no-break space, U+202F, prints as a no-break space, U+00A0
+([0092](../../docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
+French groups its thousands with U+202F, and Roboto, the renderer's own
+face, has no glyph for it; U+00A0 is in every face the product ships and
+parts no word either, so the PDF and the Word file print one text. A text
+the data or the author wrote keeps every character it holds.
+
 ## Resolve
 
 ```ts
@@ -692,7 +701,9 @@ faces, bytes and all.
   approved drawing is the host's to keep.
 - **Format with one engine's results everywhere.** Grouping marks, month
   names and currency symbols are the engine's ICU's, so the same report can
-  print differently on two engines.
+  print differently on two engines: an fr-CH amount groups its thousands
+  with an apostrophe under Node and with a no-break space in Chromium,
+  whose ICU writes the narrow one (0092).
 - **Embed an e-invoice, make a PDF/A, or send an XRechnung.** It writes a
   Factur-X invoice's XML and names the file; the engine embeds it, changed
   in nothing, in the PDF/A-3b it draws
