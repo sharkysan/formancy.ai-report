@@ -15,7 +15,15 @@
  * of the writer's own, which a host that holds no renderer can name; and a
  * refusal narrows by its class to a code of SIGNING_REFUSAL_CODES.
  */
-import { ENVELOPE_STATUSES, envelopeDefinition, MAX_ENVELOPE_BYTES, SIGNING_REFUSAL_CODES, SigningRefusal } from '@formancy/report-signing'
+import {
+  ENVELOPE_STATUSES,
+  envelopeDefinition,
+  HEADER_HEADROOM_BYTES,
+  MAX_ENVELOPE_BYTES,
+  MAX_REQUEST_BYTES,
+  SIGNING_REFUSAL_CODES,
+  SigningRefusal,
+} from '@formancy/report-signing'
 import type { EnvelopeSigner, EnvelopeStatus, RenderWithPlaces, ReportedPlace, SigningRefusalCode } from '@formancy/report-signing'
 
 /** What a host does with an envelope: the body it posts, or the reason it did not, by the refusal's code. */
@@ -34,7 +42,9 @@ export function written(render: RenderWithPlaces, signers: Readonly<Record<strin
 /** The roles a render's places name, in their order, each once: the signers a host is to give. */
 export const roles = (places: readonly ReportedPlace[]): readonly string[] => [...new Set(places.map((place) => place.signer))]
 
-/** What a host may hold up front: the statuses, the codes, and the largest body. */
+/** What a host may hold up front: the statuses, the codes, the largest body, and the request's bound and the room kept for its headers, which the body's is derived from. */
 export const statuses: readonly EnvelopeStatus[] = ENVELOPE_STATUSES
 export const codes: readonly SigningRefusalCode[] = SIGNING_REFUSAL_CODES
 export const largest: number = MAX_ENVELOPE_BYTES
+export const request: number = MAX_REQUEST_BYTES
+export const headroom: number = HEADER_HEADROOM_BYTES

@@ -9,11 +9,13 @@
 export const SIGNING_REFUSAL_CODES = [
   /** The render reports no place: a preview, or a report that holds none. */
   'no-place',
-  /** The PDF's SHA-256 is not the digest the render names: the places were read from other bytes. */
+  /** The PDF's SHA-256 is not the digest the render names: the PDF was swapped or changed after the render, its digest kept. */
   'other-pdf',
-  /** A place the API cannot be told of: no page from 1, a corner off the page's top or left, a mark, a role or an id the format does not write. */
+  /** A render that is no render: a PDF that is no bytes, places that are no list, or a digest that is no text. */
+  'invalid-render',
+  /** A place the API cannot be told of: no object, no page from 1, a page of no size, a box off its page or of no number, a mark this writer has no tab for, a role or an id the format does not write. */
   'invalid-place',
-  /** A role a place names that no signer is given for, or a signer given for no role. */
+  /** A role a place names that no signer is given for, a signer given for no role, or no signers at all. */
   'unmatched-role',
   /** A text that is empty, past its bound in UTF-16 code units, or not well-formed Unicode. */
   'invalid-text',

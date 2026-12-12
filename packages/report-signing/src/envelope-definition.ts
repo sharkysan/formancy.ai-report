@@ -18,12 +18,27 @@
  * pixels, which nothing read says the size of on a PDF's page.
  *
  * What is refused is refused whole, before anything is encoded where it
- * can be: the texts and the places first, the body's size from the PDF's
- * length, then the PDF's digest, and only then the base64.
+ * can be: the texts, the render's shape, the signers' and the places
+ * first, the body's size from the PDF's length, then the PDF's digest, and
+ * only then the base64. The digest shows that the bytes are the ones the
+ * render's digest names; it cannot show that the places were read from
+ * them, since a host may change both, so a host hands the render over as
+ * `renderPdfWithPlaces` returned it. A place is held to its page's size,
+ * and never to the PDF's pages, which nothing here reads.
  */
-import { assetDigest, isFieldKey, isIdentifier, SIGNING_MARKS } from '@formancy/report-spec'
+import { assetDigest, isFieldKey, isIdentifier } from '@formancy/report-spec'
+import type { SigningMark } from '@formancy/report-spec'
 import { base64, base64Length } from './base64.js'
-import { MAX_EMAIL_BLURB, MAX_EMAIL_SUBJECT, MAX_ENVELOPE_BYTES, MAX_ROUTING_ORDER, MAX_SIGNER_TEXT, MAX_SIGNERS } from './envelope-definition-limits.js'
+import {
+  HEADER_HEADROOM_BYTES,
+  MAX_EMAIL_BLURB,
+  MAX_EMAIL_SUBJECT,
+  MAX_ENVELOPE_BYTES,
+  MAX_REQUEST_BYTES,
+  MAX_ROUTING_ORDER,
+  MAX_SIGNER_TEXT,
+  MAX_SIGNERS,
+} from './envelope-definition-limits.js'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces, ReportedPlace } from './render.js'
 import { utf8Length, wellFormed } from './texts.js'
@@ -79,6 +94,14 @@ interface RoleTabs {
 }
 
 /**
+ * The list a place's tab goes in, by its mark: typed by every mark
+ * report-spec has, so that a mark added there does not compile here until
+ * it is given a tab of its own, and a mark this table lacks at run time is
+ * refused rather than sorted into another's list.
+ */
+const LIST_OF_MARK: Readonly<Record<SigningMark, keyof RoleTabs>> = { signature: 'signHere', date: 'dateSigned' }
+
+/**
  * The body of the request that creates an envelope of `input`, as JSON
  * text the host posts as it is; or a `SigningRefusal`, and no text, where
  * the render, a place or a text the host gave cannot be written as the
@@ -94,17 +117,17 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
   const name = text(input.documentName, "the document's name")
   const emailSubject = text(input.emailSubject, 'the email subject', MAX_EMAIL_SUBJECT)
   const emailBlurb = input.emailBlurb === undefined ? undefined : text(input.emailBlurb, "the email's blurb", MAX_EMAIL_BLURB, true)
+  renderShape(render)
+  const given: unknown = input.signers
+  if (typeof given !== 'object' || given === null)
+    throw new SigningRefusal('unmatched-role', 'no signers are given, and a signer is given for each role a place names')
   const signers = [...tabsByRole(render.places)].map(([role, tabs], at) => signerOf(role, input.signers, tabs, at))
-  const unplaced = Object.keys(input.signers).filter((role) => !signers.some((signer) => signer.role === role))
-  if (unplaced.length > 0) {
-    const [role = ''] = unplaced
+  // A key no place names is the host's, whatever its shape, and is never quoted.
+  if (Object.keys(input.signers).some((role) => !signers.some((signer) => signer.role === role)))
     throw new SigningRefusal(
       'unmatched-role',
-      isFieldKey(role)
-        ? `a signer is given for the role ${role}, which no place of the render names`
-        : 'a signer is given for what is no role: a role is the field key a place names, and a person is never named in a report',
+      'a signer is given for a role no place of the render names: a signer is given for each role a place names, and for no other',
     )
-  }
 
   const definition = (documentBase64: string): object => ({
     emailSubject,
@@ -118,14 +141,24 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
   if (bytes > MAX_ENVELOPE_BYTES)
     throw new SigningRefusal(
       'too-large',
-      `the envelope would be ${String(bytes)} bytes in UTF-8, past the ${String(MAX_ENVELOPE_BYTES)} the service takes in one request: its PDF is in it as base64, a third longer than its bytes`,
+      `the envelope would be ${String(bytes)} bytes in UTF-8, past the ${String(MAX_ENVELOPE_BYTES)} written: the service takes ${String(MAX_REQUEST_BYTES)} in one request, headers and all, and ${String(HEADER_HEADROOM_BYTES)} are kept for the headers; its PDF is in it as base64, a third longer than its bytes`,
     )
   if (assetDigest(render.pdf) !== render.digest)
     throw new SigningRefusal(
       'other-pdf',
-      "the PDF is not the one the render names: its SHA-256 is not the render's digest, so its places were read from other bytes",
+      "the PDF's SHA-256 is not the render's digest: its bytes were swapped or changed after the render, and the render is sent as renderPdfWithPlaces returned it",
     )
   return JSON.stringify(definition(base64(render.pdf)))
+}
+
+/** `render` held to being one before anything is read from it: a PDF of bytes, a list of places and a digest of text. */
+function renderShape(render: unknown): void {
+  const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-render', `the render is no render of renderPdfWithPlaces': ${message}`)
+  if (typeof render !== 'object' || render === null) throw refused('it is no object')
+  const { pdf, places, digest } = render as Partial<Record<keyof RenderWithPlaces, unknown>>
+  if (!(pdf instanceof Uint8Array)) throw refused('its PDF is no bytes')
+  if (!Array.isArray(places)) throw refused('its places are no list')
+  if (typeof digest !== 'string') throw refused('its digest is no text')
 }
 
 /**
@@ -143,10 +176,10 @@ function tabsByRole(places: readonly ReportedPlace[]): ReadonlyMap<string, RoleT
   const roles = new Map<string, RoleTabs>()
   const ids = new Set<string>()
   for (const place of places) {
-    const tab = tabOf(place, ids)
-    const tabs = roles.get(place.signer) ?? { signHere: [], dateSigned: [] }
-    roles.set(place.signer, tabs)
-    ;(place.mark === 'signature' ? tabs.signHere : tabs.dateSigned).push(tab)
+    const { role, tab, list } = tabOf(place, ids)
+    const tabs = roles.get(role) ?? { signHere: [], dateSigned: [] }
+    roles.set(role, tabs)
+    tabs[list].push(tab)
   }
   if (roles.size > MAX_SIGNERS)
     throw new SigningRefusal(
@@ -156,26 +189,42 @@ function tabsByRole(places: readonly ReportedPlace[]): ReadonlyMap<string, RoleT
   return roles
 }
 
-/** `place`'s tab, its id kept in `ids`: refused where the place is one the API cannot be told of. */
-function tabOf(place: ReportedPlace, ids: Set<string>): Tab {
+/** `place`'s role, its tab and the list the tab goes in, its id kept in `ids`: refused where the place is one the API cannot be told of. */
+function tabOf(place: unknown, ids: Set<string>): { role: string; tab: Tab; list: keyof RoleTabs } {
   const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-place', message)
-  if (!isFieldKey(place.signer))
+  if (typeof place !== 'object' || place === null) throw refused("a place of the render is no object, and no render's place is one")
+  const given: Partial<Record<keyof ReportedPlace, unknown>> = place
+  const { id, signer, mark, page } = given
+  if (typeof signer !== 'string' || !isFieldKey(signer))
     throw refused('a place names a signer that is no role: a role is a field key, which the host maps to a person, and a person is never named in a report')
-  const of = `a place of the role ${place.signer}`
-  if (!isIdentifier(place.id)) throw refused(`${of} has an id that is no identifier of a report's, and a tab is labelled by it`)
-  if (ids.has(place.id)) throw refused(`${of} has the id of another place, and each tab is labelled by its own`)
-  ids.add(place.id)
-  if (!(SIGNING_MARKS as readonly unknown[]).includes(place.mark)) throw refused(`${of} has a mark no report holds: a place is signed or dated`)
-  if (!Number.isSafeInteger(place.page) || place.page < 1) throw refused(`${of} stands on no page from 1`)
-  const [x, y] = [corner(place.box.left), corner(place.box.top)]
-  if (x === undefined || y === undefined) throw refused(`${of} has a corner that is no position from 0, the page's top-left corner, in points`)
-  return { documentId: DOCUMENT_ID, pageNumber: String(place.page), xPosition: String(x), yPosition: String(y), tabLabel: place.id }
+  const of = `a place of the role ${signer}`
+  if (typeof id !== 'string' || !isIdentifier(id)) throw refused(`${of} has an id that is no identifier of a report's, and a tab is labelled by it`)
+  if (ids.has(id)) throw refused(`${of} has the id of another place, and each tab is labelled by its own`)
+  ids.add(id)
+  const list = typeof mark === 'string' && Object.hasOwn(LIST_OF_MARK, mark) ? LIST_OF_MARK[mark as SigningMark] : undefined
+  if (list === undefined) throw refused(`${of} has a mark this writer has no tab for: a place is signed or dated`)
+  if (typeof page !== 'number' || !Number.isSafeInteger(page) || page < 1) throw refused(`${of} stands on no page from 1`)
+  const [x, y] = cornerOf(given, of)
+  return { role: signer, tab: { documentId: DOCUMENT_ID, pageNumber: String(page), xPosition: String(x), yPosition: String(y), tabLabel: id }, list }
 }
 
-/** A box's left or top as the API takes it, a whole number of points from 0, the nearest; none for a number off the page's top or left, or no number. */
-function corner(value: number): number | undefined {
-  const rounded = Math.round(value)
-  return Number.isFinite(value) && value >= 0 && Number.isSafeInteger(rounded) ? rounded : undefined
+/**
+ * A place's box's top-left corner as the API takes it, each a whole number
+ * of points from the page's top-left corner, the nearest: refused where
+ * its page has no size, or its box is no box of numbers from 0 or reaches
+ * past its page's right edge or its foot.
+ */
+function cornerOf({ pageWidth, pageHeight, box }: Partial<Record<keyof ReportedPlace, unknown>>, of: string): readonly [number, number] {
+  const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-place', `${of} ${message}`)
+  const length = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0
+  if (!length(pageWidth) || !length(pageHeight) || pageWidth === 0 || pageHeight === 0) throw refused('stands on a page of no size, in points')
+  if (typeof box !== 'object' || box === null) throw refused('has no box')
+  const { left, top, width, height } = box as Partial<Record<keyof ReportedPlace['box'], unknown>>
+  if (!length(left) || !length(top) || !length(width) || !length(height))
+    throw refused("has a box that is no position from 0, the page's top-left corner, and no size, in points")
+  if (left + width > pageWidth) throw refused("has a box that reaches past its page's right edge")
+  if (top + height > pageHeight) throw refused("has a box that reaches past its page's foot")
+  return [Math.round(left), Math.round(top)]
 }
 
 /** The signer the host gives for `role`, written as the API takes it, the `at`th recipient: refused where none is given, or a field cannot be written. */

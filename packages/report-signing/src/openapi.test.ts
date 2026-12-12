@@ -85,7 +85,9 @@ const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: nu
   signer,
   mark,
   page,
-  box: { left: 56.69, top: 700.5 },
+  pageWidth: 595.28,
+  pageHeight: 841.89,
+  box: { left: 56.69, top: 700.5, width: 180, height: 36 },
 })
 
 /** An envelope with every part the writer writes: a blurb, an embedded signer and a signer who is not, a Sign Here tab and a Date Signed tab. */
@@ -112,10 +114,12 @@ const EVERY_PART: EnvelopeDefinitionInput = {
 const body = (): Record<string, unknown> => JSON.parse(envelopeDefinition(EVERY_PART)) as Record<string, unknown>
 
 describe("the service's OpenAPI file, as the excerpt holds it", () => {
-  // An excerpt moved to another commit, or cut from another file, holds
-  // the writer to a description the record never read: the move is to be
-  // a change here, beside the record's, and never a silent one.
-  test('is cut from the file 0072 read, at its commit, named by that file’s SHA-256', () => {
+  // An excerpt whose recorded source names another commit or another file
+  // holds the writer to a description the record never read: the move is
+  // to be a change here, beside the record's, and never a silent one. This
+  // holds the source the excerpt records, not that its properties are that
+  // file's, which is review's (0072).
+  test('records the source 0072 read, the file, its commit and its SHA-256, and the create route’s body', () => {
     expect(excerpt.source).toEqual({
       repository: 'https://github.com/docusign/OpenAPI-Specifications',
       commit: '22a381c4e956b7cd18fb61a98590e859225df717',

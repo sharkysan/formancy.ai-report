@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
-import { envelopeDefinition, MAX_ENVELOPE_BYTES, SigningRefusal } from './index.js'
+import { envelopeDefinition, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, SigningRefusal } from './index.js'
 import type { EnvelopeDefinitionInput, EnvelopeSigner, RenderWithPlaces, ReportedPlace, SigningRefusalCode } from './index.js'
 
 /**
@@ -18,12 +18,18 @@ const sha256 = (bytes: Uint8Array): string => `sha256:${createHash('sha256').upd
 /** A PDF's bytes as far as the writer reads them: bytes it encodes, named by their digest. */
 const PDF = new TextEncoder().encode('%PDF-1.7\n% a lease of two pages\n%%EOF\n')
 
-const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: number, left: number, top: number): ReportedPlace => ({
+/** A4's size in points, the page every place here stands on. */
+const [A4_WIDTH, A4_HEIGHT] = [595.28, 841.89]
+
+/** A place as the renderer reports it, on an A4 page, its box `size` wide and tall: by default a signature's room, 180 by 36. */
+const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: number, left: number, top: number, size = [180, 36]): ReportedPlace => ({
   id,
   signer,
   mark,
   page,
-  box: { left, top },
+  pageWidth: A4_WIDTH,
+  pageHeight: A4_HEIGHT,
+  box: { left, top, width: size[0] ?? 0, height: size[1] ?? 0 },
 })
 
 const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF): RenderWithPlaces => ({ pdf, places, digest: sha256(pdf) })
@@ -80,19 +86,23 @@ const tab = (tabLabel: string, page: number, x: string, y: string): Tab => ({ do
 const untyped = (input: object): EnvelopeDefinitionInput => input as EnvelopeDefinitionInput
 
 /**
- * Every text the host gave `input` but its roles and routing orders -- a
- * name, an address, an id of its own, the document's name, the email's
- * words, a key that is no role -- and every id of a place: what no message
+ * Every text the host gave `input` but the roles its places name and its
+ * routing orders -- a name, an address, an id of its own, the document's
+ * name, the email's words, a key of `signers` no place names, which is the
+ * host's whatever its shape -- and every id of a place: what no message
  * may quote.
  */
 function quotable(input: EnvelopeDefinitionInput): string[] {
-  const signers = Object.entries(input.signers as Readonly<Record<string, Partial<EnvelopeSigner> | undefined>>)
+  const given: readonly unknown[] = Array.isArray(input.render?.places) ? input.render.places : []
+  const places = given.filter((each): each is Partial<ReportedPlace> => typeof each === 'object' && each !== null)
+  const roles = new Set(places.map(({ signer }) => (typeof signer === 'string' && /^[A-Za-z_]\w*$/.test(signer) ? signer : undefined)))
+  const signers = Object.entries((input.signers ?? {}) as Readonly<Record<string, Partial<EnvelopeSigner> | undefined>>)
   return [
     input.documentName,
     input.emailSubject,
     input.emailBlurb,
-    ...signers.flatMap(([role, signer]) => [signer?.name, signer?.email, signer?.clientUserId, /^[A-Za-z_]\w*$/.test(role) ? undefined : role]),
-    ...input.render.places.flatMap(({ id, signer }) => [id, /^[A-Za-z_]\w*$/.test(signer) ? undefined : signer]),
+    ...signers.flatMap(([role, signer]) => [signer?.name, signer?.email, signer?.clientUserId, roles.has(role) ? undefined : role]),
+    ...places.flatMap(({ id, signer }) => [id, typeof signer === 'string' && roles.has(signer) ? undefined : signer]),
   ].filter((text): text is string => typeof text === 'string' && text.length > 1)
 }
 
@@ -190,7 +200,7 @@ describe('an envelope definition', () => {
       [56.69, 785.2],
       [595.28, 841.89],
     ]
-    const places = corners.map(([left, top], at) => place(`place-${String(at)}`, 'tenant', 'signature', at + 1, left, top))
+    const places = corners.map(([left, top], at) => place(`place-${String(at)}`, 'tenant', 'signature', at + 1, left, top, [0, 0]))
     const [signer] = written({ ...INPUT, render: rendered(places), signers: { tenant: TENANT } }).recipients.signers
     expect(signer?.tabs.signHereTabs?.map(({ pageNumber, xPosition, yPosition }) => [pageNumber, xPosition, yPosition])).toEqual([
       ['1', '0', '0'],
@@ -281,10 +291,10 @@ const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefus
   ["a PDF other than the one the render's digest names", { ...INPUT, render: { ...LEASE, pdf: new Uint8Array([...PDF, 0x0a]) } }, 'other-pdf', []],
   ['a role a place names that no signer is given for', { ...INPUT, signers: { landlord: LANDLORD } }, 'unmatched-role', ['tenant']],
   [
-    'a signer given for a role no place names',
-    { ...INPUT, signers: { ...INPUT.signers, witness: { ...TENANT, name: 'Clara Zeugin' } } },
+    'a signer given for a role no place names, under a key of the host’s own',
+    { ...INPUT, signers: { ...INPUT.signers, customer_4711: { ...TENANT, name: 'Clara Zeugin' } } },
     'unmatched-role',
-    ['witness'],
+    ['no place'],
   ],
   [
     'a signer keyed by a person rather than a role',
@@ -372,6 +382,16 @@ const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefus
     ['tenant'],
   ],
   [
+    "a place whose mark is the name of an object's own member",
+    {
+      ...INPUT,
+      render: rendered([{ ...place('tenant-signs', 'tenant', 'signature', 1, 56, 700), mark: 'toString' } as unknown as ReportedPlace]),
+      signers: { tenant: TENANT },
+    },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
     'a place whose signer is no role but a person',
     { ...INPUT, render: rendered([place('tenant-signs', 'Ben Mieter', 'signature', 1, 56, 700)]), signers: { tenant: TENANT } },
     'invalid-place',
@@ -383,6 +403,55 @@ const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefus
     'invalid-place',
     ['tenant'],
   ],
+  [
+    "a place whose box reaches past its page's right edge",
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 500, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant', 'right'],
+  ],
+  [
+    "a place whose box reaches past its page's foot",
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 56, 820)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant', 'foot'],
+  ],
+  [
+    'a place a render typed by hand puts a thousand million million points in',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 1e15, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place on a page of no size',
+    { ...INPUT, render: rendered([{ ...place('tenant-signs', 'tenant', 'signature', 1, 56, 700), pageWidth: 0 }]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place of a box of no number',
+    {
+      ...INPUT,
+      render: rendered([{ ...place('tenant-signs', 'tenant', 'signature', 1, 56, 700), box: { left: 56, top: 700, width: Number.NaN, height: 36 } }]),
+      signers: { tenant: TENANT },
+    },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place with no box',
+    {
+      ...INPUT,
+      render: rendered([{ ...place('tenant-signs', 'tenant', 'signature', 1, 56, 700), box: undefined } as unknown as ReportedPlace]),
+      signers: { tenant: TENANT },
+    },
+    'invalid-place',
+    ['tenant'],
+  ],
+  ['a place that is no object', untyped({ ...INPUT, render: rendered([null as unknown as ReportedPlace]) }), 'invalid-place', []],
+  ['no signers at all', untyped({ ...INPUT, signers: null }), 'unmatched-role', []],
+  ['a PDF that is no bytes but a list of numbers', untyped({ ...INPUT, render: { ...LEASE, pdf: [...PDF] } }), 'invalid-render', ['PDF']],
+  ['places that are no list', untyped({ ...INPUT, render: { ...LEASE, places: { 0: LEASE.places[0] } } }), 'invalid-render', ['places']],
+  ['a digest that is no text', untyped({ ...INPUT, render: { ...LEASE, digest: undefined } }), 'invalid-render', ['digest']],
   [
     'two places of one id',
     {
@@ -406,13 +475,37 @@ describe('an envelope refused', () => {
     for (const name of names) expect(message).toContain(name)
   })
 
-  // The service takes a request of at most 35,651,584 bytes: a body one
-  // byte past it is refused there, after the host has hashed, encoded and
-  // sent 35 MB, and one at it is not this writer's to refuse. The subject
-  // holds a character of each length UTF-8 has past one byte, two, three
-  // and four, so a size reckoned without encoding that miscounts one is
-  // off here.
-  test('writes a body of exactly 35,651,584 bytes, and refuses one byte more', () => {
+  // The digest proves that the PDF's bytes are the ones the render's
+  // digest names, so a PDF swapped or changed after the render while its
+  // digest is kept is refused. Both come from one object a host may build,
+  // so a host that changes the PDF -- a cover page added -- and computes
+  // its digest again is not seen, and its tabs land where the old pages put
+  // them; nor is a page the PDF does not have, since the writer reads no
+  // PDF. Both are pinned here, so that no word claims the digest ties the
+  // places to the bytes.
+  test("refuses a PDF changed while the render's digest is kept, and cannot see one changed with its digest computed again", () => {
+    const changed = new Uint8Array([...PDF, 0x0a])
+    const { code, message } = refusal({ ...INPUT, render: { ...LEASE, pdf: changed } })
+    expect(code).toBe('other-pdf')
+    expect(message).toContain("the render's digest")
+    expect(message).toContain('changed after the render')
+    expect(message).not.toMatch(/places were read/)
+    const [document] = written({ ...INPUT, render: { ...LEASE, pdf: changed, digest: sha256(changed) } }).documents
+    expect(document?.documentBase64).toBe(Buffer.from(changed).toString('base64'))
+    const far = written({ ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 99_999, 56, 700)]), signers: { tenant: TENANT } })
+    expect(far.recipients.signers[0]?.tabs.signHereTabs?.[0]?.pageNumber).toBe('99999')
+  })
+
+  // The service takes a request of at most 35,651,584 bytes, headers and
+  // all, the bearer token among them: a body at that size is refused there
+  // once headers are put on it, after the host has hashed, encoded and sent
+  // 35 MB. HEADER_HEADROOM_BYTES, chosen and not measured, is kept for the
+  // headers the writer never sees, so the body's bound is derived from the
+  // two. The subject holds a character of each length UTF-8 has past one
+  // byte, two, three and four, so a size reckoned without encoding that
+  // miscounts one is off here.
+  test('writes a body of exactly 35,651,584 less 65,536 bytes, and refuses one byte more', () => {
+    expect([MAX_REQUEST_BYTES, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES]).toEqual([35_651_584, 65_536, 35_586_048])
     const subjected = (emailSubject: string, pdf: Uint8Array): EnvelopeDefinitionInput => ({ ...INPUT, emailSubject, render: rendered(LEASE.places, pdf) })
     // The body but for its document's base64, by a PDF of three bytes, four characters.
     const rest = (subject: string): number => Buffer.byteLength(envelopeDefinition(subjected(subject, Uint8Array.of(1, 2, 3)))) - 4
@@ -420,10 +513,10 @@ describe('an envelope refused', () => {
     while ((MAX_ENVELOPE_BYTES - rest(subject)) % 4 !== 0) subject += '.'
     const pdf = Uint8Array.from({ length: ((MAX_ENVELOPE_BYTES - rest(subject)) / 4) * 3 }, (_, at) => at % 251)
     const body = envelopeDefinition(subjected(subject, pdf))
-    expect(Buffer.byteLength(body)).toBe(MAX_ENVELOPE_BYTES)
+    expect(Buffer.byteLength(body)).toBe(35_586_048)
     expect(Buffer.from((JSON.parse(body) as Envelope).documents[0]?.documentBase64 ?? '', 'base64').equals(pdf)).toBe(true)
     const { code, message } = refusal(subjected(`${subject}.`, pdf))
     expect(code).toBe('too-large')
-    expect(message).toContain(String(MAX_ENVELOPE_BYTES))
+    for (const bound of [MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, HEADER_HEADROOM_BYTES]) expect(message).toContain(String(bound))
   }, 60_000)
 })

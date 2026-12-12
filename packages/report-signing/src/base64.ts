@@ -2,10 +2,12 @@
  * Standard base64, with padding, written on ES2023's library alone: `btoa`
  * is the DOM's and `Buffer` is Node's, and an envelope is written where
  * neither may be (0072). A PDF of some 26 MB is some 35 MB of base64, so
- * the text is made a piece at a time, each piece from its characters' codes
- * at once, rather than a character or a string at a time: a character
- * pair at a time took 1.1 s for 26 MB, where this takes a quarter of that
- * (Node 24.21, Windows 11, 12 December 2026).
+ * the text is made a piece at a time, each piece from its characters'
+ * codes handed to `String.fromCharCode` as they are. Measured on 26,738,262
+ * bytes (Node 24.21, Windows 11, 12 December 2026, the second of two runs
+ * each): those codes spread into the call's arguments took 1.11 s, a
+ * piece's text built a pair of characters at a time 1.06 s, and the codes
+ * handed over as they are 0.23 to 0.27 s.
  */
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
@@ -49,8 +51,7 @@ export function base64(bytes: Uint8Array): string {
       codes[at++] = left === 2 ? CODES[(second & 15) << 2]! : PAD
       codes[at++] = PAD
     }
-    // Handed over as they are: spread into an array first, 26 MB took 1.1 s
-    // rather than 0.25 s (Node 24.21, Windows 11, 12 December 2026).
+    // Handed over as they are, not spread: see the measurements above.
     pieces.push(Reflect.apply(String.fromCharCode, null, codes.subarray(0, at)) as string)
   }
   return pieces.join('')
