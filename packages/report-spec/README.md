@@ -824,12 +824,18 @@ withoutJpegMetadata(png) // { ok: true, bytes: png }: a PNG as it is
   restart interval and each scan with its data -- and Adobe's APP14; it
   drops every other application segment (JFIF, Exif, XMP, IPTC, an ICC
   profile, MPF), every comment, and whatever follows the first image's
-  end, a phone's second image among it. An orientation of 2 to 8 is
-  written back as an Exif block of that one tag, so a photo held upright
-  prints upright, and `imageHeader` reads the output at the input's size.
-  It refuses, in `imageHeader`'s words, what it cannot write again whole:
-  what `imageHeader` refuses, a segment past the end, fill bytes in a
-  scan, and a segment that is neither one a decoder reads nor metadata.
+  end, a phone's second image, a Samsung camera's SEF trailer and a
+  motion photo's MP4 video among it. The end is found by a walk of its
+  own, through the segments and each scan's data, and the file cut there
+  before `imageHeader` reads it, since `imageHeader` holds a file to
+  ending with an end marker and such a trailer ends with none. An
+  orientation of 2 to 8 is written back as an Exif block of that one tag,
+  so a photo held upright prints upright, and `imageHeader` reads the
+  output at the input's size. It refuses, in `imageHeader`'s words, what
+  it cannot write again whole: an image whose end never comes, a segment
+  past the end, fill bytes in a scan, a segment that is neither one a
+  decoder reads nor metadata, and what `imageHeader` refuses of the image
+  so cut.
   The form bridge writes every photo a form hands over through it; an
   image a person adds in a builder keeps its metadata, as it does today
   (`jpeg-metadata.test.ts`).

@@ -15,16 +15,22 @@
  * the first Exif block turns the photo, by an orientation of 2 to 8, that
  * orientation is written back as an Exif block of that one tag, the block
  * PDFKit reads to turn it, so that a photo held upright prints upright.
+ * The first image's end is found by a walk of its own, through its
+ * segments and each scan's data, and the file cut there before
+ * `imageHeader` reads it: `imageHeader` holds a file to ending with an end
+ * marker, and what a phone writes after it -- a Samsung camera's SEF
+ * trailer, a motion photo's MP4 video -- ends with none.
  *
  * What it cannot write again whole it refuses, in `imageHeader`'s
- * vocabulary, rather than write short: what `imageHeader` refuses, a
- * segment past the end, fill bytes in a scan, which no encoder writes, and
- * a segment that is neither one a decoder reads nor metadata, which this
- * writer cannot say is safe to drop or to keep. A PNG passes as it is:
+ * vocabulary, rather than write short: an image whose end never comes, a
+ * segment past the end, fill bytes in a scan, which no encoder writes, a
+ * segment that is neither one a decoder reads nor metadata, which this
+ * writer cannot say is safe to drop or to keep, and what `imageHeader`
+ * refuses of the image so cut. A PNG passes as it is:
  * PDFKit copies nothing of one but its image data, its palette and its
  * transparency. The one writer of image bytes beside report-spec's readers.
  */
-import { imageHeader } from './image-header.js'
+import { imageHeader, sniffImage } from './image-header.js'
 import type { ImageRefusal } from './image-header.js'
 
 /**
@@ -71,23 +77,20 @@ function scanEnd(bytes: Uint8Array, at: number): number | ImageRefusal {
 }
 
 /**
- * `bytes`, a JPEG written again without its metadata, or a PNG as it is;
- * or what is wrong with them, `imageHeader`'s refusal first.
+ * The segments a decoder reads of the first image in `bytes`, a JPEG past
+ * its start, each scan with its data, and where that image ends, after its
+ * end marker; or why it cannot be written again whole. Its own walk, so
+ * that what a phone writes after the end -- a second image, a trailer of
+ * its own, a motion photo's video -- is cut, whatever the file ends with.
  */
-export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; readonly bytes: Uint8Array } | ImageRefusal {
-  const header = imageHeader(bytes)
-  if (!header.ok) return header
-  if (header.mediaType === 'image/png') return { ok: true, bytes }
+function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; readonly end: number } | ImageRefusal {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const parts: Uint8Array[] = [bytes.subarray(0, 2)]
-  if (header.orientation !== undefined) parts.push(Uint8Array.from(orientationBlock(header.orientation)))
+  const kept: Uint8Array[] = []
   for (let offset = 2; ;) {
-    if (offset + 2 > bytes.length || bytes[offset] !== 0xff) return malformed(`has a malformed segment at byte ${offset}`)
+    if (offset + 2 > bytes.length) return malformed(`is cut off at byte ${offset}`)
+    if (bytes[offset] !== 0xff) return malformed(`has a malformed segment at byte ${offset}`)
     const marker = bytes[offset + 1]!
-    if (marker === EOI) {
-      parts.push(bytes.subarray(offset, offset + 2))
-      break
-    }
+    if (marker === EOI) return { kept, end: offset + 2 }
     if (marker === 0xd8) return malformed(`has a second start of image at byte ${offset}`)
     if (offset + 4 > bytes.length) return malformed(`has a segment that runs past its end at byte ${offset}`)
     const end = offset + 2 + view.getUint16(offset + 2)
@@ -95,15 +98,39 @@ export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; rea
     if (marker === SOS) {
       const data = scanEnd(bytes, end)
       if (typeof data !== 'number') return data
-      parts.push(bytes.subarray(offset, data))
+      kept.push(bytes.subarray(offset, data))
       offset = data
       continue
     }
-    if (DECODED.has(marker)) parts.push(bytes.subarray(offset, end))
+    if (DECODED.has(marker)) kept.push(bytes.subarray(offset, end))
     else if (!isMetadata(marker))
       return malformed(`has a segment (FF${marker.toString(16).toUpperCase()}) that is neither one a decoder reads nor metadata, at byte ${offset}`)
     offset = end
   }
+}
+
+/**
+ * `bytes`, a JPEG written again without its metadata, or a PNG as it is;
+ * or what is wrong with them. A JPEG's first image is found and cut first,
+ * then read whole by `imageHeader`, whose refusal comes before anything is
+ * written.
+ */
+export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; readonly bytes: Uint8Array } | ImageRefusal {
+  if (sniffImage(bytes) !== 'image/jpeg') {
+    const header = imageHeader(bytes)
+    return header.ok ? { ok: true, bytes } : header
+  }
+  const image = firstImage(bytes)
+  if ('ok' in image) return image
+  const header = imageHeader(bytes.subarray(0, image.end))
+  if (!header.ok) return header
+  const orientation = 'orientation' in header ? header.orientation : undefined
+  const parts = [
+    bytes.subarray(0, 2),
+    ...(orientation === undefined ? [] : [Uint8Array.from(orientationBlock(orientation))]),
+    ...image.kept,
+    bytes.subarray(image.end - 2, image.end),
+  ]
   const written = new Uint8Array(parts.reduce((length, part) => length + part.length, 0))
   let at = 0
   for (const part of parts) {

@@ -70,6 +70,11 @@ const MPF = seg(0xe2, [...ascii('MPF'), 0, ...ascii('MM'), 0, 42, ...u32(8), 0, 
 /** A second image after the first's end, as a phone writes a depth map or a preview. */
 const SECOND = [...jpegOf({ width: 4, height: 4 })]
 
+/** A Samsung camera's trailer after the image's end: its own blocks, then `SEFT`. */
+const SEF = [...ascii('SEFH'), 0x6b, 0, 0, 0, ...Array<number>(24).fill(0x55), 0x20, 0, 0, 0, ...ascii('SEFT')]
+/** A motion photo's video after the image's end: an MP4 file's first boxes, `ftyp` and `mdat`, its data holding what reads as markers. */
+const MP4 = [...u32(20), ...ascii('ftypmp42'), ...u32(0), ...ascii('isom'), ...u32(16), ...ascii('mdat'), 0xff, 0xd8, 0xff, 0xd9, 0xff, 0xda, 0x12, 0x34]
+
 /** What a decoder reads: a quantisation table, the frame, two Huffman tables, the scan and its data. */
 const DQT = seg(0xdb, [0, ...Array<number>(64).fill(1)])
 const DHT_DC = seg(0xc4, [0x00, 1, ...Array<number>(15).fill(0), 0])
@@ -175,6 +180,54 @@ describe('withoutJpegMetadata', () => {
     const input = Uint8Array.from([...SOI, ...JFIF, ...first, ...COMMENT, ...rest, ...EOI])
     expect([...written(input)]).toEqual([...SOI, ...first, ...rest, ...EOI])
     expect(imageHeader(written(input))).toEqual(imageHeader(input))
+  })
+
+  // A phone writes more after a photo's end than a second image: a
+  // Samsung camera a trailer of its own (SEF), a motion photo its video as
+  // an MP4 file. Neither ends with an end marker, so a photo held to its
+  // last two bytes, as imageHeader holds a file, would be refused, and
+  // every such photo with it. The first image is found by a walk of its
+  // own -- its segments, then each scan's data, stuffed bytes and restart
+  // markers among it, up to its end -- cut there, and only then read.
+  test('cuts what follows the first image’s end, whatever the file ends with', () => {
+    for (const [what, trailer] of [
+      ['a SEF trailer', SEF],
+      ['an MP4 file', MP4],
+    ] as const) {
+      const photo = Uint8Array.from([...SOI, ...phoneExif(6), ...decoded, ...trailer])
+      expect(imageHeader(photo).ok, what).toBe(false)
+      expect([...written(photo)], what).toEqual([...SOI, ...exifSegment(6), ...decoded])
+      expect(imageHeader(written(photo)), what).toEqual(imageHeader(Uint8Array.from([...SOI, ...phoneExif(6), ...decoded])))
+    }
+  })
+
+  // A progressive photo's scans are each followed by tables and another
+  // scan: a walk that took the first scan's data for the image's end would
+  // cut a blur, and one that took a stuffed byte or a restart marker for a
+  // marker would cut it short. Every scan is kept, and the MP4 after the
+  // end is not.
+  test('walks every scan of a progressive JPEG to its end before it cuts', () => {
+    const progressive = frameSegment({ marker: 0xc2, width: 8, height: 8, components: 1 })
+    const dc = seg(0xda, [1, 1, 0x00, 0, 0, 0])
+    const ac = seg(0xda, [1, 1, 0x00, 1, 63, 0])
+    const refine = seg(0xda, [1, 1, 0x00, 1, 63, 0x10])
+    const image = [...SOI, ...DQT, ...progressive, ...DHT_DC, ...dc, 0x7f, 0xff, 0x00, ...DHT_AC, ...ac, 0xff, 0xd3, 0x3f, ...refine, 0x01, ...EOI]
+    expect([...written(Uint8Array.from([...image, ...MP4]))]).toEqual(image)
+    expect(imageHeader(written(Uint8Array.from([...image, ...MP4])))).toEqual(imageHeader(Uint8Array.from(image)))
+  })
+
+  // A JPEG whose end never comes is cut off, wherever it stops: in a
+  // scan's data, or between segments. Written as far as it went, it would
+  // print what a decoder makes of half a picture.
+  test('refuses a JPEG whose end never comes', () => {
+    const scanned = [...SOI, ...DQT, ...SOF, ...DHT_DC, ...DHT_AC, ...SOS, 0x12, 0xff, 0x00, 0x34]
+    const message = (bytes: readonly number[]): string => {
+      const result = withoutJpegMetadata(Uint8Array.from(bytes))
+      return result.ok ? 'written' : result.message
+    }
+    expect(message(scanned)).toBe('is cut off in its image data')
+    expect(message([...scanned, ...SEF])).toBe('is cut off in its image data')
+    expect(message([...SOI, ...DQT])).toBe('is cut off at byte 71')
   })
 
   // A PNG holds nothing PDFKit embeds but its image data, its palette and
