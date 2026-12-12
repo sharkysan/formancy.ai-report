@@ -24,6 +24,6 @@ export async function renderPdf(document: ResolvedDocument, options: RenderOptio
  * names no signer, and reports no place.
  */
 export async function renderPdfWithPlaces(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithPlaces> {
-  const { pdf, places } = await render(engine, document, options)
+  const { pdf, places } = await render(engine, document, options, true)
   return { pdf, places, digest: assetDigest(pdf) }
 }

@@ -32,6 +32,6 @@ export async function renderPdf(document: ResolvedDocument, options: RenderOptio
  * as the Node entry's `renderPdfWithPlaces` does (0071).
  */
 export async function renderPdfWithPlaces(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithPlaces> {
-  const { pdf, places } = await render(engine, document, options)
+  const { pdf, places } = await render(engine, document, options, true)
   return { pdf, places, digest: assetDigest(pdf) }
 }

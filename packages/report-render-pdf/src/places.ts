@@ -16,8 +16,10 @@ import { RenderRefusal, type SigningMark, type SigningPlace } from '@formancy/re
  * the PDF is written, in the final pass's `finish`: a place's page is its
  * page's index and one, its left and right the rule's ends, its foot the
  * line the rule runs along, its page's size that page's, and its box's
- * top the foot less its height. A rule the pages hold other than once is
- * refused, and never reported at a guess.
+ * top the foot less its height, its width and height the place's own. A
+ * rule the pages hold other than once, or drawn otherwise than a place's
+ * -- an end that is no number, a rule that slopes, one not as long as its
+ * box is wide -- is refused, and never reported at a guess.
  */
 
 /** The property a place's rule carries, a vector pdfmake copies with its own properties: the place's index among the document's. */
@@ -48,14 +50,18 @@ interface DrawnPage {
   readonly items: readonly { readonly type: string; readonly item: Readonly<Record<string, unknown>> }[]
 }
 
-/** A rule as pdfmake drew it, and the page it drew it on. */
+/** A rule as pdfmake drew it, its ends as pdfmake holds them, and the page it drew it on. */
 interface DrawnRule {
   readonly page: number
   readonly size: DrawnPage['pageSize']
-  readonly x1: number
-  readonly x2: number
-  readonly y1: number
+  readonly x1: unknown
+  readonly y1: unknown
+  readonly x2: unknown
+  readonly y2: unknown
 }
+
+/** How far, in points, a rule's length may stand from its box's width and still be its rule: PDFKit writes six decimals. */
+const RULE_TOLERANCE = 0.01
 
 /** pdfmake's pages, an array of them, as far as it is read here: what each holds is read item by item, and a mark is a number or none. */
 const isPages = (value: unknown): value is readonly DrawnPage[] => Array.isArray(value)
@@ -74,7 +80,7 @@ export function readPlaces(document: object, places: readonly SigningPlace[]): P
     for (const { type, item } of page.items) {
       const mark = item[PLACE_MARK]
       if (type === 'vector' && typeof mark === 'number')
-        found[mark]?.push({ page: index + 1, size: page.pageSize, x1: Number(item['x1']), x2: Number(item['x2']), y1: Number(item['y1']) })
+        found[mark]?.push({ page: index + 1, size: page.pageSize, x1: item['x1'], y1: item['y1'], x2: item['x2'], y2: item['y2'] })
     }
   })
   const landed = places.flatMap((place, index): PlaceOnPage[] => {
@@ -85,8 +91,9 @@ export function readPlaces(document: object, places: readonly SigningPlace[]): P
         `the rule of the signing place ${place.id} is on the pages pdfmake drew ${rules.length === 0 ? 'nowhere' : `${rules.length} times`}, and where a place landed is never reported at a guess`,
         place.id,
       )
+    const [{ page, size }] = rules as [DrawnRule]
+    const { left, foot } = ruleOf(place, rules[0]!)
     if (place.signer === undefined) return []
-    const [{ page, size, x1, x2, y1 }] = rules as [DrawnRule]
     return [
       {
         id: place.id,
@@ -95,9 +102,29 @@ export function readPlaces(document: object, places: readonly SigningPlace[]): P
         page,
         pageWidth: size.width,
         pageHeight: size.height,
-        box: { left: x1, top: y1 - place.height, width: x2 - x1, height: place.height },
+        box: { left, top: foot - place.height, width: place.width, height: place.height },
       },
     ]
   })
   return landed.sort((a, b) => a.page - b.page || a.box.top - b.box.top || a.box.left - b.box.left)
+}
+
+/**
+ * Where `place`'s rule runs, as `content.ts` draws it: from its left end
+ * to its right along one line across the page, as long as the box is wide.
+ * Any other line is refused, naming the place.
+ */
+function ruleOf(place: SigningPlace, { x1, y1, x2, y2 }: DrawnRule): { readonly left: number; readonly foot: number } {
+  const refused = (message: string): RenderRefusal => new RenderRefusal('unsupported', `the rule of the signing place ${place.id} ${message}`, place.id)
+  if (!finite(x1) || !finite(y1) || !finite(x2) || !finite(y2))
+    throw refused(`runs from ${String(x1)}, ${String(y1)} to ${String(x2)}, ${String(y2)}, which is no line on the page`)
+  if (y2 !== y1) throw refused(`slopes from ${y1} to ${y2} pt down the page, and a place's rule runs along its box's foot`)
+  const length = x2 - x1
+  if (Math.abs(length - place.width) > RULE_TOLERANCE) throw refused(`is ${Math.round(length * 100) / 100} pt long, and its box ${place.width} pt wide`)
+  return { left: x1, foot: y1 }
+}
+
+/** Whether one end of a rule, as pdfmake holds it, is a number on the page. */
+function finite(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
 }

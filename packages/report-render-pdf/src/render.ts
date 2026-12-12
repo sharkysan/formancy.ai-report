@@ -61,18 +61,20 @@ import { UNSEEN_HEADER } from './table.js'
  * header of space alone holds nothing; and the page limit to page 1's body
  * and the later pages' it leaves.
  *
- * A document that holds a signing place (0071) is read once more as the
- * third pass's PDF is written: where pdfmake drew each place's rule, on the
- * pages it hands PDFKit's document (`places.ts`), which moves no line.
+ * Asked for its places (`renderPdfWithPlaces`, 0071), a document that
+ * holds a signing place is read once more as the third pass's PDF is
+ * written: where pdfmake drew each place's rule, on the pages it hands
+ * PDFKit's document (`places.ts`), which moves no line. `renderPdf` asks
+ * for none, and reads none.
  */
 
-/** A render's PDF, and where each of its signing places that names a signer landed on it (`places.ts`). */
+/** A render's PDF, and where each of its signing places that names a signer landed on it (`places.ts`): none where none were asked for. */
 export interface Rendered {
   readonly pdf: Uint8Array
   readonly places: readonly PlaceOnPage[]
 }
 
-export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions): Promise<Rendered> {
+export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions, withPlaces = false): Promise<Rendered> {
   const { signal, maxPages, pdfa } = options
   if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new RangeError(`maxPages must be a whole number of pages, at least 1; it is ${String(maxPages)}`)
   // A level misspelt or not drawn would otherwise be a plain PDF a host files as an archival one.
@@ -107,7 +109,7 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   const embed = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
   let places: readonly PlaceOnPage[] = []
   const finish =
-    checked.places.length === 0
+    !withPlaces || checked.places.length === 0
       ? embed
       : (pdf: PdfKitDocument): void => {
           embed?.(pdf)
