@@ -12,6 +12,7 @@ import { datagridColumns, FIELD_TYPES as FORM_KINDS } from '@formancy/spec'
 import type { FieldDef } from '@formancy/spec'
 import fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
+import { MAX_GENERATED_PHOTOS } from './generate-media.js'
 import { gridOrder } from './generate-walk.js'
 import { formOf, generate, generatedFrom, generationRefusals, notesOf } from './test-support.js'
 
@@ -101,7 +102,6 @@ describe('every kind of the mapping', () => {
       'file: left out',
       'ranking: left out',
       'selectboxes of nothing: left out',
-      'signature: left out',
       'static: left out',
     ])
     // The page's own field is read, and the page made nothing but a note.
@@ -114,12 +114,14 @@ describe('every kind of the mapping', () => {
 
   // What the mapping does not print in this release is listed with why,
   // and so is what holds no answer: a draft that dropped them unsaid would
-  // look like the whole form.
-  test('lists a static text, a file, a signature, a ranking and ticked boxes of a resolved source or of none as left out', () => {
+  // look like the whole form. A file field that may hold other files than
+  // photos is listed apart, under its own code (0070), and so is a
+  // signature whose box the bridge draws no mark in, which is unsupported.
+  test('lists a static text, a file of any kind, a signature it draws no mark of, a ranking and ticked boxes of a resolved source or of none as left out', () => {
     const form = formOf([
       { key: 'intro', type: 'static', label: 'Read me' },
       { key: 'photo', type: 'file' },
-      { key: 'sign', type: 'signature' },
+      { key: 'sign', type: 'signature', box: [401, 10] },
       { key: 'order', type: 'ranking', options: [option('a'), option('b')] },
       { key: 'tags', type: 'selectboxes', optionsSource: 'tags' },
       { key: 'none', type: 'selectboxes' },
@@ -127,7 +129,8 @@ describe('every kind of the mapping', () => {
     ])
     const { report, notes } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
     expect(declared(report.datasets.header?.fields)).toEqual(['site string? site'])
-    expect(said(notes)).toEqual([0, 1, 2, 3, 4, 5].map((index) => `${index === 0 ? 'static' : 'unsupported'}-excluded /form/model/fields/${index}`))
+    const codes = ['static-excluded', 'files-excluded', 'unsupported-excluded', 'unsupported-excluded', 'unsupported-excluded', 'unsupported-excluded']
+    expect(said(notes)).toEqual(codes.map((code, index) => `${code} /form/model/fields/${index}`))
   })
 
   // A hidden field holds what the host or a rule set, which the person
@@ -137,6 +140,148 @@ describe('every kind of the mapping', () => {
     const { report, notes } = generatedFrom(generate(formOf([{ key: 'source', type: 'hidden' }]), { id: 'r', locale: 'en' }))
     expect(declared(report.datasets.header?.fields)).toEqual(['source string? source'])
     expect(said(notes)).toEqual(['hidden-printed /form/model/fields/0'])
+  })
+})
+
+/** The body's components of `report` as what each prints: a line's runs, an image's field, box and condition, a row of columns' slots. */
+function body(report: ReportDefinition): unknown[] {
+  const shown = (component: ReportDefinition['regions']['body'][number]): unknown => {
+    const when = component.visibleWhen === undefined ? '' : ` when ${component.visibleWhen.cel}`
+    if (component.kind === 'text')
+      return `${component.content.map((run) => (run.kind === 'text' ? run.text : `{${run.kind === 'field' ? run.field.field : run.kind}}`)).join('')}${component.keepWithNext === true ? ' (kept with next)' : ''}${when}`
+    if (component.kind === 'image')
+      return `image ${component.source.kind === 'field' ? component.source.field.field : ''} ${component.width} × ${component.height} ${component.fit}${when}`
+    if (component.kind === 'columns') return component.columns.map((slot) => slot.components.map(shown))
+    return component.kind
+  }
+  return report.regions.body.map(shown)
+}
+
+describe('a signature and photos', () => {
+  // A signature prints where formancy holds it (0070): its label's line,
+  // which prints a typed name after it, then the mark in a box of the
+  // version's box's proportions, at most a line wide and 60 pt high,
+  // drawn whole, and hidden where a name was typed. Two fields, one a
+  // route, each nullable: either route leaves the other null, and nobody
+  // need sign. Without the mark hidden, a typed signature would print an
+  // empty box under the name, which reads as a mark nobody drew.
+  test('lays a signature out as its label’s line with the typed name, and the mark under it, hidden where a name was typed', () => {
+    const form = formOf([{ key: 'sign', type: 'signature', label: 'Signed', box: [600, 200], required: true }])
+    const { report, notes } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
+    expect(declared(report.datasets.header?.fields)).toEqual(['sign_drawn image? sign#drawn', 'sign_typed string? sign#typed'])
+    expect(report.datasets.header?.fields.map((field) => field.label)).toEqual(['Signed', 'Signed'])
+    expect(said(notes)).toEqual(['signature-drawn-or-typed /form/model/fields/0'])
+    expect(body(report)).toEqual(['Signed: {sign_typed} (kept with next)', 'image sign_drawn 180 × 60 contain when header["sign_typed"] == null'])
+    // The box's proportions, three to one where the version states none, as wide as a line at the most.
+    const box = (more: object): unknown =>
+      body(generatedFrom(generate(formOf([{ key: 'sign', type: 'signature', ...more }]), { id: 'r', locale: 'en' })).report)[1]
+    expect(box({})).toBe('image sign_drawn 180 × 60 contain when header["sign_typed"] == null')
+    expect(box({ box: [400, 10] })).toBe('image sign_drawn 481.89 × 12.04 contain when header["sign_typed"] == null')
+    expect(box({ box: [10, 400] })).toBe('image sign_drawn 1.5 × 60 contain when header["sign_typed"] == null')
+  })
+
+  // Photos print where the form holds them: the count's line, then up to
+  // MAX_GENERATED_PHOTOS places, or the version's maxItems where that is
+  // fewer, two to a row, each shown only where the count reaches it, so a
+  // submission of one photo prints no empty box beside it. A submission
+  // that may hold more files than places prints the rest as their count,
+  // said; one whose version takes no more prints no such note.
+  test('lays photos out as the count’s line and a place for each, two to a row, each shown where the count reaches it', () => {
+    expect(MAX_GENERATED_PHOTOS).toBe(4)
+    const form = formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'] }])
+    const { report, notes } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
+    expect(declared(report.datasets.header?.fields)).toEqual([
+      'photos integer? photos#count',
+      'photos_1 image? photos#1',
+      'photos_2 image? photos#2',
+      'photos_3 image? photos#3',
+      'photos_4 image? photos#4',
+    ])
+    expect(said(notes)).toEqual(['photos-shown /form/model/fields/0'])
+    const place = (n: number): string => `image photos_${n} 234.94 × 176.2 contain when header["photos"] != null && header["photos"] >= ${n}`
+    expect(body(report)).toEqual(['Photos: {photos} (kept with next)', [[place(1)], [place(2)]], [[place(3)], [place(4)]]])
+    // The first slot holds its photo and the gap after it, so the second photo ends at the line's end.
+    expect(report.regions.body.flatMap((component) => (component.kind === 'columns' ? [component.columns.map((slot) => slot.width)] : []))).toEqual([
+      [246.94, 'fill'],
+      [246.94, 'fill'],
+    ])
+    const three = generatedFrom(
+      generate(formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/png'], maxItems: 3 }]), { id: 'r', locale: 'en' }),
+    )
+    expect(said(three.notes)).toEqual([])
+    expect(body(three.report)).toEqual(['Photos: {photos} (kept with next)', [[place(1)], [place(2)]], [[place(3)], []]])
+    // A count the version proves always there is declared so, and its places ask after no null, which the compiler refuses of it.
+    const required = generatedFrom(
+      generate(formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'], maxItems: 1, required: true }]), {
+        id: 'r',
+        locale: 'en',
+      }),
+    )
+    expect(declared(required.report.datasets.header?.fields)).toEqual(['photos integer photos#count', 'photos_1 image? photos#1'])
+    expect(said(required.notes)).toEqual(['present-always /form/model/fields/0'])
+    expect(body(required.report)[1]).toEqual([['image photos_1 234.94 × 176.2 contain when header["photos"] >= 1'], []])
+  })
+
+  // A file field may hold a contract, a spreadsheet, a drawing, or a
+  // photo the bridge does not read -- a HEIC, a WebP, a GIF -- as well as
+  // a PNG or a JPEG: only one whose accept admits nothing the bridge does
+  // not read -- `image/png`, `image/jpeg` or one of their extensions, in
+  // any case -- is laid out as photos. Every other is left out, said, so
+  // that a draft never refuses each submission that attached such a file;
+  // `image/*` among them, and a field with no accept, which admits any.
+  test('lays out a file field whose accept admits only what the bridge reads, and leaves out every other, said', () => {
+    const outcome = (accept?: unknown): string[] => {
+      const { report, notes } = generatedFrom(
+        generate(
+          formOf([
+            { key: 'site', type: 'text' },
+            { key: 'photos', type: 'file', ...(accept === undefined ? {} : { accept }) },
+          ]),
+          { id: 'r', locale: 'en' },
+        ),
+      )
+      return [...declared(report.datasets.header?.fields).slice(1, 2), ...said(notes)]
+    }
+    const excluded = [
+      undefined,
+      [],
+      ['image/png', '.pdf'],
+      ['application/pdf'],
+      ['*/*'],
+      ['.docx'],
+      ['imagery/png'],
+      ['image/*'],
+      ['image/png', 'image/heic'],
+      ['image/jpeg', '.webp'],
+      ['.gif'],
+      ['image/svg+xml'],
+      ['.tif'],
+      ['image/avif'],
+      ['image/jpg'],
+    ]
+    for (const accept of excluded) expect(outcome(accept), JSON.stringify(accept)).toEqual(['files-excluded /form/model/fields/1'])
+    for (const accept of [['image/png'], ['image/jpeg'], ['image/png', '.JPG', '.jpeg', ' IMAGE/JPEG '], ['.png'], ['.jpe', '.jfif']])
+      expect(outcome(accept), JSON.stringify(accept)).toEqual(['photos integer? photos#count', 'photos-shown /form/model/fields/1'])
+  })
+
+  // No component prints an image of a row, and a column of typed names
+  // would print blank for every mark drawn, which reads as unsigned: in a
+  // table, a repeater's rows or one row per submission, a file field and a
+  // signature are both left out, said.
+  test('leaves a file field and a signature out of a table, said', () => {
+    const inner = [
+      { key: 'ref', type: 'text' },
+      { key: 'shots', type: 'file', accept: ['image/*'] },
+      { key: 'sign', type: 'signature' },
+    ]
+    const rows = generatedFrom(
+      generate(formOf([{ key: 'items', type: 'repeater', fields: inner }]), { id: 'r', locale: 'en', detail: { kind: 'repeater', repeater: 'items' } }),
+    )
+    expect(declared(rows.report.datasets.detail?.fields)).toEqual(['ref string? ref'])
+    expect(said(rows.notes)).toEqual(['unsupported-excluded /form/model/fields/0/fields/1', 'unsupported-excluded /form/model/fields/0/fields/2'])
+    const many = generatedFrom(generate(formOf(inner), { id: 'r', locale: 'en', detail: { kind: 'submissions' } }))
+    expect(declared(many.report.datasets.detail?.fields)).toEqual(['ref string? ref'])
+    expect(said(many.notes)).toEqual(['unsupported-excluded /form/model/fields/1', 'unsupported-excluded /form/model/fields/2'])
   })
 })
 
@@ -726,6 +871,59 @@ describe('what the format cannot hold is refused', () => {
       formOf([{ key: room, type: 'selectboxes', options: Array.from({ length: count }, (_, index) => option(`option ${index}`)) }])
     expect(generatedFrom(generate(places(9), { id: 'r', locale: 'en' })).report.datasets.header?.fields.at(-1)?.id).toBe(`${room}_9`)
     expect(generationRefusals(generate(places(10), { id: 'r', locale: 'en' }))).toEqual(['id-too-long /form/model/fields/0'])
+  })
+
+  // A signature and a file field of photos declare fields of their own
+  // ids, held as every field's are (0070): one another field takes is
+  // refused, naming both paths, and a key that leaves no room for `_drawn`
+  // or a place's digits is refused, never cut short. A label longer than a
+  // field's label holds prints whole on the line, and labels each field
+  // by the key, said; one longer than a line holds is refused.
+  test('refuses a signature’s or a photo’s field another takes or whose key leaves no room, and labels long ones by the key', () => {
+    const taken = generate(
+      formOf([
+        { key: 'sign', type: 'signature' },
+        { key: 'sign_typed', type: 'text' },
+      ]),
+      { id: 'r', locale: 'en' },
+    )
+    expect(generationRefusals(taken)).toEqual(['colliding-ids /form/model/fields/1'])
+    // And the other way round: a photo's place a field before it took is refused at the file field.
+    const placed = generate(
+      formOf([
+        { key: 'shots_1', type: 'text' },
+        { key: 'shots', type: 'file', accept: ['image/png'] },
+      ]),
+      { id: 'r', locale: 'en' },
+    )
+    expect(generationRefusals(placed)).toEqual(['colliding-ids /form/model/fields/1'])
+    // A label no font draws is refused for a signature as for any field.
+    expect(generationRefusals(generate(formOf([{ key: 'sign', type: 'signature', label: 'Signed' }]), { id: 'r', locale: 'en' }))).toEqual([
+      'label-unprintable /form/model/fields/0',
+    ])
+    const key = (length: number): string => `s${'x'.repeat(length - 1)}`
+    const signed = (length: number) => generate(formOf([{ key: key(length), type: 'signature' }]), { id: 'r', locale: 'en' })
+    expect(generationRefusals(signed(59))).toEqual(['id-too-long /form/model/fields/0'])
+    expect(generatedFrom(signed(58)).report.datasets.header?.fields.map((field) => field.id.length)).toEqual([64, 64])
+    const photos = generate(formOf([{ key: key(63), type: 'file', accept: ['image/png', 'image/jpeg'] }]), { id: 'r', locale: 'en' })
+    expect(generationRefusals(photos)).toEqual(['id-too-long /form/model/fields/0'])
+    const long = `${'Signed on behalf of the owner '.repeat(8)}`.trim()
+    expect(long.length).toBeGreaterThan(MAX_LABEL_LENGTH)
+    const { report, notes } = generatedFrom(generate(formOf([{ key: 'sign', type: 'signature', label: long }]), { id: 'r', locale: 'en' }))
+    expect(report.datasets.header?.fields.map((field) => field.label)).toEqual(['sign', 'sign'])
+    expect(lines(report)).toEqual([`${long}: {field}`])
+    expect(said(notes)).toEqual(['signature-drawn-or-typed /form/model/fields/0', 'long-label /form/model/fields/0'])
+    // A line holds its label, a colon and a space in a text's characters: one more is refused, never cut short.
+    const catalogued = (length: number) =>
+      generate(
+        formOf([{ key: 'sign', type: 'signature', label: { $t: 'long' } }], { i18n: { defaultLocale: 'en', messages: { en: { long: 'x'.repeat(length) } } } }),
+        {
+          id: 'r',
+          locale: 'en',
+        },
+      )
+    expect(generationRefusals(catalogued(MAX_TEXT_LENGTH - 1))).toEqual(['label-too-long /form/model/fields/0'])
+    expect(lines(generatedFrom(catalogued(MAX_TEXT_LENGTH - 2)).report)[0]).toHaveLength(MAX_TEXT_LENGTH + '{field}'.length)
   })
 
   // A dataset holds MAX_DATASET_FIELDS fields: a form of more is refused,

@@ -15,7 +15,9 @@ for reading,
 [0045](../../docs/decisions/0045-a-report-generated-from-a-formancy-form-is-a-deterministic-first-draft-and-what-it-left-out-is-listed.md)
 for generating and
 [0048](../../docs/decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)
-for reviewing.
+for reviewing, and
+[0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)
+for a form's signature and photos.
 
 **The host hands the documents over.** For a report of one submission,
 the form version the submission answered and the submission, `{ id, data
@@ -112,7 +114,9 @@ version whose fields are where the report reads them prints.
 | `selectboxes` | `boolean` | one option, its `member`: ticked or not; `[]` ticks none |
 | `repeater` | the detail | one repeater's rows; a repeater in a repeater formancy refuses |
 | `group`, `page` | nothing | a group's fields are read by its key and theirs; a page is looked through |
-| `ranking`, `file`, `signature` | refused | as `unsupported-field` |
+| `file` | `image`, `integer` | in the header, one photo by its place, its `member`, `"1"` the first, a PNG or a JPEG from the bytes the host hands over (below); anywhere, how many files it holds, `member: 'count'`, which no other kind is read by |
+| `signature` | `image`, `string` | in the header, the drawn mark as an image, `member: 'drawn'`, drawn from its own strokes (below); anywhere, the typed name, `member: 'typed'` |
+| `ranking` | refused | as `unsupported-field` |
 | `static` | nothing | it holds no answer |
 
 The table is held to what the bridge reads, every kind at every report
@@ -171,6 +175,113 @@ its keys as much as its values, stands at the field's own path. A read
 takes time linear in what it is handed, each version's scopes and option
 lists indexed once (`linear.test.ts`).
 
+## Print a signature and photos
+
+```ts
+import { filesToRead } from '@formancy/report-forms'
+
+const asked = filesToRead(inspectionReport, { form: inspectionForm, submission: inspectionSubmission })
+if (!asked.ok) throw new Error(asked.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+const fetched = new Map(asked.files.map(({ file }) => [file.storageKey, storedBytes(file.storageKey)]))
+const inspection = readSubmission(
+  inspectionReport,
+  { form: inspectionForm, submission: inspectionSubmission },
+  { files: (file) => fetched.get(file.storageKey) },
+)
+if (!inspection.ok) throw new Error(inspection.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+const inspectionPrint = resolveReport(inspectionReport, inspection.data, {
+  mode: 'final',
+  creationDate: '2026-12-11T08:00:00Z',
+  images: (ref) => inspection.images(ref) ?? approvedAssets(ref),
+})
+```
+
+The install gate runs these lines from the packed packages, and they are
+held to it (`scripts/readme-example.test.mjs`). formancy stores a file
+field's answer as stored files, `{ id, name, size, contentType, storageKey
+}`, never the bytes, and a signature as points or a name, never a picture
+([0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+The header reads them so:
+
+```json
+{ "id": "photo", "type": "image", "label": "Foto", "nullable": true, "form": { "path": "photos", "member": "1" } }
+{ "id": "photos", "type": "integer", "label": "Fotos", "nullable": true, "form": { "path": "photos", "member": "count" } }
+{ "id": "signature", "type": "image", "label": "Unterschrift", "nullable": true, "form": { "path": "signature", "member": "drawn" } }
+{ "id": "signedBy", "type": "string", "label": "Unterzeichnet", "nullable": true, "form": { "path": "signature", "member": "typed" } }
+```
+
+**Each photo from the bytes the host hands over, read once.** A place is
+a whole number from 1 written without a leading zero, `"1"` the first; a
+place past the files a submission holds is null, and one past the
+version's `maxItems` refused for that version as `version-lacks-field`.
+`filesToRead` lists the stored files a read would ask for, by the field
+and the place that reads each, so the host fetches those. It reads the
+photos' answers alone, so of a submission another answer refuses it lists
+files the read then never asks for; of one the read reads, it lists
+exactly those the read asks for. The read asks `files` for each, with its
+storage key, its size and its content type, after every other answer is
+read, and of what comes back:
+
+- refuses a stored file past report-spec's `MAX_ASSET_BYTES` before the
+  host is asked, and bytes of another length than the stored `size`, the
+  length the array's own slot holds, whatever a subclass's getter says;
+- knows the picture by its bytes, by `sniffImage`, never by the stored
+  type or name, and reads a PNG or a JPEG and nothing else, `PHOTO_TYPES`:
+  an SVG, a GIF, a WebP, a HEIC and a PDF are `invalid-file`;
+- writes it again by report-spec's `withoutImageMetadata`, which reads it
+  whole by `imageHeader` -- a picture past `MAX_ASSET_SIDE` refused in its
+  words -- and what it wrote again, at the picture's size and turn. Of a
+  JPEG it drops the Exif block, its position and thumbnail among it, XMP,
+  IPTC, an ICC profile, an APP14 not Adobe's, comments and whatever
+  follows the first image's end -- a second image, a phone's own trailer,
+  a motion photo's video -- an orientation of 2 to 8 alone written back;
+  of a PNG every chunk but those its pixels print from, `eXIf`, text, XMP
+  and `tIME` among them;
+- pins what it returns by `assetDigest`, and copies it.
+
+A lookup that answers nothing is `missing-file`, and one that throws is
+`file-lookup-failed`, its exception kept from the read: a photo the host
+cannot hand over refuses the read, and never prints as nothing. The
+value is `{ asset, digest }`, the asset `form-image-` and the field's
+place in the header from 1, since a field's id may hold what an asset's
+may not; the read's `images`, a lookup of the runtime's shape, answers
+exactly the images it returned, by their asset and their digest, and
+nothing else, so a host asks it before its own approved assets. No
+message holds a file's name, its storage key or its content type.
+
+**A drawn mark as the drawing of its own strokes.** The mark is written as
+an SVG of one path, `fill="none"`, stroked black with round caps and
+joins, a subpath a stroke and a stroke of one point a line of no length;
+its stroke is `SIGNATURE_STROKE`, a hundred and fiftieth, of the larger
+side of the version's `box`, or of the strokes' own extent where it
+states none, and never under `MIN_SIGNATURE_STROKE`, one unit; its
+`viewBox` is the box, or the extent, widened by half the stroke on every
+side. report-spec's `cleanSvg` cleans it into the one form the renderer
+draws, and refuses one that costs more than `MAX_SVG_SEGMENTS` to paint:
+5,000 points where no stroke is of one point. An answer formancy's engine
+would refuse -- both routes or neither, a point outside the box or of
+coordinates that are no whole numbers, more points than `maxPoints` -- is
+`invalid-answer` at the field's path, quoting no point. A box with a side
+under 1, one that with its stroke reaches past `MAX_SVG_COORDINATE`, or a
+longer side more than `MAX_SIGNATURE_RATIO`, forty, times the shorter
+draws no mark: a submission of that version signed by drawing is refused
+as `unsupported-field` at the field's path, since printing its mark as
+nothing would read as unsigned, and one signed by typing, or not at all,
+is read. `reviewFormVersion` blocks on such a version's mark, saying the
+box, and offers to print nothing of it or to remove it.
+
+**Unsigned is null**, in both members: a mark whose strokes hold no point,
+and a typed name `trim` leaves empty, formancy's own rule (`@formancy/core`'s
+`answered.ts` at v0.12.0), restated and held to its cases
+(`signature.test.ts`). A typed name is read as stored, with the mark
+null, and a mark with the name null.
+
+**Images in the header alone.** No component prints an image field of a
+row, so in a detail -- a repeater's rows, or one row per submission -- a
+file field is read as its count and a signature as its typed name, and an
+image reading of either is `unsupported-field`: `filesToRead` never names
+a row's file.
+
 ## Start a report from a form
 
 ```ts
@@ -199,6 +310,21 @@ the hash computed of it -- and writes a report a person starts from:
 - **A group is a section** headed by its label, as deep as the format
   nests sections; a deeper one stands in the section around it. A matrix
   and ticked boxes are a section of a line a row or an option.
+- **A signature** is its label's line, which prints a typed name, and the
+  mark under it in a box of the version's box's proportions, three to one
+  where it states none, as wide as the line at the most and 60 pt high,
+  drawn `contain` and hidden where a name was typed. Its two fields,
+  `<key>_drawn` and `<key>_typed`, are both nullable: nobody need sign
+  ([0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+- **Photos**, of a file field whose `accept` admits only what the
+  bridge reads -- `image/png`, `image/jpeg` and their extensions,
+  `PHOTO_TYPES` in `files.ts`, in any case -- are the count's line, then
+  up to four places, or the version's `maxItems` where that is fewer, two
+  to a row, four by three, each shown where the count reaches it. Any
+  other file field is left out, said (`files-excluded`): one of no
+  `accept`, or an empty one, admits any file, and `image/*` admits a
+  HEIC, a WebP or a GIF, any of which would refuse its submission. In a table's rows, a signature and a file field are left out,
+  said: no component prints an image of a row.
 - **A page is nothing**: it is a step of filling the form in, never a page
   break.
 - **One table**: `detail: { kind: 'repeater', repeater }` makes the rows of
@@ -229,9 +355,12 @@ report itself (below).
 
 **The notes** list, in model order, by a code from `NOTE_CODES` and the
 field's place in the form, what the draft left out -- a static text, a
-file, a signature, a ranking, ticked boxes whose options a deployment
-resolves or that offer none, a repeater the table does not read -- and
-what it assumed: each number's reading, each box, a time of day and a
+ranking, ticked boxes whose options a deployment resolves or that offer
+none, a signature whose box no mark is drawn in, a signature or a file
+field in a table's rows, a file field that may hold a document, a
+repeater the table does not read -- and what it assumed: a signature
+drawn or typed, photos past the places shown printed as their count,
+each number's reading, each box, a time of day and a
 rich text printed as text, a hidden field printed though the person never
 saw it, a choice that prints its value or the host's labels, a field
 labelled by its key and a row by its value, a label in the default
@@ -336,6 +465,15 @@ item for each thing the version did that the report meets:
 - **A field the version added** is said, in the scope of a dataset the
   report reads, and never added. **A version that names its form by
   another id** is said: it may be another form.
+- **A signature and photos** are reviewed as any field (0070): a photo's
+  place and a signature's mark are offered no other type, an image being
+  read as nothing else, and a text where the report reads a signature
+  blocks both its fields. A changed `box`, which formancy's diff calls
+  `field.changed`, and a widened `accept`, which it calls
+  `field.constraintTightened`, are compatible: each mark is drawn in its
+  own version's box, and a file the version then admits that is no PNG
+  and no JPEG is refused at the read. A relabel says the new label on the
+  line and on each of the field's fields.
 
 A resolution is offered only where the session takes it and, where it
 changes a field's type or whether it may be null, it leaves no expression
@@ -418,8 +556,29 @@ printed of a field never null, and none at all are refused, and at most
 - **Lay a draft out for print.** A generated report is a first draft, a
   line for each answer under the form's own title; nobody would print it
   as it is, and an author makes it the report.
-- **Print a file or a signature.** Both are refused until the host can
-  approve them as image assets.
+- **Print a row's photo or mark.** A file's photo and a signature's mark
+  print in the header alone; a row reads a file's count and a typed name
+  (0070).
+- **Convert or scale a photo.** A HEIC, a WebP, a GIF and a PDF are
+  refused, and so is a photo past 4,096 pixels a side: a 12-megapixel
+  photo of 4,032 by 3,024 prints, a 48-megapixel one of 8,064 by 6,048
+  does not until the host scales it.
+- **Keep a photo's colour profile or its digest.** A JPEG's ICC profile is
+  dropped with its metadata, where a PNG keeps its `iCCP`, and the digest
+  is that of the bytes written again, not of the file uploaded: a host
+  matches a printed photo to its store by field and submission.
+- **Write a turned photo into a Word file.** A phone's JPEG held sideways
+  keeps its Exif orientation, 6 or 8, which the PDF prints upright and
+  report-render-docx refuses, a JPEG its Exif block turns or mirrors
+  (0068): a report that prints one is a PDF alone until the host turns
+  the pixels.
+- **Prove who signed.** A mark is a picture of a mark, one black stroke of
+  one width for every mark; nothing here, or in formancy, proves who drew
+  it, and a typed name prints in the report's face (formancy.ai 0083).
+- **Bound what one read copies.** The bridge holds a copy of each photo
+  it returns, up to 20 MiB each, for as many image fields as the header
+  reads; nothing here bounds the total, and the renderer's
+  `MAX_IMAGE_DATA` bounds what one render embeds.
 - **Read a yes-or-no radio as a boolean.** A radio prints its label or its
   value; only the Data provider reads Data's `"true"` and `"false"` as one.
 - **Check a choice that offers nothing.** A select or a radio with no

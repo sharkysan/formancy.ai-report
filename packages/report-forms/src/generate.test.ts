@@ -506,6 +506,17 @@ describe('generateReport, its notes', () => {
           fields: [
             { key: 'intro', type: 'static', label: marked('Hi') },
             { key: 'photo', type: 'file', label: marked('Photo') },
+            { key: 'shots', type: 'file', label: marked('Shots'), accept: ['image/png', 'image/jpeg'] },
+            { key: 'sign', type: 'signature', label: marked('Sign') },
+            {
+              key: 'order',
+              type: 'ranking',
+              label: marked('Order'),
+              options: [
+                { value: 'a', label: marked('A') },
+                { value: 'b', label: marked('B') },
+              ],
+            },
             { key: 'rows', type: 'repeater', label: marked('Rows'), fields: [{ key: 'r', type: 'text', label: marked('R') }] },
             { key: 'wide', type: 'repeater', label: marked('Wide'), fields: wide },
             { key: 'count', type: 'number', label: marked('Count'), step: 1 },

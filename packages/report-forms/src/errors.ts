@@ -40,7 +40,7 @@ export const FORMS_ERROR_CODES = [
   'version-lacks-field',
   /** A field the report reads that the version holds as a kind its type does not read, or that holds no answer. */
   'version-retypes-field',
-  /** A field the report reads of a kind the bridge reads nothing of yet: a file, a signature, a ranking, or ticked boxes whose options a deployment resolves. */
+  /** A field the report reads of a kind the bridge reads nothing of yet: a ranking, or ticked boxes whose options a deployment resolves; a file's photo or a signature's mark read in a detail, which prints no image, or a mark in a box the bridge draws none in (0070). */
   'unsupported-field',
   /** An answer that is not what its kind stores, a string longer than the runtime's `MAX_STRING_LENGTH`, refused before it is read, or one its field's type refuses, as the runtime reads a value; and a repeater row formancy nulled. */
   'invalid-answer',
@@ -50,6 +50,12 @@ export const FORMS_ERROR_CODES = [
   'unresolved-label',
   /** A number formancy stored that would print as another number: a fraction or past 2^53 for an integer, past 15 significant digits for a decimal (the number rule). */
   'inexact-number',
+  /** A photo the header reads whose stored file the host has no bytes for, or gave no lookup of stored files: never printed as nothing (0070). */
+  'missing-file',
+  /** A photo whose bytes the host's lookup threw for; its exception, which may name the file, is not kept (0070). */
+  'file-lookup-failed',
+  /** A photo whose stored file is past `MAX_ASSET_BYTES`, whose bytes are no bytes or of another length than the submission stored, no PNG and no JPEG by its bytes, or a picture report-spec's `imageHeader` refuses, in its words (0070). */
+  'invalid-file',
   /** More rows than the runtime's `MAX_DETAIL_ROWS`: a repeater's, or the submissions handed over. */
   'too-many-rows',
   /** A form that would give a generated report more fields than a dataset holds (`MAX_DATASET_FIELDS`): refused, never cut to the first of them. */

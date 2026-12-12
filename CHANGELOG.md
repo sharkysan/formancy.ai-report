@@ -49,6 +49,58 @@ the envelope of a render the packed renderer drew in the Node host; the
 guide's section 8 writes the quotation's. Docusign is a trademark of
 Docusign, Inc., which does not sponsor or endorse Formancy Report.
 
+**A formancy form's photos and its drawn signature print in a report's
+header**
+([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+An inspection or a handover printed from a form left out what it was
+filled in for: report-forms refused a file field and a signature as
+`unsupported-field` (0042). formancy stores neither as a picture -- a
+file as stored files, `{ id, name, size, contentType, storageKey }`, a
+signature as strokes of points or a typed name -- so report-forms now
+reads them so. In the header dataset a file field reads as an `image` by
+its place, `member: "1"` the first, and as an `integer`, its count,
+`member: "count"`, which no other kind is read by and which reads no
+other kind, so that a version that turns one into the other is a retype;
+a signature as an `image`, `member: "drawn"`, and as a `string`,
+`member: "typed"`. In a row a file reads as its count and a signature as its
+typed name alone, since no component prints a row's image. The bridge
+fetches nothing: `filesToRead` lists the stored files a read would ask for,
+the host hands their bytes over through `ReadOptions.files`, and the
+read's new `images` answers the runtime's lookup for exactly what it
+returned. A photo is a PNG or a JPEG known by its bytes, never by its
+stored type or name, held to its stored size, to `MAX_ASSET_BYTES` and
+to `MAX_ASSET_SIDE` and measured by the length its array holds, and is
+written again by report-spec's new `withoutImageMetadata`, so that where
+and when it was taken reaches neither the PDF nor the Word file, which
+packs a picture's bytes whole. Of a JPEG it keeps the segments a decoder
+reads, Adobe's APP14 and the orientation alone, and drops its Exif, XMP,
+IPTC and MPF blocks, its ICC profile, its comments and what follows its
+first image's end, found by a walk of its own, so that a photo a camera
+follows with a SEF trailer or a motion photo's MP4 is read, where a file
+held to ending with an end marker would be refused. Of a PNG it keeps the
+chunks its pixels print from, `iCCP` among them, and drops every other,
+`eXIf`, text and `tIME` among them. What it wrote is read again and
+refused unless it prints as the image read. A phone's photo held
+sideways keeps its turn, which the PDF prints upright and the Word
+writer refuses (0068), until the host turns the pixels. A drawn mark is written as an SVG of one stroked path, a
+subpath a stroke, in the version's box, which report-spec's `cleanSvg`
+cleans, so it prints as vectors as any approved SVG does; unsigned,
+formancy's own rule, reads as null. A mark drawn in a box no mark is
+drawn in, a side under 1 or too long, is refused, and a name typed in
+such a version reads. New codes say what failed:
+`invalid-file`, `missing-file` and `file-lookup-failed`. `generateReport`
+lays both out in the header -- a signature's label with the typed name
+and the mark under it, a file field whose `accept` admits a PNG and a
+JPEG alone as its count and up to four places, two to a row, a field of
+`image/*` or of no `accept` left out, since the bridge refuses a HEIC or
+a WebP attached to it -- with the notes `signature-drawn-or-typed`,
+`photos-shown` and `files-excluded`; `reviewFormVersion` reads both as
+any field. report-spec's `data.ts` says a drawn mark and a photo arrive
+as an image and a typed name as text. The corpus's `PdfImage` gains
+`filters` and `stream`, and its expectation of a picture drawn `contain`
+the size it is drawn at. A 20 MiB photo took from 229 to 517 ms to read
+on one workstation; what a host meets is in the record's costs.
+
 **A report marks where each signer signs and dates, and the renderer says
 where each place landed on the PDF it drew**
 ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).

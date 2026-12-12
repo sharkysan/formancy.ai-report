@@ -15,7 +15,7 @@ import type { DatasetContract, FieldContract, FieldFormBinding, FieldType, Repor
 import { generateReport } from './generate.js'
 import type { Generated, GenerateNote, GenerateOptions } from './generate.js'
 import { readSubmission, readSubmissions } from './read.js'
-import type { ReadOptions, SubmissionInput, SubmissionRead, SubmissionsInput } from './read.js'
+import type { FileLookup, ReadOptions, StoredFileRef, SubmissionInput, SubmissionRead, SubmissionsInput } from './read.js'
 
 /** The submission id the tests read under: a UUID, as formancy's server makes one. */
 export const SUBMISSION = 'b682a5ed-ed01-4f8c-8d80-cf53db4e8380'
@@ -81,6 +81,75 @@ function admitted(report: ReportDefinition, outcome: SubmissionRead, locale: str
       throw new Error(`the bridge handed over data the runtime refuses: ${refused.map((error) => `${error.code} ${error.path}`).join('; ')}`)
   }
   return outcome
+}
+
+/** A stored file as formancy's server keeps one: what it is and where it went, never its bytes, which the host holds under its storage key. */
+export interface Stored {
+  readonly id: string
+  readonly name: string
+  readonly size: number
+  readonly contentType: string
+  readonly storageKey: string
+}
+
+/** The stored file of `bytes` under the storage key `key`, named and typed as a browser said, as a PNG unless `more` says otherwise. */
+export const stored = (key: string, bytes: Uint8Array, more: Partial<Stored> = {}): Stored => ({
+  id: `file-${key}`,
+  name: `${key}.png`,
+  size: bytes.length,
+  contentType: 'image/png',
+  storageKey: key,
+  ...more,
+})
+
+/** A host's lookup of stored files' bytes, by storage key, and every file it was asked for, as it was asked. */
+export function lookupOf(files: Readonly<Record<string, Uint8Array>>): { readonly lookup: FileLookup; readonly asked: StoredFileRef[] } {
+  const asked: StoredFileRef[] = []
+  const lookup: FileLookup = (file) => {
+    asked.push(file)
+    return Object.hasOwn(files, file.storageKey) ? files[file.storageKey] : undefined
+  }
+  return { lookup, asked }
+}
+
+const segment = (marker: number, body: readonly number[]): number[] => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body]
+const ascii = (text: string): number[] => [...text].map((character) => character.charCodeAt(0))
+
+/** What a phone writes of where a photo was taken: the GPS directory's tag, in the Exif block, and a comment naming the street. */
+export const WHERE = { gpsTag: [0x88, 0x25], comment: ascii('taken at Hauptstrasse 12') } as const
+
+/**
+ * A phone's photo, as small as a decoder takes: an 8 × 8 baseline JPEG of
+ * three components, every coefficient zero, so mid-grey, after an Exif
+ * block that turns it by `orientation` and points to a GPS directory of a
+ * latitude, and a comment naming where it was taken.
+ */
+export function photoJpeg(orientation = 1): Uint8Array {
+  const u16 = (value: number): number[] => [(value >> 8) & 0xff, value & 0xff]
+  const u32 = (value: number): number[] => [...u16(value >>> 16), ...u16(value & 0xffff)]
+  const gps = 8 + 2 + 2 * 12 + 4
+  const latitude = gps + 2 + 12 + 4
+  const tiff = [
+    ...[0x4d, 0x4d, 0, 42, ...u32(8)],
+    ...[...u16(2), ...u16(0x0112), ...u16(3), ...u32(1), ...u16(orientation), 0, 0, ...WHERE.gpsTag, ...u16(4), ...u32(1), ...u32(gps), ...u32(0)],
+    ...[...u16(1), ...u16(0x0002), ...u16(5), ...u32(3), ...u32(latitude), ...u32(0)],
+    ...[46, 1, 56, 1, 48, 1].flatMap(u32),
+  ]
+  const oneCodeTable = (classAndId: number): number[] => [classAndId, 1, ...Array<number>(15).fill(0), 0]
+  return Uint8Array.from([
+    0xff,
+    0xd8,
+    ...segment(0xe1, [...ascii('Exif'), 0, 0, ...tiff]),
+    ...segment(0xfe, WHERE.comment),
+    ...segment(0xdb, [0, ...Array<number>(64).fill(1)]),
+    ...segment(0xc0, [8, 0, 8, 0, 8, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0]),
+    ...segment(0xc4, oneCodeTable(0x00)),
+    ...segment(0xc4, oneCodeTable(0x10)),
+    ...segment(0xda, [3, 1, 0x00, 2, 0x00, 3, 0x00, 0, 63, 0]),
+    0x03,
+    0xff,
+    0xd9,
+  ])
 }
 
 /** A submission read as `input`, by readSubmission. */

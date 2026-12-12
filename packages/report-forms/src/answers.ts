@@ -17,16 +17,25 @@
  * own `readValue`, so the bridge and the runtime read a value one way.
  * What an answer holds is the customer's, its keys as much as its values:
  * a refusal of it stands at the field's own path.
+ *
+ * A file field is read as its count, or as the stored file at a place,
+ * whose bytes the read asks the host for once every other answer is read
+ * (`PendingPhoto`, `read.ts`); a signature as its typed name, or as the
+ * drawing of its mark, which the read holds among its images (0070).
  */
 import { MAX_DETAIL_ROWS, MAX_STRING_LENGTH, readValue } from '@formancy/report-runtime'
 import { resolveText, richTextToPlain, ROW_ID, temporalShape, temporalShapeRegExp } from '@formancy/spec'
 import type { FieldDef } from '@formancy/spec'
 import type { Findings } from './errors.js'
 import { answerAt, at } from './errors.js'
+import { refOf, sizeRefusal, storedFiles } from './files.js'
+import type { ReadImages, StoredFileRef } from './files.js'
 import { copyJson, readList, readRecord } from './json.js'
 import type { Read, Unreadable } from './json.js'
+import { LIFTED } from './kinds.js'
 import type { FieldPlan, ReadPlan } from './kinds.js'
 import { decimalDigits, integerDigits } from './numbers.js'
+import { boxRefusal, markOf, readSignature } from './signature.js'
 import type { Scope, Version } from './version.js'
 
 /** One record of a submission, read once: its answers as read, its groups' records and its repeaters' rows. */
@@ -43,11 +52,26 @@ export interface AnswerRecord {
 /** A host's labels for the options a deployment resolves (`optionsSource`), in the locale the read names -- the report's own unless a translation's (0063); undefined for a value it has no label for. */
 export type OptionLabels = (option: { readonly source: string; readonly value: string; readonly locale: string }) => string | undefined
 
-/** What reading answers needs besides the answer: the version, the locale the read names -- the report's own unless a translation's (0063) -- and the host's labels. */
+/** What reading answers needs besides the answer: the version, the locale the read names -- the report's own unless a translation's (0063) -- the host's labels, and the images the read holds, a drawn mark's among them (0070). */
 export interface AnswerContext {
   readonly version: Version
   readonly locale: string
   readonly labels: OptionLabels | undefined
+  readonly images: ReadImages
+}
+
+/** A photo a read asks the host's bytes of once every other answer is read: the stored file at a field's place, and where it stands in what was handed over (0070). */
+export class PendingPhoto {
+  readonly file: StoredFileRef
+  /** Its place in the list, `1` the first. */
+  readonly place: number
+  readonly path: string
+
+  constructor(file: StoredFileRef, place: number, path: string) {
+    this.file = file
+    this.place = place
+    this.path = path
+  }
 }
 
 /** Reports a value that could not be read: not of its shape where it is no object or no list, too many rows, or not data. */
@@ -141,7 +165,13 @@ export function rowsAt(record: AnswerRecord, keys: readonly string[]): readonly 
 /** An answer turned into what the field's type holds, or why not. */
 type Turned =
   | { readonly ok: true; readonly value: unknown }
-  | { readonly ok: false; readonly code: 'invalid-answer' | 'unknown-answer' | 'unknown-option' | 'unresolved-label' | 'inexact-number'; readonly why: string }
+  | {
+      readonly ok: false
+      readonly code: 'invalid-answer' | 'unknown-answer' | 'unknown-option' | 'unresolved-label' | 'inexact-number' | 'invalid-file' | 'unsupported-field'
+      readonly why: string
+      /** The place in the list it stands at, where it is one stored file's. */
+      readonly place?: number
+    }
 
 const invalid = (why: string): Turned => ({ ok: false, code: 'invalid-answer', why })
 const turned = (value: unknown): Turned => ({ ok: true, value })
@@ -199,6 +229,39 @@ function matrixRow(plan: ReadPlan, value: unknown, context: AnswerContext): Turn
   return typeof column === 'string' ? choice(plan, column, context) : turned(null)
 }
 
+/** A file field's answer, as the count of its files or the stored file at the plan's place, which the read asks the host's bytes of. */
+function files(plan: ReadPlan, value: unknown): Turned {
+  const stored = storedFiles(value)
+  if (stored === undefined)
+    return invalid("a file field's answer is a list of stored files, each formancy's: an id, a name and a storage key, a type, a size in bytes")
+  if (plan.as === 'count') return turned(String(stored.length))
+  const place = Number(plan.member)
+  const file = stored[place - 1]
+  if (file === undefined) return turned(null)
+  const ref = refOf(file)
+  const refused = sizeRefusal(ref)
+  return refused === undefined ? turned({ ref, place }) : { ok: false, code: 'invalid-file', why: refused, place }
+}
+
+/** A signature's answer, as its typed name or the drawing of its mark, held among the read's images; null where it signed by the other route, or not at all. */
+function signature(plan: ReadPlan, value: unknown, context: AnswerContext): Turned {
+  const read = readSignature(value, plan.def)
+  if (!read.ok) return invalid(read.why)
+  const { signed } = read
+  if (plan.as === 'typed') return turned(signed !== null && 'typed' in signed ? signed.typed : null)
+  if (signed === null || !('drawn' in signed)) return turned(null)
+  // Refused where a mark was drawn, and only there: a name typed in the same version reads, and printing the mark as nothing would read as unsigned.
+  const box = boxRefusal(plan.def.box)
+  if (box !== undefined)
+    return {
+      ok: false,
+      code: 'unsupported-field',
+      why: `the form version ${context.version.hash} holds a signature whose box has ${box}, so no mark drawn in it is read: ${LIFTED}`,
+    }
+  const mark = markOf(signed.drawn, plan.def.box)
+  return 'why' in mark ? invalid(mark.why) : turned(context.images.add(plan.asset as string, 'image/svg+xml', mark.bytes))
+}
+
 /** `value`, an answer of `plan`'s kind, as its field's type holds it. */
 function turn(plan: ReadPlan, value: unknown, context: AnswerContext): Turned {
   const { def, field } = plan
@@ -236,6 +299,12 @@ function turn(plan: ReadPlan, value: unknown, context: AnswerContext): Turned {
         return { ok: false, code: 'unknown-option', why: 'a tick is no option of the form version that collected it' }
       return turned(value.includes(plan.member as string))
     }
+    case 'count':
+    case 'photo':
+      return files(plan, value)
+    case 'typed':
+    case 'mark':
+      return signature(plan, value, context)
   }
 }
 
@@ -271,10 +340,15 @@ export function answerOf(f: Findings, plan: FieldPlan, record: AnswerRecord, con
   }
   const value = turn(plan, copy.value, context)
   if (!value.ok) {
-    f.report(path, value.code, `${plan.field.id}: ${value.why}`)
+    const where = value.place === undefined ? path : at(path, value.place - 1)
+    f.report(where, value.code, `${plan.field.id}: ${value.place === undefined ? '' : `the photo at place ${value.place} `}${value.why}`)
     return undefined
   }
   if (value.value === null) return null
+  if (plan.as === 'photo') {
+    const { ref, place } = value.value as { readonly ref: StoredFileRef; readonly place: number }
+    return new PendingPhoto(ref, place, at(path, place - 1))
+  }
   const held = readValue(plan.field.type, value.value, plan.field.scale)
   if (!held.ok) {
     f.report(path, 'invalid-answer', `${plan.field.id}: ${held.message}`)
