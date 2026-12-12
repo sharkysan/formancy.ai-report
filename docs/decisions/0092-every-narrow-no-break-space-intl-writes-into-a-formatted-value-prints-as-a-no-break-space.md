@@ -1,11 +1,11 @@
 # 0092 — Every narrow no-break space Intl writes into a formatted value prints as a no-break space, so that a French amount of a thousand or more prints in every face the product ships
 
-- **Status:** accepted. Decided on 12 December 2026 by the session the
-  owner asked that day to "make the next thing that brings most value to
-  the product", which chose this defect for breaking invoices, the
-  product's core use, in its two French markets, and recommended this
-  rule over the alternatives below; built the same day, as recorded here,
-  so that the owner can object to it. It extends
+- **Status:** accepted when its pull request merges. Recommended on 12
+  December 2026 by the session the owner asked that day to "make the next
+  thing that brings most value to the product", which chose this defect
+  for breaking invoices, the product's core use, in its two French
+  markets, and this rule over the alternatives below, and built the same
+  day, so that the owner can object to it before it merges. It extends
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md),
   whose formatter it changes by one character,
   [0011](0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md),
@@ -23,22 +23,35 @@
     fr-BE amount, printed with U+00A0 between their thousands; a number,
     an amount and a date and time of each style in fr-FR, fr-BE, fr-CH,
     fr-CA, en-FR, de-CH and en-US printed as the engine writes them but
-    for U+202F, and holding none; a date and time where the engine
-    writes U+202F into one -- an engine that hands ICU's text on, stood in
-    for by `formatToParts`, en-US's `9:41 AM` with U+202F before the AM --
-    printed with U+00A0; and a field's U+202F kept under a text format,
-    an upper case and none. `lower.test.ts`: an fr-FR report resolved,
-    its amount's thousands parted by U+00A0, the narrow space its author
-    typed before a colon and the one its data holds as written.
-  - **On the PDF.** `packages/report-render-pdf/src/euro-samples.test.ts`:
-    the French euro sample at ten times its quantities, every amount but
-    the smallest of a thousand or more, resolved by the runtime and drawn
-    in Roboto on one page, each line's amount and the totals exactly as
-    a BigInt reference computes them and Intl groups them for fr-FR, each
-    amount read back by PDF.js as digits parted by a space and by nothing
-    else, and its EPC QR code, decoded from the page's pixels, asking for
-    the total printed, EUR6294.3. `glyphs.test.ts`: a U+202F the data
-    typed is refused, naming it, as before.
+    for U+202F, and holding none; a date, and a date and time, where the
+    engine writes U+202F -- an engine that hands ICU's text on, stood in
+    for by `formatToParts`, en-US's `9:41 AM` with U+202F before the AM
+    and Russian's medium date with U+202F before its `г.`, each read from
+    the engine and held to hold one -- printed as the engine writes it
+    with U+00A0 in its place; and a field's U+202F kept under a text
+    format, an upper case and none. `lower.test.ts`: an fr-FR report
+    resolved, its amount's thousands parted by U+00A0, the narrow space
+    its author typed before a colon and the one its data holds as
+    written.
+  - **On the PDF.** `packages/report-render-pdf/src/grouping.test.ts`: an
+    fr-FR amount of a million euro, formatted by the runtime and drawn
+    alone in Roboto, the one face's /ToUnicode map holding U+00A0 and no
+    other space, read by the corpus's `readPdfObjects`; and the same
+    amount after `Montant dû : ` in a column of 90 pt, moved whole to the
+    next line, where the same text parted by U+0020 ends its first line
+    at `1 234`. `euro-samples.test.ts`: the French euro sample at ten
+    times its quantities, every amount but the smallest of a thousand or
+    more, resolved by the runtime and drawn in Roboto on one page, each
+    line's amount and the totals exactly as a BigInt reference computes
+    them and Intl groups them for fr-FR, its digits in groups of three --
+    which space parts them PDF.js does not say -- and its EPC QR code,
+    decoded from the page's pixels, asking for the total printed,
+    EUR6294.3. `glyphs.test.ts`: a U+202F the data typed is refused,
+    naming it, as before. `packages/report-corpus/src/objects.test.ts`:
+    the reader of each font's map, on a PDF pdfmake wrote, a no-break
+    space and a space two characters of the map where PDF.js reads both
+    as U+0020, and on maps pdf-lib wrote, a code mapped alone and a range
+    counted up, and a map it cannot read whole refused.
   - **In the Word file.** `packages/report-render-docx/src/text.test.ts`:
     the same document written, held by the corpus's `verifyDocx` to its
     expectation, its runs holding `3 120,00 €`, `5 245,25 €` and
@@ -46,24 +59,42 @@
   - **In Chromium.** The browser gate's
     `apps/studio/scripts/gate-translate.mjs`: on the invoice, carried into
     fr-CH by a turn by hand in each builder, the Preview prints the French
-    heading on its paper. The constant that held the check back,
-    `PRINTS_IN_CHROMIUM`, is gone.
+    heading on its paper, and the invoice's total, `Total 1 416.52 CHF` as
+    Chromium's Intl writes it for fr-CH, every space read as one; an
+    invoice whose data totals under a thousand fails the check, saying
+    so. The constant that held the check back, `PRINTS_IN_CHROMIUM`, is
+    gone. The install gate's `scripts/install-fixture/languages.ts` holds
+    the packed runtime's fr-CH amount to Intl's text with U+00A0 for every
+    U+202F, so that an ICU that groups fr-CH with one passes it.
   - **Seen failing, on 12 December 2026**, on Windows 11 and Node
     24.21.0: the runtime's cases against the formatter as it was, each
     French value received with U+202F between its thousands; with the rule
     applied to a text format and to a value printed under none as well,
     the cases that keep a field's and an author's U+202F, in both files;
-    without it in a date, the date's case; without it in a percentage, the
-    French percentage. The renderer's case against the runtime as it was,
-    the French invoice refused whole, `table positions, row 0, column 6,
-    prints U+202F, which Roboto has no glyph for`. The Word writer's case
-    against the same runtime, its runs holding U+202F. The browser gate's
-    check is the one 0087 saw fail in Chromium, `not drawn by the
-    renderer`, and held back; it was not run again against the runtime
-    as it was. With the rule, the gate passed on the same day in
-    Playwright's Chromium, the French heading on the Preview's paper in
+    without it in a date, the date's case, `1/31/26, 9:41 AM` received
+    with U+202F; without it in a percentage, the French percentage. The
+    renderer's French sample against the runtime as it was, the invoice
+    refused whole, `table positions, row 0, column 6, prints U+202F, which
+    Roboto has no glyph for`; its grouping cases against a runtime that
+    printed U+0020 for U+202F, the map holding `' '` and the column's
+    lines `Montant dû : 1 234` and `567,00 €`. The corpus's map cases
+    before the reader read a map, the objects' fonts undefined. The Word
+    writer's case against the runtime as it was, its runs holding U+202F.
+    The browser gate's translate checks, run alone in React in Playwright's
+    Chromium 156 against the Studio built on the runtime as it was: the
+    French heading not printed, the Preview saying `table positions, row
+    5, column 6, prints U+202F, which Roboto has no glyph for`, and no line
+    `Total 1 416.52 CHF`; and with the invoice's total planted at nothing,
+    the total's check saying the invoice totals 0.00 francs, under a
+    thousand. The install fixture's oracle was not seen failing: Node 24
+    groups fr-CH with an apostrophe, and the gate runs no other engine.
+    With the rule, the browser gate passed whole in Playwright's Chromium
+    before the total's check was added, the French heading printed in
     both builders in each of the eight passes that make the whole
-    journey.
+    journey; with that check, it ran until the machine's memory ran short
+    and it was stopped, six of its thirteen passes begun, every one of its
+    6,084 checks passing, the French heading and total eleven times among
+    them, in both builders. CI's browser job runs it whole.
 
 ## Context
 
@@ -107,19 +138,28 @@ in UTC.
 | A percentage under a hundred holding U+202F | none: fr-FR's `12,5 %` puts U+00A0 before the sign | none |
 | A date, or a date and time, holding U+202F | none | none |
 
-Dates are the engine's, not ICU's: in Node the same formatters'
-`formatToParts` writes U+202F in 17,299 of them -- en-US's `9:41 AM`
-between the time and the AM -- and `format`, which `format.ts` calls,
-writes U+0020 there instead: V8 replaces it in that text alone. In
-Chromium neither does, its ICU data having none there. Engines other
-than V8 were not measured. Intl also wrote U+00A0 in thousands of tags,
+Dates are the engine's, not ICU's. Measured again on 12 December 2026,
+by a second script over the same tags in each engine: the six date
+formatters `format.ts` makes of a tag -- a date alone in each style, and
+a date and time, short with short, medium with medium and long with
+medium -- each in UTC, of 31 January 2026 at 09:41:07, and whether the
+text `formatToParts` gives, its parts joined, and the text `format`
+gives hold U+202F. In Node 24.21.0 `formatToParts` writes U+202F in
+14,772 of them: 10,278 dates and times, of 3,894 tags in 22 languages,
+en-US's `9:41 AM` between the time and the AM among them; and 4,494
+dates alone, of 1,966 tags in seven languages -- be, bg, kk, mk, mn, ru
+and uk -- between the year and the abbreviation that follows or leads it,
+Russian's `31 янв. 2026 г.`. `format`, which `format.ts` calls, writes
+U+202F in none of them: V8 writes U+0020 there instead, in that text
+alone. In Chromium 156 neither does, in any of its 15,736 tags, its ICU
+data having none there. Engines other than V8 were not measured. Intl also wrote U+00A0 in thousands of tags,
 U+200E, U+200F and U+061C in right-to-left locales' amounts and
 percentages, and U+2009 THIN SPACE between the date and the time of
 zh-HK, zh-MO and zh-TW: every one of those is outside this record, the
 marks and the Chinese refused as they were (0043).
 
-**What the faces draw**, read with fontkit 2.0.4, in units of 2048 to the
-em:
+**What the faces draw**, read with fontkit 2.0.4 on the same day, in
+units of 2048 to the em:
 
 | Face | U+0020 | U+00A0 | U+2009 | U+202F |
 |---|---|---|---|---|
@@ -164,8 +204,14 @@ the PDF and the Word file print the one text.
 in Node and in a browser, and in Liberation Mono; an fr-CH one prints in
 the Studio's Preview; its Word file holds the same text. U+00A0 is in
 every face this product ships and every host face the corpus holds, and
-it parts no word, so a number is never cut across two lines, as it was
-not with U+202F. It is the character French grouped with before CLDR 34,
+it offers pdfmake no break, as U+202F offers none: linebreak 1.1.0 finds
+one break in `1 234 567,89 €` parted by U+00A0, at its end, where it
+finds three parted by U+0020 or U+2009. So an amount that does not fit
+after the words before it moves to the next line whole, and breaks only
+where any word wider than its line breaks: inside, as pdfmake breaks a
+word, in a paragraph (`words.ts`, up to `MAX_WORD_LINES` lines), and
+refused in a table's cell, as the Context measured. It is the character
+French grouped with before CLDR 34,
 a form French readers know, not one invented here. No starter, sample,
 e-invoice recording or picture changes: none printed a U+202F, since none
 could.
@@ -182,10 +228,15 @@ could.
   file hold U+00A0 where French typography and CLDR write U+202F, and so
   does the PDF's text map: PDFKit maps the glyph to the character it was
   handed, as the committed `samples/euro-invoice.pdf` shows, its Roboto's
-  map writing U+00A0 for the gap before each euro sign. PDF.js 6.4.299,
-  which the corpus reads a PDF with, gives that gap back as U+0020, a
-  plain space. Software that reads the amounts back and expects CLDR's
-  text sees another character, and which one depends on its reader.
+  map writing U+00A0 for the gap before each euro sign, and as the
+  renderer's `grouping.test.ts` holds of an amount's thousands. PDF.js
+  6.4.299, which the corpus reads a PDF with, gives that gap back as
+  U+0020, a plain space: its `getTextContent` normalises U+00A0, U+2000
+  to U+200A and U+202F to NFKC, U+0020, unless it is asked not to, and
+  the corpus's `readPdf` does not ask, so no text read back by it tells
+  one space from another. Software that reads the amounts back and
+  expects CLDR's text sees another character, and which one depends on
+  its reader.
 - **A face that draws U+202F loses it too.** Liberation Serif and a host
   face that maps it print the wider gap: the rule is the formatter's, and
   the formatter knows no face.

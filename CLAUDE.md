@@ -923,7 +923,9 @@ and the face each run is drawn in, read from the PDF (`PdfTextItem.font`,
 held by `fontNames`), `expectation`, which derives
 what a document's PDF must show, `readPdfObjects` and `readXmp`, which read what a PDF embeds
 and says of itself with pdf-lib and saxes, its catalog's keys and its name
-tree's among it (`catalogKeys`, `nameTreeKeys`), `readPdfNumbers`, every number
+tree's among it (`catalogKeys`, `nameTreeKeys`), and each font's /ToUnicode
+map, the character a glyph stands for, which PDF.js's text normalises
+(`fonts`, 0092), `readPdfNumbers`, every number
 a PDF writes, content streams included, `inflatedDigest`, a PDF's
 objects hashed with every stream inflated, `IMAGE_KINDS`, an image of each
 kind PDFKit embeds, and the renderer trial that chose pdfmake. `apps/studio` is the

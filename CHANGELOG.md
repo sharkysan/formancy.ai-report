@@ -23,12 +23,14 @@ percentage or a date as U+00A0, the no-break space, in every locale and
 whatever the face, so that the PDF and the Word file print one text.
 What you notice: a French PDF that was refused now prints; a formatted
 value holds U+00A0 where it held U+202F, a gap as wide as a space, in the
-resolved document, the PDF's text and the Word file, and in a face that
+resolved document, the PDF's text map -- PDF.js reads it, as every space,
+as U+0020 -- and the Word file, and in a face that
 draws U+202F, such as Liberation Serif, too; and an fr-CH amount still
 groups with an apostrophe under Node and with a space in Chromium. A
 U+202F your data or your template typed is not changed, and is refused
 where its face lacks it, as before. The Studio's browser gate now holds
-the French invoice's heading to the Preview's paper.
+the French invoice's heading and its total, a thousand francs or more,
+to the Preview's paper.
 
 **A final render and the places it reports are also written as the
 payload of an envelope for the Documenso API v2, a signing service you may

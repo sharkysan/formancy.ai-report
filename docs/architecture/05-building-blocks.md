@@ -592,9 +592,12 @@ intents with their profiles' bytes, and every image object by its number
 and size with the soft mask it names, by which the renderer's order is
 read ([0035](../decisions/0035-the-renderer-writes-the-images-pdfkit-decodes-in-the-order-pdfmake-opened-them.md)), its filters and its stream's bytes as the PDF
 holds them, by which a form's photo is held to the bytes the bridge
-returned ([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)). It refuses an encrypted PDF, a
-name tree with /Kids, which it does not walk, and a soft mask that is no
-reference to an image. `read-pdf.ts` reads the files
+returned ([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)), and every font dictionary with its
+/ToUnicode map, the character each code stands for before PDF.js
+normalises every space to U+0020, by which an amount's no-break space is
+read ([0092](../decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)). It refuses an encrypted PDF, a
+name tree with /Kids, which it does not walk, a soft mask that is no
+reference to an image, and a map it cannot read whole. `read-pdf.ts` reads the files
 the name tree names too, so that a file's bytes come from two readers, and
 `xmp.ts` reads the XMP strictly with saxes, each property by its namespace
 and with its prefix. `objects.ts` reads with the pdf-lib the one PDF

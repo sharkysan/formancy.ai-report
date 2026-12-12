@@ -579,7 +579,10 @@ A value Intl formats prints in it in every locale: French groups its
 thousands with U+202F, which Roboto has no glyph for, and the runtime
 prints every U+202F Intl writes as U+00A0, the no-break space French
 grouped with before CLDR 34, which every face the product ships draws
-and which parts no word either. The gap is as wide as a space, and the
+and which, as U+202F, offers pdfmake no break: an amount that does not
+fit after the words before it moves to the next line whole, and breaks
+only where any word wider than its line breaks. The gap is as wide as a
+space, and the
 PDF's text map and the Word file hold U+00A0 where CLDR writes U+202F; a
 U+202F the author or the data wrote is theirs, and is refused where its
 face lacks it

@@ -4316,11 +4316,11 @@
       ]
     },
     "0092": {
-      "reviewed": "sha256:5e74eda6ba101e538b34944fbe5e9ad0754e2cde8878b71fa80f0b44a725b2b3",
+      "reviewed": "sha256:de9c46963ccf76095fbd4551536b7879360c60215ba13872cdcd075765cf9326",
       "limitations": [
         {
           "area": "runtime",
-          "says": "A value Intl formats prints every U+202F it holds as U+00A0, a gap as wide as a space: a French amount's thousands stand 508 units of 2048 apart in Roboto, where its thin space is 418, and 512 in a host face that draws U+202F, Liberation Serif's 410, so the Word file and the PDF's text map hold U+00A0 where CLDR writes U+202F, which PDF.js reads back as a plain space, and a column sized to the narrow gap may refuse the wider one.",
+          "says": "A value Intl formats prints every U+202F it holds as U+00A0, a gap as wide as a space, wider than Roboto's thin space and than the narrow one in Liberation Serif, a host face that draws it, as 0092 measured them; so the Word file and the PDF's text map hold U+00A0 where CLDR writes U+202F, which PDF.js reads back as a plain space, and a column sized to the narrow gap may refuse the wider one.",
           "heldBy": "packages/report-runtime/src/format.test.ts"
         },
         {
