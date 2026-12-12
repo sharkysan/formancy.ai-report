@@ -131,6 +131,18 @@ describe('where each place landed, on the PDF it was read from', () => {
     TIMEOUT,
   )
 
+  // A signature block on a grey band: a place inside a filled section stands on the section's fill, which pdfmake paints before what the
+  // section holds, inset by its padding -- reported where its rule is, and the fill under it no drawing in its room.
+  test(
+    'a place inside a filled section',
+    async () => {
+      const band: Block = { kind: 'section', padding: 6, fill: '#eeeeee', blocks: [...lines(2), place('tenant-signs', 'tenant', 'Tenant')] }
+      const { places } = await landed(documentOf('band', [paragraph('Signed in Zürich'), band]))
+      expect(places.map(({ box }) => [box.left, box.top])).toEqual([[46, expect.closeTo(BODY_TOP + 3 * LINE_9 + 6, 6)]])
+    },
+    TIMEOUT,
+  )
+
   // A table whose header repeats on every page it reaches: the place after it lands under its last row, wherever pdfmake ended it.
   test(
     'a place after a table that runs over pages',

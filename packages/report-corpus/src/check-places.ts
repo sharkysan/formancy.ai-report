@@ -2,7 +2,7 @@ import { plural, points, quoted } from './check-page.js'
 import type { SigningMark } from './document.js'
 import { SAME_LINE } from './lines.js'
 import type { ExpectedPlace } from './places.js'
-import { baselineOf, type PdfBox, type PdfPage, type PdfTextItem, type ReadPdf } from './read-pdf.js'
+import { baselineOf, type PdfBox, type PdfPage, type PdfPath, type PdfTextItem, type ReadPdf } from './read-pdf.js'
 
 /**
  * A signing place proved on the PDF it produced (0003, 0071). Its box is
@@ -36,18 +36,20 @@ export interface ReportedPlace {
   readonly box: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 }
 
-/** A rule a page strokes across it: its ends and the line it runs along, in points from the page's top-left corner. */
+/** A rule a page strokes across it: its ends and the line it runs along, in points from the page's top-left corner, and where it stands among the paths the page paints. */
 interface Stroke {
   readonly left: number
   readonly right: number
   readonly foot: number
+  readonly index: number
 }
 
 /**
  * Each place of `expected` found on `pdf`'s pages by its rule and its
  * caption: as many rules of its width with its caption under them as the
  * document holds places of both, and nothing drawn in the room above any
- * of them -- no text, no image and no path of the page inside its box.
+ * of them -- no text, no image and no path of the page inside its box but
+ * the ground it stands on (`roomProblems`).
  */
 export function placesDrawn(pdf: ReadPdf, expected: readonly ExpectedPlace[]): string[] {
   const problems: string[] = []
@@ -150,11 +152,11 @@ function near(a: number, b: number): boolean {
 
 /** Every rule `page` strokes across it: a stroked path of one subpath, from one point to another on one line across the page, its ends left to right. */
 function strokes(page: PdfPage): Stroke[] {
-  return page.paths.flatMap((path): Stroke[] => {
+  return page.paths.flatMap((path, index): Stroke[] => {
     const [subpath, ...more] = path.subpaths
     if (path.stroke === undefined || subpath?.length !== 2 || more.length > 0) return []
     const [[x1, y1], [x2, y2]] = subpath as readonly [readonly [number, number], readonly [number, number]]
-    return near(y1, y2) ? [{ left: Math.min(x1, x2), right: Math.max(x1, x2), foot: y1 }] : []
+    return near(y1, y2) ? [{ left: Math.min(x1, x2), right: Math.max(x1, x2), foot: y1, index }] : []
   })
 }
 
@@ -191,15 +193,25 @@ const squash = (text: string): string => text.replace(/\s+/g, '')
 /** How far inside a box something must reach to be drawn in its room: a line stroked along its edge, the rule's own half above its foot among them, is not. */
 const EDGE = 0.5
 
-/** What `page` draws inside the room above `rule`, a place `place.height` tall: text, an image or a path. */
+/**
+ * What `page` draws inside the room above `rule`, a place `place.height`
+ * tall: text, an image or a path. A fill that covers the whole room,
+ * stroked nowhere and painted before the rule, is the ground the place is
+ * signed on -- a section's fill, which pdfmake paints before what the
+ * section holds -- and is not in it; a fill over part of the room, a path
+ * stroked in it, and anything painted after the rule over it are.
+ */
 function roomProblems(page: PdfPage, rule: Stroke, place: ExpectedPlace): string[] {
   const room: PdfBox = { x: rule.left, top: rule.foot - place.height, bottom: rule.foot, width: rule.right - rule.left, height: place.height }
   const inside = (box: PdfBox): boolean =>
     box.x < room.x + room.width - EDGE && box.x + box.width > room.x + EDGE && box.top < room.bottom - EDGE && box.bottom > room.top + EDGE
+  const encloses = (box: PdfBox): boolean =>
+    box.x <= room.x + EDGE && box.x + box.width >= room.x + room.width - EDGE && box.top <= room.top + EDGE && box.bottom >= room.bottom - EDGE
+  const ground = (path: PdfPath, index: number): boolean => index < rule.index && path.stroke === undefined && path.fill !== undefined && encloses(path)
   const at = `the room of the signing place ${place.id} on page ${page.number}`
   return [
     ...page.items.filter(inside).map((item) => `${at} holds the text ${quoted(item.text)}`),
     ...page.images.filter(inside).map((image) => `${at} holds an image at ${points(image.x)}, ${points(image.top)}`),
-    ...page.paths.filter(inside).map((path) => `${at} holds a path at ${points(path.x)}, ${points(path.top)}`),
+    ...page.paths.filter((path, index) => inside(path) && !ground(path, index)).map((path) => `${at} holds a path at ${points(path.x)}, ${points(path.top)}`),
   ]
 }

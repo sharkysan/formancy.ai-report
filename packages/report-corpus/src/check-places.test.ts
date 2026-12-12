@@ -53,6 +53,26 @@ const rule = (left: number, right: number, y: number): PdfPath => ({
   curves: [],
 })
 
+/** A rectangle filled in grey and stroked nowhere, as pdfmake fills a section's cell: from `left` to `right`, `top` to `bottom`. */
+const filled = (left: number, top: number, right: number, bottom: number): PdfPath => ({
+  x: left,
+  top,
+  bottom,
+  width: right - left,
+  height: bottom - top,
+  paint: 'fill',
+  fill: '#eeeeee',
+  subpaths: [
+    [
+      [left, top],
+      [right, top],
+      [right, bottom],
+      [left, bottom],
+    ],
+  ],
+  curves: [],
+})
+
 /** A page of A4 with `items` and `paths` on it, and nothing else. */
 const page = (number: number, items: readonly PdfTextItem[], paths: readonly PdfPath[], width = 595.28, height = 841.89): PdfPage => ({
   number,
@@ -143,6 +163,23 @@ describe('a place reported where the PDF draws it', () => {
     expect(placesDrawn(read(pictured), [PLACE])).toEqual(['the room of the signing place tenant-signs on page 1 holds an image at 60, 66.92'])
     const crossed = page(1, ONE.items, [...ONE.paths, rule(LEFT + 10, LEFT + 100, TOP + 18)])
     expect(placeProblems(read(crossed), [REPORTED], [PLACE])).toEqual(['the room of the signing place tenant-signs on page 1 holds a path at 50, 79.92'])
+  })
+
+  // A section's fill under a place is the ground it is signed on, not something in its way: pdfmake fills a section's cell before it
+  // draws what the section holds, so a fill that covers the whole room, painted before the rule, is admitted. A fill that covers part
+  // of the room is a shape drawn in it, a path stroked over the whole room is lines the check does not trace, and anything painted
+  // after the rule over the room, a fill among it, is drawn over the place: each still refused.
+  test('a fill under the whole room, painted before the rule, is the ground it is signed on', () => {
+    const band = filled(LEFT - 6, TOP - 20, LEFT + 300, FOOT + 30)
+    const grounded = page(1, ONE.items, [band, ...ONE.paths])
+    expect(placesDrawn(read(grounded), [PLACE])).toEqual([])
+    expect(placeProblems(read(grounded), [REPORTED], [PLACE])).toEqual([])
+    const part = page(1, ONE.items, [filled(LEFT + 20, TOP - 20, LEFT + 300, FOOT + 30), ...ONE.paths])
+    expect(placesDrawn(read(part), [PLACE])).toEqual(['the room of the signing place tenant-signs on page 1 holds a path at 60, 41.92'])
+    const stroked = page(1, ONE.items, [{ ...band, paint: 'fillStroke', stroke: '#000000' }, ...ONE.paths])
+    expect(placesDrawn(read(stroked), [PLACE])).toEqual(['the room of the signing place tenant-signs on page 1 holds a path at 34, 41.92'])
+    const over = page(1, ONE.items, [...ONE.paths, band])
+    expect(placeProblems(read(over), [REPORTED], [PLACE])).toEqual(['the room of the signing place tenant-signs on page 1 holds a path at 34, 41.92'])
   })
 
   // The line above the box ends where the box begins, a table's rule across the page may run along its top, and the rule's own half
