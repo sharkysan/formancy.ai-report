@@ -129,7 +129,9 @@
     text, an image or a path in the room, a page of another size or one the PDF lacks, a
     signer, a mark or a box other than the document's, a place left out,
     reported twice, not held or a preview's, and places out of order; a
-    wrapped caption is found by its first line, what touches the box's
+    wrapped caption is found by its first line, one drawn a run a word,
+    the right one first, is read left to right, watched failing with the
+    runs read the other way, what touches the box's
     edges is not in its room, and two places alike are two rules. A fill
     under the whole room, stroked nowhere and painted before the rule, is
     the ground the place stands on; a fill over part of the room, one

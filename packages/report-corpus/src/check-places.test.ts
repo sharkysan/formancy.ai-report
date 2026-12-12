@@ -150,6 +150,12 @@ describe('a place reported where the PDF draws it', () => {
     expect(placesDrawn(read(wrapped), [place])).toEqual([])
   })
 
+  // An engine may draw a line one run a word, in any order on the page: the caption is read along its baseline from left to right.
+  test('a caption drawn one run a word, the right one first, is read left to right', () => {
+    const words = page(1, [captionAt('the tenant', LEFT + 50, FOOT), captionAt('Signed for', LEFT, FOOT)], [rule(LEFT, LEFT + 180, FOOT)])
+    expect(placesDrawn(read(words), [{ ...PLACE, caption: 'Signed for the tenant' }])).toEqual([])
+  })
+
   // The box is room a signer writes in: anything the page draws inside it would print under the signature.
   test('text in the room is refused by both checks', () => {
     const crowded = page(1, [...ONE.items, run('Over', LEFT + 10, TOP + 10)], ONE.paths)
