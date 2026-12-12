@@ -76,8 +76,8 @@
     and the table's case a fourth once the README named the new readings.
     After the review, a count is read of a file field alone and a plain
     integer of no file field, each other pairing `version-retypes-field`
-    naming the version; it failed on a count read with no member from a
-    number. `review.test.ts`'s case, a count whose field became a number
+    naming the version; it failed on its first read, a count named by
+    its member, which the mapping before took for no count. `review.test.ts`'s case, a count whose field became a number
     and a number whose field became a file field, each blocking, failed
     with both reviewed as compatible.
   - **A drawn mark.** `src/signature.test.ts`. The SVG written of a mark
