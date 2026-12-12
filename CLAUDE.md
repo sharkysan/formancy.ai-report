@@ -286,8 +286,9 @@ one property, a kind or a function the chart cannot take refused on its
 field in the validator's sentence; the choices read report-spec's
 `CHART_SERIES_TYPES` and `FORMAT_DISPLAYS`, an average brings its
 rounding at its field's own places, and Amount is offered in the first
-currency the report prints, report-core's `printedCurrencies`, in CHF
-where it prints none (`format-fields.ts`); the design view draws a chart
+currency the report prints that a chart can read, report-core's
+`printedCurrencies`, else its QR-bill's, else CHF (`format-fields.ts`);
+the design view draws a chart
 as one box named by its kind and its title, and `scenario-charts.ts`
 holds both builders to each other
 ([0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).

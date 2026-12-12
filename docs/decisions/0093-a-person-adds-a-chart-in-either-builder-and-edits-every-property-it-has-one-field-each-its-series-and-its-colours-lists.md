@@ -37,18 +37,27 @@
     the validator's sentence, the chart unchanged; an average chosen
     for a series without a rounding written with one at its field's own
     places, in the same step, and said; Amount chosen in the currency the
-    report prints, a parameter's, and in CHF in a report that prints
-    none; `format-rounds-again` on the value format's Decimal places
-    and `rounding-not-decimal` on a series' Places, each a core
-    diagnostic standing on the object that holds the field; and, in a
+    report prints, a parameter's, past one it reads from a detail row,
+    in its QR-bill's where it prints none, and in CHF where it has
+    neither; A code chosen after a parameter written in the code the
+    report prints; `format-rounds-again` on the value format's Decimal
+    places and `rounding-not-decimal` on a series' Places, each a core
+    diagnostic standing on the object that holds the field, and a
+    problem with the currency on Currency and not on Decimal places;
+    and, in a
     language the report declares, each word's field its translation and
     an absent optional word no field.
   - **The lists.** The same file: Add series, Move up, Move down and
     Remove each one step through 0044's `addItem`, `moveItem` and
-    `removeItem`; Add series unavailable at `MAX_CHART_SERIES`; the last
-    series' Remove refused with the validator's reason; Choose colours
-    putting `CHART_PALETTE` and Use the standard colours taking the
-    palette away, each one step through `addGroup` and `removeGroup`.
+    `removeItem`, a series' and a colour's Move down from its own
+    button; Add series unavailable at `MAX_CHART_SERIES`; the last
+    series' Remove refused with the validator's reason, whole; a series,
+    a colour and the series' list said to belong to a list when their
+    group is added or removed; Choose colours putting `CHART_PALETTE`
+    and Use the standard colours taking the palette away, each one step
+    through `addGroup` and `removeGroup`; and each series drawn in the
+    colour at its place once a series is moved or removed, or a colour
+    removed, nothing said of it.
   - **The palette.** `src/palette.test.ts` offers a chart, every kind but
     a signing place, inserts its default and drags it, and keeps the
     default's cases 0052 wrote; `src/outline.test.ts` names a chart's
@@ -69,8 +78,8 @@
     pictures retaken.
   - **The pages.** `apps/pages/src/limits.test.ts` holds the React and
     Angular pages' two sentences to builder-core's built `dist`: its
-    `EDITOR_LOCALES`, and its `BUILDER_SCENARIOS` inserting a chart from
-    the palette (*The gates*, below).
+    `EDITOR_LOCALES`, and the palette of its editor offering a chart over
+    a report with detail rows (*The gates*, below).
 
 ## Context
 
@@ -170,7 +179,8 @@ the first currency the report already prints an amount in that a chart
 can read -- a code, a text field of the header or a parameter, since a
 chart has no current row -- else its QR-bill's, and only where the
 report prints no amount at all, CHF; the Currency field shows it
-(decision 2). Which currencies a report prints, in the order it prints
+(decision 2). Currency set back to A code, after a parameter or a field,
+writes the first code the report prints, else the QR-bill's, else CHF. Which currencies a report prints, in the order it prints
 them, is report-core's new `printedCurrencies`, the parts collector's
 list of every format's currency, read once there.
 
@@ -214,6 +224,10 @@ undone and refused as every edit is (0008).
   rounding, on its Places, each by the field's `diagnosed` pointer, as
   0063's translated expressions are; `word-missing` on a word's field in
   the language that lacks it. Each is in the problems pane too, as now.
+  A `diagnosed` pointer takes nothing that stands at another field's
+  key: one at the value format's currency stands on Currency, not also
+  on Decimal places, whose pointer is the whole format
+  (`propertyPanel`).
 - **What only the renderer can say** -- category labels that do not fit
   across their slots, words that would meet, bars too thin (0058) -- is
   refused by the render, and the Studio's Preview says so, with a link
@@ -341,12 +355,14 @@ gives them back, then undoes them; the browser gate is below.
   GitHub and the Studio offer one", and the editor's languages as
   before. A case in `limits.test.ts` holds both to builder-core's built
   `dist`, a devDependency no page imports, as report-ai's and
-  report-mcp's are: `EDITOR_LOCALES` the three languages, and
-  `BUILDER_SCENARIOS`, the parity contract, inserting a chart from the
-  palette by the palette's own word for it, which a palette that
-  withheld the chart again could not keep. `REACT_STATUS` and
-  `ANGULAR_STATUS` send the release's half back at the next release
-  (decision 5).
+  report-mcp's are: `EDITOR_LOCALES` the three languages, and an
+  editor's palette, made by `createReportEditor` over a report with
+  detail rows that report-core's `openReportSession` opens -- report-core
+  a devDependency of the pages for that alone -- offering a chart, a
+  default one and no reason it has none, which a palette that withheld
+  the chart again, or offered it only as unavailable, would not.
+  `REACT_STATUS` and `ANGULAR_STATUS` send the release's half back at the
+  next release (decision 5).
 
 ### Signing places stay withheld
 
@@ -398,7 +414,9 @@ one does not decide it.
   format, written by an agent or by hand, shows "As the report holds it",
   and keeps it until a person chooses another.
 - **A default currency is chosen for a person** (decision 2). Choosing
-  Amount in a report that prints no amount writes CHF, because the
+  Amount in a report that prints no amount and has no QR-bill writes
+  CHF, and so does A code chosen after a parameter in one that prints
+  no code, because the
   product is Swiss-first, until they choose or type another; it is shown
   on the Currency field and its code, never written unseen.
 - **The design view says nothing of a chart's layout.** A box too small
@@ -524,7 +542,9 @@ decision someone could undo apart from the others.
 5. **The pages.** No page names a signing place's absence, so it stays
    unsaid. The React and Angular pages name "not yet Italian", which is
    builder-core's `EDITOR_LOCALES`: `apps/pages` takes builder-core as a
-   devDependency, `limits.test.ts` holds that sentence and the chart's
-   to it, and the building blocks' row for `apps/pages` says so.
+   devDependency, and report-core for the session an editor is made
+   over, `limits.test.ts` holds that sentence and the chart's to them,
+   the chart's to the palette itself, and the building blocks' row for
+   `apps/pages` says so.
 6. **The category's formats are those that need no further value**, and
    the costs above say what that leaves out.

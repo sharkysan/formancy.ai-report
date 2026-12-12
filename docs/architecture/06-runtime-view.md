@@ -1988,7 +1988,8 @@ moved or removed
 chart-fields.ts: the one top-level property it writes,     report-builder-core
 whole -- category, series, valueFormat, palette --
 Average with no rounding bringing one at its field's
-places, Amount in printedCurrencies' first or CHF
+places, Amount in printedCurrencies' first a chart can
+read, else the QR-bill's, else CHF
    ▼
 updateComponent(report, id, 'chart', patch), one undo step  report-core
    ▼ the session asks the validator: a pie of two series,

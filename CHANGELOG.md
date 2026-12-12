@@ -16,7 +16,8 @@ every property it has**
 The format, the runtime, the renderer and the Word writer have drawn
 charts since 0.3.0, but neither builder offered one: a chart came in a
 host's JSON or a starter, and a person could select it, move it and
-remove it, and change nothing of what it showed. Now both palettes offer
+remove it, and change its style and the condition it is shown under,
+but nothing of what it draws. Now both palettes offer
 Chart, which inserts a bar chart of the detail rows, and the properties
 pane edits every property of a chart, one field each: its kind, its
 title, its size, its category, their order and how they print, the
@@ -30,8 +31,10 @@ cannot take is refused on its field in the validator's sentence -- a
 bar of two series becomes a pie only once one is removed; choosing
 Average for a series that declares no rounding writes one, at the
 field's own places, in the same step, and says so; Amount is offered in
-the first currency the report already prints, its QR-bill's, or CHF
-where it prints none, shown on the Currency field; a chart's box and
+the first currency the report already prints that a chart can read --
+never one read from a detail row -- else its QR-bill's, else CHF, and A
+code chosen after a parameter in the first code it prints, shown on the
+Currency field; a chart's box and
 outline row are named by its kind of chart and its title, "Bar chart:
 Umsatz nach Sparte", where they were named "Chart (by-category)"; and
 the palette still withholds a signing place.

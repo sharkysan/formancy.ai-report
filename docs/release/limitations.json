@@ -4325,7 +4325,7 @@
       ]
     },
     "0093": {
-      "reviewed": "sha256:26c04c0bd36903898264b1c425e423223acfafb8d888590d24b7fbcb4ed07c1a",
+      "reviewed": "sha256:5f5df57a38ded06afce44313251602b068a5a7c769ca578cf7e8c20ab4958bdd",
       "limitations": [
         {
           "area": "builders",
@@ -4339,7 +4339,7 @@
         },
         {
           "area": "builders",
-          "says": "Amount chosen for a chart's values is written in the first currency the report prints that a chart can read, else its QR-bill's, and in CHF where the report prints no amount, shown on the Currency field until a person chooses another; a currency read from a detail row is never offered, since a chart has no current row.",
+          "says": "Amount chosen for a chart's values is written in the first currency the report prints that a chart can read -- a code, a parameter or a field of the header -- else in its QR-bill's, and in CHF where it has neither, shown on the Currency field until a person chooses another; a currency read from a detail row is never offered, since a chart has no current row, and A code chosen after a parameter or a field is the first code the report prints, else the QR-bill's, else CHF.",
           "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
         },
         {
