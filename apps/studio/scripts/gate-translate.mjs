@@ -15,18 +15,20 @@
 // in a new tab with noopener noreferrer, looked at and never followed; an
 // answer pasted as a chat gives one, in a code block after a sentence,
 // checked, reviewed and applied as one step; French lacking no word, as
-// the bar's switch names it; and the three steps undone from the toolbar,
-// the switch gone with the language. From the first step to the last,
+// the bar's switch names it; the Preview printing the French heading on
+// its paper; and the three steps undone from the toolbar, the switch gone
+// with the language. From the first step to the last,
 // nothing sent: no request by the page, or by a window it opened, but to
 // `blob:` and `data:` addresses and GETs, without a query, of the files the
 // build wrote, no window opened, no WebSocket, and no connection hint.
 // Everything is undone, so the journey goes on from the invoice as it was.
 //
-// What it does not check yet: the Preview printing the French heading.
-// Chromium cannot draw the invoice in French: its ICU groups fr-CH's
-// digits with U+202F, where Node's writes an apostrophe, and the Studio's
-// Roboto has no glyph for it, so the renderer refuses an amount of a
-// thousand or more, "not drawn by the renderer" (`PRINTS_IN_CHROMIUM`).
+// The French heading is what this gate found Chromium could not print:
+// its ICU groups fr-CH's digits with U+202F, where Node's writes an
+// apostrophe, and the Studio's Roboto has no glyph for it, so the renderer
+// refused the French invoice's amounts of a thousand or more. The runtime
+// prints every U+202F Intl writes as U+00A0 since 0092, and the check
+// holds the Preview to it.
 //
 // The clipboard is granted to the Studio's own origin alone, as a browser
 // grants it to the site a visitor is on. Found by role and accessible
@@ -52,17 +54,6 @@ const HEADING = 'Rechnung'
 const FRENCH_HEADING = 'Facture'
 /** French as the bar's switch names it in the builder's English, once it lacks no word. */
 const FRENCH = new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(ADDED)
-/**
- * Whether the Preview can print the invoice in French in Chromium, which it
- * cannot yet: Chromium's ICU groups fr-CH's digits with U+202F, a narrow
- * no-break space -- Node's writes an apostrophe -- and the renderer's
- * Roboto, the Studio's face, has no glyph for it, so the French render of
- * an amount of a thousand or more is refused, "not drawn by the renderer".
- * A gap of the runtime's formatting and the renderer's faces, not of the
- * turn: the French is whole, as the switch says. Set true once the two
- * agree, and the check prints the heading on the paper.
- */
-const PRINTS_IN_CHROMIUM = false
 /** The French a person writes for the bill's message, before the invoice's number: a word of the payment part, never asked. */
 const FRENCH_MESSAGE = 'Facture '
 
@@ -230,17 +221,15 @@ export async function translateChecks(gate, page, framework) {
       named('and French lacks no word, the switch naming it without a count'),
       options.includes(FRENCH) ? null : `the switch offers ${JSON.stringify(options)}`,
     )
-    // The Preview prints the French heading, wherever Chromium can draw the French invoice (see the header).
-    if (PRINTS_IN_CHROMIUM) {
-      const printed = await outcome(untilLine(page, FRENCH_HEADING))
-      const says =
-        printed === null
-          ? ''
-          : await previewOf(page)
-              .innerText()
-              .catch(() => 'nothing')
-      check(named('and the Preview prints the French heading'), printed === null ? null : `${printed}; the Preview says ${JSON.stringify(says)}`)
-    }
+    // The Preview prints the French heading: the French invoice's amounts, which Chromium groups with U+202F, print (see the header).
+    const printed = await outcome(untilLine(page, FRENCH_HEADING))
+    const says =
+      printed === null
+        ? ''
+        : await previewOf(page)
+            .innerText()
+            .catch(() => 'nothing')
+    check(named('and the Preview prints the French heading'), printed === null ? null : `${printed}; the Preview says ${JSON.stringify(says)}`)
   } catch (error) {
     check(named('a model’s turn carried by hand'), String(error?.message ?? error).split('\n')[0])
   } finally {
