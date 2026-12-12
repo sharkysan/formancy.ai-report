@@ -38,6 +38,7 @@ describe('codecov.yml', () => {
       'report-runtime',
       'report-server',
       'report-server-core',
+      'report-signing',
       'report-spec',
       'app-pages',
       'app-studio',

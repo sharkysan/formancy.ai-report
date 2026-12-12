@@ -1,0 +1,31 @@
+openapi-excerpt.json, beside this notice, is cut from the file
+esignature.rest.swagger-v2.1.json of the repository
+https://github.com/docusign/OpenAPI-Specifications at commit
+22a381c4e956b7cd18fb61a98590e859225df717, whose SHA-256 is
+77f1998c313d69701eca52cb80e860c2a4b7e97bdceea11fd0427f9405f06c2e, the
+file that Formancy Report's decision record 0072 read on 17 November 2026
+and names as MIT-licensed. The excerpt names that source in its own
+`source`, and report-signing's src/openapi.test.ts holds that record to
+that commit and that digest. That the excerpt's properties are the file's
+is held by review, which on 12 December 2026 fetched the file and LICENSE
+at that commit, matched both SHA-256s, and found no difference between
+any property of the excerpt and the file's once descriptions were left
+out, nor in the route, its operation's id and its body parameter.
+
+It keeps, of each definition report-signing's envelopeDefinition writes,
+each property it writes, with the type, the items or the reference the
+file states, and the definition's own type; of the route that creates an
+envelope, its operation's id and its body parameter; and of the file, its
+Swagger version, its info's title and version, its host and its base
+path. Every description is left out. Nothing else of the file is here.
+
+It is test data, and nothing Formancy Report publishes: report-signing's
+manifest does not name fixtures/ among its files, so no tarball carries
+it, which the install gate holds.
+
+LICENSE, beside this notice, is that repository's licence file at the
+same commit, word for word: the MIT licence, whose copyright notice and
+permission notice a copy of part of the file carries. It was fetched on
+12 December 2026, after the excerpt was cut, and report-signing's
+src/openapi.test.ts holds it by its SHA-256,
+9f65c5c97185680eba2223cd325d7a771d75c59c4538a864396b35b1d31c9d19.
