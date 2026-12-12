@@ -115,6 +115,15 @@ describe('a photo', () => {
     expect(huge.asked).toEqual([])
     const past = new Uint8Array(MAX_ASSET_BYTES + 1)
     expect(refusals(readWith([stored('a', PNG)], { a: past }))).toEqual(['invalid-file /submission/data/photos/0'])
+    // A Uint8Array is the host's object, and its subclass's byteLength the host's code: one that says the stored size over bytes of another length is measured by the bytes it holds.
+    class Lying extends Uint8Array {
+      override get byteLength(): number {
+        return PNG.length + 5
+      }
+    }
+    const lying = new Lying(PNG.length)
+    lying.set(PNG)
+    expect(refusals(readWith([stored('a', PNG, { size: PNG.length + 5 })], () => lying))).toEqual(['invalid-file /submission/data/photos/0'])
     const wide = encodePng(5000, 1, () => [0, 0, 0])
     const outcome = readWith([stored('a', wide)], { a: wide })
     expect(refusals(outcome)).toEqual(['invalid-file /submission/data/photos/0'])

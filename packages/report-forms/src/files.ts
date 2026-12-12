@@ -44,7 +44,7 @@ export const refOf = (file: StoredFile): StoredFileRef => ({ storageKey: file.st
 
 /** Why a stored file can be read of no host: a size past `MAX_ASSET_BYTES`, refused before the host is asked; or undefined. */
 export function sizeRefusal(file: StoredFileRef): string | undefined {
-  return file.size > MAX_ASSET_BYTES ? `is a file of more than the ${MAX_ASSET_BYTES} bytes (20 MB) an image may have, refused before it is read` : undefined
+  return file.size > MAX_ASSET_BYTES ? `is a file of more than the ${MAX_ASSET_BYTES} bytes an image may have, refused before it is read` : undefined
 }
 
 /** What a photo is read as: a PNG or a JPEG, which the renderer draws, and nothing else. */
@@ -70,6 +70,14 @@ export type PhotoRead =
 
 const invalid = (why: string): PhotoRead => ({ ok: false, code: 'invalid-file', why })
 
+/**
+ * A typed array's length in bytes as its own slot holds it: `TypedArray`'s
+ * getter, called on the value, never what a subclass's getter says, which
+ * is the host's code. It throws for anything that is no typed array, a
+ * Proxy of one among them.
+ */
+const byteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'byteLength')?.get as (this: unknown) => number
+
 /** The bytes the host hands over for `file`, copied, or why they are none: no answer, an exception, which is not kept, or no bytes of the stored length. */
 function handedOver(lookup: FileLookup | undefined, file: StoredFileRef): Uint8Array | PhotoRead {
   if (lookup === undefined) return { ok: false, code: 'missing-file', why: 'has no bytes the host hands over: it gave no lookup of stored files' }
@@ -84,7 +92,7 @@ function handedOver(lookup: FileLookup | undefined, file: StoredFileRef): Uint8A
         why: 'has no bytes the host hands over; a photo it cannot hand over refuses the read, and never prints as nothing',
       }
     if (!(answer instanceof Uint8Array)) return invalid('is no bytes, as the host answered it')
-    if (answer.byteLength !== file.size) return invalid('is bytes of another length than the submission stored, so not the file it recorded')
+    if (byteLength.call(answer) !== file.size) return invalid('is bytes of another length than the submission stored, so not the file it recorded')
     // Copied here, so that nothing the host changes afterwards reaches the report.
     return new Uint8Array(answer)
   } catch {
