@@ -771,7 +771,7 @@ describe('reviewFormVersion, a signature and photos', () => {
   /** A visit of a site, its photos and a signature, as 0070 reads them; and the report generated from it. */
   const MEDIA_FIELDS: readonly Field[] = [
     { key: 'site', type: 'text', label: 'Site' },
-    { key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'], maxItems: 2 },
+    { key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'], maxItems: 2 },
     { key: 'sign', type: 'signature', label: 'Signed', box: [300, 100] },
   ]
   const MEDIA = formOf([...MEDIA_FIELDS])
@@ -875,7 +875,7 @@ describe('reviewFormVersion, a signature and photos', () => {
   // did, so it prints; a file the version then admits that is no PNG and
   // no JPEG is refused at the read, never printed as something else.
   test('a widened accept is compatible, and a file it admits that is no photo is refused at the read', () => {
-    const widened = edited('photos', (field) => ({ ...field, accept: ['image/*', 'application/pdf'] }))
+    const widened = edited('photos', (field) => ({ ...field, accept: ['image/png', 'image/jpeg', 'application/pdf'] }))
     expect(diffSchemas(MEDIA as unknown as FormSchema, widened as unknown as FormSchema).map((change) => `${change.kind} ${change.path}`)).toEqual([
       'field.constraintTightened model.fields.photos',
     ])

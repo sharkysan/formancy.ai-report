@@ -311,12 +311,14 @@ the hash computed of it -- and writes a report a person starts from:
   drawn `contain` and hidden where a name was typed. Its two fields,
   `<key>_drawn` and `<key>_typed`, are both nullable: nobody need sign
   ([0070](../../docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
-- **Photos**, of a file field whose `accept` admits images alone --
-  `image/*`, an image's media type or an image's extension -- are the
-  count's line, then up to four places, or the version's `maxItems` where
-  that is fewer, two to a row, four by three, each shown where the count
-  reaches it. Any other file field may hold a document, and is left out,
-  said. In a table's rows, a signature and a file field are left out,
+- **Photos**, of a file field whose `accept` admits only what the
+  bridge reads -- `image/png`, `image/jpeg` and their extensions,
+  `PHOTO_TYPES` in `files.ts`, in any case -- are the count's line, then
+  up to four places, or the version's `maxItems` where that is fewer, two
+  to a row, four by three, each shown where the count reaches it. Any
+  other file field is left out, said (`files-excluded`): one of no
+  `accept`, or an empty one, admits any file, and `image/*` admits a
+  HEIC, a WebP or a GIF, any of which would refuse its submission. In a table's rows, a signature and a file field are left out,
   said: no component prints an image of a row.
 - **A page is nothing**: it is a step of filling the form in, never a page
   break.

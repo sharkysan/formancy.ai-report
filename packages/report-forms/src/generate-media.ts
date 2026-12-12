@@ -9,11 +9,13 @@
  *   leaves the other null, and nobody need sign. Its box is the version's
  *   box's proportions, three to one where it states none, and a box the
  *   bridge draws no mark in leaves the signature out, said.
- * - A file field whose `accept` admits images alone is its count, an
- *   `integer`, and up to `MAX_GENERATED_PHOTOS` places, each an `image` by
- *   its place, or the version's `maxItems` where that is fewer. Any other
- *   file field may hold a document as well as a photo, and is left out,
- *   said, so that no submission that attached one is refused for it.
+ * - A file field whose `accept` admits only what the bridge reads, a PNG
+ *   and a JPEG (`PHOTO_TYPES`), is its count, an `integer` by `count`, and
+ *   up to `MAX_GENERATED_PHOTOS` places, each an `image` by its place, or
+ *   the version's `maxItems` where that is fewer. Any other file field --
+ *   one of no `accept`, or of `image/*` -- may hold a file the bridge
+ *   refuses, a document or a HEIC, and is left out, said, so that no
+ *   submission that attached one is refused for it.
  *
  * Every field of one formancy field is labelled by its label, so that a
  * review's relabel finds each (0048); its line prints the label whole, and
@@ -24,6 +26,7 @@ import { MAX_LABEL_LENGTH, isFieldKey } from '@formancy/report-spec'
 import type { FieldContract, FieldType } from '@formancy/report-spec'
 import type { FieldDef } from '@formancy/spec'
 import { named } from './errors.js'
+import { PHOTO_TYPES } from './files.js'
 import { claimed, MAX_LINE_LABEL, mayBeNull, note, saidOf, tooDeep } from './generate-fields.js'
 import type { Draft, Place, Planned } from './generate-fields.js'
 import { labelOf, printable } from './generate-labels.js'
@@ -54,39 +57,19 @@ export type MediaBlock =
       readonly places: readonly Planned[]
     }
 
-/** An image media type, by its subtype's syntax, or every image. */
-const IMAGE_TYPE = /^image\/(?:\*|[a-z0-9][a-z0-9!#$&^_.+-]*)$/
-
-/** The extensions of images, as a browser's file chooser offers them: what an `accept` of these alone admits is an image. */
-const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
-  '.avif',
-  '.bmp',
-  '.gif',
-  '.heic',
-  '.heif',
-  '.jfif',
-  '.jpe',
-  '.jpeg',
-  '.jpg',
-  '.png',
-  '.svg',
-  '.tif',
-  '.tiff',
-  '.webp',
-])
+/** What an `accept` may name of a file field laid out as photos: what the bridge reads, by its media type or an extension of it (`files.ts`). */
+const READ: ReadonlySet<string> = new Set(Object.entries(PHOTO_TYPES).flat(2))
 
 /**
- * Whether `accept` admits images alone: it names one at least, and each,
- * as the HTML attribute reads it -- trimmed, in any case -- is an image's
- * media type, every image's, or an image's extension. A file field without
- * one admits any file.
+ * Whether `accept` admits only what the bridge reads: it names one type at
+ * least, and each, as the HTML attribute reads it -- trimmed, in any case
+ * -- is a PNG's or a JPEG's media type or extension. `image/*` admits a
+ * HEIC, a WebP or a GIF as well, and a file field without an `accept`, or
+ * with an empty one, admits any file: neither is.
  */
-export function imagesAlone(accept: readonly string[] | undefined): boolean {
+export function photosAlone(accept: readonly string[] | undefined): boolean {
   if (accept === undefined || accept.length === 0) return false
-  return accept.every((entry) => {
-    const token = entry.trim().toLowerCase()
-    return IMAGE_TYPE.test(token) || IMAGE_EXTENSIONS.has(token)
-  })
+  return accept.every((entry) => READ.has(entry.trim().toLowerCase()))
 }
 
 /** One field of the block: its id, its type, the member it reads, and whether it may hold no answer. */
@@ -103,12 +86,12 @@ interface Part {
  * whose box the bridge draws no mark in.
  */
 function leftOut(draft: Draft, def: FieldDef, path: string, where: string): boolean {
-  if (def.type === 'file' && !imagesAlone(def.accept)) {
+  if (def.type === 'file' && !photosAlone(def.accept)) {
     note(
       draft,
       'files-excluded',
       where,
-      `${named(path)} is left out: a file field whose accept is absent or admits more than images may hold a document as well as a photo, and a report prints photos alone`,
+      `${named(path)} is left out: a file field whose accept is absent, or admits more than a PNG and a JPEG, may hold a file the report cannot print, which would refuse its submission`,
     )
     return true
   }

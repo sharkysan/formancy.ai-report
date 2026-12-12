@@ -47,9 +47,25 @@ export function sizeRefusal(file: StoredFileRef): string | undefined {
   return file.size > MAX_ASSET_BYTES ? `is a file of more than the ${MAX_ASSET_BYTES} bytes (20 MB) an image may have, refused before it is read` : undefined
 }
 
+/** What a photo is read as: a PNG or a JPEG, which the renderer draws, and nothing else. */
+export type PhotoType = 'image/png' | 'image/jpeg'
+
+/**
+ * What the bridge reads a photo as, known by its bytes, and the extensions
+ * a browser's file chooser offers each under: the one list of what it
+ * reads, which the generator holds a file field's `accept` to
+ * (`generate-media.ts`).
+ */
+export const PHOTO_TYPES: { readonly [T in PhotoType]: readonly string[] } = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpeg', '.jpg', '.jpe', '.jfif'],
+}
+
+const isPhotoType = (type: string | undefined): type is PhotoType => type !== undefined && Object.hasOwn(PHOTO_TYPES, type)
+
 /** A photo read: its bytes, as they print, and their media type; or why not, by the code it is refused with. */
 export type PhotoRead =
-  | { readonly ok: true; readonly mediaType: 'image/png' | 'image/jpeg'; readonly bytes: Uint8Array }
+  | { readonly ok: true; readonly mediaType: PhotoType; readonly bytes: Uint8Array }
   | { readonly ok: false; readonly code: 'missing-file' | 'file-lookup-failed' | 'invalid-file'; readonly why: string }
 
 const invalid = (why: string): PhotoRead => ({ ok: false, code: 'invalid-file', why })
@@ -82,8 +98,7 @@ export function readPhoto(lookup: FileLookup | undefined, file: StoredFileRef): 
   if (!(bytes instanceof Uint8Array)) return bytes
   // Known by its bytes alone: the stored type and name are what a browser said of a file a person chose.
   const sniffed = sniffImage(bytes)
-  if (sniffed !== 'image/png' && sniffed !== 'image/jpeg')
-    return invalid('is no PNG and no JPEG by its bytes: a photo prints as one of the two, and a host converts any other')
+  if (!isPhotoType(sniffed)) return invalid('is no PNG and no JPEG by its bytes: a photo prints as one of the two, and a host converts any other')
   const written = withoutImageMetadata(bytes)
   return written.ok ? { ok: true, mediaType: sniffed, bytes: written.bytes } : invalid(written.message)
 }

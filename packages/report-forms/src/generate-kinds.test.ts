@@ -188,7 +188,7 @@ describe('a signature and photos', () => {
   // said; one whose version takes no more prints no such note.
   test('lays photos out as the count’s line and a place for each, two to a row, each shown where the count reaches it', () => {
     expect(MAX_GENERATED_PHOTOS).toBe(4)
-    const form = formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'] }])
+    const form = formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'] }])
     const { report, notes } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
     expect(declared(report.datasets.header?.fields)).toEqual([
       'photos integer? photos#count',
@@ -212,19 +212,24 @@ describe('a signature and photos', () => {
     expect(body(three.report)).toEqual(['Photos: {photos} (kept with next)', [[place(1)], [place(2)]], [[place(3)], []]])
     // A count the version proves always there is declared so, and its places ask after no null, which the compiler refuses of it.
     const required = generatedFrom(
-      generate(formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'], maxItems: 1, required: true }]), { id: 'r', locale: 'en' }),
+      generate(formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'], maxItems: 1, required: true }]), {
+        id: 'r',
+        locale: 'en',
+      }),
     )
     expect(declared(required.report.datasets.header?.fields)).toEqual(['photos integer photos#count', 'photos_1 image? photos#1'])
     expect(said(required.notes)).toEqual(['present-always /form/model/fields/0'])
     expect(body(required.report)[1]).toEqual([['image photos_1 234.94 × 176.2 contain when header["photos"] >= 1'], []])
   })
 
-  // A file field may hold a contract, a spreadsheet or a drawing as well
-  // as a photo: only one whose accept admits images alone -- `image/*`, an
-  // image's media type or an image's extension -- is laid out as photos,
-  // and every other is left out, said, so that a draft never refuses each
-  // submission that attached a PDF.
-  test('lays out a file field whose accept admits images alone, and leaves out every other, said', () => {
+  // A file field may hold a contract, a spreadsheet, a drawing, or a
+  // photo the bridge does not read -- a HEIC, a WebP, a GIF -- as well as
+  // a PNG or a JPEG: only one whose accept admits nothing the bridge does
+  // not read -- `image/png`, `image/jpeg` or one of their extensions, in
+  // any case -- is laid out as photos. Every other is left out, said, so
+  // that a draft never refuses each submission that attached such a file;
+  // `image/*` among them, and a field with no accept, which admits any.
+  test('lays out a file field whose accept admits only what the bridge reads, and leaves out every other, said', () => {
     const outcome = (accept?: unknown): string[] => {
       const { report, notes } = generatedFrom(
         generate(
@@ -237,9 +242,25 @@ describe('a signature and photos', () => {
       )
       return [...declared(report.datasets.header?.fields).slice(1, 2), ...said(notes)]
     }
-    for (const accept of [undefined, ['image/png', '.pdf'], ['application/pdf'], ['*/*'], ['.docx'], ['imagery/png']])
-      expect(outcome(accept), JSON.stringify(accept)).toEqual(['files-excluded /form/model/fields/1'])
-    for (const accept of [['image/*'], ['image/png', '.JPG', '.jpeg', 'image/heic'], ['.png']])
+    const excluded = [
+      undefined,
+      [],
+      ['image/png', '.pdf'],
+      ['application/pdf'],
+      ['*/*'],
+      ['.docx'],
+      ['imagery/png'],
+      ['image/*'],
+      ['image/png', 'image/heic'],
+      ['image/jpeg', '.webp'],
+      ['.gif'],
+      ['image/svg+xml'],
+      ['.tif'],
+      ['image/avif'],
+      ['image/jpg'],
+    ]
+    for (const accept of excluded) expect(outcome(accept), JSON.stringify(accept)).toEqual(['files-excluded /form/model/fields/1'])
+    for (const accept of [['image/png'], ['image/jpeg'], ['image/png', '.JPG', '.jpeg', ' IMAGE/JPEG '], ['.png'], ['.jpe', '.jfif']])
       expect(outcome(accept), JSON.stringify(accept)).toEqual(['photos integer? photos#count', 'photos-shown /form/model/fields/1'])
   })
 
@@ -884,7 +905,7 @@ describe('what the format cannot hold is refused', () => {
     const signed = (length: number) => generate(formOf([{ key: key(length), type: 'signature' }]), { id: 'r', locale: 'en' })
     expect(generationRefusals(signed(59))).toEqual(['id-too-long /form/model/fields/0'])
     expect(generatedFrom(signed(58)).report.datasets.header?.fields.map((field) => field.id.length)).toEqual([64, 64])
-    const photos = generate(formOf([{ key: key(63), type: 'file', accept: ['image/*'] }]), { id: 'r', locale: 'en' })
+    const photos = generate(formOf([{ key: key(63), type: 'file', accept: ['image/png', 'image/jpeg'] }]), { id: 'r', locale: 'en' })
     expect(generationRefusals(photos)).toEqual(['id-too-long /form/model/fields/0'])
     const long = `${'Signed on behalf of the owner '.repeat(8)}`.trim()
     expect(long.length).toBeGreaterThan(MAX_LABEL_LENGTH)

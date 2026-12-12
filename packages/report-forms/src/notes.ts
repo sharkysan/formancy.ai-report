@@ -32,7 +32,7 @@ export const NOTE_CODES = [
   'static-excluded',
   /** A field this release prints nothing of: a ranking, ticked boxes whose options a deployment resolves or that offer none, a signature whose box no mark is drawn in, and a signature or a file field in a table's rows (0070). */
   'unsupported-excluded',
-  /** A file field whose `accept` is absent or admits more than images: it may hold a document as well as a photo, and a report prints photos alone (0070). */
+  /** A file field whose `accept` is absent, or admits more than the PNG and the JPEG the bridge reads, `image/*` among them: it may hold a file the bridge refuses, which would refuse its submission (0070). */
   'files-excluded',
   /** A repeater the table does not read: a report has one detail dataset, or none was asked for. */
   'repeater-excluded',
