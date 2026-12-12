@@ -508,7 +508,7 @@ const DATA: ReportData = {
 
 export const FLAT_HANDOVER: Starter = {
   id: 'flat-handover',
-  title: 'Flat handover',
+  title: 'Wohnungsübergabe',
   proves:
     'a report generated from a formancy form and finished by commands: defects grouped by room, a drawn signature and photos from the form, a place for a second signer, page 1’s own header',
   report: REPORT,

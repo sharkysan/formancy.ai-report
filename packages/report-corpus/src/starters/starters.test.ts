@@ -73,6 +73,14 @@ describe('the starters', () => {
       'flat-handover',
     ])
   })
+
+  // A starter is named by its id, as the Studio's picker and the README's
+  // table name it, and titled by its report: the samples' index writes
+  // both, "Sales report, Umsatzbericht", and a title that repeated the
+  // name would read "Flat handover, Flat handover" there (0073).
+  test('are each titled as their report is', () => {
+    expect(STARTERS.filter((starter) => starter.title !== starter.report.title).map(({ id, title, report }) => [id, title, report.title])).toEqual([])
+  })
 })
 
 describe("the starters' data", () => {

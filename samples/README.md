@@ -22,7 +22,7 @@ counted by PDF.js, and what it holds is read from the document it is drawn from;
 | Product data sheet, Produktdatenblatt | 1 | de-CH | a picture, text set above or below the line | [product-data-sheet.pdf](product-data-sheet.pdf) | [product-data-sheet.docx](product-data-sheet.docx) |  |
 | Payment reminder, Mahnung | 1 | de-CH | 2 tables, a picture, a Swiss QR-bill, a first page of its own | [payment-reminder.pdf](payment-reminder.pdf) | [payment-reminder.docx](payment-reminder.docx) |  |
 | Sales report, Umsatzbericht | 2 | de-CH | a table, 2 charts, a picture, a first page of its own | [sales-report.pdf](sales-report.pdf) | [sales-report.docx](sales-report.docx) |  |
-| Flat handover, Flat handover | 2 | de-CH | a table, 4 pictures, a first page of its own, 2 places to sign | [flat-handover.pdf](flat-handover.pdf) | No Word file: the signing place owner-signature says where on a PDF's page a signer signs, and a Word file's pages are laid out by Word: print the report as a PDF |  |
+| Flat handover, Wohnungsübergabe | 2 | de-CH | a table, 4 pictures, a first page of its own, 2 places to sign | [flat-handover.pdf](flat-handover.pdf) | No Word file: the signing place owner-signature says where on a PDF's page a signer signs, and a Word file's pages are laid out by Word: print the report as a PDF |  |
 
 `node scripts/samples.mjs --write` writes this folder from the packages as built, after `pnpm build`. `pnpm test:repo` fails when a file here is not
 what the current build writes: this page, each Word file and each XML byte for byte, and each PDF by its objects with every stream inflated, since
