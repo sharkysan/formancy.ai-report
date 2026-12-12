@@ -251,8 +251,14 @@ to keeps no description, and carries beside it the MIT notice of the
 repository it was cut from, held by its digest. A change to the API
 is noticed only when a person reads it again and moves the excerpt.
 Character counts are the writer's, in UTF-16 code units, the email rule
-and the routing order's bound are its own, and the whole PDF, every name
-it prints, goes to the service to be kept where the host's account is.
+and the routing order's bound are its own, the 64 KiB kept for a
+request's headers is chosen and not measured, and the whole PDF, every
+name it prints, goes to the service to be kept where the host's account
+is. The render's digest shows that its PDF is the one it named, not that
+the places were read from it: a host that changes the PDF and computes
+its digest again is not seen, nor is a place on a page the PDF does not
+have, so that rests on the host handing the render over as it was
+returned.
 
 ### A raised run makes no room of its own, and a lowered one spaces its line
 

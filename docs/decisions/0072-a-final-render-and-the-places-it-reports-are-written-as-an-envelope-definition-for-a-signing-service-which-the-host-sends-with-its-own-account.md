@@ -31,11 +31,12 @@
     `"100"` written and `"0"`, `"01"`, `"101"`, `" 1"`, `"1 "`, `"1.0"`,
     `"-1"`, `"+1"`, `""`, `"1e2"` and an Arabic-Indic one refused; every
     refusal below by its code, its message naming a role and a limit and
-    quoting none of the host's names, addresses, ids, texts or places'
-    ids; and a body of exactly 35,651,584 bytes written and one byte more
-    refused, its subject holding a character of each UTF-8 length past
-    one byte. Against a writer that threw, 45 of its 46 cases failed, all
-    but the excerpt's source. Each was then broken on purpose and
+    quoting none of the host's names, addresses, ids, texts, places' ids
+    or keys of `signers` no place names; and a body of exactly 35,651,584
+    less 65,536 bytes written and one byte more refused, its subject
+    holding a character of each UTF-8 length past one byte. Against a
+    writer that threw, 45 of its 46 cases failed, all but the excerpt's
+    source. Each was then broken on purpose and
     watched failing: positions truncated rather than rounded failed the
     parts and the rounding; lengths counted in code points failed the
     five bounds; a bound one byte higher failed the body's; a piece of
@@ -43,19 +44,46 @@
     body; a message quoting the value failed the five bounds; an astral
     character counted as three bytes of UTF-8 failed the body's; and an
     empty Sign Here list written failed the recipients'.
-  - **The API's shapes.** `src/openapi.test.ts` holds the excerpt in
-    `fixtures/openapi/` to its source, the repository, the commit, the
-    file and its SHA-256 named under *What the service takes*, its
-    Swagger version, its `info.version`, its host and its base path, and
-    to the create route's body being an `envelopeDefinition`; every
-    property the writer writes, walked from the lease's envelope through
-    the excerpt's `$ref`s, a property of its definition of the type the
-    excerpt states, the excerpt holding those properties and no other;
-    and a body of five wrong shapes found, each at its path. It failed
-    on a digest changed by one character. It holds the MIT notice beside
-    the excerpt, `fixtures/openapi/LICENSE`, to the repository's licence
-    file at the same commit by its SHA-256, and failed with the file
-    taken away.
+  - **After a review, 12 December 2026.** Fifteen cases were added and
+    watched failing against the writer as first built, each for its own
+    reason: a box past its page's right edge, past its foot, at a
+    thousand million million points, on a page of no width, and of a
+    width of no number were written; a place with no box, a place that is
+    `null`, `signers: null`, a PDF that is a plain array and places that
+    are no array threw a `TypeError`, not a `SigningRefusal`; a digest
+    that is no string was refused as `other-pdf` rather than
+    `invalid-render`; a key of `signers` no place names was quoted; the
+    `other-pdf` message said the places were read from other bytes; the
+    bound's constants were not there. The case that holds that message
+    pins as well what the digest cannot see, a PDF changed with its digest
+    computed again and a place on page 99,999, both written, before the
+    change as after. `src/marks.test.ts` runs the writer against a report-spec
+    whose `SIGNING_MARKS` has a third mark, `initials`: the writer as
+    first built wrote it as a Date Signed tab, and the case failed; the
+    writer's table typed by every mark is what refuses it now. With
+    `initials` written into report-spec's built declarations, the writer
+    failed to compile, the table lacking it. A place whose mark is
+    `toString` is refused as `invalid-place`, and threw a `TypeError` with
+    the table read without asking for its own key. Each case passed after
+    the change, with the 45 before it.
+  - **The API's shapes.** `src/openapi.test.ts` holds the excerpt's
+    recorded source, the repository, the commit, the file and its SHA-256
+    the excerpt's own `source` names, which are those under *What the
+    service takes*, its Swagger version, its `info.version`, its host and
+    its base path, and the create route's body being an
+    `envelopeDefinition`; every property the writer writes, walked from
+    the lease's envelope through the excerpt's `$ref`s, a property of its
+    definition of the type the excerpt states, the excerpt holding those
+    properties and no other; and a body of five wrong shapes found, each
+    at its path. It failed on a recorded digest changed by one character.
+    It holds the MIT notice beside the excerpt, `fixtures/openapi/LICENSE`,
+    by its SHA-256, and failed with the file taken away. That the
+    excerpt's properties are the file's is held by review, not by a test:
+    on 12 December 2026 a reviewer fetched the file and its LICENSE at
+    commit `22a381c4e956b7cd18fb61a98590e859225df717`, matched both
+    SHA-256s, found no difference between every property of the excerpt
+    and the file's once descriptions were left out, and matched the route,
+    its `operationId` and its body parameter.
   - **The install gate.**
     - **A host of its own**, `signing`, holding the packed writer and
       report-spec and nothing else, type-checked with ES2023's library
@@ -317,38 +345,70 @@ Whether one render may be both is that record's to decide.
 **What the build read.** Where this record was silent the build took the
 reading that refuses. Where it read a detail otherwise than the record
 -- the excerpt's notice above all -- it says why. The writer's details
-are held by `envelope-definition.test.ts`, the excerpt's by
+are held by `envelope-definition.test.ts` and `marks.test.ts`, the excerpt's by
 `openapi.test.ts`, the tarball's by `packed-files.mjs` and the guide's by
 the install gate; the notice and the mark are held by review.
 
 - **Refusals the record did not list.** A document name that is empty,
   and any text the host gives that is no string or holds a lone
   surrogate, are `invalid-text`: a lone surrogate has no UTF-8, so the
-  body's bytes could not be counted. A place no final render reports is
-  `invalid-place` -- a signer that is no field key, an id that is no
-  identifier or another place's, a mark of neither kind, a page that is
-  no whole number from 1, a corner off the page's top or left or no
-  number -- since the render is a type a host may build by hand. A key of
-  `signers` that is no field key is `unmatched-role`, and its message does
-  not quote it, which may be a person's name.
-- **report-spec for more than `assetDigest`.** The place's role, id and
-  mark are held by report-spec's own `isFieldKey`, `isIdentifier` and
-  `SIGNING_MARKS`, the rules the format holds them to, not copies.
+  body's bytes could not be counted. The render is a type a host may
+  build by hand, so each part of it is held before anything is read from
+  it. A render whose PDF is no `Uint8Array`, whose places are no array or
+  whose digest is no string is `invalid-render`. A place no final render
+  reports is `invalid-place`: no object, a signer that is no field key,
+  an id that is no identifier or another place's, a mark the writer has
+  no tab for, a page that is no whole number from 1, a page of no width
+  or height, or a box that is no numbers from 0 or reaches past its
+  page's right edge or its foot, so that a corner of a thousand million
+  million points is refused. No `signers` at all is `unmatched-role`. A
+  key of `signers` that no place names is `unmatched-role` too, and its
+  message quotes it in neither case, a field key or not: the key is the
+  host's, and may be a person's name or a customer's number.
+- **report-spec for more than `assetDigest`.** The place's role and id
+  are held by report-spec's own `isFieldKey` and `isIdentifier`, the rules
+  the format holds them to, not copies. Its mark is mapped to its list of
+  tabs by a table typed `Record<SigningMark, ...>`, report-spec's type,
+  so a mark report-spec adds fails to compile here until it is given a
+  tab, and a mark the table lacks at run time -- a writer built against
+  one release of report-spec and run against a later one -- is refused as
+  `invalid-place`, never written as another mark's tab.
+- **The render carries its pages' and boxes' sizes.** A place is typed
+  with its page's `pageWidth` and `pageHeight` and its box's `width` and
+  `height`, which 0071's result carries, so that its box is held to its
+  page. Its page is not held to the PDF's pages, which the writer does
+  not read: a place on page 99,999 of a PDF of one page is written.
 - **The shapes the record left open.** `signers` is keyed by role, each
   `{ name, email, routingOrder, clientUserId? }`. A refusal is a
   `SigningRefusal`, its `code` one of `SIGNING_REFUSAL_CODES`: `no-place`,
-  `other-pdf`, `invalid-place`, `unmatched-role`, `invalid-text`,
-  `invalid-email`, `invalid-routing-order`, `invalid-status`,
-  `too-many-signers` and `too-large`. The bounds are exported,
-  `MAX_ROUTING_ORDER` among them as the rule chosen here. A role with no
-  place of one mark has no list of that mark's tabs, rather than an empty
-  one; an empty message is written, since the API bounds it and does not
-  require it.
-- **The order of the checks.** The status, the texts, the places, the
-  signers, then the body's size, reckoned from the PDF's length, then the
-  PDF's digest, and only then the base64. A PDF too large is refused
-  without being hashed or encoded, so one that is also another render's
-  is said to be `too-large`.
+  `other-pdf`, `invalid-render`, `invalid-place`, `unmatched-role`,
+  `invalid-text`, `invalid-email`, `invalid-routing-order`,
+  `invalid-status`, `too-many-signers` and `too-large`. The bounds are
+  exported, `MAX_ROUTING_ORDER` among them as the rule chosen here. A role
+  with no place of one mark has no list of that mark's tabs, rather than
+  an empty one; an empty message is written, since the API bounds it and
+  does not require it.
+- **The body's bound leaves room for the headers.** The service's
+  35,651,584 bytes are a request's, headers and all, and the bearer token
+  among them is the host's, which the writer never sees. It keeps
+  `HEADER_HEADROOM_BYTES`, 65,536, for them, a room chosen here and not
+  measured against any request, and refuses a body past
+  `MAX_ENVELOPE_BYTES`, `MAX_REQUEST_BYTES` less that room, derived and
+  not typed.
+- **What the digest shows.** The record calls the PDF it refuses another
+  render's. The digest shows less: that the PDF's bytes are the ones the
+  render's digest names, so a PDF swapped or changed after the render
+  while its digest is kept is refused. Both come from one object a host
+  may build, so a host that changes the PDF and computes its digest again
+  is not seen, and the places are not shown to have been read from the
+  bytes sent. The READMEs and the guide say to hand the render over as
+  `renderPdfWithPlaces` returned it, never to change its PDF and never to
+  compute its digest.
+- **The order of the checks.** The status, the texts, the render's
+  shape, the signers' presence, the places, the signers, then the body's
+  size, reckoned from the PDF's length, then the PDF's digest, and only
+  then the base64. A PDF too large is refused without being hashed or
+  encoded, so one that is also changed is said to be `too-large`.
 - **The excerpt keeps no description.** It holds the create route's
   operation and body parameter and, of each definition the writer
   writes, the schema of each property it writes, without the
@@ -381,8 +441,8 @@ the install gate; the notice and the mark are held by review.
 - **A host sends a report to be signed where the report says**, with its
   own account. Report holds no key, no token and no address.
 - **A preview is never sent.**
-- **The PDF sent is the PDF the places were read from**, tied by its
-  digest.
+- **A PDF swapped or changed after the render, its digest kept, is never
+  sent.**
 - **The service's units, origin and limits are written once.** The writer
   and its tests hold them, not each host's code.
 
@@ -419,17 +479,29 @@ the install gate; the notice and the mark are held by review.
 - **One version of the API.** The writer writes v2.1 as read at one
   commit. A change to the service is noticed only when a person reads it
   again and moves the excerpt.
+- **The digest is no seal.** It shows that the PDF is the one the
+  render named, not that the places were read from it. A host that
+  changes the PDF -- a cover page added, a page taken out -- and computes
+  its digest again sends tabs that land where the old pages put them, and
+  a place on a page the PDF does not have is written, since the writer
+  reads no PDF. That rests on the host handing the render over as it
+  was returned, which nothing here can hold.
 - **A PDF of about 26 MB at most.** Base64 inside JSON reaches the
-  request's bound there. A host with a larger document sends it another
+  request's bound there, less the 64 KiB kept for its headers, a room
+  chosen and not measured. A host with a larger document sends it another
   way, which the writer does not write.
-- **Time and memory, measured.** Writing the body of a PDF of
-  26,738,262 bytes, the largest under the bound, took about 0.5 s, of
-  which hashing it about 0.18 s, and held about 100 MiB more on the
-  heap while it ran: Node 24.21 on Windows 11, an x64 desktop, three runs
-  of `envelopeDefinition` from the built package on 12 December 2026,
-  `process.memoryUsage()` around each after a forced collection. An
-  encoder that spread each piece's codes into `String.fromCharCode` took
-  1.1 s; the one built hands them over as they are. A browser was not
+- **Time and memory, measured.** Writing the body of a PDF of about
+  26 MB, the largest the bound admits beside a document name of 9
+  characters, a subject of 11 and two signers of short texts, took about
+  0.5 s, of which hashing it about 0.18 s, and held about 100 MiB more on
+  the heap while it ran: Node 24.21 on Windows 11, an x64 desktop, three
+  runs of `envelopeDefinition` from the built package on 12 December
+  2026, `process.memoryUsage()` around each after a forced collection.
+  The encoder was measured the same day on 26,738,262 bytes, the second
+  of two runs each: one that spread each piece's codes into
+  `String.fromCharCode` took 1.11 s, and one that built a piece's text a
+  pair of characters at a time 1.06 s, where the one built hands the
+  codes over as they are and took 0.23 to 0.27 s. A browser was not
   measured.
 - **Character counts are Report's.** They are in UTF-16 code units, which
   may refuse a name the service would take.

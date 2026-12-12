@@ -368,15 +368,20 @@ report-spec alone, takes the render by a type of its own, `RenderWithPlaces`
 (`render.ts`), and gives the request's JSON text -- one document, the PDF
 in base64 (`base64.ts`, ES2023's library alone); a signer for each role a
 place names, numbered in the order of its first place; a Sign Here or a
-Date Signed tab for each place by its mark, at its page and its box's
-corner rounded to whole points, labelled by its id -- or throws a
-`SigningRefusal` of `SIGNING_REFUSAL_CODES`, whose message names a role
-and a limit and quotes nothing of the host's: no place, a PDF whose
-SHA-256 is not the render's digest, a role and its signers out of step, a
-text past the API's bound in UTF-16 code units (`texts.ts`), an email,
-a routing order, more than `MAX_SIGNERS` and a body past
-`MAX_ENVELOPE_BYTES` (`envelope-definition-limits.ts`), its size reckoned
-before the PDF is hashed or encoded. It sends nothing and holds no
+Date Signed tab for each place by its mark, through a table typed by
+every `SigningMark`, at its page and its box's corner rounded to whole
+points, labelled by its id -- or throws a `SigningRefusal` of
+`SIGNING_REFUSAL_CODES`, whose message names a role and a limit and
+quotes nothing of the host's: no place, a PDF whose SHA-256 is not the
+render's digest, a render that is no render, a place's box past its page,
+a role and its signers out of step, a text past the API's bound in UTF-16
+code units (`texts.ts`), an email, a routing order, more than
+`MAX_SIGNERS` and a body past `MAX_ENVELOPE_BYTES`, `MAX_REQUEST_BYTES`
+less a `HEADER_HEADROOM_BYTES` chosen for the headers it never sees
+(`envelope-definition-limits.ts`), its size reckoned before the PDF is
+hashed or encoded. The digest shows the PDF is the one the render named,
+not that the places were read from it, so a host hands the render over
+as `renderPdfWithPlaces` returned it. It sends nothing and holds no
 account, token or address. `openapi.test.ts` holds every property it
 writes to an excerpt of the service's OpenAPI file at one commit, by that
 file's digest, kept in `fixtures/openapi/` outside the manifest's

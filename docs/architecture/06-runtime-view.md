@@ -1811,10 +1811,15 @@ renderPdfWithPlaces(final) ──▶ { pdf, places, digest }                 6.2
 envelopeDefinition({ render, signers, documentName, emailSubject,
                      emailBlurb?, status })
    ├─ a status neither created nor sent ───────────────────▶ invalid-status
-   ├─ the document's name, the subject or the message empty or
-   │  past its bound, no string, or a lone surrogate ──────▶ invalid-text
+   ├─ the document's name or the subject empty, the subject
+   │  past 100, the message past 10,000, an empty one written;
+   │  any of them no string, or a lone surrogate ──────────▶ invalid-text
+   ├─ a PDF no bytes, places no list, a digest no text ────▶ invalid-render
+   ├─ no signers at all ───────────────────────────────────▶ unmatched-role
    ├─ no place: a preview, or a report that holds none ────▶ no-place
-   ├─ a place no final render reports ─────────────────────▶ invalid-place
+   ├─ a place no final render reports: no page from 1, a page
+   │  of no size, a box past its page's right edge or foot,
+   │  a mark the table typed by every SigningMark lacks ───▶ invalid-place
    ├─ more roles than MAX_SIGNERS ─────────────────────────▶ too-many-signers
    ▼
 each role, in the order of its first place: recipient 1, 2, …
@@ -1826,9 +1831,11 @@ each role, in the order of its first place: recipient 1, 2, …
    ├─ a Sign Here tab a signature place, a Date Signed tab a date place:
    │  its page, its box's corner rounded to whole points, its id
    ▼
-a signer given for no role ────────────────────────────────▶ unmatched-role
+a signer given for a role no place names, never quoted ────▶ unmatched-role
    ▼
-the body's bytes, from the rest and the PDF's length ──────▶ too-large past 35,651,584
+the body's bytes, from the rest and the PDF's length ──────▶ too-large past
+                                                             MAX_ENVELOPE_BYTES: the request's
+                                                             35,651,584 less 65,536 for headers
    ▼
 the PDF's SHA-256 against the render's digest ─────────────▶ other-pdf
    ▼
@@ -1842,7 +1849,13 @@ The writer reads nothing of the service and holds nothing of the host's
 but what it is handed; its messages name a role and a limit, never a name,
 an address or an id. The size is reckoned before the PDF is hashed or
 encoded, so a PDF too large is refused without that work; the digest is
-checked before the base64, so a PDF of another render is never encoded.
+checked before the base64, so a PDF swapped or changed after the render
+while its digest is kept is never encoded. The digest shows no more than
+that: a PDF a host changed and whose digest it computed again passes, and
+so does a place on a page the PDF does not have, since the writer reads
+no PDF, so the host hands the render over as `renderPdfWithPlaces`
+returned it. The 65,536 bytes kept for the request's headers, which the
+writer never sees, are chosen, not measured.
 What the service then does -- whether it accepts the body, where it draws
 each tab, what it does to the PDF -- is not seen here
 ([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).

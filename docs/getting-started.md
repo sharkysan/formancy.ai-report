@@ -1320,16 +1320,28 @@ account, under its own token; `status: 'created'` saves it as a draft, and
 `'sent'` sends it to its signers once it is created. Report holds no account, no token and no
 address, and sends nothing.
 
+Hand the render over as `renderPdfWithPlaces` returned it, as above:
+never change its PDF, and never compute its digest. The writer refuses a
+PDF whose SHA-256 is not the render's digest, which shows that the bytes
+are the ones the render named, so a PDF swapped or changed after the
+render while its digest is kept is refused. It cannot see a PDF changed
+and its digest computed again -- a cover page added would move every tab
+a page off -- nor a place on a page the PDF does not have, since it reads
+no PDF.
+
 The writer refuses rather than guesses, each refusal a `SigningRefusal`
 whose `code` is one of `SIGNING_REFUSAL_CODES` and whose message names a
 role and a limit and never a name, an address or an id of yours: a render
 that reports no place, as the preview above; a PDF whose SHA-256 is not
-the digest the render names; a role a place names that no signer is given
-for, and a signer given for no role; a name, an email or a `clientUserId`
+the digest the render names; a render that is no render, its PDF no
+`Uint8Array`; a place whose box reaches past its page; a role a place
+names that no signer is given for, and a signer given for no role; a name, an email or a `clientUserId`
 past 100 UTF-16 code units, a subject past 100 and a message past 10,000;
 an email that is not one `@` between two non-empty parts; a `routingOrder`
 that is not a whole number from 1 to 100; more than 100 signers; and a
-body past 35,651,584 bytes, which a PDF of about 26 MB reaches
+body past `MAX_ENVELOPE_BYTES`, the most the service takes in one request
+less 64 KiB kept for the request's headers, which a PDF of about 26 MB
+reaches
 ([its README](../packages/report-signing/README.md#what-it-refuses)).
 
 What it does not do: nothing here has sent an envelope. Whether the

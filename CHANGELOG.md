@@ -28,13 +28,18 @@ Here tab for each signature place and a Date Signed tab for each date
 place, at its page and its box's top-left corner rounded to the nearest
 whole point, labelled by its id; and the status you say every time,
 `created` or `sent`. It refuses a render with no place, a preview among
-them, a PDF whose SHA-256 is not the render's digest, a role and its
-signers out of step, a text past the API's bound in UTF-16 code units,
-an email that is not one `@` between two parts, a routing order that is
-no whole number from 1 to 100, more than 100 signers and a body past
-35,651,584 bytes, a PDF of about 26 MB, each as a `SigningRefusal` whose
-message names a role and a limit and none of your names, addresses or
-ids. It sends nothing. Every property it writes is held to an excerpt of
+them, a PDF whose SHA-256 is not the render's digest, a render that is no
+render, a place whose box reaches past its page, a role and its signers
+out of step, a text past the API's bound in UTF-16 code units, an email
+that is not one `@` between two parts, a routing order that is no whole
+number from 1 to 100, more than 100 signers and a body past the 35,651,584
+bytes the service takes in one request less 64 KiB kept for its headers,
+a PDF of about 26 MB, each as a `SigningRefusal` whose message names a
+role and a limit and none of your names, addresses or ids. The digest
+shows that the PDF is the one the render named, so a PDF changed after
+the render, its digest kept, is refused; a PDF changed and its digest
+computed again is not seen, so hand the render over as
+`renderPdfWithPlaces` returned it. It sends nothing. Every property it writes is held to an excerpt of
 the service's OpenAPI file at one commit, by the digest of that file, in
 its tests and never in its tarball; nothing here has sent an envelope,
 and whether the service accepts one is a check by hand before the release

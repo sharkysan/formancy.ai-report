@@ -3277,7 +3277,7 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:ef217464ccbf029b27dbd6563887f9236b136f0d95ed027f60bbfe8b815da788",
+      "reviewed": "sha256:a5d77c6341f049fa26764b6154b539e08f885c2bae6a83d42fd6d3d4ece57009",
       "limitations": [
         {
           "area": "rendering",
@@ -3290,12 +3290,17 @@
         },
         {
           "area": "rendering",
-          "says": "A PDF of more than about 26 MB is refused as `too-large`, since its base64 inside the body passes the 35,651,584 bytes the service takes in one request, and the writer writes no other way to send it.",
+          "says": "A PDF of more than about 26 MB is refused as `too-large`, since its base64 inside the body passes the 35,651,584 bytes the service takes in one request less 64 KiB kept for the request's headers, a room chosen and not measured, and the writer writes no other way to send it.",
           "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
         },
         {
           "area": "format",
           "says": "Every length is counted in UTF-16 code units, and the email rule and a routing order from 1 to 100 are the writer's own, so a name, an address or an order the service would take may be refused.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The render's digest shows only that its PDF is the one it named: a host that changes the PDF and computes its digest again sends tabs where the old pages put them, and a place on a page the PDF does not have is written, since the writer reads no PDF, so a host hands the render over as `renderPdfWithPlaces` returned it.",
           "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
         },
         {

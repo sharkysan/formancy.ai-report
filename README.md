@@ -260,9 +260,10 @@ the page's top-left corner, and the PDF's SHA-256
 `envelopeDefinition`, from `@formancy/report-signing`, writes that result
 and the person your application names for each role as the body of the
 request that creates an envelope through the eSignature REST API, which
-your application posts with its own account and token; it refuses a
-preview, a PDF of another render and a role without its signer, and sends
-nothing
+your application posts with its own account and token, the render as
+`renderPdfWithPlaces` returned it; it refuses a preview, a PDF changed
+after the render while its digest is kept, and a role without its signer,
+and sends nothing
 ([0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
 [the guide's section 8](./docs/getting-started.md#8-write-the-quotations-envelope-for-signing)).
 
