@@ -1316,7 +1316,13 @@ What holds this section:
   by hand on the invoice in each builder, the request read back from the
   clipboard holding none of the values of its data or its QR-bill long
   enough to tell from a word, the answer pasted, applied, French lacking
-  no word, and undone, no window opened (`gate-translate.mjs`, 0087), and
+  no word, and undone, no window opened (`gate-translate.mjs`, 0087), the
+  sales report's bar chart made a line from its field and a chart inserted
+  by the keyboard into the order confirmation in each builder, each
+  Download PDF held by the corpus's `verify` and each Download Word by
+  `verifyDocx` to the document resolved under Node, and undone, nothing
+  sent (`gate-chart.mjs`,
+  [0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)), and
   no request or connection hint to any origin but the built Studio's, its
   faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).
