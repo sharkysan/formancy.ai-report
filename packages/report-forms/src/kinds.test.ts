@@ -4,7 +4,7 @@ import { FIELD_TYPES as FORM_KINDS, schemaHash, temporalShape } from '@formancy/
 import { describe, expect, test } from 'vitest'
 import readme from '../README.md?raw'
 import { KINDS } from './kinds.js'
-import { answers, field, formOf, headerOf, read, readData, refusals, reportOf, rowsOf } from './test-support.js'
+import { answers, field, formOf, headerOf, perSubmission, read, readData, readMany, refusals, reportOf, rowsOf, SUBMISSION } from './test-support.js'
 
 /**
  * The mapping from formancy's field kinds to the report's field types,
@@ -338,10 +338,9 @@ describe('the mapping', () => {
 
   // What the bridge cannot print yet is refused by name, as the Data
   // provider refuses an image field (0016): a ranking until someone asks
-  // for one (0.3.0's FB-Q8), a file and a signature until the host can
-  // approve them as image assets (F7). Read as anything, each would print
-  // as something it is not.
-  test('refuses a ranking, a file and a signature, naming the field and the version', () => {
+  // for one (0.3.0's FB-Q8). Read as anything, it would print as something
+  // it is not.
+  test('refuses a ranking, naming the field and the version', () => {
     const form = formOf([
       {
         key: 'order',
@@ -351,17 +350,140 @@ describe('the mapping', () => {
           { value: 'b', label: 'B' },
         ],
       },
-      { key: 'photo', type: 'file' },
+    ])
+    const outcome = read(reportOf({ header: answers(field('order', 'string', 'order')) }), form, {})
+    expect(refusals(outcome)).toEqual(['unsupported-field /datasets/header/fields/0/form'])
+    if (!outcome.ok) for (const error of outcome.errors) expect(error.message).toContain(schemaHash(form))
+  })
+
+  // A file field and a signature print in the header (0070): a file's
+  // photos by their place, "1" the first, and how many there are; a
+  // signature's drawn mark as an image and its typed name as text. Read
+  // any other way, a count would print as a photo's absence, or a typed
+  // name stand where the mark was drawn. Unanswered, each is null, and a
+  // count of no files is 0, which formancy stores as an empty list.
+  test('reads a file field by its place and its count, and a signature by its route, in the header', () => {
+    const form = formOf([
+      { key: 'photos', type: 'file', maxItems: 3 },
       { key: 'signed', type: 'signature', box: [300, 100] },
     ])
-    const report = reportOf({ header: answers(field('order', 'string', 'order'), field('photo', 'image', 'photo'), field('signed', 'image', 'signed')) })
-    const outcome = read(report, form, {})
-    expect(refusals(outcome)).toEqual([
-      'unsupported-field /datasets/header/fields/0/form',
-      'unsupported-field /datasets/header/fields/1/form',
-      'unsupported-field /datasets/header/fields/2/form',
+    const report = reportOf({
+      header: answers(
+        field('first', 'image', 'photos', { member: '1' }),
+        field('third', 'image', 'photos', { member: '3' }),
+        field('count', 'integer', 'photos', { member: 'count' }),
+        field('mark', 'image', 'signed', { member: 'drawn' }),
+        field('name', 'string', 'signed', { member: 'typed' }),
+      ),
+    })
+    const none = { first: null, third: null, count: null, mark: null, name: null }
+    expect(headerOf(read(report, form, {}))).toEqual(none)
+    expect(headerOf(read(report, form, { photos: [], signed: null }))).toEqual({ ...none, count: '0' })
+    expect(headerOf(read(report, form, { signed: { typed: 'Anna Schär' } }))).toEqual({ ...none, name: 'Anna Schär' })
+  })
+
+  // No component prints an image field of a row (0070): a table's cell is
+  // text, and an expression reads no image. So in a detail -- a repeater's
+  // rows, or one row per submission -- a file is read as its count and a
+  // signature as its typed name, and an image reading of either is
+  // refused, so that no photo is fetched for what cannot print.
+  test('reads a file as its count and a signature as its typed name in a detail, and refuses an image of either there', () => {
+    const inner = [
+      { key: 'photos', type: 'file' },
+      { key: 'signed', type: 'signature' },
+    ]
+    const form = formOf([{ key: 'rows', type: 'repeater', fields: inner }])
+    const counted = reportOf({
+      detail: rowsOf('rows', field('count', 'integer', 'photos', { member: 'count' }), field('name', 'string', 'signed', { member: 'typed' })),
+    })
+    expect(readData(read(counted, form, { rows: [{ photos: [], signed: { typed: 'Anna' } }, {}] })).detail).toEqual([
+      { count: '0', name: 'Anna' },
+      { count: null, name: null },
     ])
+    const imaged = reportOf({
+      detail: rowsOf('rows', field('photo', 'image', 'photos', { member: '1' }), field('mark', 'image', 'signed', { member: 'drawn' })),
+    })
+    const outcome = read(imaged, form, { rows: [] })
+    expect(refusals(outcome)).toEqual(['unsupported-field /datasets/detail/fields/0/form', 'unsupported-field /datasets/detail/fields/1/form'])
     if (!outcome.ok) for (const error of outcome.errors) expect(error.message).toContain(schemaHash(form))
+    const submissions = formOf(inner)
+    const many = (fields: Parameters<typeof perSubmission>) =>
+      readMany(reportOf({ detail: perSubmission(...fields) }), {
+        forms: [submissions],
+        submissions: [{ id: SUBMISSION, formHash: schemaHash(submissions), data: { photos: [], signed: { typed: 'Anna' } } }],
+        complete: true,
+      })
+    expect(readData(many([field('count', 'integer', 'photos', { member: 'count' }), field('name', 'string', 'signed', { member: 'typed' })])).detail).toEqual([
+      { count: '0', name: 'Anna' },
+    ])
+    expect(refusals(many([field('photo', 'image', 'photos', { member: '1' }), field('mark', 'image', 'signed', { member: 'drawn' })]))).toEqual([
+      'unsupported-field /datasets/detail/fields/0/form',
+      'unsupported-field /datasets/detail/fields/1/form',
+    ])
+  })
+
+  // A count is the count of a file field alone, and the binding says it
+  // reads one by its member, `count`. Without it, an integer read from a
+  // number would go on reading in a version where the field became a file
+  // field, printing how many files as though they were the number; and a
+  // count would go on reading where the field became a number or a text,
+  // printing a number as though it were how many files. Each is a retype,
+  // refused for the version, naming it, before any answer is read.
+  test('reads a count of a file field alone, named so by its member, and a plain integer of no file field', () => {
+    const asFile = formOf([{ key: 'n', type: 'file' }])
+    const asNumber = formOf([{ key: 'n', type: 'number' }])
+    const asText = formOf([{ key: 'n', type: 'text' }])
+    const count = reportOf({ header: answers(field('n', 'integer', 'n', { member: 'count' })) })
+    const plain = reportOf({ header: answers(field('n', 'integer', 'n')) })
+    expect(headerOf(read(count, asFile, { n: [] }))).toEqual({ n: '0' })
+    expect(headerOf(read(plain, asNumber, { n: 4 }))).toEqual({ n: '4' })
+    expect(headerOf(read(plain, asText, { n: '4' }))).toEqual({ n: '4' })
+    const pairs = [
+      [count, asNumber],
+      [count, asText],
+      [plain, asFile],
+    ] as const
+    for (const [report, form] of pairs) {
+      const outcome = read(report, form, {})
+      expect(refusals(outcome)).toEqual(['version-retypes-field /datasets/header/fields/0/form'])
+      if (!outcome.ok) expect(outcome.errors[0]?.message).toContain(schemaHash(form))
+    }
+  })
+
+  // Every other pairing of a file or a signature with a field is refused
+  // for the version, before any answer is read: a photo read with no place
+  // or a count read at one, a place spelt otherwise than as a whole number
+  // from 1, one past the most files the version takes, which no submission
+  // of it can hold, and a signature read by the other route's type or by
+  // no route. Each would print an answer as something it is not, or
+  // nothing where something was signed.
+  test('refuses every other pairing of a file or a signature, naming the field and the version', () => {
+    const form = formOf([
+      { key: 'photos', type: 'file', maxItems: 3 },
+      { key: 'signed', type: 'signature', box: [300, 100] },
+    ])
+    const refused = (contract: ReturnType<typeof field>): string[] => {
+      const outcome = read(reportOf({ header: answers(contract) }), form, {})
+      if (!outcome.ok) for (const error of outcome.errors) expect(error.message).toContain(schemaHash(form))
+      return refusals(outcome).map((refusal) => refusal.split(' ')[0] as string)
+    }
+    expect(refused(field('x', 'string', 'photos'))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'image', 'photos'))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'integer', 'photos', { member: '1' }))).toEqual(['version-retypes-field'])
+    for (const place of ['0', '01', '+1', '1.0', ' 1', 'first', '4'])
+      expect(refused(field('x', 'image', 'photos', { member: place })), place).toEqual(['version-lacks-field'])
+    expect(refused(field('x', 'boolean', 'signed'))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'image', 'signed'))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'image', 'signed', { member: 'typed' }))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'string', 'signed', { member: 'drawn' }))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'string', 'signed'))).toEqual(['version-retypes-field'])
+    expect(refused(field('x', 'string', 'signed', { member: 'name' }))).toEqual(['version-lacks-field'])
+    // A signature is no choice, so a typed name read as a choice's stored value is not read.
+    expect(refused(field('x', 'string', 'signed', { member: 'typed', read: 'value' }))).toEqual(['version-retypes-field'])
+    // The last place the version takes is read; with no maxItems, any place is.
+    expect(headerOf(read(reportOf({ header: answers(field('x', 'image', 'photos', { member: '3' })) }), form, {}))).toEqual({ x: null })
+    const unbounded = formOf([{ key: 'photos', type: 'file' }])
+    expect(headerOf(read(reportOf({ header: answers(field('x', 'image', 'photos', { member: '1000' })) }), unbounded, {}))).toEqual({ x: null })
   })
 
   // A field the report reads that the version has as another kind prints
@@ -559,6 +681,16 @@ const ONE_OF_EACH: { readonly [K in (typeof FORM_KINDS)[number]]: Readonly<Recor
   repeater: { fields: [{ key: 'inner', type: 'text' }] },
 }
 
+/** The member a field names of a kind, or of a kind read as a type: a matrix's row, an option, a file's first place or its count, a signature's route. */
+const MEMBERS: Readonly<Record<string, string>> = {
+  matrix: 'a',
+  selectboxes: 'a',
+  'file image': '1',
+  'file integer': 'count',
+  'signature image': 'drawn',
+  'signature string': 'typed',
+}
+
 describe('the README’s mapping table', () => {
   // The table in the README is what a host reads to bind a report, and it
   // restates `KINDS` by hand. Held here, pairing by pairing, against what
@@ -573,7 +705,8 @@ describe('the README’s mapping table', () => {
     for (const kind of FORM_KINDS) {
       const row = table.get(kind) as { readonly types: readonly string[]; readonly as: string }
       for (const type of REPORT_TYPES) {
-        const member = kind === 'matrix' || kind === 'selectboxes' ? { member: 'a' } : {}
+        const named = MEMBERS[`${kind} ${type}`] ?? MEMBERS[kind]
+        const member = named === undefined ? {} : { member: named }
         const outcome = read(reportOf({ header: answers(field('x', type, 'x', member)) }), formOf([{ key: 'x', type: kind, ...ONE_OF_EACH[kind] }]), {})
         const pairing = `${kind} as ${type}`
         if (row.types.includes(type)) {

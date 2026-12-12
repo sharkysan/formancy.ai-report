@@ -1,11 +1,13 @@
-import { readPdf, SITE_VISIT_V2 } from '@formancy/report-corpus'
+import { drawingsOn, encodePng, readPdf, SITE_VISIT_V2 } from '@formancy/report-corpus'
+import type { PdfTextItem } from '@formancy/report-corpus'
 import { renderPdf, RenderRefusal } from '@formancy/report-render-pdf'
 import { resolveReport } from '@formancy/report-runtime'
 import type { ReportDefinition, TableComponent } from '@formancy/report-spec'
 import { PAGE_SIZES } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { MIN_COLUMN_WIDTH } from './generate-layout.js'
-import { formOf, generate, generatedFrom, generationRefusals, notesOf, readData, readOne, SUBMISSION } from './test-support.js'
+import { MAX_SIGNATURE_RATIO } from './signature.js'
+import { formOf, generate, generatedFrom, generationRefusals, lookupOf, notesOf, readData, readOne, stored, SUBMISSION } from './test-support.js'
 
 /**
  * A generated table stands on the page that gives each of its columns the
@@ -130,4 +132,117 @@ describe('a generated table', () => {
     expect(generationRefusals(outcome)).toEqual(['too-many-columns /form/model/fields'])
     if (!outcome.ok) expect(outcome.errors[0]?.message).toMatch(/13 columns.* 9 /)
   })
+})
+
+/** A visit of a site, its photos and a signature, from a version that states the signature's box as `box`. */
+const media = (box: readonly [number, number]) =>
+  formOf([
+    { key: 'site', type: 'text', label: 'Site' },
+    { key: 'photos', type: 'file', label: 'Photos', accept: ['image/png', 'image/jpeg'] },
+    { key: 'sign', type: 'signature', label: 'Signed', box },
+  ])
+
+/** Two photos of other pixel sizes, so each is known on the page by its own proportions: one of four by three, which fills its box, and one upright. */
+const WIDE = encodePng(40, 30, (x, y) => [x * 6, y * 8, 90])
+const TALL = encodePng(30, 40, () => [20, 140, 60])
+const { lookup: FILES } = lookupOf({ wide: WIDE, tall: TALL })
+
+/** The PDF of the draft made from `form`, a visit of `data` read into it, read back with its manifest. */
+async function visited(form: Record<string, unknown>, data: Record<string, unknown>) {
+  const { report } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
+  const read = readOne(report, { form, submission: { id: SUBMISSION, data } }, { files: FILES })
+  if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.errors)}`)
+  const resolution = resolveReport(report, read.data, { mode: 'final', creationDate: '2026-12-11T08:00:00Z', timeZone: 'Europe/Zurich', images: read.images })
+  if (!resolution.ok) throw new Error(`refused: ${JSON.stringify(resolution.errors)}`)
+  const pdf = await readPdf(await renderPdf(resolution.document, { maxPages: 2 }))
+  return { page: pdf.pages[0] as NonNullable<(typeof pdf.pages)[number]>, pages: pdf.pages.length }
+}
+
+/** The run of `page` that reads `text`. */
+const run = (items: readonly PdfTextItem[], text: string): PdfTextItem => {
+  const found = items.find((item) => item.text.trim() === text)
+  if (found === undefined) throw new Error(`nothing prints ${JSON.stringify(text)}: ${items.map((item) => item.text.trim()).join(' | ')}`)
+  return found
+}
+
+/** A length on the page, to the hundredth. */
+const hundredth = (points: number): number => Math.round(points * 100) / 100
+
+describe('a generated signature and photos', () => {
+  // The draft lays a signature and photos out as 0070 says, proved on the
+  // PDF (0003): the count's line, then the photos two to a row under it,
+  // each an image object of its own box -- the wide one filling its box,
+  // the upright one as high and centred in it -- the second starting a
+  // photo and a gap after the first, a third and fourth place printing
+  // nothing; then the signature's line, and the mark under it, one drawing
+  // in a box of the version's proportions. Typed, the name prints on the
+  // line and nothing is drawn, the box hidden.
+  test(
+    'prints the photos two to a row under their count, the mark under its line, and a typed name on it with no drawing',
+    async () => {
+      const strokes = [
+        [
+          [20, 20],
+          [120, 80],
+        ],
+        [[200, 50]],
+      ]
+      const drawn = await visited(media([300, 100]), { site: 'Bern', photos: [stored('wide', WIDE), stored('tall', TALL)], sign: { drawn: strokes } })
+      expect(drawn.pages).toBe(1)
+      const { items, images } = drawn.page
+      const [count, line] = [run(items, 'Photos: 2'), run(items, 'Signed:')]
+      const left = 56.69
+      // Each photo drawn `contain` in its box of 234.94 by 176.2, centred, the second's box a photo and a gap of 12 along.
+      const contained = (x: number, pixels: readonly [number, number]): number[] => {
+        const scale = Math.min(234.94 / pixels[0], 176.2 / pixels[1])
+        const [width, height] = [pixels[0] * scale, pixels[1] * scale]
+        return [hundredth(x + (234.94 - width) / 2), hundredth(width), hundredth(height)]
+      }
+      expect(images.map((box) => [hundredth(box.x), hundredth(box.width), hundredth(box.height)])).toEqual([
+        contained(left, [40, 30]),
+        contained(left + 234.94 + 12, [30, 40]),
+      ])
+      // One row, under the count's line and above the signature's.
+      expect(Math.abs((images[0]?.top ?? 0) - (images[1]?.top ?? 0))).toBeLessThan(0.01)
+      expect((images[0]?.top ?? 0) >= count.bottom - 0.5 && (images[0]?.bottom ?? 0) <= line.top + 0.5).toBe(true)
+      const marks = drawingsOn(drawn.page)
+      expect(marks.map((mark) => mark.box)).toEqual([[left, marks[0]?.box[1], 180, 60]])
+      expect((marks[0]?.box[1] ?? 0) >= line.bottom - 0.5).toBe(true)
+
+      const typed = await visited(media([300, 100]), { site: 'Bern', photos: [stored('tall', TALL)], sign: { typed: 'Anna Muster' } })
+      expect(typed.page.items.map((item) => item.text.trim())).toContain('Signed: Anna Muster')
+      expect(drawingsOn(typed.page)).toEqual([])
+      expect(typed.page.images).toHaveLength(1)
+    },
+    TIMEOUT,
+  )
+
+  // MAX_SIGNATURE_RATIO is chosen so that the box of the widest mark the
+  // bridge draws, as wide as the line, is a line high at the least: a
+  // wider one would be drawn shorter than the text beside it. Measured as
+  // the pitch of two lines of the draft's body on the PDF, which is what
+  // a line takes on the page: 11.72 pt, under the box's 12.04, on 11
+  // December 2026.
+  test(
+    'draws the mark of the widest box the bridge takes at least a line high',
+    async () => {
+      const { page } = await visited(media([MAX_SIGNATURE_RATIO * 10, 10]), {
+        site: 'Bern',
+        photos: [],
+        sign: {
+          drawn: [
+            [
+              [0, 0],
+              [400, 10],
+            ],
+          ],
+        },
+      })
+      const pitch = run(page.items, 'Photos: 0').top - run(page.items, 'Site: Bern').top
+      const [mark] = drawingsOn(page)
+      expect([mark?.box[2], mark?.box[3]]).toEqual([481.89, 12.04])
+      expect(mark?.box[3] ?? 0).toBeGreaterThanOrEqual(pitch)
+    },
+    TIMEOUT,
+  )
 })

@@ -64,6 +64,10 @@ export interface PdfImage {
   readonly height: number
   /** The number of the image object /SMask refers to, the image's soft mask; undefined where it has none. */
   readonly softMask: number | undefined
+  /** /Filter, each name without its slash, in order: `DCTDecode` for a JPEG PDFKit copies in whole, `FlateDecode` for a PNG's samples; none where the stream is not filtered. */
+  readonly filters: readonly string[]
+  /** The stream's bytes as the file holds them, no filter applied: under `DCTDecode`, the JPEG itself (0070). */
+  readonly stream: Uint8Array
 }
 
 export interface PdfMetadata {
@@ -187,9 +191,20 @@ function imagesIn(context: PDFContext): PdfImage[] {
         width: dict.lookup(key('Width'), PDFNumber).asNumber(),
         height: dict.lookup(key('Height'), PDFNumber).asNumber(),
         softMask: mask?.objectNumber,
+        filters: filtersOf(dict),
+        stream: (object as PDFRawStream).getContents().slice(),
       }
     })
     .sort((a, b) => a.object - b.object)
+}
+
+/** The names `dict`'s /Filter gives, one or an array of them, without the slash; a filter of another type throws, as every key read here does. */
+function filtersOf(dict: PDFDict): string[] {
+  const filter = dict.lookup(key('Filter'))
+  if (filter === undefined) return []
+  if (filter instanceof PDFName) return [filter.decodeText()]
+  const filters = dict.lookup(key('Filter'), PDFArray)
+  return filters.asArray().map((_, index) => filters.lookup(index, PDFName).decodeText())
 }
 
 /** Every entry of `array`, each a dictionary, references resolved: the same object for the same reference. */

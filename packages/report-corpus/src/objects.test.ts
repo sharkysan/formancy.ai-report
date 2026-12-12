@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { deflateSync } from 'node:zlib'
-import { PDFDocument, PDFName, type PDFObject, type PDFRef, PDFString } from '@pdfme/pdf-lib'
+import { PDFContext, PDFDocument, PDFName, PDFNumber, type PDFObject, type PDFRef, PDFString } from '@pdfme/pdf-lib'
 import { getDocument, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { TDocumentDefinitions } from 'pdfmake/interfaces.js'
 import { describe, expect, test } from 'vitest'
@@ -228,6 +228,46 @@ describe('readPdfObjects', () => {
     expect(masked).toHaveLength(1)
     expect(read.find(({ object }) => object === masked[0]!.softMask)).toMatchObject({ width: 16, height: 16, softMask: undefined })
     expect(Buffer.from(bytes).toString('latin1')).toContain(`/SMask ${String(masked[0]!.softMask)} 0 R`)
+  })
+
+  // That a JPEG reaches the PDF as the very bytes a host's reader wrote --
+  // a photo with its metadata dropped (0070) -- is proved on its image
+  // object's stream, which PDFKit copies in whole under DCTDecode. A
+  // reader that gave no stream, or a stream with its filter applied,
+  // could hold a photo to nothing; this one gives each image's filters by
+  // name and its stream as the file holds it: the JPEG byte for byte, the
+  // PNGs' samples deflated.
+  test('reads each image object’s filters and its stream as the file holds it, a JPEG’s the very bytes', async () => {
+    const kinds = ['png-rgb', 'jpeg-colour'].map((id) => IMAGE_KINDS.find((each) => each.id === id)!)
+    const images = Object.fromEntries(kinds.map((asset) => [asset.id, `data:${asset.mediaType};base64,${Buffer.from(asset.bytes).toString('base64')}`]))
+    const read = (await readPdfObjects(await pdfmakePdf({ content: kinds.map((asset) => ({ image: asset.id, width: 32 })), images }))).images
+    const jpeg = read.find(({ filters }) => filters.includes('DCTDecode'))
+    expect(read.map(({ filters }) => filters).sort()).toEqual([['DCTDecode'], ['FlateDecode']])
+    expect(Buffer.from(jpeg!.stream).equals(Buffer.from(kinds[1]!.bytes))).toBe(true)
+    const png = read.find(({ filters }) => filters.includes('FlateDecode'))
+    expect(png!.stream[0]! & 0x0f).toBe(8)
+  })
+
+  // PDFKit names one filter, but a PDF may name none, its samples as they
+  // are, or several applied in turn: a reader that took only a name would
+  // say an unfiltered image was filtered by something, or drop the second
+  // of two. One of another type is refused, as every key read here is.
+  test('reads an image of no filter as none, of several in their order, and refuses a filter that is no name', async () => {
+    const withFilter = async (filter: PDFObject | undefined): Promise<Uint8Array> => {
+      const document = await PDFDocument.create({ updateMetadata: false })
+      document.addPage()
+      const dict = { Type: 'XObject', Subtype: 'Image', Width: 1, Height: 1, ...(filter === undefined ? {} : { Filter: filter }) }
+      document.context.register(document.context.stream(new Uint8Array([0]), dict))
+      return document.save()
+    }
+    const filtersOf = async (filter: PDFObject | undefined): Promise<string[][]> =>
+      (await readPdfObjects(await withFilter(filter))).images.map(({ filters }) => [...filters])
+    // A filter is a direct object, so one made in a context of its own is written as it is.
+    const context = PDFContext.create()
+    expect(await filtersOf(undefined)).toEqual([[]])
+    expect(await filtersOf(context.obj([]))).toEqual([[]])
+    expect(await filtersOf(context.obj([PDFName.of('ASCIIHexDecode'), PDFName.of('FlateDecode')]))).toEqual([['ASCIIHexDecode', 'FlateDecode']])
+    await expect(readPdfObjects(await withFilter(PDFNumber.of(7)))).rejects.toThrow(/PDFArray/)
   })
 
   // That a PDF holds no action, form or JavaScript is proved from the

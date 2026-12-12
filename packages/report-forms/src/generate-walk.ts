@@ -5,7 +5,9 @@
  * version names is an arrangement for filling it in, and is not followed.
  *
  * - A field that holds an answer is a line of its label and its value; a
- *   matrix and ticked boxes a section of a line a row or an option.
+ *   matrix and ticked boxes a section of a line a row or an option; a
+ *   signature and a file field of photos a line and the boxes of its
+ *   images (`generate-media.ts`, 0070).
  * - A group is a section headed by its label, its own fields in it, as
  *   deep as the format nests containers; deeper, its heading and its lines
  *   stand in the section around it, said.
@@ -25,6 +27,8 @@ import { leaf, note, onPage, within } from './generate-fields.js'
 import type { Draft, Place, Planned } from './generate-fields.js'
 import { labelOf, printable } from './generate-labels.js'
 import type { Label } from './generate-labels.js'
+import { mediaOf } from './generate-media.js'
+import type { MediaBlock } from './generate-media.js'
 import type { NoteCode } from './notes.js'
 
 /** A part of the report's body, before it is laid out. */
@@ -42,6 +46,7 @@ export type Block =
       /** The repeater's label over it; none over one row per submission, which the title heads. */
       readonly heading: string | undefined
     }
+  | MediaBlock
 
 /** What the walk found: the body's blocks, each dataset's fields, and where the fields the table's columns read stand in the form. */
 export interface Outline {
@@ -223,6 +228,11 @@ function blocksOf(
       outline.header.push(...planned)
       const block = section(draft, def, path, where, depth, mark, () => planned.map((each): Block => ({ kind: 'line', planned: each })))
       if (block !== undefined) blocks.push(block)
+    } else if (def.type === 'signature' || def.type === 'file') {
+      const media = mediaOf(draft, def, place, where)
+      if (media === undefined) continue
+      outline.header.push(...media.fields)
+      blocks.push(media.block)
     } else {
       const planned = leaf(draft, def, place, where, 'header')
       outline.header.push(...planned)

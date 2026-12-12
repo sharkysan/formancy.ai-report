@@ -221,7 +221,11 @@ export function overlaps(pages: readonly Page[], charts: readonly ExpectedChart[
 export function images(pages: readonly Page[], expected: Expectation): string[] {
   const raster = (list: readonly ExpectedImage[]): ExpectedImage[] => list.filter((image) => image.kind === 'raster')
   const body = raster(expected.images)
-  const sized = (image: PdfBox, { width, height }: ExpectedImage): boolean => Math.abs(image.width - width) <= EDGE && Math.abs(image.height - height) <= EDGE
+  // A picture drawn `contain` in a box of other proportions is drawn smaller than its box (0070).
+  const sized = (image: PdfBox, expected: ExpectedImage): boolean => {
+    const { width, height } = expected.drawn ?? expected
+    return Math.abs(image.width - width) <= EDGE && Math.abs(image.height - height) <= EDGE
+  }
   const problems: string[] = []
   const drawn = pages.flatMap(({ page }) => {
     const left = [...page.images]
@@ -236,7 +240,7 @@ export function images(pages: readonly Page[], expected: Expectation): string[] 
   return [
     ...problems,
     ...drawn.flatMap(({ image, page }, index) => {
-      const { width, height } = body[index]!
+      const { width, height } = body[index]!.drawn ?? body[index]!
       return sized(image, body[index]!)
         ? []
         : [`page ${page}: ${imageLabel(image)} is drawn ${points(image.width)} × ${points(image.height)} pt; the document draws it ${width} × ${height}`]

@@ -7,7 +7,9 @@
  * `@formancy/spec`'s validator, named by the `schemaHash` computed of it --
  * and walks its model into a report: the form's title, a line of label and
  * value for each field that holds an answer, in model order, a group's in
- * a section of its own, one table over the repeater `detail` names or one
+ * a section of its own, a signature's mark and a file field's photos in
+ * boxes under their lines (0070), one table over the repeater `detail`
+ * names or one
  * row per submission, on a page that gives each of its columns room for a
  * word of its heading, and the page's number and count in the footer. Its
  * provenance names the version by its hash, and its datasets say where a
@@ -17,14 +19,15 @@
  * reviewed against the report itself (FB-Q6).
  *
  * The notes say, by stable codes, what the draft left out -- a static
- * text, a kind this release does not print, the repeaters the table does
- * not read -- and what it assumed: how each number and each yes or no
- * prints, which fields are proved always answered, labels in another
- * language, a landscape page. What the format or the page cannot hold is
+ * text, a kind this release does not print, a file field that may hold a
+ * document, the repeaters the table does not read -- and what it assumed:
+ * how each number and each yes or no prints, a signature and photos,
+ * which fields are proved always answered, labels in another language, a
+ * landscape page. What the format or the page cannot hold is
  * refused, never cut to fit.
  */
 import type { DatasetContract, Datasets, Orientation, PageSettings, ReportDefinition } from '@formancy/report-spec'
-import { isFormPath, MAX_DATASET_FIELDS, MAX_REGION_COMPONENTS, validateReport } from '@formancy/report-spec'
+import { isFormPath, MAX_DATASET_FIELDS, MAX_REGION_COMPONENTS, printableArea, validateReport } from '@formancy/report-spec'
 import { resolvedLocale } from '@formancy/spec'
 import { at, Findings } from './errors.js'
 import type { FormsError } from './errors.js'
@@ -217,7 +220,7 @@ export function generateReport(form: unknown, options: GenerateOptions): Generat
   } else if (outline.header.length === 0)
     f.report('/form/model/fields', 'nothing-to-print', 'the form version holds no field a report prints, so the report would print nothing but its title')
   if (!f.empty || orientation === undefined) return refused(f)
-  const { regions, styles } = laidOut(title, outline.blocks, outline.detail)
+  const { regions, styles } = laidOut(title, outline.blocks, outline.detail, printableArea(pageOf(orientation)).width)
   if (counted(regions.body) > MAX_REGION_COMPONENTS) {
     f.report(
       '/form/model/fields',

@@ -23,12 +23,14 @@ import type { Version } from './version.js'
 /**
  * The label a field the report reads has in `version`, in `locale`, on one
  * line, as the generator prints it: a matrix row's or an option's, where
- * the field reads one, or the field's own; undefined where it has none a
- * font draws.
+ * the field reads one, or the field's own, a photo's place and a
+ * signature's route among them, which the generator labels by it (0070);
+ * undefined where it has none a font draws.
  */
 export function labelIn(version: Version, plan: ReadPlan, locale: string): string | undefined {
   const members = plan.as === 'matrix' ? plan.def.rows : plan.def.options
-  const text = plan.member === undefined ? plan.def.label : members?.find((member) => member.value === plan.member)?.label
+  const own = plan.member === undefined || (plan.as !== 'matrix' && plan.as !== 'ticked')
+  const text = own ? plan.def.label : members?.find((member) => member.value === plan.member)?.label
   const resolved = resolveText(version.schema, text, locale)
   const line = resolved === undefined ? '' : oneLine(resolved)
   return line === '' || !drawable(line) ? undefined : line

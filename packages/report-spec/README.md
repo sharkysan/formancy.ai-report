@@ -847,10 +847,53 @@ isDigest(value) // true where value is such a digest, by the rule a declaration 
   and its store names a file by it (0049), so that nothing a declaration
   accepts is a digest the store refuses.
 
+A photo's metadata is dropped here before it reaches a document: PDFKit
+embeds a JPEG into a PDF whole, and the Word writer packs a picture's
+bytes whole, a PNG's every chunk (0070):
+
+```ts
+import { withoutImageMetadata } from '@formancy/report-spec'
+
+withoutImageMetadata(photo) // { ok: true, bytes }: the JPEG written again of what a decoder reads, its orientation alone kept of its Exif block
+withoutImageMetadata(png) // { ok: true, bytes }: the PNG written again of the chunks its pixels print from
+```
+
+- **`withoutImageMetadata`** writes a JPEG again of what a decoder
+  reads. It keeps, up to the first image's end and in their order, the
+  segments a decoder reads -- the tables, the frame, the restart interval
+  and each scan with its data -- and Adobe's APP14, at Adobe's length; it
+  drops every other application segment (JFIF, Exif, XMP, IPTC, an ICC
+  profile, MPF, an APP14 of another identifier), every comment, and
+  whatever follows the first image's end, a phone's second image, a
+  Samsung camera's SEF trailer and a motion photo's MP4 video among it.
+  The end is found by a walk of its own, through the segments and each
+  scan's data, and the file cut there before `imageHeader` reads it,
+  since `imageHeader` holds a file to ending with an end marker and such
+  a trailer ends with none. An orientation of 2 to 8 is written back as
+  an Exif block of that one tag, so a photo held upright prints upright.
+- It writes a PNG again of the chunks that say how its pixels print, each
+  whole and in its order -- `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`,
+  `sRGB`, `iCCP`, `sBIT`, `IDAT` and `IEND` -- and drops every other chunk
+  whole: `eXIf`, `tEXt`, `zTXt`, `iTXt` and an XMP packet in one, `tIME`,
+  and a chunk of any type not named, a C2PA manifest among them. The image
+  data is kept byte for byte.
+- What it wrote is read again by `imageHeader` before it is returned, and
+  refused unless it reads at the image's size and turn. It refuses, in
+  `imageHeader`'s words, what it cannot write again whole: of a JPEG, an
+  image whose end never comes, a segment past the end, fill bytes in a
+  scan, a segment that is neither one a decoder reads nor metadata, an
+  APP14 that names Adobe at another length, which a decoder may read, and
+  what `imageHeader` refuses of the image so cut; of a PNG, what
+  `imageHeader` refuses. The form bridge writes every photo a form hands
+  over through it; an image a person adds in a builder keeps its
+  metadata, as it does today (`jpeg-metadata.test.ts`,
+  `png-metadata.test.ts`).
+
 What it does not do: inflate a PNG's image data, which needs a
 decompressor ES2023 does not have. The renderer does at print, so a PNG
 whose data does not inflate to the scanlines its header promises passes
-here and is refused there. Nothing decodes a JPEG's scan.
+here and is refused there. Nothing decodes a JPEG's scan, so a scan cut
+short inside its data is written as it came.
 
 ## A font's bytes
 

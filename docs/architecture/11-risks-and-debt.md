@@ -597,6 +597,37 @@ type it offers is compiled over the expressions that change reaches, so
 a review of a report at the format's bounds, every field never null,
 took close to a minute ([0048](../decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)).
 
+### A form's photos are the host's bytes, and a signature is a picture of a mark
+
+A photo prints from the bytes the host hands over, pinned by the digest of
+what the bridge returned; the runtime still trusts the lookup it is given,
+so a host that answers another picture for that asset and digest prints
+it. Only a PNG or a JPEG of at most `MAX_ASSET_BYTES` and `MAX_ASSET_SIDE`
+prints, so a phone's HEIC or a 48-megapixel photo is the host's to
+convert or scale. A photo is written again without its metadata by a
+writer in report-spec, which walks a JPEG's every segment and scan to its
+first image's end but decodes no scan: damaged image data that still
+reaches an end marker is written as it came. A JPEG's ICC profile goes
+with the metadata, so colours are PDFKit's, as they were; a PNG keeps its
+`iCCP`. A phone's photo held sideways keeps its turn, which the PDF
+prints upright and 0068's Word writer refuses, so such a report is a PDF
+alone until the host turns the pixels. The bridge copies each photo it
+returns, up to 20 MiB each, and nothing bounds a read's total; reading,
+rewriting and hashing one of 20 MiB took from 229 to 517 ms on one
+workstation on 12 December 2026, synchronously. A drawn mark is drawn by
+Report's rule, one black stroke of one width, from the points formancy
+stored: it proves nobody signed, and where the version states no box it
+fills its own. formancy's rule for unsigned is restated from a package
+this repository does not depend on, held to formancy's cases, not to its
+code. A mark is proved on the PDF stroke by stroke; a mark in a Word file
+is not proved here. And report-spec says a portrait A4 page's printable
+width is 481.9 pt, where the renderer works it out from the paper and the
+margins as 481.8999…: an image an author makes exactly that wide passes
+the validator and is refused when it prints, so the generator lays every
+box out a hundredth inside the line, and the disagreement stands, said
+here and in the register, until one of the two is made to read the
+other ([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+
 ### A server that trusts a token until it expires, and runs alone
 
 The server knows who is asking only from the host's token, verified

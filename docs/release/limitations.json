@@ -1643,7 +1643,7 @@
       ]
     },
     "0042": {
-      "reviewed": "sha256:ca97593d788f3e17fde10f70ac880bf7e0e6a0a245db1927cb4078bd6935819e",
+      "reviewed": "sha256:b5c78e318c507c53d88ea300da0c46e4a9d464f323b3971c5da9697966e8b66e",
       "limitations": [
         {
           "area": "format",
@@ -1718,7 +1718,7 @@
         },
         {
           "area": "data",
-          "says": "A file, a signature, a ranking and ticked boxes whose options a deployment resolves are refused as `unsupported-field`, never printed as something else.",
+          "says": "A ranking and ticked boxes whose options a deployment resolves are refused as `unsupported-field`, never printed as something else.",
           "heldBy": "packages/report-forms/src/kinds.test.ts"
         },
         {
@@ -1883,7 +1883,7 @@
       ]
     },
     "0045": {
-      "reviewed": "sha256:ad9eb30619167bbfae6b16d2df4cef8d1d8ff8c7bd7c94abca827f793f2d5160",
+      "reviewed": "sha256:309a666a13d7b7b7c65c38aeddcb21cb9d49919f8e8778283c7a7481903824b6",
       "limitations": [
         {
           "area": "editing",
@@ -2051,7 +2051,7 @@
       ]
     },
     "0048": {
-      "reviewed": "sha256:e3a49ba324f7f0fc1e4d95f8d491e32062419b1f17f00aa54b80d3ba393a46e2",
+      "reviewed": "sha256:651fc430f8b563ec6e82a6fcd8271dda665b2c42a579ae3486e03cbe50259f30",
       "limitations": [
         {
           "area": "data",
@@ -3233,6 +3233,69 @@
           "area": "release",
           "says": "The getting-started guide writes no Word file: its quotation draws a chart, which the writer refused when 0068 was written, and the guide was not given one when 0076 wrote charts; the package’s README carries the example, held to the lines the install gate runs.",
           "heldBy": "scripts/readme-example.test.mjs"
+        }
+      ]
+    },
+    "0070": {
+      "reviewed": "sha256:4c21335f98e2aef32299d93d985b5cbd18e494ccc6a448dd937551b9263fa475",
+      "limitations": [
+        {
+          "area": "data",
+          "says": "A form's photos and its drawn signature print in the report's header alone: in a repeater's rows or one row per submission a file field reads as its count and a signature as its typed name, and an image of either is refused as `unsupported-field`, so a defect's own photo in a row does not print.",
+          "heldBy": "packages/report-forms/src/kinds.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "The form bridge fetches no file: a host lists the stored files a read would ask for with `filesToRead`, which of a submission another answer refuses lists files the read never asks for, fetches their bytes before it reads, hands them over through `files`, synchronously, and gives the read's `images` to the runtime before its own approved assets, and a photo it cannot hand over refuses the read, never printed as nothing.",
+          "heldBy": "packages/report-forms/src/files.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "A photo prints only as a PNG or a JPEG known by its bytes, of at most 20 MiB and 4,096 pixels a side: a HEIC, a WebP, a GIF, an SVG or a PDF, or a 48-megapixel photo of 8,064 by 6,048, is refused as `invalid-file`, and Report converts and scales none of them; nor a JPEG it cannot write again whole, one whose end never comes, with a segment that is neither one a decoder reads nor metadata, or with an APP14 that names Adobe at another length.",
+          "heldBy": "packages/report-forms/src/files.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A photo's JPEG prints without its Exif, XMP, IPTC and MPF blocks, its ICC profile, an APP14 not Adobe's, its comments and what follows its first image's end, its orientation alone kept, so the digest of what prints is not the uploaded file's and a host matches a printed photo to its store by field and submission.",
+          "heldBy": "packages/report-spec/src/jpeg-metadata.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A photo's PNG prints of the chunks its pixels print from alone, `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`, `iCCP`, `sBIT`, `IDAT` and `IEND`, every other chunk dropped whole, so a PNG keeps its colour profile where a JPEG drops its own.",
+          "heldBy": "packages/report-spec/src/png-metadata.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A phone's JPEG held sideways keeps its Exif orientation, 6 or 8, which the PDF prints upright and the Word writer refuses as a JPEG its Exif block turns or mirrors, so a report that prints such a photo is written as a PDF and refused as a Word file until the host turns the pixels.",
+          "heldBy": "packages/report-render-docx/src/refusals.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A drawn signature prints as one black stroke of one width, a 150th of its box's larger side, drawn from the points formancy stored in the version's box, or at the strokes' own extent where the version states no box, so a small mark there fills its box; it is a picture of a mark and proves nobody signed.",
+          "heldBy": "packages/report-forms/src/signature.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "A mark of more than 5,000 points is refused as `invalid-answer`, and a version whose signature box has a side under 1, a side past 993,377 with its stroke, or one side more than 40 times the other prints no mark: a submission of it signed by drawing is refused as `unsupported-field`, one signed by typing reads, and the review blocks on the mark until a resolution is applied.",
+          "heldBy": "packages/report-forms/src/signature.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "A submission with more photos than the report reads prints their count and the first ones, and does not name which were left out."
+        },
+        {
+          "area": "editing",
+          "says": "A report generated from a form lays out at most four photos of a file field whose `accept` admits a PNG and a JPEG alone, two to a row, leaves out a file field of `image/*`, of no `accept` or of any other type as `files-excluded`, and a signature's mark at most 60 pt high, the typed name printed on its label's line.",
+          "heldBy": "packages/report-forms/src/generate-kinds.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "report-spec says a portrait A4 page's printable width is 481.9 pt where the renderer works it out as 481.8999…, so an image an author makes exactly that wide passes the validator and is refused when it prints; the generator's boxes stand a hundredth inside it.",
+          "heldBy": "packages/report-forms/src/generate-print.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "A photo of 20 MiB took from 229 to 517 ms to read, rewrite and hash, synchronously, by its kind and its segments, on one Windows workstation under Node 24.21.0 on 12 December 2026, and the bridge holds a copy of each photo it returns, with nothing bounding the total one read copies."
         }
       ]
     },
