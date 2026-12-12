@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { imageHeader } from './image-header.js'
-import { exifSegment, frameSegment, jpegOf, rgbPng } from './image-test-support.js'
-import { withoutJpegMetadata, writtenRefusal } from './jpeg-metadata.js'
+import { exifSegment, frameSegment, jpegOf } from './image-test-support.js'
+import { withoutImageMetadata, writtenRefusal } from './image-metadata.js'
 
 /**
  * A photo's metadata dropped before it reaches a PDF (0070): PDFKit embeds
  * a JPEG whole, every segment of it, so a phone's position, time and
  * device, an XMP packet, a thumbnail and a second image after the first's
- * end would stand in the PDF unseen. `withoutJpegMetadata` writes the
+ * end would stand in the PDF unseen. `withoutImageMetadata` writes the
  * JPEG again from the segments a decoder reads, and the orientation alone
  * of its Exif block. Each fixture is made here from its parts, and the
  * expected output from the same parts, so that the whole output is
@@ -91,16 +91,16 @@ function phonePhoto(orientation: number): Uint8Array {
   return Uint8Array.from([...SOI, ...JFIF, ...phoneExif(orientation), ...XMP, ...ICC, ...MPF, ...IPTC, ...COMMENT, ...decoded, ...SECOND])
 }
 
-/** What `withoutJpegMetadata` writes of `bytes`, failing the test where it refuses them. */
+/** What `withoutImageMetadata` writes of `bytes`, failing the test where it refuses them. */
 function written(bytes: Uint8Array): Uint8Array {
-  const result = withoutJpegMetadata(bytes)
+  const result = withoutImageMetadata(bytes)
   if (!result.ok) throw new Error(`refused ${result.code}: ${result.message}`)
   return result.bytes
 }
 
 /** The refusal of `bytes`, failing the test where they are written. */
 function refusal(bytes: Uint8Array): string {
-  const result = withoutJpegMetadata(bytes)
+  const result = withoutImageMetadata(bytes)
   if (result.ok) throw new Error('written, where a refusal was expected')
   return result.code
 }
@@ -114,7 +114,7 @@ function find(haystack: Uint8Array, needle: readonly number[]): number {
   return -1
 }
 
-describe('withoutJpegMetadata', () => {
+describe('withoutImageMetadata, of a JPEG', () => {
   // A phone's photo prints a position, a time, a device and a second
   // picture into every PDF it stands in, unseen by the person who took it,
   // unless all of them are dropped: the Exif block with its GPS directory
@@ -222,7 +222,7 @@ describe('withoutJpegMetadata', () => {
   test('refuses a JPEG whose end never comes', () => {
     const scanned = [...SOI, ...DQT, ...SOF, ...DHT_DC, ...DHT_AC, ...SOS, 0x12, 0xff, 0x00, 0x34]
     const message = (bytes: readonly number[]): string => {
-      const result = withoutJpegMetadata(Uint8Array.from(bytes))
+      const result = withoutImageMetadata(Uint8Array.from(bytes))
       return result.ok ? 'written' : result.message
     }
     expect(message(scanned)).toBe('is cut off in its image data')
@@ -256,13 +256,6 @@ describe('withoutJpegMetadata', () => {
     if (!six.ok) throw new Error(six.message)
     expect(writtenRefusal(six, written(phonePhoto(6)))).toBeUndefined()
     expect(writtenRefusal(six, written(phonePhoto(8)))?.message).toBe('does not read again, once written without its metadata, as it read before')
-  })
-
-  // A PNG holds nothing PDFKit embeds but its image data, its palette and
-  // its transparency, so there is nothing to drop: it passes as it was.
-  test('passes a PNG unchanged', () => {
-    const png = rgbPng()
-    expect([...written(png)]).toEqual([...png])
   })
 
   // What cannot be written again whole is refused, never written short:

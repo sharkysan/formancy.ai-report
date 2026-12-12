@@ -1,9 +1,8 @@
 /**
- * A photo's JPEG written again without its metadata (0070), so that what a
- * camera wrote of where, when and on what it was taken never reaches a
- * PDF: PDFKit embeds a JPEG whole, every segment of it (pdfkit.js 0.19.1's
- * JPEG `embed`), and a phone's photo holds an Exif block with a position, a
- * thumbnail, an XMP packet and often a second image after its end.
+ * A photo's JPEG written again without its metadata (0070): PDFKit embeds
+ * a JPEG whole, every segment of it (pdfkit.js 0.19.1's JPEG `embed`), and
+ * a phone's photo holds an Exif block with a position, a thumbnail, an XMP
+ * packet and often a second image after its end.
  *
  * Kept, up to the first image's end and in their order: the segments a
  * decoder reads -- its quantisation and Huffman tables, its arithmetic
@@ -26,12 +25,11 @@
  * segment past the end, fill bytes in a scan, which no encoder writes, a
  * segment that is neither one a decoder reads nor metadata, which this
  * writer cannot say is safe to drop or to keep, and what `imageHeader`
- * refuses of the image so cut. A PNG passes as it is:
- * PDFKit copies nothing of one but its image data, its palette and its
- * transparency. The one writer of image bytes beside report-spec's readers.
+ * refuses of the image so cut.
  */
-import { imageHeader, sniffImage } from './image-header.js'
-import type { ImageRefusal, RasterHeader } from './image-header.js'
+import { imageHeader } from './image-header.js'
+import type { ImageRefusal } from './image-header.js'
+import type { Kept } from './image-metadata.js'
 
 /**
  * The markers of the segments a decoder reads before and between scans:
@@ -109,48 +107,26 @@ function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; 
   }
 }
 
-/** What an image prints as: its type, its size and, for a JPEG, its turn. */
-const printedAs = (header: RasterHeader): string =>
-  `${header.mediaType} ${header.width} ${header.height} ${'orientation' in header ? String(header.orientation) : ''}`
-
 /**
- * Why `written`, what was written of an image `header` was read of, does
- * not print as that image: `imageHeader` refuses it, or reads it at
- * another size or turn. Undefined where it prints as the image read.
+ * What of `bytes`, a JPEG, is written again without its metadata, with the
+ * header `imageHeader` read of its first image; or what is wrong with them.
+ * The first image is found and cut first, then read whole by
+ * `imageHeader`, whose refusal comes before anything is kept.
  */
-export function writtenRefusal(header: RasterHeader, written: Uint8Array): ImageRefusal | undefined {
-  const again = imageHeader(written)
-  return again.ok && printedAs(again) === printedAs(header) ? undefined : malformed('does not read again, once written without its metadata, as it read before')
-}
-
-/**
- * `bytes`, a JPEG written again without its metadata, or a PNG as it is;
- * or what is wrong with them. A JPEG's first image is found and cut first,
- * then read whole by `imageHeader`, whose refusal comes before anything is
- * written, and what is written is read again, and refused where it does
- * not print as the image read (`writtenRefusal`).
- */
-export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; readonly bytes: Uint8Array } | ImageRefusal {
-  if (sniffImage(bytes) !== 'image/jpeg') {
-    const header = imageHeader(bytes)
-    return header.ok ? { ok: true, bytes } : header
-  }
+export function jpegWithoutMetadata(bytes: Uint8Array): Kept {
   const image = firstImage(bytes)
   if ('ok' in image) return image
   const header = imageHeader(bytes.subarray(0, image.end))
   if (!header.ok) return header
   const orientation = 'orientation' in header ? header.orientation : undefined
-  const parts = [
-    bytes.subarray(0, 2),
-    ...(orientation === undefined ? [] : [Uint8Array.from(orientationBlock(orientation))]),
-    ...image.kept,
-    bytes.subarray(image.end - 2, image.end),
-  ]
-  const written = new Uint8Array(parts.reduce((length, part) => length + part.length, 0))
-  let at = 0
-  for (const part of parts) {
-    written.set(part, at)
-    at += part.length
+  return {
+    ok: true,
+    header,
+    parts: [
+      bytes.subarray(0, 2),
+      ...(orientation === undefined ? [] : [Uint8Array.from(orientationBlock(orientation))]),
+      ...image.kept,
+      bytes.subarray(image.end - 2, image.end),
+    ],
   }
-  return writtenRefusal(header, written) ?? { ok: true, bytes: written }
 }

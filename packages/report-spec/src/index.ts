@@ -299,7 +299,7 @@ export { isDigest, isFieldKey, isFormId, isFormPath, isIdentifier, isLocale, isS
 export { assetDigest } from './digest.js'
 export { IMAGE_REFUSAL_CODES, imageHeader, sniffImage } from './image-header.js'
 export type { ImageRefusal, ImageRefusalCode, JpegHeader, PngHeader, RasterHeader } from './image-header.js'
-export { withoutJpegMetadata } from './jpeg-metadata.js'
+export { withoutImageMetadata } from './image-metadata.js'
 
 export { checkSvg, cleanSvg } from './svg.js'
 export type { CheckedSvg, CleanSvg } from './svg.js'

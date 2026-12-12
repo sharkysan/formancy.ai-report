@@ -224,11 +224,14 @@ after every other answer is read, and of what comes back:
 - knows the picture by its bytes, by `sniffImage`, never by the stored
   type or name, and reads a PNG or a JPEG and nothing else: an SVG, a
   GIF, a WebP, a HEIC and a PDF are `invalid-file`;
-- writes it again by report-spec's `withoutJpegMetadata`, which reads it
+- writes it again by report-spec's `withoutImageMetadata`, which reads it
   whole by `imageHeader` -- a picture past `MAX_ASSET_SIDE` refused in its
-  words -- and drops a JPEG's Exif block, its position and thumbnail
-  among it, XMP, IPTC, an ICC profile, comments and a second image after
-  its end, an orientation of 2 to 8 alone written back;
+  words -- and what it wrote again, at the picture's size and turn. Of a
+  JPEG it drops the Exif block, its position and thumbnail among it, XMP,
+  IPTC, an ICC profile, comments and whatever follows the first image's
+  end -- a second image, a phone's own trailer, a motion photo's video --
+  an orientation of 2 to 8 alone written back; of a PNG every chunk but
+  those its pixels print from, `eXIf`, text, XMP and `tIME` among them;
 - pins what it returns by `assetDigest`, and copies it.
 
 A lookup that answers nothing is `missing-file`, and one that throws is

@@ -9,7 +9,7 @@
  * answer it refuses bytes past `MAX_ASSET_BYTES` before reading them, and
  * of another length than the stored size; knows the picture by its bytes,
  * by `sniffImage`, never by the stored type or name, and reads a PNG or a
- * JPEG and nothing else; writes it again by `withoutJpegMetadata`, which
+ * JPEG and nothing else; writes it again by `withoutImageMetadata`, which
  * reads it whole by `imageHeader`, and what it wrote again, so that what
  * the renderer would refuse is refused here, in report-spec's words, and
  * a JPEG's metadata never reaches a PDF; and pins what it returns by
@@ -20,7 +20,7 @@
  * is kept from the read.
  */
 import type { AssetResolver, ImageBytes } from '@formancy/report-runtime'
-import { assetDigest, MAX_ASSET_BYTES, sniffImage, withoutJpegMetadata } from '@formancy/report-spec'
+import { assetDigest, MAX_ASSET_BYTES, sniffImage, withoutImageMetadata } from '@formancy/report-spec'
 import { isStoredFile } from '@formancy/spec'
 import type { StoredFile } from '@formancy/spec'
 
@@ -84,7 +84,7 @@ export function readPhoto(lookup: FileLookup | undefined, file: StoredFileRef): 
   const sniffed = sniffImage(bytes)
   if (sniffed !== 'image/png' && sniffed !== 'image/jpeg')
     return invalid('is no PNG and no JPEG by its bytes: a photo prints as one of the two, and a host converts any other')
-  const written = withoutJpegMetadata(bytes)
+  const written = withoutImageMetadata(bytes)
   return written.ok ? { ok: true, mediaType: sniffed, bytes: written.bytes } : invalid(written.message)
 }
 
