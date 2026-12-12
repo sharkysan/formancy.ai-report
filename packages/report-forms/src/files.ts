@@ -70,13 +70,16 @@ export type PhotoRead =
 
 const invalid = (why: string): PhotoRead => ({ ok: false, code: 'invalid-file', why })
 
+/** `TypedArray.prototype`'s `byteLength`, whose getter reads the length a typed array's own slot holds. */
+const BYTE_LENGTH = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'byteLength')
+
 /**
- * A typed array's length in bytes as its own slot holds it: `TypedArray`'s
+ * `array`'s length in bytes as its own slot holds it: `TypedArray`'s
  * getter, called on the value, never what a subclass's getter says, which
  * is the host's code. It throws for anything that is no typed array, a
  * Proxy of one among them.
  */
-const byteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype) as object, 'byteLength')?.get as (this: unknown) => number
+const byteLength = (array: Uint8Array): number => BYTE_LENGTH?.get?.call(array) as number
 
 /** The bytes the host hands over for `file`, copied, or why they are none: no answer, an exception, which is not kept, or no bytes of the stored length. */
 function handedOver(lookup: FileLookup | undefined, file: StoredFileRef): Uint8Array | PhotoRead {
@@ -92,7 +95,7 @@ function handedOver(lookup: FileLookup | undefined, file: StoredFileRef): Uint8A
         why: 'has no bytes the host hands over; a photo it cannot hand over refuses the read, and never prints as nothing',
       }
     if (!(answer instanceof Uint8Array)) return invalid('is no bytes, as the host answered it')
-    if (byteLength.call(answer) !== file.size) return invalid('is bytes of another length than the submission stored, so not the file it recorded')
+    if (byteLength(answer) !== file.size) return invalid('is bytes of another length than the submission stored, so not the file it recorded')
     // Copied here, so that nothing the host changes afterwards reaches the report.
     return new Uint8Array(answer)
   } catch {
