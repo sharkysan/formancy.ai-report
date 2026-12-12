@@ -22,6 +22,13 @@ export type ChartOrder = (typeof CHART_ORDERS)[number]
 /** The types a category may be: text, a date, or a number. A boolean, a moment or an image names no group a reader would look for. Held by the validator. */
 export const CHART_CATEGORY_TYPES: readonly FieldType[] = ['string', 'date', 'integer', 'decimal']
 
+/**
+ * What a sum, an average, a least and a greatest of a series total: a
+ * number. A count takes any field. Held by the validator, and what the
+ * builders offer a series to total (0093).
+ */
+export const CHART_SERIES_TYPES: readonly FieldType[] = ['integer', 'decimal']
+
 /** What a pie may total: a share of an average, a minimum or a maximum is no share of a whole. Held by the validator. */
 export const PIE_FUNCTIONS: readonly AggregateFunction[] = ['sum', 'count']
 

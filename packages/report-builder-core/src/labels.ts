@@ -92,6 +92,11 @@ export function componentLabel(component: Component, report: ReportDefinition, t
     // report-spec refuses a beneficiary of nothing but blanks, so there is always a name.
     case 'epcQrCode':
       return t('label.kindDetail', { kind, detail: printedText(component.beneficiary, report, t) })
+    // A chart by its kind of chart and its title, else by what it groups by (0093).
+    case 'chart': {
+      const detail = tidy(component.title ?? '') || fieldLabel(report, 'detail', component.category.field.field)
+      return t('label.kindDetail', { kind: t(`chart.${component.chart}`), detail })
+    }
     // A signing place by the words under it (0071), which say who signs.
     case 'signingPlace': {
       const detail = printedText(component.caption, report, t)

@@ -3,7 +3,7 @@
  * each; how a value is displayed; and the runs of text a paragraph, a table
  * cell, a footer cell and a group header are made of.
  */
-import type { FieldRef } from './data.js'
+import type { FieldRef, FieldType } from './data.js'
 
 /** A CEL expression, compiled and bounded by the runtime, not here. */
 export interface Expression {
@@ -54,6 +54,18 @@ export const GROUP_KEY = 'key'
 
 export const FORMAT_KINDS = ['number', 'currency', 'date', 'text'] as const
 export type FormatKind = (typeof FORMAT_KINDS)[number]
+
+/**
+ * The types each format displays: a text format anything that prints.
+ * Held by the validator (`readCheckedFormat`), and what the builders offer
+ * a chart's category, and keep of its format when its field changes (0093).
+ */
+export const FORMAT_DISPLAYS: { readonly [K in FormatKind]: readonly FieldType[] | 'any' } = {
+  number: ['integer', 'decimal'],
+  currency: ['integer', 'decimal'],
+  date: ['date', 'datetime', 'instant'],
+  text: 'any',
+}
 
 export const DATE_STYLES = ['short', 'medium', 'long'] as const
 export type DateStyle = (typeof DATE_STYLES)[number]

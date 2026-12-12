@@ -71,6 +71,22 @@ export function wordExpressionField(key: string, words: FieldWords, cel: string,
 }
 
 /**
+ * An optional string where a word stands -- a chart's title, its axis
+ * titles, the label of its rows without a category (0093) -- at `key`: the
+ * report's own field, emptied to take it away; in a language besides the
+ * report's own, its translation's field where it holds a letter, and no
+ * field where the report holds no such word, which is added in the
+ * report's own language alone, as every word of the report is.
+ */
+export function optionalWordField(key: string, words: FieldWords, text: string | undefined, context: FieldContext): FieldSpec | undefined {
+  if (translating(context)) {
+    if (text === undefined) return undefined
+    if (isWord(text)) return wordField(key, words, 'text', text, context.edited)
+  }
+  return textField(key, words, 'text', () => text ?? '', 'optional')
+}
+
+/**
  * A required string where a word stands -- a report's title, a column's
  * header, a table's empty text -- at `key`: its translation's field in a
  * language besides the report's own, where it holds a letter, and the

@@ -28,13 +28,14 @@ function detailOf(fields: readonly FieldContract[], locale = 'de-CH'): ReportDef
 }
 
 describe('the palette', () => {
-  // Every kind the format has but a chart and a signing place is offered,
-  // in the format's order, named in the person's language: a kind missing
-  // from it is one nobody can add without editing JSON.
-  test('offers every kind but a chart and a signing place, in the format’s order, in the editor’s language', () => {
+  // Every kind the format has but a signing place is offered, a chart
+  // among them since the builders edit its own properties (0093), in the
+  // format's order, named in the person's language: a kind missing from it
+  // is one nobody can add without editing JSON.
+  test('offers every kind but a signing place, in the format’s order, in the editor’s language', () => {
     const { editor } = editorOver(richReport(), { locale: 'de-CH' })
     const { palette } = editor.state()
-    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS.filter((kind) => kind !== 'chart' && kind !== 'signingPlace'))
+    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS.filter((kind) => kind !== 'signingPlace'))
     expect(palette.map((entry) => entry.label)).toEqual([
       'Text',
       'Bild',
@@ -46,26 +47,27 @@ describe('the palette', () => {
       'Spalten',
       'Abschnitt',
       'Tabelle',
+      'Diagramm',
       'Seitenumbruch',
       'Zusammenhalten',
     ])
   })
 
-  // A chart inserted now would be a box whose own properties no builder
-  // edits (0052): offered, it would be a button that makes a report nobody
-  // can edit into shape. Sent anyway, an insert or a drag of one is
-  // refused as of a kind the palette does not have.
-  test('offers no chart yet, and refuses one inserted or dragged', () => {
+  // A chart is offered once the builders edit its own properties (0093):
+  // inserted, it is the default below, one step; dragged, it is carried
+  // as every kind is. Withheld again, a person could not add one.
+  test('offers a chart, inserts its default and drags it', () => {
     const { editor, session } = editorOver(richReport())
-    expect(editor.state().palette.some((entry) => entry.kind === 'chart')).toBe(false)
-    expect(editor.dispatch({ type: 'insert', kind: 'chart', target: { region: 'summary', index: 0 } })).toMatchObject({ ok: false, code: 'unavailable' })
-    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'chart' } })).toMatchObject({ ok: false, code: 'unavailable' })
-    expect(session.revision()).toBe(0)
+    expect(editor.state().palette.find((entry) => entry.kind === 'chart')).toMatchObject({ label: 'Chart', component: { kind: 'chart', chart: 'bar' } })
+    expect(editor.dispatch({ type: 'insert', kind: 'chart', target: { region: 'summary', index: 0 } })).toMatchObject({ ok: true })
+    expect(session.revision()).toBe(1)
+    expect(session.document().regions.summary[0]).toMatchObject({ id: 'chart', kind: 'chart', chart: 'bar' })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'chart' } })).toMatchObject({ ok: true })
   })
 
   // A signing place inserted now would be a box whose signer, mark and
-  // caption no builder edits (0071): withheld as a chart is, until a
-  // record of its own gives the builders its properties. Sent anyway, an
+  // caption no builder edits (0071): withheld until a record of its own
+  // gives the builders its properties, as a chart was until 0093. Sent anyway, an
   // insert or a drag of one is refused, and the report is unchanged.
   test('offers no signing place yet, and refuses one inserted or dragged', () => {
     const { editor, session } = editorOver(richReport())
@@ -169,8 +171,7 @@ describe('the palette', () => {
     expect(table?.label).toBe('Tabelle')
   })
 
-  // The palette offers no chart yet, but its default is the one the
-  // builders will insert: a default the validator refuses would make
+  // The default the palette inserts: one the validator refuses would make
   // Insert's Chart a button that fails every time.
   test('makes a default chart the validator takes, over the detail rows, summing their first number', () => {
     const report = richReport()

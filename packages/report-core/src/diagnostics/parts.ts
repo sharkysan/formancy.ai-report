@@ -13,6 +13,7 @@ import { E_INVOICE_DATES, E_INVOICE_DECIMALS, E_INVOICE_LINE_CODES, E_INVOICE_LI
 import type {
   Component,
   ComponentKind,
+  CurrencySource,
   EInvoice,
   EInvoiceAddress,
   EInvoiceBuyer,
@@ -91,6 +92,14 @@ export interface PrintedTotal {
   readonly columnId?: string
 }
 
+/** A currency a format prints an amount in: its source, the pointer to it, and the component and the column the format stands in. */
+export interface PrintedCurrency {
+  readonly currency: CurrencySource
+  readonly path: string
+  readonly componentId?: string
+  readonly columnId?: string
+}
+
 /**
  * A field or an aggregate named outside an expression, and where: the JSON
  * Pointer to what names it -- a run, a format's currency, an image's
@@ -108,6 +117,8 @@ export interface ReportParts {
   readonly expressions: readonly ExpressionSite[]
   /** Every aggregate printed with a format that rounds, in document order. */
   readonly printedTotals: readonly PrintedTotal[]
+  /** Every currency a format prints an amount in, in document order (0093). */
+  readonly currencies: readonly PrintedCurrency[]
   readonly styles: readonly string[]
   readonly assets: readonly string[]
   readonly fields: readonly FieldRef[]
@@ -130,6 +141,7 @@ interface LineColumns {
 class Collector {
   readonly expressions: ExpressionSite[] = []
   readonly printedTotals: PrintedTotal[] = []
+  readonly currencies: PrintedCurrency[] = []
   readonly styles: string[] = []
   readonly assets: string[] = []
   readonly fields: FieldRef[] = []
@@ -195,6 +207,7 @@ class Collector {
 
   format(format: Format | undefined, path: string, owner: Owner): void {
     if (format?.kind !== 'currency') return
+    this.currencies.push({ currency: format.currency, path: `${path}/currency`, ...owner })
     if (format.currency.kind === 'field') this.field(format.currency.field, `${path}/currency`, owner)
     if (format.currency.kind === 'parameter') this.parameters.push(format.currency.parameter)
   }
@@ -430,6 +443,15 @@ export function reportParts(report: ReportDefinition): ReportParts {
     if (aggregate.of?.kind === 'expression') into.expression(aggregate.of.expression, `/aggregates/${index}/of/expression`, 'row', 'computed')
   }
   return into
+}
+
+/**
+ * Every currency a format of the report prints an amount in, in document
+ * order: what a builder offers an amount it makes (0093), so that a report
+ * that prints francs is offered francs.
+ */
+export function printedCurrencies(report: ReportDefinition): readonly PrintedCurrency[] {
+  return reportParts(report).currencies
 }
 
 /** Every expression in the report, each with the scope it is compiled in and what it is for. */

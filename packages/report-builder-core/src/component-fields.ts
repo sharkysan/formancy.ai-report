@@ -6,6 +6,7 @@
  */
 import { EPC_CAPTIONS, QR_ERROR_CORRECTION } from '@formancy/report-spec'
 import type { Component, ComponentKind, QrErrorCorrection, TableColumn } from '@formancy/report-spec'
+import { chartFields } from './chart-fields.js'
 import { booleanField, choiceField, colorField, countField, expressionField, lengthField, pointsField, styleField, textField, value } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
@@ -128,7 +129,7 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
     // The group's own, as the format has it: a table without a group has no header to keep with its rows (0059).
     ...(component.group === undefined ? [] : [countField('/group/keepWithRows', { id: 'field.keepWithRows' }, component.group.keepWithRows)]),
   ],
-  chart: () => [], // R10: only the fields every component has, until the builders edit a chart's own
+  chart: (component, context) => chartFields(component, context), // its own, a table over its properties (0093)
   signingPlace: () => [],
   pageBreak: () => [],
   keepTogether: () => [],
