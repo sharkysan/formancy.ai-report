@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<validation filename="variant-charts.pdf" datetime="2026-11-20 16:20:35">
+<validation filename="variant-charts.pdf" datetime="2026-12-12 03:51:01">
   <pdf>ValidationResult [flavour=3b, totalAssertions=16958, assertions=[], isCompliant=true]
     <info>
       <signature>unknown</signature>
-      <duration unit="ms">2766</duration>
+      <duration unit="ms">1612</duration>
     </info>
     <summary status="valid"/>
   </pdf>  
@@ -17,7 +17,7 @@
         <fired>179</fired>
         <failed>0</failed>
       </rules>
-      <duration unit="ms">3940</duration>
+      <duration unit="ms">1829</duration>
     </info>
     <summary status="valid"/>
   </xml>

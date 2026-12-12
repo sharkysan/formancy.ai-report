@@ -7,6 +7,7 @@ import {
   EURO_INVOICE_IE,
   EURO_INVOICE_IT,
   EURO_INVOICE_NL,
+  FLAT_HANDOVER,
   GROUPED_EQUIPMENT,
   INVOICE,
   INVOICE_EN,
@@ -178,6 +179,14 @@ export const PICTURES: readonly PictureSpec[] = [
     caption:
       "The sales report starter, an Umsatzbericht November 2026 under the firm's mark, Umsatz CHF 124'793.00 aus 42 Belegen: a bar chart of each product line's sales, its Heizung bar labelled 63'482.00, the total its group in the table closes with, Total Heizung CHF 63'482.00, beside a pie of each region's share, its legend saying each region's total and share, as Stadt Bern: 38'209.70 (30.6%), and under them the month's lines grouped by product line",
     shows: ['Umsatzbericht November 2026', "Umsatz CHF 124'793.00 aus 42 Belegen", "63'482.00", "Total Heizung CHF 63'482.00", "Stadt Bern: 38'209.70 (30.6%)"],
+  },
+  {
+    file: 'starter-flat-handover.png',
+    starter: FLAT_HANDOVER,
+    page: 2,
+    caption:
+      "The flat handover starter, generated from a formancy form and finished by commands, page 2: under its running header, Wohnungsübergabe · Beispielweg 14, 3000 Bern · Seite 2, the bedroom's heading, Schlafzimmer, kept with its first two defects, the last room's defects, the overview photos two to a row under Fotos: 3, the tenant's signature drawn from the strokes the form collected, and under it a place for the owner to sign and one to date, Unterschrift Eigentümerin oder Eigentümer and Datum",
+    shows: ['Wohnungsübergabe · Beispielweg 14, 3000 Bern · Seite 2', 'Schlafzimmer', 'Fotos: 3', 'Unterschrift Eigentümerin oder Eigentümer', 'Datum'],
   },
 ]
 

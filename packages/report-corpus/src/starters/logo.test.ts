@@ -57,8 +57,8 @@ const MARKED = [
  */
 const MARKED_ON_PAGE_ONE = ['order-confirmation', 'payment-reminder', 'sales-report']
 
-/** The reports that are no firm's letter, and print no mark: a technician's visit, a register, and the draft generated from the site visit form. */
-const UNMARKED = ['service-inspection', 'grouped-equipment', 'site-visit']
+/** The reports that are no firm's letter, and print no mark: a technician's visit, a register, the draft generated from the site visit form, and the handover generated from its form (0073). */
+const UNMARKED = ['service-inspection', 'grouped-equipment', 'site-visit', 'flat-handover']
 
 type Component = ReportDefinition['regions']['body'][number]
 

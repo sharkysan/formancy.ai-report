@@ -371,7 +371,13 @@ async function main(argv) {
   const corpusWrong = [
     ...corpusProblems(entries),
     ...strayAccepted(accepted.accepted, entries),
-    ...variantProblems(corpusPackage.STARTERS.map((starter) => ({ id: starter.id, kind: starter.report.eInvoice?.kind }))),
+    ...variantProblems(
+      corpusPackage.STARTERS.map((starter) => ({
+        id: starter.id,
+        kind: starter.report.eInvoice?.kind,
+        places: spec.walkComponents(starter.report).some(({ component }) => component.kind === 'signingPlace'),
+      })),
+    ),
     ...(await embeddingProblems(pdfs, {
       readObjects: corpusPackage.readPdfObjects,
       fileName: spec.FACTUR_X.fileName,

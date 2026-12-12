@@ -26,10 +26,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188188918,
-  "finish" : 1795188189851,
-  "duration" : "00:00:00.933",
-  "difference" : 933
+  "start" : 1797043946749,
+  "finish" : 1797043947618,
+  "duration" : "00:00:00.869",
+  "difference" : 869
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-quotation.pdf",
   "size" : 30608
@@ -46,10 +46,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188189880,
-  "finish" : 1795188189970,
-  "duration" : "00:00:00.090",
-  "difference" : 90
+  "start" : 1797043947643,
+  "finish" : 1797043947732,
+  "duration" : "00:00:00.089",
+  "difference" : 89
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-grouped-equipment.pdf",
   "size" : 35931
@@ -66,8 +66,8 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188189975,
-  "finish" : 1795188190084,
+  "start" : 1797043947736,
+  "finish" : 1797043947845,
   "duration" : "00:00:00.109",
   "difference" : 109
 }},{"itemDetails":{
@@ -86,10 +86,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190089,
-  "finish" : 1795188190179,
-  "duration" : "00:00:00.090",
-  "difference" : 90
+  "start" : 1797043947848,
+  "finish" : 1797043947946,
+  "duration" : "00:00:00.098",
+  "difference" : 98
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-euro-invoice.pdf",
   "size" : 36170
@@ -106,10 +106,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190182,
-  "finish" : 1795188190248,
-  "duration" : "00:00:00.066",
-  "difference" : 66
+  "start" : 1797043947948,
+  "finish" : 1797043947990,
+  "duration" : "00:00:00.042",
+  "difference" : 42
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-site-visit.pdf",
   "size" : 25039
@@ -126,10 +126,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190253,
-  "finish" : 1795188190285,
-  "duration" : "00:00:00.032",
-  "difference" : 32
+  "start" : 1797043947992,
+  "finish" : 1797043948015,
+  "duration" : "00:00:00.023",
+  "difference" : 23
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-order-confirmation.pdf",
   "size" : 39745
@@ -146,10 +146,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190288,
-  "finish" : 1795188190379,
-  "duration" : "00:00:00.091",
-  "difference" : 91
+  "start" : 1797043948018,
+  "finish" : 1797043948085,
+  "duration" : "00:00:00.067",
+  "difference" : 67
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-product-data-sheet.pdf",
   "size" : 27379
@@ -166,10 +166,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190382,
-  "finish" : 1795188190411,
-  "duration" : "00:00:00.029",
-  "difference" : 29
+  "start" : 1797043948087,
+  "finish" : 1797043948113,
+  "duration" : "00:00:00.026",
+  "difference" : 26
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-payment-reminder.pdf",
   "size" : 58917
@@ -186,10 +186,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190415,
-  "finish" : 1795188190492,
-  "duration" : "00:00:00.077",
-  "difference" : 77
+  "start" : 1797043948115,
+  "finish" : 1797043948171,
+  "duration" : "00:00:00.056",
+  "difference" : 56
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-sales-report.pdf",
   "size" : 40713
@@ -206,10 +206,30 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190495,
-  "finish" : 1795188190590,
-  "duration" : "00:00:00.095",
-  "difference" : 95
+  "start" : 1797043948173,
+  "finish" : 1797043948249,
+  "duration" : "00:00:00.076",
+  "difference" : 76
+}},{"itemDetails":{
+  "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-flat-handover.pdf",
+  "size" : 45421
+},"validationResult":[ {
+  "details" : {
+    "passedRules" : 144,
+    "failedRules" : 0,
+    "passedChecks" : 11906,
+    "failedChecks" : 0,
+    "ruleSummaries" : [ ]
+  },
+  "jobEndStatus" : "normal",
+  "profileName" : "PDF/A-2b validation profile",
+  "statement" : "PDF file is compliant with Validation Profile requirements.",
+  "compliant" : true
+} ],"featuresReport":{ },"processingTime":{
+  "start" : 1797043948251,
+  "finish" : 1797043948291,
+  "duration" : "00:00:00.040",
+  "difference" : 40
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-blocks.pdf",
   "size" : 40844
@@ -226,10 +246,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190594,
-  "finish" : 1795188190652,
-  "duration" : "00:00:00.058",
-  "difference" : 58
+  "start" : 1797043948293,
+  "finish" : 1797043948341,
+  "duration" : "00:00:00.048",
+  "difference" : 48
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-svg.pdf",
   "size" : 36081
@@ -246,10 +266,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190655,
-  "finish" : 1795188190726,
-  "duration" : "00:00:00.071",
-  "difference" : 71
+  "start" : 1797043948343,
+  "finish" : 1797043948392,
+  "duration" : "00:00:00.049",
+  "difference" : 49
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-svg-bound.pdf",
   "size" : 34952
@@ -266,10 +286,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190730,
-  "finish" : 1795188190786,
-  "duration" : "00:00:00.056",
-  "difference" : 56
+  "start" : 1797043948394,
+  "finish" : 1797043948436,
+  "duration" : "00:00:00.042",
+  "difference" : 42
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-charts.pdf",
   "size" : 52351
@@ -286,10 +306,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190790,
-  "finish" : 1795188190863,
-  "duration" : "00:00:00.073",
-  "difference" : 73
+  "start" : 1797043948437,
+  "finish" : 1797043948494,
+  "duration" : "00:00:00.057",
+  "difference" : 57
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-fonts.pdf",
   "size" : 27999
@@ -306,10 +326,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190865,
-  "finish" : 1795188190894,
-  "duration" : "00:00:00.029",
-  "difference" : 29
+  "start" : 1797043948495,
+  "finish" : 1797043948521,
+  "duration" : "00:00:00.026",
+  "difference" : 26
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-host-fonts.pdf",
   "size" : 74746
@@ -326,10 +346,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190897,
-  "finish" : 1795188190949,
-  "duration" : "00:00:00.052",
-  "difference" : 52
+  "start" : 1797043948523,
+  "finish" : 1797043948577,
+  "duration" : "00:00:00.054",
+  "difference" : 54
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-control-plain.pdf",
   "size" : 26365
@@ -873,10 +893,10 @@
   "statement" : "PDF file is not compliant with Validation Profile requirements.",
   "compliant" : false
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188190952,
-  "finish" : 1795188191015,
-  "duration" : "00:00:00.063",
-  "difference" : 63
+  "start" : 1797043948580,
+  "finish" : 1797043948628,
+  "duration" : "00:00:00.048",
+  "difference" : 48
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-control-3b.pdf",
   "size" : 37908
@@ -887,22 +907,6 @@
     "passedChecks" : 11780,
     "failedChecks" : 2,
     "ruleSummaries" : [ {
-      "ruleStatus" : "FAILED",
-      "specification" : "ISO 19005-2:2011",
-      "clause" : "6.6.4",
-      "testNumber" : 2,
-      "status" : "failed",
-      "failedChecks" : 1,
-      "description" : "The value of \"pdfaid:part\" shall be the part number of ISO 19005 to which the file conforms",
-      "object" : "PDFAIdentification",
-      "test" : "part == 2",
-      "checks" : [ {
-        "status" : "failed",
-        "context" : "root/document[0]/metadata[0](30 0 obj PDMetadata)/XMPPackage[0]/PDFAIdentification[0]",
-        "errorMessage" : "The \"part\" property of the PDF/A Identification Schema is 3 instead of 2 for PDF/A-2 conforming file",
-        "errorArguments" : [ "3" ]
-      } ]
-    }, {
       "ruleStatus" : "FAILED",
       "specification" : "ISO 19005-2:2011",
       "clause" : "6.8",
@@ -917,6 +921,22 @@
         "context" : "root/EmbeddedFiles[0]/EF[0](13 0 obj EmbeddedFile)",
         "errorMessage" : "An embedded file does not comply to either ISO 19005-1 or ISO 19005-2",
         "errorArguments" : [ ]
+      } ]
+    }, {
+      "ruleStatus" : "FAILED",
+      "specification" : "ISO 19005-2:2011",
+      "clause" : "6.6.4",
+      "testNumber" : 2,
+      "status" : "failed",
+      "failedChecks" : 1,
+      "description" : "The value of \"pdfaid:part\" shall be the part number of ISO 19005 to which the file conforms",
+      "object" : "PDFAIdentification",
+      "test" : "part == 2",
+      "checks" : [ {
+        "status" : "failed",
+        "context" : "root/document[0]/metadata[0](30 0 obj PDMetadata)/XMPPackage[0]/PDFAIdentification[0]",
+        "errorMessage" : "The \"part\" property of the PDF/A Identification Schema is 3 instead of 2 for PDF/A-2 conforming file",
+        "errorArguments" : [ "3" ]
       } ]
     } ]
   },
@@ -938,38 +958,38 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188191057,
-  "finish" : 1795188191170,
-  "duration" : "00:00:00.113",
-  "difference" : 113
+  "start" : 1797043948659,
+  "finish" : 1797043948737,
+  "duration" : "00:00:00.078",
+  "difference" : 78
 }}],"batchSummary":{
   "duration" : {
-    "start" : 1795188188841,
-    "finish" : 1795188191173,
-    "duration" : "00:00:02.332",
-    "difference" : 2332
+    "start" : 1797043946680,
+    "finish" : 1797043948741,
+    "duration" : "00:00:02.061",
+    "difference" : 2061
   },
-  "totalJobs" : 18,
+  "totalJobs" : 19,
   "outOfMemory" : 0,
   "veraExceptions" : 0,
-  "failedParsingJobs" : 0,
+  "failedEncryptedJobs" : 0,
   "validationSummary" : {
     "nonCompliantPdfaCount" : 2,
-    "totalJobCount" : 18,
-    "compliantPdfaCount" : 16,
+    "compliantPdfaCount" : 17,
+    "totalJobCount" : 19,
     "failedJobCount" : 0,
-    "successfulJobCount" : 18
+    "successfulJobCount" : 19
   },
-  "failedEncryptedJobs" : 0,
+  "failedParsingJobs" : 0,
+  "featuresSummary" : {
+    "totalJobCount" : 19,
+    "failedJobCount" : 0,
+    "successfulJobCount" : 19
+  },
   "repairSummary" : {
     "totalJobCount" : 0,
     "failedJobCount" : 0,
     "successfulJobCount" : 0
-  },
-  "featuresSummary" : {
-    "totalJobCount" : 18,
-    "failedJobCount" : 0,
-    "successfulJobCount" : 18
   },
   "multiJob" : true
 }}}

@@ -198,6 +198,41 @@ describe('expectation', () => {
     ])
   })
 
+  // A form's photos are laid out two to a row, in columns (0070), and a
+  // section may frame a picture: expected only through kept blocks, every
+  // photo of a handover was expected nowhere, and a PDF that left them out
+  // passed (0073). An image is expected wherever the document places one,
+  // in document order, a column's before the next's.
+  test('expects an image wherever the document places one: in a column, a section and a kept block', () => {
+    const image = (id: string, width: number): Block => ({
+      kind: 'image',
+      asset: { id, mediaType: 'image/png', bytes: new Uint8Array() },
+      width,
+      height: 20,
+      fit: 'cover',
+    })
+    const derived = expectation(
+      {
+        ...document,
+        pageFooter: [{ kind: 'columns', columns: [{ width: 'fill', blocks: [image('seal', 15)] }] }],
+        body: [
+          {
+            kind: 'columns',
+            columns: [
+              { width: 'fill', blocks: [image('left', 10)] },
+              { width: 'fill', blocks: [{ kind: 'section', blocks: [image('framed', 20)] }] },
+            ],
+          },
+          { kind: 'keepTogether', blocks: [{ kind: 'section', blocks: [image('kept', 30)] }] },
+          image('last', 40),
+        ],
+      },
+      { maxPagesExpected: 1 },
+    )
+    expect(derived.images.map(({ width }) => width)).toEqual([10, 20, 30, 40])
+    expect(derived.pageRegionImages.map(({ width }) => width)).toEqual([15])
+  })
+
   // A run the document sets below or above the line (0061) is expected
   // read so, wherever its paragraph stands -- a column, a framed section, a
   // kept block -- with its paragraph's size; a page region's on every page,
@@ -244,6 +279,22 @@ describe('expectation', () => {
         expectation({ ...document, body: [...document.body, { kind: 'keepTogether', blocks: [block] }] }, { maxPagesExpected: 2 }).noEmptyPages,
         block.kind,
       ).toBe(false)
+    }
+  })
+
+  // A column or a section flows across pages as the body does, so a spacer
+  // or a rule in one could leave a page empty too; but four starters and the
+  // chart fixture in columns hold one there and print no empty page. Read
+  // as one in the body's flow, it would turn the check off for each of them,
+  // and an empty page would pass there unseen, where the check left on
+  // fails and says so (0073).
+  test('keeps the empty-page check on for a spacer or a rule in a column or a section', () => {
+    for (const block of [
+      { kind: 'spacer', height: 10 },
+      { kind: 'rule', thickness: 0.5 },
+    ] as const) {
+      const body: Block[] = [...document.body, { kind: 'columns', columns: [{ width: 'fill', blocks: [block] }] }, { kind: 'section', blocks: [block] }]
+      expect(expectation({ ...document, body }, { maxPagesExpected: 2 }).noEmptyPages, block.kind).toBe(true)
     }
   })
 

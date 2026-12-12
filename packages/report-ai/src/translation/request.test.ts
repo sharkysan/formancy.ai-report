@@ -136,6 +136,7 @@ const WHAT = [
   `the title of chart ${NAME}`,
   `the title of the category axis of chart ${NAME}`,
   `the title of the value axis of chart ${NAME}`,
+  `a run of the caption under signing place ${NAME}, the line a signer signs or dates on`,
 ]
 
 /** Where on the pages each region prints. */

@@ -164,6 +164,17 @@ describe('what a sample says it holds', () => {
     expect(holdingsOf({ pageHeader: [], pageFooter: [], body: [{ kind: 'paragraph', runs: [{ text: 'a' }] }], firstPageHeader: [] })).toEqual([])
   })
 
+  // A place to sign is what a Word file of the report is refused for
+  // (0071): a row that said "No Word file" and named no place would leave
+  // the reader to guess what the sentence beside it is about (0073).
+  test('names the places to sign its document marks, wherever they stand', () => {
+    const place = { kind: 'signingPlace', caption: [] }
+    expect(holdingsOf({ pageHeader: [], pageFooter: [], body: [{ kind: 'columns', columns: [{ blocks: [place] }, { blocks: [place] }] }] })).toEqual([
+      '2 places to sign',
+    ])
+    expect(holdingsOf({ pageHeader: [], pageFooter: [], body: [{ kind: 'section', blocks: [place] }] })).toEqual(['a place to sign'])
+  })
+
   // The README names a starter as the Studio's picker does, an e-invoice by
   // its kind: a reader comparing the two finds the same names.
   test("is named as the Studio's picker names its starter", () => {

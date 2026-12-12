@@ -69,6 +69,7 @@ writes
 | Product data sheet | 1 | de-CH | a picture, text set above or below the line | [PDF](./samples/product-data-sheet.pdf) · [Word](./samples/product-data-sheet.docx) |
 | Payment reminder | 1 | de-CH | 2 tables, a picture, a Swiss QR-bill, a first page of its own | [PDF](./samples/payment-reminder.pdf) · [Word](./samples/payment-reminder.docx) |
 | Sales report | 2 | de-CH | a table, 2 charts, a picture, a first page of its own | [PDF](./samples/sales-report.pdf) · [Word](./samples/sales-report.docx) |
+| Flat handover | 2 | de-CH | a table, 4 pictures, a first page of its own, 2 places to sign | [PDF](./samples/flat-handover.pdf) · No Word file: the signing place owner-signature says where on a PDF's page a signer signs, and a Word file's pages are laid out by Word: print the report as a PDF |
 
 <!-- end generated -->
 
@@ -113,7 +114,11 @@ from six countries are in [What the starters print](./docs/starters.md).
 > ([0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)),
 > and a formancy form's photos and drawn signature printed in a report's
 > header, each photo from the bytes your application hands over
-> ([0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)). The
+> ([0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)),
+> and a starter that prints both beside a place for the owner to sign, a
+> flat's handover generated from a formancy form and finished by
+> commands
+> ([0073](./docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)). The
 > report format is still version "0", the draft: a report written now is
 > not promised to be read by a later release
 > ([0004](./docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).

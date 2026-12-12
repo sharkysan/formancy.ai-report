@@ -531,6 +531,7 @@ describe('the Studio', () => {
       'Product data sheet',
       'Payment reminder',
       'Sales report',
+      'Flat handover',
       'Blank',
     ])
   })

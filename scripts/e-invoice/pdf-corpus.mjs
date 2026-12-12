@@ -323,24 +323,29 @@ export function boundDocument(base, asset, side) {
 
 /**
  * What is wrong with the variants against the corpus's starters, each `{
- * id, kind }`, `kind` its e-invoice's or none, as sentences: a starter no
- * variant draws whose page may be drawn as a PDF/A-3b -- no e-invoice, or
- * one of a kind `KINDS` draws -- a variant of a starter of a kind drawn as
- * none, an XRechnung, whose PDF is a copy (0038), or of one the corpus does
- * not have, and a kind the gate does not know.
+ * id, kind, places }`, `kind` its e-invoice's or none and `places` whether
+ * it marks a place to sign, as sentences: a starter no variant draws whose
+ * page may be drawn as a PDF/A-3b -- no e-invoice, or one of a kind `KINDS`
+ * draws, and no place -- a variant of a starter of a kind drawn as none, an
+ * XRechnung, whose PDF is a copy (0038), of one that marks a place, which
+ * the renderer refuses beside an e-invoice (0071, 0073), or of one the
+ * corpus does not have, and a kind the gate does not know.
  */
 export function variantProblems(starters) {
   const drawn = PDF_VARIANTS.flatMap((variant) => (variant.draws.starter === undefined ? [] : [variant.draws.starter]))
   const unknown = starters.filter(({ kind }) => kind !== undefined && !Object.hasOwn(KINDS, kind))
   const known = starters.filter((starter) => !unknown.includes(starter))
-  const asDrawn = ({ kind }) => kind === undefined || KINDS[kind].drawn
+  const asDrawn = ({ kind, places }) => places !== true && (kind === undefined || KINDS[kind].drawn)
   return [
     ...unknown.map(({ id, kind }) => `report-corpus’s starter ${id} is an e-invoice of the kind ${String(kind)}, which the gate does not know`),
     ...known
       .filter((starter) => asDrawn(starter) && !drawn.includes(starter.id))
       .map(({ id }) => `report-corpus’s starter ${id} has no PDF variant, so no validator judges it as an e-invoice`),
     ...known
-      .filter((starter) => !asDrawn(starter) && drawn.includes(starter.id))
+      .filter((starter) => starter.places === true && drawn.includes(starter.id))
+      .map(({ id }) => `a PDF variant draws the starter ${id}, which marks a place to sign, and the renderer refuses a place beside an e-invoice (0071)`),
+    ...known
+      .filter((starter) => starter.places !== true && !asDrawn(starter) && drawn.includes(starter.id))
       .map(({ id, kind }) => `a PDF variant draws the starter ${id}, an e-invoice of the kind ${String(kind)}, which the gate draws as no PDF/A-3b`),
     ...drawn
       .filter((id) => !starters.some((starter) => starter.id === id))

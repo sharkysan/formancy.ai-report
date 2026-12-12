@@ -47,6 +47,7 @@ const STARTERS = [
   'product-data-sheet',
   'payment-reminder',
   'sales-report',
+  'flat-handover',
 ].map((id) => ({
   id,
   eInvoice: id.startsWith('e-invoice'),
@@ -244,6 +245,7 @@ describe('veraPDF’s verdict', () => {
       ['pdfa-2b-product-data-sheet.pdf', 'as expected', []],
       ['pdfa-2b-payment-reminder.pdf', 'as expected', []],
       ['pdfa-2b-sales-report.pdf', 'as expected', []],
+      ['pdfa-2b-flat-handover.pdf', 'as expected', []],
       ['pdfa-2b-blocks.pdf', 'as expected', []],
       ['pdfa-2b-svg.pdf', 'as expected', []],
       ['pdfa-2b-svg-bound.pdf', 'as expected', []],

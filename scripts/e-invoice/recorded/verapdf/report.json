@@ -39,10 +39,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188184776,
-  "finish" : 1795188185552,
-  "duration" : "00:00:00.776",
-  "difference" : 776
+  "start" : 1797043943370,
+  "finish" : 1797043943989,
+  "duration" : "00:00:00.619",
+  "difference" : 619
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\e-invoice-reverse-charge.pdf",
   "size" : 37042
@@ -72,10 +72,10 @@
     "size" : "9157"
   }
 },"processingTime":{
-  "start" : 1795188185587,
-  "finish" : 1795188185716,
-  "duration" : "00:00:00.129",
-  "difference" : 129
+  "start" : 1797043944017,
+  "finish" : 1797043944129,
+  "duration" : "00:00:00.112",
+  "difference" : 112
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\e-invoice-exempt-paid.pdf",
   "size" : 38144
@@ -105,10 +105,10 @@
     "size" : "11710"
   }
 },"processingTime":{
-  "start" : 1795188185720,
-  "finish" : 1795188185807,
-  "duration" : "00:00:00.087",
-  "difference" : 87
+  "start" : 1797043944133,
+  "finish" : 1797043944211,
+  "duration" : "00:00:00.078",
+  "difference" : 78
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\e-invoice-addressed.pdf",
   "size" : 37398
@@ -138,10 +138,10 @@
     "size" : "10097"
   }
 },"processingTime":{
-  "start" : 1795188185812,
-  "finish" : 1795188185878,
-  "duration" : "00:00:00.066",
-  "difference" : 66
+  "start" : 1797043944213,
+  "finish" : 1797043944271,
+  "duration" : "00:00:00.058",
+  "difference" : 58
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-blocks.pdf",
   "size" : 47887
@@ -171,10 +171,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188185883,
-  "finish" : 1795188185983,
-  "duration" : "00:00:00.100",
-  "difference" : 100
+  "start" : 1797043944273,
+  "finish" : 1797043944359,
+  "duration" : "00:00:00.086",
+  "difference" : 86
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-svg.pdf",
   "size" : 43126
@@ -204,10 +204,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188185986,
-  "finish" : 1795188186076,
-  "duration" : "00:00:00.090",
-  "difference" : 90
+  "start" : 1797043944361,
+  "finish" : 1797043944437,
+  "duration" : "00:00:00.076",
+  "difference" : 76
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-svg-bound.pdf",
   "size" : 41998
@@ -237,10 +237,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186079,
-  "finish" : 1795188186162,
-  "duration" : "00:00:00.083",
-  "difference" : 83
+  "start" : 1797043944440,
+  "finish" : 1797043944495,
+  "duration" : "00:00:00.055",
+  "difference" : 55
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-charts.pdf",
   "size" : 59478
@@ -270,10 +270,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186168,
-  "finish" : 1795188186275,
-  "duration" : "00:00:00.107",
-  "difference" : 107
+  "start" : 1797043944497,
+  "finish" : 1797043944590,
+  "duration" : "00:00:00.093",
+  "difference" : 93
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-fonts.pdf",
   "size" : 32290
@@ -303,10 +303,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186286,
-  "finish" : 1795188186318,
-  "duration" : "00:00:00.032",
-  "difference" : 32
+  "start" : 1797043944593,
+  "finish" : 1797043944622,
+  "duration" : "00:00:00.029",
+  "difference" : 29
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-host-fonts.pdf",
   "size" : 79037
@@ -336,10 +336,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186322,
-  "finish" : 1795188186384,
-  "duration" : "00:00:00.062",
-  "difference" : 62
+  "start" : 1797043944624,
+  "finish" : 1797043944682,
+  "duration" : "00:00:00.058",
+  "difference" : 58
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-service-inspection.pdf",
   "size" : 81849
@@ -369,10 +369,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186388,
-  "finish" : 1795188186604,
-  "duration" : "00:00:00.216",
-  "difference" : 216
+  "start" : 1797043944685,
+  "finish" : 1797043944848,
+  "duration" : "00:00:00.163",
+  "difference" : 163
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-quotation.pdf",
   "size" : 34899
@@ -402,10 +402,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186608,
-  "finish" : 1795188186650,
-  "duration" : "00:00:00.042",
-  "difference" : 42
+  "start" : 1797043944850,
+  "finish" : 1797043944882,
+  "duration" : "00:00:00.032",
+  "difference" : 32
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-grouped-equipment.pdf",
   "size" : 40222
@@ -435,10 +435,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186653,
-  "finish" : 1795188186723,
-  "duration" : "00:00:00.070",
-  "difference" : 70
+  "start" : 1797043944884,
+  "finish" : 1797043944943,
+  "duration" : "00:00:00.059",
+  "difference" : 59
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-invoice.pdf",
   "size" : 62623
@@ -468,10 +468,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186726,
-  "finish" : 1795188186787,
-  "duration" : "00:00:00.061",
-  "difference" : 61
+  "start" : 1797043944945,
+  "finish" : 1797043945000,
+  "duration" : "00:00:00.055",
+  "difference" : 55
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-euro-invoice.pdf",
   "size" : 40461
@@ -501,10 +501,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186790,
-  "finish" : 1795188186855,
-  "duration" : "00:00:00.065",
-  "difference" : 65
+  "start" : 1797043945002,
+  "finish" : 1797043945054,
+  "duration" : "00:00:00.052",
+  "difference" : 52
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-e-invoice.pdf",
   "size" : 37908
@@ -534,10 +534,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186858,
-  "finish" : 1795188186909,
-  "duration" : "00:00:00.051",
-  "difference" : 51
+  "start" : 1797043945056,
+  "finish" : 1797043945095,
+  "duration" : "00:00:00.039",
+  "difference" : 39
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-site-visit.pdf",
   "size" : 29330
@@ -567,10 +567,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186912,
-  "finish" : 1795188186942,
-  "duration" : "00:00:00.030",
-  "difference" : 30
+  "start" : 1797043945097,
+  "finish" : 1797043945118,
+  "duration" : "00:00:00.021",
+  "difference" : 21
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-order-confirmation.pdf",
   "size" : 44036
@@ -600,10 +600,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188186945,
-  "finish" : 1795188187040,
-  "duration" : "00:00:00.095",
-  "difference" : 95
+  "start" : 1797043945120,
+  "finish" : 1797043945189,
+  "duration" : "00:00:00.069",
+  "difference" : 69
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-product-data-sheet.pdf",
   "size" : 31670
@@ -633,10 +633,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187042,
-  "finish" : 1795188187074,
-  "duration" : "00:00:00.032",
-  "difference" : 32
+  "start" : 1797043945191,
+  "finish" : 1797043945217,
+  "duration" : "00:00:00.026",
+  "difference" : 26
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-payment-reminder.pdf",
   "size" : 63208
@@ -666,10 +666,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187077,
-  "finish" : 1795188187161,
-  "duration" : "00:00:00.084",
-  "difference" : 84
+  "start" : 1797043945219,
+  "finish" : 1797043945278,
+  "duration" : "00:00:00.059",
+  "difference" : 59
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\variant-sales-report.pdf",
   "size" : 45004
@@ -699,10 +699,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187165,
-  "finish" : 1795188187264,
-  "duration" : "00:00:00.099",
-  "difference" : 99
+  "start" : 1797043945280,
+  "finish" : 1797043945347,
+  "duration" : "00:00:00.067",
+  "difference" : 67
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-plain.pdf",
   "size" : 29363
@@ -1246,10 +1246,10 @@
   "statement" : "PDF file is not compliant with Validation Profile requirements.",
   "compliant" : false
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1795188187267,
-  "finish" : 1795188187310,
-  "duration" : "00:00:00.043",
-  "difference" : 43
+  "start" : 1797043945349,
+  "finish" : 1797043945385,
+  "duration" : "00:00:00.036",
+  "difference" : 36
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-pdfa.pdf",
   "size" : 37908
@@ -1790,10 +1790,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187340,
-  "finish" : 1795188187385,
-  "duration" : "00:00:00.045",
-  "difference" : 45
+  "start" : 1797043945414,
+  "finish" : 1797043945451,
+  "duration" : "00:00:00.037",
+  "difference" : 37
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-xmp.pdf",
   "size" : 37908
@@ -1823,10 +1823,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187393,
-  "finish" : 1795188187432,
-  "duration" : "00:00:00.039",
-  "difference" : 39
+  "start" : 1797043945458,
+  "finish" : 1797043945494,
+  "duration" : "00:00:00.036",
+  "difference" : 36
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-checksum.pdf",
   "size" : 37908
@@ -1856,10 +1856,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187434,
-  "finish" : 1795188187475,
-  "duration" : "00:00:00.041",
-  "difference" : 41
+  "start" : 1797043945495,
+  "finish" : 1797043945526,
+  "duration" : "00:00:00.031",
+  "difference" : 31
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-size.pdf",
   "size" : 37908
@@ -1889,10 +1889,10 @@
     "size" : "12669"
   }
 },"processingTime":{
-  "start" : 1795188187477,
-  "finish" : 1795188187508,
-  "duration" : "00:00:00.031",
-  "difference" : 31
+  "start" : 1797043945528,
+  "finish" : 1797043945557,
+  "duration" : "00:00:00.029",
+  "difference" : 29
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-relationship.pdf",
   "size" : 37908
@@ -1922,10 +1922,10 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187511,
-  "finish" : 1795188187553,
-  "duration" : "00:00:00.042",
-  "difference" : 42
+  "start" : 1797043945558,
+  "finish" : 1797043945589,
+  "duration" : "00:00:00.031",
+  "difference" : 31
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\control-xml.pdf",
   "size" : 37908
@@ -1955,26 +1955,32 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1795188187555,
-  "finish" : 1795188187596,
-  "duration" : "00:00:00.041",
-  "difference" : 41
+  "start" : 1797043945591,
+  "finish" : 1797043945624,
+  "duration" : "00:00:00.033",
+  "difference" : 33
 }}],"batchSummary":{
   "duration" : {
-    "start" : 1795188184663,
-    "finish" : 1795188187598,
-    "duration" : "00:00:02.935",
-    "difference" : 2935
+    "start" : 1797043943298,
+    "finish" : 1797043945626,
+    "duration" : "00:00:02.328",
+    "difference" : 2328
   },
   "totalJobs" : 28,
   "outOfMemory" : 0,
   "veraExceptions" : 0,
   "failedEncryptedJobs" : 0,
-  "failedParsingJobs" : 0,
   "validationSummary" : {
     "nonCompliantPdfaCount" : 2,
     "totalJobCount" : 28,
+    "failedJobCount" : 0,
     "compliantPdfaCount" : 26,
+    "successfulJobCount" : 28
+  },
+  "failedParsingJobs" : 0,
+  "multiJob" : true,
+  "featuresSummary" : {
+    "totalJobCount" : 28,
     "failedJobCount" : 0,
     "successfulJobCount" : 28
   },
@@ -1982,11 +1988,5 @@
     "totalJobCount" : 0,
     "failedJobCount" : 0,
     "successfulJobCount" : 0
-  },
-  "featuresSummary" : {
-    "totalJobCount" : 28,
-    "failedJobCount" : 0,
-    "successfulJobCount" : 28
-  },
-  "multiJob" : true
+  }
 }}}

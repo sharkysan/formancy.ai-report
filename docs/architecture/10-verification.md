@@ -548,6 +548,29 @@ than the quarter of a point the bar is measured to; its label prints the
 digits, and holds the cent. And whether the builders could edit what a
 chart totals, which they cannot yet (0052).
 
+**A starter generated from a form, finished by commands, on the page.**
+The flat handover, the draft the generator writes of the corpus's
+handover form with `HANDOVER_FINISH` applied, held to the generator, to
+report-core and to the bridge, and on the PDF it produced
+([0073](../decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)):
+
+| Where | What holds it |
+|---|---|
+| The form: version 2 the same as version 1 but for the declared rename and the row's photo; each submission its own version's; the photos, by `imageHeader`, PNGs of 64 by 48 and 48 by 64 and a JPEG of 48 by 32 that names no turn and carries a position, each its stored size; the mark's points whole and inside its box | `report-corpus/src/forms/flat-handover.test.ts` |
+| Both versions valid to the pinned `@formancy/spec` and one rename and one added field by `diffSchemas`; the starter the generator's draft of version 1 with `HANDOVER_FINISH` applied in one `batch`, to its hash, with the notes this build expects; its data and images what the bridge reads of the version-1 submission; its locale `de-CH` and no translation | `report-forms/src/starter.test.ts` |
+| Its table sorted and grouped by room, each heading kept with two rows; page 1's own header and the running header; the owner's two places; valid, with no diagnostic; its data resolved in a final render with no warning; its data naming the images `STARTER_IMAGES` holds for it; every starter titled as its report | `report-corpus/src/starters/flat-handover.test.ts`, `starters.test.ts`, `logo.test.ts`, and its size in `report-size.test.ts` |
+| On the PDF: every defect under its room by the corpus's `verify`, the rooms and their defects in order; the bedroom's heading moved to page 2 with its first two rows; both headers by `regionsOn`; the tenant's mark subpath by subpath, with no ink around it; the photos as image objects at their boxes, below the line that counts them on their page, the JPEG the bridge's bytes with no position; the owner's places as `renderPdfWithPlaces` reports them, held by `placeProblems`, on the tenant's mark's page and under it; the starter's data edited to a typed name, no drawing printed, and to two photos, no empty box left | `report-render-pdf/src/flat-handover.test.ts` |
+| A version-2 handover refused, naming the room and the version; the review blocked, offering the declared rename first and saying the added photo; the rename applied as one `batch` and one undo step, and the handover printed by `verify` grouped by the same rooms; a defect's own photo asked of no host by `filesToRead` and printed nowhere | `report-forms/src/review-pdf.test.ts` |
+| Its page 2 pictured; drawn as a PDF/A-2b; printed with its own locale named as with none | `report-render-pdf/src/pictures.test.ts`, `pdfa-2b.test.ts`, `languages.test.ts` |
+| Its Word file refused in both renders, naming its first place | `report-render-docx/src/starters.test.ts`, `apps/studio/src/preview/pipeline.test.ts`, `scripts/samples.test.mjs` |
+| Both builders over it in three languages; the journey; the preview pipeline; the picker | `apps/studio/src/parity.test.tsx`, `journey.test.tsx`, `src/preview/pipeline.test.ts`, `src/starters/starters.test.ts`, `studio.test.tsx`; in Chromium, the browser gate |
+| veraPDF on it as a PDF/A-2b, and no PDF/A-3b variant of a starter that marks a place to sign | The e-invoice gate, `scripts/e-invoice/pdf-corpus.mjs`, `pdf-corpus.test.mjs` and its recorded run |
+
+What it does not see: a review in the Studio, which shows none (0073's
+choice 2); that the printed rooms are version 2's words, since both
+versions label the room alike; and what a flat looks like, since its
+photos are made in code.
+
 **A Word file, on the file its writer produced.** A Word file is no PDF,
 and PDF.js reads nothing of it, so 0003's rule is held by another reader:
 a claim about a report's Word file is checked on the bytes

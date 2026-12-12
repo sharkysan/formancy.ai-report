@@ -1,6 +1,7 @@
 import type { ImageResolver } from '@formancy/report-runtime'
 import { E_INVOICE } from './e-invoice.js'
 import { EURO_INVOICE } from './euro-invoice.js'
+import { FLAT_HANDOVER, HANDOVER_IMAGES } from './flat-handover.js'
 import { GROUPED_EQUIPMENT } from './grouped-equipment.js'
 import { INVOICE } from './invoice.js'
 import { LOGO } from './logo.js'
@@ -37,6 +38,7 @@ export {
   euroInvoiceData,
   euroInvoiceLines,
 } from './euro-invoice.js'
+export { FLAT_HANDOVER, FLAT_HANDOVER_OPTIONS, HANDOVER_FINISH, HANDOVER_IMAGES } from './flat-handover.js'
 export { equipmentData, equipmentRows, GROUPED_EQUIPMENT } from './grouped-equipment.js'
 export { INVOICE, INVOICE_EN, INVOICE_FR, INVOICE_IT, INVOICE_SAMPLES, invoiceData, invoiceLines } from './invoice.js'
 export { INVOICE_EDITIONS, INVOICE_LANGUAGES, invoiceAlone, invoiceLanguagesData } from './invoice-languages.js'
@@ -64,9 +66,10 @@ export { XRECHNUNG_SAMPLE, XRECHNUNG_SAMPLES, xrechnungData } from './xrechnung.
  * a buyer of its own, beside it (0065), the report generated from a formancy form (0045),
  * the order confirmation and the product data sheet, which print what 0059
  * to 0063 added (0064), the payment reminder, which pays the balance of its
- * overdue invoices by a QR-bill in the language a render names (0066), and
- * the monthly sales report, which draws a bar and a pie chart beside its
- * table (0067).
+ * overdue invoices by a QR-bill in the language a render names (0066), the
+ * monthly sales report, which draws a bar and a pie chart beside its table
+ * (0067), and the flat handover, generated from a formancy form and
+ * finished by report-core's commands (0073).
  */
 export const STARTERS: readonly Starter[] = [
   SERVICE_INSPECTION,
@@ -81,10 +84,11 @@ export const STARTERS: readonly Starter[] = [
   PRODUCT_DATA_SHEET,
   PAYMENT_REMINDER,
   SALES_REPORT,
+  FLAT_HANDOVER,
 ]
 
-/** Every approved asset a starter's or a sample's data or template names, with the bytes a host would hold for it: the inspection's photo, and the firm's mark. */
-export const STARTER_IMAGES: readonly StarterImage[] = [INSPECTION_PHOTO, LOGO]
+/** Every approved asset a starter's or a sample's data or template names, with the bytes a host would hold for it: the inspection's photo, the firm's mark, and the handover's photos and the tenant's mark as the bridge hands them over (0073). */
+export const STARTER_IMAGES: readonly StarterImage[] = [INSPECTION_PHOTO, LOGO, ...HANDOVER_IMAGES]
 
 /** The host's lookup of its approved assets, as the runtime asks it: a starter's image by its id and digest, or nothing. */
 export const starterImages: ImageResolver = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)

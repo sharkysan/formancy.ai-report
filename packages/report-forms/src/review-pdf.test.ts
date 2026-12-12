@@ -1,7 +1,13 @@
 import { openReportSession } from '@formancy/report-core'
-import type { ReportSession } from '@formancy/report-core'
+import type { CommandDescriptor, ReportSession, StepDescriptor } from '@formancy/report-core'
 import {
   expectation,
+  FLAT_HANDOVER,
+  FLAT_HANDOVER_SUBMISSION_V1,
+  FLAT_HANDOVER_SUBMISSION_V2,
+  FLAT_HANDOVER_V1,
+  FLAT_HANDOVER_V2,
+  handoverFile,
   readPdf,
   SITE_VISIT_STARTER,
   SITE_VISIT_SUBMISSION_V2,
@@ -15,7 +21,7 @@ import { resolveReport } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { schemaHash } from '@formancy/spec'
 import { describe, expect, test } from 'vitest'
-import { readSubmission } from './read.js'
+import { filesToRead, readSubmission } from './read.js'
 import { reviewFormVersion } from './review.js'
 import type { FormReview } from './review.js'
 
@@ -112,6 +118,122 @@ describe('a version that moved a printed field, reviewed', () => {
 
       const earlier = readSubmission(reviewed, { form: SITE_VISIT_V2, submission: SITE_VISIT_SUBMISSION_V2 })
       expect(earlier.ok ? [earlier.data.header?.['name'], earlier.data.header?.['licence']] : earlier.errors).toEqual(['Marc Rüegg', 'BE-5120'])
+    },
+    TIMEOUT,
+  )
+})
+
+/** The steps of `descriptor`, as a batch holds them: a batch's own, or the one command. */
+const stepsOf = (descriptor: CommandDescriptor): readonly StepDescriptor[] => (descriptor.command === 'batch' ? descriptor.args[0] : [descriptor])
+
+describe('the flat handover’s second version, reviewed (0073)', () => {
+  // Version 2 renamed the room `space`, declared, and added a photo to
+  // each defect's row. The starter, made from version 1, groups its table
+  // by the room: a version-2 handover is refused, the room's field and the
+  // version named, until reviewed. The review offers the declared rename
+  // first, and says the added photo, which no row prints (0070), offering
+  // nothing for it. The rename applied, every blocking item's first
+  // resolution in one batch against the report it was computed for, one
+  // undo step, the same handover prints its rooms read from `space`,
+  // grouped as the starter groups them, and its manifest names version 2;
+  // a version-1 handover goes on reading the room where it did. Both
+  // versions label the rooms alike, so the words show no version: that
+  // the rename was followed shows in the handover printing at all. A
+  // defect's own photo, which version 2 collects, is neither asked of the
+  // host nor printed: the page holds the two overview photos alone.
+  test(
+    'refuses a version-2 handover, and prints it grouped by the same rooms once the declared rename is applied as one batch',
+    async () => {
+      const starter = FLAT_HANDOVER.report
+      const handover = { form: FLAT_HANDOVER_V2, submission: FLAT_HANDOVER_SUBMISSION_V2 }
+      const version2 = schemaHash(FLAT_HANDOVER_V2)
+      const before = readSubmission(starter, handover, { files: handoverFile })
+      expect(before.ok ? [] : before.errors.map((error) => [error.code, error.path, error.message.includes('room'), error.message.includes(version2)])).toEqual(
+        [['version-lacks-field', '/datasets/detail/fields/1/form', true, true]],
+      )
+
+      const review = reviewFormVersion(starter, { form: FLAT_HANDOVER_V2, versions: [FLAT_HANDOVER_V1] })
+      if (!review.ok) throw new Error(`refused: ${JSON.stringify(review.errors)}`)
+      expect([review.status, review.formHash]).toEqual(['blocked', version2])
+      expect(
+        review.items.map((item) => [
+          item.field ?? item.formPath,
+          item.change,
+          item.blocks,
+          item.resolutions.map((each) => [each.kind, each.declared === true]),
+        ]),
+      ).toEqual([
+        [
+          'room',
+          'field.renamed',
+          true,
+          [
+            ['follow-rename', true],
+            ['print-nothing', false],
+            ['remove', false],
+          ],
+        ],
+        ['photo', 'field.added', false, []],
+      ])
+
+      const opening = openReportSession(starter)
+      if (!opening.ok) throw new Error('the starter did not open')
+      const { session } = opening
+      const followed = review.items.filter((item) => item.blocks).flatMap((item) => item.resolutions.slice(0, 1).flatMap((each) => stepsOf(each.descriptor)))
+      const outcome = session.apply({ command: 'batch', args: [followed] }, { expectedHash: review.reportHash, label: 'review' })
+      if (!outcome.ok) throw new Error(`refused: ${outcome.code} ${outcome.message}`)
+      const reviewed = session.document()
+      const again = reviewFormVersion(reviewed, { form: FLAT_HANDOVER_V2, versions: [FLAT_HANDOVER_V1] })
+      expect(again.ok && [again.status, again.items.map((item) => [item.change, item.blocks])]).toEqual(['review', [['field.added', false]]])
+
+      const read = readSubmission(reviewed, handover, { files: handoverFile })
+      if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.errors)}`)
+      const resolution = resolveReport(reviewed, read.data, { mode: 'final', creationDate: '2026-12-07T08:00:00Z', images: read.images })
+      if (!resolution.ok) throw new Error(`refused: ${JSON.stringify(resolution.errors)}`)
+      expect(resolution.warnings).toEqual([])
+      expect(resolution.manifest.source).toEqual({
+        provider: 'formancy-form',
+        submissions: [{ id: FLAT_HANDOVER_SUBMISSION_V2.id, form: 'flat-handover', formHash: version2 }],
+      })
+
+      const asked = filesToRead(reviewed, handover)
+      expect(asked.ok ? asked.files.map(({ field, file }) => [field, file.storageKey]) : asked.errors).toEqual([
+        ['photos_1', 'handover/1207-1'],
+        ['photos_2', 'handover/1207-2'],
+      ])
+
+      const pdf = await readPdf(await renderPdf(resolution.document, { maxPages: 10 }))
+      expect(pdf.pages.flatMap((page) => page.images).length).toBe(2)
+      // Each room's heading is a group row of the defects' table, which
+      // `verify`'s table check proves: found where a line begins, reported
+      // missing while the rows print its room, and held to the page of the
+      // rows it keeps. The lines below name a room in each row's column.
+      const stated = {
+        maxPagesExpected: 1,
+        exactText: [
+          'M-01 Bad Duschtrennwand zerkratzt. Normal',
+          'M-03 Bad Lüftung laut. Nur vermerkt',
+          'M-04 Wohnzimmer Dachfenster undicht. Dringend',
+          'Fotos: 2',
+          '1 / 1',
+        ],
+      }
+      expect(
+        verify(
+          {
+            id: 'flat-handover-v2-reviewed',
+            title: 'A version-2 handover, after the rename was followed',
+            document: resolution.document,
+            maxPages: 10,
+            expect: expectation(resolution.document, stated),
+          },
+          pdf,
+        ),
+      ).toEqual([])
+
+      const earlier = readSubmission(reviewed, { form: FLAT_HANDOVER_V1, submission: FLAT_HANDOVER_SUBMISSION_V1 }, { files: handoverFile })
+      expect(earlier.ok ? earlier.data.detail : earlier.errors).toEqual(FLAT_HANDOVER.data.detail)
+      expect([session.undo(), session.hash()]).toEqual([true, review.reportHash])
     },
     TIMEOUT,
   )

@@ -36,6 +36,7 @@ const STARTERS = [
   'product-data-sheet',
   'payment-reminder',
   'sales-report',
+  'flat-handover',
 ].map((id) => ({
   id,
   eInvoice: id.startsWith('e-invoice'),

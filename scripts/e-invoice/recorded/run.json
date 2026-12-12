@@ -1,6 +1,6 @@
 {
   "$comment": "A run of the e-invoice gate, recorded by `node scripts/e-invoice.mjs --record` once it passed: the XML corpus it wrote (corpus/), Mustang's report and log on each file, XML and PDF (mustang/), KoSIT's report on each XML file and its console (kosit/), veraPDF's report on every PDF and what it wrote on stderr (verapdf/), how each run ended, and each PDF's digest of its objects with every stream inflated (`pdfs`, report-corpus's `inflatedDigest`): the PDFs themselves are not recorded, since their bytes are the zlib's that deflated them, which `machine` names. Every output is recorded with the line ends the repository keeps and without the machine's path to the repository, and the console without its results table, whose cells wrap each path across lines (scripts/e-invoice/record.mjs). The judges' tests and the corpus's read it, so that every rule is held on what the pinned tools wrote and not on what somebody thought they would; it is recorded again when a tool, the corpus, a control or what the renderer draws changes. `research` is one output recorded by hand on 17 October 2026, kept for what no run of the gate produces: Mustang 2.26.0's report on a FeRD sample, EN16931_Einfach.pdf, run without --no-notices and without the gate's encoding options, with its seven XRechnung notices.",
-  "recordedAt": "2026-11-20T15:23:12.026Z",
+  "recordedAt": "2026-12-12T02:52:29.433Z",
   "machine": {
     "platform": "win32",
     "arch": "x64",
@@ -137,6 +137,7 @@
     "pdfa-2b-product-data-sheet.pdf": "1d79d5ca30d48ed386fc3fab909f82c99a13ba9ff450b1c47b3ab09ef329d03d",
     "pdfa-2b-payment-reminder.pdf": "964040776d03b4a5a14532e6057d5a5585d027e9c1434f89d6879b5e1e9561c1",
     "pdfa-2b-sales-report.pdf": "515f6630a34f3a1917fbf13a5ea4b1494fdcf1aaf0e245089e466a2290d058de",
+    "pdfa-2b-flat-handover.pdf": "63d36a1ab33f332af03bf001e01fa83020d16824370a7adf1de453c004bcba32",
     "pdfa-2b-blocks.pdf": "376248b75a0a4766c6079a17de188e893f2994f31be47ff37fd8f03ab224f049",
     "pdfa-2b-svg.pdf": "266654c976c89fea66c2fee0e6e2cc36d4674fff90893ebfff83e4299723ca91",
     "pdfa-2b-svg-bound.pdf": "51b65a9f6a26921ea80690f55bd635a197d4e333d5d38a0a1db781a9c84cebd9",

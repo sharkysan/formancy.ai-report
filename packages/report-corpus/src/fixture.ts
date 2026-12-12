@@ -272,7 +272,7 @@ export interface Expectation {
   readonly fontsEmbedded: boolean
   /** Each run of text held to the face it prints in, by the face's PostScript name after the subset prefix (0043); empty where a fixture maps no host font. */
   readonly fontNames: readonly ExpectedFontName[]
-  /** The body's images, in document order, each drawn once at this size. */
+  /** The body's images, in document order through every container -- a column, a section, a keep-together block -- each drawn once at this size. */
   readonly images: readonly ExpectedImage[]
   /**
    * The body's drawings in document order through every container -- a
@@ -326,7 +326,7 @@ export function expectation(document: ResolvedDocument, stated: Stated): Expecta
     onOnePage: [],
     minPagesExpected: 1,
     noOrphanedHeaders: true,
-    noEmptyPages: !flatten(document.body).some((block) => block.kind === 'spacer' || block.kind === 'rule'),
+    noEmptyPages: !unseenInFlow(document.body),
     allTextInsidePrintable: true,
     noOverlaps: true,
     fontsEmbedded: true,
@@ -377,14 +377,17 @@ function paragraphsOf(blocks: readonly Block[]): Paragraph[] {
 }
 
 /**
- * The images among `blocks`, in document order: an SVG drawn as vectors in
- * its box, any other as an image -- `cover` filling its box, `contain` at
- * the size its pixels scale to in it where that is not its box, as the
- * renderer draws it from the size report-spec's `imageHeader` reads, a
- * photo of other proportions than its box among them (0070), and at its
- * box where the header reads none, which the renderer refuses.
+ * The images among `blocks`, in document order through every container --
+ * a column, a section, a keep-together block -- as `drawingsOf` walks
+ * them, a form's photos laid out in columns among them (0070, 0073): an
+ * SVG drawn as vectors in its box, any other as an image -- `cover`
+ * filling its box, `contain` at the size its pixels scale to in it where
+ * that is not its box, as the renderer draws it from the size
+ * report-spec's `imageHeader` reads, a photo of other proportions than its
+ * box among them (0070), and at its box where the header reads none,
+ * which the renderer refuses.
  */
-function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
+export function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
   const expected = ({ asset, width, height, fit }: Image): ExpectedImage => {
     if (asset.mediaType === 'image/svg+xml') return { kind: 'vector', width, height }
     const header = fit === 'contain' ? imageHeader(asset.bytes) : undefined
@@ -396,9 +399,30 @@ function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
   return flatten(blocks).flatMap((block) => (block.kind === 'image' ? [expected(block)] : []))
 }
 
-/** Every block, the contents of keep-together blocks included, in document order. */
+/**
+ * Every block, the contents of every container included -- a keep-together
+ * block, a section, each column of a columns block -- in document order:
+ * the one reading of what a container holds, which report-render-pdf's
+ * tests take rather than copy (0073).
+ */
 export function flatten(blocks: readonly Block[]): Block[] {
-  return blocks.flatMap((block) => (block.kind === 'keepTogether' ? [block, ...flatten(block.blocks)] : [block]))
+  return blocks.flatMap((block): Block[] => {
+    if (block.kind === 'keepTogether' || block.kind === 'section') return [block, ...flatten(block.blocks)]
+    if (block.kind === 'columns') return [block, ...block.columns.flatMap((column) => flatten(column.blocks))]
+    return [block]
+  })
+}
+
+/**
+ * Whether the body's own flow, a kept block's included, holds a spacer or a
+ * rule, either of which a page may hold alone and so print nothing the
+ * checks see. One in a column or a section may too, and is not read here:
+ * the documents that hold one print no empty page, and reading it would
+ * turn the check off for each of them, where the check left on fails and
+ * says so (0073).
+ */
+function unseenInFlow(blocks: readonly Block[]): boolean {
+  return blocks.some((block) => block.kind === 'spacer' || block.kind === 'rule' || (block.kind === 'keepTogether' && unseenInFlow(block.blocks)))
 }
 
 export function tables(blocks: readonly Block[]): Table[] {

@@ -209,10 +209,11 @@ async function printed(id: string, mode: 'preview' | 'final', status: string, wo
  * invoice with its EPC QR code (0074), the sales report with its two
  * charts (0076), and the invoice and the payment reminder, whose
  * QR-bill's slip is the file's last page (0075), among them, with the
- * blank report as it opens. The others are e-invoices: a final render's
- * Word file is its copy's, labelled on every page (0077), and a
- * preview's is refused for its label, which the Preview says where the
- * link would be.
+ * blank report as it opens. Of the others, the e-invoices' final
+ * render's Word file is its copy's, labelled on every page (0077), and a
+ * preview's is refused for its label; and the flat handover's is refused
+ * in either render for the place it marks for the owner to sign (0071,
+ * 0073). The Preview says why where the link would be.
  */
 const WRITTEN_AS_WORD: ReadonlySet<string> = new Set([
   'service-inspection',
@@ -228,7 +229,11 @@ const WRITTEN_AS_WORD: ReadonlySet<string> = new Set([
   'blank',
 ])
 
-const wordOf = (id: string, mode: 'preview' | 'final'): 'written' | 'refused' => (WRITTEN_AS_WORD.has(id) || mode === 'final' ? 'written' : 'refused')
+/** The starters a Word file refuses in either render, for a place they mark to sign, which says where on a PDF's page a signer signs (0071). */
+const SIGNED_ON_THE_PDF: ReadonlySet<string> = new Set(['flat-handover'])
+
+const wordOf = (id: string, mode: 'preview' | 'final'): 'written' | 'refused' =>
+  SIGNED_ON_THE_PDF.has(id) ? 'refused' : WRITTEN_AS_WORD.has(id) || mode === 'final' ? 'written' : 'refused'
 
 /**
  * What the Preview says once a starter's preview has printed: printed, and

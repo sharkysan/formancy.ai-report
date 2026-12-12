@@ -297,8 +297,10 @@ thread. The viewer keeps it with the PDF it was written beside, as the
 XML, so that Download Word gives the file of the render on the paper,
 under the starter's id. Where the writer refused, the link is not drawn
 and a note says why in the writer's own sentence, which is how a person
-learns that an e-invoice and a labelled preview have no Word file; a
-report with a QR code or an EPC QR code has one, the euro invoice among
+learns that an e-invoice, a labelled preview and a report that marks a
+place to sign, the flat handover among them
+([0073](../decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)),
+have no Word file; a report with a QR code or an EPC QR code has one, the euro invoice among
 them (0074), and so has one with a chart, the sales report among them
 (0076), and one paid by a QR-bill, the invoice and the payment reminder
 among them, its slip the file's last page (0075). A fault of the writer's, or a chunk
