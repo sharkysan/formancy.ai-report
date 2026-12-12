@@ -84,6 +84,18 @@ and a submission of that version read into it; its notes, which no page
 shows, list what it left out and assumed
 ([0045](decisions/0045-a-report-generated-from-a-formancy-form-is-a-deterministic-first-draft-and-what-it-left-out-is-listed.md)).
 
+![The flat handover starter, generated from a formancy form and finished by commands, page 2: under its running header, Wohnungsübergabe · Beispielweg 14, 3000 Bern · Seite 2, the bedroom's heading, Schlafzimmer, kept with its first two defects, the last room's defects, the overview photos two to a row under Fotos: 3, the tenant's signature drawn from the strokes the form collected, and under it a place for the owner to sign and one to date, Unterschrift Eigentümerin oder Eigentümer and Datum](images/starter-flat-handover.png)
+
+The flat handover is the draft generated from version 1 of a flat's
+handover form, finished by report-core's commands, which a test replays:
+its defects grouped by room, each room's heading kept with its first two,
+page 1's own header and a running one from page 2, and a place for the
+owner to sign and one to date under the tenant's signature. The tenant's
+mark is the drawing of the strokes the form collected and the photos are
+the bytes the host handed over, made in code; version 2, which renames
+the room, is reviewed on the PDF in the tests and not in the Studio
+([0073](decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
+
 ## The invoice in four languages, and the euro invoice from six countries
 
 The invoice comes in French, Italian and English too, the slip's headings

@@ -2583,5 +2583,113 @@
         ]
       }
     ]
+  },
+  {
+    "file": "starter-flat-handover.png",
+    "starter": "flat-handover",
+    "page": 2,
+    "scale": 1.25,
+    "sha256": "b3df148eb09b99da726e831a9dee84a646b0c1f93b4748b41328f58df3bae3a2",
+    "caption": "The flat handover starter, generated from a formancy form and finished by commands, page 2: under its running header, Wohnungsübergabe · Beispielweg 14, 3000 Bern · Seite 2, the bedroom's heading, Schlafzimmer, kept with its first two defects, the last room's defects, the overview photos two to a row under Fotos: 3, the tenant's signature drawn from the strokes the form collected, and under it a place for the owner to sign and one to date, Unterschrift Eigentümerin oder Eigentümer and Datum",
+    "lines": [
+      "Wohnungsübergabe · Beispielweg 14, 3000 Bern · Seite 2",
+      "Nr. Raum Beschreibung Dringlichkeit",
+      "Schlafzimmer",
+      "M-05 Schlafzimmer Wand vergilbt. Nur vermerkt",
+      "M-13 Schlafzimmer Fenstergriff lose, Fenster Normal",
+      "schliesst schlecht.",
+      "Wohnzimmer",
+      "M-03 Wohnzimmer Wasserfleck im Parkett. Dringend",
+      "M-08 Wohnzimmer Sechs Dübellöcher. Nur vermerkt",
+      "M-12 Wohnzimmer Rollladen klemmt. Normal",
+      "Fotos: 3",
+      "Unterschrift Mieterin oder Mieter:",
+      "Unterschrift Eigentümerin oder Eigentümer Datum",
+      "Bemerkungen: Die Wohnung wurde gereinigt übergeben. Die Mängel sind mit der Mieterin oder dem Mieter",
+      "besprochen.",
+      "2 / 2"
+    ],
+    "places": [
+      [
+        56.69,
+        57.71
+      ],
+      [
+        60.69,
+        75.71
+      ],
+      [
+        60.69,
+        91.02
+      ],
+      [
+        60.69,
+        108.15
+      ],
+      [
+        60.69,
+        123.2
+      ],
+      [
+        301.64,
+        133.75
+      ],
+      [
+        60.69,
+        149.05
+      ],
+      [
+        60.69,
+        166.18
+      ],
+      [
+        60.69,
+        181.23
+      ],
+      [
+        60.69,
+        196.28
+      ],
+      [
+        56.69,
+        209.45
+      ],
+      [
+        56.69,
+        573.57
+      ],
+      [
+        56.69,
+        688.54
+      ],
+      [
+        56.69,
+        700.26
+      ],
+      [
+        56.69,
+        711.98
+      ],
+      [
+        289.51,
+        776.85
+      ]
+    ],
+    "drawings": [
+      {
+        "box": [
+          56.69,
+          584.01,
+          180,
+          60
+        ],
+        "paints": [
+          "#000000"
+        ],
+        "paths": [
+          "stroke #000000 [70.22, 602.25, 152.94, 29.41]"
+        ]
+      }
+    ]
   }
 ]

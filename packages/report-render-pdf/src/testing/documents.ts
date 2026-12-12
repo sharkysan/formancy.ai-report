@@ -10,6 +10,7 @@ import {
   type ExpectedTable,
   type Fixture,
 } from '@formancy/report-corpus'
+import { imageHeader } from '@formancy/report-runtime'
 import type { Block, Image, Inline, Paragraph, ResolvedDocument, Table, TableColumn, TableRow, TextStyle } from '@formancy/report-runtime'
 
 /**
@@ -190,9 +191,22 @@ export function expectation(document: ResolvedDocument, stated: Stated): Expecta
   }
 }
 
-/** The images among `blocks`, in document order: an SVG drawn as vectors, any other as an image. */
+/**
+ * The images among `blocks`, in document order: an SVG drawn as vectors,
+ * any other as an image, a PNG or a JPEG drawn `contain` in a box of other
+ * proportions at the size the renderer draws it, from the size
+ * report-spec's `imageHeader` reads, as the corpus's expectation has it
+ * (0070).
+ */
 function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
-  const expected = ({ asset, width, height }: Image): ExpectedImage => ({ kind: asset.mediaType === 'image/svg+xml' ? 'vector' : 'raster', width, height })
+  const expected = ({ asset, width, height, fit }: Image): ExpectedImage => {
+    if (asset.mediaType === 'image/svg+xml') return { kind: 'vector', width, height }
+    const header = fit === 'contain' ? imageHeader(asset.bytes) : undefined
+    if (header === undefined || !header.ok) return { kind: 'raster', width, height }
+    const scale = Math.min(width / header.width, height / header.height)
+    const drawn = { width: header.width * scale, height: header.height * scale }
+    return { kind: 'raster', width, height, ...(drawn.width === width && drawn.height === height ? {} : { drawn }) }
+  }
   return flatten(blocks).flatMap((block) => (block.kind === 'image' ? [expected(block)] : []))
 }
 
