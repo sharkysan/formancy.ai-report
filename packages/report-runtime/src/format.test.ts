@@ -317,7 +317,8 @@ describe('a narrow no-break space Intl writes (0092)', () => {
   // Roboto, the renderer's own face, has no glyph for U+202F, and the
   // renderer refuses a character its face lacks: a French invoice of a
   // thousand euro or more was refused whole, in Node and in a browser.
-  // U+00A0 is in every face the product ships, and parts no word either.
+  // U+00A0 is in every face the product ships, and offers pdfmake no
+  // break, as U+202F offers none.
   test('prints as a no-break space in a French number, amount and percentage of a thousand or more', () => {
     expect(['\u202f', '\u00a0']).toContain(FRENCH_GROUP)
     const fr = formatter('fr-FR')
@@ -342,12 +343,16 @@ describe('a narrow no-break space Intl writes (0092)', () => {
     }
   })
 
-  // V8 writes U+0020 where ICU writes U+202F in a time's text, in format
+  // V8 writes U+0020 where ICU writes U+202F in a date's text, in format
   // alone: its formatToParts hands ICU's text on, as an engine that does
-  // not replace it would, en-US's "9:41 AM" with U+202F before the AM.
-  // Such an engine is stood in for by formatToParts, so that a date and
-  // time is held to the rule an amount is held to.
-  test('prints as a no-break space in a date and time, where the engine writes one there', () => {
+  // not replace it would -- en-US's "9:41 AM" with U+202F before the AM,
+  // and Russian's date with U+202F between its year and "г.". Such an
+  // engine is stood in for by formatToParts, so that a date, and a date
+  // and time, is held to the rule an amount is held to. On 12 December
+  // 2026 ICU 78.3 wrote U+202F in both; an ICU that writes none there
+  // fails the first expectation, as the case would then hold nothing of
+  // the rule, until a tag that writes one stands in.
+  test('prints as a no-break space in a date, and in a date and time, where the engine writes one there', () => {
     const own = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format') as PropertyDescriptor
     Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', {
       configurable: true,
@@ -359,10 +364,15 @@ describe('a narrow no-break space Intl writes (0092)', () => {
       },
     })
     try {
-      const value: TypedValue = { type: 'datetime', value: '2026-01-31T09:41:00' }
-      const unreplaced = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 31, 9, 41))
-      expect(unreplaced).toBe('1/31/26, 9:41\u202fAM')
-      expect(text(formatter('en-US').format(value, date('short')))).toBe('1/31/26, 9:41\u00a0AM')
+      const cases = [
+        { locale: 'en-US', value: { type: 'datetime', value: '2026-01-31T09:41:00' }, style: 'short', time: { timeStyle: 'short' } },
+        { locale: 'ru', value: { type: 'date', value: '2026-01-31' }, style: 'medium', time: {} },
+      ] as const
+      for (const { locale, value, style, time } of cases) {
+        const unreplaced = new Intl.DateTimeFormat(locale, { dateStyle: style, ...time, timeZone: 'UTC' }).format(Date.UTC(2026, 0, 31, 9, 41))
+        expect(unreplaced, locale).toContain('\u202f')
+        expect(text(formatter(locale).format(value, date(style))), locale).toBe(unreplaced.replaceAll('\u202f', '\u00a0'))
+      }
     } finally {
       Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', own)
     }

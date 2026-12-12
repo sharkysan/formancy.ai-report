@@ -22,9 +22,10 @@
  *   Intl writes -- French groups its thousands with one since CLDR 34 --
  *   prints as a no-break space, U+00A0, in every locale and every kind of
  *   value (0092): Roboto, the renderer's own face, has no glyph for U+202F,
- *   and U+00A0 is in every face the product ships and parts no word
- *   either. A text the data or the author wrote is theirs, and keeps every
- *   character it holds.
+ *   and U+00A0 is in every face the product ships, and offers pdfmake no
+ *   break, as U+202F offers none, so that an amount breaks only where a
+ *   word wider than its line breaks. A text the data or the author wrote
+ *   is theirs, and keeps every character it holds.
  * - **Dates have no zone.** A date, and a date and time without a zone, are
  *   formatted in UTC from their own fields, so 2026-01-01 is the first of
  *   January wherever the report renders. Only an instant is shown in a zone,
