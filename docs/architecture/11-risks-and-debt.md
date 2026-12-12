@@ -237,6 +237,24 @@ service's tab needs, so `MIN_SIGNING_PLACE` and the builders' default box
 are chosen; and no e-invoice variant draws one, since a place beside an
 e-invoice is refused.
 
+### An envelope nothing here has sent
+
+`@formancy/report-signing` writes the body a signing service takes, as
+its public documentation and one commit of its OpenAPI file say, and no
+test sends it: no account is opened and the service is never contacted
+([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+Whether the service accepts it, where it draws each tab within its place,
+and what it does to the PDF are unknown until the owner's check by hand
+in the service's developer environment, which 0072 places before the
+release that ships the writer. The excerpt the writer's shapes are held
+to keeps no description, and its licence's notice was not fetched with
+it: the MIT notice of the repository it was cut from is to be copied
+beside it, word for word, before the branch merges. A change to the API
+is noticed only when a person reads it again and moves the excerpt.
+Character counts are the writer's, in UTF-16 code units, the email rule
+and the routing order's bound are its own, and the whole PDF, every name
+it prints, goes to the service to be kept where the host's account is.
+
 ### A raised run makes no room of its own, and a lowered one spaces its line
 
 pdfmake lays a line out as though such a run stood on it, and moves the

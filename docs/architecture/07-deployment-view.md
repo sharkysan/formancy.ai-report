@@ -24,6 +24,16 @@ no service of its own; the install gate's `mcp` host launches it from the
 packed tarball through the SDK's stdio client
 ([0088](../decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)).
 
+One published package writes for a third party's service and reaches it
+from nowhere: `@formancy/report-signing` writes the envelope a signing
+service takes, and the host posts it to the service's API with its own
+account, its own token and its own base URI, from its own process. No
+account of Report's, no key and no address is deployed or published with
+it; its tarball carries its built files, its README and its licence files and
+not the excerpt of the service's OpenAPI file its tests read, which the
+install gate's `packed-files.mjs` holds
+([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+
 No container image is published. The container gate builds the server's
 image from each checkout and runs it, and what the release report says of
 that image is labelled the gate's; publishing it, signed by its digest, is

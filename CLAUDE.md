@@ -361,6 +361,33 @@ once or a rule drawn otherwise than a place's refused as `unsupported`,
 on the PDF, `placesDrawn` among `verify`'s checks; and the Word writer
 refuses a place as `unsupported`, naming it
 ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+`@formancy/report-signing` writes that result as an envelope definition
+for the Docusign™ eSignature REST API v2.1, which the host posts with its
+own account: `envelopeDefinition`, in `envelope-definition.ts`, on
+report-spec alone, takes the render by a type of its own, `RenderWithPlaces`
+(`render.ts`), and gives the request's JSON text -- one document, the PDF
+in base64 (`base64.ts`, ES2023's library alone); a signer for each role a
+place names, numbered in the order of its first place; a Sign Here or a
+Date Signed tab for each place by its mark, at its page and its box's
+corner rounded to whole points, labelled by its id -- or throws a
+`SigningRefusal` of `SIGNING_REFUSAL_CODES`, whose message names a role
+and a limit and quotes nothing of the host's: no place, a PDF whose
+SHA-256 is not the render's digest, a role and its signers out of step, a
+text past the API's bound in UTF-16 code units (`texts.ts`), an email,
+a routing order, more than `MAX_SIGNERS` and a body past
+`MAX_ENVELOPE_BYTES` (`envelope-definition-limits.ts`), its size reckoned
+before the PDF is hashed or encoded. It sends nothing and holds no
+account, token or address. `openapi.test.ts` holds every property it
+writes to an excerpt of the service's OpenAPI file at one commit, by that
+file's digest, kept in `fixtures/openapi/` outside the manifest's
+`files`; the install gate's `signing` host holds the writer with
+report-spec alone and neither Node's types nor the DOM's, its
+`packed-files.mjs` the tarball to its manifest, README, licence files and
+`dist/`, and the Node host writes the envelope of a render the packed
+renderer drew (`envelope-definition.ts`); nothing here has sent one. The
+product pages do not name the service, and the mark is written as 0072's
+"The name and the words" says
+([0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
 A report may be written in several languages: its own `locale` and the
 `translations` beside it, each a language's words keyed by their exact
 text in the report's own and the expressions that print words keyed by
@@ -889,7 +916,11 @@ before it:
    Beside it, `report-render-docx` -- the Word writer, on the runtime,
    fflate and pako alone, never on the renderer: the same resolved input,
    a Word file out or a refusal; no framework, no Node, no DOM, no network
-   (0068).
+   (0068). After it, `report-signing` -- the envelope writer, on
+   report-spec alone, never on the renderer whose result it takes by a
+   type of its own: a final render and its places in, the JSON body a
+   signing service takes out or a refusal; no framework, no Node, no DOM,
+   no network, no credential (0072).
 6. `report-server-core` / `report-server` / `report-client` -- built: who
    may do what, a server that knows who is asking (0046) and keeps a
    template's draft and its images, and the client a host asks it with

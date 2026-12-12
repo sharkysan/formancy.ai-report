@@ -9,41 +9,76 @@
   still, for a workbook's export. It writes what
   [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)
   reports, and stands beside the roadmap's signed PDF, which it leaves
-  where it is.
+  where it is. Built on 12 December 2026: what the build read where this
+  record was silent, and the details it read otherwise, are under *What
+  the build read*, at the end of the decision.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
-- **Verified by:** written at design, before the code. Each test below is
-  to be written first and watched failing. This list is then rewritten
-  with what was seen, as 0066's is.
-  - **The writer.** The new package's `envelope-definition.test.ts`:
-    - Each part is written as this record says.
-    - Every position is the place's corner rounded to whole points.
-    - There is one recipient per role, numbered from 1 in the order of
-      the role's first place.
-    - Each refusal below is tested. Its message names a role and a limit,
-      and never a name, an address or an id of the host's.
-    - Every character count is in UTF-16 code units, at 100 and at 101,
-      and an astral character counts two.
-    - A `routingOrder` of `"1"` and `"100"` is written. `"0"`, `"01"`,
-      `"101"` and `" 1"` are refused.
-    - A body of exactly 35,651,584 bytes is written, and one byte more is
-      refused.
-  - **The API's shapes.** `openapi.test.ts`: every property the writer
-    writes is a property of its definition in the pinned excerpt of the
-    service's OpenAPI file, of the type the excerpt states. The excerpt is
-    held to the digest of the file it was cut from.
+- **Verified by:** each test below was written before the code it holds
+  and watched failing on 12 December 2026, under Node 24 on Windows 11.
+  - **The writer.** The new package's `src/envelope-definition.test.ts`:
+    each part of a lease's envelope exactly, three places of two roles on
+    two pages, and the message and the `clientUserId` left out where not
+    given; every corner rounded to the nearest whole point, half a point
+    up and just under it down, at the page's origin and its far corner;
+    one recipient per role numbered from 1 in the order of the role's
+    first place, a later role's place before an earlier role's second
+    among them, and a role that only dates given no Sign Here list; the body JSON text whose one document decodes to the very
+    bytes, at each length modulo three and at 100,003 bytes; each bound,
+    a name, an email, a `clientUserId`, a subject and a message, written
+    at itself and refused one past it, counted in UTF-16 code units, an
+    astral character counting two; a `routingOrder` of `"1"`, `"37"` and
+    `"100"` written and `"0"`, `"01"`, `"101"`, `" 1"`, `"1 "`, `"1.0"`,
+    `"-1"`, `"+1"`, `""`, `"1e2"` and an Arabic-Indic one refused; every
+    refusal below by its code, its message naming a role and a limit and
+    quoting none of the host's names, addresses, ids, texts or places'
+    ids; and a body of exactly 35,651,584 bytes written and one byte more
+    refused, its subject holding a character of each UTF-8 length past
+    one byte. Against a writer that threw, 45 of its 46 cases failed, all
+    but the excerpt's source. Each was then broken on purpose and
+    watched failing: positions truncated rather than rounded failed the
+    parts and the rounding; lengths counted in code points failed the
+    five bounds; a bound one byte higher failed the body's; a piece of
+    base64 one byte off a multiple of three failed the very bytes and the
+    body; a message quoting the value failed the five bounds; an astral
+    character counted as three bytes of UTF-8 failed the body's; and an
+    empty Sign Here list written failed the recipients'.
+  - **The API's shapes.** `src/openapi.test.ts` holds the excerpt in
+    `fixtures/openapi/` to its source, the repository, the commit, the
+    file and its SHA-256 named under *What the service takes*, its
+    Swagger version, its `info.version`, its host and its base path, and
+    to the create route's body being an `envelopeDefinition`; every
+    property the writer writes, walked from the lease's envelope through
+    the excerpt's `$ref`s, a property of its definition of the type the
+    excerpt states, the excerpt holding those properties and no other;
+    and a body of five wrong shapes found, each at its path. It failed
+    on a digest changed by one character.
   - **The install gate.**
-    - **A host of its own**, `signing`, as the client has one. It holds
-      the packed writer and report-spec and nothing else. It is
-      type-checked with neither Node's nor the DOM's types, with
-      `skipLibCheck` off, and bundled for a browser.
-    - **The Node host, end to end.** A report with two signers is
-      rendered with its places through the packed renderer. Its envelope
-      is written by the packed writer and parsed. Its document decodes to
-      the very PDF bytes, and its positions are the places'.
-    - **The tarball.** The packed tarball holds no file of the excerpt.
-    - **The guide's section** is compiled and run, as 0015 holds the
-      guide.
+    - **A host of its own**, `signing`, holding the packed writer and
+      report-spec and nothing else, type-checked with ES2023's library
+      alone, neither Node's types nor the DOM's, `skipLibCheck` off,
+      everything it exports bundled for a browser
+      (`scripts/install-fixture/signing.ts`); `scripts/install-hosts.test.mjs`
+      holds its plan, and four of its cases failed before the host was
+      planned.
+    - **The Node host, end to end**, `scripts/install-fixture/envelope-definition.ts`:
+      0071's lease of two signers drawn through the packed
+      `renderPdfWithPlaces`, its result passed as the writer's
+      `RenderWithPlaces` with `skipLibCheck` off, its envelope written by
+      the packed writer and parsed, its one document decoded to the very
+      bytes and each tab at its place's page and rounded corner under the
+      signer given for its role, and its preview refused as `no-place`,
+      quoting no signer.
+    - **The tarball.** The `signing` host's last step,
+      `scripts/install-fixture/packed-files.mjs`, fails a tarball holding
+      any file beside its manifest, its README, its licence files and its
+      `dist/`. It was watched failing on the gate's first run, when the
+      licence files had not been copied in, and on the package packed
+      with `fixtures` added to its `files`, naming both files of the
+      excerpt.
+    - **The guide's section 8**, the quotation accepted by two signers
+      and its envelope written, is compiled with section 2's program and
+      run, its three lines held, as 0015 holds the guide.
 
 ## Context
 
@@ -276,6 +311,67 @@ and unchanged.
 
 Whether one render may be both is that record's to decide.
 
+**What the build read.** Where this record was silent the build took the
+reading that refuses. Where it read a detail otherwise than the record
+-- the excerpt's notice above all -- it says why. The writer's details
+are held by `envelope-definition.test.ts`, the excerpt's by
+`openapi.test.ts`, the tarball's by `packed-files.mjs` and the guide's by
+the install gate; the notice and the mark are held by review.
+
+- **Refusals the record did not list.** A document name that is empty,
+  and any text the host gives that is no string or holds a lone
+  surrogate, are `invalid-text`: a lone surrogate has no UTF-8, so the
+  body's bytes could not be counted. A place no final render reports is
+  `invalid-place` -- a signer that is no field key, an id that is no
+  identifier or another place's, a mark of neither kind, a page that is
+  no whole number from 1, a corner off the page's top or left or no
+  number -- since the render is a type a host may build by hand. A key of
+  `signers` that is no field key is `unmatched-role`, and its message does
+  not quote it, which may be a person's name.
+- **report-spec for more than `assetDigest`.** The place's role, id and
+  mark are held by report-spec's own `isFieldKey`, `isIdentifier` and
+  `SIGNING_MARKS`, the rules the format holds them to, not copies.
+- **The shapes the record left open.** `signers` is keyed by role, each
+  `{ name, email, routingOrder, clientUserId? }`. A refusal is a
+  `SigningRefusal`, its `code` one of `SIGNING_REFUSAL_CODES`: `no-place`,
+  `other-pdf`, `invalid-place`, `unmatched-role`, `invalid-text`,
+  `invalid-email`, `invalid-routing-order`, `invalid-status`,
+  `too-many-signers` and `too-large`. The bounds are exported,
+  `MAX_ROUTING_ORDER` among them as the rule chosen here. A role with no
+  place of one mark has no list of that mark's tabs, rather than an empty
+  one; an empty message is written, since the API bounds it and does not
+  require it.
+- **The order of the checks.** The status, the texts, the places, the
+  signers, then the body's size, reckoned from the PDF's length, then the
+  PDF's digest, and only then the base64. A PDF too large is refused
+  without being hashed or encoded, so one that is also another render's
+  is said to be `too-large`.
+- **The excerpt keeps no description.** It holds the create route's
+  operation and body parameter and, of each definition the writer
+  writes, the schema of each property it writes, without the
+  description, which `openapi.test.ts` does not read.
+- **The MIT notice was not fetched.** The build fetched the one file this
+  record names, at its commit, over HTTPS, and checked its SHA-256; the
+  file states no licence of its own, and the repository's licence file
+  is a second file, which the build did not fetch and did not write from
+  memory. `fixtures/openapi/NOTICE` says where the excerpt was cut from,
+  by commit and digest, and that the notice is to be copied beside it
+  word for word, from that commit, before this branch merges.
+- **The mark is written with ™**, in both READMEs, the guide, the
+  changelog and CLAUDE.md, each once with its generic term and the
+  legend beside the READMEs' and the guide's: the registration was not
+  checked in the USPTO's own records, since the build sent nothing but
+  the one request. The product pages do not name the service, as *Left
+  to the user* recommends, and the architecture names it nowhere.
+- **The tarball is held by a list of what it may hold**, its manifest,
+  its README, its licence files and its `dist/`, rather than by the
+  excerpt's names, so that a file of the excerpt moved or renamed fails
+  too.
+- **The guide prints who signs where, not where.** Section 8's lines are
+  each recipient's turn and its tabs' labels; a tab's position follows
+  the quotation's layout, which the Node host holds to the places
+  instead.
+
 ## Consequences
 
 **What it buys.**
@@ -323,9 +419,15 @@ Whether one render may be both is that record's to decide.
 - **A PDF of about 26 MB at most.** Base64 inside JSON reaches the
   request's bound there. A host with a larger document sends it another
   way, which the writer does not write.
-- **Time and memory are not measured.** Hashing a PDF of 26 MB, encoding
-  it as base64 and holding the 35 MB string, in plain JavaScript, is
-  measured when the code is, and written then with how.
+- **Time and memory, measured.** Writing the body of a PDF of
+  26,738,262 bytes, the largest under the bound, took about 0.5 s, of
+  which hashing it about 0.18 s, and held about 100 MiB more on the
+  heap while it ran: Node 24.21 on Windows 11, an x64 desktop, three runs
+  of `envelopeDefinition` from the built package on 12 December 2026,
+  `process.memoryUsage()` around each after a forced collection. An
+  encoder that spread each piece's codes into `String.fromCharCode` took
+  1.1 s; the one built hands them over as they are. A browser was not
+  measured.
 - **Character counts are Report's.** They are in UTF-16 code units, which
   may refuse a name the service would take.
 - **A new published package.** It needs its install host, its row in the

@@ -10,6 +10,40 @@ later.
 
 ## Unreleased
 
+**A final render and the places it reports are written as an envelope
+definition for the Docusign™ eSignature REST API v2.1, which your
+application sends with its own account**
+([0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
+A host that signs through the service had to say, in the service's own
+units, origin and limits, what 0071's places say, and each host would have
+written that itself. A new published package, `@formancy/report-signing`,
+on report-spec alone, with no framework, no Node, no DOM, no network and
+no credential, has one function, `envelopeDefinition({ render, signers,
+documentName, emailSubject, emailBlurb?, status })`, which takes
+`renderPdfWithPlaces`' result by a type of its own and gives the JSON body
+of the request that creates an envelope: the PDF in base64 as its one
+document; one signer for each role a place names, numbered in the order of
+the role's first place, the person your application gives for it; a Sign
+Here tab for each signature place and a Date Signed tab for each date
+place, at its page and its box's top-left corner rounded to the nearest
+whole point, labelled by its id; and the status you say every time,
+`created` or `sent`. It refuses a render with no place, a preview among
+them, a PDF whose SHA-256 is not the render's digest, a role and its
+signers out of step, a text past the API's bound in UTF-16 code units,
+an email that is not one `@` between two parts, a routing order that is
+no whole number from 1 to 100, more than 100 signers and a body past
+35,651,584 bytes, a PDF of about 26 MB, each as a `SigningRefusal` whose
+message names a role and a limit and none of your names, addresses or
+ids. It sends nothing. Every property it writes is held to an excerpt of
+the service's OpenAPI file at one commit, by the digest of that file, in
+its tests and never in its tarball; nothing here has sent an envelope,
+and whether the service accepts one is a check by hand before the release
+that ships the package. The install gate has a host of its own for it,
+with report-spec alone and neither Node's types nor the DOM's, and writes
+the envelope of a render the packed renderer drew in the Node host; the
+guide's section 8 writes the quotation's. Docusign is a trademark of
+Docusign, Inc., which does not sponsor or endorse Formancy Report.
+
 **A report marks where each signer signs and dates, and the renderer says
 where each place landed on the PDF it drew**
 ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
