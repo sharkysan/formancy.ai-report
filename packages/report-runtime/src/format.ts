@@ -18,6 +18,13 @@
  *   one such difference, and `format.test.ts` reads it from the engine -- so
  *   the same report can print differently on two engines. That is the cost
  *   of not carrying a locale database here.
+ * - **But for one character.** Every narrow no-break space, U+202F, that
+ *   Intl writes -- French groups its thousands with one since CLDR 34 --
+ *   prints as a no-break space, U+00A0, in every locale and every kind of
+ *   value (0092): Roboto, the renderer's own face, has no glyph for U+202F,
+ *   and U+00A0 is in every face the product ships and parts no word
+ *   either. A text the data or the author wrote is theirs, and keeps every
+ *   character it holds.
  * - **Dates have no zone.** A date, and a date and time without a zone, are
  *   formatted in UTC from their own fields, so 2026-01-01 is the first of
  *   January wherever the report renders. Only an instant is shown in a zone,
@@ -97,6 +104,9 @@ export interface Formatter {
 
 /** Whether `digits`, a number as `decimalToString` writes it, has more integer digits than Intl prints: it would print them as infinity. */
 const tooManyDigits = (digits: string): boolean => digits.replace(/^-/, '').split('.')[0]!.length > MAX_FORMATTED_DIGITS
+
+/** What Intl wrote, as it prints: each narrow no-break space, which Roboto has no glyph for, a no-break space (0092). */
+const printed = (intl: string): string => intl.replaceAll('\u202f', '\u00a0')
 
 /** A count of places as a message says it: "1 place", "3 places". */
 const placesOf = (count: number): string => `${count} ${count === 1 ? 'place' : 'places'}`
@@ -255,7 +265,7 @@ class LocaleFormatter implements Formatter {
       return refused('number-too-large', `a share of more than ${MAX_FORMATTED_DIGITS} integer digits, which Intl would print as infinity`)
     }
     const options: Intl.NumberFormatOptions = { style: 'percent', minimumFractionDigits: places, maximumFractionDigits: places }
-    return { ok: true, text: kept(this.#numbers, options, () => new Intl.NumberFormat(this.locale, options)).format(digits) }
+    return { ok: true, text: printed(kept(this.#numbers, options, () => new Intl.NumberFormat(this.locale, options)).format(digits)) }
   }
 
   #transformed(text: string, transform: TextTransform | undefined): string {
@@ -280,7 +290,7 @@ class LocaleFormatter implements Formatter {
       maximumFractionDigits: format.scale,
       ...(currency === undefined ? { useGrouping: format.kind === 'number' && !format.grouping ? false : 'auto' } : { style: 'currency', currency }),
     }
-    return { ok: true, text: kept(this.#numbers, options, () => new Intl.NumberFormat(this.locale, options)).format(rounded) }
+    return { ok: true, text: printed(kept(this.#numbers, options, () => new Intl.NumberFormat(this.locale, options)).format(rounded)) }
   }
 
   #date(value: TypedValue, style: DateStyle): Formatted {
@@ -292,7 +302,7 @@ class LocaleFormatter implements Formatter {
       ...(moment.time ? { timeStyle: TIME_STYLE[style] } : {}),
       timeZone: moment.zoned ? this.timeZone : 'UTC',
     }
-    return { ok: true, text: kept(this.#dates, options, () => new Intl.DateTimeFormat(this.locale, options)).format(moment.epochMs) }
+    return { ok: true, text: printed(kept(this.#dates, options, () => new Intl.DateTimeFormat(this.locale, options)).format(moment.epochMs)) }
   }
 }
 

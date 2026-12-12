@@ -93,9 +93,9 @@ describe('currencies', () => {
   // A currency comes from the format, or from a field or a parameter that
   // holds an ISO 4217 code, per report-spec.
   test('take the code from the format', () => {
-    expect(text(formatter('de-CH').format(decimal('1234.5'), currency('CHF')))).toBe(`CHF 1${SWISS_GROUP}234.50`)
+    expect(text(formatter('de-CH').format(decimal('1234.5'), currency('CHF')))).toBe(`CHF\u00a01${SWISS_GROUP}234.50`)
     expect(text(formatter('de-CH').format(decimal('-1234.5'), currency('CHF')))).toBe(`CHF-1${SWISS_GROUP}234.50`)
-    expect(text(formatter('de-DE').format(decimal('1234.5'), currency('EUR')))).toBe('1.234,50 €')
+    expect(text(formatter('de-DE').format(decimal('1234.5'), currency('EUR')))).toBe('1.234,50\u00a0€')
   })
 
   // The format's scale decides the places, not the currency's minor unit:
@@ -116,7 +116,7 @@ describe('currencies', () => {
     const en = formatter('en')
     expect(text(en.format(decimal('1'), fromHeader, { header }))).toBe('€1.00')
     expect(text(en.format(decimal('1'), fromRow, { row }))).toBe('$1.00')
-    expect(text(en.format(decimal('1'), fromParameter, { params: { currency: 'CHF' } }))).toBe('CHF 1.00')
+    expect(text(en.format(decimal('1'), fromParameter, { params: { currency: 'CHF' } }))).toBe('CHF\u00a01.00')
   })
 
   // An amount whose currency has no value would print as a bare number that
@@ -279,6 +279,104 @@ describe('createFormatter', () => {
   // render records them (plan 14).
   test('keeps the locale and the zone it was made for', () => {
     expect(formatter('fr-CH', 'Europe/Zurich')).toMatchObject({ locale: 'fr-CH', timeZone: 'Europe/Zurich' })
+  })
+})
+
+/**
+ * The mark French groups digits with is the engine's ICU's too: U+202F,
+ * the narrow no-break space, since CLDR 34, and U+00A0, the no-break
+ * space, before it. On 12 December 2026 Node 24.21 with ICU 78.3 wrote
+ * U+202F here, as Chromium 156 does for fr-CH too, where that Node writes
+ * an apostrophe. Read from the engine and held to one of those two: the
+ * formatter prints U+00A0 for either (0092).
+ */
+const FRENCH_GROUP = new Intl.NumberFormat('fr-FR').formatToParts(1234).find((part) => part.type === 'group')?.value as string
+
+/** The Intl options `format.ts` formats each kind of value with, to read what the engine itself writes. */
+const ENGINE_FORMATS: readonly (readonly [string, Format, (locale: string) => string])[] = [
+  ['a number', number(2), (locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format('1234567.89')],
+  [
+    'an amount',
+    currency('EUR'),
+    (locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, style: 'currency', currency: 'EUR' }).format('1234567.89'),
+  ],
+  ...(['short', 'medium', 'long'] as const).map(
+    (style) =>
+      [
+        `a ${style} date and time`,
+        date(style),
+        (locale: string) =>
+          new Intl.DateTimeFormat(locale, { dateStyle: style, timeStyle: style === 'short' ? 'short' : 'medium', timeZone: 'UTC' }).format(
+            Date.UTC(2026, 0, 31, 9, 41, 7),
+          ),
+      ] as const,
+  ),
+]
+
+describe('a narrow no-break space Intl writes (0092)', () => {
+  // Roboto, the renderer's own face, has no glyph for U+202F, and the
+  // renderer refuses a character its face lacks: a French invoice of a
+  // thousand euro or more was refused whole, in Node and in a browser.
+  // U+00A0 is in every face the product ships, and parts no word either.
+  test('prints as a no-break space in a French number, amount and percentage of a thousand or more', () => {
+    expect(['\u202f', '\u00a0']).toContain(FRENCH_GROUP)
+    const fr = formatter('fr-FR')
+    expect(text(fr.format(decimal('1234567.89'), number(2)))).toBe('1\u00a0234\u00a0567,89')
+    expect(text(fr.format(decimal('1234.5'), currency('EUR')))).toBe('1\u00a0234,50\u00a0€')
+    expect(text(fr.percent(decimalFromString('12.500'), 1))).toBe('1\u00a0250,0\u00a0%')
+    expect(text(formatter('fr-BE').format(integer(-1000n), currency('EUR', 0)))).toBe('-1\u00a0000\u00a0€')
+  })
+
+  // The rule is one character, in every locale: a formatter that wrote
+  // anything else of its own -- a space for the narrow one, a grouping
+  // mark taken out, a locale's apostrophe changed -- would print another
+  // text than the engine's, which the report's readers expect. fr-CH
+  // groups with an apostrophe under Node and with U+202F in Chromium, and
+  // en-FR with U+202F in both; de-CH and en-US are what no rule touches.
+  test.each(ENGINE_FORMATS)('prints %s as the engine writes it, but for U+202F', (_kind, format, engine) => {
+    const value: TypedValue = format.kind === 'date' ? { type: 'datetime', value: '2026-01-31T09:41:07' } : decimal('1234567.89')
+    for (const locale of ['fr-FR', 'fr-BE', 'fr-CH', 'fr-CA', 'en-FR', 'de-CH', 'en-US']) {
+      const printed = text(formatter(locale).format(value, format))
+      expect(printed, locale).toBe(engine(locale).replaceAll('\u202f', '\u00a0'))
+      expect(printed, locale).not.toContain('\u202f')
+    }
+  })
+
+  // V8 writes U+0020 where ICU writes U+202F in a time's text, in format
+  // alone: its formatToParts hands ICU's text on, as an engine that does
+  // not replace it would, en-US's "9:41 AM" with U+202F before the AM.
+  // Such an engine is stood in for by formatToParts, so that a date and
+  // time is held to the rule an amount is held to.
+  test('prints as a no-break space in a date and time, where the engine writes one there', () => {
+    const own = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format') as PropertyDescriptor
+    Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', {
+      configurable: true,
+      get(this: Intl.DateTimeFormat) {
+        return (moment?: Date | number) =>
+          this.formatToParts(moment)
+            .map((part) => part.value)
+            .join('')
+      },
+    })
+    try {
+      const value: TypedValue = { type: 'datetime', value: '2026-01-31T09:41:00' }
+      const unreplaced = new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 31, 9, 41))
+      expect(unreplaced).toBe('1/31/26, 9:41\u202fAM')
+      expect(text(formatter('en-US').format(value, date('short')))).toBe('1/31/26, 9:41\u00a0AM')
+    } finally {
+      Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', own)
+    }
+  })
+
+  // What the data or the author wrote is theirs, and the renderer holds it
+  // to its face: a U+202F typed into a field's text prints as typed, under
+  // a text format or none, and is refused where its face has no glyph.
+  test('is kept where the data wrote it, under a text format or none', () => {
+    const typed: TypedValue = { type: 'string', value: 'Total\u202f: 1\u202f000' }
+    const fr = formatter('fr-FR')
+    expect(text(fr.format(typed, undefined))).toBe('Total\u202f: 1\u202f000')
+    expect(text(fr.format(typed, { kind: 'text' }))).toBe('Total\u202f: 1\u202f000')
+    expect(text(fr.format(typed, { kind: 'text', transform: 'upper' }))).toBe('TOTAL\u202f: 1\u202f000')
   })
 })
 

@@ -147,6 +147,34 @@ describe('text', () => {
     })
   })
 
+  // A French amount's thousands print parted by U+00A0, which every face
+  // the product ships draws, where Intl writes U+202F, which Roboto does
+  // not (0092); the narrow space the author typed before a colon, and the
+  // one the data holds, are theirs and print as written, held to their
+  // face by the renderer as every character is.
+  test('prints the no-break space for the narrow one Intl writes, and keeps the one the author or the data wrote', () => {
+    const report: ReportDefinition = {
+      ...probe(
+        body({
+          id: 'total',
+          kind: 'text',
+          content: [
+            { kind: 'text', text: 'Total\u202f: ' },
+            { kind: 'field', field: header('amount'), format: { kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 } },
+            { kind: 'field', field: header('customer') },
+          ],
+        }),
+      ),
+      locale: 'fr-FR',
+    }
+    const outcome = resolveReport(report, data({ customer: ' Muster\u202fAG' }), OPTIONS)
+    if (!outcome.ok) throw new Error(outcome.errors.map((error) => error.code).join())
+    expect(outcome.document.body[0]).toEqual({
+      kind: 'paragraph',
+      runs: [{ text: 'Total\u202f: ' }, { text: '1\u00a0234,50\u00a0€' }, { text: ' Muster\u202fAG' }],
+    })
+  })
+
   // Only the engine knows the page a line falls on, so a page counter stays
   // a field the renderer fills in.
   test('keeps a page counter a field, in the page footer', () => {
