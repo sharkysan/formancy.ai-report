@@ -110,6 +110,10 @@ component_management:
       name: packages/report-server-core
       paths:
         - packages/report-server-core/**
+    - component_id: report-signing
+      name: packages/report-signing
+      paths:
+        - packages/report-signing/**
     - component_id: report-spec
       name: packages/report-spec
       paths:

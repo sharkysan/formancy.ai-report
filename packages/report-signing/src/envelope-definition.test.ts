@@ -1,0 +1,429 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, test } from 'vitest'
+import { envelopeDefinition, MAX_ENVELOPE_BYTES, SigningRefusal } from './index.js'
+import type { EnvelopeDefinitionInput, EnvelopeSigner, RenderWithPlaces, ReportedPlace, SigningRefusalCode } from './index.js'
+
+/**
+ * The envelope definition (0072): a final render and the places it
+ * reports, written as the body of the service's create-envelope request,
+ * or refused whole. The renders here are typed by hand, as the renderer
+ * reports a render (0071), and named by the SHA-256 Node's crypto computes,
+ * a hash that is not the writer's; the install gate writes one of a render
+ * the packed renderer drew. What the service does with the body is not
+ * tested anywhere: no account is asked.
+ */
+
+const sha256 = (bytes: Uint8Array): string => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+
+/** A PDF's bytes as far as the writer reads them: bytes it encodes, named by their digest. */
+const PDF = new TextEncoder().encode('%PDF-1.7\n% a lease of two pages\n%%EOF\n')
+
+const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: number, left: number, top: number): ReportedPlace => ({
+  id,
+  signer,
+  mark,
+  page,
+  box: { left, top },
+})
+
+const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF): RenderWithPlaces => ({ pdf, places, digest: sha256(pdf) })
+
+/** A lease the landlord signs and dates and the tenant signs, its places as the renderer reports them: by page, then top, then left. */
+const LEASE = rendered([
+  place('landlord-signs', 'landlord', 'signature', 1, 56.69, 700.5),
+  place('tenant-signs', 'tenant', 'signature', 1, 300.31, 700.5),
+  place('landlord-dates', 'landlord', 'date', 2, 56.69, 100.49),
+])
+
+const LANDLORD: EnvelopeSigner = { name: 'Anna Vermieterin', email: 'anna@landlord.example', routingOrder: '1', clientUserId: 'landlord-7f3a' }
+const TENANT: EnvelopeSigner = { name: 'Ben Mieter', email: 'ben@tenant.example', routingOrder: '2' }
+
+const INPUT: EnvelopeDefinitionInput = {
+  render: LEASE,
+  signers: { landlord: LANDLORD, tenant: TENANT },
+  documentName: 'Lease, flat 3B.pdf',
+  emailSubject: 'Please sign the lease of flat 3B',
+  emailBlurb: 'The lease is attached. Sign where it says.',
+  status: 'sent',
+}
+
+interface Tab {
+  readonly documentId: string
+  readonly pageNumber: string
+  readonly xPosition: string
+  readonly yPosition: string
+  readonly tabLabel: string
+}
+interface Signer {
+  readonly name: string
+  readonly email: string
+  readonly recipientId: string
+  readonly routingOrder: string
+  readonly clientUserId?: string
+  readonly tabs: { readonly signHereTabs?: readonly Tab[]; readonly dateSignedTabs?: readonly Tab[] }
+}
+interface Envelope {
+  readonly emailSubject: string
+  readonly emailBlurb?: string
+  readonly documents: readonly { readonly documentBase64: string; readonly documentId: string; readonly name: string; readonly fileExtension: string }[]
+  readonly recipients: { readonly signers: readonly Signer[] }
+  readonly status: string
+}
+
+/** The envelope `input` is written as, parsed as the service parses the body. */
+const written = (input: EnvelopeDefinitionInput): Envelope => JSON.parse(envelopeDefinition(input)) as Envelope
+
+/** A tab at `page`, its corner as the service is told it. */
+const tab = (tabLabel: string, page: number, x: string, y: string): Tab => ({ documentId: '1', pageNumber: String(page), xPosition: x, yPosition: y, tabLabel })
+
+/** An input that is not one, as a host's JavaScript may hand it over. */
+const untyped = (input: object): EnvelopeDefinitionInput => input as EnvelopeDefinitionInput
+
+/**
+ * Every text the host gave `input` but its roles and routing orders -- a
+ * name, an address, an id of its own, the document's name, the email's
+ * words, a key that is no role -- and every id of a place: what no message
+ * may quote.
+ */
+function quotable(input: EnvelopeDefinitionInput): string[] {
+  const signers = Object.entries(input.signers as Readonly<Record<string, Partial<EnvelopeSigner> | undefined>>)
+  return [
+    input.documentName,
+    input.emailSubject,
+    input.emailBlurb,
+    ...signers.flatMap(([role, signer]) => [signer?.name, signer?.email, signer?.clientUserId, /^[A-Za-z_]\w*$/.test(role) ? undefined : role]),
+    ...input.render.places.flatMap(({ id, signer }) => [id, /^[A-Za-z_]\w*$/.test(signer) ? undefined : signer]),
+  ].filter((text): text is string => typeof text === 'string' && text.length > 1)
+}
+
+/** The refusal `input` meets, held to quoting none of the host's texts; an envelope written fails the case. */
+function refusal(input: EnvelopeDefinitionInput): SigningRefusal {
+  let caught: unknown
+  try {
+    envelopeDefinition(input)
+  } catch (error) {
+    caught = error
+  }
+  if (!(caught instanceof SigningRefusal))
+    throw new Error(caught === undefined ? 'the envelope was written' : 'the envelope was refused otherwise', { cause: caught })
+  expect(quotable(input).filter((text) => caught.message.includes(text))).toEqual([])
+  return caught
+}
+
+describe('an envelope definition', () => {
+  // A part written otherwise than the record says -- a second document, a
+  // tab under the wrong signer, a position as a number, the status
+  // defaulted -- is a body the service reads otherwise than the host meant,
+  // or refuses, and nothing here would have sent it to find out.
+  test('is written as the record says, each part from the render and the host', () => {
+    expect(written(INPUT)).toEqual({
+      emailSubject: 'Please sign the lease of flat 3B',
+      emailBlurb: 'The lease is attached. Sign where it says.',
+      documents: [{ documentBase64: Buffer.from(PDF).toString('base64'), documentId: '1', name: 'Lease, flat 3B.pdf', fileExtension: 'pdf' }],
+      recipients: {
+        signers: [
+          {
+            name: 'Anna Vermieterin',
+            email: 'anna@landlord.example',
+            recipientId: '1',
+            routingOrder: '1',
+            clientUserId: 'landlord-7f3a',
+            tabs: { signHereTabs: [tab('landlord-signs', 1, '57', '701')], dateSignedTabs: [tab('landlord-dates', 2, '57', '100')] },
+          },
+          {
+            name: 'Ben Mieter',
+            email: 'ben@tenant.example',
+            recipientId: '2',
+            routingOrder: '2',
+            tabs: { signHereTabs: [tab('tenant-signs', 1, '300', '701')] },
+          },
+        ],
+      },
+      status: 'sent',
+    })
+  })
+
+  // A blurb or a clientUserId written empty where the host gave none is a
+  // value the host never chose, and an embedded signer it never meant; and
+  // a default status would mail people the host never said to mail.
+  test('leaves out a blurb and a clientUserId the host did not give, and writes the status the host gave', () => {
+    const { emailBlurb: _blurb, ...plain } = INPUT
+    const draft = written({ ...plain, signers: { landlord: { ...TENANT, routingOrder: '1' }, tenant: TENANT }, status: 'created' })
+    expect(Object.keys(draft)).toEqual(['emailSubject', 'documents', 'recipients', 'status'])
+    expect(draft.status).toBe('created')
+    expect(draft.recipients.signers.map((signer) => Object.keys(signer))).toEqual([
+      ['name', 'email', 'recipientId', 'routingOrder', 'tabs'],
+      ['name', 'email', 'recipientId', 'routingOrder', 'tabs'],
+    ])
+  })
+
+  // The body is JSON text a host posts as it is: an object handed back
+  // would be serialised by each host, and a 35 MB document with it.
+  test('is JSON text', () => {
+    const body: unknown = envelopeDefinition(INPUT)
+    expect(typeof body).toBe('string')
+    expect(JSON.parse(body as string)).toEqual(written(INPUT))
+  })
+
+  // A base64 encoder wrong at a padding, or at the end of a chunk it
+  // writes at a time, sends a PDF that is not the one the places were read
+  // from, which nothing but a signer's eyes would find.
+  test("holds the PDF's very bytes, whatever its length and every byte value", () => {
+    const pattern = Uint8Array.from({ length: 100_003 }, (_, at) => (at * 131 + 7) % 256)
+    for (const pdf of [PDF, new Uint8Array([...PDF, 0x0a]), new Uint8Array([...PDF, 0x0a, 0xff]), pattern, pattern.subarray(1), pattern.subarray(2)]) {
+      const [document] = written({ ...INPUT, render: rendered(LEASE.places, pdf) }).documents
+      expect(document?.documentBase64).toMatch(/^[A-Za-z0-9+/]*={0,2}$/)
+      expect(document?.documentBase64.length).toBe(Math.ceil(pdf.length / 3) * 4)
+      expect(Buffer.from(document?.documentBase64 ?? '', 'base64').equals(pdf)).toBe(true)
+    }
+  })
+
+  // The service takes a position as a whole number of points from the
+  // page's top-left corner, as a string: a fraction is refused there, a
+  // number truncated instead of rounded stands up to a point off, and one
+  // read from another corner stands on another part of the page.
+  test("writes every position as the place's corner rounded to the nearest whole point", () => {
+    const corners: readonly (readonly [number, number])[] = [
+      [0, 0],
+      [72.49, 72.5],
+      [0.5, 0.49],
+      [56.69, 785.2],
+      [595.28, 841.89],
+    ]
+    const places = corners.map(([left, top], at) => place(`place-${String(at)}`, 'tenant', 'signature', at + 1, left, top))
+    const [signer] = written({ ...INPUT, render: rendered(places), signers: { tenant: TENANT } }).recipients.signers
+    expect(signer?.tabs.signHereTabs?.map(({ pageNumber, xPosition, yPosition }) => [pageNumber, xPosition, yPosition])).toEqual([
+      ['1', '0', '0'],
+      ['2', '72', '73'],
+      ['3', '1', '0'],
+      ['4', '57', '785'],
+      ['5', '595', '842'],
+    ])
+  })
+
+  // Two recipients for one role ask one person twice, and a recipientId
+  // that follows the host's order rather than the document's numbers the
+  // signers otherwise than the places a reader sees first. A role that only
+  // dates has no Sign Here list, rather than an empty one, which would say
+  // a signer signs where no place is.
+  test("gives each role one recipient, numbered from 1 in the order of the role's first place", () => {
+    const places = [
+      place('tenant-signs', 'tenant', 'signature', 1, 300, 700),
+      place('landlord-signs', 'landlord', 'signature', 1, 340, 700),
+      place('witness-dates', 'witness', 'date', 2, 56, 100),
+      place('tenant-dates', 'tenant', 'date', 2, 300, 140),
+    ]
+    const witness: EnvelopeSigner = { name: 'Clara Zeugin', email: 'clara@witness.example', routingOrder: '3' }
+    const { signers } = written({ ...INPUT, render: rendered(places), signers: { witness, landlord: LANDLORD, tenant: TENANT } }).recipients
+    expect(signers.map(({ recipientId, name, tabs }) => [recipientId, name, Object.keys(tabs)])).toEqual([
+      ['1', 'Ben Mieter', ['signHereTabs', 'dateSignedTabs']],
+      ['2', 'Anna Vermieterin', ['signHereTabs']],
+      ['3', 'Clara Zeugin', ['dateSignedTabs']],
+    ])
+    expect(signers[0]?.tabs.dateSignedTabs).toEqual([tab('tenant-dates', 2, '300', '140')])
+  })
+})
+
+/** `count` UTF-16 code units of text, `astral` an astral character, two of them, at its end. */
+const units = (count: number, astral = false): string => (astral ? `${'a'.repeat(count - 2)}\u{1F58A}` : 'a'.repeat(count))
+/** An email of `count` UTF-16 code units, its local part padded. */
+const email = (count: number, astral = false): string => `${units(count - '@tenant.example'.length, astral)}@tenant.example`
+
+/** Each text the host gives that is bounded, with its bound and how to give it one. */
+const BOUNDED: readonly (readonly [string, number, (text: string) => EnvelopeDefinitionInput, (count: number, astral?: boolean) => string, string])[] = [
+  ['a name', 100, (name) => ({ ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, name } } }), units, 'tenant'],
+  ['an email', 100, (address) => ({ ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: address } } }), email, 'tenant'],
+  ['a clientUserId', 100, (clientUserId) => ({ ...INPUT, signers: { ...INPUT.signers, landlord: { ...LANDLORD, clientUserId } } }), units, 'landlord'],
+  ['the subject', 100, (emailSubject) => ({ ...INPUT, emailSubject }), units, 'subject'],
+  ['the blurb', 10_000, (emailBlurb) => ({ ...INPUT, emailBlurb }), units, 'blurb'],
+]
+
+describe('a text the host gives', () => {
+  // The API counts "characters" and says no more: counted in code points,
+  // a text of 100 code points with one astral character is 101 code units,
+  // which a service counting code units refuses after the host sent it.
+  // Counted in code units, what is admitted is within the bound by either
+  // count.
+  test.each(BOUNDED)('%s is counted in UTF-16 code units: at its bound written, one past refused, an astral character two', (_, bound, given, text, names) => {
+    for (const admitted of [text(bound), text(bound, true)]) expect(envelopeDefinition(given(admitted))).toContain(JSON.stringify(admitted))
+    for (const refused of [text(bound + 1), text(bound + 1, true)]) {
+      const { code, message } = refusal(given(refused))
+      expect([code, message]).toEqual(['invalid-text', expect.stringContaining(names)])
+      expect(message).toContain(String(bound))
+    }
+    // The astral character's two code units make the refused text one
+    // longer than its bound while it holds no more code points than that.
+    expect([...text(bound + 1, true)].length).toBe(bound)
+  })
+
+  // A routing order the service reads otherwise than the host wrote it --
+  // "01" as 1, " 1" trimmed or refused, "0" before every other -- orders
+  // the signers by a reading nobody saw.
+  test('is a routing order from "1" to "100" written without a leading zero, and nothing else', () => {
+    const ordered = (landlord: string, tenant: string): EnvelopeDefinitionInput => ({
+      ...INPUT,
+      signers: { landlord: { ...LANDLORD, routingOrder: landlord }, tenant: { ...TENANT, routingOrder: tenant } },
+    })
+    expect(written(ordered('1', '100')).recipients.signers.map(({ routingOrder }) => routingOrder)).toEqual(['1', '100'])
+    expect(written(ordered('37', '37')).recipients.signers.map(({ routingOrder }) => routingOrder)).toEqual(['37', '37'])
+    for (const given of ['0', '01', '101', ' 1', '1 ', '1.0', '-1', '+1', '', '1e2', '١']) {
+      const { code, message } = refusal(ordered('1', given))
+      expect([given, code]).toEqual([given, 'invalid-routing-order'])
+      expect(message).toContain('tenant')
+      expect(message).toContain('100')
+    }
+  })
+})
+
+/** Each refusal of the record's, with the input that meets it, its code and what its message names. */
+const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefusalCode, readonly string[]])[] = [
+  ['a render that reports no place, as a preview does', { ...INPUT, render: rendered([]) }, 'no-place', []],
+  ["a PDF other than the one the render's digest names", { ...INPUT, render: { ...LEASE, pdf: new Uint8Array([...PDF, 0x0a]) } }, 'other-pdf', []],
+  ['a role a place names that no signer is given for', { ...INPUT, signers: { landlord: LANDLORD } }, 'unmatched-role', ['tenant']],
+  [
+    'a signer given for a role no place names',
+    { ...INPUT, signers: { ...INPUT.signers, witness: { ...TENANT, name: 'Clara Zeugin' } } },
+    'unmatched-role',
+    ['witness'],
+  ],
+  [
+    'a signer keyed by a person rather than a role',
+    { ...INPUT, signers: { ...INPUT.signers, 'Clara Zeugin': { ...TENANT, name: 'Clara Zeugin' } } },
+    'unmatched-role',
+    [],
+  ],
+  ['an empty name', { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, name: '' } } }, 'invalid-text', ['tenant']],
+  [
+    'a name that is not well-formed Unicode',
+    { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, name: 'Ben \uD800' } } },
+    'invalid-text',
+    ['tenant'],
+  ],
+  ['a name that is no text', untyped({ ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, name: 42 } } }), 'invalid-text', ['tenant']],
+  ['an empty email', { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: '' } } }, 'invalid-text', ['tenant']],
+  ['an email with no @', { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: 'ben.tenant.example' } } }, 'invalid-email', ['tenant']],
+  ['an email with two @', { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: 'ben@x@tenant.example' } } }, 'invalid-email', ['tenant']],
+  [
+    'an email with nothing before its @',
+    { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: '@tenant.example' } } },
+    'invalid-email',
+    ['tenant'],
+  ],
+  ['an email with nothing after its @', { ...INPUT, signers: { ...INPUT.signers, tenant: { ...TENANT, email: 'ben@' } } }, 'invalid-email', ['tenant']],
+  ['an empty clientUserId', { ...INPUT, signers: { ...INPUT.signers, landlord: { ...LANDLORD, clientUserId: '' } } }, 'invalid-text', ['landlord']],
+  ['an empty subject', { ...INPUT, emailSubject: '' }, 'invalid-text', ['subject']],
+  ["an empty document's name", { ...INPUT, documentName: '' }, 'invalid-text', ['name']],
+  ['a status other than created or sent', untyped({ ...INPUT, status: 'completed' }), 'invalid-status', ['created', 'sent']],
+  ['no status', untyped({ ...INPUT, status: undefined }), 'invalid-status', ['created', 'sent']],
+  [
+    'more signers than an envelope holds recipients',
+    (() => {
+      const roles = Array.from({ length: 101 }, (_, at) => `signer_${String(at)}`)
+      const places = roles.map((role, at) => place(`place-${String(at)}`, role, 'signature', 1, 56, at))
+      return { ...INPUT, render: rendered(places), signers: Object.fromEntries(roles.map((role) => [role, TENANT])) }
+    })(),
+    'too-many-signers',
+    ['100'],
+  ],
+  [
+    'a place on page 0',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 0, 56, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place on page 1.5',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1.5, 56, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place left of the page',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, -0.5, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place above the page',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 56, -1)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place at no number',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 56, Number.NaN)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place at infinity',
+    { ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 1, Infinity, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place of a mark no report holds',
+    {
+      ...INPUT,
+      render: rendered([{ ...place('tenant-signs', 'tenant', 'signature', 1, 56, 700), mark: 'initials' } as unknown as ReportedPlace]),
+      signers: { tenant: TENANT },
+    },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'a place whose signer is no role but a person',
+    { ...INPUT, render: rendered([place('tenant-signs', 'Ben Mieter', 'signature', 1, 56, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    [],
+  ],
+  [
+    'a place whose id is no identifier',
+    { ...INPUT, render: rendered([place('Ben Mieter signs here', 'tenant', 'signature', 1, 56, 700)]), signers: { tenant: TENANT } },
+    'invalid-place',
+    ['tenant'],
+  ],
+  [
+    'two places of one id',
+    {
+      ...INPUT,
+      render: rendered([place('place-twice', 'tenant', 'signature', 1, 56, 700), place('place-twice', 'tenant', 'date', 1, 300, 700)]),
+      signers: { tenant: TENANT },
+    },
+    'invalid-place',
+    ['tenant'],
+  ],
+]
+
+describe('an envelope refused', () => {
+  // Each is a body the service would refuse, read otherwise than meant, or
+  // send to the wrong people: refused here, before the host posts it, with
+  // a message that names a role and a limit and quotes nothing the host
+  // gave, so that it may be logged where those people may not be.
+  test.each(REFUSED)('%s', (_, input, expected, names) => {
+    const { code, message } = refusal(input)
+    expect(code).toBe(expected)
+    for (const name of names) expect(message).toContain(name)
+  })
+
+  // The service takes a request of at most 35,651,584 bytes: a body one
+  // byte past it is refused there, after the host has hashed, encoded and
+  // sent 35 MB, and one at it is not this writer's to refuse. The subject
+  // holds a character of each length UTF-8 has past one byte, two, three
+  // and four, so a size reckoned without encoding that miscounts one is
+  // off here.
+  test('writes a body of exactly 35,651,584 bytes, and refuses one byte more', () => {
+    const subjected = (emailSubject: string, pdf: Uint8Array): EnvelopeDefinitionInput => ({ ...INPUT, emailSubject, render: rendered(LEASE.places, pdf) })
+    // The body but for its document's base64, by a PDF of three bytes, four characters.
+    const rest = (subject: string): number => Buffer.byteLength(envelopeDefinition(subjected(subject, Uint8Array.of(1, 2, 3)))) - 4
+    let subject = 'Bitte unterschreiben – Größe \u{1F58A}'
+    while ((MAX_ENVELOPE_BYTES - rest(subject)) % 4 !== 0) subject += '.'
+    const pdf = Uint8Array.from({ length: ((MAX_ENVELOPE_BYTES - rest(subject)) / 4) * 3 }, (_, at) => at % 251)
+    const body = envelopeDefinition(subjected(subject, pdf))
+    expect(Buffer.byteLength(body)).toBe(MAX_ENVELOPE_BYTES)
+    expect(Buffer.from((JSON.parse(body) as Envelope).documents[0]?.documentBase64 ?? '', 'base64').equals(pdf)).toBe(true)
+    const { code, message } = refusal(subjected(`${subject}.`, pdf))
+    expect(code).toBe('too-large')
+    expect(message).toContain(String(MAX_ENVELOPE_BYTES))
+  }, 60_000)
+})
