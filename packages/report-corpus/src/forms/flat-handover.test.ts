@@ -91,27 +91,30 @@ describe('the flat handover', () => {
     expect(FLAT_HANDOVER_SUBMISSION_V1.id).not.toBe(FLAT_HANDOVER_SUBMISSION_V2.id)
   })
 
-  // The photos the host hands over by their storage keys: two PNGs of
-  // different pixel sizes, known apart on the PDF by them, and a JPEG; each
-  // of the size its stored file records, or the bridge refuses it as
-  // another file. The JPEG stands upright, and carries what a phone writes
-  // of where it was taken -- an Exif block's GPS directory and an XMP
-  // packet -- which the bridge drops (0070): without them, the PDF's
-  // stream could not show that it holds none.
-  test('its photos are two PNGs of different sizes and an upright JPEG carrying a position, each of its stored size', () => {
+  // The photos the host hands over by their storage keys: a PNG of 64 by
+  // 48 pixels, one of 48 by 64 and a JPEG of 48 by 32, known apart on the
+  // PDF by those sizes; each of the size its stored file records, or the
+  // bridge refuses it as another file. Each is read by report-spec's
+  // header, so a photo it refused could not pass as one of another size.
+  // The JPEG stands upright -- its Exif block says orientation 1, which
+  // the header reports as no orientation -- and carries what a phone
+  // writes of where it was taken, an Exif block's GPS directory and an XMP
+  // packet, which the bridge drops (0070): without them, the PDF's stream
+  // could not show that it holds none.
+  test('its photos are PNGs of 64 by 48 and 48 by 64 pixels and an upright JPEG of 48 by 32 carrying a position, each of its stored size', () => {
     const photos = photosOf(FLAT_HANDOVER_SUBMISSION_V1.data)
     const read = photos.map((file) => {
       const bytes = handoverFile(file) ?? new Uint8Array()
       const header = imageHeader(bytes)
-      return [sniffImage(bytes), bytes.length === file.size, header.ok ? [header.width, header.height] : header.code]
+      if (!header.ok) throw new Error(`report-spec refused the photo ${file.storageKey}: ${header.code}`)
+      return { type: sniffImage(bytes), stored: bytes.length === file.size, size: [header.width, header.height], turned: Object.hasOwn(header, 'orientation') }
     })
-    expect(read.map(([type]) => type)).toEqual(['image/png', 'image/png', 'image/jpeg'])
-    expect(read.map(([, sized]) => sized)).toEqual([true, true, true])
-    const sizes = read.map(([, , size]) => JSON.stringify(size))
-    expect(new Set(sizes).size).toBe(3)
+    expect(read).toEqual([
+      { type: 'image/png', stored: true, size: [64, 48], turned: false },
+      { type: 'image/png', stored: true, size: [48, 64], turned: false },
+      { type: 'image/jpeg', stored: true, size: [48, 32], turned: false },
+    ])
     const jpeg = handoverFile(photos[2] as Stored) ?? new Uint8Array()
-    const header = imageHeader(jpeg)
-    expect(header.ok && header.mediaType === 'image/jpeg' && Object.hasOwn(header, 'orientation')).toBe(false)
     expect([holds(jpeg, HANDOVER_METADATA.gpsTag), holds(jpeg, HANDOVER_METADATA.xmp)]).toEqual([true, true])
     for (const file of photosOf(FLAT_HANDOVER_SUBMISSION_V2.data)) expect(handoverFile(file)?.length).toBe(file.size)
   })

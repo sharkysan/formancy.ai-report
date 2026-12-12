@@ -225,14 +225,19 @@ describe('the flat handover', () => {
   // Each photo is an image object of its own box, the two PNGs known by
   // their sizes, the JPEG's stream the very bytes the bridge wrote again,
   // which hold nothing of where it was taken (0070); and the line that
-  // counts them prints. A photo drawn at another size, or a JPEG embedded
-  // as the tablet stored it, would print what the owner was not to see.
+  // counts them prints on their page, every photo's top below that whole
+  // line, its descent included. A photo drawn at another size, or a JPEG
+  // embedded as the tablet stored it, would print what the owner was not
+  // to see; a count printed under its photos, or on another page, would
+  // count what the reader has already passed.
   test(
     'prints each photo as an image object of its box, the JPEG as the bridge’s bytes with no position, under the line that counts them',
     async () => {
       const { bytes, pdf } = await printed(resolved())
       const page = signedOn(pdf)
-      expect(pageLines(page).map((line) => line.text)).toContain('Fotos: 3')
+      const count = pageLines(page).find((line) => line.text === 'Fotos: 3')
+      if (count === undefined) throw new Error(`"Fotos: 3" is not printed on page ${page.number}, the photos' page`)
+      expect(page.images.filter((each) => each.top < count.bottom).map((each) => [hundredths(each.top), hundredths(count.bottom)])).toEqual([])
       expect(page.images.map((each) => [hundredths(each.width), hundredths(each.height)])).toEqual([
         contained([64, 48]),
         contained([48, 64]),
@@ -254,7 +259,9 @@ describe('the flat handover', () => {
   // The owner signs and dates later, on the paper or through a service
   // that reads where (0071): the places the renderer reports are held to
   // their rules and their captions on the PDF it returned, both on its
-  // last page, beside each other under the tenant's mark.
+  // last page, beside each other under the tenant's mark -- on the mark's
+  // page, which is held first, since a top compared across two pages says
+  // nothing of which stands under which.
   test(
     'reports the owner’s two places where their rules and captions stand, on the last page under the tenant’s mark',
     async () => {
@@ -266,7 +273,9 @@ describe('the flat handover', () => {
         ['owner-signature', 'owner', 'signature', pdf.pages.length],
         ['owner-date', 'owner', 'date', pdf.pages.length],
       ])
-      const [mark] = drawingsOn(signedOn(pdf))
+      const signed = signedOn(pdf)
+      const [mark, ...others] = drawingsOn(signed)
+      expect([signed.number, mark === undefined, others.length]).toEqual([pdf.pages.length, false, 0])
       expect(places.every((place) => place.box.top > (mark?.box[1] ?? Infinity) + MARK_BOX.height)).toBe(true)
       expect(places[0]?.box.top).toBe(places[1]?.box.top)
     },
@@ -274,9 +283,12 @@ describe('the flat handover', () => {
   )
 
   // A typed signature prints the name on its line and no drawing: the
-  // mark's box is hidden (0070). A handover of two photos prints two, and
-  // leaves no empty box where the third would stand: the line under the
-  // photos follows their row.
+  // mark's box is hidden (0070). The starter's data with its third photo
+  // taken out -- its count 2 and its third place null, as the bridge reads
+  // a handover of two -- prints two, and leaves no empty box where the
+  // third would stand: the line under the photos follows their row. Both
+  // are the starter's data edited here, not submissions read through the
+  // bridge, which report-forms' tests read.
   test(
     'prints a typed name and no drawing, and two photos as two with no empty box after them',
     async () => {

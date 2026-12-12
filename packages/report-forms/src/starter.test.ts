@@ -72,6 +72,9 @@ describe('the flat handover starter', () => {
   // to its hash: a change to the generator, to a command or to the commands
   // the corpus holds shows here, and not first in a picture. The notes are
   // what the generator says it assumed of version 1, each at its field.
+  // The draft is written in Swiss German and no command declares a
+  // language, so the form's English labels print in no render of it, the
+  // cost 0073 names.
   test('is the draft generateReport writes of the handover, version 1, with HANDOVER_FINISH applied in one batch, to its hash', () => {
     const generated = generate(FLAT_HANDOVER_V1, FLAT_HANDOVER_OPTIONS)
     const { report: draft } = generatedFrom(generated)
@@ -88,6 +91,7 @@ describe('the flat handover starter', () => {
     expect(reportHash(FLAT_HANDOVER.report)).toBe(reportHash(finished.report))
     expect(FLAT_HANDOVER.report).toEqual(finished.report)
     expect(FLAT_HANDOVER.report.provenance).toEqual({ kind: 'form', form: 'flat-handover', formHash: schemaHash(FLAT_HANDOVER_V1) })
+    expect([FLAT_HANDOVER.report.locale, FLAT_HANDOVER.report.translations]).toEqual(['de-CH', undefined])
   })
 
   // Its data is the corpus's version-1 handover, read into it by the

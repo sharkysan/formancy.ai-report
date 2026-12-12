@@ -110,11 +110,14 @@ describe('the flat handover', () => {
     expect(outcome.ok ? outcome.warnings : outcome.errors.map((error) => `${error.stage} ${error.code} ${error.path} ${error.message}`)).toEqual([])
   })
 
-  // The host hands the bridge the photos it stored and the bridge hands
-  // the report a picture of each and the mark's drawing (0070): the PNGs
-  // as they were, the JPEG written again without what it said of where it
-  // was taken. A copy here of other bytes would print what no host held.
-  test('holds the mark’s drawing and each photo as the bridge hands them over, among the starters’ images', () => {
+  // Every picture the handover's data names is among the starters' images,
+  // which the corpus's, the renderer's and the gate's resolutions hand the
+  // runtime: one missing there would refuse the starter in every render
+  // but this package's. The photos' bytes are the corpus's own stored and
+  // written copies; that they are what the bridge hands over is
+  // report-forms' `starter.test.ts` to hold, since the corpus cannot
+  // import the bridge.
+  test('names in its data each picture STARTER_IMAGES holds for it, a mark and three photos', () => {
     const header = data.header as Readonly<Record<string, { readonly asset: string; readonly digest: string } | null>>
     const pictures = ['photos_1', 'photos_2', 'photos_3', 'signature_drawn'].map((field) => header[field])
     expect(pictures.map((picture) => HANDOVER_IMAGES.find((image) => image.asset === picture?.asset && image.digest === picture.digest)?.mediaType)).toEqual([
