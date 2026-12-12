@@ -258,6 +258,20 @@ describe('withoutImageMetadata, of a JPEG', () => {
     expect(writtenRefusal(six, written(phonePhoto(8)))?.message).toBe('does not read again, once written without its metadata, as it read before')
   })
 
+  // A decoder reads Adobe's APP14 for the colour transform and nothing
+  // else of an APP14: one of another identifier is some application's own,
+  // metadata to drop. Adobe's is kept, at Adobe's length; one that names
+  // Adobe at another length a decoder may still read, so dropping it could
+  // change the colours and keeping it keeps what nobody read: it is
+  // refused.
+  test('keeps Adobe’s APP14 alone, at Adobe’s length', () => {
+    const adobe = seg(0xee, [...ascii('Adobe'), 0, 100, 0, 0, 0, 0, 1])
+    const other = seg(0xee, [...ascii('Other'), 0, 1, 2, 3])
+    expect([...written(Uint8Array.from([...SOI, ...other, ...adobe, ...decoded]))]).toEqual([...SOI, ...adobe, ...decoded])
+    const longer = seg(0xee, [...ascii('Adobe'), 0, 100, 0, 0, 0, 0, 1, 0])
+    expect(refusal(Uint8Array.from([...SOI, ...longer, ...decoded]))).toBe('malformed')
+  })
+
   // What cannot be written again whole is refused, never written short:
   // what imageHeader refuses, in its words; a scan cut off before its end
   // marker, or holding fill bytes, which no encoder writes; and a segment

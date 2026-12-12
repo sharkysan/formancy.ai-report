@@ -8,9 +8,10 @@
  * decoder reads -- its quantisation and Huffman tables, its arithmetic
  * conditioning, its frame, its restart interval, its line count, and each
  * scan with its data, restart markers and stuffed bytes among it -- and
- * Adobe's APP14, which a decoder reads for the colour transform. Dropped:
- * every other application segment -- JFIF, Exif, XMP, IPTC, an ICC profile,
- * MPF -- every comment, and whatever follows the first image's end. Where
+ * Adobe's APP14, at Adobe's length, which a decoder reads for the colour
+ * transform. Dropped: every other application segment -- JFIF, Exif, XMP,
+ * IPTC, an ICC profile, MPF, an APP14 of another identifier -- every
+ * comment, and whatever follows the first image's end. Where
  * the first Exif block turns the photo, by an orientation of 2 to 8, that
  * orientation is written back as an Exif block of that one tag, the block
  * PDFKit reads to turn it, so that a photo held upright prints upright.
@@ -23,9 +24,10 @@
  * What it cannot write again whole it refuses, in `imageHeader`'s
  * vocabulary, rather than write short: an image whose end never comes, a
  * segment past the end, fill bytes in a scan, which no encoder writes, a
- * segment that is neither one a decoder reads nor metadata, which this
- * writer cannot say is safe to drop or to keep, and what `imageHeader`
- * refuses of the image so cut.
+ * segment that is neither one a decoder reads nor metadata, and an APP14
+ * that names Adobe at another length than Adobe's, which this writer
+ * cannot say is safe to drop or to keep, and what `imageHeader` refuses of
+ * the image so cut.
  */
 import { imageHeader } from './image-header.js'
 import type { ImageRefusal } from './image-header.js'
@@ -36,18 +38,42 @@ import type { Kept } from './image-metadata.js'
  * every start of frame (C0 to CF but DHT, JPG and DAC), the Huffman tables
  * (C4), arithmetic conditioning (CC), the quantisation tables (DB), the
  * line count (DC), the restart interval (DD), a hierarchical progression's
- * (DE, DF), and Adobe's APP14 (EE). A scan (DA) is read with its data.
+ * (DE, DF). A scan (DA) is read with its data, and Adobe's APP14 (EE) as
+ * `adobeKept` says.
  */
 const DECODED: ReadonlySet<number> = new Set([
-  0xc0, 0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xdb, 0xdc, 0xdd, 0xde, 0xdf, 0xee,
+  0xc0, 0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf, 0xdb, 0xdc, 0xdd, 0xde, 0xdf,
 ])
 
 const SOS = 0xda
 const EOI = 0xd9
-/** Every application segment, APP0 to APP15, and a comment: metadata, dropped but for APP14, which `DECODED` keeps. */
+const APP14 = 0xee
+/** Every application segment, APP0 to APP15, and a comment: metadata, dropped but for Adobe's APP14. */
 const isMetadata = (marker: number): boolean => (marker >= 0xe0 && marker <= 0xef) || marker === 0xfe
 
 const malformed = (message: string): ImageRefusal => ({ ok: false, code: 'malformed', message })
+
+/** `Adobe`, which Adobe's APP14 opens with. */
+const ADOBE = [0x41, 0x64, 0x6f, 0x62, 0x65]
+/** Adobe's APP14 whole, its marker and length among it: `Adobe`, a version, two flags and the transform, 12 bytes, after the four. */
+const ADOBE_SEGMENT = 16
+
+/**
+ * Whether the APP14 from `offset` to `end` is kept: Adobe's, at Adobe's
+ * length, which a decoder reads for the colour transform, is; one of
+ * another identifier, which no decoder reads, is not; and one that names
+ * Adobe at another length, which a decoder may still read, is refused,
+ * since dropping it could change the colours. A refusal, or whether it is
+ * kept.
+ */
+function adobeKept(bytes: Uint8Array, offset: number, end: number): boolean | ImageRefusal {
+  if (!ADOBE.every((byte, index) => offset + 4 + index < end && bytes[offset + 4 + index] === byte)) return false
+  return end - offset === ADOBE_SEGMENT
+    ? true
+    : malformed(
+        `has an Adobe segment (FFEE) of another length than Adobe's, which a decoder may read and this writer cannot say is safe to drop or to keep, at byte ${offset}`,
+      )
+}
 
 /** An Exif block of the one tag, the Orientation (0x0112), a short, in a big-endian TIFF header with one directory: what PDFKit reads a turn from. */
 function orientationBlock(orientation: number): number[] {
@@ -100,7 +126,9 @@ function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; 
       offset = data
       continue
     }
-    if (DECODED.has(marker)) kept.push(bytes.subarray(offset, end))
+    const adobe = marker === APP14 ? adobeKept(bytes, offset, end) : false
+    if (typeof adobe !== 'boolean') return adobe
+    if (DECODED.has(marker) || adobe) kept.push(bytes.subarray(offset, end))
     else if (!isMetadata(marker))
       return malformed(`has a segment (FF${marker.toString(16).toUpperCase()}) that is neither one a decoder reads nor metadata, at byte ${offset}`)
     offset = end

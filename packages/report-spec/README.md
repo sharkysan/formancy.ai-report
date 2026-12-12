@@ -823,16 +823,16 @@ withoutImageMetadata(png) // { ok: true, bytes }: the PNG written again of the c
 - **`withoutImageMetadata`** writes a JPEG again of what a decoder
   reads. It keeps, up to the first image's end and in their order, the
   segments a decoder reads -- the tables, the frame, the restart interval
-  and each scan with its data -- and Adobe's APP14; it drops every other
-  application segment (JFIF, Exif, XMP, IPTC, an ICC profile, MPF), every
-  comment, and whatever follows the first image's end, a phone's second
-  image, a Samsung camera's SEF trailer and a motion photo's MP4 video
-  among it. The end is found by a walk of its own, through the segments
-  and each scan's data, and the file cut there before `imageHeader` reads
-  it, since `imageHeader` holds a file to ending with an end marker and
-  such a trailer ends with none. An orientation of 2 to 8 is written back
-  as an Exif block of that one tag, so a photo held upright prints
-  upright.
+  and each scan with its data -- and Adobe's APP14, at Adobe's length; it
+  drops every other application segment (JFIF, Exif, XMP, IPTC, an ICC
+  profile, MPF, an APP14 of another identifier), every comment, and
+  whatever follows the first image's end, a phone's second image, a
+  Samsung camera's SEF trailer and a motion photo's MP4 video among it.
+  The end is found by a walk of its own, through the segments and each
+  scan's data, and the file cut there before `imageHeader` reads it,
+  since `imageHeader` holds a file to ending with an end marker and such
+  a trailer ends with none. An orientation of 2 to 8 is written back as
+  an Exif block of that one tag, so a photo held upright prints upright.
 - It writes a PNG again of the chunks that say how its pixels print, each
   whole and in its order -- `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`,
   `sRGB`, `iCCP`, `sBIT`, `IDAT` and `IEND` -- and drops every other chunk
@@ -843,7 +843,8 @@ withoutImageMetadata(png) // { ok: true, bytes }: the PNG written again of the c
   refused unless it reads at the image's size and turn. It refuses, in
   `imageHeader`'s words, what it cannot write again whole: of a JPEG, an
   image whose end never comes, a segment past the end, fill bytes in a
-  scan, a segment that is neither one a decoder reads nor metadata, and
+  scan, a segment that is neither one a decoder reads nor metadata, an
+  APP14 that names Adobe at another length, which a decoder may read, and
   what `imageHeader` refuses of the image so cut; of a PNG, what
   `imageHeader` refuses. The form bridge writes every photo a form hands
   over through it; an image a person adds in a builder keeps its
