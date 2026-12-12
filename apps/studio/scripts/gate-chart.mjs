@@ -44,8 +44,11 @@ const LINE = said('label.kindDetail', { kind: said('chart.line'), detail: 'Umsat
 /** The starters' approved images, as the page's lookup answers for them: by asset and digest together. */
 const images = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)
 
-/** Every row of `state`'s outline, a region's after another's. */
-const rowsOf = (state) => state.outline.flatMap((region) => region.nodes)
+/** Every row of `state`'s outline, a region's after another's, each before the rows inside it: the sales report's charts stand in its columns. */
+const rowsOf = (state) => {
+  const walk = (nodes) => nodes.flatMap((node) => [node, ...walk(node.children)])
+  return state.outline.flatMap((region) => walk(region.nodes))
+}
 
 /**
  * The starter `id`, and its report as the page holds it once `edit` has
