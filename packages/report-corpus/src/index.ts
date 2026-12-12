@@ -82,7 +82,19 @@ export { chartsOf, drawingsOf, epcCodes, expectation, shiftedRunsOf } from './fi
 export { placesOf } from './places.js'
 export type { ExpectedPlace } from './places.js'
 export { PLACE_TOLERANCE, placeProblems } from './check-places.js'
+export { regionsOn } from './check-page.js'
+export type { PageRegions } from './check-page.js'
 export type { ReportedPlace } from './check-places.js'
+export {
+  FLAT_HANDOVER_SUBMISSION_V1,
+  FLAT_HANDOVER_SUBMISSION_V2,
+  FLAT_HANDOVER_V1,
+  FLAT_HANDOVER_V2,
+  HANDOVER_BOX,
+  HANDOVER_JPEG_WRITTEN,
+  HANDOVER_METADATA,
+  handoverFile,
+} from './forms/flat-handover.js'
 export {
   SITE_VISIT_HIGH,
   SITE_VISIT_REPORT,
@@ -158,7 +170,11 @@ export {
   euroInvoiceData,
   euroInvoiceLines,
   exemptPaidData,
+  FLAT_HANDOVER,
+  FLAT_HANDOVER_OPTIONS,
   GROUPED_EQUIPMENT,
+  HANDOVER_FINISH,
+  HANDOVER_IMAGES,
   INSPECTION_PHOTO,
   inspectionData,
   inspectionNotes,
