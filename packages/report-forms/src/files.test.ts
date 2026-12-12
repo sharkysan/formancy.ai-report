@@ -231,10 +231,13 @@ describe('a photo', () => {
 
 describe('filesToRead', () => {
   // A host fetches the bytes it hands over before the read, which is
-  // synchronous: it is told exactly the stored files the read will ask
-  // for, by the field and the place that reads each, and never a row's
-  // file, which no component prints. What it lists, the read asks for.
-  test('names exactly the stored files of the header the read asks for, and never a row’s', () => {
+  // synchronous: it is told the stored files the read would ask for, by
+  // the field and the place that reads each, and never a row's file, which
+  // no component prints. It reads the photos' answers alone, not every
+  // answer a second time, so of a submission another answer refuses it
+  // lists files the read then never asks for; of one the read reads, what
+  // it lists is exactly what the read asks for.
+  test('names the stored files of the header a read would ask for, and never a row’s', () => {
     const photos = [stored('a', PNG), stored('b', OTHER), stored('c', PNG)]
     const report = reportOf({
       header: answers(
@@ -267,6 +270,15 @@ describe('filesToRead', () => {
       ok: false,
       errors: [{ code: 'invalid-file', path: '/submission/data/photos/0' }],
     })
+    // Of a submission whose row the read refuses, the files are listed, and the read asks for none of them.
+    const elsewhere = { photos, rows: [{ shots: 'a.png' }] }
+    expect(filesToRead(report, { form: FORM, submission: { id: SUBMISSION, data: elsewhere } })).toMatchObject({
+      ok: true,
+      files: [{ field: 'first' }, { field: 'third' }],
+    })
+    const unasked = lookupOf({ a: PNG, b: OTHER, c: PNG })
+    expect(refusals(read(report, FORM, elsewhere, { files: unasked.lookup }))).toEqual(['invalid-answer /submission/data/rows/0/shots'])
+    expect(unasked.asked).toEqual([])
     // A report that reads no header asks for no file, whatever the rows hold.
     const rowsAlone = reportOf({ detail: rowsOf('rows', field('shots', 'integer', 'shots', { member: 'count' })) })
     expect(filesToRead(rowsAlone, { form: FORM, submission: { id: SUBMISSION, data } })).toEqual({ ok: true, files: [] })

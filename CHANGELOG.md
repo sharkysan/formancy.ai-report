@@ -25,7 +25,7 @@ other kind, so that a version that turns one into the other is a retype;
 a signature as an `image`, `member: "drawn"`, and as a `string`,
 `member: "typed"`. In a row a file reads as its count and a signature as its
 typed name alone, since no component prints a row's image. The bridge
-fetches nothing: `filesToRead` lists the stored files a read asks for,
+fetches nothing: `filesToRead` lists the stored files a read would ask for,
 the host hands their bytes over through `ReadOptions.files`, and the
 read's new `images` answers the runtime's lookup for exactly what it
 returned. A photo is a PNG or a JPEG known by its bytes, never by its

@@ -644,7 +644,7 @@ bytes as a PNG or a JPEG, held to its stored size and to `imageHeader`, a
 JPEG written again by report-spec's `withoutJpegMetadata`, its orientation
 alone kept, and pinned by `assetDigest` as the asset `form-image-<n>`, the
 read's `images` answering the runtime for exactly those; `filesToRead`
-lists the stored files a read asks for; the generator lays both out
+lists the stored files a read would ask for; the generator lays both out
 (`generate-media.ts`), the typed name on the label's line, the mark under
 it and up to `MAX_GENERATED_PHOTOS` places two to a row, every box a
 hundredth inside the renderer's line; and the review reads them as any

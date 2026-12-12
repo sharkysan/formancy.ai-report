@@ -214,10 +214,13 @@ The header reads them so:
 a whole number from 1 written without a leading zero, `"1"` the first; a
 place past the files a submission holds is null, and one past the
 version's `maxItems` refused for that version as `version-lacks-field`.
-`filesToRead` lists exactly the stored files a read asks for, by the field
-and the place that reads each, so the host fetches those; the read asks
-`files` for each, with its storage key, its size and its content type,
-after every other answer is read, and of what comes back:
+`filesToRead` lists the stored files a read would ask for, by the field
+and the place that reads each, so the host fetches those. It reads the
+photos' answers alone, so of a submission another answer refuses it lists
+files the read then never asks for; of one the read reads, it lists
+exactly those the read asks for. The read asks `files` for each, with its
+storage key, its size and its content type, after every other answer is
+read, and of what comes back:
 
 - refuses a stored file past report-spec's `MAX_ASSET_BYTES` before the
   host is asked, and bytes of another length than the stored `size`;
