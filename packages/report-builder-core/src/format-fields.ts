@@ -15,17 +15,26 @@ import { refToken } from './run-fields.js'
 import type { MessageId } from './text.js'
 
 /**
+ * The code a builder offers where an amount's currency is a code the
+ * person has not typed: the first code the report already prints an
+ * amount in, else its QR-bill's, and only where it has neither, CHF, since
+ * the product is Swiss-first (0093).
+ */
+function offeredCode(report: ReportDefinition): string {
+  const printed = printedCurrencies(report).flatMap(({ currency }) => (currency.kind === 'code' ? [currency.code] : []))
+  return printed[0] ?? report.paymentPart?.currency ?? 'CHF'
+}
+
+/**
  * The currency a builder offers an amount it makes, where the person has
  * not said one: the first the report already prints an amount in that the
  * amount can read -- a code, a parameter, or a field of the header, since
- * a chart has no current row -- else its QR-bill's; and only where it
- * prints no amount at all, CHF, since the product is Swiss-first. The
+ * a chart has no current row -- else the code `offeredCode` offers. The
  * field it is written in shows it, so it is never hidden (0093).
  */
 export function offeredCurrency(report: ReportDefinition): CurrencySource {
   const printed = printedCurrencies(report).find(({ currency }) => currency.kind !== 'field' || currency.field.dataset === 'header')
-  if (printed !== undefined) return printed.currency
-  return { kind: 'code', code: report.paymentPart?.currency ?? 'CHF' }
+  return printed?.currency ?? { kind: 'code', code: offeredCode(report) }
 }
 
 /** Whether `format` displays a field of `type`. */
@@ -55,9 +64,13 @@ function currencyToken(source: CurrencySource): string {
   }
 }
 
-/** Where an amount's currency is read: a code typed, a text field of the header, or a text parameter. */
+/**
+ * Where an amount's currency is read: a code typed, a text field of the
+ * header, or a text parameter. A code chosen after another source is the
+ * one the report is offered (`offeredCode`), which its own field shows.
+ */
 function currencyField(source: CurrencySource, { report, t }: FieldContext): FieldSpec {
-  const code = source.kind === 'code' ? source.code : 'CHF'
+  const code = source.kind === 'code' ? source.code : offeredCode(report)
   const header = (report.datasets.header?.fields ?? []).filter((field) => field.type === 'string')
   const options = [
     { value: 'code', label: t('option.currencyCode'), stored: { kind: 'code', code } },

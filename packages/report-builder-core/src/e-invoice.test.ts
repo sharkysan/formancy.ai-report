@@ -668,7 +668,9 @@ describe('the e-invoice’s groups, sent what no builder sends', () => {
   // A group that is no optional one is said to be part of every invoice
   // of its kind, in the e-invoice's words and not the bill's, and an item
   // of a list to be added and removed by the list's buttons, its number
-  // filled in.
+  // filled in. The list's own group is part of every invoice: a chart's
+  // list, which says it belongs to a list (0093), once said so of it too,
+  // which nobody chose.
   test('say why a group that is part of every e-invoice, or an item of a list, is not added or removed', () => {
     const { editor } = selectedInvoice()
     expect(editor.dispatch({ type: 'removeGroup', key: '/seller' })).toMatchObject({
@@ -680,6 +682,11 @@ describe('the e-invoice’s groups, sent what no builder sends', () => {
       ok: false,
       code: 'unavailable',
       message: 'VAT category 1 belongs to a list: its own buttons add and remove its items.',
+    })
+    expect(editor.dispatch({ type: 'removeGroup', key: '/vat' })).toMatchObject({
+      ok: false,
+      code: 'unavailable',
+      message: 'VAT categories: part of every Factur-X invoice, never added or removed.',
     })
     expect(selectedInvoice(xrechnungScenarioReport()).editor.dispatch({ type: 'removeGroup', key: '/seller/contact' })).toMatchObject({
       ok: false,

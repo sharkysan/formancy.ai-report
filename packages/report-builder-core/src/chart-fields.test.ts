@@ -1,13 +1,14 @@
 import { updateComponent } from '@formancy/report-core'
-import type { ComponentPatch } from '@formancy/report-core'
+import type { ComponentPatch, Diagnostic } from '@formancy/report-core'
 import { CHART_PALETTE, componentAt, MAX_CHART_SERIES } from '@formancy/report-spec'
-import type { ChartComponent, ChartSeries, Component, ReportDefinition } from '@formancy/report-spec'
+import type { ChartComponent, ChartSeries, Component, ComponentKind, CurrencySource, ReportDefinition, TableComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { EditorState } from './model.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { PropertyField, PropertyGroup } from './model-properties.js'
+import { propertyPanel, propertyTarget, specsOf } from './properties.js'
 import { editorText } from './text.js'
-import { editorOver, richReport } from './test-support.js'
+import { editorOver, richBill, richReport } from './test-support.js'
 
 /**
  * A chart's own properties in the editor (0093): a field each, its series
@@ -26,12 +27,34 @@ function chartIn(report: ReportDefinition): ChartComponent {
   return componentAt(report, 'sales')?.component as ChartComponent
 }
 
-/** `report` with its chart patched as `patch` says, through the command a builder's edit is. */
-function withChart(report: ReportDefinition, patch: ComponentPatch<'chart'>): ReportDefinition {
-  const outcome = updateComponent(report, 'sales', 'chart', patch)
+/** `report` with its component `id`, of `kind`, patched as `patch` says, through the command a builder's edit is. */
+function patched<K extends ComponentKind>(report: ReportDefinition, id: string, kind: K, patch: ComponentPatch<K>): ReportDefinition {
+  const outcome = updateComponent(report, id, kind, patch)
   if (!outcome.ok) throw new Error(`refused: ${outcome.message}`)
   return outcome.report
 }
+
+/** `report` with its chart patched as `patch` says. */
+const withChart = (report: ReportDefinition, patch: ComponentPatch<'chart'>): ReportDefinition => patched(report, 'sales', 'chart', patch)
+
+/**
+ * `report` with a text, `id`, at the top of its summary, printing the
+ * parameter `rate` as an amount in `currency`, and the parameters it reads:
+ * an amount the report already prints, which a chart's Amount is offered.
+ */
+function printing(report: ReportDefinition, id: string, currency: CurrencySource): ReportDefinition {
+  const text: Component = { id, kind: 'text', content: [{ kind: 'parameter', parameter: 'rate', format: { kind: 'currency', currency, scale: 2 } }] }
+  const read: ReportDefinition['parameters'] = [
+    { id: 'rate', type: 'decimal', label: 'Rate', required: true },
+    ...(currency.kind === 'parameter' ? [{ id: currency.parameter, type: 'string', label: 'Currency', required: true } as const] : []),
+  ]
+  const parameters = [...report.parameters, ...read.filter((parameter) => !report.parameters.some((held) => held.id === parameter.id))]
+  return { ...report, parameters, regions: { ...report.regions, summary: [text, ...report.regions.summary] } }
+}
+
+/** The colour each series of `chart` is drawn in, by its id: the one at its place in the chart's palette, else in the standard one (0052). */
+const coloursOf = (chart: ChartComponent): Record<string, string | undefined> =>
+  Object.fromEntries(chart.series.map((series, index) => [series.id, (chart.palette ?? CHART_PALETTE)[index]]))
 
 /** An editor over `report` with its chart selected. */
 function selectedChart(report: ReportDefinition = richReport(), locale: 'en' | 'de-CH' | 'fr-CH' = 'en') {
@@ -52,6 +75,13 @@ function group(state: EditorState, label: string): PropertyGroup {
   const found = state.properties.rows.flatMap((row) => ('group' in row ? [row.group] : [])).find((candidate) => candidate.label === label)
   if (found === undefined) throw new Error(`no group ${label}`)
   return found
+}
+
+/** The action of the button named `label` in the group named `name`, as a person presses it; fails the test where it is unavailable. */
+function button(state: EditorState, name: string, label: string): PropertyGroup['actions'][number]['action'] {
+  const found = group(state, name).actions.find((action) => action.label === label)
+  if (found === undefined || !found.available) throw new Error(`no available ${label} in ${name}`)
+  return found.action
 }
 
 /** Who says what of the last edit: the history's next undo and the live region. */
@@ -229,28 +259,81 @@ describe('a chart’s properties', () => {
     expect([field(plain.editor.state(), 'Currency').value, field(plain.editor.state(), 'Currency code').value]).toEqual(['code', 'CHF'])
     expect(plain.session.revision()).toBe(1)
 
-    const report = richReport()
-    const euros: Component = {
-      id: 'in-euros',
-      kind: 'text',
-      content: [{ kind: 'parameter', parameter: 'rate', format: { kind: 'currency', currency: { kind: 'parameter', parameter: 'currency' }, scale: 2 } }],
-    }
-    const priced = {
-      ...report,
-      parameters: [
-        ...report.parameters,
-        { id: 'currency', type: 'string', label: 'Currency', required: true },
-        { id: 'rate', type: 'decimal', label: 'Rate', required: true },
-      ],
-      regions: { ...report.regions, summary: [euros, ...report.regions.summary] },
-    } as ReportDefinition
-    const { editor, chart } = selectedChart(priced)
+    const { editor, chart } = selectedChart(printing(richReport(), 'in-currency', { kind: 'parameter', parameter: 'currency' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
     expect(chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'parameter', parameter: 'currency' }, scale: 2 })
     expect(field(editor.state(), 'Currency').value).toBe('parameter:currency')
     // Number again keeps its places.
     ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'number' }))
     expect(chart().valueFormat).toEqual({ kind: 'number', scale: 2, grouping: true })
+  })
+
+  // A chart has no current row (0093): offered a currency the report
+  // reads from a detail row, the chart would print in a currency it cannot
+  // read. That one is passed by for the next the report prints, and where
+  // there is none, for CHF.
+  test('pass a currency the report reads from a detail row by, for the next it prints, else CHF', () => {
+    const report = richReport()
+    const lines = componentAt(report, 'lines')?.component as TableComponent
+    const byRow: CurrencySource = { kind: 'field', field: { dataset: 'detail', field: 'sku' } }
+    const columns = lines.columns.map((column) =>
+      column.id === 'amount' ? { ...column, value: { kind: 'field', field: { dataset: 'detail', field: 'amount' }, format: { kind: 'currency', currency: byRow, scale: 2 } } } : column,
+    ) as TableComponent['columns']
+    const inRows = patched(report, 'lines', 'table', { columns })
+    const alone = selectedChart(inRows)
+    ok(alone.editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
+    expect(alone.chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'code', code: 'CHF' }, scale: 2 })
+
+    const later = selectedChart(printing(inRows, 'in-euros', { kind: 'code', code: 'EUR' }))
+    ok(later.editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
+    expect(later.chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 })
+  })
+
+  // A report paid by a QR-bill in euros prints its amounts in euros: one
+  // that prints no amount yet is offered its bill's currency, not francs,
+  // which would put two currencies on one invoice.
+  test('offer the QR-bill’s currency where the report prints no amount', () => {
+    const rich = richReport()
+    // An invoice is paid by its bill or by an EPC code, as the billed report is.
+    const summary = rich.regions.summary.filter((component) => component.kind !== 'epcQrCode')
+    const billed: ReportDefinition = { ...rich, regions: { ...rich.regions, summary }, paymentPart: { ...richBill(), currency: 'EUR' } }
+    const { editor, chart } = selectedChart(billed)
+    ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
+    expect(chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 })
+    expect(field(editor.state(), 'Currency code').value).toBe('EUR')
+  })
+
+  // A Currency set back to A code, after a parameter, is written in the
+  // code the report is offered, not in francs: in a report that prints
+  // euros, a person choosing a code would otherwise get CHF unasked.
+  test('write A code, chosen after another currency, in the code the report prints', () => {
+    const report = printing(printing(richReport(), 'in-currency', { kind: 'parameter', parameter: 'currency' }), 'in-euros', { kind: 'code', code: 'EUR' })
+    const { editor, chart } = selectedChart(report)
+    ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/currency', value: 'parameter:currency' }))
+    expect(chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'parameter', parameter: 'currency' }, scale: 2 })
+    ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/currency', value: 'code' }))
+    expect(chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 })
+  })
+
+  // A problem with an amount's currency stands on Currency, the field
+  // that fixes it, and not also on Decimal places, which is diagnosed at
+  // the whole format for a rounding printed again: on both, a person who
+  // changed the places would see the problem stay. report-core says
+  // nothing of a chart's currency yet, so the pane is handed one where it
+  // would stand.
+  test('show a problem with the currency on Currency, and not on Decimal places', () => {
+    const report = withChart(richReport(), { valueFormat: { kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 } })
+    const target = propertyTarget(report, { id: 'sales' })
+    if (target === undefined) throw new Error('the chart is not selectable')
+    const t = editorText('en')
+    const errorsWith = (path: string): Record<string, string | undefined> => {
+      const about: Diagnostic = { severity: 'error', code: 'format-rounds-again', message: `about ${path}`, path: `${target.path}${path}`, componentId: 'sales' }
+      const { fields } = propertyPanel(target, specsOf(target, report, t, 'en'), '', new Map(), [about], t)
+      return Object.fromEntries(['Decimal places', 'Currency', 'Currency code'].map((label) => [label, fields.find((candidate) => candidate.label === label)?.error]))
+    }
+    expect(errorsWith('/valueFormat/currency')).toEqual({ 'Decimal places': undefined, Currency: 'about /valueFormat/currency', 'Currency code': undefined })
+    expect(errorsWith('/valueFormat')).toEqual({ 'Decimal places': 'about /valueFormat', Currency: undefined, 'Currency code': undefined })
   })
 })
 
@@ -275,13 +358,40 @@ describe('a chart’s series', () => {
   })
 
   // A chart totals one series at least: the last one's Remove is refused
-  // with the validator's reason, and the chart keeps it.
+  // with the validator's reason, whole, and the chart keeps it. Held by
+  // its prefix, any reason -- another rule's, or none -- would pass.
   test('refuse the last series’ removal with the validator’s reason', () => {
     const { editor, chart } = selectedChart()
     const before = chart()
     expect(editor.dispatch({ type: 'removeItem', key: '/series/0' })).toMatchObject({ ok: false, code: 'refused' })
     expect(chart()).toBe(before)
-    expect(editor.state().status.text).toMatch(/^Did not remove Series 1: /)
+    expect(editor.state().status.text).toBe('Did not remove Series 1: holds 0 entries; at least 1 are needed')
+  })
+
+  // Move down is its own button's action, Move up's mirror: one that
+  // moved another item, or the other way, would scramble a person's
+  // series. The last one's is unavailable.
+  test('move a series down with its Move down button, one step', () => {
+    const { editor, chart } = selectedChart(withChart(richReport(), { series: [...chartIn(richReport()).series, { id: 'rows', label: 'Rows', fn: 'count' }] }))
+    ok(editor.dispatch(button(editor.state(), 'Series 1', 'Move series 1 down')))
+    expect(chart().series.map((series) => series.id)).toEqual(['rows', 'series-1'])
+    expect(said(editor.state())).toEqual(['Move series', 'Moved Series 1 to place 2.'])
+    expect(group(editor.state(), 'Series 2').actions.find((action) => action.label === 'Move series 2 down')?.available).toBe(false)
+    ok(editor.dispatch({ type: 'undo' }))
+    expect(chart().series.map((series) => series.id)).toEqual(['series-1', 'rows'])
+  })
+
+  // A series and a colour, and the series' list, are added and removed by
+  // the list's buttons: an add or a removal of their group says so. Said in
+  // a text's run's words, it would send a person to a field that is not
+  // there.
+  test('say a series, a colour and the series’ list belong to a list when their group is added or removed', () => {
+    const { editor, session } = selectedChart(withChart(richReport(), { palette: ['#111111'] }))
+    const belongs = (name: string) => ({ ok: false, code: 'unavailable', message: `${name} belongs to a list: its own buttons add and remove its items.` })
+    expect(editor.dispatch({ type: 'removeGroup', key: '/series/0' })).toMatchObject(belongs('Series 1'))
+    expect(editor.dispatch({ type: 'removeGroup', key: '/series' })).toMatchObject(belongs('Series'))
+    expect(editor.dispatch({ type: 'addGroup', key: '/palette/0' })).toMatchObject(belongs('Colour 1'))
+    expect(session.revision()).toBe(0)
   })
 
   // Past the palette's colours a series would be drawn in a colour nobody
@@ -357,6 +467,52 @@ describe('a chart’s colours', () => {
     expect(editor.state().status.text).toBe(
       'Did not remove Colour 2: this chart has 2 series, and its palette colours 1 of them; each series is drawn in a colour of its own',
     )
+  })
+})
+
+describe('a chart’s colours, which go by place', () => {
+  // Each series is drawn in the colour at its place (0052), and the
+  // palette is a list of its own: a series moved or removed, or a colour
+  // removed, moves the colour of every series after it, and the builder
+  // says nothing of it, which the release report lists as a limitation.
+  // Colours kept with their series would make that limitation untrue.
+  test('draw each series in the colour at its place, whatever was moved or removed, and say nothing of it', () => {
+    const three = withChart(richReport(), {
+      series: [...chartIn(richReport()).series, { id: 'rows', label: 'Rows', fn: 'count' }, { id: 'sites', label: 'Sites', fn: 'count', of: { dataset: 'detail', field: 'site' } }],
+      palette: ['#111111', '#222222', '#333333'],
+    })
+    const { editor, chart } = selectedChart(three)
+    expect(coloursOf(chart())).toEqual({ 'series-1': '#111111', rows: '#222222', sites: '#333333' })
+    ok(editor.dispatch({ type: 'moveItem', key: '/series/2', to: 1 }))
+    expect(chart().palette).toEqual(['#111111', '#222222', '#333333'])
+    expect(coloursOf(chart())).toEqual({ 'series-1': '#111111', sites: '#222222', rows: '#333333' })
+    expect(editor.state().status.text).toBe('Moved Series 3 to place 2.')
+    ok(editor.dispatch({ type: 'removeItem', key: '/series/0' }))
+    expect(coloursOf(chart())).toEqual({ sites: '#111111', rows: '#222222' })
+    expect(editor.state().status.text).toBe('Removed Series 1.')
+    ok(editor.dispatch({ type: 'removeItem', key: '/palette/0' }))
+    expect(coloursOf(chart())).toEqual({ sites: '#222222', rows: '#333333' })
+    expect(editor.state().status.text).toBe('Removed Colour 1.')
+  })
+
+  // The standard colours go by place too: a chart with no palette of its
+  // own draws its moved series in the other's standard colour.
+  test('draw a moved series in the standard colour at its new place', () => {
+    const { editor, chart } = selectedChart(withChart(richReport(), { series: [...chartIn(richReport()).series, { id: 'rows', label: 'Rows', fn: 'count' }] }))
+    ok(editor.dispatch({ type: 'moveItem', key: '/series/1', to: 0 }))
+    expect(coloursOf(chart())).toEqual({ rows: CHART_PALETTE[0], 'series-1': CHART_PALETTE[1] })
+  })
+
+  // Move down is its own button's action: one that moved another colour,
+  // or the other way, would recolour a person's series unasked.
+  test('move a colour down with its Move down button, one step', () => {
+    const { editor, chart } = selectedChart(withChart(richReport(), { palette: ['#111111', '#222222'] }))
+    ok(editor.dispatch(button(editor.state(), 'Colour 1', 'Move colour 1 down')))
+    expect(chart().palette).toEqual(['#222222', '#111111'])
+    expect(said(editor.state())).toEqual(['Move colour', 'Moved Colour 1 to place 2.'])
+    expect(group(editor.state(), 'Colour 2').actions.find((action) => action.label === 'Move colour 2 down')?.available).toBe(false)
+    ok(editor.dispatch({ type: 'undo' }))
+    expect(chart().palette).toEqual(['#111111', '#222222'])
   })
 })
 
