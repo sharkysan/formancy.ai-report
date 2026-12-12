@@ -424,13 +424,29 @@ one does not decide it.
   learns it from the Preview.
 - **Words.** Every new name is in the three catalogues; they go in
   `text-chart-*.ts` files spread into them, as 0086's are, which keeps
-  each catalogue under the 600-line bound. How many, measured at the
-  build.
+  each catalogue under the 600-line bound. Counted on 12 December 2026
+  at the build, by the message ids each file declares: 73 a language,
+  219 in all, every one new, and no message of the catalogues before
+  them changed; `text-en.ts` is 507 lines by then, `text-de-ch.ts` 454
+  and `text-fr-ch.ts` 452.
 - **Bundle and run time.** builder-core grows by its chart fields and
   their words, and the Studio's builder chunk with it; no dependency is
   added. The scenarios add their run to each builder's suite and the
-  core's, and the browser gate a step. Each is measured at the build and
-  written here with its date.
+  core's, and the browser gate a step. Measured on 12 December 2026 under
+  Node 24.21 on Windows, the build against its base, 4e0134e, each built
+  by turbo in a worktree of its own: builder-core's `dist/index.mjs` from
+  434,977 bytes to 489,134 (+12 %; 115,073 to 130,150 by `gzip -9`), and
+  the Studio's chunk that holds both builders, `assets/index-*.js`, from
+  1,117,576 bytes to 1,146,983 (+2.6 %; 346,072 to 352,549 gzipped),
+  every other chunk the same size, ECharts' among them. The chart
+  scenarios are 33 cases of each suite, eleven in three languages, run
+  with `--maxWorkers=1` and summed from vitest's JSON report: 0.2 s of
+  the core's 22 s, 38 s of React's 280 s and 21 s of Angular's 160 s. The
+  browser gate's step, both builders over the Studio the gate built,
+  timed alone by a script kept outside the repository: 7.5 s in React
+  and 6.4 s in Angular at 360 pixels, where one pane shows, and 7.4 s
+  and 6.1 s at 1,440, once in each of the gate's passes that walks the
+  journey.
 - **The pictures and the pages move.** The palette's picture and the
   sales report's are retaken, the latter's caption naming its chart "Bar
   chart: Umsatz nach Sparte" (decision 4); each builder's page says its
