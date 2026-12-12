@@ -252,8 +252,10 @@ const select = (node: OutlineNode | null): EditorAction =>
  * given its place back; the place chooser for every kind the palette
  * offers, each kind that has a place then placed there; every row
  * selected; a move's chooser; a condition naming no parameter, with its
- * problem; page 1 given a header of its own, a text put in it from the
- * place chooser, and the page header given back (0060); a top margin the
+ * problem; a chart's series added to, a pie refused on its Kind, and its
+ * colours chosen, given back and undone (0093); page 1 given a header of
+ * its own, a text put in it from the place chooser, and the page header
+ * given back (0060); a top margin the
  * page cannot hold, refused; the QR-bill --
  * the invoice's, or one added from SIX's example to a starter without one
  * -- selected, an IBAN its rules refuse refused on its field, its debtor
@@ -320,6 +322,20 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
   const condition = editor.state().properties.fields.find((field) => field.kind === 'expression')
   if (condition === undefined) throw new Error('a text has no condition field')
   await dispatch({ type: 'setProperty', key: condition.key, value: 'params.missing' }, 'a condition naming no parameter')
+  // A chart's lists (0093), where the report holds one -- a report with
+  // no detail rows has nothing to chart, and the palette places none: the
+  // first chart's series added to and its colours chosen, a list of groups
+  // each, and a pie refused on its Kind while it has two series.
+  const chart = rows(editor.state()).find((node) => node.kind === 'chart')
+  if (chart !== undefined) {
+    await dispatch(select(chart), 'a chart selected')
+    await dispatch({ type: 'addItem', key: '/series' }, 'a series added to the chart')
+    await dispatch({ type: 'setProperty', key: '/chart', value: 'pie' }, 'a pie of two series, refused on its Kind')
+    await dispatch({ type: 'addGroup', key: '/palette' }, 'the chart’s own colours chosen')
+    await dispatch({ type: 'removeGroup', key: '/palette' }, 'the standard colours given back')
+    await dispatch({ type: 'undo' }, 'the colours chosen again')
+    for (const step of ['colours', 'series'] as const) await dispatch({ type: 'undo' }, `the chart's ${step} undone`)
+  }
   await dispatch(select(null), 'the report selected')
   // Page 1 given a header of its own from the report's properties, which
   // no starter has (0060): its group in the outline and its band in the

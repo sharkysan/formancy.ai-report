@@ -7,9 +7,10 @@
 // larger, on white, with ink. Then the room made for the middle pane
 // (gate-room.mjs), an image added (gate-images.mjs), the invoice's QR-bill
 // edited (gate-payment-part.mjs), the e-invoice's e-invoice edited
-// (gate-e-invoice.mjs) and the invoice given a language
-// (gate-languages.mjs). Each is undone, so the journey goes on where the
-// starters left off.
+// (gate-e-invoice.mjs), the invoice given a language
+// (gate-languages.mjs), and the sales report's bar chart made a line and a
+// chart inserted into the order confirmation (gate-chart.mjs). Each is
+// undone, so the journey goes on where the starters left off.
 //
 // React binds a pointer's drag to pointer events and Angular to HTML drag
 // and drop (0012), and Playwright drives both as a mouse; where focus goes
@@ -17,6 +18,7 @@
 // accessible name, but for where an element is drawn, which the drag and
 // the zoom measure, and which of the chooser's places has the keyboard.
 
+import { chartChecks } from './gate-chart.mjs'
 import { eInvoiceChecks } from './gate-e-invoice.mjs'
 import { imageChecks } from './gate-images.mjs'
 import { languageChecks } from './gate-languages.mjs'
@@ -169,4 +171,5 @@ export async function interactions(gate, page, framework) {
   await paymentPartChecks(gate, page, framework)
   await eInvoiceChecks(gate, page, framework)
   await languageChecks(gate, page, framework)
+  await chartChecks(gate, page, framework)
 }
