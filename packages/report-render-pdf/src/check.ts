@@ -1,5 +1,6 @@
 import {
   epcSymbol,
+  isFieldKey,
   qrSymbol,
   RenderRefusal,
   type Block,
@@ -297,7 +298,10 @@ function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk
   if (!(signing.width > 0 && signing.height > 0 && Number.isFinite(signing.width) && Number.isFinite(signing.height)))
     throw refused(`is ${signing.width} × ${signing.height} pt`)
   if (signing.mark !== 'signature' && signing.mark !== 'date') throw refused(`asks for a mark '${String(signing.mark)}', which the renderer does not know`)
-  if (signing.signer !== undefined && typeof signing.signer !== 'string') throw refused('names a signer that is not text')
+  // A host maps a signer to a person by the role report-spec names it by: '' or a person's name is no role a report could hold.
+  const signer: unknown = signing.signer
+  if (signer !== undefined && !isFieldKey(signer))
+    throw refused(`names a signer ${typeof signer === 'string' ? `'${signer}'` : `that is a ${typeof signer}`}, which is no field key`)
   checkStyle(signing.style, at, walk.fonts)
   // report-spec asks a caption for a run at least: under a rule with nothing under it, nobody reads who signs.
   if (signing.caption.length === 0) throw refused('has no caption, so nothing under its rule says who signs')
@@ -308,6 +312,8 @@ function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk
   }
   if (signing.width > place.width)
     throw new RenderRefusal('content-too-large', `the signing place ${id} is ${signing.width} pt wide; it stands ${place.width.toFixed(2)} pt wide`, id)
+  // A host keys each place by its id: a second place of one id would be a tab it cannot tell from the first.
+  if (walk.places.some((other) => other.id === id)) throw refused('stands twice in the document, and a host keys each place by its id')
   walk.places.push(signing)
   // Its box, its rule's half below it and the space over its caption: taller than the body, it was drawn past the page's foot.
   tall(walk, place, signing.height + SIGNING_RULE / 2 + RULE_GAP, `the signing place ${id}`, id)

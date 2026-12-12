@@ -287,8 +287,9 @@ describe('a place that cannot be drawn whole is refused, never clipped', () => {
   )
 
   // A document put together otherwise than report-spec reads a place: a box of no size would put a tab nowhere, a mark the renderer does
-  // not know a tab of a kind nobody asked for, a signer that is not text a role no host maps; a page field in its caption has no value
-  // outside the page regions, and a run set off the line prints beside a run on the line alone (0061). Each refused, naming the place.
+  // not know a tab of a kind nobody asked for, a signer that is not a field key -- not text, empty, a person's name -- a role no report
+  // could name and no host maps; a page field in its caption has no value outside the page regions, and a run set off the line prints
+  // beside a run on the line alone (0061). Each refused, naming the place.
   test(
     'a place the renderer cannot print as it is written',
     async () => {
@@ -296,7 +297,9 @@ describe('a place that cannot be drawn whole is refused, never clipped', () => {
         [{ width: 0 }, /is 0 × 36 pt/],
         [{ height: Number.NaN }, /is 180 × NaN pt/],
         [{ mark: 'initials' as SigningPlace['mark'] }, /asks for a mark 'initials'/],
-        [{ signer: 7 as unknown as string }, /names a signer that is not text/],
+        [{ signer: 7 as unknown as string }, /names a signer that is a number, which is no field key/],
+        [{ signer: '' }, /names a signer '', which is no field key/],
+        [{ signer: 'Anna Muster' }, /names a signer 'Anna Muster', which is no field key/],
         [{ caption: [{ field: 'pageNumber' }] as unknown as SigningPlace['caption'] }, /prints a page field in its caption/],
         [{ caption: [{ text: 'Signed', baseline: 'superscript' }] }, /below or above the line/],
         [{ caption: [] }, /has no caption/],
@@ -305,6 +308,22 @@ describe('a place that cannot be drawn whole is refused, never clipped', () => {
         const refused = await refusal(documentOf('malformed', [place('tenant-signs', 'tenant', 'Tenant', more)]))
         expect({ code: refused.code, subject: refused.subject }, String(message)).toEqual({ code: 'unsupported', subject: 'tenant-signs' })
         expect(refused.message).toMatch(message)
+      }
+    },
+    TIMEOUT,
+  )
+
+  // A host keys each place by its id: two places of one id would be two tabs a host cannot tell apart, one of them sent where the other
+  // stands. report-spec refuses a component id twice; a document put together otherwise is refused, naming the id, wherever the second
+  // stands -- in a block, or beside a preview's place, which names no signer.
+  test(
+    'two places of one id',
+    async () => {
+      const { signer: _none, ...preview } = place('tenant-signs', 'tenant', 'Tenant')
+      for (const second of [place('tenant-signs', 'owner', 'Owner'), preview]) {
+        const refused = await refusal(documentOf('twice', [place('tenant-signs', 'tenant', 'Tenant'), { kind: 'keepTogether', blocks: [second] }]))
+        expect({ code: refused.code, subject: refused.subject }).toEqual({ code: 'unsupported', subject: 'tenant-signs' })
+        expect(refused.message).toMatch(/the signing place tenant-signs stands twice in the document/)
       }
     },
     TIMEOUT,

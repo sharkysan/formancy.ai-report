@@ -567,7 +567,9 @@ named in a final render alone, as an e-invoice's XML is written in a final
 render alone: a preview's place is the same block without one, so no
 engine reports it as a place to sign. A place whose condition does not
 hold prints nothing. The runtime evaluates nothing per page: where a place
-lands is the renderer's, which alone knows the pages.
+lands is the renderer's, which alone knows the pages. `isFieldKey` is
+report-spec's, handed on, so that an engine holds a signer to the rule a
+report names it by, never to a copy.
 
 ## A run below or above the line
 

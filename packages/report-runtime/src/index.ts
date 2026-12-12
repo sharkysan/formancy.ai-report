@@ -111,6 +111,12 @@ export { MAX_KEEP_WITH_ROWS } from '@formancy/report-spec'
 export { BASELINE_SHIFTS } from '@formancy/report-spec'
 export type { BaselineShift, SigningMark } from '@formancy/report-spec'
 /**
+ * report-spec's rule of a field key, handed on so that an engine holds a
+ * signing place's signer (0071) to the rule a report names it by, never to
+ * a copy: a role a host maps to a person, not a person's name.
+ */
+export { isFieldKey } from '@formancy/report-spec'
+/**
  * What report-spec decides of a QR-bill that an engine needs to draw its
  * slip, handed on so that an engine, which depends on the runtime alone,
  * reads the one decision rather than making its own: the slip's size and
