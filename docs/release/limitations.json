@@ -3237,7 +3237,7 @@
       ]
     },
     "0070": {
-      "reviewed": "sha256:ba6164733eb233ec6b2888645309dc356194ed89d32b973cfd2b736534f3ac2c",
+      "reviewed": "sha256:48fd92e715ec5699d3f947fe9a7664954ba7cfbe863d54997c7a251867764274",
       "limitations": [
         {
           "area": "data",
@@ -3246,18 +3246,28 @@
         },
         {
           "area": "data",
-          "says": "The form bridge fetches no file: a host lists the stored files a read asks for with `filesToRead`, fetches their bytes before it reads, hands them over through `files`, synchronously, and gives the read's `images` to the runtime before its own approved assets, and a photo it cannot hand over refuses the read, never printed as nothing.",
+          "says": "The form bridge fetches no file: a host lists the stored files a read would ask for with `filesToRead`, which of a submission another answer refuses lists files the read never asks for, fetches their bytes before it reads, hands them over through `files`, synchronously, and gives the read's `images` to the runtime before its own approved assets, and a photo it cannot hand over refuses the read, never printed as nothing.",
           "heldBy": "packages/report-forms/src/files.test.ts"
         },
         {
           "area": "data",
-          "says": "A photo prints only as a PNG or a JPEG known by its bytes, of at most 20 MB and 4,096 pixels a side: a HEIC, a WebP, a GIF, an SVG or a PDF, or a 48-megapixel photo of 8,064 by 6,048, is refused as `invalid-file`, and Report converts and scales none of them.",
+          "says": "A photo prints only as a PNG or a JPEG known by its bytes, of at most 20 MiB and 4,096 pixels a side: a HEIC, a WebP, a GIF, an SVG or a PDF, or a 48-megapixel photo of 8,064 by 6,048, is refused as `invalid-file`, and Report converts and scales none of them; nor a JPEG it cannot write again whole, one whose end never comes, with a segment that is neither one a decoder reads nor metadata, or with an APP14 that names Adobe at another length.",
           "heldBy": "packages/report-forms/src/files.test.ts"
         },
         {
           "area": "rendering",
-          "says": "A photo's JPEG prints without its Exif, XMP, IPTC and MPF blocks, its ICC profile, its comments and what follows its end, its orientation alone kept, so the digest of what prints is not the uploaded file's and a host matches a printed photo to its store by field and submission.",
+          "says": "A photo's JPEG prints without its Exif, XMP, IPTC and MPF blocks, its ICC profile, an APP14 not Adobe's, its comments and what follows its first image's end, its orientation alone kept, so the digest of what prints is not the uploaded file's and a host matches a printed photo to its store by field and submission.",
           "heldBy": "packages/report-spec/src/jpeg-metadata.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A photo's PNG prints of the chunks its pixels print from alone, `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`, `iCCP`, `sBIT`, `IDAT` and `IEND`, every other chunk dropped whole, so a PNG keeps its colour profile where a JPEG drops its own.",
+          "heldBy": "packages/report-spec/src/png-metadata.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A phone's JPEG held sideways keeps its Exif orientation, 6 or 8, which the PDF prints upright and the Word writer refuses as a JPEG its Exif block turns or mirrors, so a report that prints such a photo is written as a PDF and refused as a Word file until the host turns the pixels.",
+          "heldBy": "packages/report-render-docx/src/refusals.test.ts"
         },
         {
           "area": "rendering",
@@ -3266,7 +3276,7 @@
         },
         {
           "area": "data",
-          "says": "A mark of more than 5,000 points is refused as `invalid-answer`, and a version whose signature box has a side under 1, a side past 993,377 with its stroke, or one side more than 40 times the other prints no mark of any submission, its drawn reading refused as `unsupported-field` while its typed name reads.",
+          "says": "A mark of more than 5,000 points is refused as `invalid-answer`, and a version whose signature box has a side under 1, a side past 993,377 with its stroke, or one side more than 40 times the other prints no mark: a submission of it signed by drawing is refused as `unsupported-field`, one signed by typing reads, and the review blocks on the mark until a resolution is applied.",
           "heldBy": "packages/report-forms/src/signature.test.ts"
         },
         {
@@ -3275,7 +3285,7 @@
         },
         {
           "area": "editing",
-          "says": "A report generated from a form lays out at most four photos of a file field whose `accept` admits images alone, two to a row, leaves out a file field that may hold anything else as `files-excluded`, and a signature's mark at most 60 pt high, the typed name printed on its label's line.",
+          "says": "A report generated from a form lays out at most four photos of a file field whose `accept` admits a PNG and a JPEG alone, two to a row, leaves out a file field of `image/*`, of no `accept` or of any other type as `files-excluded`, and a signature's mark at most 60 pt high, the typed name printed on its label's line.",
           "heldBy": "packages/report-forms/src/generate-kinds.test.ts"
         },
         {
@@ -3285,7 +3295,7 @@
         },
         {
           "area": "runtime",
-          "says": "A photo of 20 MB took 195 ms to read, rewrite and hash, synchronously, on one Windows workstation under Node 24.21.0 on 11 December 2026, and the bridge holds a copy of each photo it returns, with nothing bounding the total one read copies."
+          "says": "A photo of 20 MiB took from 229 to 517 ms to read, rewrite and hash, synchronously, by its kind and its segments, on one Windows workstation under Node 24.21.0 on 12 December 2026, and the bridge holds a copy of each photo it returns, with nothing bounding the total one read copies."
         }
       ]
     },

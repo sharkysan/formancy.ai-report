@@ -583,13 +583,17 @@ what the bridge returned; the runtime still trusts the lookup it is given,
 so a host that answers another picture for that asset and digest prints
 it. Only a PNG or a JPEG of at most `MAX_ASSET_BYTES` and `MAX_ASSET_SIDE`
 prints, so a phone's HEIC or a 48-megapixel photo is the host's to
-convert or scale. A JPEG is written again without its metadata by a writer
-in report-spec, which reads every segment but decodes no scan: a scan cut
-short inside its data is written as it came. Its ICC profile goes with
-the metadata, so colours are PDFKit's, as they were. The bridge copies
-each photo it returns, up to 20 MB each, and nothing bounds a read's
-total; reading, rewriting and hashing one of 20 MB took 195 ms on one
-workstation on 11 December 2026, synchronously. A drawn mark is drawn by
+convert or scale. A photo is written again without its metadata by a
+writer in report-spec, which walks a JPEG's every segment and scan to its
+first image's end but decodes no scan: damaged image data that still
+reaches an end marker is written as it came. A JPEG's ICC profile goes
+with the metadata, so colours are PDFKit's, as they were; a PNG keeps its
+`iCCP`. A phone's photo held sideways keeps its turn, which the PDF
+prints upright and 0068's Word writer refuses, so such a report is a PDF
+alone until the host turns the pixels. The bridge copies each photo it
+returns, up to 20 MiB each, and nothing bounds a read's total; reading,
+rewriting and hashing one of 20 MiB took from 229 to 517 ms on one
+workstation on 12 December 2026, synchronously. A drawn mark is drawn by
 Report's rule, one black stroke of one width, from the points formancy
 stored: it proves nobody signed, and where the version states no box it
 fills its own. formancy's rule for unsigned is restated from a package

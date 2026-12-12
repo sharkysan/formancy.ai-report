@@ -18,36 +18,68 @@
   whose cleaned SVG a drawn mark is, and
   [0033](0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md),
   whose readers in report-spec every photo goes through. Built on 11
-  December 2026: where the code proved this record wrong in a detail, the
-  text says so where the detail stands, each time after *Changed as
-  built*
+  December 2026, and changed after the branch's review on 12 December
+  2026: where the code or the review proved this record wrong in a
+  detail, the text says so where the detail stands, each time after
+  *Changed as built*
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
-- **Verified by:** written at design, and rewritten on 11 December 2026
-  with what was seen once the code was. Each test was written first and
-  seen failing, as each item says.
+- **Verified by:** written at design, rewritten on 11 December 2026
+  with what was seen once the code was, and again on 12 December 2026
+  after the branch's review. Each test was written first and seen
+  failing, as each item says.
   - **A photo's metadata.** report-spec's `src/jpeg-metadata.test.ts`
     builds a JPEG with an Exif block holding a position and a thumbnail,
     an XMP packet, an IPTC block, a comment, an ICC profile, and a second
-    image after its end that an MPF segment names. `withoutJpegMetadata`
+    image after its end that an MPF segment names. `withoutImageMetadata`
     writes none of those and every segment a decoder reads, its scan and
     its end; writes an orientation of 2 to 8 back as an Exif block of
     that one tag, and none for an upright photo; keeps every scan of a
-    progressive JPEG, its tables, its restart interval and APP14; and
-    refuses what it cannot write again whole. `imageHeader` reads its
-    output at the input's size, and a PNG passes unchanged. Against a
-    stub that returned its input, four of the six failed, the first on an
-    APP0 segment where the output begins with its tables.
+    progressive JPEG, its tables, its restart interval and Adobe's APP14;
+    and refuses what it cannot write again whole. `imageHeader` reads its
+    output at the input's size. Against a stub that returned its input,
+    four of the six failed, the first on an APP0 segment where the output
+    begins with its tables. After the review:
+    - a photo followed by a SEF trailer or an MP4 file, which ends with no
+      end marker, is cut at its first image's end and read; it failed on
+      `imageHeader`'s refusal of the whole file;
+    - a progressive photo's scans, a stuffed byte and a restart marker
+      among them, are walked to the end before the MP4 after it is cut;
+    - a photo whose end never comes is refused as cut off, in its data or
+      between segments;
+    - a photo with a stray end marker after its frame, which
+      `imageHeader` reads whole as a segment, is refused; it was written
+      as 86 bytes of tables, and is written again without the cut's read
+      and the reread;
+    - what was written is held to what `imageHeader` read of the image,
+      by `writtenRefusal`, which no input reaches past the walk and which
+      a case holds alone: those 86 bytes, another size and another turn;
+    - an APP14 of another identifier than Adobe's is dropped, and one that
+      names Adobe at another length refused; it failed on the other's
+      APP14 kept.
+
+    `src/png-metadata.test.ts`: a PNG's `eXIf`, `tEXt`, `zTXt`, `iTXt`,
+    `tIME`, `pHYs` and a chunk of a type not named are dropped whole;
+    `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`, `iCCP`, `sBIT`, `IDAT`
+    and `IEND` are kept whole and in order, the image data byte for byte;
+    and a PNG of those alone is written as it was. Against the writer
+    that passed a PNG unchanged, the dropping cases failed.
   - **The mapping.** report-forms' `src/kinds.test.ts`. In the header a
     file field reads as an image by its place and as an integer by its
-    count, and a signature as an image by `drawn` and as a string by
-    `typed`. In a repeater's rows and in one row per submission a file
+    count, `member: "count"`, and a signature as an image by `drawn` and
+    as a string by `typed`. In a repeater's rows and in one row per submission a file
     reads as its count and a signature as its typed name, and an image
     of either is `unsupported-field`. Every other pairing is refused,
     naming the field and the version's hash, and a place past `maxItems`
     is `version-lacks-field`. The README's table of kinds is held to
     `KINDS`. Before the mapping, three failed on 0042's `unsupported-field`,
     and the table's case a fourth once the README named the new readings.
+    After the review, a count is read of a file field alone and a plain
+    integer of no file field, each other pairing `version-retypes-field`
+    naming the version; it failed on a count read with no member from a
+    number. `review.test.ts`'s case, a count whose field became a number
+    and a number whose field became a file field, each blocking, failed
+    with both reviewed as compatible.
   - **A drawn mark.** `src/signature.test.ts`. The SVG written of a mark
     is exactly what `cleanSvg` writes of it, and `checkSvg` accepts it:
     one path, `fill="none"`, a subpath a stroke, and a stroke of one point
@@ -70,13 +102,17 @@
     side and stroke, stays within `MAX_SVG_COORDINATE`, 993,377, draws,
     and one more on either side does not. `MAX_SIGNATURE_RATIO`, 40, is
     held at 400 by 10 and 401 by 10, either way round. In each box that
-    draws no mark, the mark's reading alone is `unsupported-field`, naming
-    the version's hash, and the typed name is read. A mark in the widest
-    box is drawn whole. `generate-kinds.test.ts` lists such a signature
+    draws no mark, a submission whose mark was drawn is refused as
+    `unsupported-field`, naming the version's hash, and one of the same
+    report and version, both members bound, whose name was typed reads;
+    it failed on the typed submission refused with the version, as the
+    first build refused it. `review.test.ts` blocks on the mark of such a
+    version, its message naming the box and saying that a typed
+    submission prints. A mark in the widest box is drawn whole. `generate-kinds.test.ts` lists such a signature
     as left out under `unsupported-excluded`.
   - **Photos.** `src/files.test.ts`. A PNG and a JPEG are read by their
-    bytes, never by the stored `contentType` or name, the JPEG written
-    again without its metadata and the PNG as it was. An SVG, a GIF, a
+    bytes, never by the stored `contentType` or name, each written again
+    without its metadata. An SVG, a GIF, a
     WebP, a HEIC and a PDF are `invalid-file`. So are bytes of another
     length than the stored `size`, a stored size past `MAX_ASSET_BYTES`
     before the host is asked, bytes past it, and a picture past
@@ -86,7 +122,11 @@
     returned, which are a copy. The read's `images` answers the images it
     returned and nothing else. `filesToRead` names the header's stored
     files and never a row's, and refuses a file stored past
-    `MAX_ASSET_BYTES` as the read would. No message holds a file's name, its storage
+    `MAX_ASSET_BYTES` as the read would; of a submission whose row the
+    read refuses, it lists the header's files, and the read asks for
+    none. A `Uint8Array` subclass whose `byteLength` getter says the
+    stored size over bytes of another length is `invalid-file`; it failed,
+    read as the file recorded. No message holds a file's name, its storage
     key or its content type: that case was seen failing on a message made
     to name one.
   - **Untrusted.** `src/untrusted.test.ts`: a stored file and a signature
@@ -98,7 +138,10 @@
     as its label's line with the typed name and the mark under it, hidden
     where a name was typed, and a file field of images as its count's
     line and two places a row, each shown where the count reaches it;
-    leaves out a file field of any other `accept`, and both kinds in a
+    leaves out a file field of any other `accept` -- `image/*`, a HEIC's,
+    a WebP's, an empty one and none among them, which failed, `image/*`
+    laid out as photos, until the generator read the bridge's
+    `PHOTO_TYPES` -- and both kinds in a
     repeater's rows and in a `submissions` detail; and refuses a
     signature's or a photo's field another takes or whose key leaves no
     room. Before `generate-media.ts`, five failed; the refusal's case was
@@ -240,7 +283,7 @@ own. A photo is an image, and only the host can fetch its bytes.
 - **report-spec's image readers**: `sniffImage`, `imageHeader`,
   `assetDigest`, `cleanSvg` and `checkSvg`. Every image a person adds, and
   every image the renderer prints, goes through them already (0030,
-  0033). Bounds: `MAX_ASSET_BYTES`, 20 MB, and `MAX_ASSET_SIDE`, 4,096
+  0033). Bounds: `MAX_ASSET_BYTES`, 20 MiB, and `MAX_ASSET_SIDE`, 4,096
   pixels a side, both chosen. A cleaned drawing costs at most
   `MAX_SVG_SEGMENTS`, 10,000 weighted segments. A stroked path is weighted
   twice its moves and lines, and three times where it is filled too
@@ -276,13 +319,21 @@ reads a file field's answer in one of two ways:
 
 - As an `image` whose `member` is a place in the list: `"1"` is the
   first, a whole number written without a leading zero.
-- As an `integer` with no member: the number of files attached.
+- As an `integer` with the member `"count"`: the number of files
+  attached.
 
 A place past the list a submission holds is null. A place past the
 `maxItems` its version states is `version-lacks-field` for that version,
 since no submission of it can hold one. A member of any other spelling is
 refused as a member is now. report-spec is unchanged: the binding's member
-is already a string the bridge holds per version.
+is already a string the bridge holds per version. *Changed as built*, after
+the review: the record read the count as an `integer` with no member. That
+is how a number field is read too, so a version that made a number a file
+field went on reading, printing how many files as the number, and one that
+made a file field a number printed the number as how many. A count is now
+named by its member: an integer of a file field read with no member, and
+`count` of any other kind, are `version-retypes-field` for that version,
+and the review blocks on either.
 
 **Each photo from its bytes, read once.** The host hands the bytes over;
 the bridge fetches nothing. `ReadOptions` gains `files`, a lookup the host
@@ -303,29 +354,65 @@ answer the bridge does the following:
 - It refuses a stored file whose `size` is past `MAX_ASSET_BYTES` before
   the host is asked for it, and bytes past it before reading them. It
   refuses bytes of another length than the stored `size`, which are not
-  the file the submission recorded.
+  the file the submission recorded. *Changed as built*, after the review:
+  the length is the one the array's own slot holds, read by
+  `TypedArray`'s getter, since a `Uint8Array` subclass's getter is the
+  host's code and may say the stored size over other bytes.
 - It knows the picture by its bytes, by `sniffImage`, never by the stored
-  `contentType` or name. A PNG or a JPEG is read. Anything else -- an SVG,
-  a GIF, a WebP, a HEIC, a PDF -- is `invalid-file`.
+  `contentType` or name. A PNG or a JPEG is read, `files.ts`'s
+  `PHOTO_TYPES`, by media type and extension, the one list of what the
+  bridge reads. Anything else -- an SVG, a GIF, a WebP, a HEIC, a PDF --
+  is `invalid-file`.
 - It reads the picture whole by `imageHeader`. That refuses what the
   renderer would refuse, a side past `MAX_ASSET_SIDE` among it, in its own
   words.
-- It writes a JPEG again without its metadata, by report-spec's new
-  `withoutJpegMetadata`.
+- It writes the picture again without its metadata, by report-spec's new
+  `withoutImageMetadata` (`image-metadata.ts`). Of a JPEG
+  (`jpeg-metadata.ts`):
   - **Kept**, up to the first image's end: the segments a decoder reads
     -- its tables, its frame, its restart interval, and each scan with its
-    data. APP14 is kept too, since a decoder reads its colour transform.
+    data. Adobe's APP14 is kept too, at Adobe's length, since a decoder
+    reads its colour transform.
   - **Dropped**: every other application segment (Exif, XMP, IPTC, an ICC
-    profile, MPF), every comment, and whatever follows the first image's
-    end.
+    profile, MPF, an APP14 of another identifier), every comment, and
+    whatever follows the first image's end: a second image, a SEF trailer,
+    a motion photo's MP4.
   - **Orientation.** Where the first Exif block gives an orientation of 2
     to 8, it is written back as an Exif block of that one tag, so that the
     photo prints turned as it was taken.
-  - `imageHeader` reads the result again.
-  A PNG passes as it is, since PDFKit copies nothing of it but its image
-  data, its palette and its transparency.
-- It pins what it returns by `assetDigest`: a JPEG's bytes as written, a
-  PNG's as read. It copies them.
+  - **Refused**: an image whose end never comes, a segment past the end,
+    fill bytes in a scan, a segment that is neither one a decoder reads
+    nor metadata, and an APP14 that names Adobe at another length, which a
+    decoder may read and which this writer cannot say is safe to drop or
+    to keep.
+
+  Of a PNG (`png-metadata.ts`): its signature and the chunks that say how
+  its pixels print -- `IHDR`, `PLTE`, `tRNS`, `gAMA`, `cHRM`, `sRGB`,
+  `iCCP`, `sBIT`, `IDAT` and `IEND` -- each whole and in its order, the
+  image data byte for byte; every other chunk is dropped whole, `eXIf`,
+  `tEXt`, `zTXt`, `iTXt`, an XMP packet in one, `tIME` and a C2PA
+  manifest among them.
+
+  What either wrote is read again by `imageHeader`, and refused unless it
+  reads at the image's size and turn (`writtenRefusal`).
+
+  *Changed as built*, after the review, in four places. First, the record
+  had `imageHeader` read the JPEG whole before it was written, and
+  `imageHeader` holds a file to ending with an end marker, which a SEF
+  trailer or an MP4 after the image does not: the first image's end is
+  now found by a walk of its own, through the segments and every scan's
+  data, and the file cut there before `imageHeader` reads it. Second, the
+  record said `imageHeader` reads the result again, and nothing did: a
+  photo with a stray end marker after its frame came back as 86 bytes of
+  tables; the walk now refuses it, and the reread is there. Third, every
+  APP14 was kept, where a decoder reads Adobe's alone. Fourth, a PNG
+  passed as it was, since PDFKit copies nothing of one but its image
+  data, its palette and its transparency; but 0068's Word writer packs a
+  picture's bytes whole, so a PNG's `eXIf`, text and `tIME` reached the
+  Word file. With PNGs written too, the writer is `withoutImageMetadata`,
+  where the record named `withoutJpegMetadata`.
+- It pins what it returns by `assetDigest`: the bytes as written. It
+  copies them.
 
 The field's value is `{ asset: 'form-image-<n>', digest }`, `n` the
 field's place in the header dataset from 1. *Changed as built*: the
@@ -402,20 +489,26 @@ quoting a point:
 
 Some boxes the bridge draws no mark in: a side under 1, a side that with
 its stroke reaches past `MAX_SVG_COORDINATE`, 993,377 units at the most,
-or a longer side more than `MAX_SIGNATURE_RATIO` times the shorter. Such a
-box makes the mark's reading, `drawn`, `unsupported-field` for that
-version, so every mark of it is left unread rather than each one refused.
-The typed name, which no box draws, is read. `MAX_SIGNATURE_RATIO` is
-chosen so that the generator's box for the mark fits the printable width
-at the height of one line. *Changed as built*: the record held the side
-itself to `MAX_SVG_COORDINATE`, but the `viewBox` is the side widened by
-the stroke, and `cleanSvg` holds that to it. And it made the whole field
-`unsupported-field`, where only the mark depends on the box.
+or a longer side more than `MAX_SIGNATURE_RATIO` times the shorter. A
+submission of such a version whose mark was drawn is refused as
+`unsupported-field`, naming the version's hash. One signed by typing, or
+not at all, reads: the typed name, which no box draws, is read, and the
+mark is null. The review blocks on the mark of such a version and says
+that a typed submission prints. `MAX_SIGNATURE_RATIO` is chosen so that
+the generator's box for the mark fits the printable width at the height
+of one line. *Changed as built*: the record held the side itself to
+`MAX_SVG_COORDINATE`, but the `viewBox` is the side widened by the
+stroke, and `cleanSvg` holds that to it. And it made the whole field
+`unsupported-field`, where only the mark depends on the box. The first
+build then made the mark's reading `unsupported-field` for the version;
+but a refused reading refuses the read, so a report that bound both
+members refused every submission of that version, a typed one too. After
+the review, the box is judged where a mark was drawn.
 
 **The mapping, still decided once (`kinds.ts`).**
 
-- A file: an `image` by place in the header, or an `integer` count
-  anywhere.
+- A file: an `image` by place in the header, or an `integer` count,
+  `member: "count"`, anywhere.
 - A signature: an `image` by `drawn` in the header, or a `string` by
   `typed` anywhere.
 - The rest is unchanged.
@@ -433,12 +526,18 @@ the stroke, and `cleanSvg` holds that to it. And it made the whole field
   field it prints, so the label's line has to print a field of the
   signature; and a line of its own would print empty under every mark
   drawn.
-- **A file field whose `accept` admits images alone** (`image/*`, an image
-  media type, or an image's extension). Its count's line, then up to
+- **A file field whose `accept` admits only what the bridge reads**:
+  every entry a media type or an extension of `PHOTO_TYPES`, a PNG's or a
+  JPEG's, in any case. Its count's line, then up to
   `MAX_GENERATED_PHOTOS` places, or the version's `maxItems` where that is
   fewer. They stand two to a row, each half the line less `PHOTO_GAP`,
   12 pt, chosen, and four by three, and each shows only where the count
-  reaches it.
+  reaches it. *Changed as built*, after the review: the record admitted
+  `image/*`, any image media type and any image's extension, and the
+  bridge refuses every picture but a PNG and a JPEG, so a field of
+  `image/*` was laid out as photos and a HEIC attached to it refused the
+  report. A field of no `accept`, or an empty one, admits any file, and
+  is left out as before.
 - **The hundredth.** Every box is whole hundredths of a point, the unit a
   length is stored in, and stands a hundredth inside the line. The
   renderer works a portrait A4 page's line out from the paper and the
@@ -453,8 +552,9 @@ the stroke, and `cleanSvg` holds that to it. And it made the whole field
   - `signature-drawn-or-typed`;
   - `photos-shown`, where a submission may hold more files than places,
     which then print as their count alone;
-  - `files-excluded`, for a file field whose `accept` is absent or admits
-    anything but images, which is left out.
+  - `files-excluded`, for a file field whose `accept` is absent, empty, or
+    admits anything but a PNG and a JPEG, `image/*` among it, which is
+    left out.
 - **In a detail dataset**, a repeater's or the submissions', it writes
   neither, and lists both under `unsupported-excluded`. A column of typed
   names would print blank for every mark drawn, which reads as unsigned.
@@ -472,7 +572,12 @@ the stroke, and `cleanSvg` holds that to it. And it made the whole field
   typed name, and each of a file field's, its count and its places, by
   the field's own label.
 - A version retypes the field, and blocks, when it holds a file field
-  where the report reads a signature, or a text where it reads either.
+  where the report reads a signature, or a text where it reads either;
+  and a number where it reads a count, or a file field where it reads a
+  number.
+- A version whose signature's box no mark is drawn in blocks the mark's
+  reading as `unsupported-field`, its message naming the box and saying
+  that a submission signed by typing prints.
 - **A changed `box`.** formancy's diff reports it as `field.changed`,
   lossy, as it reports every property it has no rule for. That changes
   nothing the report reads. The review blocks only where a field no
@@ -481,7 +586,8 @@ the stroke, and `cleanSvg` holds that to it. And it made the whole field
 - **A widened `accept`** reaches the review as `field.constraintTightened`,
   `accept` being a constraint of either direction. It is compatible for
   the same reason. A file it then admits that is not a PNG or a JPEG is
-  refused at the read.
+  refused at the read: the generator holds a new draft's `accept` to what
+  the bridge reads, and nothing holds a later version's.
 
 **Untrusted throughout**, as 0042 decided:
 
@@ -515,7 +621,7 @@ renderer draws it.
   it holds any; nothing here writes a form's mark into a Word file, so
   that is not proved.
 - **What prints is what the bridge returned**, pinned by its digest.
-- **A photo's place and time do not reach the PDF.**
+- **A photo's place and time reach neither the PDF nor the Word file.**
 - **A host fetches only the files the header reads.**
 
 **What it costs.**
@@ -534,20 +640,33 @@ renderer draws it.
 - **4,096 pixels a side.** A photo of more is refused, and Report decodes
   no picture to scale it. A 12-megapixel photo of 4,032 by 3,024 prints. A
   48-megapixel one of 8,064 by 6,048 is refused until the host scales it.
-- **A photo's metadata is dropped, and its colour profile with it.**
-  - **The colour profile.** PDFKit names the image's colour space itself
+- **A photo's metadata is dropped, and a JPEG's colour profile with it.**
+  - **The colour profile.** PDFKit names a JPEG's colour space itself
     (pdfkit.js's JPEG `ColorSpace`), so a profile in the file never chose
-    the PDF's colours.
+    the PDF's colours. A PNG keeps its `iCCP`, which says how its pixels
+    print, as the review listed: the two kinds are not alike here.
   - **The digest.** The digest is not the uploaded file's. A host matches
     a printed photo to its store by field and submission, not by digest.
   - **Photos a person adds.** An image a person adds in a builder (0033)
     keeps its metadata, as it does today. Dropping it there would change
     the bytes a host keeps by digest, and is a decision of its own.
-  - **A writer in report-spec.** report-spec gains a writer of JPEG bytes
-    beside its readers.
+  - **A writer in report-spec.** report-spec gains a writer of JPEG and
+    PNG bytes beside its readers.
+  - **A photo that cannot be written whole is refused**: a JPEG whose end
+    never comes, with a segment that is neither one a decoder reads nor
+    metadata, or with an APP14 that names Adobe at another length, and
+    what `imageHeader` refuses of the image cut at its end. A host
+    converts it.
+- **A turned phone photo is the PDF's alone.** A phone's JPEG held
+  sideways carries an orientation of 6 or 8, which the writer keeps so
+  that the PDF prints it upright. 0068's Word writer refuses a JPEG its
+  Exif block turns or mirrors (report-render-docx's `assets.ts`), so a
+  report that prints such a photo is written as a PDF and refused as a
+  Word file, until the host turns the pixels itself. The Word writer is
+  not changed here.
 - **Memory.** The bridge holds a copy of each photo it returns, up to 20
   MiB each, for as many as the header's image fields read: at most
-  `MAX_ASSETS`. Nothing here bounds the total. The renderer's
+  `MAX_DATASET_FIELDS`. Nothing here bounds the total. The renderer's
   `MAX_IMAGE_DATA` bounds what one render embeds after it.
 - **A mark is a picture of a mark.** As formancy.ai 0083 says, nothing in
   formancy or here proves who drew it. A report that prints one records
@@ -566,7 +685,8 @@ renderer draws it.
 - **A mark formancy stored may be refused**:
   - one past 5,000 points, in a version whose `maxPoints` allows more or
     that states none;
-  - every answer of a version whose box the bridge draws no mark in.
+  - every drawn mark of a version whose box the bridge draws no mark in;
+    a name typed in it reads.
 - **formancy's rule for unsigned is restated** here, from a package this
   repository does not depend on. It is held to formancy's cases, not
   derived from formancy's code.
@@ -583,13 +703,24 @@ renderer draws it.
 - **Personal data passes through.** A signature and a photo of a person
   are personal data. The bridge keeps nothing between reads, and the host
   holds them.
-- **Time.** A JPEG of exactly `MAX_ASSET_BYTES`, 4,032 by 3,024 pixels
-  turned by its Exif block, read by `readSubmission` through report-forms'
-  and report-spec's builds took 195 ms, the median of seven runs, of
-  which `withoutJpegMetadata` took 48 ms and `assetDigest` 135 ms. Measured
-  on 11 December 2026 under Node 24.21.0 on the Windows 11 workstation
-  the branch was built on, the process holding 174 MiB at the end. A read
-  of many photos takes that for each, synchronously.
+- **Time.** A photo of `MAX_ASSET_BYTES`, read by `readSubmission`
+  through report-forms' and report-spec's builds, the median of seven
+  runs, of which `withoutImageMetadata` took the second number:
+  - a JPEG of 4,032 by 3,024 pixels turned by its Exif block: 229 ms,
+    90 ms;
+  - a PNG of 4,096 by 3,072 pixels, one chunk of image data: 353 ms,
+    211 ms;
+  - a JPEG of over five million empty segments of four bytes, the most
+    segments the size holds: 517 ms, 375 ms;
+  - a PNG of 1.7 million empty image-data chunks: 441 ms, 333 ms.
+
+  Measured on 12 December 2026 under Node 24.21.0 on the Windows 11
+  workstation the branch was built on, the process holding at most
+  210 MiB at the end. The writer keeps no view of a segment: it walks the
+  file once to sum what it keeps and again to copy it. Before, keeping a
+  view of each, the writer took 1,391 ms of that JPEG, and the process
+  2,205 MiB. A read of many photos takes that for each,
+  synchronously.
 
 **What it forecloses.**
 - a picture of a signature taken from a host;
@@ -666,7 +797,28 @@ were.
 The host holds every byte it hands over before the bridge copies it, and
 the renderer's `MAX_IMAGE_DATA` bounds what one render embeds. A bound
 here would be chosen with nothing measured. It is left until the code's
-time and memory are measured.
+time and memory are measured. One photo's are, under *Time* above; what
+a read of many holds is a copy of each, and no bound on the total is
+chosen yet.
+
+**A PNG passed as it is**, as the record first decided, since PDFKit
+copies nothing of one but its pixels, its palette and its transparency.
+Rejected after the review: 0068's Word writer packs a picture's bytes
+whole, so a PNG's `eXIf`, its text and its `tIME` would reach every Word
+file of the report.
+
+**A PNG's every chunk but its pixels' dropped**, `gAMA`, `cHRM`, `sRGB`,
+`iCCP` and `sBIT` among them. Rejected: those say how the pixels print,
+and a reader that honours them would print the photo otherwise.
+
+**`image/*` laid out as photos.** Rejected after the review: the bridge
+reads a PNG and a JPEG alone, so a HEIC or a WebP attached to such a
+field refused the report. A form that names its types is laid out; one
+that does not is listed, and a person binds it by hand.
+
+**A box no mark is drawn in refused for its version**, as the first build
+did. Rejected after the review: a refused reading refuses the read, so a
+name typed under such a box refused the report it would have printed in.
 
 **Scale a large photo down.** Rejected: it needs a decoder and an encoder
 in the bridge, and a host that holds the photos scales them where it holds

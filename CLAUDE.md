@@ -640,13 +640,17 @@ blocking the review on the mark, and reads formancy's
 unsigned, restated from its `answered.ts`, as null; `files.ts` reads each
 photo from the bytes the host's `files` lookup hands over, asked once
 every other answer is read and never past `MAX_ASSET_BYTES`, known by its
-bytes as a PNG or a JPEG, held to its stored size and to `imageHeader`, a
-JPEG written again by report-spec's `withoutJpegMetadata`, its orientation
-alone kept, and pinned by `assetDigest` as the asset `form-image-<n>`, the
+bytes as one of `PHOTO_TYPES`, a PNG or a JPEG, held to its stored size
+and to `imageHeader`, written again by report-spec's
+`withoutImageMetadata` (`image-metadata.ts`: a JPEG cut at its first
+image's end, its orientation and the segments a decoder reads alone kept,
+a PNG the chunks its pixels print from, either read again), and pinned by
+`assetDigest` as the asset `form-image-<n>`, the
 read's `images` answering the runtime for exactly those; `filesToRead`
 lists the stored files a read would ask for; the generator lays both out
 (`generate-media.ts`), the typed name on the label's line, the mark under
-it and up to `MAX_GENERATED_PHOTOS` places two to a row, every box a
+it and, where `accept` admits `PHOTO_TYPES` alone, up to
+`MAX_GENERATED_PHOTOS` places two to a row, every box a
 hundredth inside the renderer's line; and the review reads them as any
 field, no type offered to or from an image
 ([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).

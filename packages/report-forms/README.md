@@ -223,18 +223,20 @@ storage key, its size and its content type, after every other answer is
 read, and of what comes back:
 
 - refuses a stored file past report-spec's `MAX_ASSET_BYTES` before the
-  host is asked, and bytes of another length than the stored `size`;
+  host is asked, and bytes of another length than the stored `size`, the
+  length the array's own slot holds, whatever a subclass's getter says;
 - knows the picture by its bytes, by `sniffImage`, never by the stored
-  type or name, and reads a PNG or a JPEG and nothing else: an SVG, a
-  GIF, a WebP, a HEIC and a PDF are `invalid-file`;
+  type or name, and reads a PNG or a JPEG and nothing else, `PHOTO_TYPES`:
+  an SVG, a GIF, a WebP, a HEIC and a PDF are `invalid-file`;
 - writes it again by report-spec's `withoutImageMetadata`, which reads it
   whole by `imageHeader` -- a picture past `MAX_ASSET_SIDE` refused in its
   words -- and what it wrote again, at the picture's size and turn. Of a
   JPEG it drops the Exif block, its position and thumbnail among it, XMP,
-  IPTC, an ICC profile, comments and whatever follows the first image's
-  end -- a second image, a phone's own trailer, a motion photo's video --
-  an orientation of 2 to 8 alone written back; of a PNG every chunk but
-  those its pixels print from, `eXIf`, text, XMP and `tIME` among them;
+  IPTC, an ICC profile, an APP14 not Adobe's, comments and whatever
+  follows the first image's end -- a second image, a phone's own trailer,
+  a motion photo's video -- an orientation of 2 to 8 alone written back;
+  of a PNG every chunk but those its pixels print from, `eXIf`, text, XMP
+  and `tIME` among them;
 - pins what it returns by `assetDigest`, and copies it.
 
 A lookup that answers nothing is `missing-file`, and one that throws is
@@ -562,14 +564,19 @@ printed of a field never null, and none at all are refused, and at most
   photo of 4,032 by 3,024 prints, a 48-megapixel one of 8,064 by 6,048
   does not until the host scales it.
 - **Keep a photo's colour profile or its digest.** A JPEG's ICC profile is
-  dropped with its metadata, and the digest is that of the bytes written
-  again, not of the file uploaded: a host matches a printed photo to its
-  store by field and submission.
+  dropped with its metadata, where a PNG keeps its `iCCP`, and the digest
+  is that of the bytes written again, not of the file uploaded: a host
+  matches a printed photo to its store by field and submission.
+- **Write a turned photo into a Word file.** A phone's JPEG held sideways
+  keeps its Exif orientation, 6 or 8, which the PDF prints upright and
+  report-render-docx refuses, a JPEG its Exif block turns or mirrors
+  (0068): a report that prints one is a PDF alone until the host turns
+  the pixels.
 - **Prove who signed.** A mark is a picture of a mark, one black stroke of
   one width for every mark; nothing here, or in formancy, proves who drew
   it, and a typed name prints in the report's face (formancy.ai 0083).
 - **Bound what one read copies.** The bridge holds a copy of each photo
-  it returns, up to 20 MB each, for as many image fields as the header
+  it returns, up to 20 MiB each, for as many image fields as the header
   reads; nothing here bounds the total, and the renderer's
   `MAX_IMAGE_DATA` bounds what one render embeds.
 - **Read a yes-or-no radio as a boolean.** A radio prints its label or its

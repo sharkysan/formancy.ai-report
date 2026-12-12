@@ -30,24 +30,37 @@ the host hands their bytes over through `ReadOptions.files`, and the
 read's new `images` answers the runtime's lookup for exactly what it
 returned. A photo is a PNG or a JPEG known by its bytes, never by its
 stored type or name, held to its stored size, to `MAX_ASSET_BYTES` and
-to `MAX_ASSET_SIDE`, and a JPEG is written again by report-spec's new
-`withoutJpegMetadata`, which drops its Exif, XMP, IPTC and MPF blocks,
-its ICC profile, its comments and what follows its end, keeping its
-orientation alone, so that where and when a photo was taken does not
-reach the PDF. A drawn mark is written as an SVG of one stroked path, a
+to `MAX_ASSET_SIDE` and measured by the length its array holds, and is
+written again by report-spec's new `withoutImageMetadata`, so that where
+and when it was taken reaches neither the PDF nor the Word file, which
+packs a picture's bytes whole. Of a JPEG it keeps the segments a decoder
+reads, Adobe's APP14 and the orientation alone, and drops its Exif, XMP,
+IPTC and MPF blocks, its ICC profile, its comments and what follows its
+first image's end, found by a walk of its own, so that a photo a camera
+follows with a SEF trailer or a motion photo's MP4 is read, where a file
+held to ending with an end marker would be refused. Of a PNG it keeps the
+chunks its pixels print from, `iCCP` among them, and drops every other,
+`eXIf`, text and `tIME` among them. What it wrote is read again and
+refused unless it prints as the image read. A phone's photo held
+sideways keeps its turn, which the PDF prints upright and the Word
+writer refuses (0068), until the host turns the pixels. A drawn mark is written as an SVG of one stroked path, a
 subpath a stroke, in the version's box, which report-spec's `cleanSvg`
 cleans, so it prints as vectors as any approved SVG does; unsigned,
-formancy's own rule, reads as null. New codes say what failed:
+formancy's own rule, reads as null. A mark drawn in a box no mark is
+drawn in, a side under 1 or too long, is refused, and a name typed in
+such a version reads. New codes say what failed:
 `invalid-file`, `missing-file` and `file-lookup-failed`. `generateReport`
 lays both out in the header -- a signature's label with the typed name
-and the mark under it, a file field of images as its count and up to
-four places, two to a row -- with the notes `signature-drawn-or-typed`,
+and the mark under it, a file field whose `accept` admits a PNG and a
+JPEG alone as its count and up to four places, two to a row, a field of
+`image/*` or of no `accept` left out, since the bridge refuses a HEIC or
+a WebP attached to it -- with the notes `signature-drawn-or-typed`,
 `photos-shown` and `files-excluded`; `reviewFormVersion` reads both as
 any field. report-spec's `data.ts` says a drawn mark and a photo arrive
 as an image and a typed name as text. The corpus's `PdfImage` gains
 `filters` and `stream`, and its expectation of a picture drawn `contain`
-the size it is drawn at. A 20 MB photo took 195 ms to read on one
-workstation; what a host meets is in the record's costs.
+the size it is drawn at. A 20 MiB photo took from 229 to 517 ms to read
+on one workstation; what a host meets is in the record's costs.
 
 **In the Studio a visitor carries a model's turn by hand, and the answer
 pasted back is read as any model's**

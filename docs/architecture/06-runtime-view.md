@@ -1776,17 +1776,20 @@ filesToRead(report, input): the header's photo places, as a read plans them
 the host fetches the bytes of each stored file listed, by its own store
    ▼
 readSubmission(report, input, { files: (stored) => bytes })
-   ├─ every field planned, as in 6.12: a file by place or count, a
-   │  signature by drawn or typed, an image in a row unsupported-field
+   ├─ every field planned, as in 6.12: a file by place or by member
+   │  count, a signature by drawn or typed, an image in a row
+   │  unsupported-field, a count of any other kind a retype
    ├─ every other answer read; a drawn mark held to the version's box and
-   │  maxPoints, unsigned null, written as one stroked path and cleaned
-   │  by cleanSvg
+   │  maxPoints, refused unsupported-field in a box no mark is drawn in,
+   │  unsigned null, written as one stroked path and cleaned by cleanSvg
    ├─ then each photo: a stored size past MAX_ASSET_BYTES ──▶ invalid-file,
    │  the host never asked
    │       the lookup ──▶ nothing: missing-file; throws: file-lookup-failed
-   │       bytes of another length, no PNG or JPEG, past MAX_ASSET_SIDE
-   │       ──▶ invalid-file
-   ├─ a JPEG written again by withoutJpegMetadata, its orientation alone kept
+   │       bytes of another length by the array's own slot, no PNG or
+   │       JPEG, past MAX_ASSET_SIDE ──▶ invalid-file
+   ├─ written again by withoutImageMetadata: a JPEG cut at its first
+   │  image's end, its orientation alone kept, a PNG of the chunks its
+   │  pixels print from; read again, refused unless it reads as before
    ▼
 the field { asset: 'form-image-<n>', digest }, the bytes copied; the
 read's images answering exactly those
@@ -1799,7 +1802,8 @@ paths of its strokes, as any SVG (6.10)
 
 The bridge fetches nothing and asks for bytes only once every other
 answer is read, so a submission refused for another answer asks the host
-for nothing. A photo it cannot read refuses the read; it is never printed
+for nothing; `filesToRead` reads the photos' answers alone, so of such a
+submission it lists files the read then never asks for. A photo it cannot read refuses the read; it is never printed
 as nothing. What prints is what the read returned, pinned by its digest;
 the runtime still trusts the lookup it is given
 ([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
