@@ -3277,7 +3277,7 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:cebe5e3c0c878740e90d561250fdebb89e55b8c018ad14ef4dac325cc72eff51",
+      "reviewed": "sha256:ef217464ccbf029b27dbd6563887f9236b136f0d95ed027f60bbfe8b815da788",
       "limitations": [
         {
           "area": "rendering",
@@ -3308,7 +3308,7 @@
         },
         {
           "area": "testing",
-          "says": "The writer's shapes are held to an excerpt of the service's OpenAPI file at one commit, without its descriptions, and its MIT notice is not yet beside it; a change to the API is noticed only when a person reads it again and moves the excerpt.",
+          "says": "The writer's shapes are held to an excerpt of the service's OpenAPI file at one commit, without its descriptions, its MIT notice beside it; a change to the API is noticed only when a person reads it again and moves the excerpt.",
           "heldBy": "packages/report-signing/src/openapi.test.ts"
         }
       ]

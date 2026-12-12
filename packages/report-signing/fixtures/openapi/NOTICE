@@ -19,8 +19,9 @@ It is test data, and nothing Formancy Report publishes: report-signing's
 manifest does not name fixtures/ among its files, so no tarball carries
 it, which the install gate holds.
 
-The repository's licence file, whose copyright notice and permission
-notice a copy under the MIT licence carries, was not fetched when the
-excerpt was cut on 12 December 2026, by a build that fetched the one file
-above and nothing else. It is to be copied here word for word, from that
-commit, before the branch that brings the excerpt merges.
+LICENSE, beside this notice, is that repository's licence file at the
+same commit, word for word: the MIT licence, whose copyright notice and
+permission notice a copy of part of the file carries. It was fetched on
+12 December 2026, after the excerpt was cut, and report-signing's
+src/openapi.test.ts holds it by its SHA-256,
+9f65c5c97185680eba2223cd325d7a771d75c59c4538a864396b35b1d31c9d19.

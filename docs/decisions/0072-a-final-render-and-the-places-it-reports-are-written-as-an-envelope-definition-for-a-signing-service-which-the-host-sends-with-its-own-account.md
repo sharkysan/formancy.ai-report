@@ -52,7 +52,10 @@
     the excerpt's `$ref`s, a property of its definition of the type the
     excerpt states, the excerpt holding those properties and no other;
     and a body of five wrong shapes found, each at its path. It failed
-    on a digest changed by one character.
+    on a digest changed by one character. It holds the MIT notice beside
+    the excerpt, `fixtures/openapi/LICENSE`, to the repository's licence
+    file at the same commit by its SHA-256, and failed with the file
+    taken away.
   - **The install gate.**
     - **A host of its own**, `signing`, holding the packed writer and
       report-spec and nothing else, type-checked with ES2023's library
@@ -350,13 +353,13 @@ the install gate; the notice and the mark are held by review.
   operation and body parameter and, of each definition the writer
   writes, the schema of each property it writes, without the
   description, which `openapi.test.ts` does not read.
-- **The MIT notice was not fetched.** The build fetched the one file this
-  record names, at its commit, over HTTPS, and checked its SHA-256; the
-  file states no licence of its own, and the repository's licence file
-  is a second file, which the build did not fetch and did not write from
-  memory. `fixtures/openapi/NOTICE` says where the excerpt was cut from,
-  by commit and digest, and that the notice is to be copied beside it
-  word for word, from that commit, before this branch merges.
+- **The MIT notice was fetched apart.** The build fetched the one file
+  this record names, at its commit, over HTTPS, and checked its SHA-256;
+  the file states no licence of its own. The repository's licence file,
+  the MIT licence, was fetched after it from the same commit, on 12
+  December 2026, and lies beside the excerpt as `fixtures/openapi/LICENSE`,
+  word for word. `openapi.test.ts` holds it by its SHA-256, and
+  `fixtures/openapi/NOTICE` says where both were cut from.
 - **The mark is written with ™**, in both READMEs, the guide, the
   changelog and CLAUDE.md, each once with its generic term and the
   legend beside the READMEs' and the guide's: the registration was not

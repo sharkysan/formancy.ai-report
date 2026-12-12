@@ -247,9 +247,8 @@ Whether the service accepts it, where it draws each tab within its place,
 and what it does to the PDF are unknown until the owner's check by hand
 in the service's developer environment, which 0072 places before the
 release that ships the writer. The excerpt the writer's shapes are held
-to keeps no description, and its licence's notice was not fetched with
-it: the MIT notice of the repository it was cut from is to be copied
-beside it, word for word, before the branch merges. A change to the API
+to keeps no description, and carries beside it the MIT notice of the
+repository it was cut from, held by its digest. A change to the API
 is noticed only when a person reads it again and moves the excerpt.
 Character counts are the writer's, in UTF-16 code units, the email rule
 and the routing order's bound are its own, and the whole PDF, every name

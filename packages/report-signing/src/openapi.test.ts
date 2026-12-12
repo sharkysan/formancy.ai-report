@@ -129,6 +129,16 @@ describe("the service's OpenAPI file, as the excerpt holds it", () => {
     expect(bodySchema()).toEqual({ $ref: '#/definitions/envelopeDefinition' })
   })
 
+  // A copy of part of a file under the MIT licence carries its copyright
+  // and permission notice. The licence file beside the excerpt is the
+  // repository's own at the excerpt's commit, by its SHA-256, so a notice
+  // dropped, edited or taken from another commit fails here.
+  test('carries the MIT notice of the repository it was cut from, at its commit', () => {
+    const licence = readFileSync(new URL('../fixtures/openapi/LICENSE', import.meta.url))
+    expect(createHash('sha256').update(licence).digest('hex')).toBe('9f65c5c97185680eba2223cd325d7a771d75c59c4538a864396b35b1d31c9d19')
+    expect(licence.toString('utf8')).toMatch(/^The MIT License\n\nCopyright \(c\) 2017- DocuSign, Inc\./)
+  })
+
   // A property the API does not have is ignored by a lenient reader or
   // refused by a strict one, and either way the tab, the signer or the
   // document it was to say something of is not what the host meant; a
