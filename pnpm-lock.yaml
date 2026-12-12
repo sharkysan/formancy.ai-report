@@ -1161,6 +1161,9 @@ importers:
 
   packages/report-signing:
     dependencies:
+      '@formancy/report-runtime':
+        specifier: workspace:*
+        version: link:../report-runtime
       '@formancy/report-spec':
         specifier: workspace:*
         version: link:../report-spec

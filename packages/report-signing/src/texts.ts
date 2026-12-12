@@ -1,10 +1,11 @@
 /**
- * What an envelope's texts are counted in (0072). The API bounds a text in
- * "characters" and says no more, so a text is counted here in UTF-16 code
- * units, a string's `length`, which are never fewer than its code points:
- * a text admitted is within its bound by either count. A body is counted
- * in the bytes it is sent as, UTF-8.
+ * What an envelope's texts are counted in (0072, 0091). Neither service
+ * says what it counts a text's bound in, so a text is counted here in
+ * UTF-16 code units, a string's `length`, which are never fewer than its
+ * code points: a text admitted is within its bound by either count. A body
+ * is counted in the bytes it is sent as, UTF-8.
  */
+import { SigningRefusal } from './refusal.js'
 
 /** Half of a surrogate pair standing alone: a high one with no low one after it, or a low one with no high one before it. */
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
@@ -35,4 +36,14 @@ export function utf8Length(text: string): number {
     } else bytes += 3
   }
   return bytes
+}
+
+/** `value` as a text the host gives, `what` it is: refused unless it is well-formed text, not empty unless `empty`, of at most `bound` UTF-16 code units. */
+export function heldText(value: unknown, what: string, bound?: number, empty = false): string {
+  const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-text', `${what} ${message}`)
+  if (typeof value !== 'string') throw refused('is not text')
+  if (value === '' && !empty) throw refused('is empty')
+  if (bound !== undefined && value.length > bound) throw refused(`is longer than ${String(bound)} UTF-16 code units, the most the service takes`)
+  if (!wellFormed(value)) throw refused('is not well-formed Unicode: it holds half of a surrogate pair alone')
+  return value
 }

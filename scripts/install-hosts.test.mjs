@@ -48,7 +48,7 @@ const manifests = new Map([
   ['@formancy/report-server-core', { dependencies: {} }],
   ['@formancy/report-server', { dependencies: { '@formancy/report-ai': '0.1.0', '@formancy/report-server-core': '0.1.0', fastify: '5.12.7' } }],
   ['@formancy/report-client', { dependencies: { '@formancy/report-server-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
-  ['@formancy/report-signing', { dependencies: { '@formancy/report-spec': '0.1.0' } }],
+  ['@formancy/report-signing', { dependencies: { '@formancy/report-runtime': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   [
     '@formancy/report-mcp',
     {
@@ -118,20 +118,21 @@ describe('the projects the gate installs', () => {
     ])
   })
 
-  // The envelope writer has a host of its own (0072): the writer and what
-  // it declares, report-spec, and nothing else, so a writer that imported
-  // the renderer it takes a render of, or any package it never declared,
-  // fails there, where the Node host, which installs them all, would pass
-  // it. It is a browser's -- bundled for one, and refused Node's types --
+  // The envelope writers have a host of their own (0072, 0091): the
+  // writers and what they declare, report-spec and the runtime the
+  // payload's writer reads a resolved document by, with what the runtime
+  // declares, and nothing else, so a writer that imported the renderer it
+  // takes a render of, or any package it never declared, fails there,
+  // where the Node host, which installs them all, would pass it. It is a browser's -- bundled for one, and refused Node's types --
   // and checked with neither Node's nor the DOM's types, so that a writer
   // whose declarations named a `Buffer` or a `Blob` fails there. It stays
   // in the Node host too, beside the renderer, so that the renderer's
-  // result is written as an envelope there, end to end, its type held to
-  // the writer's with skipLibCheck off. Its last step lists the packed
+  // result is written as an envelope and as a payload there, end to end,
+  // its type held to the writers' with skipLibCheck off. Its last step lists the packed
   // files, so that a tarball carrying the OpenAPI excerpt its tests read
   // fails.
-  test("install the envelope writer in a host of its own, with report-spec alone and neither Node's types nor the DOM's, and in the Node host beside the renderer", () => {
-    expect(named('signing')?.packages).toEqual(['@formancy/report-signing', '@formancy/report-spec'])
+  test("install the envelope writers in a host of their own, with report-spec and the runtime alone and neither Node's types nor the DOM's, and in the Node host beside the renderer", () => {
+    expect(named('signing')?.packages).toEqual(['@formancy/report-core', '@formancy/report-runtime', '@formancy/report-signing', '@formancy/report-spec'])
     expect(named('signing')?.framework).toEqual({})
     expect(named('signing')?.at).toBeNull()
     expect(named('signing')?.browser).toBe(true)
