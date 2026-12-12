@@ -38,7 +38,11 @@ const LINES: TableComponent = {
       header: 'Betrag',
       width: 90,
       align: 'right',
-      value: { kind: 'field', field: detail('amount'), format: { kind: 'currency', currency: { kind: 'field', field: { dataset: 'header', field: 'currency' } }, scale: 2 } },
+      value: {
+        kind: 'field',
+        field: detail('amount'),
+        format: { kind: 'currency', currency: { kind: 'field', field: { dataset: 'header', field: 'currency' } }, scale: 2 },
+      },
     },
   ],
   emptyText: 'Keine Verkäufe.',
@@ -164,7 +168,11 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
       { do: 'press', key: 'Enter' },
       { expect: 'focused', ...tree(named('bar', 'Region'), true) },
       { expect: 'present', ...box(named('bar', 'Region')) },
-      holds('the summary holds a bar chart of the amounts by region', 'chart', (chart) => chart.chart === 'bar' && chart.category.field.field === 'region' && chart.series[0]?.of?.field === 'amount'),
+      holds(
+        'the summary holds a bar chart of the amounts by region',
+        'chart',
+        (chart) => chart.chart === 'bar' && chart.category.field.field === 'region' && chart.series[0]?.of?.field === 'amount',
+      ),
       { expect: 'value', ...chartKind, value: 'bar' },
       { do: 'click', ...undo },
       { expect: 'document', says: 'the summary is empty again', check: (report) => report.regions.summary.length === 0 },
@@ -176,7 +184,11 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario('choose a chart’s category and the order of its categories', chartedReport, [
       { do: 'click', ...tree(bar) },
       { do: 'choose', ...select(t('field.category')), option: 'Verkauft am' },
-      holds('the bar groups the lines by the day they were sold', 'by-region', (chart) => chart.category.field.field === 'soldOn' && chart.category.order === 'data'),
+      holds(
+        'the bar groups the lines by the day they were sold',
+        'by-region',
+        (chart) => chart.category.field.field === 'soldOn' && chart.category.order === 'data',
+      ),
       { do: 'choose', ...select(t('field.categoryOrder')), option: t('option.orderAsc') },
       holds('its days are in ascending order', 'by-region', (chart) => chart.category.field.field === 'soldOn' && chart.category.order === 'asc'),
       { expect: 'present', ...box(bar) },
@@ -267,7 +279,11 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
       { do: 'choose', ...chartKind, option: t('chart.line') },
       { do: 'click', ...button(t('action.addSeries')) },
       { do: 'click', ...button(t('action.chooseColours')) },
-      holds('a line of two series in colours of its own', 'by-region', (chart) => chart.chart === 'line' && chart.series.length === 2 && chart.palette !== undefined),
+      holds(
+        'a line of two series in colours of its own',
+        'by-region',
+        (chart) => chart.chart === 'line' && chart.series.length === 2 && chart.palette !== undefined,
+      ),
       { do: 'click', ...undo },
       { expect: 'text', ...said, text: t('status.undone', { label: t('history.chooseColours') }) },
       { do: 'click', ...undo },
@@ -279,7 +295,11 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
       { do: 'click', ...redo },
       { do: 'click', ...redo },
       { expect: 'text', ...said, text: t('status.redone', { label: t('history.chooseColours') }) },
-      holds('the line of two series in its own colours again', 'by-region', (chart) => chart.chart === 'line' && chart.series.length === 2 && chart.palette !== undefined),
+      holds(
+        'the line of two series in its own colours again',
+        'by-region',
+        (chart) => chart.chart === 'line' && chart.series.length === 2 && chart.palette !== undefined,
+      ),
     ]),
     // A bar and a pie side by side are two rows and two boxes, each named,
     // each selecting its own properties: a pie's without the axes it does
@@ -327,7 +347,12 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario('say what a report needs before it can hold a chart', rowlessReport, [
       { do: 'click', ...button(kind) },
       { expect: 'text', ...said, text: t('palette.needsChartData') },
-      { expect: 'document', says: 'the report holds no chart', unchanged: true, check: (report) => report.regions.summary.length === 0 && report.regions.body.length === 0 },
+      {
+        expect: 'document',
+        says: 'the report holds no chart',
+        unchanged: true,
+        check: (report) => report.regions.summary.length === 0 && report.regions.body.length === 0,
+      },
     ]),
   ]
 }

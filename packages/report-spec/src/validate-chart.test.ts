@@ -301,7 +301,11 @@ describe('the kind of a chart', () => {
  * field of every type.
  */
 describe('the lists a builder offers from', () => {
-  const detailFields = getAt(richReport(), '/datasets/detail/fields') as readonly { readonly id: string; readonly type: FieldType; readonly nullable: boolean }[]
+  const detailFields = getAt(richReport(), '/datasets/detail/fields') as readonly {
+    readonly id: string
+    readonly type: FieldType
+    readonly nullable: boolean
+  }[]
 
   // A builder that offered a field the validator refuses to total would
   // offer a choice that is always refused; one that withheld a field it

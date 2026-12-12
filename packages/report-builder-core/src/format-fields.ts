@@ -107,7 +107,10 @@ export function valueFormatFields(chart: ChartComponent, context: FieldContext, 
     stored: stored[kind],
   }))
   const places = numberField('/valueFormat/scale', { id: 'field.decimalPlaces' }, held.scale, true)
-  const own = held.kind === 'number' ? [booleanField('/valueFormat/grouping', { id: 'field.groupDigits' }, held.grouping, (on) => value(on))] : currencyFields(held.currency, context)
+  const own =
+    held.kind === 'number'
+      ? [booleanField('/valueFormat/grouping', { id: 'field.groupDigits' }, held.grouping, (on) => value(on))]
+      : currencyFields(held.currency, context)
   return [
     choiceField('/valueFormat/kind', { id: 'field.valueFormat' }, 'select', kinds, held.kind, '/valueFormat'),
     { ...places, ...(path === undefined ? {} : { diagnosed: `${path}/valueFormat` }) },
@@ -139,7 +142,9 @@ const CATEGORY_WORDS = {
  */
 function categoryFormats(field: FieldContract): readonly { readonly token: keyof typeof CATEGORY_WORDS; readonly format: Format }[] {
   return [
-    ...(displays('text', field.type) ? TEXT_TRANSFORMS.map((transform) => ({ token: `text:${transform}` as const, format: { kind: 'text', transform } as const })) : []),
+    ...(displays('text', field.type)
+      ? TEXT_TRANSFORMS.map((transform) => ({ token: `text:${transform}` as const, format: { kind: 'text', transform } as const }))
+      : []),
     ...(displays('date', field.type) ? DATE_STYLES.map((style) => ({ token: `date:${style}` as const, format: { kind: 'date', style } as const })) : []),
     ...(displays('number', field.type)
       ? [{ token: 'number' as const, format: { kind: 'number', scale: field.type === 'decimal' ? (field.scale ?? 0) : 0, grouping: true } as const }]

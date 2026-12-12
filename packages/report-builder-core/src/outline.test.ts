@@ -151,7 +151,7 @@ describe('the outline', () => {
         .find(({ id }) => id === 'sales')?.label
     expect([label('en'), label('de-CH'), label('fr-CH')]).toEqual(['Bar chart: Site', 'Balkendiagramm: Site', 'Graphique à barres : Site'])
     const titled = updateComponent(richReport(), 'sales', 'chart', { chart: 'pie', title: '  Sales  by site ' })
-    if (!titled.ok) throw new Error(titled.refusal.message)
+    if (!titled.ok) throw new Error(titled.message)
     expect(label('en', titled.report)).toBe('Pie chart: Sales by site')
   })
 

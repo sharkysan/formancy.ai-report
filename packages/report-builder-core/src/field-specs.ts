@@ -150,7 +150,13 @@ export function lengthField(key: string, words: FieldWords, stored: number | 'fi
  * it was shown, it is left alone. Whether it is whole and in range is the
  * validator's to say.
  */
-export function numberField(key: string, words: FieldWords, stored: number | undefined, required: boolean, write?: (number: number | null) => Written): FieldSpec {
+export function numberField(
+  key: string,
+  words: FieldWords,
+  stored: number | undefined,
+  required: boolean,
+  write?: (number: number | null) => Written,
+): FieldSpec {
   const shown = stored === undefined ? '' : String(stored)
   return {
     key,

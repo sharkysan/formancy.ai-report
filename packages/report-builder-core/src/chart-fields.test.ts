@@ -1,6 +1,6 @@
 import { updateComponent } from '@formancy/report-core'
 import type { ComponentPatch, Diagnostic } from '@formancy/report-core'
-import { CHART_PALETTE, componentAt, MAX_CHART_SERIES } from '@formancy/report-spec'
+import { CHART_PALETTE, componentAt, MAX_CHART_SERIES, QR_BILL_EXAMPLE } from '@formancy/report-spec'
 import type { ChartComponent, ChartSeries, Component, ComponentKind, CurrencySource, ReportDefinition, TableComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { EditorState } from './model.js'
@@ -139,7 +139,11 @@ describe('a chart’s properties', () => {
     ['/chart', 'line', { chart: 'line' }],
     ['/title', 'Sales by site', { title: 'Sales by site' }],
     ['/category/order', 'desc', { category: { field: { dataset: 'detail', field: 'site' }, order: 'desc' } }],
-    ['/category/format', 'text:upper', { category: { field: { dataset: 'detail', field: 'site' }, order: 'data', format: { kind: 'text', transform: 'upper' } } }],
+    [
+      '/category/format',
+      'text:upper',
+      { category: { field: { dataset: 'detail', field: 'site' }, order: 'data', format: { kind: 'text', transform: 'upper' } } },
+    ],
     ['/category/nullLabel', 'None', { category: { field: { dataset: 'detail', field: 'site' }, order: 'data', nullLabel: 'None' } }],
     ['/valueTitle', 'CHF', { valueTitle: 'CHF' }],
     ['/series/0/label', 'Sales', { series: [{ id: 'series-1', label: 'Sales', fn: 'sum', of: { dataset: 'detail', field: 'amount' } }] }],
@@ -175,10 +179,15 @@ describe('a chart’s properties', () => {
   // A format written by hand that the choice does not offer would show as
   // no choice, and be lost to a person who saved without touching it.
   test('offer a category format the report holds that the choice has no option for, as it stands', () => {
-    const held = withChart(richReport(), { category: { field: { dataset: 'detail', field: 'amount' }, order: 'data', format: { kind: 'number', scale: 1, grouping: false } } })
+    const held = withChart(richReport(), {
+      category: { field: { dataset: 'detail', field: 'amount' }, order: 'data', format: { kind: 'number', scale: 1, grouping: false } },
+    })
     const { editor } = selectedChart(held)
     const format = field(editor.state(), 'Categories printed as')
-    expect([format.value, format.options?.map((option) => option.label)]).toEqual(['held', ['As the data gives it', 'Digits grouped', 'As the report holds it']])
+    expect([format.value, format.options?.map((option) => option.label)]).toEqual([
+      'held',
+      ['As the data gives it', 'Capitals', 'Small letters', 'Digits grouped', 'As the report holds it'],
+    ])
   })
 
   // Nothing a person wrote is taken away to make a kind fit: a pie
@@ -277,7 +286,9 @@ describe('a chart’s properties', () => {
     const lines = componentAt(report, 'lines')?.component as TableComponent
     const byRow: CurrencySource = { kind: 'field', field: { dataset: 'detail', field: 'sku' } }
     const columns = lines.columns.map((column) =>
-      column.id === 'amount' ? { ...column, value: { kind: 'field', field: { dataset: 'detail', field: 'amount' }, format: { kind: 'currency', currency: byRow, scale: 2 } } } : column,
+      column.id === 'amount'
+        ? { ...column, value: { kind: 'field', field: { dataset: 'detail', field: 'amount' }, format: { kind: 'currency', currency: byRow, scale: 2 } } }
+        : column,
     ) as TableComponent['columns']
     const inRows = patched(report, 'lines', 'table', { columns })
     const alone = selectedChart(inRows)
@@ -296,7 +307,10 @@ describe('a chart’s properties', () => {
     const rich = richReport()
     // An invoice is paid by its bill or by an EPC code, as the billed report is.
     const summary = rich.regions.summary.filter((component) => component.kind !== 'epcQrCode')
-    const billed: ReportDefinition = { ...rich, regions: { ...rich.regions, summary }, paymentPart: { ...richBill(), currency: 'EUR' } }
+    // A bill in euros is paid to an IBAN with no QR reference (IG 2.4, 2.10): SIX's third example's account.
+    const { reference: _qrReference, ...bill } = richBill()
+    const euros = { ...bill, account: [{ kind: 'text', text: QR_BILL_EXAMPLE.account }], currency: 'EUR' } as const
+    const billed: ReportDefinition = { ...rich, regions: { ...rich.regions, summary }, paymentPart: euros }
     const { editor, chart } = selectedChart(billed)
     ok(editor.dispatch({ type: 'setProperty', key: '/valueFormat/kind', value: 'currency' }))
     expect(chart().valueFormat).toEqual({ kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 })
@@ -328,9 +342,17 @@ describe('a chart’s properties', () => {
     if (target === undefined) throw new Error('the chart is not selectable')
     const t = editorText('en')
     const errorsWith = (path: string): Record<string, string | undefined> => {
-      const about: Diagnostic = { severity: 'error', code: 'format-rounds-again', message: `about ${path}`, path: `${target.path}${path}`, componentId: 'sales' }
+      const about: Diagnostic = {
+        severity: 'error',
+        code: 'format-rounds-again',
+        message: `about ${path}`,
+        path: `${target.path}${path}`,
+        componentId: 'sales',
+      }
       const { fields } = propertyPanel(target, specsOf(target, report, t, 'en'), '', new Map(), [about], t)
-      return Object.fromEntries(['Decimal places', 'Currency', 'Currency code'].map((label) => [label, fields.find((candidate) => candidate.label === label)?.error]))
+      return Object.fromEntries(
+        ['Decimal places', 'Currency', 'Currency code'].map((label) => [label, fields.find((candidate) => candidate.label === label)?.error]),
+      )
     }
     expect(errorsWith('/valueFormat/currency')).toEqual({ 'Decimal places': undefined, Currency: 'about /valueFormat/currency', 'Currency code': undefined })
     expect(errorsWith('/valueFormat')).toEqual({ 'Decimal places': 'about /valueFormat', Currency: undefined, 'Currency code': undefined })
@@ -478,7 +500,11 @@ describe('a chart’s colours, which go by place', () => {
   // Colours kept with their series would make that limitation untrue.
   test('draw each series in the colour at its place, whatever was moved or removed, and say nothing of it', () => {
     const three = withChart(richReport(), {
-      series: [...chartIn(richReport()).series, { id: 'rows', label: 'Rows', fn: 'count' }, { id: 'sites', label: 'Sites', fn: 'count', of: { dataset: 'detail', field: 'site' } }],
+      series: [
+        ...chartIn(richReport()).series,
+        { id: 'rows', label: 'Rows', fn: 'count' },
+        { id: 'sites', label: 'Sites', fn: 'count', of: { dataset: 'detail', field: 'site' } },
+      ],
       palette: ['#111111', '#222222', '#333333'],
     })
     const { editor, chart } = selectedChart(three)

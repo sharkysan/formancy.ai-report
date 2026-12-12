@@ -148,14 +148,31 @@ function roundingFields(series: ChartSeries, key: string, item: number, path: st
 }
 
 /** Move up, Move down and Remove, for item `index` of `count` of the list at `list`, the keyboard following the item, as 0044's lists do. */
-function itemButtons(list: string, index: number, count: number, words: { readonly up: MessageId; readonly down: MessageId; readonly remove: MessageId }): GroupButton[] {
+function itemButtons(
+  list: string,
+  index: number,
+  count: number,
+  words: { readonly up: MessageId; readonly down: MessageId; readonly remove: MessageId },
+): GroupButton[] {
   const item = index + 1
   const key = `${list}/${String(index)}`
   const up = index > 0
   const down = index < count - 1
   return [
-    { words: words.up, item, action: { type: 'moveItem', key, to: index - 1 }, available: up, ...(up ? { then: { group: `${list}/${String(index - 1)}`, button: 0 } } : {}) },
-    { words: words.down, item, action: { type: 'moveItem', key, to: index + 1 }, available: down, ...(down ? { then: { group: `${list}/${String(index + 1)}`, button: 1 } } : {}) },
+    {
+      words: words.up,
+      item,
+      action: { type: 'moveItem', key, to: index - 1 },
+      available: up,
+      ...(up ? { then: { group: `${list}/${String(index - 1)}`, button: 0 } } : {}),
+    },
+    {
+      words: words.down,
+      item,
+      action: { type: 'moveItem', key, to: index + 1 },
+      available: down,
+      ...(down ? { then: { group: `${list}/${String(index + 1)}`, button: 1 } } : {}),
+    },
     { words: words.remove, item, action: { type: 'removeItem', key }, available: true, then: { group: list, button: 0 } },
   ]
 }
@@ -184,7 +201,14 @@ export function seriesGroups(chart: ChartComponent, context: FieldContext, path:
     key: '/series',
     words: 'group.seriesList',
     fields: [],
-    buttons: [{ words: 'action.addSeries', action: { type: 'addItem', key: '/series' }, available: room, ...(room ? { then: { group: `/series/${String(count)}` } } : {}) }],
+    buttons: [
+      {
+        words: 'action.addSeries',
+        action: { type: 'addItem', key: '/series' },
+        available: room,
+        ...(room ? { then: { group: `/series/${String(count)}` } } : {}),
+      },
+    ],
     list: {
       key: '/series',
       items: chart.series,
@@ -244,7 +268,12 @@ export function colourGroups(chart: ChartComponent): GroupSpec[] {
     words: 'group.colours',
     fields: [],
     buttons: [
-      { words: 'action.addColour', action: { type: 'addItem', key: '/palette' }, available: room, ...(room ? { then: { group: `/palette/${String(count)}` } } : {}) },
+      {
+        words: 'action.addColour',
+        action: { type: 'addItem', key: '/palette' },
+        available: room,
+        ...(room ? { then: { group: `/palette/${String(count)}` } } : {}),
+      },
       { words: 'action.standardColours', action: { type: 'removeGroup', key: '/palette' }, available: true, then: { group: '/palette', button: 0 } },
     ],
     optional: { present: true, ...optional },

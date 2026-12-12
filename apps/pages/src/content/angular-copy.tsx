@@ -347,7 +347,7 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Solo Angular 22: il suo intervallo di versioni di Angular è ^22.0.0.',
         'Nessun visualizzatore PDF pubblicato: la vostra applicazione mostra il PDF in un visualizzatore proprio.',
-        "La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.",
+        'La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.',
         "L'editor parla solo inglese, tedesco (Svizzera) e francese (Svizzera), non ancora italiano.",
         'Il formato dei report è ancora una bozza (versione 0).',
       ],

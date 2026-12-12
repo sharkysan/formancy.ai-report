@@ -36,7 +36,16 @@ import type { StyleRule } from './styles.js'
 import { CURRENCY } from './syntax.js'
 import { resolve } from './validate-context.js'
 import type { Ctx } from './validate-context.js'
-import { AGGREGATE_SCOPES, BASELINE_SHIFTS, CURRENCY_SOURCE_KINDS, DATE_STYLES, FORMAT_DISPLAYS, FORMAT_KINDS, INLINE_KINDS, TEXT_TRANSFORMS } from './values.js'
+import {
+  AGGREGATE_SCOPES,
+  BASELINE_SHIFTS,
+  CURRENCY_SOURCE_KINDS,
+  DATE_STYLES,
+  FORMAT_DISPLAYS,
+  FORMAT_KINDS,
+  INLINE_KINDS,
+  TEXT_TRANSFORMS,
+} from './values.js'
 import type { BaselineShift, CurrencySource, CurrencySourceKind, Expression, Format, FormatKind, Inline, InlineKind, ValueScope } from './values.js'
 
 /** Where a value is read: the region decides page counters, the scope decides detail fields and a group's aggregates. */

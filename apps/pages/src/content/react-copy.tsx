@@ -338,7 +338,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Solo React 19: il suo intervallo di versioni di React è ^19.0.0.',
         'Nessun visualizzatore PDF pubblicato: quello dello Studio non è in alcun pacchetto, quindi la vostra applicazione mostra il PDF in un visualizzatore proprio.',
-        "La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.",
+        'La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.',
         "L'editor parla solo inglese, tedesco (Svizzera) e francese (Svizzera), non ancora italiano.",
         'Il formato dei report è ancora una bozza (versione 0).',
       ],

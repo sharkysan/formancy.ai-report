@@ -98,7 +98,8 @@ export function partActions(lent: PartLent, t: EditorText, locale: EditorLocale)
    */
   function notOptional(group: GroupSpec, target: PropertyTarget): string {
     const name = groupName(group, t)
-    if (target.kind === 'component') return t(group.item !== undefined || group.list !== undefined ? 'status.notOptionalItem' : 'status.notOptionalRun', { name })
+    if (target.kind === 'component')
+      return t(group.item !== undefined || group.list !== undefined ? 'status.notOptionalItem' : 'status.notOptionalRun', { name })
     if (target.kind !== 'part' || target.part !== 'eInvoice') return t('status.notOptional', { name })
     if (group.item !== undefined) return t('status.notOptionalItem', { name })
     return t('status.notOptionalInvoice', { name, kind: t(target.invoice.kind === 'xrechnung' ? 'kind.xrechnung' : 'kind.facturX') })
