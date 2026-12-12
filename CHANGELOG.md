@@ -10,6 +10,39 @@ later.
 
 ## Unreleased
 
+**A person adds a bar, line or pie chart in either builder and edits
+every property it has**
+([0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
+The format, the runtime, the renderer and the Word writer have drawn
+charts since 0.3.0, but neither builder offered one: a chart came in a
+host's JSON or a starter, and a person could select it, move it and
+remove it, and change nothing of what it showed. Now both palettes offer
+Chart, which inserts a bar chart of the detail rows, and the properties
+pane edits every property of a chart, one field each: its kind, its
+title, its size, its category, their order and how they print, the
+label of rows without one, the axis titles of a bar or a line, how its
+values print, its empty text and its value labels; its series and its
+colours are lists, a group each, with Add, Move up, Move down and
+Remove. Every edit is `@formancy/report-core`'s `updateComponent` of one
+property, so no command is new, and nothing your application or an
+agent sends changes. What you notice: a kind or a function a chart
+cannot take is refused on its field in the validator's sentence -- a
+bar of two series becomes a pie only once one is removed; choosing
+Average for a series that declares no rounding writes one, at the
+field's own places, in the same step, and says so; Amount is offered in
+the first currency the report already prints, its QR-bill's, or CHF
+where it prints none, shown on the Currency field; a chart's box and
+outline row are named by its kind of chart and its title, "Bar chart:
+Umsatz nach Sparte", where they were named "Chart (by-category)"; and
+the palette still withholds a signing place.
+`@formancy/report-spec` now exports `CHART_SERIES_TYPES` and
+`FORMAT_DISPLAYS`, the lists its validator reads, so that a choice offers
+what the validator takes; `@formancy/report-core` exports
+`printedCurrencies`, the currencies a report prints in its order. The
+Studio's browser gate makes the sales report's bar chart a line and
+inserts a chart by the keyboard in each builder, holding each Download
+PDF and Download Word to the chart the runtime resolves.
+
 **A French invoice of a thousand euro or more prints**
 ([0092](docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
 French has grouped its thousands with U+202F, the narrow no-break space,

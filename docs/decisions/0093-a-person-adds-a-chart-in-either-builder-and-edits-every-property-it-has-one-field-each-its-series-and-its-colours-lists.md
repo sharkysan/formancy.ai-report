@@ -4,9 +4,12 @@
   proposal "charts in the two builders: the engine already draws bar,
   line and pie charts in the PDF and the Word file, but the designer
   doesn't offer them yet, so a person can't add one". Written before it
-  is built, and committed as proposed: the choices the proposal did not
-  name are this record's own, listed under *This record's own*, and the
-  owner may object to each before the build. It extends
+  was built, and committed as proposed: the choices the proposal did not
+  name are this record's own, listed under *This record's own*. Six
+  questions the build raised were answered the same day, and each answer
+  is a decision of its own, under *Decided at the build*; where an answer
+  changed what the proposal said, the text below says what was built. It
+  extends
   [0052](0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md),
   whose palette withholds a chart "until the builders edit a chart's own
   properties", and
@@ -16,21 +19,26 @@
   applied to a component.
 - **Date:** 2026-12-12
 - **Deciders:** Daniel Bacher
-- **Verified by:** the build names each case and records what it was
-  watched failing on. Planned:
-  - **The format's lists.** report-spec's `src/chart.test.ts` holds the
-    two lists this record exports, `CHART_SERIES_TYPES` and
+- **Verified by:**
+  - **The format's lists.** report-spec's `src/validate-chart.test.ts`
+    holds the two lists this record exports, `CHART_SERIES_TYPES` and
     `FORMAT_DISPLAYS`, to what `validate-chart.ts` and
     `validate-inline.ts` refuse, by a chart and a format of every type
     read through the validator.
+  - **The currency offered.** report-core's
+    `src/diagnostics/parts.test.ts` holds `printedCurrencies` to every
+    currency a format of the frozen sample names, by its pointer, and to
+    the order the report prints them in.
   - **The fields.** report-builder-core's `src/chart-fields.test.ts`: a
     field for every property of `ChartComponent` that a person edits,
     by a table over its keys that does not compile without one; each
     field's edit one `updateComponent` of one property, undone whole; a
     pie chosen for a chart of two series refused on the Kind field with
     the validator's sentence, the chart unchanged; an average chosen
-    for a series without a rounding written with one, in the same step,
-    and said; `format-rounds-again` on the value format's Decimal places
+    for a series without a rounding written with one at its field's own
+    places, in the same step, and said; Amount chosen in the currency the
+    report prints, a parameter's, and in CHF in a report that prints
+    none; `format-rounds-again` on the value format's Decimal places
     and `rounding-not-decimal` on a series' Places, each a core
     diagnostic standing on the object that holds the field; and, in a
     language the report declares, each word's field its translation and
@@ -45,19 +53,24 @@
     a signing place, inserts its default and drags it, and keeps the
     default's cases 0052 wrote; `src/outline.test.ts` names a chart's
     box and row by its kind of chart and its title, or its category's
-    label where it has none.
+    label where it has none, in three languages; `src/properties.test.ts`
+    lists a chart's fields by their keys.
   - **The scenarios.** `src/scenario-charts.ts`'s scenarios, run by the
     core against the model in three languages (`src/scenarios.test.ts`),
     and by React's `src/scenarios.test.tsx` and Angular's
     `src/scenarios.test.ts`, with axe over the end of each.
   - **The Studio.** `apps/studio/src/parity.test.tsx` compares the two
-    builders' trees with the sales report's bar chart selected; the
-    browser gate's `gate-chart.mjs` adds a chart in each builder and holds
-    its Download PDF to the corpus's chart checks and its Download Word to
-    `verifyDocx`'s; `test:pictures` walks the pictures retaken.
+    builders' trees with a chart selected in every starter that holds
+    one, its series added to, a pie refused on its Kind, and its colours
+    chosen and given back; the browser gate's `gate-chart.mjs` makes the
+    sales report's bar chart a line and inserts a chart by the keyboard in
+    each builder, and holds each Download PDF to the corpus's chart checks
+    and each Download Word to `verifyDocx`'s; `test:pictures` walks the
+    pictures retaken.
   - **The pages.** `apps/pages/src/limits.test.ts` holds the React and
-    Angular pages' sentence about the palette to builder-core's built
-    palette (*The gates*, below).
+    Angular pages' two sentences to builder-core's built `dist`: its
+    `EDITOR_LOCALES`, and its `BUILDER_SCENARIOS` inserting a chart from
+    the palette (*The gates*, below).
 
 ## Context
 
@@ -113,17 +126,17 @@ property named, `null` removing an optional one.
 
 | Property | Field or group | How it writes |
 | --- | --- | --- |
-| `chart` | **Kind**: a choice of Bar chart, Line chart, Pie chart, `CHART_KINDS` | `chart` alone; what the new kind refuses is refused (below) |
+| `chart` | **Kind of chart**: a choice of Bar chart, Line chart, Pie chart, `CHART_KINDS` | `chart` alone; what the new kind refuses is refused (below) |
 | `title` | **Title**: an optional word | emptied, removed |
 | `width`, `height` | **Width (mm)**, **Height (mm)**: lengths, required, as an image's | points |
 | `category.field` | **Category**: a choice of the detail fields whose type `CHART_CATEGORY_TYPES` names, by label | the whole `category`: its order and null label kept, its format kept where `FORMAT_DISPLAYS` says it displays the new field's type, else taken away with it |
 | `category.order` | **Order of categories**: as the data gives them, ascending, descending (`CHART_ORDERS`) | the whole `category` |
-| `category.format` | **Categories printed as**: as the data gives them, or a format of the field's type that needs no further value -- a date's three `DATE_STYLES`, a text's `TEXT_TRANSFORMS`, a number's digits grouped at the field's places | the whole `category` |
+| `category.format` | **Categories printed as**: as the data gives it, or a format of the field's type that needs no further value -- a date's three `DATE_STYLES`, a text's `TEXT_TRANSFORMS`, a number's digits grouped at the field's places -- and, where the chart holds a format none of those is, **As the report holds it**, so that the choice shows what prints and leaving it changes nothing | the whole `category` |
 | `category.nullLabel` | **Rows without a category**: an optional word | refused emptied where the field may be null, by the validator's `missing-property` |
 | `categoryTitle`, `valueTitle` | **Category axis title**, **Value axis title**: optional words, shown for a bar and a line, never for a pie, which has no axis | emptied, removed |
-| `series` | **Series n**, a group each: **Label**, a required word; **Function**, a choice of `AGGREGATE_FUNCTIONS` (Sum, Count, Average, Least, Greatest); **Field**, a choice of Rows -- a count alone -- and the detail fields the function totals, `CHART_SERIES_TYPES` for all but a count; **Places of rounding**, an optional number, emptied no rounding; **Rounding rule**, `ROUNDING_MODES`, and **Round to a multiple of**, optional, both while a rounding is declared; Move up, Move down, Remove. The list's own group **Series** with **Add series**, unavailable at `MAX_CHART_SERIES` | the whole `series` list, as `/vat` is written |
+| `series` | **Series n**, a group each, each field named after it ("Series 2: label"): **label**, a required word; **function**, a choice of `AGGREGATE_FUNCTIONS` (Sum, Count, Least, Greatest, Average); **field**, a choice of Rows -- a count alone -- and the detail fields the function totals, `CHART_SERIES_TYPES` for all but a count; **places of rounding**, an optional number, emptied no rounding; **rounding rule**, `ROUNDING_MODES`, and **round to a multiple of**, optional, both while a rounding is declared; Move up, Move down, Remove. The list's own group **Series** with **Add series**, unavailable at `MAX_CHART_SERIES` | the whole `series` list, as `/vat` is written |
 | `valueFormat` | **Values printed as**: Number or Amount; **Decimal places**; **Group digits**, a number's; **Currency**, an amount's: a code, a text field of the header, or a parameter; **Currency code**, while it is a code | the whole `valueFormat` |
-| `emptyText` | **Text with nothing to draw**: a required word | |
+| `emptyText` | **Text when there is nothing to draw**: a required word | |
 | `valueLabels` | **Print each value at its mark**: a checkbox | `true`, or removed |
 | `palette` | **Colours**: while absent, a group with **Choose colours**, which puts `CHART_PALETTE`'s eight; while present, **Colour n**, a group each, one colour field, `#rrggbb`, with Move up, Move down, Remove, and the list's **Add colour**, unavailable at `CHART_PALETTE.length`, and **Use the standard colours**, which takes the palette away | the whole `palette` |
 
@@ -141,17 +154,25 @@ none is left, the rows counted. Its words are in the report's language.
 
 **The one edit that brings another with it.** An average needs a
 rounding (0052). Choosing Average for a series that declares none writes
-the series with one, in the same step: the value format's places, half
-away from zero, which the value format then prints without rounding
-again. The live region says so, as 0039's reference paired with an IBAN
-is said. Choosing another function keeps the rounding, and where the
-total then has no places to round, report-core's `rounding-not-decimal`
-says so on Places of rounding.
+the series with one, in the same step: at its field's own places -- a
+decimal's scale, an integer's none -- half away from zero, which its
+places of rounding and its rounding rule then show. The live region says
+so, "An average is rounded, so it is rounded to 2 places, as its field
+is.", as 0039's reference paired with an IBAN is said. Choosing another
+function keeps the rounding, and where the total then has no places to
+round, report-core's `rounding-not-decimal` says so on its places of
+rounding; where the value format prints fewer places than the rounding,
+`format-rounds-again` says so on Decimal places (decision 1 under
+*Decided at the build*).
 
 **Choosing Amount** writes a currency format at the number's places, in
-the currency of the first currency format the report holds, wherever it
-stands, as that one is written -- a code, a field or a parameter -- and
-in CHF in a report that holds none.
+the first currency the report already prints an amount in that a chart
+can read -- a code, a text field of the header or a parameter, since a
+chart has no current row -- else its QR-bill's, and only where the
+report prints no amount at all, CHF; the Currency field shows it
+(decision 2). Which currencies a report prints, in the order it prints
+them, is report-core's new `printedCurrencies`, the parts collector's
+list of every format's currency, read once there.
 
 **Two lists report-spec exports**, so that a choice offers what the
 validator takes and one list says it: `CHART_SERIES_TYPES`, the types a
@@ -175,7 +196,7 @@ undone and refused as every edit is (0008).
 - **A refused edit** shows the validator's sentence on the field typed
   in: its error at or inside the field's pointer, else the nearest
   around it, else its first (`refusalMessage`). A pie chosen for a chart
-  of two series is refused on Kind with "a pie is the shares of one
+  of two series is refused on Kind of chart with "a pie is the shares of one
   series, and this chart has 2"; a pie chosen while an axis is titled,
   with "a pie has no axis to title"; Sum chosen for a series of a text
   field, on Function. Nothing a person wrote is taken away to make a
@@ -250,13 +271,15 @@ already reads a chart's words, as report-spec's walk gives them (0085).
 ### The scenarios
 
 In builder-core's `scenario-charts.ts`, over a report of its own -- a
-month's sales lines, fields of text, a date and numbers, one table --
-and, for the last but two, a bar chart beside a pie in a columns block,
-as the sales report sets them. Each by name:
+month's sales lines, fields of text, a date and numbers, one table of
+them in a currency the header holds -- and, from the second to the
+tenth, a bar chart beside a pie in a columns block, as the sales report
+sets them; the eleventh over a report with no detail rows. Each by
+name:
 
 1. **insert a chart from the palette by keyboard into the summary, and
    undo it**: Chart, the place chooser, the summary; the box and its row
-   named Bar chart and the category's label, the Kind field Bar chart;
+   named Bar chart and the category's label, Kind of chart Bar chart;
    undo takes it away.
 2. **choose a chart's category and the order of its categories**: the
    Category choice, the order Ascending, each one step, the document
@@ -266,14 +289,15 @@ as the sales report sets them. Each by name:
    the series as 0044's lists do.
 4. **change a chart's kind to a line, and to a pie, refused on its field
    while it has two series**: Line chart taken; Pie chart refused, its
-   sentence on Kind, the document unchanged; Series 2 removed, Pie chart
+   sentence on Kind of chart, the document unchanged; Series 2 removed, Pie chart
    taken.
 5. **choose an average, which brings its rounding, and print the values
    as an amount**: Average, the live region saying the rounding came
-   with it; Amount, the currency the report's.
+   with it at the field's two places; Amount, in the currency the
+   header's field holds, as the report's table prints it.
 6. **say a series rounded more finely than its values print, on Decimal
-   places**: Places of rounding 3, the diagnostic on Decimal places,
-   which typed 3 clears.
+   places**: Series 1's places of rounding 3, the diagnostic on Decimal
+   places, which typed 3 clears.
 7. **choose a chart's own colours, change one, and give the standard
    ones back**: Choose colours, Colour 2 typed, Use the standard colours.
 8. **undo and redo a chart's kind, its series and its colours**: three
@@ -288,9 +312,9 @@ as the sales report sets them. Each by name:
     report, with no detail rows, draws Chart unavailable with its
     sentence.
 
-The Studio selects the sales report's chart from its starter: its parity
-test over the starter with the bar chart selected, and the browser gate
-below.
+The Studio's parity test selects a chart in every starter that holds
+one, adds a series, chooses a pie, refused, and chooses its colours and
+gives them back, then undoes them; the browser gate is below.
 
 ### The gates
 
@@ -308,15 +332,21 @@ below.
   palette now draws Chart, and the sales report's act selects
   "Bar chart: Umsatz nach Sparte" where it selected "Chart (by-category)",
   so its caption and its properties change.
-- **The product pages.** The start page's limits name no chart; the
-  React and Angular pages' do, in four languages: "No chart in the
-  builder's palette yet". That sentence becomes, in each language, that
-  the palette offers a chart in the source on GitHub and the Studio, in
-  no release yet, beside its words about Italian; and a case in
-  `limits.test.ts` holds it to builder-core's built palette offering
-  Chart, read from its `dist` as a devDependency no page imports, as
-  report-ai's and report-mcp's are. `REACT_STATUS` and `ANGULAR_STATUS`
-  send it back at the next release.
+- **The product pages.** The start page's limits name no chart, and no
+  page names a signing place's absence; the React and Angular pages
+  said, in four languages, "No chart in the builder's palette yet, and
+  the editor's own words are in English, German (Switzerland) and French
+  (Switzerland) only, not yet Italian". That is two sentences now: "The
+  newest release has no chart in the builder's palette yet: the source on
+  GitHub and the Studio offer one", and the editor's languages as
+  before. A case in `limits.test.ts` holds both to builder-core's built
+  `dist`, a devDependency no page imports, as report-ai's and
+  report-mcp's are: `EDITOR_LOCALES` the three languages, and
+  `BUILDER_SCENARIOS`, the parity contract, inserting a chart from the
+  palette by the palette's own word for it, which a palette that
+  withheld the chart again could not keep. `REACT_STATUS` and
+  `ANGULAR_STATUS` send the release's half back at the next release
+  (decision 5).
 
 ### Signing places stay withheld
 
@@ -336,9 +366,14 @@ one does not decide it.
 - **A person adds a chart.** Every property 0052 defined is a field, so
   a chart made in either builder is any chart the format holds, and the
   PDF and the Word file draw it as they draw the sales report's.
-- **Nothing new below the builders.** No command, no registry entry, no
-  renderer change: the validator, the core's diagnostics and the
-  runtime already hold a chart, and each edit is held by them.
+- **Nothing new below the builders but two lists and a read.** No
+  command, no registry entry, no renderer change: the validator, the
+  core's diagnostics and the runtime already hold a chart, and each edit
+  is held by them. report-spec exports two lists it held privately, and
+  report-core reads which currencies a report prints.
+- **Neither builder changed.** React's and Angular's draw a chart's
+  fields and lists as they draw every field and group, and run the
+  chart's scenarios as they run every scenario: their code is as it was.
 - **One list a rule.** The choices offer what the validator takes, read
   from the lists it reads.
 
@@ -353,11 +388,19 @@ one does not decide it.
 - **The first formats a builder edits are a chart's.** A run's, a
   column's and an aggregate's are still not chosen; the record that
   offers them takes the chart's fields as its start, or two places will
-  say what a format is. The category's offers what needs no further
-  value: a number category's places are the field's, and a text
-  category of a date is not offered, though the format takes one.
-- **A default currency is chosen for a person.** Choosing Amount in a
-  report that prints no amount writes CHF until they type another.
+  say what a format is.
+- **The category's formats are those that need no further value**
+  (decision 6). A number category prints at its field's places, grouped,
+  and its places are not chosen; a date's style is one of three and its
+  pattern is not typed; a text is printed as given, in capitals or in
+  small letters, and a text category is never printed as a date or a
+  number, though the format takes one. A chart that holds another
+  format, written by an agent or by hand, shows "As the report holds it",
+  and keeps it until a person chooses another.
+- **A default currency is chosen for a person** (decision 2). Choosing
+  Amount in a report that prints no amount writes CHF, because the
+  product is Swiss-first, until they choose or type another; it is shown
+  on the Currency field and its code, never written unseen.
 - **The design view says nothing of a chart's layout.** A box too small
   for its labels is refused by the render, not by its field: the person
   learns it from the Preview.
@@ -371,8 +414,10 @@ one does not decide it.
   core's, and the browser gate a step. Each is measured at the build and
   written here with its date.
 - **The pictures and the pages move.** The palette's picture and the
-  sales report's are retaken, and four sentences of each builder's page
-  rewritten.
+  sales report's are retaken, the latter's caption naming its chart "Bar
+  chart: Umsatz nach Sparte" (decision 4); each builder's page says its
+  two absences as two sentences in four languages; and `apps/pages` takes
+  builder-core as a devDependency no page imports (decision 5).
 
 **What it forecloses.** Nothing that cannot be undone: the fields are
 builder-core's, and the format is unchanged.
@@ -432,16 +477,54 @@ may object to:
 1. One palette entry, Chart, its kind a field.
 2. A kind or a function the chart cannot take refused with the
    validator's sentence, never adapted.
-3. Average bringing its rounding, at the value format's places, half
-   away from zero.
+3. Average bringing its rounding, half away from zero; its places were
+   answered at the build (decision 1, below).
 4. The value format edited whole, and the category's as a choice of the
-   formats that need no further value.
-5. CHF where a report prints no amount and Amount is chosen.
+   formats that need no further value (decision 6).
+5. CHF where a report prints no amount and Amount is chosen (decision
+   2).
 6. The colours a list of groups with Move up, Move down and Remove, as
-   the VAT categories are, rather than eight fixed fields.
-7. A chart's box and row named by its kind of chart and its title.
+   the VAT categories are, rather than eight fixed fields (decision 3).
+7. A chart's box and row named by its kind of chart and its title
+   (decision 4).
 8. An optional word a chart does not hold having no field in another
    language.
 9. report-spec exporting `CHART_SERIES_TYPES` and `FORMAT_DISPLAYS`.
 10. The builders' pages held by a case reading builder-core's built
-    palette, a devDependency of `apps/pages`.
+    `dist`, a devDependency of `apps/pages` (decision 5).
+
+## Decided at the build
+
+Six questions the build raised, answered on 12 December 2026. Each is a
+decision someone could undo apart from the others.
+
+1. **An average brings its rounding at its field's own places**, a
+   decimal's scale and an integer's none, half away from zero, shown on
+   the series' places of rounding and rounding rule as any rounding is,
+   and said in the live region. Not the value format's places, which
+   the proposal named: no rule of a builder's said which, and the
+   field's places are what its values hold, so an average of amounts is
+   rounded to the centime whatever the chart prints. Where the value
+   format then prints fewer places, `format-rounds-again` says so on
+   Decimal places.
+2. **Amount is offered in the first currency the report prints**: a
+   code, a text field of the header or a parameter, in the order report-
+   core's `printedCurrencies` finds them; a currency read from a detail
+   row is passed over, since a chart has no current row; else the
+   QR-bill's; and **CHF only where the report prints no amount**,
+   because the product is Swiss-first. It is shown on the Currency field,
+   and its code on Currency code, never hidden.
+3. **The colours are a list** of groups, Colour n each, with Move up,
+   Move down and Remove, Add colour and Use the standard colours, as the
+   VAT categories are.
+4. **The box's and the row's name changes with the kind**: "Bar chart:
+   Umsatz nach Sparte" becomes "Line chart: Umsatz nach Sparte". The
+   README's pictures are retaken with `node scripts/pictures.mjs`, never
+   by hand, and each caption quotes only text the picture's parts hold.
+5. **The pages.** No page names a signing place's absence, so it stays
+   unsaid. The React and Angular pages name "not yet Italian", which is
+   builder-core's `EDITOR_LOCALES`: `apps/pages` takes builder-core as a
+   devDependency, `limits.test.ts` holds that sentence and the chart's
+   to it, and the building blocks' row for `apps/pages` says so.
+6. **The category's formats are those that need no further value**, and
+   the costs above say what that leaves out.

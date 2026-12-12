@@ -90,8 +90,10 @@ that total numbers or count rows, a pie the shares of one sum or count --
 and refuses the rest as `invalid-chart`, or by the code every component's
 fields are refused by; the editing core names what it reads, so a removed
 field takes its series. The runtime resolves one (0055), and the renderer
-draws one (0058); the builders' palettes do not offer one until the
-builders edit a chart's own properties (0052).
+draws one (0058); the builders' palettes offered one only once the
+builders edited every property a chart has, one field each, every edit
+report-core's `updateComponent` of one property, which the validator
+holds whole ([0093](../decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
 What only the data can say is left to the stages that resolve and draw a
 chart, to be refused there, never cut to fit: the runtime refuses more
 categories than `MAX_CHART_CATEGORIES` and a pie of more slices than its
