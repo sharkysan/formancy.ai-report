@@ -4318,6 +4318,25 @@
           "says": "The whole PDF, every name it prints and every picture in it, goes to the signing service the host runs, and is kept where the host keeps that service's data."
         }
       ]
+    },
+    "0092": {
+      "reviewed": "sha256:68e9da013d7b13b6ee47475040b0ef589402b04fc4a65a52901076fe42443cc3",
+      "limitations": [
+        {
+          "area": "runtime",
+          "says": "A value Intl formats prints every U+202F it holds as U+00A0, a gap as wide as a space: a French amount's thousands stand 508 units of 2048 apart in Roboto, where its thin space is 418, and 512 in a host face that draws U+202F, Liberation Serif's 410, so the PDF's text and a paste of it hold U+00A0 where CLDR writes U+202F, and a column sized to the narrow gap may refuse the wider one.",
+          "heldBy": "packages/report-runtime/src/format.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A U+202F the author or the data wrote -- a literal run, a form's label, a field's text -- is still refused where its face has no glyph for it, as Roboto and Liberation Mono have none; the formatter's rule reaches only what Intl writes.",
+          "heldBy": "packages/report-render-pdf/src/glyphs.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "An fr-CH amount of a thousand or more groups its thousands with a no-break space in Chromium and with an apostrophe under Node, as each engine's ICU writes it, so the Studio's Preview and the PDF a server draws of one report differ there."
+        }
+      ]
     }
   }
 }
