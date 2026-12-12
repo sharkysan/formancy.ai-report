@@ -17,11 +17,11 @@ import {
   verify,
 } from '@formancy/report-corpus'
 import { renderPdf } from '@formancy/report-render-pdf'
-import { resolveReport, type Block } from '@formancy/report-runtime'
+import { resolveReport } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { schemaHash } from '@formancy/spec'
 import { describe, expect, test } from 'vitest'
-import { readSubmission } from './read.js'
+import { filesToRead, readSubmission } from './read.js'
 import { reviewFormVersion } from './review.js'
 import type { FormReview } from './review.js'
 
@@ -123,21 +123,6 @@ describe('a version that moved a printed field, reviewed', () => {
   )
 })
 
-/**
- * `blocks` with each column's and section's own beside it: the corpus's
- * expectation reads the blocks of keep-together blocks alone, and the
- * generator lays a form's photos out two to a row in columns (0070), so
- * the photos it expects are read from these.
- */
-const lifted = (blocks: readonly Block[]): Block[] =>
-  blocks.flatMap((block) =>
-    block.kind === 'columns'
-      ? [block, ...lifted(block.columns.flatMap((column) => column.blocks))]
-      : block.kind === 'section'
-        ? [block, ...lifted(block.blocks)]
-        : [block],
-  )
-
 /** The steps of `descriptor`, as a batch holds them: a batch's own, or the one command. */
 const stepsOf = (descriptor: CommandDescriptor): readonly StepDescriptor[] => (descriptor.command === 'batch' ? descriptor.args[0] : [descriptor])
 
@@ -149,9 +134,13 @@ describe('the flat handover’s second version, reviewed (0073)', () => {
   // first, and says the added photo, which no row prints (0070), offering
   // nothing for it. The rename applied, every blocking item's first
   // resolution in one batch against the report it was computed for, one
-  // undo step, the same handover prints its rooms from `space` in version
-  // 2's words, grouped as the starter groups them, and its manifest names
-  // version 2; a version-1 handover goes on reading the room where it did.
+  // undo step, the same handover prints its rooms read from `space`,
+  // grouped as the starter groups them, and its manifest names version 2;
+  // a version-1 handover goes on reading the room where it did. Both
+  // versions label the rooms alike, so the words show no version: that
+  // the rename was followed shows in the handover printing at all. A
+  // defect's own photo, which version 2 collects, is neither asked of the
+  // host nor printed: the page holds the two overview photos alone.
   test(
     'refuses a version-2 handover, and prints it grouped by the same rooms once the declared rename is applied as one batch',
     async () => {
@@ -207,20 +196,27 @@ describe('the flat handover’s second version, reviewed (0073)', () => {
         submissions: [{ id: FLAT_HANDOVER_SUBMISSION_V2.id, form: 'flat-handover', formHash: version2 }],
       })
 
+      const asked = filesToRead(reviewed, handover)
+      expect(asked.ok ? asked.files.map(({ field, file }) => [field, file.storageKey]) : asked.errors).toEqual([
+        ['photos_1', 'handover/1207-1'],
+        ['photos_2', 'handover/1207-2'],
+      ])
+
       const pdf = await readPdf(await renderPdf(resolution.document, { maxPages: 10 }))
+      expect(pdf.pages.flatMap((page) => page.images).length).toBe(2)
+      // Each room's heading is a group row of the defects' table, which
+      // `verify`'s table check proves: found where a line begins, reported
+      // missing while the rows print its room, and held to the page of the
+      // rows it keeps. The lines below name a room in each row's column.
       const stated = {
         maxPagesExpected: 1,
         exactText: [
-          'Bad',
           'M-01 Bad Duschtrennwand zerkratzt. Normal',
           'M-03 Bad Lüftung laut. Nur vermerkt',
-          'Küche',
-          'Wohnzimmer',
           'M-04 Wohnzimmer Dachfenster undicht. Dringend',
           'Fotos: 2',
           '1 / 1',
         ],
-        images: expectation({ ...resolution.document, body: lifted(resolution.document.body) }, { maxPagesExpected: 1 }).images,
       }
       expect(
         verify(

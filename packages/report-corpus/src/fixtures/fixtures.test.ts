@@ -67,14 +67,11 @@ function occurrencesIn(haystack: readonly string[]): (sought: string) => number[
 
 /** The lines a document prints that are whole: paragraphs without page fields, a column's among them, table cells and headers. */
 function documentLines(document: ResolvedDocument): string[] {
-  const blocks = flatten([...(document.firstPageHeader ?? []), ...document.pageHeader, ...document.body, ...document.pageFooter])
-  return [...blocks, ...blocks.flatMap((block) => (block.kind === 'columns' ? block.columns.flatMap((column) => flatten(column.blocks)) : []))].flatMap(
-    (block) => {
-      if (block.kind === 'paragraph') return [plainText(block.runs) ?? '']
-      if (block.kind === 'table') return [...(block.header ?? []), block.emptyText, ...block.rows.flatMap((row) => row.cells)].map(normalise)
-      return []
-    },
-  )
+  return flatten([...(document.firstPageHeader ?? []), ...document.pageHeader, ...document.body, ...document.pageFooter]).flatMap((block) => {
+    if (block.kind === 'paragraph') return [plainText(block.runs) ?? '']
+    if (block.kind === 'table') return [...(block.header ?? []), block.emptyText, ...block.rows.flatMap((row) => row.cells)].map(normalise)
+    return []
+  })
 }
 
 /** Section 20's fixtures, the SVG ones, the kept rows' one, the first page header's, the chart ones, those of runs set below or above the line, the code ones and the kept headings': every fixture an engine answers to. */

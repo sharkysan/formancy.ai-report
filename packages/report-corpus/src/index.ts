@@ -78,7 +78,7 @@ export type {
   Fixture,
   Stated,
 } from './fixture.js'
-export { chartsOf, drawingsOf, epcCodes, expectation, shiftedRunsOf } from './fixture.js'
+export { chartsOf, drawingsOf, epcCodes, expectation, flatten, imagesOf, shiftedRunsOf } from './fixture.js'
 export { placesOf } from './places.js'
 export type { ExpectedPlace } from './places.js'
 export { PLACE_TOLERANCE, placeProblems } from './check-places.js'

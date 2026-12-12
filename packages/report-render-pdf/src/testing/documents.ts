@@ -2,16 +2,16 @@ import {
   ALL_FIXTURES,
   chartsOf,
   drawingsOf,
+  flatten,
+  imagesOf,
   placesOf,
   shiftedRunsOf,
   type Expectation,
   type ExpectedCell,
-  type ExpectedImage,
   type ExpectedTable,
   type Fixture,
 } from '@formancy/report-corpus'
-import { imageHeader } from '@formancy/report-runtime'
-import type { Block, Image, Inline, Paragraph, ResolvedDocument, Table, TableColumn, TableRow, TextStyle } from '@formancy/report-runtime'
+import type { Block, Inline, Paragraph, ResolvedDocument, Table, TableColumn, TableRow, TextStyle } from '@formancy/report-runtime'
 
 /**
  * Documents for the renderer's own tests, built as the corpus builds its
@@ -19,16 +19,17 @@ import type { Block, Image, Inline, Paragraph, ResolvedDocument, Table, TableCol
  *
  * The documents are copies of `@formancy/report-corpus`'s
  * `fixtures/build.ts`, which its index does not export. The expectation is
- * a copy of its `fixture.ts`'s, which it does export, kept for one
- * difference: `flatten` here reads the blocks of sections and columns as
- * well as keep-together blocks, so that a table or a kept block inside a
- * section or a column is expected like any other; the corpus's reads
- * keep-together blocks alone, because no fixture of its holds a table or
- * a kept block inside either. What the corpus derives of drawings and
- * charts is taken, not copied: the drawings an expectation seeks and the
- * charts it proves are the corpus's `drawingsOf` and `chartsOf`, never
- * stated, so that a chart here is proved as a fixture's is, and never
- * found by nothing.
+ * a copy of its `fixture.ts`'s, which it does export, kept for its keys --
+ * each table row's first cell and each kept line, inside a section too,
+ * without the corpus's `printedOnce` -- and for the blocks a page of which
+ * prints nothing the checks see. What a container holds is the corpus's
+ * reading, taken and never copied: `flatten`, which opens every
+ * keep-together block, section and column, and `imagesOf`, the images it
+ * expects through them, a form's photos in columns among them (0073); a
+ * copy of either drifted from the corpus's once. So are the drawings an
+ * expectation seeks and the charts it proves, the corpus's `drawingsOf`
+ * and `chartsOf`, never stated, so that a chart here is proved as a
+ * fixture's is, and never found by nothing.
  */
 
 /** Long enough for the corpus's largest documents on a slow runner; a render that hangs still fails. */
@@ -189,34 +190,6 @@ export function expectation(document: ResolvedDocument, stated: Stated): Expecta
     // The corpus's own, never stated: a signing place is found by what the document says it prints (0071).
     places: placesOf(document.body),
   }
-}
-
-/**
- * The images among `blocks`, in document order: an SVG drawn as vectors,
- * any other as an image, a PNG or a JPEG drawn `contain` in a box of other
- * proportions at the size the renderer draws it, from the size
- * report-spec's `imageHeader` reads, as the corpus's expectation has it
- * (0070).
- */
-function imagesOf(blocks: readonly Block[]): ExpectedImage[] {
-  const expected = ({ asset, width, height, fit }: Image): ExpectedImage => {
-    if (asset.mediaType === 'image/svg+xml') return { kind: 'vector', width, height }
-    const header = fit === 'contain' ? imageHeader(asset.bytes) : undefined
-    if (header === undefined || !header.ok) return { kind: 'raster', width, height }
-    const scale = Math.min(width / header.width, height / header.height)
-    const drawn = { width: header.width * scale, height: header.height * scale }
-    return { kind: 'raster', width, height, ...(drawn.width === width && drawn.height === height ? {} : { drawn }) }
-  }
-  return flatten(blocks).flatMap((block) => (block.kind === 'image' ? [expected(block)] : []))
-}
-
-/** Every block, the contents of keep-together blocks, sections and columns included, in document order. */
-export function flatten(blocks: readonly Block[]): Block[] {
-  return blocks.flatMap((block): Block[] => {
-    if (block.kind === 'keepTogether' || block.kind === 'section') return [block, ...flatten(block.blocks)]
-    if (block.kind === 'columns') return [block, ...block.columns.flatMap((slot) => flatten(slot.blocks))]
-    return [block]
-  })
 }
 
 /** A paragraph's text when it has no page fields, with its whitespace as a line of extracted text has it. */
