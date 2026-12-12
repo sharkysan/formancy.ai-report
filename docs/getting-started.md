@@ -1206,7 +1206,7 @@ one that hides a row or changes a total
 ([0004](./decisions/0004-three-version-lines-each-refused-when-unknown.md)).
 The first release that freezes the format makes it `'1'`.
 
-## 8. Send the quotation to be signed
+## 8. Write the quotation's envelope for signing
 
 A report says where each signer signs and dates it: a signing place, a
 component, names a role, which your application maps to a person, and a

@@ -264,7 +264,7 @@ your application posts with its own account and token; it refuses a
 preview, a PDF of another render and a role without its signer, and sends
 nothing
 ([0072](./docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
-[the guide's section 8](./docs/getting-started.md#8-send-the-quotation-to-be-signed)).
+[the guide's section 8](./docs/getting-started.md#8-write-the-quotations-envelope-for-signing)).
 
 ## Packages
 

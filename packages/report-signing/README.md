@@ -51,7 +51,7 @@ const body: string = envelopeDefinition({
 Your application posts `body` as it is to
 `/restapi/v2.1/accounts/{accountId}/envelopes`, on the base URI of its
 account, under its own token. [The guide's section
-8](../../docs/getting-started.md#8-send-the-quotation-to-be-signed)
+8](../../docs/getting-started.md#8-write-the-quotations-envelope-for-signing)
 renders a quotation with three places and writes its envelope, and the
 install gate runs it.
 
