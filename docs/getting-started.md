@@ -4,7 +4,8 @@ This guide takes an application developer from an empty npm project to a
 quotation printed as a PDF, in Node and in a browser, to an XRechnung's XML
 and its copy, and to the report editor in a React page that saves what the
 author changed and previews it as they work, and in an Angular page that
-saves. It is written for the 0.3.0 developer preview: the packages are
+saves, and, last, to the quotation accepted by signing, written as the
+envelope a signing service takes. It is written for the 0.3.0 developer preview: the packages are
 the ones
 [README.md](../README.md#packages) lists, the report format is version 0, a
 draft, and where a page needs a server -- to store a report, or to hand it
@@ -23,7 +24,7 @@ by the install gate, `pnpm test:e2e:install`, against the packages as
 one; CI runs the gate on every pull request and before every release
 ([0015](./decisions/0015-the-getting-started-guide-is-compiled-and-run-by-the-install-gate.md)):
 
-- the Node blocks of sections 2 and 7 are one program, checked against
+- the Node blocks of sections 2, 7 and 8 are one program, checked against
   Node's types and run: it must write a PDF and print exactly the lines this
   guide shows it printing;
 - the blocks of sections 3, 4 and 6 are one React page, checked against the
@@ -59,6 +60,13 @@ To validate and diagnose a report your application stores (section 7):
 
 ```sh guide=node
 npm install @formancy/report-spec @formancy/report-core
+```
+
+To write the envelope a signing service takes of a final render, which
+your application sends with its own account (section 8):
+
+```sh guide=node
+npm install @formancy/report-signing
 ```
 
 To embed the editor in a React page, in a React application:
@@ -1197,6 +1205,138 @@ never partly read, because a field this version does not know could be the
 one that hides a row or changes a total
 ([0004](./decisions/0004-three-version-lines-each-refused-when-unknown.md)).
 The first release that freezes the format makes it `'1'`.
+
+## 8. Send the quotation to be signed
+
+A report says where each signer signs and dates it: a signing place, a
+component, names a role, which your application maps to a person, and a
+final render says where each place landed on the PDF it drew
+([0071](./decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+`@formancy/report-signing`, which no release has published yet, writes
+that render and its places as an envelope definition for the Docusign™
+eSignature REST API v2.1: the body your application posts, with its own
+account, to create an envelope. Docusign is a trademark of Docusign, Inc.,
+which does not sponsor or endorse Formancy Report. At the end of
+`quotation.ts`, the quotation accepted under its chart, each party
+signing side by side and the customer dating it:
+
+```ts guide=node
+import { renderPdfWithPlaces } from '@formancy/report-render-pdf'
+import { envelopeDefinition, SigningRefusal } from '@formancy/report-signing'
+
+const acceptance: ReportDefinition = {
+  ...quotation,
+  regions: {
+    ...quotation.regions,
+    summary: [
+      ...quotation.regions.summary,
+      {
+        id: 'acceptance',
+        kind: 'columns',
+        columns: [
+          {
+            width: 'fill',
+            components: [
+              { id: 'supplier-signs', kind: 'signingPlace', signer: 'supplier', mark: 'signature', width: 180, height: 36, caption: [{ kind: 'text', text: 'For the supplier' }] },
+            ],
+          },
+          {
+            width: 'fill',
+            components: [
+              { id: 'customer-signs', kind: 'signingPlace', signer: 'customer', mark: 'signature', width: 180, height: 36, caption: [{ kind: 'text', text: 'For the customer' }] },
+              { id: 'customer-dates', kind: 'signingPlace', signer: 'customer', mark: 'date', width: 100, height: 18, caption: [{ kind: 'text', text: 'Date' }] },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+}
+
+/** Who signs for each role the places name, in the order they sign. */
+const signers = {
+  supplier: { name: 'Anna Muster', email: 'anna.muster@example.com', routingOrder: '1' },
+  customer: { name: 'Beat Kunde', email: 'beat.kunde@example.com', routingOrder: '2' },
+}
+
+const accepted = resolveReport(acceptance, data, { mode: 'final', creationDate })
+if (!accepted.ok) throw new Error(accepted.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+const signable = await renderPdfWithPlaces(accepted.document, { maxPages: 50 })
+const body = envelopeDefinition({
+  render: signable,
+  signers,
+  documentName: 'Quotation Q-2026-0042.pdf',
+  emailSubject: 'Please sign quotation Q-2026-0042',
+  status: 'created',
+})
+await writeFile('quotation-envelope.json', body)
+
+interface Tab {
+  readonly pageNumber: string
+  readonly tabLabel: string
+}
+interface Signer {
+  readonly recipientId: string
+  readonly routingOrder: string
+  readonly tabs: { readonly signHereTabs?: readonly Tab[]; readonly dateSignedTabs?: readonly Tab[] }
+}
+const { recipients } = JSON.parse(body) as { recipients: { signers: readonly Signer[] } }
+for (const { recipientId, routingOrder, tabs } of recipients.signers) {
+  const marks = [...(tabs.signHereTabs ?? []).map((tab) => `signs at ${tab.tabLabel}`), ...(tabs.dateSignedTabs ?? []).map((tab) => `dates at ${tab.tabLabel}`)]
+  console.log(`recipient ${recipientId}, in turn ${routingOrder}: ${marks.join(', ')}`)
+}
+
+const draft = resolveReport(acceptance, data, { mode: 'preview', creationDate })
+if (!draft.ok) throw new Error(draft.errors.map((error) => `${error.code} at ${error.path}`).join('; '))
+try {
+  envelopeDefinition({
+    render: await renderPdfWithPlaces(draft.document, { maxPages: 50 }),
+    signers,
+    documentName: 'Quotation Q-2026-0042.pdf',
+    emailSubject: 'Please sign quotation Q-2026-0042',
+    status: 'created',
+  })
+} catch (error) {
+  if (!(error instanceof SigningRefusal)) throw error
+  console.log(`the preview: refused, ${error.code}: ${error.message}`)
+}
+```
+
+This prints:
+
+```text guide=node
+recipient 1, in turn 1: signs at supplier-signs
+recipient 2, in turn 2: signs at customer-signs, dates at customer-dates
+the preview: refused, no-place: the render reports no signing place, so there is nowhere to sign: a preview reports none, and so does a report that holds none
+```
+
+`quotation-envelope.json` is that body: the PDF in base64 as its one
+document, a signer for each role in the order of the role's first place,
+and for each place a tab at its page and its box's top-left corner,
+rounded to the nearest whole point, labelled with the place's id. Your
+application posts it as it is to
+`/restapi/v2.1/accounts/{accountId}/envelopes`, on the base URI of its
+account, under its own token; `status: 'created'` saves it as a draft, and
+`'sent'` sends it to its signers once it is created. Report holds no account, no token and no
+address, and sends nothing.
+
+The writer refuses rather than guesses, each refusal a `SigningRefusal`
+whose `code` is one of `SIGNING_REFUSAL_CODES` and whose message names a
+role and a limit and never a name, an address or an id of yours: a render
+that reports no place, as the preview above; a PDF whose SHA-256 is not
+the digest the render names; a role a place names that no signer is given
+for, and a signer given for no role; a name, an email or a `clientUserId`
+past 100 UTF-16 code units, a subject past 100 and a message past 10,000;
+an email that is not one `@` between two non-empty parts; a `routingOrder`
+that is not a whole number from 1 to 100; more than 100 signers; and a
+body past 35,651,584 bytes, which a PDF of about 26 MB reaches
+([its README](../packages/report-signing/README.md#what-it-refuses)).
+
+What it does not do: nothing here has sent an envelope. Whether the
+service accepts it, where it draws each tab within its place, and what it
+does to the PDF are not tested here, and a document it completes is
+signed under its own certificate, not yours
+([0072](./decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
 
 ## Where to go next
 

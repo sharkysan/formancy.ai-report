@@ -6,7 +6,10 @@
  * package that is no builder (0046); the client is installed beside it,
  * to be asked of it, and in a browser's host of its own (0049). The MCP
  * server has a Node host of its own too, with the SDK's client that
- * launches its bin and the server its bin saves a draft to (0088).
+ * launches its bin and the server its bin saves a draft to (0088). The
+ * envelope writer has a host of its own, with neither Node's types nor the
+ * DOM's, and is in the Node host too, beside the renderer whose result it
+ * writes (0072).
  *
  * Each kind of host gets a project of its own, holding what that host would
  * hold and nothing else, because one shared project lets a package resolve
@@ -85,7 +88,11 @@ const REACT_TYPES = { '@types/react': ['react', typesOf], '@types/react-dom': ['
 export const HOSTS = {
   // A Node program with no DOM and no framework: what it imports -- every
   // package but the builders -- must need no DOM type, and only Node's.
+  // The envelope writer has a host of its own, and is `with` it here too,
+  // so that the packed renderer's result is written as an envelope by the
+  // packed writer, its type held to the writer's (0072).
   node: {
+    with: ['@formancy/report-signing'],
     consumer: 'consume.ts',
     guide: { kind: 'node', entry: 'quotation.ts', runner: 'guide-node.ts', prints: true, bundled: false },
     tools: { '@types/node': '^22.10.0', typescript: TYPESCRIPT, tsx: TSX },
@@ -151,6 +158,35 @@ export const HOSTS = {
     steps: [
       { name: 'type-check', command: ['tsc', '-p', 'tsconfig.client.json'] },
       { name: 'browser build', command: ['node', 'build.mjs', '--platform', 'browser', '--exports', '@formancy/report-client'] },
+    ],
+  },
+  // A host that writes the envelope a signing service takes (0072): the
+  // writer and what it declares, report-spec, and nothing else, so a writer
+  // that imported the renderer whose result it takes, or any package it
+  // never declared, fails here, where the Node host would pass it. Bundled
+  // for a browser, as the client's is, but checked with neither the DOM's
+  // types nor Node's: a writer runs in a page, a worker or a server alike,
+  // so a declaration that names a `Blob` or a `Buffer` fails here. Its last
+  // step lists the files the packed writer holds, which are to be its
+  // manifest, its README, its licence files and its dist/ alone, so that a
+  // tarball carrying the OpenAPI excerpt its tests read fails. The writer
+  // is run on a render in the Node host, where the renderer is.
+  signing: {
+    serves: '@formancy/report-signing',
+    browser: true,
+    consumer: 'signing.ts',
+    tools: { typescript: TYPESCRIPT, esbuild: ESBUILD },
+    tsconfig: {
+      file: 'tsconfig.signing.json',
+      content: {
+        compilerOptions: { ...STRICT, lib: ['ES2023'], types: [], target: 'ES2023', module: 'preserve', moduleResolution: 'bundler', noEmit: true },
+        include: ['signing.ts'],
+      },
+    },
+    steps: [
+      { name: 'type-check', command: ['tsc', '-p', 'tsconfig.signing.json'] },
+      { name: 'browser build', command: ['node', 'build.mjs', '--platform', 'browser', '--exports', '@formancy/report-signing'] },
+      { name: 'packed files', command: ['node', 'packed-files.mjs', '@formancy/report-signing'] },
     ],
   },
   // A coding agent's client launching Report's MCP server (0088): Node's
@@ -357,15 +393,22 @@ function frameworkOf(host, manifest, at) {
 }
 
 /**
- * `main` -- a host's builder, or what it serves -- and what it installs
- * beside it (`with`), each with every package it declares, transitively;
- * refused where one beside it was not packed.
+ * What a host installs beside what it checks (`with`), each with every
+ * package it declares, transitively; refused where one was not packed.
  */
-function packagesOf(kind, host, main, manifests) {
+function besideOf(kind, host, manifests) {
   const beside = host.with ?? []
   const unpacked = beside.filter((name) => !manifests.has(name))
   if (unpacked.length > 0) throw new Error(`${unpacked.join(', ')} was not packed, so the ${kind} host would be checked without it`)
-  return [...new Set([main, ...beside].flatMap((name) => closureOf(name, manifests)))].sort()
+  return beside.flatMap((name) => closureOf(name, manifests))
+}
+
+/**
+ * `main` -- a host's builder, or what it serves -- with every package it
+ * declares, transitively, and what the host installs beside it.
+ */
+function packagesOf(kind, host, main, manifests) {
+  return [...new Set([...closureOf(main, manifests), ...besideOf(kind, host, manifests)])].sort()
 }
 
 /**
@@ -387,9 +430,10 @@ function alongsideOf(kind, host, manifests) {
 
 /**
  * The projects to install, from the packed manifests (`name` to manifest):
- * the Node host with every package that is no host's own, the server's
- * host with the server and the client and what they declare, the client's
- * host with the client and what it declares, the MCP's with the MCP and
+ * the Node host with every package that is no host's own and the envelope
+ * writer, the server's host with the server and the client and what they
+ * declare, the client's host with the client and what it declares, the
+ * envelope writer's with the writer and what it declares, the MCP's with the MCP and
  * the server, what they declare and the SDK at its release, and each builder's host at
  * the newest release its peers admit and at their floor.
  */
@@ -417,9 +461,8 @@ export function planProjects(manifests) {
       return [{ name: kind, at: null, packages: packagesOf(kind, host, host.serves, manifests), framework: alongsideOf(kind, host, manifests), ...common }]
     }
     if (host.builder === undefined) {
-      return [
-        { name: kind, at: null, packages: [...manifests.keys()].filter((name) => !builders.has(name) && !served.has(name)).sort(), framework: {}, ...common },
-      ]
+      const own = [...manifests.keys()].filter((name) => !builders.has(name) && !served.has(name))
+      return [{ name: kind, at: null, packages: [...new Set([...own, ...besideOf(kind, host, manifests)])].sort(), framework: {}, ...common }]
     }
     const manifest = manifests.get(host.builder)
     if (manifest === undefined) throw new Error(`${host.builder} was not packed, so its host has nothing to check`)
