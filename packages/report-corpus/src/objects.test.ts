@@ -230,6 +230,69 @@ describe('readPdfObjects', () => {
     expect(Buffer.from(bytes).toString('latin1')).toContain(`/SMask ${String(masked[0]!.softMask)} 0 R`)
   })
 
+  // PDF.js reads a page's text through each font's /ToUnicode map and then
+  // normalises it: every space, the no-break spaces U+00A0 and U+202F
+  // among them, comes back as U+0020, so a claim about which space a PDF
+  // prints cannot rest on `readPdf` (0092). Read here from the map as
+  // PDFKit wrote it: a no-break space and a space on one line, which PDF.js
+  // reads as two spaces, are two characters of the map; and a line of no
+  // space but the no-break one holds no U+0020 in it.
+  test('reads each font’s /ToUnicode map as the file holds it, a no-break space as itself where PDF.js reads a space', async () => {
+    const both = await pdfmakePdf({ content: [{ text: '1\u00a0234 ab' }] })
+    expect((await readPdf(both)).pages[0]?.items.map((item) => item.text)).toEqual(['1 234 ab'])
+    const fonts = (await readPdfObjects(both)).fonts
+    expect(fonts.map(({ subtype, baseFont }) => [subtype, baseFont])).toEqual([
+      ['Type0', expect.stringMatching(/^[A-Z]{6}\+Roboto-Regular$/) as string],
+      ['CIDFontType2', expect.stringMatching(/^[A-Z]{6}\+Roboto-Regular$/) as string],
+    ])
+    const written = (bytes: Uint8Array) =>
+      readPdfObjects(bytes).then(({ fonts: each }) => new Set(each.flatMap(({ toUnicode }) => toUnicode.map(([, text]) => text))))
+    expect([...(await written(both))].filter((text) => text !== '\u0000').sort()).toEqual([' ', '1', '2', '3', '4', 'a', 'b', '\u00a0'])
+    expect(fonts[1]?.toUnicode).toEqual([])
+    expect(await written(await pdfmakePdf({ content: [{ text: '1\u00a0234' }] }))).not.toContain(' ')
+  })
+
+  // PDFKit writes its map as ranges of codes, each with an array of texts;
+  // a CMap may also map a code alone, or a range from one text counted up.
+  // Built by pdf-lib, each form is read to the same codes; and a map that
+  // holds anything else where a code or a text belongs is refused, so that
+  // a text read from it is never one it did not hold.
+  test('reads a code mapped alone and a range counted up, and refuses a map it cannot read whole', async () => {
+    const mapped = async (cmap: string): Promise<Uint8Array> => {
+      const document = await PDFDocument.create({ updateMetadata: false })
+      document.addPage()
+      const { context } = document
+      const toUnicode = context.register(context.flateStream(cmap))
+      context.register(context.obj({ Type: 'Font', Subtype: 'Type0', BaseFont: 'Mapped', ToUnicode: toUnicode }))
+      return document.save()
+    }
+    const map = (body: string): string => `/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n${body}\nendcmap\nend\nend`
+    const read = await readPdfObjects(
+      await mapped(map('2 beginbfchar\n<0003> <00a0>\n<0004> <D83DDE00>\nendbfchar\n1 beginbfrange\n<0010> <0012> <0041>\nendbfrange')),
+    )
+    expect(read.fonts).toEqual([
+      {
+        object: expect.any(Number) as number,
+        subtype: 'Type0',
+        baseFont: 'Mapped',
+        toUnicode: [
+          [3, '\u00a0'],
+          [4, '\u{1f600}'],
+          [16, 'A'],
+          [17, 'B'],
+          [18, 'C'],
+        ],
+      },
+    ])
+    // A text that is no hexadecimal string, a range with fewer texts than codes, and a text of an odd number of hexadecimal digits.
+    for (const body of [
+      '1 beginbfchar\n<0003> 160\nendbfchar',
+      '1 beginbfrange\n<0010> <0012> [<0041> <0042>]\nendbfrange',
+      '1 beginbfchar\n<0003> <00a>\nendbfchar',
+    ])
+      await expect(readPdfObjects(await mapped(map(body))), body).rejects.toThrow(/\/ToUnicode/)
+  })
+
   // That a JPEG reaches the PDF as the very bytes a host's reader wrote --
   // a photo with its metadata dropped (0070) -- is proved on its image
   // object's stream, which PDFKit copies in whole under DCTDecode. A

@@ -845,6 +845,16 @@ quotes until they are taken again
 ([0010](../decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md),
 [0024](../decisions/0024-the-invoice-comes-in-four-languages-as-samples-and-a-qr-bill-page-shows-them.md),
 [0028](../decisions/0028-the-euro-invoice-comes-as-samples-from-six-euro-countries-and-an-epc-qr-code-page-shows-them.md)).
+Under one rule the runtime overrides it: every narrow no-break space Intl
+writes, French's grouping mark since CLDR 34, prints as a no-break space,
+which Roboto draws and the narrow one it lacks. So an fr-CH amount prints
+in the Studio's Preview, grouped by a space, and under Node by an
+apostrophe: one report, two texts, as before, where Chromium refused it.
+The gap is as wide as a space, a face that draws the narrow one loses it
+too, and the PDF's and the Word file's text hold the no-break space where
+CLDR writes the narrow one. Dates are covered by the rule and were not
+seen to need it: V8 writes no U+202F into one, and no other engine was
+measured ([0092](../decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
 
 ### A report's languages rest on its own words, and on a quote
 
@@ -923,11 +933,7 @@ pinned beside the claims its test checks, and nothing parses the words.
 A pasted answer is not bound to the request it answers: one from another
 chat, another report or a person's hand is read like any, and the review
 and the request's keys are all that stand against it. The clipboard is
-measured in Chromium alone. And Chromium cannot draw the invoice in French:
-its ICU groups fr-CH's digits with U+202F, where Node's writes an
-apostrophe, and the Studio's Roboto has no glyph for it, so an amount of a
-thousand or more is refused there, which the browser gate found and checks
-no French Preview for until the two agree
+measured in Chromium alone
 ([0087](../decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 
 ### Tax and invoicing law nobody here checks

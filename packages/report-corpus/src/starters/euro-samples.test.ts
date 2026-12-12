@@ -460,11 +460,12 @@ describe('the euro invoice samples', () => {
   })
 
   // Every amount the six samples print is under a thousand euro, so that
-  // none prints a grouping mark: fr-FR's is U+202F, which Roboto, the face
-  // the invoice prints in, has no glyph for, and the renderer would refuse
-  // the French sample (report-render-pdf's glyphs.ts); it-IT and es-ES
-  // would print 1000,00 € ungrouped, as their readers do not. The German
-  // starter's total groups with a point, which Roboto draws.
+  // none prints a grouping mark, as their pictures were taken (0028): fr-FR
+  // groups with U+202F, which the runtime prints as U+00A0 since 0092, so
+  // the French sample would print past a thousand too, but its pictures
+  // would show another invoice; it-IT and es-ES would print 1000,00 €
+  // ungrouped, as their readers do not. The German starter's total groups
+  // with a point, which Roboto draws.
   test.each(others)('%s totals under a thousand euro, where no grouping mark prints', (_id, sample) => {
     expect(totalOf(sample) < 100000n).toBe(true)
   })

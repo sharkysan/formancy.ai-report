@@ -15,18 +15,21 @@
 // in a new tab with noopener noreferrer, looked at and never followed; an
 // answer pasted as a chat gives one, in a code block after a sentence,
 // checked, reviewed and applied as one step; French lacking no word, as
-// the bar's switch names it; and the three steps undone from the toolbar,
-// the switch gone with the language. From the first step to the last,
+// the bar's switch names it; the Preview printing the French heading and
+// the invoice's total, grouped, on its paper; and the three steps undone from the toolbar, the switch gone
+// with the language. From the first step to the last,
 // nothing sent: no request by the page, or by a window it opened, but to
 // `blob:` and `data:` addresses and GETs, without a query, of the files the
 // build wrote, no window opened, no WebSocket, and no connection hint.
 // Everything is undone, so the journey goes on from the invoice as it was.
 //
-// What it does not check yet: the Preview printing the French heading.
-// Chromium cannot draw the invoice in French: its ICU groups fr-CH's
-// digits with U+202F, where Node's writes an apostrophe, and the Studio's
-// Roboto has no glyph for it, so the renderer refuses an amount of a
-// thousand or more, "not drawn by the renderer" (`PRINTS_IN_CHROMIUM`).
+// The French heading is what this gate found Chromium could not print:
+// its ICU groups fr-CH's digits with U+202F, where Node's writes an
+// apostrophe, and the Studio's Roboto has no glyph for it, so the renderer
+// refused the French invoice's amounts of a thousand or more. The runtime
+// prints every U+202F Intl writes as U+00A0 since 0092, and the checks
+// hold the Preview to it: the heading, and the invoice's total, a
+// thousand francs or more, its thousands grouped.
 //
 // The clipboard is granted to the Studio's own origin alone, as a browser
 // grants it to the site a visitor is on. Found by role and accessible
@@ -52,17 +55,22 @@ const HEADING = 'Rechnung'
 const FRENCH_HEADING = 'Facture'
 /** French as the bar's switch names it in the builder's English, once it lacks no word. */
 const FRENCH = new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(ADDED)
+/** `text`, an amount the data writes with a point, `1416.5`, in centimes. */
+function centimes(text) {
+  const [whole = '', fraction = ''] = String(text).split('.')
+  return BigInt(whole + fraction.padEnd(2, '0'))
+}
+
 /**
- * Whether the Preview can print the invoice in French in Chromium, which it
- * cannot yet: Chromium's ICU groups fr-CH's digits with U+202F, a narrow
- * no-break space -- Node's writes an apostrophe -- and the renderer's
- * Roboto, the Studio's face, has no glyph for it, so the French render of
- * an amount of a thousand or more is refused, "not drawn by the renderer".
- * A gap of the runtime's formatting and the renderer's faces, not of the
- * turn: the French is whole, as the switch says. Set true once the two
- * agree, and the check prints the heading on the paper.
+ * The invoice's total in centimes, as invoice.ts declares it and a person
+ * reckons it: the sum of its lines' amounts, times 1.081, rounded half
+ * away from zero to the centime. A thousand francs or more, so that its
+ * French total prints a grouping mark.
  */
-const PRINTS_IN_CHROMIUM = false
+const TOTAL = ((INVOICE?.data.detail ?? []).reduce((sum, line) => sum + centimes(line.amount), 0n) * 1081n + 500n) / 1000n
+/** `TOTAL` as the digits Intl is handed: `1416.52`. */
+const TOTAL_DIGITS = `${String(TOTAL / 100n)}.${String(TOTAL % 100n).padStart(2, '0')}`
+
 /** The French a person writes for the bill's message, before the invoice's number: a word of the payment part, never asked. */
 const FRENCH_MESSAGE = 'Facture '
 
@@ -230,17 +238,34 @@ export async function translateChecks(gate, page, framework) {
       named('and French lacks no word, the switch naming it without a count'),
       options.includes(FRENCH) ? null : `the switch offers ${JSON.stringify(options)}`,
     )
-    // The Preview prints the French heading, wherever Chromium can draw the French invoice (see the header).
-    if (PRINTS_IN_CHROMIUM) {
-      const printed = await outcome(untilLine(page, FRENCH_HEADING))
-      const says =
-        printed === null
-          ? ''
-          : await previewOf(page)
-              .innerText()
-              .catch(() => 'nothing')
-      check(named('and the Preview prints the French heading'), printed === null ? null : `${printed}; the Preview says ${JSON.stringify(says)}`)
-    }
+    // The Preview prints the French heading: the French invoice's amounts, which Chromium groups with U+202F, print (see the header).
+    const printed = await outcome(untilLine(page, FRENCH_HEADING))
+    const says =
+      printed === null
+        ? ''
+        : await previewOf(page)
+            .innerText()
+            .catch(() => 'nothing')
+    check(named('and the Preview prints the French heading'), printed === null ? null : `${printed}; the Preview says ${JSON.stringify(says)}`)
+    // And an amount of a thousand or more: the invoice's total, on its
+    // total row's line, as Chromium's Intl writes it for fr-CH -- U+202F
+    // between its thousands, which the runtime prints as U+00A0 -- every
+    // space read as one, as the text layer reads each.
+    const total = await page.evaluate(
+      (digits) =>
+        new Intl.NumberFormat('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2, style: 'currency', currency: 'CHF' })
+          .format(digits)
+          .replace(/\s+/g, ' '),
+      TOTAL_DIGITS,
+    )
+    check(
+      named('and the Preview prints the French total, an amount of a thousand or more, its thousands grouped'),
+      TOTAL < 100_000n
+        ? `the invoice totals ${TOTAL_DIGITS} francs, under a thousand, and its total shows no grouping: give it lines of more`
+        : /\d\D\d{3}\D\d{2}/.test(total)
+          ? await outcome(untilLine(page, `Total ${total}`))
+          : `Chromium writes the total as ${JSON.stringify(total)}, with no mark between its thousands`,
+    )
   } catch (error) {
     check(named('a model’s turn carried by hand'), String(error?.message ?? error).split('\n')[0])
   } finally {

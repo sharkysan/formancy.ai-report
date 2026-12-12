@@ -1,9 +1,9 @@
-import { readZip, type Docx, type DocxBlock } from '@formancy/report-corpus'
+import { EURO_INVOICE_SAMPLES, readZip, verifyDocx, type Docx, type DocxBlock, type Starter } from '@formancy/report-corpus'
 import type { Block, ResolvedDocument } from '@formancy/report-runtime'
 import fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { renderDocx } from './render.js'
-import { documentOf, paragraph, refusalOf, written } from './testing/support.js'
+import { documentOf, fixtureOf, paragraph, refusalOf, resolved, written } from './testing/support.js'
 import { attribute, element, own, text, xmlCharacter } from './xml.js'
 
 /**
@@ -337,6 +337,31 @@ describe('a character a Word file does not print', () => {
   // The refusal names the code point and never the text around it: a customer's words are not an error message's.
   test('is named by its code point, and the text around it is not quoted', () => {
     expect(refusalOf(documentOf([paragraph('a secret\u0001value')])).message).not.toMatch(/secret|value/)
+  })
+})
+
+describe('a French amount of a thousand or more (0092)', () => {
+  // The Word file prints the text the PDF prints: the runtime writes a
+  // French amount's thousands parted by U+00A0 where Intl wrote U+202F,
+  // below both engines, so the file holds no U+202F that Roboto, which
+  // it names, has no glyph for, and no other character there either.
+  test('is written with its thousands parted by a no-break space, as the PDF prints it', async () => {
+    const french = EURO_INVOICE_SAMPLES.find((sample) => sample.id === 'euro-invoice-fr') as Starter
+    const cents = (text: string): bigint => BigInt(text.replace('.', ''))
+    const decimal = (amount: bigint): string => `${amount / 100n}.${String(amount % 100n).padStart(2, '0')}`
+    // Each line at ten times its quantity, its amount its quantity times its price, so that its amounts and its totals reach past a thousand euro.
+    const detail = (french.data.detail as Record<string, string>[]).map((line) => {
+      const quantity = cents(line['quantity'] as string) * 10n
+      return { ...line, quantity: decimal(quantity), amount: decimal((quantity * cents(line['unitPrice'] as string) + 50n) / 100n) }
+    })
+    const document = resolved(french, {}, { ...french.data, detail })
+    const file = written(document)
+    expect(await verifyDocx(fixtureOf(french.id, document), file)).toEqual([])
+    const runs = runsOf(file.body)
+    expect(runs.filter((run) => run.includes('\u202f'))).toEqual([])
+    expect(runs.filter((run) => /\d\u00a0\d{3},\d{2}/u.test(run))).toEqual(
+      expect.arrayContaining(['3\u00a0120,00\u00a0€', '5\u00a0245,25\u00a0€', '6\u00a0294,30\u00a0€']),
+    )
   })
 })
 

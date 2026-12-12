@@ -156,13 +156,16 @@ export async function languagesPrinted(): Promise<string> {
   if (left.length !== 0) throw new Error(`French still lacked: ${left.map((diagnostic) => diagnostic.code).join(', ')}`)
 
   // The French render: its words, its amount as fr-CH writes it, the
-  // template's hash and the render's locale in its manifest.
+  // template's hash and the render's locale in its manifest. The amount as
+  // the runtime prints what Intl writes, every U+202F a U+00A0 (0092): an
+  // ICU that groups fr-CH with U+202F, as Chromium's does, would fail Intl's
+  // own text here, where Node's apostrophe passes either.
   const report = session.document()
   const french = resolveReport(report, DATA, { ...FINAL, locale: 'fr-CH' })
   if (!french.ok) throw new Error(`the French order was refused: ${refusals(french).join('; ')}`)
-  const amount = new Intl.NumberFormat('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: true }).format(
-    '1234.50' as Intl.StringNumericLiteral,
-  )
+  const amount = new Intl.NumberFormat('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: true })
+    .format('1234.50' as Intl.StringNumericLiteral)
+    .replaceAll('\u202f', '\u00a0')
   const texts = printed(french.document.body)
   const expected = [`Commande pour ${amount}`, 'Article', 'Montant', 'Total', amount, 'Aucune position.']
   if (french.document.info.title !== 'Commande' || expected.some((text) => !texts.includes(text)))

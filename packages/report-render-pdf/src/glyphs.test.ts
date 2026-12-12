@@ -34,9 +34,9 @@ describe('the character maps', () => {
   // What a Swiss or German report prints, and what Intl writes into a Swiss
   // amount -- the apostrophe de-CH and fr-CH group with, the no-break space
   // before a currency -- all have glyphs. Japanese, Hebrew, an emoji and a
-  // tab do not, and nor does the narrow no-break space Intl groups fr-FR
-  // amounts with (U+202F): such an amount is refused rather than printed
-  // with an empty box between its thousands.
+  // tab do not, and nor does the narrow no-break space (U+202F) Intl groups
+  // fr-FR amounts with, which the runtime prints as U+00A0 (0092): one an
+  // author or the data wrote is refused rather than printed as an empty box.
   test('read the characters Roboto draws, and not those it does not', () => {
     const drawn = ["'", ...'äöüßÄÖÜéèçàœÉ€£¥ŁżźćńśąęłŒ’‘“”–—…·', ' ', ' ']
     expect(drawn.filter((character) => !has(character))).toEqual([])
@@ -102,7 +102,7 @@ describe('text without a glyph', () => {
     ['in a table header', [{ ...ledger('heads', []), header: ['Key', '名前', 'Amount'] }], 'heads', 'U+540D'],
     ['in the empty text', [{ ...ledger('none', []), emptyText: 'Keine\tZeilen' }], 'none', 'U+0009'],
     ['in a section', [{ kind: 'section', padding: 4, blocks: [paragraph('ok'), paragraph('✓ ok')] }], 'body[0].blocks[1]', 'U+2713'],
-    ['in a French amount', [paragraph('Total : 1 234,50 €')], 'body[0]', 'U+202F'],
+    ['in a French amount the data typed', [paragraph('Total : 1 234,50 €')], 'body[0]', 'U+202F'],
   ] as const)('is refused %s', async (_, body, subject, point) => {
     const outcome = await refusal(bareDocument('Glyphs', body))
     expect(outcome).toMatchObject({ code: 'unsupported', subject, message: expect.stringContaining(point) as string })

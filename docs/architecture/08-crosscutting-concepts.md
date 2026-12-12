@@ -15,7 +15,7 @@ passes through a JavaScript number, as in Formancy Data
 | A formancy number | A double already in the submission, turned into digits once and never the reverse: a safe integer's digits, or, nearer zero than 2^53, the shortest decimal that is the double when it has at most 15 significant digits, which every decimal of at most 15 significant digits a person typed comes back as, and refused as `inexact-number` otherwise, never rounded; a property test holds the 15 digits rather than a citation. A number typed with more digits was rounded when formancy stored it, and prints as that double where its shortest decimal is short ([0042](../decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)) |
 | Expressions | Each member bound as what it was checked as: an integer a `bigint`, a decimal upstream's `Decimal` ([0009](../decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)). A double literal, `double()` and `/` are errors where they are written, because upstream hands an integer and a double back alike: `3 / 2` printed 1 |
 | Totals | Computed exactly and rounded once, to the exact total, as declared: each group's and the report's apart, so rounded subtotals need not add up to the rounded total ([0010](../decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)). A table that selects its rows totals them as `table` by the same function, rounded once, and one without a condition is handed the report's totals themselves; `totals` stays every detail row's under every table ([0062](../decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md)) |
-| Printing | Intl is handed the exact digits, already rounded half away from zero to the places shown. A format that would round a rounded total again is a diagnostic ([0009](../decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)) |
+| Printing | Intl is handed the exact digits, already rounded half away from zero to the places shown. A format that would round a rounded total again is a diagnostic ([0009](../decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)). Intl decides every character it writes, but one: each narrow no-break space, U+202F, prints as a no-break space, U+00A0, decided once in the runtime's `format.ts` for both engines ([0092](../decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)) |
 | A payment code's amount | A QR-bill's and an EPC QR code's alike: written from its own digits and never rounded; a third decimal is refused, so rounding stays where the total is computed. An EPC QR code's is written as short as it can be, as Austria's PSA asks ([0022](../decisions/0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md), [0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)) |
 | An e-invoice's totals | Computed once, in `Decimal`, from the very values the table prints: each VAT category's tax is its basis times its rate over 100, rounded once, half away from zero, and never per line; a line's net amount and a paid amount are whole cents, refused rather than rounded, and a net amount other than its quantity times its net price rounded once is refused; a rate is compared by value, so `19` and `19.00` are one rate. The XML writes each amount from its own digits at two places, and the page reads the totals by name, so that it prints what the XML holds ([0027](../decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)) |
 | A chart | Each series totalled by the function every aggregate is, `totalOf`, in the decimals the compiler types it in, so a bar and the table's subtotal of one definition, over the same rows, are one value; its value axis one, two or five times a power of ten, found by BigInt division on a decimal's units; a pie's share the exact ratio of its value to the sum of its slices, rounded once, half away from zero, and printed by `percent`, which refuses a fraction Intl would round again. The block holds each value twice, its exact digits and its text: a renderer is handed strings to print and makes a coordinate of the digits, never a number to print ([0055](../decisions/0055-the-runtime-resolves-a-chart-exactly-its-totals-as-every-total-and-every-word-it-prints.md)). The renderer places a value by its distance from the lowest tick in the ticks' interval, and a slice by its share of the slices' sum, each worked out in BigInt on the decimals' units to 17 places, `QUOTIENT_UNIT`, and made a double only as the coordinate ECharts is handed; ECharts is handed no value, so it rounds and formats none [0058](../decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md) |
@@ -374,7 +374,11 @@ block
 What it does not cover: the characters Intl prints are the engine's ICU's,
 so the same report can print differently under another Node
 ([0010](../decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md),
-[0024](../decisions/0024-the-invoice-comes-in-four-languages-as-samples-and-a-qr-bill-page-shows-them.md));
+[0024](../decisions/0024-the-invoice-comes-in-four-languages-as-samples-and-a-qr-bill-page-shows-them.md)),
+or in a browser: an fr-CH amount groups its thousands with an apostrophe
+under Node and with a no-break space in Chromium, the narrow one its ICU
+writes printed as U+00A0
+([0092](../decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md));
 and best-effort data from Formancy Data is read at several moments
 ([0016](../decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
 
@@ -571,6 +575,18 @@ Several sets of words, and they are kept apart:
 Body text prints in Roboto alone, so a script Roboto lacks — CJK, Hebrew,
 Arabic, Thai — is refused rather than printed in boxes
 ([0011](../decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).
+A value Intl formats prints in it in every locale: French groups its
+thousands with U+202F, which Roboto has no glyph for, and the runtime
+prints every U+202F Intl writes as U+00A0, the no-break space French
+grouped with before CLDR 34, which every face the product ships draws
+and which, as U+202F, offers pdfmake no break: an amount that does not
+fit after the words before it moves to the next line whole, and breaks
+only where any word wider than its line breaks. The gap is as wide as a
+space, and the
+PDF's text map and the Word file hold U+00A0 where CLDR writes U+202F; a
+U+202F the author or the data wrote is theirs, and is refused where its
+face lacks it
+([0092](../decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
 Liberation Sans prints a QR-bill's slip and an EPC QR code's caption. The
 caption is drawn in that face or the render fails: where pdfmake's SVG
 converter cannot open a face it would warn and draw the text in the last

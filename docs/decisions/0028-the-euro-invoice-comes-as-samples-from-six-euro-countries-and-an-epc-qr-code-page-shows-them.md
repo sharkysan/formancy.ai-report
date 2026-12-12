@@ -21,7 +21,10 @@
   under which four more pages carry a status the site reads before it
   renders any, named in the one error after this record's page, and the
   invoices page shows a euro sample in its own language, German's
-  Austria's
+  Austria's; and by [0092](0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md),
+  under which fr-FR's U+202F prints as U+00A0, which Roboto draws, so
+  that the samples' amounts stay under a thousand as their pictures were
+  taken, and no longer for a refusal
 - **Date:** 2026-10-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**

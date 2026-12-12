@@ -124,6 +124,9 @@ expression for the diagnostics and the runtime
 `@formancy/report-runtime` resolves a report against its data into the
 renderer-neutral document, exactly, or refuses it
 ([0010](docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)),
+each value formatted by the engine's Intl, every U+202F it writes printed
+as U+00A0 (`format.ts`'s `printed`,
+[0092](docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)),
 and `@formancy/report-render-pdf` draws that document with pdfmake and
 refuses what it cannot draw whole
 ([0005](docs/decisions/0005-pdfmake-renders-reports-behind-one-adapter.md),
@@ -920,7 +923,9 @@ and the face each run is drawn in, read from the PDF (`PdfTextItem.font`,
 held by `fontNames`), `expectation`, which derives
 what a document's PDF must show, `readPdfObjects` and `readXmp`, which read what a PDF embeds
 and says of itself with pdf-lib and saxes, its catalog's keys and its name
-tree's among it (`catalogKeys`, `nameTreeKeys`), `readPdfNumbers`, every number
+tree's among it (`catalogKeys`, `nameTreeKeys`), and each font's /ToUnicode
+map, the character a glyph stands for, which PDF.js's text normalises
+(`fonts`, 0092), `readPdfNumbers`, every number
 a PDF writes, content streams included, `inflatedDigest`, a PDF's
 objects hashed with every stream inflated, `IMAGE_KINDS`, an image of each
 kind PDFKit embeds, and the renderer trial that chose pdfmake. `apps/studio` is the

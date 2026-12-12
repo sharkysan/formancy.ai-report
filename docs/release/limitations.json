@@ -207,7 +207,7 @@
       ]
     },
     "0010": {
-      "reviewed": "sha256:8cdda8c8b9c6d21faa0c8cc7c4128cb3f957f557c33708c0321b9a1a24b9eaa0",
+      "reviewed": "sha256:567ad544845d214fd05c3522c5a1af02b3ad401ba0837ccb3004d3e072dd32a2",
       "limitations": [
         {
           "area": "runtime",
@@ -255,11 +255,11 @@
       ]
     },
     "0011": {
-      "reviewed": "sha256:2db9730bf6abd0119c9e316ada6f15ea436bfc93b1e74950e95edd72e38de741",
+      "reviewed": "sha256:390758cfbc6cc95687bbfb5445e2c0a39c6fd1410723f1ad6ca94895c5bea54f",
       "limitations": [
         {
           "area": "rendering",
-          "says": "One font, Roboto, for everything but a QR-bill's slip and an EPC QR code's caption: CJK, Hebrew, Arabic, Thai, emoji and fr-FR amounts are refused in printed text, as are the `serif` and `mono` families.",
+          "says": "One font, Roboto, for everything but a QR-bill's slip and an EPC QR code's caption: CJK, Hebrew, Arabic, Thai and emoji are refused in printed text, as are the `serif` and `mono` families.",
           "heldBy": "packages/report-render-pdf/src/glyphs.test.ts"
         },
         {
@@ -901,7 +901,7 @@
       ]
     },
     "0028": {
-      "reviewed": "sha256:7a0dff06f3a1e80f02ab900c84ab4032c05bbbb38d27bf4abede6ed50c100875",
+      "reviewed": "sha256:8b34616ca3401269c7ed7a9af6837419015aa22499355c8aeb1f6535d33400cc",
       "limitations": [
         {
           "area": "release",
@@ -3993,7 +3993,7 @@
       ]
     },
     "0087": {
-      "reviewed": "sha256:8ebd19ac645f91811c000a53c09d63599d72ef5a9181c03874409b343976f584",
+      "reviewed": "sha256:2e70b8cce3809d4325258d8ee5dc1babde70f8e1aecfc2fdecb49eab14ecdd6e",
       "limitations": [
         {
           "area": "builders",
@@ -4030,10 +4030,6 @@
         {
           "area": "builders",
           "says": "In the Studio every starter's properties now begin with a model's part, an empty group with a silent live region where the report's own language is edited, since every starter's editor is given a model."
-        },
-        {
-          "area": "rendering",
-          "says": "In Chromium a report printed in fr-CH with an amount of a thousand or more is refused by the renderer: Chromium's ICU groups fr-CH's digits with U+202F, where Node's writes an apostrophe, and the Studio's Roboto has no glyph for it; the browser gate carries a turn into French on the invoice and holds the French whole by the bar's switch, and checks no French Preview until the runtime's formatting and the renderer's faces agree."
         },
         {
           "area": "release",
@@ -4316,6 +4312,25 @@
         {
           "area": "data",
           "says": "The whole PDF, every name it prints and every picture in it, goes to the signing service the host runs, and is kept where the host keeps that service's data."
+        }
+      ]
+    },
+    "0092": {
+      "reviewed": "sha256:de9c46963ccf76095fbd4551536b7879360c60215ba13872cdcd075765cf9326",
+      "limitations": [
+        {
+          "area": "runtime",
+          "says": "A value Intl formats prints every U+202F it holds as U+00A0, a gap as wide as a space, wider than Roboto's thin space and than the narrow one in Liberation Serif, a host face that draws it, as 0092 measured them; so the Word file and the PDF's text map hold U+00A0 where CLDR writes U+202F, which PDF.js reads back as a plain space, and a column sized to the narrow gap may refuse the wider one.",
+          "heldBy": "packages/report-runtime/src/format.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A U+202F the author or the data wrote -- a literal run, a form's label, a field's text -- is still refused where its face has no glyph for it, as Roboto and Liberation Mono have none; the formatter's rule reaches only what Intl writes.",
+          "heldBy": "packages/report-render-pdf/src/glyphs.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "An fr-CH amount of a thousand or more groups its thousands with a no-break space in Chromium and with an apostrophe under Node, as each engine's ICU writes it, so the Studio's Preview and the PDF a server draws of one report differ there."
         }
       ]
     }
