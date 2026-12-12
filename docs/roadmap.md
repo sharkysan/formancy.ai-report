@@ -13,11 +13,6 @@ that lands it.
 
 ## In progress
 
-- **Charts**: bar, line and pie charts of a report's data, drawn as vectors
-  in the report's own fonts by Apache ECharts, every number they print
-  decided by the runtime, so that a chart never disagrees with the table
-  beside it. The model is the first pull request, then the runtime, the
-  renderer and both builders.
 - **Documents**: images and PDFs printed as pages of a report, from its
   template or from its data, inside its own header and footer and counted
   in its page numbers, everything Report cannot print whole refused before

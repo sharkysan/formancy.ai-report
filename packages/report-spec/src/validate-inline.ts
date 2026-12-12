@@ -36,7 +36,16 @@ import type { StyleRule } from './styles.js'
 import { CURRENCY } from './syntax.js'
 import { resolve } from './validate-context.js'
 import type { Ctx } from './validate-context.js'
-import { AGGREGATE_SCOPES, BASELINE_SHIFTS, CURRENCY_SOURCE_KINDS, DATE_STYLES, FORMAT_KINDS, INLINE_KINDS, TEXT_TRANSFORMS } from './values.js'
+import {
+  AGGREGATE_SCOPES,
+  BASELINE_SHIFTS,
+  CURRENCY_SOURCE_KINDS,
+  DATE_STYLES,
+  FORMAT_DISPLAYS,
+  FORMAT_KINDS,
+  INLINE_KINDS,
+  TEXT_TRANSFORMS,
+} from './values.js'
 import type { BaselineShift, CurrencySource, CurrencySourceKind, Expression, Format, FormatKind, Inline, InlineKind, ValueScope } from './values.js'
 
 /** Where a value is read: the region decides page counters, the scope decides detail fields and a group's aggregates. */
@@ -196,14 +205,6 @@ export function readFormat(c: Ctx, value: unknown, path: string, scope: InlineSc
   return o && kind && FORMATS[kind](c, o, path, scope)
 }
 
-/** The types each format displays. Text displays anything that prints. */
-const FORMATTED: { readonly [K in FormatKind]: readonly FieldType[] | 'any' } = {
-  number: ['integer', 'decimal'],
-  currency: ['integer', 'decimal'],
-  date: ['date', 'datetime', 'instant'],
-  text: 'any',
-}
-
 /**
  * The format at `path` read, and reported when it does not display a value
  * of `type`. An expression's type is known only when the runtime compiles
@@ -211,7 +212,7 @@ const FORMATTED: { readonly [K in FormatKind]: readonly FieldType[] | 'any' } = 
  */
 export function readCheckedFormat(c: Ctx, value: unknown, path: string, scope: InlineScope, type: FieldType | undefined): Format | undefined {
   const format = readFormat(c, value, path, scope)
-  const formatted = format && FORMATTED[format.kind]
+  const formatted = format && FORMAT_DISPLAYS[format.kind]
   if (format !== undefined && type !== undefined && formatted !== 'any' && formatted?.includes(type) === false) {
     c.f.report(path, 'format-type-mismatch', `a ${format.kind} format displays ${formatted.join(', ')} values, and this value is a ${type}`)
   }

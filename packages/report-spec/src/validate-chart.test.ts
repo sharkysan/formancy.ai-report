@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { CHART_PALETTE } from './chart.js'
+import { CHART_PALETTE, CHART_SERIES_TYPES } from './chart.js'
+import type { FieldType } from './data.js'
 import type { ReportDefinition } from './definition.js'
 import { reportHash } from './hash.js'
 import { MAX_CHART_SERIES, MAX_LABEL_LENGTH, MIN_CHART_SIDE } from './limits.js'
 import { editable, getAt, removeAt, richReport, setAt } from './test-support.js'
 import { validateReport } from './validate.js'
+import { FORMAT_DISPLAYS, FORMAT_KINDS } from './values.js'
 
 const CH = '/regions/summary/4'
 
@@ -288,5 +290,50 @@ describe('the kind of a chart', () => {
     expect(refusals(chart({ '/chart': 'line', '/valueLabels': false }))).toEqual([])
     expect(refusals(chart({ '/chart': 'line', '/series/1': undefined }))).toEqual([])
     expect(refusals(chart({ '/chart': 'bar' }))).toEqual([])
+  })
+})
+
+/**
+ * The lists a builder offers a chart's choices from (0093): the types a
+ * series totals and the types each format displays. The validator reads
+ * the same lists, and these cases hold each list to what the validator
+ * refuses, field by field of the fixture's detail rows, which hold a
+ * field of every type.
+ */
+describe('the lists a builder offers from', () => {
+  const detailFields = getAt(richReport(), '/datasets/detail/fields') as readonly {
+    readonly id: string
+    readonly type: FieldType
+    readonly nullable: boolean
+  }[]
+
+  // A builder that offered a field the validator refuses to total would
+  // offer a choice that is always refused; one that withheld a field it
+  // takes would leave a total nobody can choose.
+  test('CHART_SERIES_TYPES are the types a sum totals', () => {
+    for (const field of detailFields) {
+      const refused = refusals(chart({ '/series/0/of/field': field.id })).includes(`aggregate-type-mismatch ${CH}/series/0/of`)
+      expect(refused, `${field.id}, a ${field.type}`).toBe(!CHART_SERIES_TYPES.includes(field.type))
+    }
+  })
+
+  // A category's format a builder offers must print the category's type,
+  // and one it keeps when the category's field changes must still print it.
+  test('FORMAT_DISPLAYS are the types each format prints, in a chart’s category', () => {
+    const FORMATS = {
+      number: { kind: 'number', scale: 0, grouping: true },
+      currency: { kind: 'currency', currency: { kind: 'code', code: 'CHF' }, scale: 2 },
+      date: { kind: 'date', style: 'short' },
+      text: { kind: 'text', transform: 'upper' },
+    } as const
+    expect(Object.keys(FORMATS)).toEqual([...FORMAT_KINDS])
+    for (const field of detailFields) {
+      for (const kind of FORMAT_KINDS) {
+        const edits = { '/category/field/field': field.id, '/category/format': FORMATS[kind], '/category/nullLabel': 'None' }
+        const refused = refusals(chart(edits)).includes(`format-type-mismatch ${CH}/category/format`)
+        const displays = FORMAT_DISPLAYS[kind]
+        expect(refused, `a ${kind} format of ${field.id}, a ${field.type}`).toBe(displays !== 'any' && !displays.includes(field.type))
+      }
+    }
   })
 })

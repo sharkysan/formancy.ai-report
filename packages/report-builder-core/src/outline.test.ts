@@ -1,3 +1,4 @@
+import { updateComponent } from '@formancy/report-core'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
@@ -107,7 +108,7 @@ describe('the outline', () => {
       lines: 'Table',
       'lines/sku': 'SKU',
       'lines/amount': 'Amount',
-      sales: 'Chart',
+      sales: 'Bar chart: Site',
       notes: 'Section',
       note: 'Note',
       box: 'Rectangle',
@@ -136,6 +137,22 @@ describe('the outline', () => {
       'Unterschriftsstelle: Signed for [Customer]',
       'Emplacement de signature : Signed for [Customer]',
     ])
+  })
+
+  // A chart's row says which chart it is (0093): "Chart" twice, for a bar
+  // and a pie side by side, would be told apart only by an id, and a row
+  // that kept its old kind after a person changed it would name a chart
+  // the report no longer holds. Its title names it where it has one.
+  test('labels a chart by its kind of chart and its title, else its category, in each language', () => {
+    const label = (locale: 'en' | 'de-CH' | 'fr-CH', report = richReport()): string | undefined =>
+      editorOver(report, { locale })
+        .editor.state()
+        .outline.flatMap((region) => flat(region.nodes))
+        .find(({ id }) => id === 'sales')?.label
+    expect([label('en'), label('de-CH'), label('fr-CH')]).toEqual(['Bar chart: Site', 'Balkendiagramm: Site', 'Graphique à barres : Site'])
+    const titled = updateComponent(richReport(), 'sales', 'chart', { chart: 'pie', title: '  Sales  by site ' })
+    if (!titled.ok) throw new Error(titled.message)
+    expect(label('en', titled.report)).toBe('Pie chart: Sales by site')
   })
 
   // Two items with one name cannot be told apart by a screen reader, and a

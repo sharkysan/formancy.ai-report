@@ -302,6 +302,28 @@ describe('a component’s properties', () => {
     expect(keys('heading')).toEqual(['/columns/0/width', '/columns/1/width'])
     expect(keys('notes')).toEqual(['/fill', '/padding', '/border/thickness', '/border/color'])
     expect(keys('lines')).toEqual(['/emptyText', '/rowsWhen', '/headerStyle', '/group/keepWithRows'])
+    // A chart's own, every one it has (0093): its series a group each, its value format a number's.
+    expect(keys('sales')).toEqual([
+      '/chart',
+      '/title',
+      '/width',
+      '/height',
+      '/category/field',
+      '/category/order',
+      '/category/format',
+      '/category/nullLabel',
+      '/categoryTitle',
+      '/valueTitle',
+      '/series/0/label',
+      '/series/0/fn',
+      '/series/0/of',
+      '/series/0/rounding/scale',
+      '/valueFormat/kind',
+      '/valueFormat/scale',
+      '/valueFormat/grouping',
+      '/emptyText',
+      '/valueLabels',
+    ])
     expect(keys('break')).toEqual([])
     expect(keys('keep')).toEqual([])
   })

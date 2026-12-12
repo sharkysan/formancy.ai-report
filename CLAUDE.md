@@ -265,8 +265,8 @@ word, so every language selects the same rows; and both builders edit a
 table's "Show rows only when" and add a further table by duplicating one
 ([0062](docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md)).
 A chart, a component, runs through report-spec, report-core, the
-runtime and the renderer, and is not offered by the builders yet: its
-rules are report-spec's `chart.ts`, the palette `CHART_PALETTE` and the
+runtime, the renderer and both builders: its rules are report-spec's
+`chart.ts`, the palette `CHART_PALETTE` and the
 lists beside it, and `validate-chart.ts`, which holds its category and
 each series to the detail fields' types and the kinds' own rules, a bar's
 or a line's palette to its series among them, as `invalid-chart`, its
@@ -276,10 +276,22 @@ in `limits.ts`; the core names what it reads in `parts.ts`'s
 totals (`readers.ts`), and says of a series rounded with no places, or
 twice, as of an aggregate (`diagnostics/chart.ts`), typing it by
 `seriesType`, the compiler's `fieldTotalType`; and builder-core's palette
-withholds it (`NOT_OFFERED`) until the builders edit a chart's own
-properties, its default, which labels the rows without a category, held to
-the validator meanwhile
+offers it, its default, which labels the rows without a category, held to
+the validator
 ([0052](docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md)).
+Both builders edit every property a chart has, one field each, through
+builder-core's `chart-fields.ts`, its series and its colours lists of
+groups (`chart-lists.ts`), every edit report-core's `updateComponent` of
+one property, a kind or a function the chart cannot take refused on its
+field in the validator's sentence; the choices read report-spec's
+`CHART_SERIES_TYPES` and `FORMAT_DISPLAYS`, an average brings its
+rounding at its field's own places, and Amount is offered in the first
+currency the report prints that a chart can read, report-core's
+`printedCurrencies`, else its QR-bill's, else CHF (`format-fields.ts`);
+the design view draws a chart
+as one box named by its kind and its title, and `scenario-charts.ts`
+holds both builders to each other
+([0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
 The runtime resolves a chart into the `chart` block of
 `chart-document.ts`, which holds every word it prints and each value's
 exact digits beside its text (`lower-chart.ts`): its categories grouped
@@ -347,8 +359,8 @@ caption of text, fields and parameters, at most `MAX_SIGNING_PLACES` a
 report, refused in a page region as `misplaced-signing-place` and in a
 report that carries an e-invoice as `signing-place-in-e-invoice`;
 report-core's `READERS` naming what its caption reads; builder-core's
-palette withholding it (`NOT_OFFERED`) as it withholds a chart, the
-design view drawing it as one box; the runtime's `signingPlace` block,
+palette withholding it (`NOT_OFFERED`), the design view drawing it as
+one box; the runtime's `signingPlace` block,
 its signer named in a final render alone; and the renderer drawing it as
 one unbreakable stack, its room, a rule along its foot marked with its
 index (`PLACE_MARK`) and its caption under it, with `renderPdfWithPlaces`
@@ -976,7 +988,8 @@ before it:
    architecture draws it between report-core and L2.
 3. `report-builder-core` -- selection, palette, properties, geometry, review
    state, the images a person adds, a report's QR-bill and e-invoice edited
-   as parts of its own level, a model's translation reviewed on report-ai's
+   as parts of its own level, a chart's properties, its series and its
+   colours (0093), a model's translation reviewed on report-ai's
    run and proposal (0086); then `report-builder-react` and
    `report-builder-angular`, native, never depending on each other.
 4. `report-runtime` -- typed datasets, expressions, grouping, exact aggregates,
@@ -1304,7 +1317,13 @@ What holds this section:
   by hand on the invoice in each builder, the request read back from the
   clipboard holding none of the values of its data or its QR-bill long
   enough to tell from a word, the answer pasted, applied, French lacking
-  no word, and undone, no window opened (`gate-translate.mjs`, 0087), and
+  no word, and undone, no window opened (`gate-translate.mjs`, 0087), the
+  sales report's bar chart made a line from its field and a chart inserted
+  by the keyboard into the order confirmation in each builder, each
+  Download PDF held by the corpus's `verify` and each Download Word by
+  `verifyDocx` to the document resolved under Node, and undone, nothing
+  sent (`gate-chart.mjs`,
+  [0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)), and
   no request or connection hint to any origin but the built Studio's, its
   faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).

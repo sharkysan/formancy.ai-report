@@ -143,7 +143,38 @@ export function lengthField(key: string, words: FieldWords, stored: number | 'fi
   }
 }
 
-/** A number edited as stored: a thickness in points. */
+/**
+ * A number edited as stored, with no unit: a value format's decimal
+ * places, a series' rounding's (0093). Empty is refused where the number
+ * is required, and given to `write` as null where it is not; given back as
+ * it was shown, it is left alone. Whether it is whole and in range is the
+ * validator's to say.
+ */
+export function numberField(
+  key: string,
+  words: FieldWords,
+  stored: number | undefined,
+  required: boolean,
+  write?: (number: number | null) => Written,
+): FieldSpec {
+  const shown = stored === undefined ? '' : String(stored)
+  return {
+    key,
+    words,
+    kind: 'number',
+    required,
+    read: () => shown,
+    write: (input) => {
+      if (typeof input !== 'string') return refused('input.number')
+      if (input.trim() === shown) return UNCHANGED
+      if (input.trim() === '') return required ? refused('input.required') : (write?.(null) ?? value(null))
+      const number = parsed(input)
+      return Number.isNaN(number) ? refused('input.number') : (write?.(number) ?? value(number))
+    },
+  }
+}
+
+/** A number edited as stored, in points: a thickness. */
 export function pointsField(
   key: string,
   words: FieldWords,
@@ -151,22 +182,7 @@ export function pointsField(
   required: boolean,
   write?: (points: number | null) => Written,
 ): FieldSpec {
-  const shown = stored === undefined ? '' : String(stored)
-  return {
-    key,
-    words,
-    kind: 'number',
-    unit: 'pt',
-    required,
-    read: () => shown,
-    write: (input) => {
-      if (typeof input !== 'string') return refused('input.number')
-      if (input.trim() === shown) return UNCHANGED
-      if (input.trim() === '') return required ? refused('input.required') : (write?.(null) ?? value(null))
-      const points = parsed(input)
-      return Number.isNaN(points) ? refused('input.number') : (write?.(points) ?? value(points))
-    },
-  }
+  return { ...numberField(key, words, stored, required, write), unit: 'pt' }
 }
 
 /**
@@ -226,13 +242,18 @@ export function expressionField(key: string, words: FieldWords, stored: string |
   }
 }
 
-/** One choice among `options`, each option's value mapped to what the report stores. */
+/**
+ * One choice among `options`, each option's value mapped to what the report
+ * stores, at the field's key or at `at`, where an option stores what holds
+ * it: a chart's whole category, its value format (0093).
+ */
 export function choiceField(
   key: string,
   words: FieldWords,
   kind: 'select' | 'style' | 'binding',
   options: readonly (PropertyOption & { readonly stored: unknown })[],
   current: string,
+  at?: string,
 ): FieldSpec {
   return {
     key,
@@ -244,20 +265,24 @@ export function choiceField(
     read: () => current,
     write: (input) => {
       const chosen = options.find((option) => option.value === input)
-      return chosen === undefined ? refused('input.option') : value(chosen.stored)
+      return chosen === undefined ? refused('input.option') : value(chosen.stored, at)
     },
   }
 }
 
-export function booleanField(key: string, words: FieldWords, stored: boolean | undefined): FieldSpec {
+/**
+ * A checkbox. False is the format's default for an optional property, so
+ * it is written as the property's absence, unless `write` says what it
+ * writes: a number format's grouping, which is required (0093).
+ */
+export function booleanField(key: string, words: FieldWords, stored: boolean | undefined, write?: (on: boolean) => Written): FieldSpec {
   return {
     key,
     words,
     kind: 'boolean',
     required: false,
     read: () => stored === true,
-    // False is the format's default, so it is written as the property's absence.
-    write: (input) => (typeof input === 'boolean' ? value(input ? true : null) : refused('input.option')),
+    write: (input) => (typeof input !== 'boolean' ? refused('input.option') : (write?.(input) ?? value(input ? true : null))),
   }
 }
 

@@ -115,8 +115,8 @@ const acts = {
     await final(page, false)
     await open(page, 'sales-report')
     await untilPrinted(Preview)
-    // The caption: the bar chart's row selected, which the design view draws as a box.
-    await select(Builder, 'Chart (by-category)')
+    // The caption: the bar chart's row selected by its kind and title, which the design view draws as a box, and its own properties shown.
+    await select(Builder, 'Bar chart: Umsatz nach Sparte')
     await untilPrinted(Preview)
     return { parts: { Builder, Preview } }
   },

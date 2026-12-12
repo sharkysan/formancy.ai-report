@@ -1,6 +1,6 @@
 # 0067 — A monthly sales report is a starter whose bar chart and pie print the totals its table prints
 
-- **Status:** accepted; numbered while 0066 was held by a branch not yet merged; 0064's defect, its reason for leaving its heading unkept, fixed on 2026-11-20 under [0011](0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)
+- **Status:** accepted; numbered while 0066 was held by a branch not yet merged; 0064's defect, its reason for leaving its heading unkept, fixed on 2026-11-20 under [0011](0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md); extended by [0093](0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md), under which its bar chart and its pie are edited in either builder, every property each has a field, and its cost "A starter whose charts no builder edits" is no longer met
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**

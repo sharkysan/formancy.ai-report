@@ -14,6 +14,7 @@
 import { nextComponentId } from '@formancy/report-core'
 import { CHART_CATEGORY_TYPES, COMPONENT_KINDS, mmToPt, printableArea, squareRoom } from '@formancy/report-spec'
 import type { Alignment, Component, ComponentKind, FieldType, ImageSource, ReportDefinition } from '@formancy/report-spec'
+import { freshSeries } from './chart-lists.js'
 import { kindLabel } from './labels.js'
 import type { PaletteEntry } from './model.js'
 import { contentLocale, editorText } from './text.js'
@@ -52,16 +53,15 @@ const EPC_SIDE = mmToPt(32)
  */
 export const NO_ACCOUNT = 'DE36 0000 0000 0000 0000 00'
 /**
- * The kinds the format has that the palette does not offer yet. A chart,
- * until the builders edit a chart's own properties: inserted now, it would
- * be a box whose kind, category and series no builder edits (0052). A
- * signing place, likewise, until a record of its own gives the builders
- * its signer, its mark, its box and its caption (0071). An insert or a
- * drag of either is refused as of a kind the palette does not have. Their
- * defaults stand below, held to the validator, for the builders that
- * offer them; the list goes with them.
+ * The kinds the format has that the palette does not offer yet: a signing
+ * place, until a record of its own gives the builders its signer, its
+ * mark, its box and its caption (0071); a chart is offered since the
+ * builders edit its own properties (0093). An insert or a drag of one is
+ * refused as of a kind the palette does not have. Its default stands
+ * below, held to the validator, for the builders that offer it; the list
+ * goes with it.
  */
-const NOT_OFFERED: readonly ComponentKind[] = ['chart', 'signingPlace']
+const NOT_OFFERED: readonly ComponentKind[] = ['signingPlace']
 /** A new rule's thickness, in points: a hairline that prints. */
 const RULE = 0.5
 /** A new spacer's height, in points: about a line of body text. */
@@ -164,24 +164,16 @@ const DEFAULTS: { readonly [K in ComponentKind]: (report: ReportDefinition, word
    * category: its rows without one labelled whether or not the field may be
    * null, so that a form version that removes the field can be reviewed
    * into printing nothing of it, which declares it nullable (0048). Its
-   * series the first other number summed, named as the field is or, where
-   * that is blank, after its function; with no number, the rows counted.
+   * series is the one Add series makes (`freshSeries`, 0093), its values
+   * printed at the places of the field it sums.
    */
   chart: (report, words) => {
     const fields = report.datasets.detail?.fields ?? []
     const category = fields.find((candidate) => CHART_CATEGORY_TYPES.includes(candidate.type))
     if (category === undefined) return 'palette.needsChartData'
-    const number = fields.find((candidate) => candidate !== category && (candidate.type === 'integer' || candidate.type === 'decimal'))
+    const series = freshSeries(report, category.id)
+    const number = fields.find((candidate) => candidate.id === series.of?.field)
     const room = printableArea(report.page)
-    const series =
-      number === undefined
-        ? { id: 'series-1', label: words('default.chartCount'), fn: 'count' }
-        : {
-            id: 'series-1',
-            label: number.label.trim() === '' ? words('default.chartSum') : number.label,
-            fn: 'sum',
-            of: { dataset: 'detail', field: number.id },
-          }
     return {
       chart: 'bar',
       dataset: 'detail',

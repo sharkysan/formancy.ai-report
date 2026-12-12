@@ -23,7 +23,8 @@
  * prints at its top (`scenario-first-page.ts`), a host's view
  * (`scenario-host-view.ts`), images (`scenario-images.ts`), the rows a
  * table's group header is kept with (`scenario-table-group.ts`), a
- * report's several tables (`scenario-tables.ts`), a report's languages
+ * report's several tables (`scenario-tables.ts`), a chart added and
+ * edited (`scenario-charts.ts`), a report's languages
  * (`scenario-languages.ts`), a run set below or above the line
  * (`scenario-baselines.ts`) and a model's translation reviewed word by
  * word (`scenario-translation.ts`).
@@ -32,6 +33,7 @@ import { emptyReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { PROPERTY_ROLES } from './model-properties.js'
 import { baselineScenarios } from './scenario-baselines.js'
+import { chartScenarios } from './scenario-charts.js'
 import { firstPageScenarios } from './scenario-first-page.js'
 import { hostViewScenarios } from './scenario-host-view.js'
 import { imageScenarios } from './scenario-images.js'
@@ -308,6 +310,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...imageScenarios(locale),
     ...tableGroupScenarios(locale),
     ...tablesScenarios(locale),
+    ...chartScenarios(locale),
     ...languageScenarios(locale),
     ...baselineScenarios(locale),
     ...translationScenarios(locale),

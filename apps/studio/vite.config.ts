@@ -75,8 +75,8 @@ export default defineConfig({
   // a report with a QR-bill, and ECharts' and zrender's chunk, 550.7 kB and
   // 189.0 kB gzipped (the spike measured 540.5 and 184.9 on 2026-11-11), with
   // the first preview of a report with a chart that has marks to draw (the
-  // Studio's palette offers no chart yet, so it loads for none of its
-  // starters); the page's own chunk, React and the React builder with the
+  // sales report's, or one a person adds from the palette since 0093); the
+  // page's own chunk, React and the React builder with the
   // editor model, is 891.5 kB and 287.8 kB gzipped. The limit is the
   // renderer's chunk with 10.9 kB of room: that chunk growing past it warns,
   // and no other chunk is near it, so a growth of theirs is not warned of;

@@ -2293,7 +2293,7 @@
       ]
     },
     "0052": {
-      "reviewed": "sha256:0ec5ceb3bef93036dbd858365409c8c4ddbcdf3caeeb9a20565bf367140fece6",
+      "reviewed": "sha256:e5946b0811804f3838b4bae557285d376538f71cee88cdcd12ef9c7057a12928",
       "limitations": [
         {
           "area": "format",
@@ -2312,11 +2312,6 @@
         {
           "area": "format",
           "says": "A report that holds a chart is refused whole by 0.2.0, which does not know the kind, so a report saved with one opens only in a release that has it."
-        },
-        {
-          "area": "builders",
-          "says": "Until the builders offer a chart and edit its own properties, neither palette has Chart, and a chart is written in the report’s JSON by a host or a proposal; a builder shows one a report holds, moves it and removes it.",
-          "heldBy": "packages/report-builder-core/src/palette.test.ts"
         },
         {
           "area": "data",
@@ -3122,13 +3117,8 @@
       ]
     },
     "0067": {
-      "reviewed": "sha256:000e66ea0e2dbb53c631897bc9390a6c8ccef441ac20faf58f1cb7db06861cba",
+      "reviewed": "sha256:9ded368f63efce301ad4c88a2bdd62436b9405b01ddb5f8cb543bab1bcba5f23",
       "limitations": [
-        {
-          "area": "builders",
-          "says": "The sales report starter’s charts print in the Preview alone: the design view draws each as a box, and neither builder changes what a chart totals, by what, its kind or its words.",
-          "heldBy": "packages/report-builder-core/src/palette.test.ts"
-        },
         {
           "area": "rendering",
           "says": "The sales report’s value axis prints its ticks to the centime, as 80'000.00, since one format prints every value of a chart and its bars’ labels print the table’s totals to the centime.",
@@ -4331,6 +4321,45 @@
         {
           "area": "runtime",
           "says": "An fr-CH amount of a thousand or more groups its thousands with a no-break space in Chromium and with an apostrophe under Node, as each engine's ICU writes it, so the Studio's Preview and the PDF a server draws of one report differ there."
+        }
+      ]
+    },
+    "0093": {
+      "reviewed": "sha256:2cb89c70d0098321dc91b55ba93fafd158217f5fced8ce6411cf6f3f8bff6d68",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A chart's kind is changed in steps: a bar or a line of two series becomes a pie only once a person removes a series, and one whose axes are titled once they empty the titles; Kind of chart refuses it with the validator's sentence, and nothing a person wrote is taken away to make the kind fit.",
+          "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A chart's categories print only in a format that needs no further value: a number at its field's places, grouped; a date in its short, medium or long style; a text as given, in capitals or in small letters. A chart that holds another format shows \"As the report holds it\" and keeps it until a person chooses another.",
+          "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Amount chosen for a chart's values is written in the first currency the report prints that a chart can read -- a code, a parameter or a field of the header -- else in its QR-bill's, and in CHF where it has neither, shown on the Currency field until a person chooses another; a currency read from a detail row is never offered, since a chart has no current row, and A code chosen after a parameter or a field is the first code the report prints, else the QR-bill's, else CHF.",
+          "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Average chosen for a series that declares no rounding writes one at its field's own places, half away from zero, in the same step; where the chart's values print fewer places, the problem stands on Decimal places until a person makes them as many.",
+          "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Moving or removing a series, or a colour, moves the colour of every series after it, and the builder says nothing of it.",
+          "heldBy": "packages/report-builder-core/src/chart-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The design view draws a chart as one box named by its kind of chart and its title, with no marks: words that would not fit, labels too wide for their slots and bars too thin are refused by the render, which the Preview says, and no field says before it.",
+          "heldBy": "packages/report-builder-core/src/outline.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A chart's formats are the only ones a person chooses in a builder: a run's, a column's and an aggregate's are still kept as they are written and never chosen."
         }
       ]
     }

@@ -14,10 +14,9 @@
 import { AGGREGATE_FUNCTIONS } from './aggregates.js'
 import type { AggregateFunction, Rounding } from './aggregates.js'
 import { all, flag, identifier, matches, oneOf, optional, points, readList, shape, text } from './check.js'
-import { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, PIE_FUNCTIONS } from './chart.js'
+import { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, CHART_SERIES_TYPES, PIE_FUNCTIONS } from './chart.js'
 import type { ChartCategory, ChartComponent, ChartKind, ChartSeries } from './chart.js'
 import type { ComponentBase } from './components.js'
-import type { FieldType } from './data.js'
 import type { RegionName } from './definition.js'
 import { MAX_CHART_SERIES, MAX_LABEL_LENGTH, MIN_CHART_SIDE } from './limits.js'
 import { at } from './pointer.js'
@@ -30,9 +29,6 @@ import type { InlineScope } from './validate-inline.js'
 
 export const CHART_REQUIRED = ['chart', 'dataset', 'width', 'height', 'category', 'series', 'valueFormat', 'emptyText']
 export const CHART_OPTIONAL = ['title', 'categoryTitle', 'valueTitle', 'valueLabels', 'palette']
-
-/** What a series totals: a sum, an average, a minimum or a maximum of text or of a date has no number to print. A count takes any field. */
-const TOTALLED: readonly FieldType[] = ['integer', 'decimal']
 
 /** A side of the box, held to what a plot needs and to the printable area, as an image's box is held to the page. */
 function side(c: Ctx, value: unknown, path: string, which: 'width' | 'height'): number | undefined {
@@ -83,8 +79,9 @@ function readSeries(c: Ctx, value: unknown, path: string): { series: ChartSeries
   if (fn !== undefined && fn !== 'count' && o.of === undefined) {
     c.f.report(at(path, 'of'), 'missing-property', `a ${fn} needs a field to total; only a count may leave it out, to count rows`)
   }
-  const mismatch = fn !== undefined && fn !== 'count' && of?.type !== undefined && !TOTALLED.includes(of.type)
-  if (mismatch) c.f.report(at(path, 'of'), 'aggregate-type-mismatch', `${fn} takes ${TOTALLED.join(' or ')} values, and this field is a ${of.type}`)
+  // A sum, an average, a minimum or a maximum of text or of a date has no number to print.
+  const mismatch = fn !== undefined && fn !== 'count' && of?.type !== undefined && !CHART_SERIES_TYPES.includes(of.type)
+  if (mismatch) c.f.report(at(path, 'of'), 'aggregate-type-mismatch', `${fn} takes ${CHART_SERIES_TYPES.join(' or ')} values, and this field is a ${of.type}`)
   const rounding: Rounding | undefined = readRounding(c.f, o.rounding, at(path, 'rounding'))
   // An exact average is rarely a terminating decimal: 1, 1 and 2 average 1.333...
   if (fn === 'avg' && o.rounding === undefined) c.f.report(at(path, 'rounding'), 'missing-property', 'an average is rarely exact, so it says how it is rounded')

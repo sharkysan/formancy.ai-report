@@ -89,14 +89,17 @@ export function partActions(lent: PartLent, t: EditorText, locale: EditorLocale)
   }
 
   /**
-   * Why `group`, no optional one, is not added or removed: a text's run is
-   * part of the text, edited in its field (0061); a bill's is part of every
-   * bill (0039); an e-invoice's is part of every invoice of its kind, or,
-   * an item of a list, is added and removed by the list's buttons (0044).
+   * Why `group`, no optional one, is not added or removed: a component's
+   * is a chart's series or colour, or the series' list (0093), added and
+   * removed by the list's buttons, or else a text's run, part of the text
+   * and edited in its field (0061); a bill's is part of every bill (0039);
+   * an e-invoice's is part of every invoice of its kind, or, an item of a
+   * list, is added and removed by the list's buttons (0044).
    */
   function notOptional(group: GroupSpec, target: PropertyTarget): string {
     const name = groupName(group, t)
-    if (target.kind === 'component') return t('status.notOptionalRun', { name })
+    if (target.kind === 'component')
+      return t(group.item !== undefined || group.list !== undefined ? 'status.notOptionalItem' : 'status.notOptionalRun', { name })
     if (target.kind !== 'part' || target.part !== 'eInvoice') return t('status.notOptional', { name })
     if (group.item !== undefined) return t('status.notOptionalItem', { name })
     return t('status.notOptionalInvoice', { name, kind: t(target.invoice.kind === 'xrechnung' ? 'kind.xrechnung' : 'kind.facturX') })

@@ -23,10 +23,13 @@
     "app": "studio",
     "placement": "inline",
     "title": "The sales report and its charts",
-    "caption": "The sales report, its bar chart selected as “Chart (by-category)”. Each bar's label is its product line's total in the table, “63'482.00” over “Total Heizung CHF 63'482.00”, and each legend entry a region's total and share, as “Stadt Bern: 38'209.70 (30.6%)”. The builders do not edit a chart's own properties yet ([0067](./docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).",
-    "alt": "The builder with the sales report's bar chart selected, beside the Preview printing its first page: a bar chart, a pie with its legend, and the month's lines.",
+    "caption": "The sales report, its bar chart selected as “Bar chart: Umsatz nach Sparte”, its own properties beside it from “Kind of chart” on. Each bar's label is its product line's total in the table, “63'482.00” over “Total Heizung CHF 63'482.00”, and each legend entry a region's total and share, as “Stadt Bern: 38'209.70 (30.6%)” ([0093](./docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md), [0067](./docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).",
+    "alt": "The builder with the sales report's bar chart selected and its properties shown, beside the Preview printing its first page: a bar chart, a pie with its legend, and the month's lines.",
     "quotes": {
-      "Chart (by-category)": [
+      "Bar chart: Umsatz nach Sparte": [
+        "Builder"
+      ],
+      "Kind of chart": [
         "Builder"
       ],
       "63'482.00": [

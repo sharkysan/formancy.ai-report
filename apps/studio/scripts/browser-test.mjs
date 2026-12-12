@@ -97,6 +97,13 @@
 //     are missing, the title's French typed where the German is the
 //     field's placeholder, the report's own printed again, and both undone,
 //     the switch gone with the language (gate-languages.mjs, 0063);
+//   - in each builder, the sales report's bar chart selected from its
+//     outline row by its name and made a line, and a chart inserted from
+//     the palette by the keyboard after the order confirmation's last
+//     line: each Download PDF held by the corpus's chart checks, and each
+//     Download Word by its reader's, to the block the runtime resolves
+//     under Node of the same edits, each undone, and nothing sent
+//     (gate-chart.mjs, 0093);
 //   - in each builder, a model's turn carried by hand on the invoice:
 //     French added, the bill's message written by hand, a model asked for
 //     the rest and the keyboard on Copy, the request copied and read back

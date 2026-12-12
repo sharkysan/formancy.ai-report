@@ -33,6 +33,7 @@ export {
   CURRENCY_SOURCE_KINDS,
   DATE_STYLES,
   EXPRESSION_NAMES,
+  FORMAT_DISPLAYS,
   FORMAT_KINDS,
   GROUP_KEY,
   INLINE_KINDS,
@@ -91,7 +92,7 @@ export type {
 } from './components.js'
 export { CAPTION_RUNS, SIGNING_MARKS } from './signing-place.js'
 export type { SigningMark, SigningPlaceComponent } from './signing-place.js'
-export { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, PIE_FUNCTIONS } from './chart.js'
+export { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, CHART_SERIES_TYPES, PIE_FUNCTIONS } from './chart.js'
 export type { ChartCategory, ChartComponent, ChartKind, ChartOrder, ChartSeries } from './chart.js'
 export { SORT_DIRECTIONS } from './table.js'
 export type { SortDirection, SortKey, TableColumn, TableComponent, TableFooterCell, TableFooterRow, TableGroup } from './table.js'

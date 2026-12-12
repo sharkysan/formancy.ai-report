@@ -1964,3 +1964,55 @@ service states none, and the document is refused before the PDF is
 hashed. What the service then does -- whether it accepts the payload,
 where it draws each field -- is not seen here
 ([0091](../decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
+
+## 6.33 A chart a person makes, from the palette to the PDF and the Word file
+
+```
+Chart in the palette, Enter, a place chosen                either builder
+   │ dispatch insert('chart', place)
+   ▼
+palette.ts: the default -- a bar of the first detail       report-builder-core
+field of text, a date or a number, its series
+freshSeries's, a number format at the summed field's
+places -- or Chart unavailable where the report has
+no such field ──────────────────────────────────────────▶ unavailable, said
+   ▼
+insertComponent, one undo step; the box and the row        report-core
+named "Bar chart: <its category's label>"
+   ▼
+a field typed or chosen, a series or a colour added,
+moved or removed
+   │ setProperty(key, value) · addItem · moveItem · removeItem ·
+   │ addGroup · removeGroup
+   ▼
+chart-fields.ts: the one top-level property it writes,     report-builder-core
+whole -- category, series, valueFormat, palette --
+Average with no rounding bringing one at its field's
+places, Amount in printedCurrencies' first a chart can
+read, else the QR-bill's, else CHF
+   ▼
+updateComponent(report, id, 'chart', patch), one undo step  report-core
+   ▼ the session asks the validator: a pie of two series,
+   │ an axis title on a pie, a palette short of the series,
+   │ an average unrounded ─────────────────────────────────▶ refused on the field
+   ▼                                                        typed into, in the
+diagnose: a value format that rounds a series again on     validator's words
+Decimal places, a rounding of nothing on its places
+   ▼
+the Preview re-renders (6.5) ──▶ resolveReport, the chart's block (6.18)
+──▶ renderPdf draws it with ECharts; renderDocx writes Word's own chart (6.22)
+```
+
+No command is new: every edit of a chart is report-core's
+`updateComponent` of one property, so the registry, report-mcp's
+`describe_commands` and report-ai's proposals are as they were, and each
+edit is validated whole and undone as every edit is
+([0093](../decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
+What only the renderer can say -- words that would meet, labels too wide
+for their slots, bars too thin -- is refused by the render and said by
+the Preview; no field says it first. `report-builder-core/src/chart-fields.test.ts`
+holds the fields and the lists, `scenario-charts.ts` what both builders
+do, and the browser gate makes the sales report's bar a line and inserts
+a chart by the keyboard in each builder, holding each Download PDF and
+Download Word to the block the runtime resolves under Node
+(`apps/studio/scripts/gate-chart.mjs`).

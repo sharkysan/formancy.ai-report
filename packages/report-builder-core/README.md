@@ -163,7 +163,7 @@ const editor = createReportEditor(opening.session, {
 - **`selection`**: a component, one column of a table, or a part of the
   report's own level, `{ part: 'paymentPart' }` or `{ part: 'eInvoice' }`
   (`REPORT_LEVEL_PARTS`).
-- **`palette`**: every kind the format has but a chart, with the default
+- **`palette`**: every kind the format has but a signing place, with the default
   component inserting it would put in. A new image draws the report's newest asset,
   so the image a person just added is the one Image inserts, else the
   header's image field; with neither, the entry says to add an image with
@@ -184,15 +184,17 @@ const editor = createReportEditor(opening.session, {
   its account, it pays the e-invoice's account instead, as written, with
   its BIC where it names one, and is unavailable until the e-invoice gives
   payment instructions (0044). It has no amount, which the payer fills in,
-  and no frame, which is Austria's option. The palette withholds a chart
-  until the builders edit a chart's own properties: inserted now, it would
-  be a box whose kind, category and series no builder edits. An insert or
-  a drag of one is refused as `unavailable`, as of a kind the palette does
-  not have. A chart a report holds is drawn, moved and removed as any
-  component, with the properties every component has
+  and no frame, which is Austria's option. A new chart is a bar chart of
+  the detail rows, its category the first detail field of text, a date or
+  a number, its rows without one labelled, its one series the first number
+  field summed, or the rows counted where there is none, labelled in the
+  report's language, its values a number at that field's places, 300 by
+  180 points or the printable area where that is smaller; where the
+  detail rows have no field it can group by, Chart says what to declare
+  first
   ([0052](../../docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md),
-  [0055](../../docs/decisions/0055-the-runtime-resolves-a-chart-exactly-its-totals-as-every-total-and-every-word-it-prints.md)).
-  It withholds a signing place the same way, until a record of its own
+  [0093](../../docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
+  The palette withholds a signing place until a record of its own
   gives the builders its signer, its mark, its box and its caption; one a
   report holds is drawn in the design view as one box, its room, its rule
   and its caption, and named in the outline by its kind and its caption.
@@ -323,6 +325,32 @@ const editor = createReportEditor(opening.session, {
   no QR reference gives it SIX's example QR reference, report-spec's
   `QR_BILL_EXAMPLE`; an IBAN typed over a QR reference takes it away; the
   live region says which. A reference the data gives is left as it is.
+  A chart's fields are every property of report-spec's `ChartComponent`,
+  a table over them that does not compile without one
+  (`chart-fields.ts`): Kind of chart, its title, its size, its category,
+  their order and how they print, the label of its rows without one,
+  the axis titles of a bar or a line, never of a pie, its series, how its
+  values print, its empty text, whether each value prints at its mark,
+  and its colours. Each edit is report-core's `updateComponent` of one
+  property, written whole; a kind or a function the chart cannot take is
+  refused on its field in the validator's sentence, and nothing a person
+  wrote is taken away to make it fit. Each series is a group numbered
+  from 1 ("Series 2: function") with Move up, Move down and Remove, and
+  the list's Add series, unavailable at `MAX_CHART_SERIES`; choosing
+  Average for a series with no rounding writes one at its field's own
+  places, half away from zero, in the same step, and the live region says
+  so (`chart-lists.ts`). Its values print as a number or an amount, the
+  amount in the first currency the report prints that a chart can read,
+  report-core's `printedCurrencies`, else its QR-bill's, else CHF; its
+  categories as given or in a format of their type that needs no further
+  value, or as the report holds a format none of those is
+  (`format-fields.ts`). Its colours are the standard ones until Choose
+  colours puts report-spec's `CHART_PALETTE` in as a list of its own,
+  Colour n each with its moves and its Remove, Add colour, and Use the
+  standard colours, which takes it away. In a language the report
+  declares, each of its words is that language's field, and an optional
+  word it does not hold has none
+  ([0093](../../docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
 - **`canvas`**: the design view. It is one sheet as wide as the page, with
   the regions the report holds as bands, an empty one a band still, and
   each component's flow box in its band, in points

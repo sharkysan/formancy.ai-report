@@ -2,7 +2,7 @@ import { COMPONENT_KINDS, QR_BILL_ADDRESS_RULES, walkComponents } from '@formanc
 import type { EpcQrCodeComponent, Expression, FacturXInvoice, Inline, ReportDefinition, SwissQrBill, TextComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { eInvoiceSample, frozenSample, sampleReport, withChart, xrechnungSample } from '../test-support.js'
-import { expressionSites, reportParts } from './parts.js'
+import { expressionSites, printedCurrencies, reportParts } from './parts.js'
 import type { ExpressionSite } from './parts.js'
 
 /** The pointer of every `cel` string in a JSON value: every expression it holds, found without knowing the format. */
@@ -169,6 +169,43 @@ describe('a chart', () => {
     )
     expect(parts.named.filter((use) => use.path === `${chartPath}/valueFormat/currency`)).toEqual([
       { kind: 'field', field: { dataset: 'header', field: 'currency' }, path: `${chartPath}/valueFormat/currency`, componentId: 'site-chart' },
+    ])
+  })
+})
+
+/** The pointer of every currency a format names in a JSON value: every amount's currency, found without knowing the format. */
+function currencyPointers(value: unknown, base = ''): string[] {
+  if (typeof value !== 'object' || value === null) return []
+  const own = (value as { kind?: unknown }).kind === 'currency' && 'currency' in value ? [`${base}/currency`] : []
+  return [...own, ...Object.entries(value).flatMap(([key, child]) => currencyPointers(child, `${base}/${key}`))]
+}
+
+describe('printedCurrencies', () => {
+  // A builder offers a new amount the currency the report already prints
+  // in (0093): a currency format the walk missed would leave a report that
+  // prints francs offered another currency. Derived from the document, so
+  // a new place for a format fails here until the walk knows it.
+  test('finds every currency a format prints in', () => {
+    const report = frozenSample()
+    expect(currencyPointers(report)).not.toEqual([])
+    expect(
+      printedCurrencies(report)
+        .map(({ path }) => path)
+        .sort(),
+    ).toEqual(currencyPointers(report).sort())
+  })
+
+  // The first an amount is printed in is the one offered, so the order is
+  // the document's, the component's own beside each; a chart's value
+  // format is one of them.
+  test('gives each in document order, with its source and the component it stands in', () => {
+    const currency = { kind: 'field', field: { dataset: 'header', field: 'currency' } } as const
+    const charted = withChart(sampleReport(), (chart) => ({ ...chart, valueFormat: { kind: 'currency', currency: { kind: 'code', code: 'EUR' }, scale: 2 } }))
+    expect(printedCurrencies(charted).map(({ currency: source, componentId }) => [source, componentId])).toEqual([
+      [currency, 'lines'],
+      [{ kind: 'code', code: 'CHF' }, 'lines'],
+      [{ kind: 'parameter', parameter: 'currency' }, 'threshold'],
+      [{ kind: 'code', code: 'EUR' }, 'site-chart'],
     ])
   })
 })

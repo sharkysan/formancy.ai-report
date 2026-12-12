@@ -113,8 +113,10 @@ function within(path: string, at: string): boolean {
  * The pane for `target`: each field with its value -- what was typed, after
  * a refusal -- and its error: the refusal's, else the first diagnostic
  * about what the field holds, at its key or where what it writes is
- * diagnosed; and the same fields as rows, each by itself or in its group,
- * the group with its button.
+ * diagnosed, but for one at another field's key, which that field shows:
+ * a chart's Decimal places is diagnosed at its whole format, whose
+ * currency is a field of its own (0093); and the same fields as rows, each
+ * by itself or in its group, the group with its button.
  */
 export function propertyPanel(
   target: PropertyTarget,
@@ -124,10 +126,14 @@ export function propertyPanel(
   diagnostics: readonly Diagnostic[],
   t: EditorText,
 ): PropertyPanel {
+  const keys = flatFields(specs).map((spec) => `${target.path}${spec.key}`)
   const fieldOf = (spec: FieldSpec): PropertyField => {
     const error = errors.get(spec.key)
-    const at = [`${target.path}${spec.key}`, ...(spec.diagnosed === undefined ? [] : [spec.diagnosed])]
-    const about = error?.message ?? diagnostics.find((diagnostic) => at.some((path) => within(diagnostic.path, path)))?.message
+    const own = `${target.path}${spec.key}`
+    const { diagnosed } = spec
+    const shows = (path: string): boolean =>
+      within(path, own) || (diagnosed !== undefined && within(path, diagnosed) && !keys.some((key) => key !== own && within(path, key)))
+    const about = error?.message ?? diagnostics.find((diagnostic) => shows(diagnostic.path))?.message
     // At a word in another language: empty until written, the report's own word shown in its place.
     const { translation } = spec
     const placeholder = translation?.word ?? (spec.placeholder === undefined ? undefined : t(spec.placeholder))

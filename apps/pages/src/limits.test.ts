@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { REQUEST_KINDS } from '@formancy/report-ai'
+import { createReportEditor, EDITOR_LOCALES } from '@formancy/report-builder-core'
+import { openReportSession } from '@formancy/report-core'
 import { PROMPTS, TOOL_DEFINITIONS } from '@formancy/report-mcp'
-import { COMPONENT_KINDS, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
+import { COMPONENT_KINDS, emptyReport, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { collapsed } from './checks/read.js'
 import { LIMITS_COPY } from './content/limits-copy.js'
@@ -353,5 +355,42 @@ describe('what the start page says Formancy Report does not do yet', () => {
       const roadmap = section?.querySelectorAll(`a[href="${inputs.repository}/blob/main/docs/roadmap.md"]`)
       expect([page.language, roadmap?.length]).toEqual([page.language, 1])
     }
+  })
+})
+
+describe('what the React and Angular pages say their builders do not do yet', () => {
+  // "The editor's own words are in English, German (Switzerland) and
+  // French (Switzerland) only, not yet Italian", both pages' in every
+  // language, is true while builder-core's editor speaks those three
+  // languages, read from its built dist: an editor given Italian, or
+  // another language, fails here until the sentence is read again. "The
+  // newest release has no chart in the builder's palette: the source on
+  // GitHub and the Studio offer one" (0093) is true of the source while an
+  // editor of the source's builder-core, over a report with detail rows,
+  // offers a chart in its palette, a default chart and no reason it has
+  // none: a palette that withholds the chart again (`NOT_OFFERED`), or
+  // offers it only as unavailable, fails here. The half it says of the
+  // newest release is that release's, which REACT_STATUS and
+  // ANGULAR_STATUS send back at the next. That each page still says the
+  // sentences is review's: the items are words and no key.
+  test("says the editor is not yet Italian while builder-core speaks English, German and French alone, and that the source's palette offers a chart", () => {
+    expect(EDITOR_LOCALES).toEqual(['en', 'de-CH', 'fr-CH'])
+    const opening = openReportSession({
+      ...emptyReport('sales', 'Sales', 'en'),
+      datasets: {
+        detail: {
+          id: 'sales-lines',
+          fields: [
+            { id: 'region', type: 'string', label: 'Region', nullable: false },
+            { id: 'amount', type: 'decimal', label: 'Amount', nullable: false, scale: 2 },
+          ],
+        },
+      },
+    })
+    if (!opening.ok) throw new Error('a report with detail rows does not open')
+    const chart = createReportEditor(opening.session, { locale: 'en' })
+      .state()
+      .palette.find((entry) => entry.kind === 'chart')
+    expect([chart?.component?.kind, chart?.unavailable]).toEqual(['chart', undefined])
   })
 })
