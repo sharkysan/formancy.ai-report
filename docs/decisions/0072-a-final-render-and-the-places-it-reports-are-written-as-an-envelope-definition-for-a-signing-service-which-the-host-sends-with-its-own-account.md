@@ -65,7 +65,9 @@
     failed to compile, the table lacking it. A place whose mark is
     `toString` is refused as `invalid-place`, and threw a `TypeError` with
     the table read without asking for its own key. Each case passed after
-    the change, with the 45 before it.
+    the change, with the 45 before it. A render that is `null`, added for
+    the one branch coverage found unreached, is refused as
+    `invalid-render`, and threw a `TypeError` with that check taken out.
   - **The API's shapes.** `src/openapi.test.ts` holds the excerpt's
     recorded source, the repository, the commit, the file and its SHA-256
     the excerpt's own `source` names, which are those under *What the
@@ -354,8 +356,8 @@ the install gate; the notice and the mark are held by review.
   surrogate, are `invalid-text`: a lone surrogate has no UTF-8, so the
   body's bytes could not be counted. The render is a type a host may
   build by hand, so each part of it is held before anything is read from
-  it. A render whose PDF is no `Uint8Array`, whose places are no array or
-  whose digest is no string is `invalid-render`. A place no final render
+  it. A render that is no object, or whose PDF is no `Uint8Array`, whose
+  places are no array or whose digest is no string, is `invalid-render`. A place no final render
   reports is `invalid-place`: no object, a signer that is no field key,
   an id that is no identifier or another place's, a mark the writer has
   no tab for, a page that is no whole number from 1, a page of no width

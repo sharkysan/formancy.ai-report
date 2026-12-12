@@ -153,7 +153,7 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
 
 /** `render` held to being one before anything is read from it: a PDF of bytes, a list of places and a digest of text. */
 function renderShape(render: unknown): void {
-  const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-render', `the render is no render of renderPdfWithPlaces': ${message}`)
+  const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-render', `the render is not one renderPdfWithPlaces gives: ${message}`)
   if (typeof render !== 'object' || render === null) throw refused('it is no object')
   const { pdf, places, digest } = render as Partial<Record<keyof RenderWithPlaces, unknown>>
   if (!(pdf instanceof Uint8Array)) throw refused('its PDF is no bytes')

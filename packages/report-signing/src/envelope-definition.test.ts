@@ -449,6 +449,7 @@ const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefus
   ],
   ['a place that is no object', untyped({ ...INPUT, render: rendered([null as unknown as ReportedPlace]) }), 'invalid-place', []],
   ['no signers at all', untyped({ ...INPUT, signers: null }), 'unmatched-role', []],
+  ['no render at all', untyped({ ...INPUT, render: null }), 'invalid-render', ['render']],
   ['a PDF that is no bytes but a list of numbers', untyped({ ...INPUT, render: { ...LEASE, pdf: [...PDF] } }), 'invalid-render', ['PDF']],
   ['places that are no list', untyped({ ...INPUT, render: { ...LEASE, places: { 0: LEASE.places[0] } } }), 'invalid-render', ['places']],
   ['a digest that is no text', untyped({ ...INPUT, render: { ...LEASE, digest: undefined } }), 'invalid-render', ['digest']],

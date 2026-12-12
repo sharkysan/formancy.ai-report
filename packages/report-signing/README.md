@@ -91,7 +91,7 @@ role and a limit and never a name, an address or an id of yours:
 | --- | --- |
 | `no-place` | A render that reports no place: a preview, or a report that holds none |
 | `other-pdf` | A PDF whose SHA-256 is not the digest the render names: one swapped or changed after the render, its digest kept |
-| `invalid-render` | A render that is no render: a PDF that is no `Uint8Array`, places that are no array, or a digest that is no string |
+| `invalid-render` | A render that is no render: no object, a PDF that is no `Uint8Array`, places that are no array, or a digest that is no string |
 | `unmatched-role` | A role a place names that no signer is given for, a signer given for no role, and no signers at all |
 | `invalid-place` | A place no final render reports: no object, a signer that is no role, an id that is no identifier or another place's, a mark this writer has no tab for, a page that is no whole number from 1, a page of no width or height, or a box that is no numbers from 0 or reaches past its page's right edge or its foot |
 | `invalid-text` | A name, an email or a `clientUserId` that is empty or past `MAX_SIGNER_TEXT`, a document name that is empty, a subject that is empty or past `MAX_EMAIL_SUBJECT`, a message past `MAX_EMAIL_BLURB`, and any of them that is no string or holds a lone surrogate |

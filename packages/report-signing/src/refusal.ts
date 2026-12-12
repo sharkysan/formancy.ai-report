@@ -11,7 +11,7 @@ export const SIGNING_REFUSAL_CODES = [
   'no-place',
   /** The PDF's SHA-256 is not the digest the render names: the PDF was swapped or changed after the render, its digest kept. */
   'other-pdf',
-  /** A render that is no render: a PDF that is no bytes, places that are no list, or a digest that is no text. */
+  /** A render that is no render: no object, a PDF that is no bytes, places that are no list, or a digest that is no text. */
   'invalid-render',
   /** A place the API cannot be told of: no object, no page from 1, a page of no size, a box off its page or of no number, a mark this writer has no tab for, a role or an id the format does not write. */
   'invalid-place',
