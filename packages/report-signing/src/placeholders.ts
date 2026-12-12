@@ -1,7 +1,7 @@
 /**
  * The text a service that scans the PDF for placeholders would read
- * (0091). The service places a field wherever it finds text such as
- * `{{signature, r1}}` in a PDF it is given, so a report whose data prints
+ * (0091). The service places a field wherever a PDF it is given prints
+ * a field's type and a recipient in double braces, `{{signature, r1}}`, so a report whose data prints
  * one -- a customer's note, a defect's description, a name -- would give a
  * signer a field the report never placed.
  *
@@ -17,8 +17,10 @@
  *
  * A text is refused where it holds two opening braces together, rather
  * than only the pattern documented today, which the service may widen; and
- * where it ends with one, since what prints after it on its line -- a
- * field's value, the next run -- may begin with one. That reads more than
+ * where one ends a line of it, white space after it aside, since what
+ * prints after it -- a field's value, the next run, or the next line,
+ * which the PDF's text gives as it gives the next paragraph -- may begin
+ * with one. Two braces apart on one line are written. That reads more than
  * the PDF prints as text: a QR code's text is drawn as a symbol, a table's
  * empty text prints only where it has no rows, and the title is the PDF's
  * metadata. Those are refused too.
@@ -65,7 +67,7 @@ export function documentShape(document: unknown): asserts document is ResolvedDo
   if (!plain(info) || typeof info['title'] !== 'string') throw invalid('it has no title')
 }
 
-/** Refused where any text of `document` holds two opening braces together, or ends with one. */
+/** Refused where any text of `document` holds two opening braces together, or one that ends a line of it, white space aside. */
 export function noPlaceholder(document: ResolvedDocument): void {
   const seen = new Set<object>()
   for (const [key, value] of Object.entries(document)) walk(value, Object.hasOwn(PARTS, key) ? PARTS[key as keyof ResolvedDocument] : 'the document', seen)
@@ -103,9 +105,19 @@ function held(text: string, part: string): void {
       'placeholder',
       `${part} prints a text that holds two opening braces together, which the service reads as the start of a placeholder and places a field at: a placeholder printed from the data would give a signer a field the report never placed`,
     )
-  if (text.endsWith('{'))
+  if (BRACE_ENDS_A_LINE.test(text))
     throw new SigningRefusal(
       'placeholder',
-      `${part} prints a text that ends with an opening brace, and what prints after it on its line may begin with one, which the service would read as the start of a placeholder`,
+      `${part} prints a text with an opening brace that ends a line of it, white space aside, and what prints after it, on its line or at the start of the next, may begin with one, which the service would read as the start of a placeholder`,
     )
 }
+
+/**
+ * An opening brace that the end of a text, or a line break, follows with
+ * nothing but white space between: what prints after it -- the next run on
+ * its line, or the next line, which the PDF's text gives as it gives the
+ * next paragraph -- may begin with a brace. A line break is any JavaScript
+ * reads as one: a line feed, a carriage return, a line separator and a
+ * paragraph separator.
+ */
+const BRACE_ENDS_A_LINE = /\{\s*$/mu

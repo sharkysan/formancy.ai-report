@@ -41,6 +41,7 @@ import {
   MAX_SIGNERS,
 } from './envelope-definition-limits.js'
 import { placesByRole, renderShape, sameDigest } from './places.js'
+import type { PlaceWords } from './places.js'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces } from './render.js'
 import { emailOf, noStraySigner, signerFor, signersGiven } from './signers.js'
@@ -104,6 +105,9 @@ interface RoleTabs {
  */
 const LIST_OF_MARK: Readonly<Record<SigningMark, keyof RoleTabs>> = { signature: 'signHere', date: 'dateSigned' }
 
+/** What a place is written as, in this writer's refusals: a tab, labelled by the place's id. */
+const TAB_WORDS: PlaceWords = { written: 'tab', id: 'a tab is labelled by it', ownId: 'each tab is labelled by its own' }
+
 /**
  * The body of the request that creates an envelope of `input`, as JSON
  * text the host posts as it is; or a `SigningRefusal`, and no text, where
@@ -153,7 +157,7 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
  */
 function tabsByRole(places: RenderWithPlaces['places']): ReadonlyMap<string, RoleTabs> {
   const roles = new Map<string, RoleTabs>()
-  for (const [role, held] of placesByRole(places, LIST_OF_MARK)) {
+  for (const [role, held] of placesByRole(places, LIST_OF_MARK, TAB_WORDS)) {
     const tabs: RoleTabs = { signHere: [], dateSigned: [] }
     for (const { place, written } of held)
       tabs[written].push({

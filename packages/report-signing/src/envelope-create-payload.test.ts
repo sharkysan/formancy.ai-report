@@ -297,6 +297,28 @@ describe('the payload of an envelope’s creation', () => {
     }
   })
 
+  // A page so large that its points times a million pass the largest
+  // number would write a position of `Infinity`, which JSON writes as
+  // `null`: the service would be told of a field nowhere. A box of no size
+  // stays written, as 0072 writes one.
+  test('refuses a box on a page too large to write in percent, and writes a box of no size', () => {
+    for (const [given, side] of [
+      [{ ...place('tenant-signs', 'tenant', 'signature', 1, 1e303, 100), pageWidth: 1e304 }, 'width'],
+      [{ ...place('tenant-signs', 'tenant', 'signature', 1, 100, 1e303), pageHeight: 1e304 }, 'height'],
+      [{ ...place('tenant-signs', 'tenant', 'signature', 1, 1e303, 100, [1e303, 36]), pageWidth: Number.MAX_VALUE }, 'width'],
+    ] as const) {
+      const input = { ...INPUT, render: rendered([given]), signers: { tenant: TENANT } }
+      const { code, message } = refusal(input)
+      expect([side, code, message]).toEqual([side, 'invalid-place', expect.stringContaining('tenant')])
+    }
+    const [empty] = written({
+      ...INPUT,
+      render: rendered([place('tenant-signs', 'tenant', 'signature', 1, 0, 0, [0, 0])]),
+      signers: { tenant: TENANT },
+    }).recipients
+    expect(empty?.fields).toEqual([field('SIGNATURE', 1, 0, 0, 0, 0)])
+  })
+
   // Two recipients for one role ask one person twice, and recipients in
   // the host's order rather than the document's list the signers otherwise
   // than the places a reader sees first. A role that only dates has its

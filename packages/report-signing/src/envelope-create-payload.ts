@@ -39,7 +39,7 @@ import {
   PAYLOAD_POSITION_PLACES,
 } from './envelope-create-payload-limits.js'
 import { placesByRole, renderShape, sameDigest } from './places.js'
-import type { HeldPlace } from './places.js'
+import type { HeldPlace, PlaceWords } from './places.js'
 import { documentShape, noPlaceholder } from './placeholders.js'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces } from './render.js'
@@ -100,7 +100,10 @@ export interface EnvelopeCreatePayload {
  */
 const FIELD_OF_MARK: Readonly<Record<SigningMark, 'SIGNATURE' | 'DATE'>> = { signature: 'SIGNATURE', date: 'DATE' }
 
-/** The envelope's one file, by its index: "0 for first file". */
+/** What a place is written as, in this writer's refusals: a field, which carries no label, on a place a final render reports by an id of its own. */
+const FIELD_WORDS: PlaceWords = { written: 'field', id: 'no final render reports one', ownId: 'no final render reports two places of one id' }
+
+/** The envelope's one file, named by its place among the files uploaded, counted from zero. */
 const FIRST_FILE = 0
 
 /**
@@ -130,7 +133,7 @@ export function envelopeCreatePayload(input: EnvelopeCreatePayloadInput): Envelo
   documentShape(document)
   const given: unknown = input.signers
   signersGiven(given)
-  const recipients = [...placesByRole(places, FIELD_OF_MARK)].map(([role, held]) => recipientOf(role, given, held))
+  const recipients = [...placesByRole(places, FIELD_OF_MARK, FIELD_WORDS)].map(([role, held]) => recipientOf(role, given, held))
   noStraySigner(given, new Set(recipients.map(({ role }) => role)))
   noPlaceholder(document)
   sameDigest(pdf, digest)
@@ -171,11 +174,22 @@ const PAGE_UNITS = 100 * UNIT
  * page from its top-left corner, rounded to the nearest ten-thousandth,
  * the far edges rounded rather than the sides, so that a field never ends
  * past its page where its box does not. Counted in whole units, so that a
- * side is the difference of two edges exactly.
+ * side is the difference of two edges exactly: refused where a page is so
+ * large that its points in units pass the largest number, which JSON would
+ * write as `null`.
  */
 function fieldOf({ place, written }: HeldPlace<'SIGNATURE' | 'DATE'>) {
-  const { page, pageWidth, pageHeight, box } = place
-  const units = (points: number, side: number): number => Math.round((points * PAGE_UNITS) / side)
+  const { page, pageWidth, pageHeight, box, signer } = place
+  const units = (points: number, side: number): number => {
+    // A box is held within its page, so a count that is a number is one from 0 to PAGE_UNITS.
+    const counted = Math.round((points * PAGE_UNITS) / side)
+    if (!Number.isFinite(counted))
+      throw new SigningRefusal(
+        'invalid-place',
+        `a place of the role ${signer} stands on a page too large for its box to be written in percent of it: no final render reports one`,
+      )
+    return counted
+  }
   const [left, right] = [units(box.left, pageWidth), units(box.left + box.width, pageWidth)]
   const [top, foot] = [units(box.top, pageHeight), units(box.top + box.height, pageHeight)]
   return {

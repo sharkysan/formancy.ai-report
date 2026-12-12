@@ -6,7 +6,7 @@
  * people it is about may not be.
  */
 
-/** Every reason an envelope is refused, each a stable code a host may branch on. */
+/** Every reason an envelope is refused, each a stable code a host may branch on: 0072's first, in their order, and 0091's after them. */
 export const SIGNING_REFUSAL_CODES = [
   /** The render reports no place: a preview, or a report that holds none. */
   'no-place',
@@ -14,7 +14,7 @@ export const SIGNING_REFUSAL_CODES = [
   'other-pdf',
   /** A render that is no render: no object, a PDF that is no bytes, places that are no list, or a digest that is no text. */
   'invalid-render',
-  /** A place the API cannot be told of: no object, no page from 1, a page of no size, a box off its page or of no number, a mark the writer writes nothing for, a role or an id the format does not write. */
+  /** A place the API cannot be told of: no object, no page from 1, a page of no size, a box off its page or of no number, a mark the writer has no tab or field for, a role or an id the format does not write. */
   'invalid-place',
   /** A role a place names that no signer is given for, a signer given for no role, or no signers at all. */
   'unmatched-role',
@@ -26,18 +26,18 @@ export const SIGNING_REFUSAL_CODES = [
   'invalid-routing-order',
   /** A status that is neither `created` nor `sent`. */
   'invalid-status',
+  /** More signers than an envelope holds recipients. */
+  'too-many-signers',
+  /** A body past the largest request the service takes. */
+  'too-large',
   /** An envelope's signing order that is neither `PARALLEL` nor `SEQUENTIAL`, or a recipient's that is not a whole number from 0 to 100. */
   'invalid-signing-order',
   /** A distribution that is neither `EMAIL` nor `NONE`. */
   'invalid-distribution',
   /** A document that is no resolved document: no object, no body, page header or footer, no title, or a value that is no plain data. */
   'invalid-document',
-  /** A document that prints two opening braces together, or a text that ends with one: what a service that scans the PDF for placeholders would read as one. */
+  /** A document that prints two opening braces together, or a text one of whose lines ends with one, white space aside: what a service that scans the PDF for placeholders would read as one. */
   'placeholder',
-  /** More signers than an envelope holds recipients. */
-  'too-many-signers',
-  /** A body past the largest request the service takes. */
-  'too-large',
 ] as const
 export type SigningRefusalCode = (typeof SIGNING_REFUSAL_CODES)[number]
 

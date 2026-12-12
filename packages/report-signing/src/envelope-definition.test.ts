@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
-import { envelopeDefinition, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, SigningRefusal } from './index.js'
+import { envelopeDefinition, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, SIGNING_REFUSAL_CODES, SigningRefusal } from './index.js'
 import type { EnvelopeDefinitionInput, EnvelopeSigner, RenderWithPlaces, ReportedPlace, SigningRefusalCode } from './index.js'
 
 /**
@@ -520,4 +520,60 @@ describe('an envelope refused', () => {
     expect(code).toBe('too-large')
     for (const bound of [MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, HEADER_HEADROOM_BYTES]) expect(message).toContain(String(bound))
   }, 60_000)
+})
+
+describe("an invalid place's message", () => {
+  // A host may log a refusal, match it or show it to a person, and 0072
+  // wrote each of these sentences: a second writer beside it (0091) shares
+  // its checks, and a check shared must not reword what 0072 says. Each
+  // message is pinned whole, where the cases above read a part of it.
+  test('is the one 0072 wrote, word for word', () => {
+    const tenant = place('tenant-signs', 'tenant', 'signature', 1, 300.31, 700.5)
+    const of = 'a place of the role tenant'
+    const cases: readonly (readonly [unknown, string])[] = [
+      [null, "a place of the render is no object, and no render's place is one"],
+      [
+        { ...tenant, signer: 'Ben Mieter' },
+        'a place names a signer that is no role: a role is a field key, which the host maps to a person, and a person is never named in a report',
+      ],
+      [{ ...tenant, id: 'tenant signs' }, `${of} has an id that is no identifier of a report's, and a tab is labelled by it`],
+      [{ ...tenant, id: 'landlord-signs' }, `${of} has the id of another place, and each tab is labelled by its own`],
+      [{ ...tenant, mark: 'initials' }, `${of} has a mark this writer has no tab for: a place is signed or dated`],
+      [{ ...tenant, page: 0 }, `${of} stands on no page from 1`],
+      [{ ...tenant, pageWidth: 0 }, `${of} stands on a page of no size, in points`],
+      [{ ...tenant, box: null }, `${of} has no box`],
+      [{ ...tenant, box: { ...tenant.box, left: -1 } }, `${of} has a box that is no position from 0, the page's top-left corner, and no size, in points`],
+      [{ ...tenant, box: { ...tenant.box, left: 500 } }, `${of} has a box that reaches past its page's right edge`],
+      [{ ...tenant, box: { ...tenant.box, top: 820 } }, `${of} has a box that reaches past its page's foot`],
+    ]
+    for (const [given, message] of cases) {
+      const render = rendered([place('landlord-signs', 'landlord', 'signature', 1, 56.69, 700.5), given as ReportedPlace])
+      const refused = refusal({ ...INPUT, render })
+      expect([refused.code, refused.message]).toEqual(['invalid-place', message])
+    }
+  })
+})
+
+describe('the refusal codes', () => {
+  // A host may list the codes, or index them, as 0072 shipped them: a code
+  // a later writer adds (0091) goes after them, and moves none of them.
+  test("keep 0072's codes first, in 0072's order, and add 0091's after them", () => {
+    expect(SIGNING_REFUSAL_CODES).toEqual([
+      'no-place',
+      'other-pdf',
+      'invalid-render',
+      'invalid-place',
+      'unmatched-role',
+      'invalid-text',
+      'invalid-email',
+      'invalid-routing-order',
+      'invalid-status',
+      'too-many-signers',
+      'too-large',
+      'invalid-signing-order',
+      'invalid-distribution',
+      'invalid-document',
+      'placeholder',
+    ])
+  })
 })

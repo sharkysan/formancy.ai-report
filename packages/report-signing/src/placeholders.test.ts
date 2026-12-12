@@ -7,8 +7,9 @@ import { envelopeCreatePayload, SigningRefusal } from './index.js'
 import type { EnvelopeCreatePayloadInput, RenderWithPlaces } from './index.js'
 
 /**
- * The placeholder (0091): the service scans an uploaded PDF for text such
- * as `{{signature, r1}}` and places a field wherever it finds one, so a
+ * The placeholder (0091): the service scans an uploaded PDF for a field's
+ * type and a recipient in double braces, `{{signature, r1}}`, and places
+ * a field wherever it finds one, so a
  * report whose data prints one would give a signer a field the report
  * never placed. The writer reads every text of the resolved document the
  * render was drawn of, by a walk over its lists and plain objects with no
@@ -199,31 +200,41 @@ describe('a document that prints a placeholder', () => {
       expect([text, refusal(handover({ body: [paragraph(text)] })).code]).toEqual([text, 'placeholder'])
   })
 
-  // Two braces apart, or closing ones alone, are no placeholder the
-  // service documents: a report that prints them is written.
-  test('is not one that prints two braces apart, or closing braces alone', () => {
-    for (const text of ['{ {signature, r1}}', '}}', 'Set {a} and {b}', '{x', '}} { {x', '{ '])
+  // Two braces apart on one line, or closing ones alone, are no
+  // placeholder the service documents: a report that prints them is
+  // written. A brace with white space after it on its line is written
+  // where something else follows on that line.
+  test('is not one that prints two braces apart on a line, or closing braces alone', () => {
+    for (const text of ['{ {signature, r1}}', '}}', 'Set {a} and {b}', '{x', '}} { {x', '{ x', '{\tx'])
       expect([text, writes(handover({ body: [paragraph(text)] }))]).toEqual([text, true])
   })
 
   // A text that ends with a brace is followed on its line by whatever
   // prints after it -- a field's value, the next run -- which may begin
   // with one, and two texts that hold no placeholder apiece then print one
-  // together.
-  test('is one whose text ends with an opening brace, wherever it stands', () => {
+  // together. A brace that ends a line, white space after it or not, is
+  // followed in the PDF's text by the next line, the same text as two
+  // paragraphs, which may begin with one.
+  test('is one whose opening brace ends its text or a line of it, white space aside, wherever it stands', () => {
     for (const document of [
       handover({ body: [paragraph('Bemerkung: {')] }),
       handover({ body: [{ kind: 'paragraph', runs: [{ text: 'Bemerkung: {' }, { text: '{signature, r1}}' }] }] }),
       handover({ pageFooter: [paragraph('{')] }),
+      handover({ body: [paragraph('Bemerkung: { ')] }),
+      handover({ body: [paragraph('Bemerkung: {\t\u00a0')] }),
+      handover({ body: [paragraph('Bemerkung: {\nweiter')] }),
+      handover({ body: [paragraph('Bemerkung: { \r\nweiter')] }),
+      handover({ body: [paragraph('Bemerkung: {\u2028weiter')] }),
+      handover({ body: [paragraph('Bemerkung: {\u2029weiter')] }),
     ]) {
       const { code, message } = refusal(document)
-      expect([code, message]).toEqual(['placeholder', expect.stringContaining('ends with')])
+      expect([code, message]).toEqual(['placeholder', expect.stringContaining('ends a line')])
     }
   })
 })
 
-/** A handover whose body prints `content`, its header dataset a note of the host's. */
-const remarked = (content: readonly Inline[]): ReportDefinition => ({
+/** A handover whose body prints `content`, and `next` in a paragraph of its own after it where given, its header dataset a note of the host's. */
+const remarked = (content: readonly Inline[], next?: string): ReportDefinition => ({
   reportSpecVersion: '0',
   id: 'handover',
   title: 'Wohnungsübergabe',
@@ -237,7 +248,10 @@ const remarked = (content: readonly Inline[]): ReportDefinition => ({
   regions: {
     reportHeader: [],
     pageHeader: [],
-    body: [{ id: 'remark', kind: 'text', content }],
+    body: [
+      { id: 'remark', kind: 'text', content },
+      ...(next === undefined ? [] : [{ id: 'next', kind: 'text' as const, content: [{ kind: 'text' as const, text: next }] }]),
+    ],
     pageFooter: [],
     summary: [
       { id: 'tenant-signs', kind: 'signingPlace', signer: 'tenant', mark: 'signature', width: 180, height: 36, caption: [{ kind: 'text', text: 'Mieterin' }] },
@@ -290,6 +304,27 @@ describe('a placeholder split across two texts', () => {
     )
     expect(runsOf(document)).toEqual(['Bemerkung: {', '{signature, r1}}'])
     expect(refusal(document).code).toBe('placeholder')
+  })
+
+  // A text answer may hold a line break. A brace before it prints at the
+  // end of one line and the next line's brace at the start of the next,
+  // which the PDF's text gives as two lines, as it gives two paragraphs:
+  // the brace is refused before a line feed, a carriage return and a line
+  // feed, and a line separator, and before white space at the end of a
+  // value that a paragraph beginning with a brace follows.
+  test('is refused where a brace ends a line of a field’s value and the next line begins with one', () => {
+    for (const note of [
+      'Bemerkung: {\n{signature, r1}}',
+      'Bemerkung: {\r\n{signature, r1}}',
+      'Bemerkung: { \n{signature, r1}}',
+      'Bemerkung: {\u2028{signature, r1}}',
+    ]) {
+      const document = resolved(remarked([{ kind: 'field', field: { dataset: 'header', field: 'note' } }]), note)
+      expect([JSON.stringify(note), runsOf(document).some((text) => text.includes('{{'))]).toEqual([JSON.stringify(note), false])
+      expect([JSON.stringify(note), refusal(document).code]).toEqual([JSON.stringify(note), 'placeholder'])
+    }
+    const spaced = resolved(remarked([{ kind: 'field', field: { dataset: 'header', field: 'note' } }], '{signature, r1}}'), 'Bemerkung: { ')
+    expect(refusal(spaced).code).toBe('placeholder')
   })
 
   // And whole, from the data alone.
@@ -356,11 +391,33 @@ describe('the walk', () => {
     expect(refusal(handover({ body: [deep] })).code).toBe('placeholder')
   })
 
-  // The walk reads more than the PDF prints: a QR code's text is drawn as
-  // a symbol, not as text the service scans, and a table's empty text
-  // prints only where it has no rows. Both are refused: what the check
-  // costs, pinned so that no word claims it reads only what prints.
+  // The walk reads more than the PDF prints: a QR code's text, an EPC QR
+  // code's payload and a QR-bill's are drawn as symbols, not as text the
+  // service scans; a table's empty text prints only where it has no rows; a
+  // bar's value prints only where its labels are on, and a pie's slice's
+  // only inside its legend entry. Each is refused: what the check costs,
+  // pinned so that no word claims it reads only what prints. The title,
+  // which is the PDF's metadata, is refused among the parts above.
   test('refuses texts the PDF does not print as text, which is what reading every text costs', () => {
+    expect(refusal(handover({ body: [{ kind: 'epcQrCode', id: 'pay', payload: 'BCD {{iban}}', size: 120 }] })).code).toBe('placeholder')
+    const bill = PRINTED.find(([where]) => where === "a QR-bill's slip")?.[1].paymentPart
+    if (bill === undefined) throw new Error("the QR-bill's case is gone")
+    expect(
+      refusal(handover({ paymentPart: { ...bill, payload: 'SPC {{reference}}', creditor: ['Robert Schneider AG', 'Rue du Lac 1268', '2501 Biel'] } })).code,
+    ).toBe('placeholder')
+    expect(refusal(handover({ body: [{ ...(chart({ value: '{{3}}' }) as Extract<Chart, { chart: 'bar' | 'line' }>), valueLabels: false }] })).code).toBe(
+      'placeholder',
+    )
+    const pie: Chart = {
+      kind: 'chart',
+      id: 'defects-by-room',
+      chart: 'pie',
+      width: 200,
+      height: 200,
+      legend: [{ text: 'Küche', color: '#336699' }],
+      slices: [{ color: '#336699', value: { exact: '3', text: '{{3}}' } }],
+    }
+    expect(refusal(handover({ body: [pie] })).code).toBe('placeholder')
     expect(refusal(handover({ body: [{ kind: 'qrCode', id: 'link', text: 'https://example.com/{{id}}', size: 60, errorCorrection: 'M' }] })).code).toBe(
       'placeholder',
     )
