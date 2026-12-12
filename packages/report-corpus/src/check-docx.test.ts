@@ -403,6 +403,23 @@ describe('wordRefusal derives', () => {
     ],
     // A chart owes no refusal since 0076, so the picture after it is what the file is refused for.
     ['a turned JPEG after a chart', body(chart, image(kind('jpeg-turned'))), { code: 'unsupported', subject: 'jpeg-turned' }],
+    // A signing place says where on a PDF's page a signer signs (0071): refused by its id wherever it stands, before a picture after it is read.
+    [
+      'a signing place in a column of a keep-together block, before a turned JPEG',
+      body(
+        {
+          kind: 'keepTogether',
+          blocks: [
+            {
+              kind: 'columns',
+              columns: [{ width: 'fill', blocks: [{ kind: 'signingPlace', id: 'signs', mark: 'date', width: 80, height: 20, caption: [{ text: 'Date' }] }] }],
+            },
+          ],
+        },
+        image(kind('jpeg-turned')),
+      ),
+      { code: 'unsupported', subject: 'signs' },
+    ],
     [
       'a turned JPEG in a column before one of four components',
       body({ kind: 'columns', columns: [{ width: 'fill', blocks: [image(kind('jpeg-turned'))] }] }, image(kind('jpeg-cmyk'))),

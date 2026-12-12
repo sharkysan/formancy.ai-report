@@ -46,6 +46,7 @@ async function checked(chart: Chart): Promise<unknown> {
     tall: [],
     measured: [],
     charts: [],
+    places: [],
   }
   try {
     checkChart(chart, 'body[0]', { region: false, everyPage: false, kept: false, column: false, width: PRINTABLE_WIDTH, inset: 0, depth: 0 }, walk)

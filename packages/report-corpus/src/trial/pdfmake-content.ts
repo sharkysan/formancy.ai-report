@@ -210,6 +210,7 @@ function blockContent(block: Block, build: Build, scope: Scope): Content {
     case 'qrCode':
     case 'epcQrCode':
     case 'chart':
+    case 'signingPlace':
       throw new Error(`a ${block.kind} block reached the pdfmake content`)
   }
 }

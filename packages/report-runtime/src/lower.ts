@@ -82,6 +82,17 @@ const LOWER: { readonly [K in ComponentKind]: Lowerer<K> } = {
   }),
   table: (table, { render, path, style }) => tableBlock(render, table, path, style),
   chart: (chart, { render, path, style }) => chartBlock(render, chart, path, style),
+  // Its signer is named in a final render alone (0071), as an e-invoice's XML is written in one alone (0027).
+  signingPlace: (place, { render, scope, path, style }) => ({
+    kind: 'signingPlace',
+    id: place.id,
+    ...(render.preview ? {} : { signer: place.signer }),
+    mark: place.mark,
+    width: place.width,
+    height: place.height,
+    caption: place.caption.flatMap((inline, index) => runOf(render, scope, inline, `${path}/caption/${index}`, { componentId: place.id }) ?? []),
+    ...optional('style', style),
+  }),
   pageBreak: () => ({ kind: 'pageBreak' }),
   keepTogether: (kept, { render, path, style }) => ({ kind: 'keepTogether', blocks: blocksOf(render, kept.components, `${path}/components`, style) }),
 }

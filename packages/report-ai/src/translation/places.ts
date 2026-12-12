@@ -68,6 +68,8 @@ const PLACERS: { readonly [K in ComponentKind]: Placer } = {
   section: NONE,
   table,
   chart,
+  signingPlace: (rest, id) =>
+    /^\/caption\/\d+\/text$/.test(rest) ? `a run of the caption under signing place '${id}', the line a signer signs or dates on` : undefined,
   pageBreak: NONE,
   keepTogether: NONE,
 }

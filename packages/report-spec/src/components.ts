@@ -2,11 +2,12 @@
  * The components a region holds: what every one has, each kind, and the
  * kinds as one list and one union. The table, whose rows, groups and
  * totals change for reasons of their own, is `table.ts`'s; the EPC QR code
- * is `epc-qr-code.ts`'s.
+ * is `epc-qr-code.ts`'s, and the signing place `signing-place.ts`'s.
  */
 import type { ChartComponent } from './chart.js'
 import type { FieldRef } from './data.js'
 import type { EpcQrCodeComponent } from './epc-qr-code.js'
+import type { SigningPlaceComponent } from './signing-place.js'
 import type { StyleRule } from './styles.js'
 import type { TableComponent } from './table.js'
 import type { Expression, Inline } from './values.js'
@@ -141,6 +142,7 @@ export const COMPONENT_KINDS = [
   'section',
   'table',
   'chart',
+  'signingPlace',
   'pageBreak',
   'keepTogether',
 ] as const
@@ -158,5 +160,6 @@ export type Component =
   | SectionComponent
   | TableComponent
   | ChartComponent
+  | SigningPlaceComponent
   | PageBreakComponent
   | KeepTogetherComponent

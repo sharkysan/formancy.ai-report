@@ -129,6 +129,7 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
     ...(component.group === undefined ? [] : [countField('/group/keepWithRows', { id: 'field.keepWithRows' }, component.group.keepWithRows)]),
   ],
   chart: () => [], // R10: only the fields every component has, until the builders edit a chart's own
+  signingPlace: () => [],
   pageBreak: () => [],
   keepTogether: () => [],
 }

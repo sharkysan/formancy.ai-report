@@ -48,6 +48,8 @@ export type {
   ResolvedDocument,
   Rule,
   Section,
+  SigningMark,
+  SigningPlace,
   Spacer,
   Table,
   TableColumn,

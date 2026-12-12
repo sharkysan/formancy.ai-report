@@ -1,5 +1,5 @@
 import type { Node, NodeQueries } from 'pdfmake/interfaces.js'
-import type { Block, Chart, EpcQrCode, FontFamily, ImageAsset, QrCode, QrSymbol, Table, TableRow } from '@formancy/report-runtime'
+import type { Block, Chart, EpcQrCode, FontFamily, ImageAsset, QrCode, QrSymbol, SigningPlace, Table, TableRow } from '@formancy/report-runtime'
 import type { CheckedImage } from './assets.js'
 import type { KeepBlock } from './breaks.js'
 import type { DrawnChart } from './chart-draw.js'
@@ -88,6 +88,8 @@ export interface Build {
   readonly codes: ReadonlyMap<QrCode | EpcQrCode, QrSymbol>
   /** Each chart of the body as the render drew it, every pass alike; none in a build made before the charts are drawn, the page regions', where check.ts refuses a chart. */
   readonly charts: ReadonlyMap<Chart, ChartDrawing>
+  /** Each signing place's mark on its rule: its index among the document's places, as check.ts found them (`places.ts`, 0071). */
+  readonly places: ReadonlyMap<SigningPlace, number>
   /** Filled in: each asset's key in pdfmake's image dictionary, and the dictionary. */
   readonly imageKeys: Map<ImageAsset, string>
   readonly images: Record<string, string>
@@ -116,12 +118,14 @@ export function newBuild(
     readonly codes: ReadonlyMap<QrCode | EpcQrCode, QrSymbol>
     readonly paths: ReadonlyMap<Block, string>
     readonly charts: ReadonlyMap<Chart, ChartDrawing>
+    readonly places: readonly SigningPlace[]
   },
   fonts: RenderFonts,
   body: { readonly top: number; readonly bottom: number; readonly firstShift?: number } = { top: 0, bottom: 0 },
   plans: ReadonlyMap<Table, TablePlan> = new Map(),
 ): Build {
   const { assets, codes, paths, charts } = checked
+  const places = new Map(checked.places.map((place, index) => [place, index]))
   return {
     mode,
     bodyTop: body.top,
@@ -131,6 +135,7 @@ export function newBuild(
     assets,
     codes,
     charts,
+    places,
     paths,
     familyOf: fonts.familyOf,
     lineOf: (wanted) => fonts.face(wanted.token, wanted.bold, wanted.italic, '').lineFactor,

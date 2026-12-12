@@ -1,4 +1,5 @@
-export { renderPdf } from './node.js'
+export { renderPdf, renderPdfWithPlaces } from './node.js'
 export type { RenderOptions } from './options.js'
+export type { PdfWithPlaces, PlaceOnPage } from './places.js'
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
 export type { RefusalCode, ResolvedDocument } from '@formancy/report-runtime'

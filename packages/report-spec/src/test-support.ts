@@ -16,8 +16,11 @@ import type { DatasetContract, FieldRef } from './data.js'
 import type { ReportDefinition } from './definition.js'
 import type { FacturXInvoice, XRechnungInvoice } from './e-invoice.js'
 import type { ReportError } from './errors.js'
+import { getAt, setAt } from './test-pointers.js'
 import { validateReport } from './validate.js'
 import type { Inline } from './values.js'
+
+export { append, getAt, objectsIn, pointers, removeAt, setAt } from './test-pointers.js'
 
 const header = (field: string): FieldRef => ({ dataset: 'header', field })
 const detail = (field: string): FieldRef => ({ dataset: 'detail', field })
@@ -270,6 +273,20 @@ export function richReport(): ReportDefinition {
               ],
             },
             { id: 'signature-image', kind: 'image', source: { kind: 'field', field: header('signature') }, width: 150, height: 50, fit: 'contain' },
+            // Where the customer signs (0071): a role, a box and the
+            // report's words under it, a name read from the header.
+            {
+              id: 'customer-signs',
+              kind: 'signingPlace',
+              signer: 'customer',
+              mark: 'signature',
+              width: 200,
+              height: 36,
+              caption: [
+                { kind: 'text', text: 'Signed for ' },
+                { kind: 'field', field: header('customer') },
+              ],
+            },
           ],
         },
         { id: 'seal-image', kind: 'image', source: { kind: 'asset', asset: 'seal' }, width: 200, height: 150, fit: 'cover' },
@@ -434,8 +451,10 @@ export function facturXInvoice(): FacturXInvoice {
 
 /**
  * `richReport` as an e-invoice: without its QR-bill, which is in francs and
- * paid to a QR-IBAN, and with each detail row's unit and VAT category, the
- * fields appended so that every pointer into the rest is `richReport`'s.
+ * paid to a QR-IBAN, and without its signing place, which no invoice holds
+ * (0071), and with each detail row's unit and VAT category, the fields
+ * appended so that every pointer into the rest is `richReport`'s: the
+ * place was the last of its section.
  */
 export function eInvoiceReport(): ReportDefinition {
   const { paymentPart: _bill, ...report } = richReport()
@@ -446,7 +465,17 @@ export function eInvoiceReport(): ReportDefinition {
     { id: 'unit', type: 'string', label: 'Unit', nullable: false } as const,
     { id: 'vat', type: 'string', label: 'VAT', nullable: false } as const,
   ]
-  return { ...report, datasets: { ...report.datasets, detail: { ...lines, fields } }, eInvoice: facturXInvoice() }
+  const [closing, ...summary] = report.regions.summary
+  const unsigned =
+    closing?.kind === 'section'
+      ? [{ ...closing, components: closing.components.filter(({ kind }) => kind !== 'signingPlace') }, ...summary]
+      : report.regions.summary
+  return {
+    ...report,
+    datasets: { ...report.datasets, detail: { ...lines, fields } },
+    regions: { ...report.regions, summary: unsigned },
+    eInvoice: facturXInvoice(),
+  }
 }
 
 /**
@@ -530,71 +559,4 @@ export function readFromForm(report: Record<string, unknown>): void {
 export function refusals(document: unknown): string[] {
   const outcome = validateReport(document)
   return outcome.valid ? [] : outcome.errors.map((error: ReportError) => `${error.code} ${error.path}`)
-}
-
-/** The segments of a JSON Pointer, unescaped (RFC 6901). */
-function segments(pointer: string): string[] {
-  if (pointer === '') return []
-  return pointer
-    .slice(1)
-    .split('/')
-    .map((segment) => segment.replaceAll('~1', '/').replaceAll('~0', '~'))
-}
-
-/** The value at a JSON Pointer. A pointer through a value that is not an object throws, as a mistake in a test should. */
-export function getAt(document: unknown, pointer: string): unknown {
-  return segments(pointer).reduce<unknown>((current, segment) => (current as Record<string, unknown>)[segment], document)
-}
-
-/** The container a pointer's last segment names a slot in, and that slot. */
-function parentOf(document: unknown, pointer: string): [Record<string, unknown> | unknown[], string] {
-  const parts = segments(pointer)
-  const parent = getAt(
-    document,
-    parts
-      .slice(0, -1)
-      .map((part) => `/${part.replaceAll('~', '~0').replaceAll('/', '~1')}`)
-      .join(''),
-  )
-  return [parent as Record<string, unknown> | unknown[], parts.at(-1) as string]
-}
-
-/** Sets the value at a pointer, creating the slot. Writes as a data property, so `__proto__` is a key like any other. */
-export function setAt(document: unknown, pointer: string, value: unknown): void {
-  const [parent, key] = parentOf(document, pointer)
-  Object.defineProperty(parent, key, { value, enumerable: true, writable: true, configurable: true })
-}
-
-/** Removes the value at a pointer: a property is deleted, an array element spliced out. */
-export function removeAt(document: unknown, pointer: string): void {
-  const [parent, key] = parentOf(document, pointer)
-  if (Array.isArray(parent)) parent.splice(Number(key), 1)
-  else delete parent[key]
-}
-
-/** Appends a value to the array at a pointer, and says where it went. */
-export function append(document: unknown, pointer: string, value: unknown): string {
-  const at = `${pointer}/${(getAt(document, pointer) as unknown[]).length}`
-  setAt(document, at, value)
-  return at
-}
-
-/** Every JSON Pointer in a JSON document, the root first, in document order. */
-export function pointers(document: unknown, base = ''): string[] {
-  const found = [base]
-  if (typeof document === 'object' && document !== null) {
-    for (const [key, value] of Object.entries(document)) {
-      found.push(...pointers(value, `${base}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`))
-    }
-  }
-  return found
-}
-
-/** Every object and array in a value, by identity. */
-export function objectsIn(value: unknown, into = new Set<object>()): Set<object> {
-  if (typeof value === 'object' && value !== null && !into.has(value)) {
-    into.add(value)
-    for (const child of Object.values(value)) objectsIn(child, into)
-  }
-  return into
 }

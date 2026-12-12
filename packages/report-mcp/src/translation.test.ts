@@ -588,6 +588,16 @@ const DEEPEST: { readonly [K in ComponentKind]: Extract<Component, { readonly ki
   },
   pageBreak: { id: 'deep', kind: 'pageBreak' },
   keepTogether: { id: 'deep', kind: 'keepTogether', components: [] },
+  // A caption's words are its text runs alone (0071): every run one, the last at its last index.
+  signingPlace: {
+    id: 'deep',
+    kind: 'signingPlace',
+    signer: 'signer',
+    mark: 'signature',
+    width: 100,
+    height: 36,
+    caption: Array.from({ length: MAX_INLINES }, (): Inline => ({ kind: 'text', text: 'Wort' })),
+  },
 }
 
 /** A report whose longest region holds `component` inside `MAX_NESTING_DEPTH` columns blocks, each at its last column. */

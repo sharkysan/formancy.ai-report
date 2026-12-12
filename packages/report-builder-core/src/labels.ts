@@ -5,7 +5,8 @@
  *
  * A text is named by what it prints, a bound run by the name of what it
  * binds, a QR code by its kind and what it encodes, an EPC payment code by
- * its kind and whom it pays; anything else by its kind and what it draws.
+ * its kind and whom it pays, a signing place by its kind and its caption;
+ * anything else by its kind and what it draws.
  * Where two would read the same, each says its id, because a label is also
  * an accessible name and two rows with one name cannot be told apart by a
  * screen reader or found by a test.
@@ -91,6 +92,11 @@ export function componentLabel(component: Component, report: ReportDefinition, t
     // report-spec refuses a beneficiary of nothing but blanks, so there is always a name.
     case 'epcQrCode':
       return t('label.kindDetail', { kind, detail: printedText(component.beneficiary, report, t) })
+    // A signing place by the words under it (0071), which say who signs.
+    case 'signingPlace': {
+      const detail = printedText(component.caption, report, t)
+      return detail === '' ? kind : t('label.kindDetail', { kind, detail })
+    }
     default:
       return kind
   }

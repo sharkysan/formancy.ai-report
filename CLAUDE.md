@@ -336,6 +336,31 @@ shorter, and `check-images.ts` counting its drawings once; the corpus's
 reads page 1 by its own header; and builder-core's `report-fields.ts`,
 the report's properties choosing it, and `scenario-first-page.ts`
 ([0060](docs/decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md)).
+A report marks where each signer signs and dates through all four:
+report-spec's `signingPlace` component (`signing-place.ts`,
+`validate-signing-place.ts`), a role for its signer, a mark of
+`SIGNING_MARKS`, a box each side at least `MIN_SIGNING_PLACE` and a
+caption of text, fields and parameters, at most `MAX_SIGNING_PLACES` a
+report, refused in a page region as `misplaced-signing-place` and in a
+report that carries an e-invoice as `signing-place-in-e-invoice`;
+report-core's `READERS` naming what its caption reads; builder-core's
+palette withholding it (`NOT_OFFERED`) as it withholds a chart, the
+design view drawing it as one box; the runtime's `signingPlace` block,
+its signer named in a final render alone; and the renderer drawing it as
+one unbreakable stack, its room, a rule along its foot marked with its
+index (`PLACE_MARK`) and its caption under it, with `renderPdfWithPlaces`
+beside `renderPdf` in both entries, the one render, returning `{ pdf,
+places, digest }`: each place's page, that page's size and its box, read
+in `finish` from the pages pdfmake handed PDFKit's document
+(`places.ts`'s `readPlaces`, `_pdfMakePages`, which `pdfmake.test.ts`
+pins) and never from the hook's `startPosition`, a mark found other than
+once or a rule drawn otherwise than a place's refused as `unsupported`,
+`renderPdf` reading none, a preview reporting none, and
+`pdfa-check.ts` refusing a place beside an e-invoice; the corpus's
+`check-places.ts` holds each reported place to its rule and its caption
+on the PDF, `placesDrawn` among `verify`'s checks; and the Word writer
+refuses a place as `unsupported`, naming it
+([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 A report may be written in several languages: its own `locale` and the
 `translations` beside it, each a language's words keyed by their exact
 text in the report's own and the expressions that print words keyed by

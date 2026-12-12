@@ -2,6 +2,7 @@ import {
   ALL_FIXTURES,
   chartsOf,
   drawingsOf,
+  placesOf,
   shiftedRunsOf,
   type Expectation,
   type ExpectedCell,
@@ -124,8 +125,8 @@ export function totalRow(rows: readonly TableRow[], label = 'Total'): TableRow {
   return { kind: 'total', cells: [label, '', amount(sum)] }
 }
 
-/** What a test states about a document; everything else in its expectation is derived, and the drawings it seeks and the charts it proves always are. */
-export type Stated = Pick<Expectation, 'maxPagesExpected'> & Partial<Omit<Expectation, 'maxPagesExpected' | 'drawings' | 'charts'>>
+/** What a test states about a document; everything else in its expectation is derived, and the drawings it seeks, the charts it proves and the signing places it finds always are. */
+export type Stated = Pick<Expectation, 'maxPagesExpected'> & Partial<Omit<Expectation, 'maxPagesExpected' | 'drawings' | 'charts' | 'places'>>
 
 /** A fixture of `document`, its expectation derived, with a page limit of 20. */
 export function fixtureOf(id: string, document: ResolvedDocument, stated: Stated): Fixture {
@@ -184,6 +185,8 @@ export function expectation(document: ResolvedDocument, stated: Stated): Expecta
     // Derived together and never stated, so that a drawing is never sought apart from the chart it proves (N3).
     drawings: drawingsOf(document.body),
     charts: chartsOf(document),
+    // The corpus's own, never stated: a signing place is found by what the document says it prints (0071).
+    places: placesOf(document.body),
   }
 }
 

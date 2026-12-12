@@ -524,7 +524,7 @@ describe('moving by keyboard', () => {
     ok(editor.dispatch({ type: 'select', id: 'keep' }))
     ok(editor.dispatch({ type: 'indent' }))
     const notes = componentAt(session.document(), 'notes')?.component as Extract<Component, { kind: 'section' }>
-    expect(notes.components.map((component) => component.id)).toEqual(['note', 'box', 'keep'])
+    expect(notes.components.map((component) => component.id)).toEqual(['note', 'box', 'customer-signs', 'keep'])
     ok(editor.dispatch({ type: 'outdent' }))
     expect(bodyIds(session.document())).toEqual(['intro', 'gap', 'lines', 'sales', 'notes', 'keep', 'break'])
     expect(editor.state().selection).toEqual({ id: 'keep' })

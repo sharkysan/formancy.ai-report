@@ -216,6 +216,27 @@ a 0.2.0 renderer handed a later runtime's document prints the page header
 on page 1 without a word, which only two releases in one install could do,
 since the packages pin each other exactly.
 
+### Where a signing place landed rests on a property pdfmake marks "TODO: Why?"
+
+The renderer reads where each signing place landed from the pages pdfmake
+hands PDFKit's document, `_pdfMakePages`, a property pdfmake's own source
+marks "TODO: Why?", and finds each place by a property of its own on its
+rule's vector, which pdfmake copies into the page without reading it
+([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+`report-render-pdf/src/pdfmake.test.ts` holds both on the release the
+renderer pins. A pdfmake that drops the property, or stops copying a
+vector's own properties, refuses every render through
+`renderPdfWithPlaces` of a report with a place as `unsupported`; it never
+reports a place at a guess. `renderPdf` reads no place, and draws such a
+report all the same.
+The place is known on the PDF by its rule's length and its caption, as a
+drawing is by its size, so a line of that length with the same words
+under it could stand in for one there. The builders do not offer a place
+yet, and the Word writer refuses one; nothing measures the room a signing
+service's tab needs, so `MIN_SIGNING_PLACE` and the builders' default box
+are chosen; and no e-invoice variant draws one, since a place beside an
+e-invoice is refused.
+
 ### A raised run makes no room of its own, and a lowered one spaces its line
 
 pdfmake lays a line out as though such a run stood on it, and moves the

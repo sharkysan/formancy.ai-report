@@ -33,6 +33,7 @@ Taken by a script from the built Studio and held to the text it shows, as every 
 - **Issue e-invoices**: a Factur-X / ZUGFeRD PDF/A-3b that embeds its EN 16931 XML, or an XRechnung 3.0 whose XML your application takes and sends; Report sends nothing. Mustang and KoSIT's validator judge the repository's e-invoice XML, and veraPDF and Mustang its Factur-X PDFs. France is not claimed ([0027](./docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md), [0031](./docs/decisions/0031-an-e-invoice-is-drawn-as-a-pdf-a-3b-that-embeds-its-xml.md), [0038](./docs/decisions/0038-a-reports-e-invoice-may-be-an-xrechnung-3-0-whose-xml-a-host-takes-and-whose-pdf-is-its-labelled-copy.md)).
 - **Archive as PDF/A-2b** any report that is no e-invoice, where your application asks; what a PDF/A cannot hold -- a CMYK JPEG, an SVG past its bounds, a title holding `&`, `<` or `>` -- is refused at that render ([0057](./docs/decisions/0057-a-report-that-is-no-e-invoice-is-drawn-as-a-pdf-a-2b-where-the-host-asks-for-one.md)).
 - **Chart it**: bar, line and pie charts of the detail rows, totalled as the tables are and laid out by Apache ECharts, not yet in the builders' palettes ([0052](./docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).
+- **Mark where to sign**: a signing place says where a signer, by a role your application maps to a person, signs or dates, and the renderer says where each place landed on the PDF it drew -- its page, that page's size and its box -- beside the PDF's digest, for an envelope your application sends; not yet in the builders' palettes, and refused in an e-invoice and in a Word file ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 - **One template, several languages**: a render prints in the one it names, and a word missing there refuses it ([0063](./docs/decisions/0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md)).
 - **Translate with a model you choose, reviewed word by word**: your application gives the editor its model, the model is asked for the words a language lacks and nothing else, and its answer, held to the format and the compiler, is a table in either builder of a word a row beside where it prints; a person accepts the words they can vouch for and applies them as one undo step, and nothing reaches the report before. Where your page may call no model, as the Studio may not, the model is a relay: a person copies the request into a chat of their own, the builder saying what leaves with it, and pastes the answer back, which is read as any model's ([0087](./docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md), [0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md), [0086](./docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
 - **Lay it out**: several tables over one list of lines, group headers kept with their rows, a first page of its own, text set above or below the line, fonts your application approves, pinned by digest, and SVG logos made of shapes alone -- no text, no embedded picture ([0062](./docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md), [0060](./docs/decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md), [0061](./docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md), [0043](./docs/decisions/0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md), [0030](./docs/decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
@@ -103,6 +104,9 @@ from six countries are in [What the starters print](./docs/starters.md).
 > and a server that asks the model its embedder gives under report-ai's
 > briefings, whose container has none
 > ([0084](./docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)),
+> and signing places, whose renderer says where each landed on the PDF
+> it drew
+> ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)),
 > and a formancy form's photos and drawn signature printed in a report's
 > header, each photo from the bytes your application hands over
 > ([0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)). The
@@ -245,6 +249,14 @@ part of a document. `renderDocx(resolution.document)`, from
 `@formancy/report-render-docx`, writes the same document as a Word file.
 The install gate runs these lines from the packed packages
 (`scripts/install-fixture/consume.ts`).
+
+A report that marks where its signers sign is rendered by
+`renderPdfWithPlaces` from the same package, the one render: it returns
+`{ pdf, places, digest }`, the bytes `renderPdf` writes, every place of a
+final render with its page, that page's size and its box in points from
+the page's top-left corner, and the PDF's SHA-256, which an envelope for
+a signing service is written from
+([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 
 ## Packages
 

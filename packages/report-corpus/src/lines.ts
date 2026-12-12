@@ -1,5 +1,5 @@
 import { BASELINE_SHIFTS, SHIFTED_RISE, SHIFTED_SIZE, type BaselineShift } from '@formancy/report-runtime'
-import { normalise } from './fixture.js'
+import { normalise } from './text.js'
 import { baselineOf, type PdfPage, type PdfTextItem } from './read-pdf.js'
 
 /**

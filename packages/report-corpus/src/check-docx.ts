@@ -391,6 +391,8 @@ function refusalAmong(blocks: readonly Block[], path: string, inFrame: boolean):
     const unsupported = (subject: string): ExpectedRefusal => ({ code: 'unsupported', subject })
     if (block.kind === 'table' && inFrame) return unsupported(block.id)
     if (block.kind === 'pageBreak' && inFrame) return unsupported(at)
+    // A signing place says where on a PDF's page a signer signs, and a Word file's pages are Word's (0071).
+    if (block.kind === 'signingPlace') return unsupported(block.id)
     const inner =
       block.kind === 'columns'
         ? block.columns.map((slot, column) => refusalAmong(slot.blocks, `${at}.columns[${column}].blocks`, inFrame)).find((each) => each !== undefined)

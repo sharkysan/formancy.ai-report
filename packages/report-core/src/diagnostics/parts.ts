@@ -280,6 +280,9 @@ const READERS: { readonly [K in ComponentKind]: Reader<K> } = {
     into.amount(code.amount, `${path}/amount`, 'an EPC QR code', owner)
     for (const key of ['reference', 'text', 'information'] as const) into.optionalInlines(code[key], `${path}/${key}`, owner)
   },
+  // A signing place's caption is read as a paragraph's in its place, named
+  // after the place (0071).
+  signingPlace: (place, path, into) => into.inlines(place.caption, `${path}/caption`, 'report', { componentId: place.id }),
   line: NOTHING,
   rectangle: NOTHING,
   spacer: NOTHING,

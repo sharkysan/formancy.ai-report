@@ -89,6 +89,8 @@ export type {
   TextComponent,
   Width,
 } from './components.js'
+export { CAPTION_RUNS, SIGNING_MARKS } from './signing-place.js'
+export type { SigningMark, SigningPlaceComponent } from './signing-place.js'
 export { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, PIE_FUNCTIONS } from './chart.js'
 export type { ChartCategory, ChartComponent, ChartKind, ChartOrder, ChartSeries } from './chart.js'
 export { SORT_DIRECTIONS } from './table.js'
@@ -269,6 +271,7 @@ export {
   MAX_REGION_COMPONENTS,
   MAX_REPORT_BYTES,
   MAX_SCALE,
+  MAX_SIGNING_PLACES,
   MAX_SORT_KEYS,
   MAX_STYLE_RULES,
   MAX_STYLES,
@@ -293,6 +296,7 @@ export {
   MIN_FONT_LINE,
   MIN_FONT_SIZE,
   MIN_PRINTABLE_PT,
+  MIN_SIGNING_PLACE,
 } from './limits.js'
 export { isDigest, isFieldKey, isFormId, isFormPath, isIdentifier, isLocale, isSchemaHash } from './syntax.js'
 

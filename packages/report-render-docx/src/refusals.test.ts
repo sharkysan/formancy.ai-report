@@ -125,6 +125,31 @@ describe('what belongs to the PDF is refused, naming it', () => {
     ])
   })
 
+  // A signing place says where on a PDF's page a signer signs (0071), and a Word file's pages are Word's: written as anything, it would be
+  // a rule at a place no signing service can find, so it is refused, named by its id, where the walk meets it -- in a column inside a
+  // keep-together block as in the body, a final render's and a preview's alike -- until a record of the writer's own decides how it prints.
+  test('a signing place, wherever it stands, by its id', () => {
+    const place: Block = {
+      kind: 'signingPlace',
+      id: 'tenant-signs',
+      signer: 'tenant',
+      mark: 'signature',
+      width: 180,
+      height: 36,
+      caption: [{ text: 'Tenant' }],
+    }
+    const { signer: _none, ...preview } = place as Block & { readonly signer: string }
+    const kept: Block = { kind: 'keepTogether', blocks: [paragraph('Signed'), { kind: 'columns', columns: [{ width: 'fill', blocks: [preview] }] }] }
+    for (const body of [[place], [kept]]) {
+      const refusal = refusalOf(documentOf(body))
+      expect({ code: refusal.code, subject: refusal.subject }).toEqual({ code: 'unsupported', subject: 'tenant-signs' })
+      expect(refusal.message).toMatch(/^the signing place tenant-signs says where on a PDF's page a signer signs.*print the report as a PDF/)
+    }
+    // Where it stands among the rest: after a block no engine prints that stands before it, and before one after it.
+    expect(refusalOf(documentOf([place, CHART])).subject).toBe('tenant-signs')
+    expect(refusalOf(documentOf([CHART, place])).subject).toBe(CHART_ID)
+  })
+
   // The label is the runtime's own paragraph at the head of the header: the same words lower down, or in the body, are a report's own.
   test('a report that only quotes the label is written', () => {
     const quoted = documentOf([paragraph(PREVIEW_LABEL)], { pageHeader: [paragraph('Letterhead'), label(PREVIEW_LABEL)] })

@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest'
 import type { ReportDefinition } from './definition.js'
 import { reportHash } from './hash.js'
 import { MAX_EXPRESSION_LENGTH, MAX_LABEL_LENGTH, MAX_LANGUAGES, MAX_TEXT_LENGTH, MAX_WORDS } from './limits.js'
-import { editable, eInvoiceReport, refusals, richReport, setAt } from './test-support.js'
+import { editable, edited, eInvoiceReport, refusals, removeAt, richReport, setAt } from './test-support.js'
 import type { Translation } from './translation.js'
 import { validateReport } from './validate.js'
 import { newContext } from './validate-context.js'
@@ -48,9 +48,12 @@ describe('a report with translations', () => {
   })
 
   // Every report saved before translations is the report it was: a hash
-  // that moved would unpin every published report.
+  // that moved would unpin every published report. The fixture as it was
+  // then holds no signing place, which it has held since (0071).
   test('leaves a report without them valid and hashed as before', () => {
-    expect(reportHash(richReport())).toBe('2982668d5dbe692bab65f10c49abdb09e01e9f72d5422fd97f113758274aba44')
+    expect(reportHash(edited((r) => removeAt(r, '/regions/summary/0/components/3')) as unknown as ReportDefinition)).toBe(
+      '2982668d5dbe692bab65f10c49abdb09e01e9f72d5422fd97f113758274aba44',
+    )
     expect(validateReport(richReport())).toEqual({ valid: true, report: richReport() })
   })
 

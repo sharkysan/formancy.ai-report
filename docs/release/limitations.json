@@ -3299,6 +3299,46 @@
         }
       ]
     },
+    "0071": {
+      "reviewed": "sha256:22c5a64be5f1c7861eac0a0503e67f5aff5e63e527fc56c3223f877af9364a25",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "Neither builder offers a signing place yet: a place comes in a host's report, both builders show it in the design view and the outline and edit nothing of it, and inserting one is refused as unavailable until a record of its own lets the builders edit its signer, its mark, its box and its caption.",
+          "heldBy": "packages/report-builder-core/src/palette.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A signing place is refused in the page header, the page footer and page 1's own header, and in any report that carries an e-invoice, of either kind; its caption prints literal text, fields and parameters alone, never an expression, an aggregate, a page number or a run set off the line.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "`MIN_SIGNING_PLACE` and `MAX_SIGNING_PLACES` are chosen, not measured, and nothing measures the room a signing service's tab needs, so a box the format admits may be smaller than a service draws its tab.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "Where a place landed is read from `_pdfMakePages`, a property pdfmake's own source marks \"TODO: Why?\", so a pdfmake that drops it refuses every render through `renderPdfWithPlaces` of a report with a place as `unsupported`, rather than report a place at a guess; `renderPdf` reads no place.",
+          "heldBy": "packages/report-render-pdf/src/pdfmake.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A preview's places name no signer, so `renderPdfWithPlaces` reports none of them; a host has places to send only for a final render.",
+          "heldBy": "packages/report-render-pdf/src/signing-places.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A report with a signing place has no Word file: the Word writer refuses the place as `unsupported`, naming it, since a Word file's pages are Word's.",
+          "heldBy": "packages/report-render-docx/src/refusals.test.ts"
+        },
+        {
+          "area": "testing",
+          "says": "On the PDF a place is known by its rule's length and its caption, as a drawing is by its size, so a line of that length with the same words under it could stand in for one, and a caption is held as the first line under its rule, not at a stated distance.",
+          "heldBy": "packages/report-corpus/src/check-places.test.ts"
+        }
+      ]
+    },
     "0074": {
       "reviewed": "sha256:acb7b511c946ba661d1fba8fe228732e773398c45965202df0cd58e032ef37d7",
       "limitations": [

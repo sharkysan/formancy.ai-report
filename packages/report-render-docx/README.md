@@ -185,6 +185,7 @@ Each as a `RenderRefusal`, whole, naming what it is about:
 | A QR-bill no engine draws, in the words the PDF renderer refuses it in: a kind nobody knows, a page that is not A4 upright, text that is not text, an amount or a currency SIX does not print, more lines than a slip prints; and a character SIX does not allow a bill, which has no width to show its line to fit by | `unsupported` |
 | And of a QR-bill: information taller than its section, in the PDF renderer's words, a heading, a currency or an amount wider than its place on one line, a payload past SIX's 997 characters, and a top margin that reaches into the slip | `content-too-large` |
 | A chart no engine prints, by the PDF renderer's code, naming the chart: in a page region, of a kind or a size no report knows, past the runtime's bounds, with parts that do not match, a word that is no text a chart prints, a tick's among them, or numbers that are no axis and no shares | `unsupported`, and `content-too-large` past `MAX_CHART_CATEGORIES` |
+| A signing place, wherever it stands, naming it by its id: it says where on a PDF's page a signer signs, and a Word file's pages are Word's ([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)) | `unsupported` |
 | A JPEG its Exif block turns or one of four components, an SVG that covers a box of other proportions than its own, and a table or a page break in a section with a border, a fill or padding: nobody has seen Word print them as the PDF does | `unsupported` |
 | What no engine prints, by the PDF renderer's code and subject: a table in a columns block, a page break in a page region, a page field outside the page header and footer, a block or a style the document's types do not hold | `unsupported` |
 | A QR code or an EPC QR code the runtime's rule refuses, in the words the PDF renderer refuses it in: a square of no size, a level, a caption or text no encoder draws | `unsupported` |
@@ -196,7 +197,8 @@ Each as a `RenderRefusal`, whole, naming what it is about:
 | Bytes that are not the picture or the font they are declared as: a PNG whose image data is not one whole zlib stream of the scanlines its header promises, as zlib reads one, among them; an SVG that is not the drawing report-spec's `cleanSvg` writes; and a font whose family is more than `MAX_DOCX_FAMILY_LENGTH` characters, 31, which is what Word reads of a font's name | `invalid-asset` |
 
 So a preview of incomplete data has no Word file, and neither has the
-document that is an invoice in law: print those as PDFs. A report that
+document that is an invoice in law, nor one a person is to sign: print
+those as PDFs. A report that
 carries an e-invoice has one all the same, written of its copy:
 
 ```ts

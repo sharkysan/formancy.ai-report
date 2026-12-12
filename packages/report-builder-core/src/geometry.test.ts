@@ -77,7 +77,7 @@ describe('the page', () => {
     expect(editor.state().document.regions.map((region) => [region.region, region.label, region.count])).toEqual([
       ['reportHeader', 'Report header', 4],
       ['pageHeader', 'Page header', 1],
-      ['body', 'Body', 10],
+      ['body', 'Body', 11],
       ['pageFooter', 'Page footer', 1],
       ['summary', 'Summary', 3],
     ])
@@ -94,7 +94,7 @@ describe('the page', () => {
       ['reportHeader', 'Report header', 4],
       ['firstPageHeader', 'First page header', 1],
       ['pageHeader', 'Page header', 1],
-      ['body', 'Body', 10],
+      ['body', 'Body', 11],
       ['pageFooter', 'Page footer', 1],
       ['summary', 'Summary', 3],
     ])
@@ -237,6 +237,36 @@ describe('the canvas', () => {
     expect(boxOf(boxes, 'order-code')).toMatchObject({ pt: { width: 85.04, height: 85.04 }, overflows: false })
     expect(boxOf(boxes, 'code')).toMatchObject({ pt: { width: 80, height: 80 }, overflows: true })
     expect(boxOf(boxes, 'side').pt.height).toBe(80)
+  })
+
+  // A signing place prints as its box's room, a rule along its foot and
+  // its caption under the rule (0071): drawn as a rectangle is, its box
+  // as wide as the place and as tall as its room, its rule and a line of
+  // its caption, never squeezed into a narrower column, which it is
+  // flagged as standing in.
+  test('draws a signing place as its box, its rule and its caption, and flags one wider than its column', () => {
+    const report = richReport()
+    const place = {
+      id: 'place',
+      kind: 'signingPlace',
+      signer: 'owner',
+      mark: 'date',
+      width: 120,
+      height: 30,
+      caption: [{ kind: 'text', text: 'Date' }],
+    } as const
+    const side = {
+      id: 'side',
+      kind: 'columns',
+      columns: [
+        { width: 100, components: [place] },
+        { width: 'fill', components: [] },
+      ],
+    } as const
+    const { editor } = editorOver({ ...report, regions: { ...report.regions, body: [...report.regions.body, side] } })
+    const { boxes } = editor.state().canvas
+    expect(boxOf(boxes, 'customer-signs')).toMatchObject({ pt: { width: 200, height: 36 + 4.5 + 12 }, overflows: false })
+    expect(boxOf(boxes, 'place')).toMatchObject({ pt: { width: 120, height: 30 + 4.5 + 12 }, overflows: true })
   })
 
   // A larger font, or more words, is a taller text: the estimate is a rule

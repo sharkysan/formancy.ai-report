@@ -28,13 +28,13 @@ function detailOf(fields: readonly FieldContract[], locale = 'de-CH'): ReportDef
 }
 
 describe('the palette', () => {
-  // Every kind the format has but a chart is offered, in the format's
-  // order, named in the person's language: a kind missing from it is one
-  // nobody can add without editing JSON.
-  test('offers every kind but a chart, in the format’s order, in the editor’s language', () => {
+  // Every kind the format has but a chart and a signing place is offered,
+  // in the format's order, named in the person's language: a kind missing
+  // from it is one nobody can add without editing JSON.
+  test('offers every kind but a chart and a signing place, in the format’s order, in the editor’s language', () => {
     const { editor } = editorOver(richReport(), { locale: 'de-CH' })
     const { palette } = editor.state()
-    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS.filter((kind) => kind !== 'chart'))
+    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS.filter((kind) => kind !== 'chart' && kind !== 'signingPlace'))
     expect(palette.map((entry) => entry.label)).toEqual([
       'Text',
       'Bild',
@@ -61,6 +61,39 @@ describe('the palette', () => {
     expect(editor.dispatch({ type: 'insert', kind: 'chart', target: { region: 'summary', index: 0 } })).toMatchObject({ ok: false, code: 'unavailable' })
     expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'chart' } })).toMatchObject({ ok: false, code: 'unavailable' })
     expect(session.revision()).toBe(0)
+  })
+
+  // A signing place inserted now would be a box whose signer, mark and
+  // caption no builder edits (0071): withheld as a chart is, until a
+  // record of its own gives the builders its properties. Sent anyway, an
+  // insert or a drag of one is refused, and the report is unchanged.
+  test('offers no signing place yet, and refuses one inserted or dragged', () => {
+    const { editor, session } = editorOver(richReport())
+    expect(editor.state().palette.some((entry) => entry.kind === 'signingPlace')).toBe(false)
+    expect(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } })).toMatchObject({
+      ok: false,
+      code: 'unavailable',
+    })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: false, code: 'unavailable' })
+    expect(session.revision()).toBe(0)
+  })
+
+  // The default the builders will insert once they offer it: a box the
+  // validator takes, its caption in the report's language, and places
+  // only where a place prints once -- never a page region (0071).
+  test('makes a default signing place the validator takes, its caption in the report’s language, placed only where it prints once', () => {
+    const report = richReport()
+    const place = defaultComponent({ ...report, locale: 'fr-CH' }, 'signingPlace')
+    expect(place).toMatchObject({
+      id: 'signing-place',
+      kind: 'signingPlace',
+      signer: 'signer',
+      mark: 'signature',
+      caption: [{ kind: 'text', text: editorText('fr-CH')('default.signingCaption') }],
+    })
+    expect(refusalsWith(report, place)).toEqual([])
+    const regions = new Set(validLocations(report, place as Component).map(({ region }) => region))
+    expect([...regions].sort()).toEqual(['body', 'reportHeader', 'summary'])
   })
 
   // A new component's id is report-core's, so two builders inserting the

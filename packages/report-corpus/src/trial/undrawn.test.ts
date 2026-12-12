@@ -147,6 +147,20 @@ const UNDRAWN: readonly (readonly [string, ResolvedDocument, string])[] = [
   // A chart left out would print a report without it, and say nothing.
   ['a chart', documentOf('Chart', [paragraph('Before'), PIE]), 'body[1]'],
   ['a chart in a keep-together block', documentOf('Kept chart', [{ kind: 'keepTogether', blocks: [paragraph('Shares'), PIE] }]), 'body[0].blocks[1]'],
+  // A signing place left out would print a contract with nowhere to sign, and say nothing (0071).
+  [
+    'a signing place in a keep-together block',
+    documentOf('Kept place', [
+      {
+        kind: 'keepTogether',
+        blocks: [
+          paragraph('Signed'),
+          { kind: 'signingPlace', id: 'signs', signer: 'tenant', mark: 'signature', width: 180, height: 36, caption: [{ text: 'Tenant' }] },
+        ],
+      },
+    ]),
+    'body[0].blocks[1]',
+  ],
   [
     'a QR code in the page header',
     { ...documentOf('Header code', [paragraph('Body')]), pageHeader: [{ kind: 'qrCode', id: 'header-code', text: 'A-1', size: 40, errorCorrection: 'L' }] },

@@ -7,7 +7,7 @@
 import { faceKey, readFont, type ResolvedFonts } from '@formancy/report-runtime'
 import type { Block, Chart, ResolvedDocument } from './document.js'
 import type { ExpectedChart, ExpectedFontName } from './fixture.js'
-import { normalise } from './normalise.js'
+import { normalise } from './text.js'
 
 /**
  * Every chart in `document`'s body as its PDF must show it, in document
