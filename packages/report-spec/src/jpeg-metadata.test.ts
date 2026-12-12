@@ -289,6 +289,8 @@ describe('withoutImageMetadata, of a JPEG', () => {
       ['fill bytes in the scan', [...scanned, 0xff, 0xff, ...EOI]],
       ['a segment no decoder reads and no metadata is', [...SOI, ...seg(0xf7, [1, 2]), ...decoded]],
       ['a scan that ends at a start of image', [...scanned, ...SOI, ...EOI]],
+      // A stray end marker after the frame, which imageHeader reads as a segment of the length after it: written up to it, the photo would be 86 bytes of tables that no reader draws.
+      ['an end marker after the frame, before the image', [...SOI, ...DQT, ...SOF, ...EOI, 0x00, 0x02, ...DHT_DC, ...DHT_AC, ...SOS, ...DATA, ...EOI]],
     ]
     for (const [what, bytes] of cases) {
       expect(imageHeader(Uint8Array.from(bytes)).ok, what).toBe(true)
