@@ -132,6 +132,19 @@ const linesOf = (pdf: ReadPdf): Line[] => pdf.pages.flatMap((page) => pageLines(
 /** The lines that begin with `words`, as whole words. */
 const startingWith = (pdf: ReadPdf, words: string): Line[] => linesOf(pdf).filter((line) => ` ${line.text} `.startsWith(` ${normalise(words)} `))
 
+/**
+ * `sample` at ten times the quantities of its lines, each line's amount
+ * its quantity times its price, so that its amounts and its totals reach
+ * past a thousand euro where the sample's own stay under one.
+ */
+function tenfold(sample: Starter): Starter {
+  const detail = (sample.data.detail as Record<string, string>[]).map((line) => {
+    const quantity = cents(line['quantity'] as string) * 10n
+    return { ...line, quantity: decimal(quantity), amount: decimal(halfAway(quantity * cents(line['unitPrice'] as string), 100n)) }
+  })
+  return { ...sample, id: `${sample.id}-tenfold`, data: { ...sample.data, detail } }
+}
+
 interface Printed {
   readonly document: ResolvedDocument
   readonly bytes: Uint8Array
@@ -246,16 +259,18 @@ describe('the euro invoice samples', () => {
   // pdfmake draws a character its face has no glyph for as nothing, and the
   // renderer refuses such a document before it draws it (glyphs.ts), so
   // each sample printing at all is each of its locales' characters in
-  // Roboto, and no text read back needs looking at for one. fr-FR groups a
-  // thousand with U+202F, which Roboto lacks: the samples keep every amount
-  // under a thousand, and no amount on a page prints a grouping mark.
+  // Roboto, and no text read back needs looking at for one. The samples
+  // keep every amount under a thousand, as their pictures were taken
+  // (0028), and no amount on a page prints a grouping mark, a space among
+  // them, as PDF.js reads a no-break space back; one past a thousand prints
+  // too since 0092, as the French sample at ten times its quantities shows
+  // below.
   test.each(samples.slice(1))(
     '%s prints in its locale with no glyph missing, and no amount with a grouping mark',
     async (_id, sample) => {
-      expect(new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2 }).format('1000.00' as Intl.StringNumericLiteral)).toContain(' ')
       const { pdf } = await print(sample)
       const items = pdf.pages.flatMap((page) => page.items.map((item) => item.text))
-      expect(items.filter((text) => /\d[\u202f\u00a0.,']\d{3}[,.]\d{2}/u.test(text))).toEqual([])
+      expect(items.filter((text) => /\d[ \u202f\u00a0.,']\d{3}[,.]\d{2}/u.test(text))).toEqual([])
     },
     TIMEOUT,
   )
@@ -277,6 +292,42 @@ describe('the euro invoice samples', () => {
       expect(page.images).toEqual([])
       expect(crowding(page, markAt(MARGIN))).toEqual([])
       expect(pageLines(page)[0]?.text).toMatch(/^Formancy /)
+    },
+    TIMEOUT,
+  )
+
+  // fr-FR groups a thousand with U+202F, which Roboto, the face the
+  // invoice prints in, has no glyph for, and the French invoice of a
+  // thousand euro or more was refused whole. The runtime prints U+00A0 in
+  // its place (0092): the French sample at ten times its quantities prints
+  // on one page in Roboto, each amount and total the reference computes as
+  // Intl groups it for fr-FR, its thousands parted by a space and by no
+  // other character as PDF.js reads them back -- it reads U+00A0 as
+  // U+0020 -- and a code that asks for the total printed.
+  test(
+    'the French sample at ten times its quantities prints its amounts of a thousand or more in Roboto, grouped by a no-break space',
+    async () => {
+      const french = tenfold(EURO_INVOICE_SAMPLES.find((sample) => sample.id === 'euro-invoice-fr') as Starter)
+      const says = SAYS['euro-invoice-fr']
+      const eur = (amount: bigint): string => euros(says.locale, amount)
+      const lines = french.data.detail as Record<string, string>[]
+      const net = lines.reduce((sum, line) => sum + cents(line['amount'] as string), 0n)
+      const tax = halfAway(net * says.rate, 100n)
+      const total = net + tax
+
+      const { pdf, codes } = await print(french)
+      expect(pdf.pages).toHaveLength(1)
+      expect(
+        lines.map((line) => startingWith(pdf, line['article'] as string).filter((found) => lineHas(found, eur(cents(line['amount'] as string)))).length),
+      ).toEqual(lines.map(() => 1))
+      expect(says.labels.map((label) => startingWith(pdf, label).map((line) => line.text))).toEqual(
+        [net, tax, total].map((amount, index) => [`${says.labels[index] as string} ${eur(amount)}`]),
+      )
+      expect(eur(total)).toBe('6 294,30 €')
+      const amounts = (pdf.pages[0]?.items ?? []).map((item) => item.text).filter((text) => /\d\D\d{3},\d{2}/u.test(text))
+      expect(amounts.length).toBeGreaterThan(0)
+      expect(amounts.filter((text) => !/^(?:Montant : )?\d{1,3}(?: \d{3})*,\d{2} €$/u.test(text))).toEqual([])
+      expect(codes.map((code) => code.text.split('\n')[7])).toEqual([`EUR${decimal(total).replace(/\.?0+$/, '')}`])
     },
     TIMEOUT,
   )

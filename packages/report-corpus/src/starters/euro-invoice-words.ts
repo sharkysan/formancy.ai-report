@@ -207,7 +207,7 @@ const AUSTRIAN: EuroWords = {
 const FRENCH: EuroWords = {
   title: 'Facture avec QR code SEPA',
   proves:
-    'the euro invoice from France: parts sold at France’s standard rate, its own words, and its amounts and dates as fr-FR prints them, every amount under a thousand so that no narrow no-break space groups its digits',
+    'the euro invoice from France: parts sold at France’s standard rate, its own words, and its amounts and dates as fr-FR prints them, every amount under a thousand, as the samples print no grouping mark',
   labels: {
     number: 'Numéro de facture',
     issuedOn: 'Date de facture',
