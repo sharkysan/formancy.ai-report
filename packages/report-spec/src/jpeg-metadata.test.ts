@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { imageHeader } from './image-header.js'
 import { exifSegment, frameSegment, jpegOf, rgbPng } from './image-test-support.js'
-import { withoutJpegMetadata } from './jpeg-metadata.js'
+import { withoutJpegMetadata, writtenRefusal } from './jpeg-metadata.js'
 
 /**
  * A photo's metadata dropped before it reaches a PDF (0070): PDFKit embeds
@@ -228,6 +228,34 @@ describe('withoutJpegMetadata', () => {
     expect(message(scanned)).toBe('is cut off in its image data')
     expect(message([...scanned, ...SEF])).toBe('is cut off in its image data')
     expect(message([...SOI, ...DQT])).toBe('is cut off at byte 71')
+  })
+
+  // The output is read again before it is returned, and refused where it
+  // does not read as the image did: a writer that stopped short, or wrote
+  // a turn or a size of its own, would hand over bytes that print
+  // otherwise than what was checked, or that the renderer refuses at
+  // print, long after the read said they were ready. Each is a writer's
+  // fault no input of the writer's reaches, so the rule is held alone:
+  // the 86 bytes a writer that ended the image at a stray end marker
+  // after the frame would write, another size, and another turn.
+  test('holds what it wrote to what imageHeader read of the image', () => {
+    const shortened = Uint8Array.from([...SOI, ...DQT, ...SOF, ...EOI])
+    expect(shortened.length).toBe(86)
+    const image = Uint8Array.from([...SOI, ...decoded])
+    const read = imageHeader(image)
+    if (!read.ok) throw new Error(read.message)
+    expect(writtenRefusal(read, written(image))).toBeUndefined()
+    expect(writtenRefusal(read, shortened)?.code).toBe('malformed')
+    expect(
+      writtenRefusal(
+        read,
+        Uint8Array.from([...SOI, ...DQT, ...frameSegment({ width: 8, height: 16, components: 1 }), ...DHT_DC, ...DHT_AC, ...SOS, ...DATA, ...EOI]),
+      )?.code,
+    ).toBe('malformed')
+    const six = imageHeader(written(phonePhoto(6)))
+    if (!six.ok) throw new Error(six.message)
+    expect(writtenRefusal(six, written(phonePhoto(6)))).toBeUndefined()
+    expect(writtenRefusal(six, written(phonePhoto(8)))?.message).toBe('does not read again, once written without its metadata, as it read before')
   })
 
   // A PNG holds nothing PDFKit embeds but its image data, its palette and

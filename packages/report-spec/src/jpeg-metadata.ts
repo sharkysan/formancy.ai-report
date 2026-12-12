@@ -31,7 +31,7 @@
  * transparency. The one writer of image bytes beside report-spec's readers.
  */
 import { imageHeader, sniffImage } from './image-header.js'
-import type { ImageRefusal } from './image-header.js'
+import type { ImageRefusal, RasterHeader } from './image-header.js'
 
 /**
  * The markers of the segments a decoder reads before and between scans:
@@ -109,11 +109,26 @@ function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; 
   }
 }
 
+/** What an image prints as: its type, its size and, for a JPEG, its turn. */
+const printedAs = (header: RasterHeader): string =>
+  `${header.mediaType} ${header.width} ${header.height} ${'orientation' in header ? String(header.orientation) : ''}`
+
+/**
+ * Why `written`, what was written of an image `header` was read of, does
+ * not print as that image: `imageHeader` refuses it, or reads it at
+ * another size or turn. Undefined where it prints as the image read.
+ */
+export function writtenRefusal(header: RasterHeader, written: Uint8Array): ImageRefusal | undefined {
+  const again = imageHeader(written)
+  return again.ok && printedAs(again) === printedAs(header) ? undefined : malformed('does not read again, once written without its metadata, as it read before')
+}
+
 /**
  * `bytes`, a JPEG written again without its metadata, or a PNG as it is;
  * or what is wrong with them. A JPEG's first image is found and cut first,
  * then read whole by `imageHeader`, whose refusal comes before anything is
- * written.
+ * written, and what is written is read again, and refused where it does
+ * not print as the image read (`writtenRefusal`).
  */
 export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; readonly bytes: Uint8Array } | ImageRefusal {
   if (sniffImage(bytes) !== 'image/jpeg') {
@@ -137,5 +152,5 @@ export function withoutJpegMetadata(bytes: Uint8Array): { readonly ok: true; rea
     written.set(part, at)
     at += part.length
   }
-  return { ok: true, bytes: written }
+  return writtenRefusal(header, written) ?? { ok: true, bytes: written }
 }

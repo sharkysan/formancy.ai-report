@@ -10,9 +10,10 @@
  * of another length than the stored size; knows the picture by its bytes,
  * by `sniffImage`, never by the stored type or name, and reads a PNG or a
  * JPEG and nothing else; writes it again by `withoutJpegMetadata`, which
- * reads it whole by `imageHeader`, so that what the renderer would refuse
- * is refused here, in report-spec's words, and a JPEG's metadata never
- * reaches a PDF; and pins what it returns by `assetDigest`.
+ * reads it whole by `imageHeader`, and what it wrote again, so that what
+ * the renderer would refuse is refused here, in report-spec's words, and
+ * a JPEG's metadata never reaches a PDF; and pins what it returns by
+ * `assetDigest`.
  *
  * A file's name, its storage key and its content type are the customer's:
  * no message holds one, and a lookup's exception, which may name the file,

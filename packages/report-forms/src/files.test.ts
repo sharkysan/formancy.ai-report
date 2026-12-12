@@ -1,5 +1,5 @@
 import { encodePng } from '@formancy/report-corpus'
-import { assetDigest, MAX_ASSET_BYTES, withoutJpegMetadata } from '@formancy/report-spec'
+import { assetDigest, imageHeader, MAX_ASSET_BYTES, withoutJpegMetadata } from '@formancy/report-spec'
 import { schemaHash } from '@formancy/spec'
 import { describe, expect, test } from 'vitest'
 import { filesToRead } from './read.js'
@@ -108,6 +108,28 @@ describe('a photo', () => {
     const outcome = readWith([stored('a', wide)], { a: wide })
     expect(refusals(outcome)).toEqual(['invalid-file /submission/data/photos/0'])
     expect(outcome.ok || outcome.errors[0]?.message).toContain('is 5000 × 1 pixels; the limit is 4096 pixels a side')
+  })
+
+  // A photo is what imageHeader reads of the bytes that print, not of the
+  // bytes handed over. imageHeader reads this JPEG whole: it takes the
+  // stray end marker after the frame for a segment of four bytes and goes
+  // on to the scan. A writer that ended the image there would return 86
+  // bytes of tables and no scan, which no reader draws, and the report
+  // would be refused at print, long after the read said it was ready.
+  test('refuses a JPEG whose bytes as written again do not read as it did', () => {
+    const seg = (marker: number, body: readonly number[]): number[] => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body]
+    const stray = Uint8Array.from([
+      ...[0xff, 0xd8],
+      ...seg(0xdb, [0, ...Array<number>(64).fill(1)]),
+      ...seg(0xc0, [8, 0, 8, 0, 8, 1, 1, 0x11, 0]),
+      ...[0xff, 0xd9, 0x00, 0x04, 0x00, 0x00],
+      ...seg(0xc4, [0x00, 1, ...Array<number>(15).fill(0), 0]),
+      ...seg(0xc4, [0x10, 1, ...Array<number>(15).fill(0), 0]),
+      ...seg(0xda, [1, 1, 0x00, 0, 63, 0]),
+      ...[0x3f, 0xff, 0xd9],
+    ])
+    expect(imageHeader(stray)).toMatchObject({ ok: true, width: 8, height: 8 })
+    expect(refusals(readWith([stored('a', stray)], { a: stray }))).toEqual(['invalid-file /submission/data/photos/0'])
   })
 
   // A photo the host cannot hand over refuses the read, and is never

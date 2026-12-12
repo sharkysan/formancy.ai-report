@@ -830,9 +830,10 @@ withoutJpegMetadata(png) // { ok: true, bytes: png }: a PNG as it is
   before `imageHeader` reads it, since `imageHeader` holds a file to
   ending with an end marker and such a trailer ends with none. An
   orientation of 2 to 8 is written back as an Exif block of that one tag,
-  so a photo held upright prints upright, and `imageHeader` reads the
-  output at the input's size. It refuses, in `imageHeader`'s words, what
-  it cannot write again whole: an image whose end never comes, a segment
+  so a photo held upright prints upright. What it wrote is read again by
+  `imageHeader` before it is returned, and refused unless it reads at the
+  image's size and turn. It refuses, in `imageHeader`'s words, what it
+  cannot write again whole: an image whose end never comes, a segment
   past the end, fill bytes in a scan, a segment that is neither one a
   decoder reads nor metadata, and what `imageHeader` refuses of the image
   so cut.
