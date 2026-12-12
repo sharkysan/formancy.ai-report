@@ -228,6 +228,9 @@ describe('withoutImageMetadata, of a JPEG', () => {
     expect(message(scanned)).toBe('is cut off in its image data')
     expect(message([...scanned, ...SEF])).toBe('is cut off in its image data')
     expect(message([...SOI, ...DQT])).toBe('is cut off at byte 71')
+    expect(message([...SOI, ...DQT, 0xff, 0xdb])).toBe('has a segment that runs past its end at byte 71')
+    // A walk that lost its place between segments is refused where it lost it, never read on as image data.
+    expect(message([...SOI, ...DQT, 0x00, ...decoded])).toBe('has a malformed segment at byte 71')
   })
 
   // The output is read again before it is returned, and refused where it
