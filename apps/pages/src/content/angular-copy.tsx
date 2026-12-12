@@ -156,7 +156,8 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Nur Angular 22: Sein Peer-Bereich ist ^22.0.0.',
         'Kein veröffentlichter PDF-Viewer: Ihre Anwendung zeigt das PDF in einem eigenen Viewer.',
-        'Noch kein Diagramm in der Palette des Builders, und die Worte des Editors gibt es nur auf Englisch, Deutsch (Schweiz) und Französisch (Schweiz), noch nicht auf Italienisch.',
+        'Das neueste Release hat noch kein Diagramm in der Palette des Builders: Der Quellcode auf GitHub und das Studio bieten eines an.',
+        'Die Worte des Editors gibt es nur auf Englisch, Deutsch (Schweiz) und Französisch (Schweiz), noch nicht auf Italienisch.',
         'Das Berichtsformat ist noch ein Entwurf (Version 0).',
       ],
     },
@@ -251,7 +252,8 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         "Angular 22 seulement : sa plage de versions d'Angular est ^22.0.0.",
         'Pas de visionneuse PDF publiée : votre application affiche le PDF dans sa propre visionneuse.',
-        "Pas encore de graphique dans la palette du builder, et l'éditeur ne parle qu'anglais, allemand (Suisse) et français (Suisse), pas encore italien.",
+        "La version la plus récente n'a pas encore de graphique dans la palette du builder : le code source sur GitHub et le Studio en proposent un.",
+        "L'éditeur ne parle qu'anglais, allemand (Suisse) et français (Suisse), pas encore italien.",
         'Le format des rapports est encore un brouillon (version 0).',
       ],
     },
@@ -345,7 +347,8 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Solo Angular 22: il suo intervallo di versioni di Angular è ^22.0.0.',
         'Nessun visualizzatore PDF pubblicato: la vostra applicazione mostra il PDF in un visualizzatore proprio.',
-        "Ancora nessun grafico nella palette del builder, e l'editor parla solo inglese, tedesco (Svizzera) e francese (Svizzera), non ancora italiano.",
+        "La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.",
+        "L'editor parla solo inglese, tedesco (Svizzera) e francese (Svizzera), non ancora italiano.",
         'Il formato dei report è ancora una bozza (versione 0).',
       ],
     },
@@ -436,7 +439,8 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Angular 22 only: its peer range is ^22.0.0.',
         'No published PDF viewer: your application shows the PDF in a viewer of its own.',
-        "No chart in the builder's palette yet, and the editor's own words are in English, German (Switzerland) and French (Switzerland) only, not yet Italian.",
+        "The newest release has no chart in the builder's palette yet: the source on GitHub and the Studio offer one.",
+        "The editor's own words are in English, German (Switzerland) and French (Switzerland) only, not yet Italian.",
         'The report format is still a draft (version 0).',
       ],
     },
