@@ -14,9 +14,6 @@ import type { ImageRefusal, RasterHeader } from './image-header.js'
 import { jpegWithoutMetadata } from './jpeg-metadata.js'
 import { pngWithoutMetadata } from './png-metadata.js'
 
-/** What a writer keeps of an image, in order, with the header `imageHeader` read of the image; or why it keeps nothing. */
-export type Kept = { readonly ok: true; readonly header: RasterHeader; readonly parts: readonly Uint8Array[] } | ImageRefusal
-
 /** What an image prints as: its type, its size and, for a JPEG, its turn. */
 const printedAs = (header: RasterHeader): string =>
   `${header.mediaType} ${header.width} ${header.height} ${'orientation' in header ? String(header.orientation) : ''}`
@@ -40,13 +37,7 @@ export function writtenRefusal(header: RasterHeader, written: Uint8Array): Image
  * not print as the image read (`writtenRefusal`).
  */
 export function withoutImageMetadata(bytes: Uint8Array): { readonly ok: true; readonly bytes: Uint8Array } | ImageRefusal {
-  const kept = sniffImage(bytes) === 'image/jpeg' ? jpegWithoutMetadata(bytes) : pngWithoutMetadata(bytes)
-  if (!kept.ok) return kept
-  const written = new Uint8Array(kept.parts.reduce((length, part) => length + part.length, 0))
-  let at = 0
-  for (const part of kept.parts) {
-    written.set(part, at)
-    at += part.length
-  }
-  return writtenRefusal(kept.header, written) ?? { ok: true, bytes: written }
+  const written = sniffImage(bytes) === 'image/jpeg' ? jpegWithoutMetadata(bytes) : pngWithoutMetadata(bytes)
+  if (!written.ok) return written
+  return writtenRefusal(written.header, written.bytes) ?? { ok: true, bytes: written.bytes }
 }

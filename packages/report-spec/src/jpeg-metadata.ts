@@ -31,7 +31,8 @@
  */
 import { imageHeader } from './image-header.js'
 import type { ImageRefusal } from './image-header.js'
-import type { Kept } from './image-metadata.js'
+import { copied } from './image-written.js'
+import type { Written } from './image-written.js'
 
 /**
  * The markers of the segments a decoder reads before and between scans:
@@ -101,20 +102,21 @@ function scanEnd(bytes: Uint8Array, at: number): number | ImageRefusal {
 }
 
 /**
- * The segments a decoder reads of the first image in `bytes`, a JPEG past
- * its start, each scan with its data, and where that image ends, after its
- * end marker; or why it cannot be written again whole. Its own walk, so
- * that what a phone writes after the end -- a second image, a trailer of
- * its own, a motion photo's video -- is cut, whatever the file ends with.
+ * Walks the first image in `bytes`, a JPEG past its start, handing `keep`
+ * where each segment a decoder reads stands, each scan with its data, and
+ * answers where that image ends, after its end marker; or why it cannot
+ * be written again whole. Its own walk, so that what a phone writes after
+ * the end -- a second image, a trailer of its own, a motion photo's video
+ * -- is cut, whatever the file ends with. It keeps no view of a segment:
+ * a file of 20 MiB can hold five million of four bytes each.
  */
-function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; readonly end: number } | ImageRefusal {
+function firstImage(bytes: Uint8Array, keep: (start: number, end: number) => void): number | ImageRefusal {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const kept: Uint8Array[] = []
   for (let offset = 2; ;) {
     if (offset + 2 > bytes.length) return malformed(`is cut off at byte ${offset}`)
     if (bytes[offset] !== 0xff) return malformed(`has a malformed segment at byte ${offset}`)
     const marker = bytes[offset + 1]!
-    if (marker === EOI) return { kept, end: offset + 2 }
+    if (marker === EOI) return offset + 2
     if (marker === 0xd8) return malformed(`has a second start of image at byte ${offset}`)
     if (offset + 4 > bytes.length) return malformed(`has a segment that runs past its end at byte ${offset}`)
     const end = offset + 2 + view.getUint16(offset + 2)
@@ -122,13 +124,13 @@ function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; 
     if (marker === SOS) {
       const data = scanEnd(bytes, end)
       if (typeof data !== 'number') return data
-      kept.push(bytes.subarray(offset, data))
+      keep(offset, data)
       offset = data
       continue
     }
     const adobe = marker === APP14 ? adobeKept(bytes, offset, end) : false
     if (typeof adobe !== 'boolean') return adobe
-    if (DECODED.has(marker) || adobe) kept.push(bytes.subarray(offset, end))
+    if (DECODED.has(marker) || adobe) keep(offset, end)
     else if (!isMetadata(marker))
       return malformed(`has a segment (FF${marker.toString(16).toUpperCase()}) that is neither one a decoder reads nor metadata, at byte ${offset}`)
     offset = end
@@ -136,25 +138,28 @@ function firstImage(bytes: Uint8Array): { readonly kept: readonly Uint8Array[]; 
 }
 
 /**
- * What of `bytes`, a JPEG, is written again without its metadata, with the
- * header `imageHeader` read of its first image; or what is wrong with them.
- * The first image is found and cut first, then read whole by
- * `imageHeader`, whose refusal comes before anything is kept.
+ * `bytes`, a JPEG, written again without its metadata, with the header
+ * `imageHeader` read of its first image; or what is wrong with them. The
+ * first image is walked and cut first, then read whole by `imageHeader`,
+ * whose refusal comes before anything is written; then walked again to
+ * copy what it keeps into a file of the length the first walk summed.
  */
-export function jpegWithoutMetadata(bytes: Uint8Array): Kept {
-  const image = firstImage(bytes)
-  if ('ok' in image) return image
-  const header = imageHeader(bytes.subarray(0, image.end))
+export function jpegWithoutMetadata(bytes: Uint8Array): Written {
+  let length = 0
+  const end = firstImage(bytes, (start, stop) => {
+    length += stop - start
+  })
+  if (typeof end !== 'number') return end
+  const header = imageHeader(bytes.subarray(0, end))
   if (!header.ok) return header
-  const orientation = 'orientation' in header ? header.orientation : undefined
-  return {
-    ok: true,
-    header,
-    parts: [
-      bytes.subarray(0, 2),
-      ...(orientation === undefined ? [] : [Uint8Array.from(orientationBlock(orientation))]),
-      ...image.kept,
-      bytes.subarray(image.end - 2, image.end),
-    ],
-  }
+  const block = 'orientation' in header && header.orientation !== undefined ? orientationBlock(header.orientation) : []
+  const written = new Uint8Array(2 + block.length + length + 2)
+  written.set(bytes.subarray(0, 2))
+  written.set(block, 2)
+  let at = 2 + block.length
+  firstImage(bytes, (start, stop) => {
+    at = copied(bytes, start, stop, written, at)
+  })
+  written.set(bytes.subarray(end - 2, end), at)
+  return { ok: true, header, bytes: written }
 }

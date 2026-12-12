@@ -15,21 +15,35 @@
  * length says.
  */
 import { imageHeader } from './image-header.js'
-import type { Kept } from './image-metadata.js'
+import { copied } from './image-written.js'
+import type { Written } from './image-written.js'
 
 /** The chunk types kept, as their four letters. */
 const KEPT: ReadonlySet<string> = new Set(['IHDR', 'PLTE', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT', 'IDAT', 'IEND'])
 
-/** What of `bytes`, a PNG, is written again: its signature and the chunks `KEPT` names, with the header `imageHeader` read of it; or `imageHeader`'s refusal. */
-export function pngWithoutMetadata(bytes: Uint8Array): Kept {
-  const header = imageHeader(bytes)
-  if (!header.ok) return header
+/** Walks the chunks of `bytes`, a PNG `imageHeader` has read whole, handing `keep` where each chunk `KEPT` names stands. It keeps no view of a chunk: a file of 20 MiB can hold over a million. */
+function walk(bytes: Uint8Array, keep: (start: number, end: number) => void): void {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const parts = [bytes.subarray(0, 8)]
   for (let offset = 8; offset < bytes.length;) {
     const end = offset + 12 + view.getUint32(offset)
-    if (KEPT.has(String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)))) parts.push(bytes.subarray(offset, end))
+    if (KEPT.has(String.fromCharCode(bytes[offset + 4]!, bytes[offset + 5]!, bytes[offset + 6]!, bytes[offset + 7]!))) keep(offset, end)
     offset = end
   }
-  return { ok: true, header, parts }
+}
+
+/** `bytes`, a PNG, written again of its signature and the chunks `KEPT` names, with the header `imageHeader` read of it; or `imageHeader`'s refusal. */
+export function pngWithoutMetadata(bytes: Uint8Array): Written {
+  const header = imageHeader(bytes)
+  if (!header.ok) return header
+  let length = 8
+  walk(bytes, (start, end) => {
+    length += end - start
+  })
+  const written = new Uint8Array(length)
+  written.set(bytes.subarray(0, 8))
+  let at = 8
+  walk(bytes, (start, end) => {
+    at = copied(bytes, start, end, written, at)
+  })
+  return { ok: true, header, bytes: written }
 }
