@@ -23,6 +23,7 @@
   "devDependencies": {
     "@formancy/report-ai": "workspace:*",
     "@formancy/report-builder-core": "workspace:*",
+    "@formancy/report-core": "workspace:*",
     "@formancy/report-mcp": "workspace:*",
     "@formancy/report-spec": "workspace:*",
     "@types/node": "catalog:",

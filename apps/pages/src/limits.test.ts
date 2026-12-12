@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { REQUEST_KINDS } from '@formancy/report-ai'
-import { BUILDER_SCENARIOS, EDITOR_LOCALES, editorText } from '@formancy/report-builder-core'
+import { createReportEditor, EDITOR_LOCALES } from '@formancy/report-builder-core'
+import { openReportSession } from '@formancy/report-core'
 import { PROMPTS, TOOL_DEFINITIONS } from '@formancy/report-mcp'
-import { COMPONENT_KINDS, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
+import { COMPONENT_KINDS, emptyReport, PRINTED_BLOCKS, REPORT_SPEC_VERSION, refusedCharacter } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { collapsed } from './checks/read.js'
 import { LIMITS_COPY } from './content/limits-copy.js'
@@ -364,20 +365,32 @@ describe('what the React and Angular pages say their builders do not do yet', ()
   // languages, read from its built dist: an editor given Italian, or
   // another language, fails here until the sentence is read again. "The
   // newest release has no chart in the builder's palette: the source on
-  // GitHub and the Studio offer one" (0093) is true of the source while
-  // the scenarios both builders run, builder-core's parity contract (0012),
-  // insert a chart from the palette, found by the palette's own word for
-  // it: a palette that withholds the chart again takes that scenario with
-  // it, and fails here. The half it says of the newest release is that
-  // release's, which REACT_STATUS and ANGULAR_STATUS send back at the next.
-  // That each page still says the sentences is review's: the items are
-  // words and no key.
-  test("says the editor is not yet Italian while builder-core speaks English, German and French alone, and that the source's palette offers a chart while the builders' scenarios insert one", () => {
+  // GitHub and the Studio offer one" (0093) is true of the source while an
+  // editor of the source's builder-core, over a report with detail rows,
+  // offers a chart in its palette, a default chart and no reason it has
+  // none: a palette that withholds the chart again (`NOT_OFFERED`), or
+  // offers it only as unavailable, fails here. The half it says of the
+  // newest release is that release's, which REACT_STATUS and
+  // ANGULAR_STATUS send back at the next. That each page still says the
+  // sentences is review's: the items are words and no key.
+  test("says the editor is not yet Italian while builder-core speaks English, German and French alone, and that the source's palette offers a chart", () => {
     expect(EDITOR_LOCALES).toEqual(['en', 'de-CH', 'fr-CH'])
-    const chart = editorText('en')('kind.chart')
-    const inserting = BUILDER_SCENARIOS.filter((scenario) =>
-      scenario.steps.some((step) => 'do' in step && (step.do === 'focus' || step.do === 'click') && step.role === 'button' && step.name === chart),
-    )
-    expect(inserting.length).toBeGreaterThan(0)
+    const opening = openReportSession({
+      ...emptyReport('sales', 'Sales', 'en'),
+      datasets: {
+        detail: {
+          id: 'sales-lines',
+          fields: [
+            { id: 'region', type: 'string', label: 'Region', nullable: false },
+            { id: 'amount', type: 'decimal', label: 'Amount', nullable: false, scale: 2 },
+          ],
+        },
+      },
+    })
+    if (!opening.ok) throw new Error('a report with detail rows does not open')
+    const chart = createReportEditor(opening.session, { locale: 'en' })
+      .state()
+      .palette.find((entry) => entry.kind === 'chart')
+    expect([chart?.component?.kind, chart?.unavailable]).toEqual(['chart', undefined])
   })
 })

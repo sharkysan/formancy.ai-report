@@ -266,6 +266,9 @@ importers:
       '@formancy/report-builder-core':
         specifier: workspace:*
         version: link:../../packages/report-builder-core
+      '@formancy/report-core':
+        specifier: workspace:*
+        version: link:../../packages/report-core
       '@formancy/report-mcp':
         specifier: workspace:*
         version: link:../../packages/report-mcp
