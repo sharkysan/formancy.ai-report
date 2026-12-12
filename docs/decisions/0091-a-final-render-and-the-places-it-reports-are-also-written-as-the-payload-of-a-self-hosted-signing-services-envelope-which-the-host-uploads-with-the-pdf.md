@@ -1,17 +1,19 @@
 # 0091 — A final render and the places it reports are also written as the payload of a Documenso envelope, the self-hosted signing service's v2 API, by a second pure writer beside 0072's, which the host uploads with the PDF and sends with its own account; a document that prints a placeholder the service would read is refused
 
-- **Status:** proposed, and built on 12 December 2026. The user asked
+- **Status:** accepted. The user accepted it, with every recommendation
+  under *Left to the user*, on 12 December 2026 ("yes"): one check by
+  hand that sends to a running service, the user's, before the release
+  that ships the writer, and the product pages naming the service only
+  after that check has seen one envelope accepted. Built on 12 December
+  2026, before it was accepted. The user asked
   on 30 November 2026 for a writer for a self-hosted signing service as an
   option beside 0072's, Documenso or DocuSeal, and chose Documenso first
   on 11 December 2026, once their APIs were read (*Context*). To writing
   this record as a draft the user said "ok" on 11 December 2026, and to
   going on with the plan that ends in building it, "resume" on 12
-  December 2026. The user has not accepted the record: the two choices
-  under *Left to the user* -- a check that sends to a running service,
-  and whether the product pages name it -- are the user's, and open.
-  Until the user answers, the build follows the recommendations there: no
-  CI gate runs the service, and no product page names it. Built
-  after
+  December 2026; the build followed the recommendations before they were
+  accepted: no CI gate runs the service, and no product page names it.
+  Built after
   [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
   whose package it joins, whose checks on a render, its places and its
   signers it moves into modules both writers share, word for word, and to
