@@ -33,8 +33,8 @@ export type Reading =
 /** How one report type reads a kind each type reads otherwise: a file field and a signature (0070). */
 export interface TypedReading {
   readonly as: Reading
-  /** What a field names of it: a place in the list of files, `"1"` the first, or a signature's route; nothing, for a count. */
-  readonly member?: 'place' | 'drawn' | 'typed'
+  /** What a field names of it: a place in the list of files, `"1"` the first; `count`, how many files it holds; or a signature's route. */
+  readonly member: 'place' | 'count' | 'drawn' | 'typed'
   /** Whether only the header reads it: an image, which no component prints of a row. */
   readonly header?: true
 }
@@ -72,8 +72,10 @@ export function readsOf(rule: KindRule): readonly FieldType[] {
  * and the remedy for a number the number rule refuses. A time of day has
  * no report type and prints as stored. A matrix and ticked boxes are read
  * one row or one option a field. A file field is read as one photo by its
- * place, in the header alone, or as how many files it holds; a signature
- * as its drawn mark, in the header alone, or as its typed name (0070).
+ * place, in the header alone, or as how many files it holds, by the member
+ * `count`, so that no integer read from another kind is ever a count and no
+ * count ever another integer; a signature as its drawn mark, in the header
+ * alone, or as its typed name (0070).
  */
 export const KINDS: { readonly [K in FormKind]: KindRule } = {
   text: { reads: ['string', 'integer', 'decimal'], as: 'text' },
@@ -90,7 +92,7 @@ export const KINDS: { readonly [K in FormKind]: KindRule } = {
   matrix: { reads: ['string'], as: 'matrix', member: 'row', choice: true },
   selectboxes: { reads: ['boolean'], as: 'ticked', member: 'option' },
   ranking: { unsupported: 'a ranking is an order of its options, which this release does not print' },
-  file: { by: { image: { as: 'photo', member: 'place', header: true }, integer: { as: 'count' } } },
+  file: { by: { image: { as: 'photo', member: 'place', header: true }, integer: { as: 'count', member: 'count' } } },
   signature: { by: { image: { as: 'mark', member: 'drawn', header: true }, string: { as: 'typed', member: 'typed' } } },
   static: { none: 'static text shows the person filling in the form something, and holds no answer' },
   group: { none: "a group holds fields and no answer of its own: a field reads one of them, by the group's key and its own" },
@@ -116,7 +118,7 @@ export interface ReadPlan {
   /** The field of the version that holds its answer. */
   readonly def: FieldDef
   readonly as: Reading
-  /** The matrix row or the option it reads, a file field's place, or a signature's route. */
+  /** The matrix row or the option it reads, a file field's place or `count`, or a signature's route. */
   readonly member?: string
   /** The asset an image it reads is named by: `form-image-` and the field's place in the header, from 1 (`read.ts`). */
   readonly asset?: string
@@ -182,8 +184,13 @@ function routeRefusal(
   member: string | undefined,
 ): { readonly code: 'version-lacks-field' | 'version-retypes-field'; readonly why: string } | undefined {
   switch (typed.member) {
-    case undefined:
-      return member === undefined ? undefined : { code: 'version-retypes-field', why: `names a member, and a ${def.type} field read as ${type} has none` }
+    case 'count':
+      return member === 'count'
+        ? undefined
+        : {
+            code: 'version-retypes-field',
+            why: `is a file field, which a report reads as an integer by its member count, how many files it holds, and the field names ${member === undefined ? 'no member' : `the member ${quoted(member)}`}`,
+          }
     case 'place': {
       if (member === undefined)
         return {

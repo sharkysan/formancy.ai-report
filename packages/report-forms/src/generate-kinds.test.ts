@@ -191,7 +191,7 @@ describe('a signature and photos', () => {
     const form = formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'] }])
     const { report, notes } = generatedFrom(generate(form, { id: 'r', locale: 'en' }))
     expect(declared(report.datasets.header?.fields)).toEqual([
-      'photos integer? photos',
+      'photos integer? photos#count',
       'photos_1 image? photos#1',
       'photos_2 image? photos#2',
       'photos_3 image? photos#3',
@@ -214,7 +214,7 @@ describe('a signature and photos', () => {
     const required = generatedFrom(
       generate(formOf([{ key: 'photos', type: 'file', label: 'Photos', accept: ['image/*'], maxItems: 1, required: true }]), { id: 'r', locale: 'en' }),
     )
-    expect(declared(required.report.datasets.header?.fields)).toEqual(['photos integer photos', 'photos_1 image? photos#1'])
+    expect(declared(required.report.datasets.header?.fields)).toEqual(['photos integer photos#count', 'photos_1 image? photos#1'])
     expect(said(required.notes)).toEqual(['present-always /form/model/fields/0'])
     expect(body(required.report)[1]).toEqual([['image photos_1 234.94 × 176.2 contain when header["photos"] >= 1'], []])
   })
@@ -240,7 +240,7 @@ describe('a signature and photos', () => {
     for (const accept of [undefined, ['image/png', '.pdf'], ['application/pdf'], ['*/*'], ['.docx'], ['imagery/png']])
       expect(outcome(accept), JSON.stringify(accept)).toEqual(['files-excluded /form/model/fields/1'])
     for (const accept of [['image/*'], ['image/png', '.JPG', '.jpeg', 'image/heic'], ['.png']])
-      expect(outcome(accept), JSON.stringify(accept)).toEqual(['photos integer? photos', 'photos-shown /form/model/fields/1'])
+      expect(outcome(accept), JSON.stringify(accept)).toEqual(['photos integer? photos#count', 'photos-shown /form/model/fields/1'])
   })
 
   // No component prints an image of a row, and a column of typed names

@@ -372,7 +372,7 @@ export async function formsSigned(): Promise<string> {
         form: { kind: 'submission' },
         fields: [
           field('photo', 'image', 'Foto', 'photos', '1'),
-          field('photos', 'integer', 'Fotos', 'photos'),
+          field('photos', 'integer', 'Fotos', 'photos', 'count'),
           field('signature', 'image', 'Unterschrift', 'signature', 'drawn'),
           field('signedBy', 'string', 'Unterzeichnet', 'signature', 'typed'),
         ],

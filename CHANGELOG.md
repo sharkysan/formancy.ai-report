@@ -19,9 +19,11 @@ filled in for: report-forms refused a file field and a signature as
 file as stored files, `{ id, name, size, contentType, storageKey }`, a
 signature as strokes of points or a typed name -- so report-forms now
 reads them so. In the header dataset a file field reads as an `image` by
-its place, `member: "1"` the first, and as an `integer`, its count; a
-signature as an `image`, `member: "drawn"`, and as a `string`, `member:
-"typed"`. In a row a file reads as its count and a signature as its
+its place, `member: "1"` the first, and as an `integer`, its count,
+`member: "count"`, which no other kind is read by and which reads no
+other kind, so that a version that turns one into the other is a retype;
+a signature as an `image`, `member: "drawn"`, and as a `string`,
+`member: "typed"`. In a row a file reads as its count and a signature as its
 typed name alone, since no component prints a row's image. The bridge
 fetches nothing: `filesToRead` lists the stored files a read asks for,
 the host hands their bytes over through `ReadOptions.files`, and the

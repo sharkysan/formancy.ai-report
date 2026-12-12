@@ -114,7 +114,7 @@ version whose fields are where the report reads them prints.
 | `selectboxes` | `boolean` | one option, its `member`: ticked or not; `[]` ticks none |
 | `repeater` | the detail | one repeater's rows; a repeater in a repeater formancy refuses |
 | `group`, `page` | nothing | a group's fields are read by its key and theirs; a page is looked through |
-| `file` | `image`, `integer` | in the header, one photo by its place, its `member`, `"1"` the first, a PNG or a JPEG from the bytes the host hands over (below); anywhere, how many files with no member |
+| `file` | `image`, `integer` | in the header, one photo by its place, its `member`, `"1"` the first, a PNG or a JPEG from the bytes the host hands over (below); anywhere, how many files it holds, `member: 'count'`, which no other kind is read by |
 | `signature` | `image`, `string` | in the header, the drawn mark as an image, `member: 'drawn'`, drawn from its own strokes (below); anywhere, the typed name, `member: 'typed'` |
 | `ranking` | refused | as `unsupported-field` |
 | `static` | nothing | it holds no answer |
@@ -205,7 +205,7 @@ The header reads them so:
 
 ```json
 { "id": "photo", "type": "image", "label": "Foto", "nullable": true, "form": { "path": "photos", "member": "1" } }
-{ "id": "photos", "type": "integer", "label": "Fotos", "nullable": true, "form": { "path": "photos" } }
+{ "id": "photos", "type": "integer", "label": "Fotos", "nullable": true, "form": { "path": "photos", "member": "count" } }
 { "id": "signature", "type": "image", "label": "Unterschrift", "nullable": true, "form": { "path": "signature", "member": "drawn" } }
 { "id": "signedBy", "type": "string", "label": "Unterzeichnet", "nullable": true, "form": { "path": "signature", "member": "typed" } }
 ```

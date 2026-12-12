@@ -20,7 +20,11 @@ const FORM = formOf([
   { key: 'rows', type: 'repeater', fields: [{ key: 'shots', type: 'file' }] },
 ])
 const REPORT = reportOf({
-  header: answers(field('first', 'image', 'photos', { member: '1' }), field('second', 'image', 'photos', { member: '2' }), field('count', 'integer', 'photos')),
+  header: answers(
+    field('first', 'image', 'photos', { member: '1' }),
+    field('second', 'image', 'photos', { member: '2' }),
+    field('count', 'integer', 'photos', { member: 'count' }),
+  ),
 })
 const PNG = encodePng(12, 8, (x, y) => [x * 20, y * 30, 90])
 const OTHER = encodePng(6, 10, () => [10, 200, 10])
@@ -205,7 +209,7 @@ describe('filesToRead', () => {
         field('third', 'image', 'photos', { member: '3' }),
         field('fourth', 'image', 'photos', { member: '4' }),
       ),
-      detail: rowsOf('rows', field('shots', 'integer', 'shots')),
+      detail: rowsOf('rows', field('shots', 'integer', 'shots', { member: 'count' })),
     })
     const data = { photos, rows: [{ shots: [stored('row', PNG)] }] }
     const listed = filesToRead(report, { form: FORM, submission: { id: SUBMISSION, data } })
@@ -231,7 +235,7 @@ describe('filesToRead', () => {
       errors: [{ code: 'invalid-file', path: '/submission/data/photos/0' }],
     })
     // A report that reads no header asks for no file, whatever the rows hold.
-    const rowsAlone = reportOf({ detail: rowsOf('rows', field('shots', 'integer', 'shots')) })
+    const rowsAlone = reportOf({ detail: rowsOf('rows', field('shots', 'integer', 'shots', { member: 'count' })) })
     expect(filesToRead(rowsAlone, { form: FORM, submission: { id: SUBMISSION, data } })).toEqual({ ok: true, files: [] })
   })
 })

@@ -28,7 +28,7 @@ export type FormRead = (typeof FORM_READS)[number]
  */
 export interface FieldFormBinding {
   readonly path: string
-  /** A matrix row's value, whose chosen column the field prints; a selectboxes option's value, whether it is ticked; a file field's place, `1` the first, the photo there; or a signature's route, `drawn` or `typed` (0070). */
+  /** A matrix row's value, whose chosen column the field prints; a selectboxes option's value, whether it is ticked; a file field's place, `1` the first, the photo there, or `count`, how many files it holds; or a signature's route, `drawn` or `typed` (0070). */
   readonly member?: string
   /** How a choice prints -- a select, a radio, a matrix row's column: `value`, its stored value; absent, its label. Only a string field reads a choice. */
   readonly read?: FormRead

@@ -371,7 +371,7 @@ describe('the mapping', () => {
       header: answers(
         field('first', 'image', 'photos', { member: '1' }),
         field('third', 'image', 'photos', { member: '3' }),
-        field('count', 'integer', 'photos'),
+        field('count', 'integer', 'photos', { member: 'count' }),
         field('mark', 'image', 'signed', { member: 'drawn' }),
         field('name', 'string', 'signed', { member: 'typed' }),
       ),
@@ -393,7 +393,9 @@ describe('the mapping', () => {
       { key: 'signed', type: 'signature' },
     ]
     const form = formOf([{ key: 'rows', type: 'repeater', fields: inner }])
-    const counted = reportOf({ detail: rowsOf('rows', field('count', 'integer', 'photos'), field('name', 'string', 'signed', { member: 'typed' })) })
+    const counted = reportOf({
+      detail: rowsOf('rows', field('count', 'integer', 'photos', { member: 'count' }), field('name', 'string', 'signed', { member: 'typed' })),
+    })
     expect(readData(read(counted, form, { rows: [{ photos: [], signed: { typed: 'Anna' } }, {}] })).detail).toEqual([
       { count: '0', name: 'Anna' },
       { count: null, name: null },
@@ -411,13 +413,41 @@ describe('the mapping', () => {
         submissions: [{ id: SUBMISSION, formHash: schemaHash(submissions), data: { photos: [], signed: { typed: 'Anna' } } }],
         complete: true,
       })
-    expect(readData(many([field('count', 'integer', 'photos'), field('name', 'string', 'signed', { member: 'typed' })])).detail).toEqual([
+    expect(readData(many([field('count', 'integer', 'photos', { member: 'count' }), field('name', 'string', 'signed', { member: 'typed' })])).detail).toEqual([
       { count: '0', name: 'Anna' },
     ])
     expect(refusals(many([field('photo', 'image', 'photos', { member: '1' }), field('mark', 'image', 'signed', { member: 'drawn' })]))).toEqual([
       'unsupported-field /datasets/detail/fields/0/form',
       'unsupported-field /datasets/detail/fields/1/form',
     ])
+  })
+
+  // A count is the count of a file field alone, and the binding says it
+  // reads one by its member, `count`. Without it, an integer read from a
+  // number would go on reading in a version where the field became a file
+  // field, printing how many files as though they were the number; and a
+  // count would go on reading where the field became a number or a text,
+  // printing a number as though it were how many files. Each is a retype,
+  // refused for the version, naming it, before any answer is read.
+  test('reads a count of a file field alone, named so by its member, and a plain integer of no file field', () => {
+    const asFile = formOf([{ key: 'n', type: 'file' }])
+    const asNumber = formOf([{ key: 'n', type: 'number' }])
+    const asText = formOf([{ key: 'n', type: 'text' }])
+    const count = reportOf({ header: answers(field('n', 'integer', 'n', { member: 'count' })) })
+    const plain = reportOf({ header: answers(field('n', 'integer', 'n')) })
+    expect(headerOf(read(count, asFile, { n: [] }))).toEqual({ n: '0' })
+    expect(headerOf(read(plain, asNumber, { n: 4 }))).toEqual({ n: '4' })
+    expect(headerOf(read(plain, asText, { n: '4' }))).toEqual({ n: '4' })
+    const pairs = [
+      [count, asNumber],
+      [count, asText],
+      [plain, asFile],
+    ] as const
+    for (const [report, form] of pairs) {
+      const outcome = read(report, form, {})
+      expect(refusals(outcome)).toEqual(['version-retypes-field /datasets/header/fields/0/form'])
+      if (!outcome.ok) expect(outcome.errors[0]?.message).toContain(schemaHash(form))
+    }
   })
 
   // Every other pairing of a file or a signature with a field is refused
@@ -651,8 +681,15 @@ const ONE_OF_EACH: { readonly [K in (typeof FORM_KINDS)[number]]: Readonly<Recor
   repeater: { fields: [{ key: 'inner', type: 'text' }] },
 }
 
-/** The member a field names of a kind, or of a kind read as a type: a matrix's row, an option, a file's first place, a signature's route. */
-const MEMBERS: Readonly<Record<string, string>> = { matrix: 'a', selectboxes: 'a', 'file image': '1', 'signature image': 'drawn', 'signature string': 'typed' }
+/** The member a field names of a kind, or of a kind read as a type: a matrix's row, an option, a file's first place or its count, a signature's route. */
+const MEMBERS: Readonly<Record<string, string>> = {
+  matrix: 'a',
+  selectboxes: 'a',
+  'file image': '1',
+  'file integer': 'count',
+  'signature image': 'drawn',
+  'signature string': 'typed',
+}
 
 describe('the README’s mapping table', () => {
   // The table in the README is what a host reads to bind a report, and it

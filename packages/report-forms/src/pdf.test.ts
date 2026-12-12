@@ -120,7 +120,7 @@ const SIGNED_REPORT: ReportDefinition = {
       field('mark', 'image', 'sign', { member: 'drawn' }),
       field('name', 'string', 'sign', { member: 'typed' }),
       ...[1, 2, 3, 4].map((place) => field(`photo${place}`, 'image', 'photos', { member: String(place) })),
-      field('count', 'integer', 'photos'),
+      field('count', 'integer', 'photos', { member: 'count' }),
     ),
   }),
   regions: {

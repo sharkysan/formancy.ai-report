@@ -140,7 +140,7 @@ function partsOf(draft: Draft, def: FieldDef, place: Place, path: string): { rea
     nullable: true,
   }))
   return {
-    parts: [{ id: def.key, type: 'integer', nullable: mayBeNull(draft, def, place, path) }, ...places],
+    parts: [{ id: def.key, type: 'integer', member: 'count', nullable: mayBeNull(draft, def, place, path) }, ...places],
     said: {
       code: 'photos-shown',
       path: '',

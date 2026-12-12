@@ -629,7 +629,8 @@ binding's, keyed by the version's hash
 ([0048](docs/decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)).
 A form's signature and photos print in the header alone: `kinds.ts` reads
 a file field there as an `image` by its place, `member` `"1"` the first,
-and as an `integer`, its count, and a signature as an `image` by `drawn`
+and as an `integer` by `count`, how many it holds, which no other kind
+is read by, and a signature as an `image` by `drawn`
 and a `string` by `typed`, a row reading the count and the typed name
 alone; `signature.ts` writes a drawn mark as an SVG of one stroked path, a
 subpath a stroke, in the version's box widened by half its stroke, which

@@ -822,6 +822,24 @@ describe('reviewFormVersion, a signature and photos', () => {
     ])
   })
 
+  // A count is the count of a file field alone. A version that holds a
+  // number where the report reads a count would print the number as how
+  // many photos were attached, and one that holds photos where the report
+  // reads a number would print how many as the number: each retypes the
+  // field, and blocks until a resolution is applied.
+  test('blocks a count whose file field became a number, and a number whose field became a file field', () => {
+    const numbered = edited('photos', (field) => ({ key: field.key, type: 'number', label: field['label'] }))
+    expect(summary(itemsOf(mediaOf(numbered)).items)).toEqual(
+      ['photos', 'photos_1', 'photos_2'].map((field) => ['header', field, 'field.typeChanged', true, ['print-nothing', 'remove']]),
+    )
+    const counted = formOf([{ key: 'visitors', type: 'number', label: 'Visitors', step: 1, min: 0 }])
+    const report = generatedFrom(generate(counted, { id: 'visit', locale: 'en' })).report
+    const filed = formOf([{ key: 'visitors', type: 'file', label: 'Visitors', accept: ['image/*'] }])
+    expect(summary(itemsOf(reviewFormVersion(report, { form: filed, versions: [counted] })).items)).toEqual([
+      ['header', 'visitors', 'field.typeChanged', true, ['print-nothing', 'remove']],
+    ])
+  })
+
   // formancy's diff has no rule for a signature's box and calls the field
   // changed. Nothing the report reads changed: each submission's mark is
   // drawn in its own version's box. A review that blocked on it would stop
