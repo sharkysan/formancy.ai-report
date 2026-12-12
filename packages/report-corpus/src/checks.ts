@@ -1,4 +1,5 @@
 import { chartProblems } from './check-charts.js'
+import { placesDrawn } from './check-places.js'
 import { emptyPages, footers, images, keptByRoom, keptTogether, outsidePrintable, overlaps, pageCount, pageSizes, regions } from './check-layout.js'
 import { capped, pagesOf } from './check-page.js'
 import { headerless, headers, orphans, readTables, rowProblems } from './check-tables.js'
@@ -55,6 +56,7 @@ export function verify(fixture: Fixture, pdf: ReadPdf): string[] {
     ...capped(images(pages, expected)),
     ...capped([...drawings.problems]),
     ...capped(chartProblems(pdf, pages, expected.charts)),
+    ...capped(placesDrawn(pdf, expected.places)),
   ]
   return problems.map((problem) => `${fixture.id}: ${problem}`)
 }

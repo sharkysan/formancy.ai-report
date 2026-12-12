@@ -32,6 +32,7 @@ const OF_KIND: { readonly [K in ComponentKind]: string } = {
   section: 'notes',
   table: 'lines',
   chart: 'sales',
+  signingPlace: 'customer-signs',
   pageBreak: 'break',
   keepTogether: 'keep',
 }

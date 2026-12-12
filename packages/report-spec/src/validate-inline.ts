@@ -7,11 +7,29 @@
  * currency source added to its list without a reader here does not compile.
  */
 import type { RowValue } from './aggregates.js'
-import { all, flag, integer, kindOf, matches, oneOf, optional, quote, readArray, readList, readObject, reference, shape, strictKeys, text } from './check.js'
+import {
+  all,
+  flag,
+  integer,
+  kindOf,
+  list,
+  matches,
+  oneOf,
+  optional,
+  quote,
+  readArray,
+  readList,
+  readObject,
+  reference,
+  shape,
+  strictKeys,
+  text,
+} from './check.js'
 import type { Findings } from './check.js'
 import { DATASET_ROLES } from './data.js'
 import type { FieldRef, FieldType } from './data.js'
 import type { RegionName } from './definition.js'
+import { CAPTION_RUNS } from './signing-place.js'
 import { MAX_EXPRESSION_LENGTH, MAX_INLINES, MAX_SCALE, MAX_STYLE_RULES, MAX_TEXT_LENGTH } from './limits.js'
 import { at } from './pointer.js'
 import type { StyleRule } from './styles.js'
@@ -32,6 +50,8 @@ export interface InlineScope {
   readonly encoded?: 'a QR code' | 'an EPC QR code' | 'a QR-bill' | 'an e-invoice'
   /** Whether the runs are a paragraph's, a text component's content: the one place a run may be set below or above the line (0061). */
   readonly paragraph?: true
+  /** Whether the runs are a signing place's caption, which holds `CAPTION_RUNS` alone, on the line (0071). */
+  readonly caption?: true
 }
 
 /** The regions drawn once per page, the only ones in which a page number or count has a value. */
@@ -236,9 +256,11 @@ function readBaseline(c: Ctx, value: unknown, path: string, scope: InlineScope):
   if (value === undefined) return undefined
   if (scope.paragraph === true) return oneOf(c.f, value, path, BASELINE_SHIFTS)
   const said =
-    scope.encoded === undefined
-      ? "a table's cell, footer cell or group header prints one string at one size; a run is set below or above the line only in a text's paragraph"
-      : `what ${scope.encoded} encodes is its text alone, and a run's place below or above the line is no part of it`
+    scope.encoded !== undefined
+      ? `what ${scope.encoded} encodes is its text alone, and a run's place below or above the line is no part of it`
+      : scope.caption === true
+        ? "a signing place's caption prints on the line under its rule; a run is set below or above the line only in a text's paragraph"
+        : "a table's cell, footer cell or group header prints one string at one size; a run is set below or above the line only in a text's paragraph"
   c.f.report(path, 'misplaced-baseline', said)
   return undefined
 }
@@ -331,6 +353,14 @@ export function readInline(c: Ctx, value: unknown, path: string, scope: InlineSc
   const o = readObject(c.f, value, path)
   const kind = o && kindOf(c.f, o, path, INLINE_KINDS)
   if (o === undefined || kind === undefined) return undefined
+  if (scope.caption === true && !(CAPTION_RUNS as readonly InlineKind[]).includes(kind)) {
+    c.f.report(
+      at(path, 'kind'),
+      'not-one-of',
+      `a signing place's caption holds ${list(CAPTION_RUNS)}: the report's own words and a name it reads, never a ${kind}`,
+    )
+    return undefined
+  }
   const rule = INLINES[kind]
   strictKeys(c.f, o, path, ['kind', ...rule.required], [...(rule.optional ?? []), ...(rule.shifts ? ['baseline'] : [])])
   const inline = rule.read(c, o, path, scope)

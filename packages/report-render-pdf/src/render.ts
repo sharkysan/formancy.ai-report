@@ -21,7 +21,8 @@ import { loadOnce, type Engine, type MeasuredFace } from './engine.js'
 import { planFonts, type RenderFonts } from './host-fonts.js'
 import { FIT_SLACK, measure, refuseLineUnderHeader, rowPitches, SENTINEL_LINE, SENTINEL_ROOM, tablePlan } from './measure.js'
 import type { RenderOptions } from './options.js'
-import { embedEInvoice } from './pdfa.js'
+import { embedEInvoice, type PdfKitDocument } from './pdfa.js'
+import { readPlaces, type PlaceOnPage } from './places.js'
 import { ABOVE_SLIP, informationContent, PAYMENT_PART, RECEIPT } from './slip.js'
 import { UNSEEN_HEADER } from './table.js'
 
@@ -59,9 +60,21 @@ import { UNSEEN_HEADER } from './table.js'
  * on a page that holds nothing whatever its room, and page 1 under a
  * header of space alone holds nothing; and the page limit to page 1's body
  * and the later pages' it leaves.
+ *
+ * Asked for its places (`renderPdfWithPlaces`, 0071), a document that
+ * holds a signing place is read once more as the third pass's PDF is
+ * written: where pdfmake drew each place's rule, on the pages it hands
+ * PDFKit's document (`places.ts`), which moves no line. `renderPdf` asks
+ * for none, and reads none.
  */
 
-export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions): Promise<Uint8Array> {
+/** A render's PDF, and where each of its signing places that names a signer landed on it (`places.ts`): none where none were asked for. */
+export interface Rendered {
+  readonly pdf: Uint8Array
+  readonly places: readonly PlaceOnPage[]
+}
+
+export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions, withPlaces = false): Promise<Rendered> {
   const { signal, maxPages, pdfa } = options
   if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new RangeError(`maxPages must be a whole number of pages, at least 1; it is ${String(maxPages)}`)
   // A level misspelt or not drawn would otherwise be a plain PDF a host files as an archival one.
@@ -93,10 +106,18 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   await stopIfCancelledSoon(signal)
   const plans = await measureBody(engine, drawn, fonts, { first: firstBody, later: bodyHeight }, maxPages)
   await stopIfCancelledSoon(signal)
-  const finish = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
+  const embed = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
+  let places: readonly PlaceOnPage[] = []
+  const finish =
+    !withPlaces || checked.places.length === 0
+      ? embed
+      : (pdf: PdfKitDocument): void => {
+          embed?.(pdf)
+          places = readPlaces(pdf, checked.places)
+        }
   const pdf = await engine.run(layoutDefinition(document, drawn, regions, plans, fonts, maxPages, bill), fonts.engine, finish)
   await stopIfCancelledSoon(signal)
-  return pdf
+  return { pdf, places }
 }
 
 /** How much taller than its section a slip's information may lay out and still fit: rounding, not layout. */
@@ -213,7 +234,7 @@ async function drawCharts(engine: Engine, charts: Checked['charts'], fonts: Rend
 }
 
 /**
- * Measures the body's keep-together blocks and tables, refuses a block no
+ * Measures the body's keep-together blocks, signing places and tables, refuses a block no
  * page can hold and a table's line no page holds under its repeated header
  * (`refuseLineUnderHeader`), and plans how each table breaks. On a page as tall as the
  * page limit's bodies and one more -- page 1's, under its own header where
@@ -250,11 +271,13 @@ async function measureBody(
   const plans = new Map<Table, TablePlan>()
   measured.forEach(({ block, at, inset, under }, index) => {
     const room = bodyHeight - inset
-    if (block.kind === 'keepTogether' && heights[index]! > room - FIT_SLACK) {
+    if (block.kind !== 'table' && heights[index]! > room - FIT_SLACK) {
+      // A signing place's caption may wrap (0071), which only this pass measures.
+      const [what, subject] = block.kind === 'keepTogether' ? [`the keep-together block ${at}`, at] : [`the signing place ${block.id}`, block.id]
       throw new RenderRefusal(
         'content-too-large',
-        `the keep-together block ${at} is ${heights[index]!.toFixed(2)} pt tall; a page's body is ${room.toFixed(2)} pt where it stands`,
-        at,
+        `${what} is ${heights[index]!.toFixed(2)} pt tall; a page's body is ${room.toFixed(2)} pt where it stands`,
+        subject,
       )
     }
     if (block.kind === 'table') {

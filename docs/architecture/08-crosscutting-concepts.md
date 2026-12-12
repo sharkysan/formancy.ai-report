@@ -201,7 +201,16 @@ runtime's label: a document whose page header opens with a preview's
 label is refused as a PDF/A-2b, since it would be kept as the report. A
 preview that lacks nothing and is of no e-invoice carries no label, is
 the same document as its final render, as the tests show for the
-quotation, and is drawn as a PDF/A-2b as that is (0057).
+quotation, and is drawn as a PDF/A-2b as that is (0057) -- but for a
+report with a signing place: there the preview's place names no signer
+and the final render's does, so the two documents differ, though the
+renderer draws each as the same bytes, a signer being no word the page
+prints (`report-render-pdf/src/signing-places.test.ts`).
+
+A preview is never signed. Its signing places draw their rule and their
+caption and name no signer, so `renderPdfWithPlaces` reports none of them,
+and a host has nothing to send for signing but a final render's
+([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 
 ## 8.4 Untrusted input
 

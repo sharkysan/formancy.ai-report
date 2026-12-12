@@ -8,14 +8,15 @@ import {
   type Rectangle,
   type ResolvedDocument,
   type Section,
+  type SigningPlace,
   type Table,
   type TextStyle,
 } from '../document.js'
 
 /**
  * What the document grew after the renderer trial, which neither trial
- * adapter draws: columns, sections, rectangles, QR codes, EPC QR codes and
- * charts, a payment part, an e-invoice to embed, page 1's own header
+ * adapter draws: columns, sections, rectangles, QR codes, EPC QR codes,
+ * charts and signing places (0071), a payment part, an e-invoice to embed, page 1's own header
  * (0060), an SVG image, fonts but the sans, colour, rules of another
  * weight or colour, table rows and cells with styles of their own or
  * running across the table, and a table without a header row (0078). Both
@@ -29,7 +30,7 @@ import {
  */
 
 /** The blocks the trial's document did not have. */
-export type Undrawn = Columns | Section | Rectangle | QrCode | EpcQrCode | Chart
+export type Undrawn = Columns | Section | Rectangle | QrCode | EpcQrCode | Chart | SigningPlace
 
 /** The weight both trial adapters draw a rule at: `RULE` in `pdfmake-content.ts`, `RULE_WEIGHT` in `pdfme.ts`. */
 const TRIAL_RULE = 0.5
@@ -39,7 +40,9 @@ const BLACK = '#000000'
 
 export function isUndrawn(block: Block): block is Undrawn {
   const { kind } = block
-  return kind === 'columns' || kind === 'section' || kind === 'rectangle' || kind === 'qrCode' || kind === 'epcQrCode' || kind === 'chart'
+  return (
+    kind === 'columns' || kind === 'section' || kind === 'rectangle' || kind === 'qrCode' || kind === 'epcQrCode' || kind === 'chart' || kind === 'signingPlace'
+  )
 }
 
 /** Refuses the first thing in `document` that neither trial adapter draws: a payment part, an e-invoice, page 1's own header, then what the page regions and the body hold. */

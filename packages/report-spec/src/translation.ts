@@ -152,6 +152,7 @@ const WALKERS: { readonly [K in ComponentKind]: Walker<K> } = {
   section: NONE,
   table,
   chart,
+  signingPlace: (component, path, into) => into.runs(component.caption, `${path}/caption`, { componentId: component.id }),
   pageBreak: NONE,
   keepTogether: NONE,
 }
@@ -237,6 +238,10 @@ export const NOT_WORDS: readonly { readonly why: string; readonly at: readonly s
     at: ['/page/**', '/styles/**', '/datasets/**', '/parameters/**', '/assets/**', '/aggregates/**', '/fonts/**', '/provenance/**'],
   },
   { why: "a code a scanner reads: a QR code's content and an EPC QR code's texts", at: ['qrCode:/content/**', 'epcQrCode:/**'] },
+  {
+    why: "a signing place's signer, a role a host maps to a person, and its mark, the kind of tab a signing service puts there (0071): neither prints; its caption is a word",
+    at: ['signingPlace:/signer', 'signingPlace:/mark'],
+  },
   {
     why: "a QR-bill's account, parties, reference, billing information, amount, currency and the language of its headings, which are identifiers and names; its message is a word",
     at: [

@@ -55,6 +55,17 @@ function nested(depth: number): unknown {
   return inner
 }
 
+/** A place where the customer dates the order (0071). */
+const DATE_PLACE = {
+  id: 'dated',
+  kind: 'signingPlace',
+  signer: 'customer',
+  mark: 'date',
+  width: 120,
+  height: 24,
+  caption: [{ kind: 'text', text: 'Date' }],
+}
+
 /** Every region, empty. */
 function emptyRegions(): unknown {
   return { reportHeader: [], pageHeader: [], body: [], pageFooter: [], summary: [] }
@@ -66,6 +77,7 @@ const HEADER_BINDINGS = [
   '/regions/body/0/content/1/field',
   '/regions/body/2/columns/2/value/format/currency/field',
   '/regions/summary/0/components/2/source/field',
+  '/regions/summary/0/components/3/caption/1/field',
   '/regions/summary/2/content/1/field',
   '/paymentPart/debtor/name/0/field',
   '/paymentPart/message/1/field',
@@ -285,6 +297,7 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
       set('/regions/body/0/content/1', { kind: 'text', text: 'today' }),
       set('/regions/body/2/columns/2/value/format/currency', { kind: 'code', code: 'CHF' }),
       set('/regions/summary/0/components/2/source', { kind: 'asset', asset: 'seal' }),
+      set('/regions/summary/0/components/3/caption/1', { kind: 'text', text: 'customer' }),
       set('/regions/summary/2/content/1', { kind: 'text', text: 'customer' }),
       set('/paymentPart/debtor/name/0', { kind: 'text', text: 'Simon Muster' }),
       set('/paymentPart/message/1', { kind: 'text', text: '15.10.2020' }),
@@ -409,6 +422,25 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
       setAt(report, '/regions/summary/5', { ...(getAt(report, '/regions/body/2') as object), id: 'lines-again' })
       return report
     },
+    at: ['/regions/summary/5'],
+  },
+  // A place in a page region is a tab on every page, or on page 1 before
+  // the pages are counted; in the summary it prints once (0071).
+  'misplaced-signing-place': {
+    refuse: set('/regions/pageFooter/1', DATE_PLACE),
+    accept: set('/regions/summary/5', DATE_PLACE),
+    at: ['/regions/pageFooter/1'],
+  },
+  // An invoice is signed by none of its parties: a place beside an
+  // e-invoice would ask a service to seal the PDF that carries its XML.
+  // The same place in a report that is none prints (0071).
+  'signing-place-in-e-invoice': {
+    refuse: () => {
+      const report = editable(eInvoiceReport())
+      setAt(report, '/regions/summary/5', DATE_PLACE)
+      return report
+    },
+    accept: set('/regions/summary/5', DATE_PLACE),
     at: ['/regions/summary/5'],
   },
   // Containers nest at most MAX_NESTING_DEPTH deep, which bounds the work of

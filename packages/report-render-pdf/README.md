@@ -173,6 +173,9 @@ Every block of the resolved document:
   its page with the table's first rows. Where a table whose rows print
   nothing runs past its page, its heading still moves with it
   ([0011](../../docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).
+- **Signing places**, each its box's room, a rule along its foot and its
+  caption under it, never split over pages, and where each landed said
+  by `renderPdfWithPlaces` (below).
 - **The page header and footer**, on every page, with the page number and
   the page count. The body is laid out between them, after both are
   measured.
@@ -746,6 +749,47 @@ such a run on the line: PDF.js extracts "H2O", and a search or a copy finds
 the digit as typed. `_inlines`, `noNewLine`, `sup`, `sub`, `width`,
 `leadingCut` and `trailingCut` are pdfmake's own, not its API;
 `pdfmake.test.ts` holds 0.3.11 to them.
+
+## Signing places
+
+A signing place
+([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md))
+is drawn as one unbreakable stack: its box's room, a 0.5 pt rule along its
+foot, centred on it, and its caption 3 pt under the rule, laid out at the
+box's width. It never splits over pages: a place that does not fit moves
+whole to the next page, with a keep-together block it stands in.
+
+```ts
+import { renderPdfWithPlaces } from '@formancy/report-render-pdf'
+
+const { pdf, places, digest } = await renderPdfWithPlaces(document, { maxPages: 50 })
+// pdf: the bytes renderPdf writes of the same document
+// places: [{ id, signer, mark, page, pageWidth, pageHeight, box: { left, top, width, height } }, ...]
+// digest: 'sha256:...', the PDF's SHA-256
+```
+
+`renderPdfWithPlaces` takes `renderPdf`'s options and runs the one render.
+`places` holds every place that names a signer -- a final render's, never
+a preview's -- by page, then top, then left; a page counts from 1, and a
+box and its page's size are in points from the page's top-left corner.
+Where a place landed is read from the pages pdfmake drew, the pages it
+hands PDFKit's document (`_pdfMakePages`), by a mark on the place's rule,
+and never from where pdfmake's `pageBreakBefore` hook says a node starts,
+which inside an unbreakable block is the block's start. `_pdfMakePages`
+is not pdfmake's API; `src/pdfmake.test.ts` holds 0.3.11 to it, and a
+place its pages hold other than once, or whose rule is drawn otherwise
+than a place's -- an end that is no number, a slope, a length other than
+its box's width -- is refused as `unsupported`, never reported at a
+guess. `renderPdf` reads no place.
+
+A place is refused as `content-too-large` where it is wider than where it
+stands, a column among it, or taller than the body, caption and all; and
+as `unsupported` in a page region, with a page field or a run set off the
+line in its caption or with no caption, with a signer that is no field
+key, beside another of its id, and in a document that carries an
+e-invoice, which none of its parties signs. Each refusal names the place's id.
+`src/signing-places.test.ts` holds every place it reports to the PDF it
+returned, read back with PDF.js by the corpus's `placeProblems`.
 
 ## Fonts
 

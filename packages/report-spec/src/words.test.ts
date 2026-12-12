@@ -193,6 +193,7 @@ describe('reportWords', () => {
       '/regions/pageFooter/0/content/2/text  of ',
       '/regions/summary/0/components/1/content/1/text  per line, due from ',
       '/regions/summary/0/components/1/content/3/text , last shipped ',
+      '/regions/summary/0/components/3/caption/0/text Signed for ',
       '/regions/summary/4/series/0/label Amount',
       '/regions/summary/4/series/1/label Lines',
       '/regions/summary/4/emptyText No order lines.',
@@ -274,6 +275,18 @@ describe('reportWords', () => {
       '/regions/body/2/columns/4/header',
       '/regions/body/2/emptyText',
     ])
+  })
+
+  // A signing place's caption is the report's own words under its box,
+  // translated as every word is: a walk that skipped it would print the
+  // caption in the report's own language under every other's. Its signer
+  // is a role a host maps to a person and its mark a tab's kind, which
+  // print nothing and are no words (0071).
+  test("yields a signing place's caption, named after the place, and neither its signer nor its mark", () => {
+    const place = reportWords(richReport()).filter(({ componentId }) => componentId === 'customer-signs')
+    expect(place).toEqual([{ path: '/regions/summary/0/components/3/caption/0/text', text: 'Signed for ', componentId: 'customer-signs' }])
+    const strings = wordPlaces(richReport()).literals.map(({ path }) => path)
+    expect(strings.filter((path) => path.startsWith('/regions/summary/0/components/3/'))).toEqual(['/regions/summary/0/components/3/caption/0/text'])
   })
 
   // A separator, a number or a sign prints as written in every language;

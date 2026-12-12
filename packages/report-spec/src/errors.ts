@@ -31,7 +31,7 @@ export const REPORT_ERROR_CODES = [
   'too-precise',
   /** A string, or a property name, past its bound. */
   'too-long',
-  /** An array past its bound, a region past its component budget, or a table past `MAX_TABLES` (0062). */
+  /** An array past its bound, a region past its component budget, a table past `MAX_TABLES` (0062), or a signing place past `MAX_SIGNING_PLACES` (0071). */
   'too-many',
   'too-few',
   /** A CEL expression that is empty or only whitespace. */
@@ -145,6 +145,10 @@ export const REPORT_ERROR_CODES = [
    * row of its one table (0062). Before 0062, a second table in any report.
    */
   'second-detail-table',
+  /** A signing place in a page region -- the page header, the page footer or page 1's own header -- which prints on every page, or before the pages are counted (0071). */
+  'misplaced-signing-place',
+  /** A signing place in a report that carries an e-invoice, which none of its parties signs (0071). */
+  'signing-place-in-e-invoice',
   'nesting-too-deep',
   /** Two components with one id, anywhere in the report. */
   'duplicate-component-id',

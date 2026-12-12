@@ -1,6 +1,6 @@
 import { RenderRefusal, SHIFTED_SIZE, type Block, type Paragraph, type Table, type TextStyle } from '@formancy/report-runtime'
 import type { RowKind } from './build.js'
-import { frameOf, runFace } from './content.js'
+import { frameOf, RULE_GAP, runFace, SIGNING_RULE } from './content.js'
 import type { FaceWanted, RenderFonts } from './host-fonts.js'
 import { isShifted, loweredLineHeight } from './shifted.js'
 import { DEFAULT_SIZE } from './style.js'
@@ -25,7 +25,9 @@ import { cellFace, cellSize, PADDING_Y, styledRows } from './table.js'
  * line of its tallest cell of text, each cell as `styledRows` styles it,
  * and its padding, without its rule; an image, a rectangle and a rule
  * their own height, without the space around a rule, and a QR code and an
- * EPC QR code its side; a frame its border and padding once. A spacer and
+ * EPC QR code its side; a signing place its box, its rule's half below it
+ * and the space over its caption, without the caption (0071); a frame its
+ * border and padding once. A spacer and
  * a page break count nothing, since a spacer at the foot of a page gives
  * up its space, and a page region is not body.
  *
@@ -54,6 +56,8 @@ function least(block: Block, fonts: Pick<RenderFonts, 'face'>): number {
       return block.size
     case 'rule':
       return block.thickness
+    case 'signingPlace':
+      return block.height + SIGNING_RULE / 2 + RULE_GAP
     case 'spacer':
     case 'pageBreak':
       return 0

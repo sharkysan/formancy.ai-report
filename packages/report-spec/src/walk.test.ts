@@ -42,6 +42,7 @@ describe('walkComponents', () => {
       'summary 1 threshold',
       'summary 1 statistics',
       'summary 1 signature-image',
+      'summary 1 customer-signs',
       'summary 0 seal-image',
       'summary 0 order-code',
       'summary 0 payment-code',

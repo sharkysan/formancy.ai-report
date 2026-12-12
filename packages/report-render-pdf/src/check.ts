@@ -1,5 +1,6 @@
 import {
   epcSymbol,
+  isFieldKey,
   qrSymbol,
   RenderRefusal,
   type Block,
@@ -13,6 +14,7 @@ import {
   type Rectangle,
   type ResolvedDocument,
   type Section,
+  type SigningPlace,
 } from '@formancy/report-runtime'
 import type { CheckedImage } from './assets.js'
 import { paragraphLine } from './bound.js'
@@ -21,7 +23,7 @@ import { checkColor, checkStyle, checkText } from './check-faces.js'
 import { checkImages } from './check-images.js'
 import { checkTable, checkTableCells } from './check-table.js'
 import { tall, type Measured, type Place, type Tall, type Walk } from './check-walk.js'
-import { frameOf, RULE_GAP, runFace } from './content.js'
+import { frameOf, RULE_GAP, runFace, SIGNING_RULE } from './content.js'
 import type { RenderFonts } from './host-fonts.js'
 import { checkPdfA } from './pdfa-check.js'
 import type { PdfA } from './pdfa.js'
@@ -55,6 +57,10 @@ import { fillWidth, fixedWidth } from './widths.js'
  * Page 1's own header (0060) is walked as a page region, but drawn once, in
  * page 1's background, before the pages are counted: no page field stands
  * in it, and its images are counted once.
+ *
+ * A signing place (0071) stands in the body alone, its caption printing
+ * text alone and on the line; it collects every place in document order,
+ * by whose index each is found on the pages pdfmake drew (`places.ts`).
  */
 
 /** The paper and its printable area, in points. */
@@ -98,6 +104,8 @@ export interface Checked {
   readonly measured: readonly Measured[]
   /** Every chart of the body, and where it stands, each held to what the drawing lays out (`check-chart.ts`). */
   readonly charts: readonly { readonly block: Chart; readonly at: string }[]
+  /** Every signing place of the body, in document order, each read from the pages pdfmake drew by its index (`places.ts`, 0071). */
+  readonly places: readonly SigningPlace[]
 }
 
 export async function checkDocument(document: ResolvedDocument, fonts: RenderFonts, maxPages: number, asked: '2b' | undefined): Promise<Checked> {
@@ -109,7 +117,7 @@ export async function checkDocument(document: ResolvedDocument, fonts: RenderFon
   // What it is drawn as -- a Factur-X's PDF/A-3b, an XRechnung's plain copy, the PDF/A-2b asked for -- and what it cannot be, refused (`pdfa-check.ts`).
   const pdfa = checkPdfA(document, asked)
   const page = pageOf(document.page)
-  const walk: Walk = { fonts, paths: new Map(), images: [], codes: new Map(), captioned: false, tall: [], measured: [], charts: [] }
+  const walk: Walk = { fonts, paths: new Map(), images: [], codes: new Map(), captioned: false, tall: [], measured: [], charts: [], places: [] }
   const top: Omit<Place, 'region' | 'everyPage'> = { kept: false, column: false, width: page.width, inset: 0, depth: 0 }
   checkBlocks(document.pageHeader, 'pageHeader', { ...top, region: true, everyPage: true }, walk)
   if (document.firstPageHeader !== undefined) checkBlocks(document.firstPageHeader, 'firstPageHeader', { ...top, region: true, everyPage: false }, walk)
@@ -128,6 +136,7 @@ export async function checkDocument(document: ResolvedDocument, fonts: RenderFon
     paths: walk.paths,
     measured: walk.measured,
     charts: walk.charts,
+    places: walk.places,
   }
 }
 
@@ -225,6 +234,9 @@ function checkBlock(block: Block, at: string, place: Place, walk: Walk): void {
     case 'section':
       checkSection(block, at, place, walk)
       return
+    case 'signingPlace':
+      checkSigningPlace(block, at, place, walk)
+      return
     default:
       // A document from a runtime that knows a block this renderer does not.
       throw new RenderRefusal('unsupported', `${at} is a ${String((block as { kind?: unknown }).kind)} block, which the renderer does not know`, at)
@@ -268,6 +280,44 @@ function checkRectangle(rectangle: Rectangle, at: string, place: Place, walk: Wa
   if (rectangle.width > place.width)
     throw new RenderRefusal('content-too-large', `${at} is a rectangle ${rectangle.width} pt wide; it stands ${place.width.toFixed(2)} pt wide`, at)
   tall(walk, place, rectangle.height, `the rectangle ${at}`, at)
+}
+
+/**
+ * A signing place (0071) prints once, in the body, and is drawn whole where
+ * it stands: its box no wider than its place -- a column's among it -- and,
+ * with its rule and its caption, no taller than the body, which the body
+ * pass measures where its caption wraps. Its caption's runs are a
+ * caption's, text alone, set on the line; its signer and its mark go to a
+ * host as they are. A document put together otherwise than the runtime
+ * resolves one is refused for each, naming the place.
+ */
+function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk: Walk): void {
+  const { id } = signing
+  const refused = (message: string): RenderRefusal => new RenderRefusal('unsupported', `the signing place ${id} ${message}`, id)
+  if (place.region) throw refused('stands in a page region, which prints on every page or before the pages are counted: a place prints once, in the body')
+  if (!(signing.width > 0 && signing.height > 0 && Number.isFinite(signing.width) && Number.isFinite(signing.height)))
+    throw refused(`is ${signing.width} × ${signing.height} pt`)
+  if (signing.mark !== 'signature' && signing.mark !== 'date') throw refused(`asks for a mark '${String(signing.mark)}', which the renderer does not know`)
+  // A host maps a signer to a person by the role report-spec names it by: '' or a person's name is no role a report could hold.
+  const signer: unknown = signing.signer
+  if (signer !== undefined && !isFieldKey(signer))
+    throw refused(`names a signer ${typeof signer === 'string' ? `'${signer}'` : `that is a ${typeof signer}`}, which is no field key`)
+  checkStyle(signing.style, at, walk.fonts)
+  // report-spec asks a caption for a run at least: under a rule with nothing under it, nobody reads who signs.
+  if (signing.caption.length === 0) throw refused('has no caption, so nothing under its rule says who signs')
+  for (const run of signing.caption) {
+    if (!('text' in run)) throw refused('prints a page field in its caption; pdfmake knows the page number only in the page header and footer')
+    if (run.baseline !== undefined) throw refused('sets a run of its caption below or above the line, which a paragraph alone prints')
+    checkText(run.text, runFace(signing.style, run), walk, `the caption of the signing place ${id}`, id)
+  }
+  if (signing.width > place.width)
+    throw new RenderRefusal('content-too-large', `the signing place ${id} is ${signing.width} pt wide; it stands ${place.width.toFixed(2)} pt wide`, id)
+  // A host keys each place by its id: a second place of one id would be a tab it cannot tell from the first.
+  if (walk.places.some((other) => other.id === id)) throw refused('stands twice in the document, and a host keys each place by its id')
+  walk.places.push(signing)
+  // Its box, its rule's half below it and the space over its caption: taller than the body, it was drawn past the page's foot.
+  tall(walk, place, signing.height + SIGNING_RULE / 2 + RULE_GAP, `the signing place ${id}`, id)
+  if (!place.kept) walk.measured.push({ block: signing, at, width: place.width, inset: place.inset, under: undefined })
 }
 
 function checkColumns(columns: Columns, at: string, place: Place, walk: Walk): void {

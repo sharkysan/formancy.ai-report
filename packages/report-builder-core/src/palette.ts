@@ -19,8 +19,17 @@ import type { PaletteEntry } from './model.js'
 import { contentLocale, editorText } from './text.js'
 import type { EditorText, MessageId } from './text.js'
 
-/** A new image's or rectangle's box, in points, when the printable area has room for it. */
-const BOX = { image: { width: 100, height: 50 }, rectangle: { width: 100, height: 40 }, chart: { width: 300, height: 180 } } as const
+/**
+ * A new image's, rectangle's, chart's or signing place's box, in points,
+ * when the printable area has room for it: a place's about 63 by 13 mm,
+ * room for a hand's signature. Chosen, not measured (0071).
+ */
+const BOX = {
+  image: { width: 100, height: 50 },
+  rectangle: { width: 100, height: 40 },
+  chart: { width: 300, height: 180 },
+  signingPlace: { width: 180, height: 36 },
+} as const
 /** A new QR code's side, its quiet zone included, in points, when the printable area has room for it both ways: 30 mm. */
 const QR_SIDE = mmToPt(30)
 /**
@@ -45,12 +54,14 @@ export const NO_ACCOUNT = 'DE36 0000 0000 0000 0000 00'
 /**
  * The kinds the format has that the palette does not offer yet. A chart,
  * until the builders edit a chart's own properties: inserted now, it would
- * be a box whose kind, category and series no builder edits (0052). An
- * insert or a drag of one is refused as of a kind the palette does not
- * have. Its default stands below, held to the validator, for the builders
- * that offer it; the list goes with them.
+ * be a box whose kind, category and series no builder edits (0052). A
+ * signing place, likewise, until a record of its own gives the builders
+ * its signer, its mark, its box and its caption (0071). An insert or a
+ * drag of either is refused as of a kind the palette does not have. Their
+ * defaults stand below, held to the validator, for the builders that
+ * offer them; the list goes with them.
  */
-const NOT_OFFERED: readonly ComponentKind[] = ['chart']
+const NOT_OFFERED: readonly ComponentKind[] = ['chart', 'signingPlace']
 /** A new rule's thickness, in points: a hairline that prints. */
 const RULE = 0.5
 /** A new spacer's height, in points: about a line of body text. */
@@ -180,6 +191,18 @@ const DEFAULTS: { readonly [K in ComponentKind]: (report: ReportDefinition, word
       series: [series],
       valueFormat: { kind: 'number', scale: number?.scale ?? 0, grouping: true },
       emptyText: words('default.chartEmpty'),
+    }
+  },
+  // A signature, by a role the host maps to a person when it sends (0071),
+  // its caption the report's own word for it.
+  signingPlace: (report, words) => {
+    const room = printableArea(report.page)
+    return {
+      signer: 'signer',
+      mark: 'signature',
+      width: Math.min(BOX.signingPlace.width, room.width),
+      height: Math.min(BOX.signingPlace.height, room.height),
+      caption: [{ kind: 'text', text: words('default.signingCaption') }],
     }
   },
   pageBreak: () => ({}),

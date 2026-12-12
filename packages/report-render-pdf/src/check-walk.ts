@@ -1,4 +1,4 @@
-import type { Block, Chart, EpcQrCode, KeepTogether, QrCode, QrSymbol, Table } from '@formancy/report-runtime'
+import type { Block, Chart, EpcQrCode, KeepTogether, QrCode, QrSymbol, SigningPlace, Table } from '@formancy/report-runtime'
 import type { PlacedImage } from './check-images.js'
 import type { RenderFonts } from './host-fonts.js'
 import type { RowLine } from './check-table.js'
@@ -12,9 +12,9 @@ export interface Tall {
   readonly subject: string
 }
 
-/** A table or keep-together block of the body that the body pass measures, at the width it stands at. */
+/** A table, keep-together block or signing place of the body that the body pass measures, at the width it stands at. */
 export interface Measured {
-  readonly block: Table | KeepTogether
+  readonly block: Table | KeepTogether | SigningPlace
   readonly at: string
   readonly width: number
   readonly inset: number
@@ -47,6 +47,8 @@ export interface Walk {
   readonly measured: Measured[]
   /** Every chart of the body the checks passed, and where it stands: what the drawing lays out (`check-chart.ts`). */
   readonly charts: { readonly block: Chart; readonly at: string }[]
+  /** Every signing place of the body, in document order: its index is the mark its rule carries (`places.ts`, 0071). */
+  readonly places: SigningPlace[]
 }
 
 /** Something drawn at a fixed height in the body: judged against the body once the regions are measured. A page region's is judged by measuring the region. */

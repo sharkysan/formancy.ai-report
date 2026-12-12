@@ -28,11 +28,11 @@ import {
   verifyRefusal,
   type Starter,
 } from '@formancy/report-corpus'
-import { resolveReport, type ResolvedDocument } from '@formancy/report-runtime'
+import { resolveReport, type Block, type ResolvedDocument } from '@formancy/report-runtime'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi, type MockInstance } from 'vitest'
 import type * as billFonts from './bill-fonts.js'
-import { renderPdf as renderInBrowser } from './browser.js'
-import { renderPdf as renderInNode } from './node.js'
+import { renderPdf as renderInBrowser, renderPdfWithPlaces as placesInBrowser } from './browser.js'
+import { renderPdf as renderInNode, renderPdfWithPlaces as placesInNode } from './node.js'
 import { converterOptions } from './svg-content.js'
 import { billDocument, resolvedBill, SIX_EXAMPLES } from './testing/bills.js'
 import { dataUrl, DECODED, imageOrder, SIDE } from './testing/decoding.js'
@@ -268,6 +268,50 @@ describe('the browser entry', () => {
       expect(read.pages).toEqual((await readPdf(nodeBytes)).pages)
       expect(read.pages[0]!.items.filter((item) => item.angle === 90).map((item) => item.text)).toEqual(['Zahlen mit Code'])
       expect(read.fonts.map((font) => font.name.replace(/^[A-Z]{6}\+/, '')).sort()).toEqual(['LiberationSans', 'Roboto-Regular'])
+    },
+    TIMEOUT,
+  )
+
+  // A host that renders in a browser sends the places the browser entry
+  // reports (0071): read from its own pdfmake's pages, they are where the
+  // Node entry says, a pair side by side in a block moved to page 2; its
+  // PDF is the bytes its renderPdf writes, and the digest names those
+  // bytes, the browser build's own, not Node's.
+  test(
+    'says where each signing place landed as the Node entry does, beside its own PDF and that PDF’s digest',
+    async () => {
+      const place = (id: string, signer: string): Block => ({
+        kind: 'signingPlace',
+        id,
+        signer,
+        mark: 'signature',
+        width: 150,
+        height: 30,
+        caption: [{ text: signer }],
+      })
+      const kept: Block = {
+        kind: 'keepTogether',
+        blocks: [
+          paragraph('Signed'),
+          {
+            kind: 'columns',
+            columns: [
+              { width: 'fill', blocks: [place('owner-signs', 'owner')] },
+              { width: 'fill', blocks: [place('tenant-signs', 'tenant')] },
+            ],
+          },
+        ],
+      }
+      const document = documentOf('signed', [...Array.from({ length: 66 }, (_, index) => paragraph(`Line ${index + 1}`)), kept])
+      const inBrowser = await placesInBrowser(document, { maxPages: 5 })
+      const inNode = await placesInNode(document, { maxPages: 5 })
+      expect(inBrowser.places.map(({ id, page }) => [id, page])).toEqual([
+        ['owner-signs', 2],
+        ['tenant-signs', 2],
+      ])
+      expect(inBrowser.places).toEqual(inNode.places)
+      expect(Buffer.from(inBrowser.pdf).equals(Buffer.from(await renderInBrowser(document, { maxPages: 5 })))).toBe(true)
+      expect(inBrowser.digest).toBe(`sha256:${createHash('sha256').update(inBrowser.pdf).digest('hex')}`)
     },
     TIMEOUT,
   )

@@ -58,6 +58,7 @@ export const EN = {
   'kind.section': 'Section',
   'kind.table': 'Table',
   'kind.chart': 'Chart',
+  'kind.signingPlace': 'Signing place',
   'kind.pageBreak': 'Page break',
   'kind.keepTogether': 'Keep together',
   'kind.tableColumn': 'Column',
@@ -106,6 +107,7 @@ export const EN = {
   'default.chartCount': 'Count',
   'default.chartSum': 'Sum',
   'default.chartNoCategory': 'None',
+  'default.signingCaption': 'Signature',
 
   // The images a person adds, and the report's own, listed in its
   // properties (0033). A reason follows `images.refused`'s colon.

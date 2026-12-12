@@ -29,6 +29,7 @@ import { COMPONENT_KINDS, IMAGE_FITS, IMAGE_SOURCE_KINDS, QR_ERROR_CORRECTION } 
 import type { Border, ColumnSlot, Component, ComponentBase, ComponentKind, ImageSource, ImageSourceKind, Width } from './components.js'
 import type { RegionName } from './definition.js'
 import { MAX_COLUMNS, MAX_NESTING_DEPTH, MAX_REGION_COMPONENTS, MIN_COLUMNS } from './limits.js'
+import { readSigningPlace, SIGNING_PLACE_REQUIRED } from './validate-signing-place.js'
 import { squareRoom } from './page.js'
 import { at } from './pointer.js'
 import { COLOR } from './syntax.js'
@@ -255,6 +256,14 @@ const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind
     optional: CHART_OPTIONAL,
     flowOnly: true,
     read: (c, o, path, scope, base) => readChart(c, o, path, scope.region, base),
+  },
+  signingPlace: {
+    required: SIGNING_PLACE_REQUIRED,
+    read: (c, o, path, scope, base) =>
+      readSigningPlace(c, o, path, scope.region, base, {
+        width: sized(c, o.width, at(path, 'width'), 'width', 'this signing place'),
+        height: sized(c, o.height, at(path, 'height'), 'height', 'this signing place'),
+      }),
   },
   pageBreak: {
     required: [],

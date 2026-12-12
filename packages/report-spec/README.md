@@ -599,6 +599,44 @@ What they do not check:
   fit its box, which the renderer reads once it has laid the chart out
   ([0058](../../docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).
 
+## A signing place
+
+A component, `signingPlace`, is a box where a signer's mark goes, with the
+report's own words under it
+([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+Its types and `SIGNING_MARKS` are `signing-place.ts`'s, and
+`validate-signing-place.ts` holds a place to them where it is written.
+
+```ts
+const place = {
+  id: 'tenant-signs', kind: 'signingPlace', signer: 'tenant', mark: 'signature', width: 180, height: 36,
+  caption: [{ kind: 'text', text: 'Tenant' }],
+}
+```
+
+- **Its signer** is a role, a field key such as `tenant`, which a host
+  maps to a person when it sends; a person's name or address is never in
+  a report.
+- **Its mark** is `signature` or `date`, one tab each: a signature and its
+  date stand side by side in columns.
+- **Its box** is `width` and `height` in points, each at least
+  `MIN_SIGNING_PLACE` and within the printable area, as a rectangle's.
+- **Its caption** is literal text, fields and parameters, one run at
+  least, none set below or above the line, translated as every word is: an
+  expression, an aggregate or a page number is `not-one-of`.
+- **Where it stands**: where it prints once, in the body, the report
+  header and the summary, and in columns, sections and keep-together
+  blocks there. In the page header, the page footer or page 1's own header
+  it is `misplaced-signing-place`, and in a report that carries an
+  e-invoice, of either kind, every place is `signing-place-in-e-invoice`:
+  an invoice is signed by none of its parties.
+- **How many**: at most `MAX_SIGNING_PLACES` in a report, counting those
+  inside containers; each place past it is `too-many`.
+
+Both bounds are chosen, and say so: nothing here measures the room a
+signing service's tab needs. Where a place lands on the page is the
+renderer's to say, once it has drawn it.
+
 ## A report in several languages
 
 A report is written in its own `locale`, and may declare `translations`:

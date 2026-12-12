@@ -108,6 +108,7 @@ const NAMED_AFTER: { readonly [K in ComponentKind]: string } = {
   section: 'section',
   table: 'table',
   chart: 'chart',
+  signingPlace: 'signing-place',
   pageBreak: 'page-break',
   keepTogether: 'keep-together',
 }

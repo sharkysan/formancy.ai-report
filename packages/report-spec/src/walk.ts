@@ -39,6 +39,7 @@ const CHILDREN: { readonly [K in ComponentKind]: (component: Extract<Component, 
   section: (component) => [['/components', component.components]],
   table: () => NONE,
   chart: () => NONE,
+  signingPlace: () => NONE,
   pageBreak: () => NONE,
   keepTogether: (component) => [['/components', component.components]],
 }
