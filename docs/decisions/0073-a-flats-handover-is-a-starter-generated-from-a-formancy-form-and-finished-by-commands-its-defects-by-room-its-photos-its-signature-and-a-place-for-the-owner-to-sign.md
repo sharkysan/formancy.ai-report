@@ -27,9 +27,10 @@
     photo taken out, the rename declared by `renamedFrom`; each
     submission's answers to its own version's keys, the first holding
     more than fifteen defects out of the order of their references; the
-    photos' stored bytes to two PNGs of 64 by 48 and 48 by 64 pixels and
-    a JPEG of 48 by 32, upright, carrying an Exif GPS block and an XMP
-    packet, each of its stored size; and the mark's points to whole
+    photos' stored bytes, read by report-spec's `imageHeader`, to two PNGs
+    of 64 by 48 and 48 by 64 pixels and a JPEG of 48 by 32 that names no
+    turn, carrying an Exif GPS block and an XMP packet, each of its
+    stored size; and the mark's points to whole
     numbers inside its 600 by 200 box. That both versions are valid to
     the pinned `@formancy/spec`, and differ by the rename and the photo
     as `diffSchemas` reads them, is held in report-forms, which depends
@@ -44,7 +45,8 @@
     or typed; and the version-1 submission read through the bridge, the
     corpus's `handoverFile` handing over the photos, its `data` the
     starter's exactly and its `images` the corpus's `HANDOVER_IMAGES`,
-    the mark's SVG and each photo's digest, media type and bytes.
+    the mark's SVG and each photo's digest, media type and bytes. The
+    starter's locale is `de-CH` and it declares no translation.
   - **The starter.** report-corpus's `src/starters/flat-handover.test.ts`:
     the table sorted by reference and grouped by room, each heading kept
     with two rows; the title and the flat in page 1's own header, and a
@@ -57,7 +59,9 @@
     starters by id, the handover last; `logo.test.ts` holds it among the
     reports that are no firm's letter and declare no mark;
     `report-size.test.ts` holds it to `MAX_REPORT_BYTES` and `MAX_WORDS`
-    with every starter.
+    with every starter. That the bytes are what the bridge hands over is
+    report-forms' to hold (below). `starters.test.ts` also holds every
+    starter titled as its report is, the handover "Wohnungsübergabe".
   - **On the PDF (0003).** report-render-pdf's `src/flat-handover.test.ts`,
     seven cases: every defect once by the corpus's `verify`, each row
     known by its reference, under its room's heading, the rooms in the
@@ -71,12 +75,16 @@
     it; the three photos as image objects at the boxes `contain` gives
     them, 64 by 48 and 48 by 64 as FlateDecode and 48 by 32 as
     DCTDecode, the JPEG's stream the bridge's bytes with no APP1 segment,
-    no GPS and no XMP in it (`readPdfObjects`), under "Fotos: 3"; the
-    owner's two places, reported by `renderPdfWithPlaces`, held to their
-    rules and captions by `placeProblems` on the last page, under the
-    mark; and a typed signature printing the name and no drawing, and a
-    submission of two photos printing two, the next line within a tenth
-    of a photo's box of their foot. `pictures.test.ts`, `pdfa-2b.test.ts`
+    no GPS and no XMP in it (`readPdfObjects`), every photo's top below
+    the line "Fotos: 3" on their page; the owner's two places, reported
+    by `renderPdfWithPlaces`, held to their rules and captions by
+    `placeProblems` on the last page, the tenant's mark held to that page
+    before the places are held under it; and a typed signature printing
+    the name and no drawing, and the starter's data edited to two photos
+    -- its count 2 and its third photo null, as the bridge reads a
+    handover of two -- printing two, the next line within a tenth of a
+    photo's box of their foot. Both variants are data edited in the test,
+    not submissions read through the bridge. `pictures.test.ts`, `pdfa-2b.test.ts`
     and `languages.test.ts` take it as they take every starter; its
     picture, page 2, is `docs/images/starter-flat-handover.png`.
   - **The review, on the PDF.** report-forms' `src/review-pdf.test.ts`: a
@@ -87,10 +95,16 @@
     photo's item `field.added`, blocking nothing and offering nothing;
     the blocking items' first resolutions applied as one `batch` against
     the review's `reportHash`, the review then `review` with the photo's
-    item alone; the same handover printed, its rooms in version 2's
-    words, "Fotos: 2" and one page, by `verify`, its manifest naming
-    version 2; a version-1 handover still reading the starter's detail;
-    and one undo back to the review's `reportHash`.
+    item alone; the same handover printed, its rooms read from `space`,
+    "Fotos: 2" and one page, by `verify`, each room's heading a group
+    row its table check holds, its manifest naming version 2. Both
+    versions label the room alike, so the printed words do not show the
+    version: that the handover prints at all once the rename is followed
+    does. A defect's own photo, which version 2 collects, is asked of no
+    host by `filesToRead`, which names the two overview photos alone,
+    and the page holds two images. Then a version-1 handover still
+    reading the starter's detail, and one undo back to the review's
+    `reportHash`.
   - **The builders and the Studio.** The Studio's
     `src/starters/starters.test.ts` and `src/studio.test.tsx` hold the
     picker's labels, "Flat handover" last before Blank;
@@ -133,8 +147,7 @@
       stroke written wider, the bridge's images no longer the corpus's;
       with the commands' keep made three, the hash case;
     - `review-pdf.test.ts` with the rename undeclared, the room's item
-      read as removed; and before the photos in columns were stated,
-      the corpus's expectation reading no image there;
+      read as removed;
     - the renderer's `flat-handover.test.ts` with the starter broken six
       ways at once -- the keep one row, the sort taken out, one point of
       the mark moved, the JPEG's written bytes the stored ones, one place
@@ -150,6 +163,21 @@
     - the Studio's picker test without "Flat handover"; and
       `scripts/samples.test.mjs`'s case before `holdingsOf` named places
       to sign.
+  - **Seen failing after review, on 12 December 2026**, each before the
+    code it holds or with it broken and put back:
+    - report-corpus's `fixture.test.ts`, an image in a column, a framed
+      section and a kept block, before `flatten` opened columns and
+      sections: one image expected of four; and a spacer and a rule in a
+      column or a section turning the empty-page check off, once it did;
+    - the corpus's form test with a PNG made 64 by 40, and with the
+      JPEG's orientation made 6, which the earlier case passed;
+    - the renderer's photo case with "Fotos: 3" moved under the photos,
+      each photo's top above that line, and its places' case with the
+      tenant's mark moved to page 1, the mark's page 1 where the places
+      stand on 2;
+    - report-forms' `starter.test.ts` with the starter given an empty
+      English translation;
+    - `starters.test.ts` with the handover titled "Flat handover".
 
 ## Context
 
@@ -275,17 +303,28 @@ it says why. Each is held by the test it names.
   refused, the e-invoices and the starters that mark a place, rather
   than listing them, and `samples/` gives the writer's sentence in place
   of the file.
-- **Two copies of the expectation, put back in step.** report-render-pdf's
-  test copy of the corpus's expectation (`src/testing/documents.ts`) did
-  not give a photo fitted by `contain` the size it is drawn at, which the
-  corpus's has since 0070; the handover's photos found it, and it now
-  reads the image's header as the corpus's does. The corpus exports
-  `regionsOn`, which held the headers of 0060's starters within it alone.
-- **The photos in columns are stated in the review's case.** The corpus's
-  `expectation` flattens a block kept together and no columns, so it
-  expects no image in the photos' columns; `review-pdf.test.ts` states
-  the images from the document with its columns lifted, as the renderer's
-  test copy does, and the corpus's reading is left as it is.
+- **One reading of what a container holds.** The corpus's `expectation`
+  read the blocks of a block kept together and of no column or section,
+  so it expected no image in the photos' columns, and a PDF that left
+  them out would have passed. report-render-pdf's test copy of it
+  (`src/testing/documents.ts`) opened both, with an `imagesOf` of its
+  own that did not give a photo fitted by `contain` the size it is drawn
+  at. The corpus's `flatten` now opens every keep-together block,
+  section and column, and its `imagesOf` expects an image wherever the
+  document places one (`fixture.test.ts`); both are exported, and the
+  renderer's copy takes them rather than its own, keeping only its keys
+  and its empty pages. No fixture or starter but the handover places an
+  image, a table, a kept block or a region's line in a column or a
+  section, so no other expectation came to hold more.
+- **The empty-page check stays on the body's flow.** Read through the
+  wider `flatten`, a spacer or a rule in a column would have turned
+  `noEmptyPages` off for the four starters that hold one -- the service
+  inspection, the euro invoice, the e-invoice and the XRechnung -- and
+  for the chart fixture in columns, whose PDFs print no empty page. The
+  check reads the body and its kept blocks as it did, so that it stays
+  on where it held (`fixture.test.ts`).
+- **The corpus exports `regionsOn`**, which held the headers of 0060's
+  starters within it alone.
 - **`HANDOVER_FINISH` is typed by report-core's `StepDescriptor`**,
   imported for its type alone from a devDependency the corpus held
   already; its build writes the type into its declarations, and nothing

@@ -3382,7 +3382,7 @@
       ]
     },
     "0073": {
-      "reviewed": "sha256:7b4d19989ff660288dc1fff31e654a8c4371362b448376d6996345ca4cb58530",
+      "reviewed": "sha256:a35df445133546b3b6b89b73bcd1589242f032df1885d0418ae46971e1bd6c5b",
       "limitations": [
         {
           "area": "builders",
@@ -3396,13 +3396,23 @@
         },
         {
           "area": "rendering",
-          "says": "The handover’s room prints in each group’s heading and again on each row, as the generator wrote its table, and a defect’s own photo, which the form’s second version collects, prints nowhere, since no component prints a row’s image (0070).",
+          "says": "The handover’s room prints in each group’s heading and again on each row, as the generator wrote its table.",
           "heldBy": "packages/report-render-pdf/src/flat-handover.test.ts"
         },
         {
+          "area": "rendering",
+          "says": "A defect’s own photo, which the form’s second version collects, is neither asked of the host nor printed, since no component prints a row’s image (0070): a reviewed version-2 handover prints its two overview photos alone.",
+          "heldBy": "packages/report-forms/src/review-pdf.test.ts"
+        },
+        {
           "area": "release",
-          "says": "The handover’s flat, address, people and defects are invented, its photos are made in code and show nothing of a flat, and it declares no translation, so the form’s English labels print in no render of it.",
+          "says": "The handover’s flat, address, people and defects are invented, and its photos are made in code and show nothing of a flat.",
           "heldBy": "packages/report-corpus/src/forms/flat-handover.test.ts"
+        },
+        {
+          "area": "release",
+          "says": "The handover declares no translation, so the form’s English labels print in no render of it.",
+          "heldBy": "packages/report-forms/src/starter.test.ts"
         }
       ]
     },

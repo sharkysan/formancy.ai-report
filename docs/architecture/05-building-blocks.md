@@ -677,7 +677,15 @@ exported for the renderer's test of the flat handover's headers
 pixels scale to in its box, read by report-spec's `imageHeader`, as
 `drawn`, which `check-layout.ts` holds the page's image to, its box kept
 for the Word file's picture
-([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)).
+([0070](../decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md)),
+and expects an image wherever the document places one: `flatten`, the one
+reading of what a container holds, opens every keep-together block,
+section and column, and `imagesOf` reads the images through it, both
+exported for report-render-pdf's test copy of the expectation, which
+takes them rather than its own; the empty-page check alone reads the
+body and its kept blocks, so that a spacer in a column turns it off
+nowhere
+([0073](../decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
 `fixtures/kept-heading.ts`, `KEPT_HEADING_FIXTURES`, is kept apart from it
 too: a heading under one line at the top of the body and a run of two
 headings, each over a table longer than any plausible page holds, held
