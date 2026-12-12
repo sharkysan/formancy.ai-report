@@ -44,11 +44,12 @@
     body; a message quoting the value failed the five bounds; an astral
     character counted as three bytes of UTF-8 failed the body's; and an
     empty Sign Here list written failed the recipients'.
-  - **After a review, 12 December 2026.** Fifteen cases were added and
-    watched failing against the writer as first built, each for its own
-    reason: a box past its page's right edge, past its foot, at a
-    thousand million million points, on a page of no width, and of a
-    width of no number were written; a place with no box, a place that is
+  - **After a review, 12 December 2026.** Fourteen cases were added and
+    one changed, a signer given for no role now under a key of the host's
+    own, and the fifteen watched failing against the writer as first
+    built, each for its own reason: a box past its page's right edge, past
+    its foot, at a thousand million million points, on a page of no width,
+    and a box of a width of no number were written; a place with no box, a place that is
     `null`, `signers: null`, a PDF that is a plain array and places that
     are no array threw a `TypeError`, not a `SigningRefusal`; a digest
     that is no string was refused as `other-pdf` rather than
@@ -65,7 +66,7 @@
     failed to compile, the table lacking it. A place whose mark is
     `toString` is refused as `invalid-place`, and threw a `TypeError` with
     the table read without asking for its own key. Each case passed after
-    the change, with the 45 before it. A render that is `null`, added for
+    the change, as did every case before it. A render that is `null`, added for
     the one branch coverage found unreached, is refused as
     `invalid-render`, and threw a `TypeError` with that check taken out.
   - **The API's shapes.** `src/openapi.test.ts` holds the excerpt's
