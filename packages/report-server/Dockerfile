@@ -13,10 +13,11 @@
 # ---------------------------------------------------------------- build stage
 # Node 26 (SV-Q5), whose permission model has the network scope the
 # renderer's workers will run under, at the digest of the multi-platform
-# index of the tag, read with `docker buildx imagetools inspect` on
-# 2026-10-22. The packages' own floor stays Node 22.13 (0004): this is the
-# image's Node, not theirs.
-FROM node:26.12.1-alpine3.24@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS build
+# index of the tag: 26.15.0, the newest 26 and a security release, on
+# Alpine 3.25, the digest read from the registry's Docker-Content-Digest for
+# the tag on 2026-12-13. The packages' own floor stays Node 22.13 (0004):
+# this is the image's Node, not theirs.
+FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 WORKDIR /repo
 
 # Node 25 and later ship no corepack, so pnpm is installed by npm, at the
@@ -60,7 +61,7 @@ RUN pnpm --filter-prod @formancy/report-server... build && node scripts/sync-lic
 RUN pnpm --filter @formancy/report-server --prod deploy /app
 
 # -------------------------------------------------------------- runtime stage
-FROM node:26.12.1-alpine3.24@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS runtime
+FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime
 WORKDIR /app
 
 # Root's, and only readable to the user the server runs as, where Data's
