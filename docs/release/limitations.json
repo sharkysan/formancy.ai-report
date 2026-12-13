@@ -4407,12 +4407,26 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names nothing for an EPC QR code, a QR code or a signing place moved, resized, framed, captioned, styled or shown on a condition, a condition that hides a code among them, though a code taken away is named; nothing for a signing place put in, duplicated or taken away while its role stays asked; and nothing for the order an e-invoice's lines print in or how their columns look.",
+          "says": "`reachChanges` compares, of a signing place, only who is asked -- to sign or to date -- and on what condition: not which of a role's places is which, so a role's place to sign and its place to date may exchange their marks, nor a place to date put in or taken away beside a signature that prints on the same condition, and no caption, so one may name a person otherwise.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",
-          "says": "`reachChanges` takes a QR code for a payment unless its content is literal text whose first line, white space and case aside, is neither `BCD` nor `SPC`: one that reads a field, a parameter, an expression or an aggregate, a link to an order among them, and a literal ticket or label that opens with either tag, cannot be put in, taken away or changed by a model's change.",
+          "says": "`reachChanges` names every QR code put in, taken away, given other content or another condition, a link's among them: a model's change can neither add nor edit any QR code, and a person makes such a change themselves.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` finds an account the words of a report that pays print only as a token that passes the IBAN check digits in literal text: not one read from a field or a parameter, which the format does not mark as an account, nor one split by a run that reads the data, assembled by an expression or written with other separators than single spaces.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares no amount printed outside an e-invoice that no payment reads, and no picture: an image asset, a header's image field or an SVG may depict a code, and nothing compares what it shows."
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` names nothing for a code or a place moved, resized or styled where it prints as it did, nor for a column's format, header or width, which change no line of an e-invoice; it names another order of the lines, a table's group or sort or the report's locale, as the e-invoice changed.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {

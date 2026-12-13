@@ -716,29 +716,47 @@ puts in -- and leaves who may change whom a bill pays to the host ([0039](../dec
 
 What an edit changes of whom a payment reaches, or of whom a signature is
 asked, is decided once, by comparing the report it found with the report
-it left: report-core's `reachChanges` names the payment part and the
-e-invoice, each compared whole and by value, since an edit hands back the
-validator's copy; an EPC QR code put in, duplicated or taken away, or one
-whose payment terms changed, the members its payload encodes, which
-`EPC_MEMBERS` names by their type, report-spec's `EpcPayloadFields`; and
-a QR code put in, taken away or given other content, unless its content,
-before and after, is literal text whose first line, read as leniently as
-a scanner might, is neither `BCD` nor `SPC`: report-spec does not refuse
-an EPC or a Swiss payload in a plain QR code, so one that may print one
-is a payment ([§11.2](11-risks-and-debt.md)). A payment is reached
-through what it reads as well: an aggregate its members read, to the end
-of the chain, declared otherwise, and, for the e-invoice and every
-payment that asks for its totals, the value a column its lines are read
-from prints them by; the lines' order and how their columns look change
-no line and no total. Of a signature, it names a signing place that asks
-another role, which a host maps to a person (0071), and a role the
-report asks to sign for the first time or no longer asks. It names each
-by its part, its id or its role and never quotes a value, and names
-nothing for a code or a place moved, resized, framed, captioned or shown
-on a condition, or for a signing place put in, duplicated or taken away
-while its role stays asked. A model's proposed change refuses every step
-it names and says those steps first; a person's own edit is never
-refused by it
+it left: report-core's `reachChanges`, by value throughout, since an edit
+hands back the validator's copy. A component's effective condition is
+what keeps it from printing: the page header on page 1 where page 1 has
+a header of its own, the page footer on the last page where a QR-bill's
+slip stands there, then the condition of each container that holds it
+and its own; nothing else leaves a component out (`reach-held.ts`). It
+names the payment part and the e-invoice's block, each compared whole;
+the e-invoice for another value a column its lines are read from prints
+them by, another order of its lines -- its table's group, its sort, or
+the locale its text is sorted in -- and another total its page prints,
+by what the compiler says reads `invoice`, `vatBasis` or `vatAmount`,
+printed otherwise, again, nowhere or under another condition, though a
+column's format, header and width change no line; an EPC QR code put
+in, duplicated or taken away, or one whose payment terms, the members
+its payload encodes, which `EPC_MEMBERS` names by their type,
+report-spec's `EpcPayloadFields`, or whose effective condition changed;
+every QR code put in, taken away, given other content or another
+effective condition, since report-spec does not refuse a payment's
+payload in one and no list of what a scanner pays from is complete
+([§11.2](11-risks-and-debt.md)); and, in a report that carries a payment
+part, an e-invoice or an EPC QR code, another set of accounts its
+literal words print, each a token that passes report-spec's
+`checkIbanCheckDigits` (`reach-accounts.ts`). A payment is reached
+through what it reads as well: an aggregate any of those reads, to the
+end of the chain, declared otherwise, and every payment that asks for
+the e-invoice's totals wherever the e-invoice is reached
+(`reach-reads.ts`). Of a signature, it names a signing place that asks
+another role, which a host maps to a person (0071), and a role whose
+places' effective conditions, or whose signing places' alone, are
+another set, a role the report asks for the first time or no longer
+asks among them. It names each by its part, its id or its role and
+never quotes a value, and names nothing for a code moved, resized or
+restyled where it prints as it did, or for a place to date put in
+beside a signature that prints on the same condition, a place
+duplicated, or one taken away while its role stays asked as it was.
+Which of a role's places is which, a caption, an amount no payment
+reads and a picture that depicts a code are not compared
+([§11.2](11-risks-and-debt.md)). A model's proposed change, which the
+pull requests after the first are to build, is to refuse every step it
+names and say those steps first; a person's own edit is never refused by
+it
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 
 ## 8.12 Who is asking, and what they may do

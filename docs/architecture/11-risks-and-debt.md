@@ -1047,15 +1047,35 @@ A QR code prints what its content says, and report-spec does not refuse
 a payment's payload there: content that opens with `BCD` is an EPC QR
 code a banking app pays from, and with `SPC` a Swiss QR code, held to
 neither the EPC's rules (0025) nor SIX's (0022) and warned of by no
-diagnostic. report-core's `reachChanges` treats a QR code that may carry
-one -- any content but literal text whose first line is neither tag --
-as a payment, so that a model's proposed change, planned and not built,
-cannot put one in, take one away or change what one encodes; a person's
-own edit can
+diagnostic, and other schemes pay from other tags or none, a bank's
+payment link among them. No list of them is complete, so report-core's
+`reachChanges` treats every QR code as a payment: a model's proposed
+change, planned and not built, is to put none in, take none away, change
+none's content and move none where it prints otherwise, a link's among
+them, and is to send no QR code's content; a person's own edit can do
+each
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 A later record may make a payment code come only from the components
-that hold it to its rules, the QR-bill and the EPC QR code, and refuse a
-payment's payload in a plain QR code; none does yet.
+that hold it to their rules, the QR-bill and the EPC QR code, and refuse
+a payment's payload in a plain QR code; none does yet.
+
+### What a model's change is not held to
+
+`reachChanges` compares what a payment or a signature rests on where the
+format says so, and nothing else, so a model's proposed change, planned
+and not built, is held to that alone and leaves the rest to the person
+who reviews it (0095). Of a signing place, who is asked -- to sign or to
+date -- and on what condition is compared; which of a role's places is
+which is not, so a role's place to sign and its place to date may
+exchange their marks, and no caption is, so one may name a person
+otherwise. Of the words, an account they print in a report that pays is
+compared where it is a token that passes the IBAN check digits; one read
+from a field or a parameter, which the format does not mark as an
+account, split by a run that reads the data, assembled by an expression
+or written with other separators is not. An amount printed outside an
+e-invoice that no payment reads is the page's, a quotation's total among
+them. And an image asset, a header's image field or an SVG could depict
+a code, and nothing compares what one shows.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 

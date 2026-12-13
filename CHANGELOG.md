@@ -15,32 +15,47 @@ reaches or of whom a signature is asked**
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `reachChanges(before, after)` compares the report an edit found with the
 report it left and names, by its part, its id or its role and never by a
-value, the payment part or the e-invoice where either changed at all, an
-EPC QR code put in, duplicated or taken away, one whose payment terms
-changed, and a QR code put in, taken away or given other content unless
-its content, before and after, is literal text that opens with neither
-`BCD` nor `SPC`, the service tags an EPC and a Swiss payload open with,
-since report-spec does not refuse a payment's payload in a plain QR code.
-A payment is named too where what it reads changes: an aggregate its
-amount or its texts read, to the end of the chain, declared otherwise,
-and the columns the e-invoice's lines are read from, which the e-invoice
-and every payment that asks for its totals are named for. And it names a
-signing place that asks another role, and a role the report asks to sign
-for the first time or no longer asks, by its key. `EPC_MEMBERS` says
-which of an EPC QR code's members are its payment terms, the ones its
-payload encodes, and which only place it. It is the first part of
-changes described in words, which the owner accepted on 13 December
-2026: a model's proposed change will refuse every step this names and
-say those steps first, so that a change asked for in words can never
-redirect a payment or a signature, and the rule is decided once, here,
-for every reader of a proposal. Nothing calls it yet, and nothing your
-application or an agent sends changes. What it does not name: a code or
-a place moved, resized, framed, captioned, styled or shown on a
-condition, a condition that hides a code among them; the order the
-e-invoice's lines print in and how their columns look, which change no
-line and no total; a signing place put in, duplicated or taken away
-while its role stays asked; and a parameter's default or a field's
-contract a payment reads, which no change may edit.
+value, the payment part or the e-invoice's block where either changed at
+all; an EPC QR code put in, duplicated or taken away, one whose payment
+terms changed, or one that now prints, or not, on another condition --
+its own, a container's, or the page header or footer that leaves it off
+page 1 or the last page; and every QR code put in, taken away, given
+other content or another condition, a link's among them, since
+report-spec does not refuse a payment's payload in a plain QR code and
+no list of what a scanner pays from is complete. It names the e-invoice
+for another value or another order of the lines it is read from -- a
+column's value, the table's group or sort, or the locale its text is
+sorted in -- and for a total its page prints otherwise, again, nowhere
+or on another condition; a payment where an aggregate it reads, to the
+end of the chain, is declared otherwise; and, in a report that carries
+a payment part, an e-invoice or an EPC QR code, another set of accounts
+the components' words print, each a token that passes the IBAN check
+digits, so that `IBAN: ` followed by another account where an invoice
+prints its own is named. And it names a signing place that asks another
+role, and a role, by its key, asked or asked to sign on another set of
+conditions: a condition put on its place, the place moved into a section
+that prints on one, its mark changed to a date, a role asked for the
+first time or no longer. `EPC_MEMBERS` says which of an EPC QR code's
+members are its payment terms, the ones its payload encodes, and which
+only place it. `@formancy/report-spec` exports `checkIbanCheckDigits`,
+the IBAN check digits the QR-bill and the EPC QR code are held to, so
+that the accounts the words print are found by that rule and no second
+one. It is the first part of changes described in words, which the
+owner accepted on 13 December 2026: a model's proposed change will
+refuse every step this names and say those steps first, the rule
+decided once, here, for every reader of a proposal. Nothing calls it
+yet, and nothing your application or an agent sends changes. What it
+does not name, and so what a reviewer of such a change still has to
+look at: which of a role's places is which, a place to date put in or
+taken away beside a signature that prints on the same condition, and
+every caption, one naming a person among them; an account read from a
+field or a parameter, split by a run that reads the data or written
+otherwise than in single-space groups; an amount printed outside an
+e-invoice that no payment reads; an image or an SVG that depicts a
+code; a code or a place moved, resized or styled where it prints as it
+did; a column's format, header and width, which change no line; and a
+parameter's default or a field's contract a payment reads, which no
+change may edit.
 
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**

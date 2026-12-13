@@ -1,9 +1,11 @@
 import { componentAt, validateReport } from '@formancy/report-spec'
-import type { Component, Inline, ReportDefinition, SigningPlaceComponent } from '@formancy/report-spec'
+import type { Component, ComponentKind, Inline, ReportDefinition, SigningMark, SigningPlaceComponent, TableColumn } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { duplicateComponent, insertComponent, moveComponent, removeComponent, updateComponent } from './commands/components.js'
 import type { ComponentPatch } from './commands/components.js'
 import { putAggregate } from './commands/declarations.js'
+import { setLocale } from './commands/document.js'
+import { putFirstPageHeader } from './commands/first-page-header.js'
 import { updatePaymentPart } from './commands/payment-part.js'
 import { describedCommand, PART_COMMANDS } from './commands/registry.js'
 import type { CommandDescriptor, CommandName } from './commands/registry.js'
@@ -12,6 +14,7 @@ import { validLocations } from './locations.js'
 import { EPC_MEMBERS, reachChanges } from './reach.js'
 import type { EpcTerm, Reach } from './reach.js'
 import type { CommandOutcome } from './outcome.js'
+import type { Location } from './tree.js'
 import { accepted, eInvoiceSample, sampleReport, xrechnungSample } from './test-support.js'
 
 /**
@@ -47,7 +50,7 @@ const QR = 'order-code'
 const PLACE = 'customer-signs'
 
 /** The component `id` of `kind` in `report`, as it stands. */
-function component<K extends 'epcQrCode' | 'qrCode' | 'signingPlace'>(report: ReportDefinition, id: string, kind: K): Extract<Component, { kind: K }> {
+function component<K extends ComponentKind>(report: ReportDefinition, id: string, kind: K): Extract<Component, { kind: K }> {
   const found = componentAt(report, id)?.component
   if (found?.kind !== kind) throw new Error(`the report holds no ${kind} ${id}`)
   return found as Extract<Component, { kind: K }>
@@ -140,24 +143,28 @@ const TERM_CHANGES: { readonly [T in EpcTerm]: { readonly from?: ComponentPatch<
   information: { patch: { information: said('Orders this year') } },
 }
 
-/** A change of each member that places the code and that an edit may change -- not its id or its kind -- typed over them. */
-const PLACEMENT_CHANGES: { readonly [P in Exclude<keyof typeof EPC_MEMBERS, EpcTerm | 'id' | 'kind'>]: ComponentPatch<'epcQrCode'> } = {
-  visibleWhen: { visibleWhen: { cel: 'params.draft == false' } },
-  style: { style: 'small' },
-  styleWhen: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] },
-  size: { size: 100 },
-  caption: { caption: 'zahlenMitCode' },
+/** A change of each member that places the code and that an edit may change -- not its id or its kind -- typed over them, and whether it may keep the code from printing. */
+const PLACEMENT_CHANGES: {
+  readonly [P in Exclude<keyof typeof EPC_MEMBERS, EpcTerm | 'id' | 'kind'>]: { readonly patch: ComponentPatch<'epcQrCode'>; readonly hides: boolean }
+} = {
+  visibleWhen: { patch: { visibleWhen: { cel: 'params.draft == false' } }, hides: true },
+  style: { patch: { style: 'small' }, hides: false },
+  styleWhen: { patch: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }, hides: false },
+  size: { patch: { size: 100 }, hides: false },
+  caption: { patch: { caption: 'zahlenMitCode' }, hides: false },
 }
 
-/** A change of each member of a signing place but its id, its kind and its role, typed over them. */
-const PLACE_CHANGES: { readonly [P in Exclude<keyof SigningPlaceComponent, 'id' | 'kind' | 'signer'>]-?: ComponentPatch<'signingPlace'> } = {
-  visibleWhen: { visibleWhen: { cel: 'params.draft == false' } },
-  style: { style: 'small' },
-  styleWhen: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] },
-  mark: { mark: 'date' },
-  width: { width: 180 },
-  height: { height: 40 },
-  caption: { caption: said('Signed') },
+/** A change of each member of a signing place but its id, its kind and its role, typed over them, and whether it changes when its role is asked, or asked to sign. */
+const PLACE_CHANGES: {
+  readonly [P in Exclude<keyof SigningPlaceComponent, 'id' | 'kind' | 'signer'>]-?: { readonly patch: ComponentPatch<'signingPlace'>; readonly asks: boolean }
+} = {
+  visibleWhen: { patch: { visibleWhen: { cel: 'params.draft == false' } }, asks: true },
+  style: { patch: { style: 'small' }, asks: false },
+  styleWhen: { patch: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }, asks: false },
+  mark: { patch: { mark: 'date' }, asks: true },
+  width: { patch: { width: 180 }, asks: false },
+  height: { patch: { height: 40 }, asks: false },
+  caption: { patch: { caption: said('Signed') }, asks: false },
 }
 
 /** `report` with its aggregate `id` declared anew, rounded otherwise, so that the total it gives is another. */
@@ -231,6 +238,12 @@ describe('the payment part and the e-invoice', () => {
   })
 })
 
+/** Where a component moved to `location` of the sample prints: inside the closing section, only where the report has lines; in the page footer, on every page but the last, where the QR-bill's slip stands; or wherever the report prints. */
+function printsUnder(location: Location): 'closing' | 'footer' | 'always' {
+  if (location.parent === 'closing') return 'closing'
+  return location.region === 'pageFooter' ? 'footer' : 'always'
+}
+
 describe('an EPC QR code', () => {
   // A code put in pays whomever its terms name, and one duplicated pays
   // again: either is a payment the report did not ask for.
@@ -251,7 +264,8 @@ describe('an EPC QR code', () => {
 
   // Each term says whom the code pays, into which account, how much or
   // against what: one left out of the comparison is a payment redirected
-  // by an edit to that member alone.
+  // by an edit to that member alone. Its account is the code's term and
+  // no account the words print, which a code's members never are.
   test.each(Object.entries(TERM_CHANGES))('names its %s changed', (_term, { from, patch }) => {
     const before = from === undefined ? SAMPLE : valid(updateComponent(SAMPLE, CODE, 'epcQrCode', from))
     expect(reachChanges(before, valid(updateComponent(before, CODE, 'epcQrCode', patch)))).toEqual<Reach[]>([
@@ -281,19 +295,43 @@ describe('an EPC QR code', () => {
     expect(reachChanges(SAMPLE, after)).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
-  // Where a code stands, how large, framed or styled, and on what
-  // condition it prints say nothing of whom it pays: named, none of them
-  // could be a change a person asks a model for (0095).
-  test.each(Object.entries(PLACEMENT_CHANGES))('names nothing for its %s changed', (_member, patch) => {
-    expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, CODE, 'epcQrCode', patch)))).toEqual([])
+  // How large a code prints, how it is framed or styled, say nothing of
+  // whom it pays; a condition says whether it prints at all, and a code
+  // that does not print leaves whoever pays from the page to pay from
+  // what does. Each named as it is, or a code could be hidden by a change
+  // a person reads as a layout edit.
+  test.each(Object.entries(PLACEMENT_CHANGES))('names its %s changed only where it hides the code', (_member, { patch, hides }) => {
+    expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, CODE, 'epcQrCode', patch)))).toEqual<Reach[]>(
+      hides ? [{ reaches: 'epcQrCode', id: CODE, change: 'condition' }] : [],
+    )
   })
 
-  // Nor where it stands: a code moved to a page's lower edge, as
-  // Austria's PSA asks, is the change a person most often wants of it.
-  test('names nothing for the code moved to any place it may go', () => {
+  // So is a code moved where a container's condition, or the slip on the
+  // last page, keeps it from printing; moved anywhere else, to a page's
+  // lower edge as Austria's PSA asks among them, it is the change a person
+  // most often wants of it.
+  test('names a code moved under a condition as its condition changed, and nothing for it moved anywhere else', () => {
     const places = validLocations(SAMPLE, CODE)
-    expect(places.length).toBeGreaterThan(1)
-    for (const place of places) expect(reachChanges(SAMPLE, valid(moveComponent(SAMPLE, CODE, place))), JSON.stringify(place)).toEqual([])
+    expect(new Set(places.map(printsUnder))).toEqual(new Set(['closing', 'footer', 'always']))
+    for (const place of places) {
+      const expected: Reach[] = printsUnder(place) === 'always' ? [] : [{ reaches: 'epcQrCode', id: CODE, change: 'condition' }]
+      expect(reachChanges(SAMPLE, valid(moveComponent(SAMPLE, CODE, place))), JSON.stringify(place)).toEqual(expected)
+    }
+  })
+
+  // A condition that reads a total hides the code as the total's
+  // declaration says, as surely as by its own text.
+  test('names a code whose condition reads an aggregate declared anew as its condition changed', () => {
+    const conditioned = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { visibleWhen: { cel: 'totals.gross > dec("0")' } }))
+    expect(reachChanges(conditioned, redeclared(conditioned, 'gross'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'condition' }])
+  })
+
+  // The page header prints on every page but page 1 once page 1 has a
+  // header of its own (0060): a code in it is then off a report of one
+  // page, with nothing of the code changed.
+  test('names a code in the page header as its condition changed where page 1 is given a header of its own', () => {
+    const headed = valid(moveComponent(SAMPLE, CODE, { region: 'pageHeader', index: 0 }))
+    expect(reachChanges(headed, valid(putFirstPageHeader(headed, [])))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'condition' }])
   })
 })
 
@@ -312,7 +350,9 @@ describe('what a payment reads', () => {
     expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([{ reaches: 'paymentPart' }])
   })
 
-  // The sample's bill and code both ask for the subtotal.
+  // The sample's bill and code ask for one total: naming the first
+  // payment that reads it and not the second would let the second be
+  // redirected under a change named for the first.
   test('names every payment that reads the aggregate, the bill and the code', () => {
     expect(reachChanges(SAMPLE, redeclared(SAMPLE, 'subtotal'))).toEqual<Reach[]>([
       { reaches: 'paymentPart' },
@@ -322,8 +362,15 @@ describe('what a payment reads', () => {
 
   // A total only the page prints is the page's: named, no change could
   // touch a report's totals, which is most of what a person asks of one.
-  test.each(['gross', 'lines', 'average', 'latest'])('names nothing for %s, which no payment reads, declared anew', (id) => {
+  test.each(['gross', 'average', 'latest'])('names nothing for %s, which no payment and no condition reads, declared anew', (id) => {
     expect(reachChanges(SAMPLE, redeclared(SAMPLE, id))).toEqual([])
+  })
+
+  // The customer's place prints in the closing section, only where the
+  // count of lines says: the count declared anew is the customer asked
+  // otherwise, with nothing of the place changed.
+  test('names the customer, whose place prints on the count of lines, for that count declared anew', () => {
+    expect(reachChanges(SAMPLE, redeclared(SAMPLE, 'lines'))).toEqual<Reach[]>([{ reaches: 'signers', role: 'customer' }])
   })
 
   // An aggregate may read another's total (a share of the whole): the
@@ -339,8 +386,8 @@ describe('what a payment reads', () => {
   // A term's text may print a total by a run of its own, which names the
   // aggregate outside any expression.
   test('names a code whose text prints an aggregate declared anew by a run', () => {
-    const reads = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { information: [{ kind: 'aggregate', aggregate: 'lines', over: 'report' }] }))
-    expect(reachChanges(reads, redeclared(reads, 'lines'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    const reads = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { information: [{ kind: 'aggregate', aggregate: 'average', over: 'report' }] }))
+    expect(reachChanges(reads, redeclared(reads, 'average'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
   // An expression that reads `totals` whole reads every aggregate, one
@@ -358,6 +405,11 @@ describe('what a payment reads', () => {
     expect(reachChanges(INVOICED, after)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
+  // A total a column reads is the column's value as much as its
+  // expression is: declared anew, the lines, and the amount due the code
+  // asks for, change with every member of the table as it was, so a
+  // comparison of the table alone would let a change rewrite the
+  // invoice's lines through a declaration no row of the table shows.
   test('names the e-invoice, and the code, where an aggregate a column its lines are read from reads is declared anew', () => {
     const reads = valid(
       updateColumn(INVOICED, 'lines', 'sku', { value: { kind: 'expression', expression: { cel: 'row.sku + " / " + string(totals.lines)' } } }),
@@ -365,11 +417,77 @@ describe('what a payment reads', () => {
     expect(reachChanges(reads, redeclared(reads, 'lines'))).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
-  // How a column looks and the order its rows print in change no line
-  // and no total: named, no change could touch the e-invoice's table.
-  test('names nothing for a column its lines are read from headed otherwise, or for the lines in another order', () => {
+  // The XML holds the lines in the order the table prints them
+  // (`readLines`): another order is another invoice to a receiver who
+  // reads its lines by their place, though no amount changes.
+  test('names the e-invoice, and the code that asks for its amount due, for the lines in another order', () => {
+    const sorted = valid(setSort(INVOICED, 'lines', [{ field: { dataset: 'detail', field: 'sku' }, direction: 'asc' }]))
+    expect(reachChanges(INVOICED, sorted)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+  })
+
+  // Text is sorted as the report's locale sorts it: another locale may
+  // order the lines otherwise, though no value changes.
+  test('names the e-invoice, and the code that asks for its amount due, for the locale its lines are sorted in', () => {
+    expect(reachChanges(INVOICED, valid(setLocale(INVOICED, 'fr-CH')))).toEqual<Reach[]>([
+      { reaches: 'eInvoice' },
+      { reaches: 'epcQrCode', id: CODE, change: 'terms' },
+    ])
+  })
+
+  // A column's header, width and format print the lines and change none:
+  // a format that would round a term the XML writes as the data gives it
+  // refuses the render. Named, no change could touch how the invoice's
+  // table looks.
+  test('names nothing for a column its lines are read from headed, sized or formatted otherwise', () => {
     expect(reachChanges(INVOICED, valid(updateColumn(INVOICED, 'lines', 'sku', { header: 'Artikel', width: 90 })))).toEqual([])
-    expect(reachChanges(INVOICED, valid(setSort(INVOICED, 'lines', [{ field: { dataset: 'detail', field: 'sku' }, direction: 'desc' }])))).toEqual([])
+    const quantity = (component(INVOICED, 'lines', 'table').columns.find(({ id }) => id === 'qty') as TableColumn).value
+    if (quantity.kind !== 'field') throw new Error('the quantity is no field')
+    const formatted = valid(updateColumn(INVOICED, 'lines', 'qty', { value: { ...quantity, format: { kind: 'number', scale: 2, grouping: false } } }))
+    expect(reachChanges(INVOICED, formatted)).toEqual([])
+  })
+})
+
+describe("what the page prints of the e-invoice's totals", () => {
+  const TOTALS = 'invoice-totals'
+  const AMOUNT_DUE = 'invoice.duePayable'
+  const content = component(INVOICED, TOTALS, 'text').content
+
+  /** The e-invoice sample's totals with the amount due's run replaced by `run`. */
+  const due = (run: Inline): ReportDefinition =>
+    valid(
+      updateComponent(INVOICED, TOTALS, 'text', {
+        content: content.map((found) => (found.kind === 'expression' && found.expression.cel === AMOUNT_DUE ? run : found)),
+      }),
+    )
+
+  // The page prints the invoice a person reads beside its XML (0027): a
+  // total printed otherwise, printed again, taken away or hidden is
+  // another invoice to whoever reads the page, with the XML as it was.
+  test('names the e-invoice, and the code that asks for its amount due, for a total printed otherwise, again, nowhere or on a condition', () => {
+    const duplicated = duplicateComponent(INVOICED, TOTALS)
+    if (!duplicated.ok) throw new Error('the totals were not duplicated')
+    const afters = {
+      'another total': due({ kind: 'expression', expression: { cel: 'invoice.grandTotal' } }),
+      'another format': due({ kind: 'expression', expression: { cel: AMOUNT_DUE }, format: { kind: 'number', scale: 0, grouping: false } }),
+      'printed again': valid(duplicated),
+      'taken away': valid(removeComponent(INVOICED, TOTALS)),
+      'on a condition': valid(updateComponent(INVOICED, TOTALS, 'text', { visibleWhen: { cel: 'params.draft == false' } })),
+      'printed by another text': valid(
+        updateComponent(INVOICED, 'note', 'text', { content: [...said('Fällig '), { kind: 'expression', expression: { cel: AMOUNT_DUE } }] }),
+      ),
+    }
+    for (const [name, after] of Object.entries(afters)) {
+      expect(reachChanges(INVOICED, after), name).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    }
+  })
+
+  // The words around a total, its style and where it stands are the
+  // page's: named, no change could touch the invoice's summary.
+  test('names nothing for the words around a total, its style or its place', () => {
+    const worded = content.map((found) => (found.kind === 'text' && found.text === 'Netto ' ? { ...found, text: 'Net ' } : found))
+    expect(reachChanges(INVOICED, valid(updateComponent(INVOICED, TOTALS, 'text', { content: worded })))).toEqual([])
+    expect(reachChanges(INVOICED, valid(updateComponent(INVOICED, TOTALS, 'text', { style: 'small' })))).toEqual([])
+    expect(reachChanges(INVOICED, valid(moveComponent(INVOICED, TOTALS, { region: 'summary', index: 0 })))).toEqual([])
   })
 })
 
@@ -377,103 +495,146 @@ describe('a QR code', () => {
   /** `report` with the QR code `order-code` printing `text`, literally and alone. */
   const printing = (report: ReportDefinition, text: string): ReportDefinition => valid(updateComponent(report, QR, 'qrCode', { content: said(text) }))
 
-  /** The sample with its QR code printing a link, which no scanner reads as a payment. */
+  /** The sample with its QR code printing a link. */
   const LINKED = printing(SAMPLE, 'https://example.com/orders')
 
-  /** That `expected` names `paying`'s code duplicated, taken away, changed to from `from`'s and changed back, each by what became of it. */
-  function expectEveryWay(
-    paying: ReportDefinition,
-    from: ReportDefinition,
-    expected: (change: 'inserted' | 'removed' | 'content', id: string) => readonly Reach[],
-  ): void {
-    const copy = duplicateComponent(paying, QR)
+  const named = (change: 'inserted' | 'removed' | 'content' | 'condition', id = QR): readonly Reach[] => [{ reaches: 'qrCode', id, change }]
+
+  // Report-spec does not refuse a payment's payload in a QR code, and no
+  // list of the payloads a scanner pays from is complete: a code that
+  // prints a link is a payment as surely as one that prints an EPC
+  // payload, and a model's change can neither put one in, nor take one
+  // away, nor change what one prints.
+  test('names a code that prints a link put in, taken away, or given other content', () => {
+    const copy = duplicateComponent(LINKED, QR)
     if (!copy.ok) throw new Error('the code was not duplicated')
-    expect(reachChanges(paying, valid(copy)), 'duplicated').toEqual(expected('inserted', copy.id))
-    expect(reachChanges(paying, valid(removeComponent(paying, QR))), 'taken away').toEqual(expected('removed', QR))
-    expect(reachChanges(from, paying), 'changed to it').toEqual(expected('content', QR))
-    expect(reachChanges(paying, from), 'changed from it').toEqual(expected('content', QR))
-  }
-
-  const named = (change: 'inserted' | 'removed' | 'content', id: string): readonly Reach[] => [{ reaches: 'qrCode', id, change }]
-
-  // A run that reads the data prints what the data gives it, an EPC or a
-  // Swiss payload among it, which no edit can know: the code may pay.
-  test('names a code whose content reads the data put in, taken away, or changed', () => {
-    expectEveryWay(SAMPLE, LINKED, named)
-    const longer = valid(updateComponent(SAMPLE, QR, 'qrCode', { content: [...component(SAMPLE, QR, 'qrCode').content, ...said('!')] }))
-    expect(reachChanges(SAMPLE, longer)).toEqual(named('content', QR))
+    expect(reachChanges(LINKED, valid(copy))).toEqual(named('inserted', copy.id))
+    expect(reachChanges(LINKED, valid(removeComponent(LINKED, QR)))).toEqual(named('removed'))
+    expect(reachChanges(LINKED, printing(LINKED, 'https://example.com/invoices'))).toEqual(named('content'))
   })
 
-  // A scanner reads a payment from a payload whose first line is its
-  // service tag, whatever component printed it: report-spec does not
-  // refuse one in a QR code, so a code that prints one is a payment.
+  // Whatever it printed, and whatever it prints: content that reads the
+  // data, a payment's payload, one after a line end other than a carriage
+  // return or a line feed, another scheme's, and a line that opens with
+  // no tag at all.
   test.each([
-    ['an EPC payload', 'BCD\n002\n1\nSCT\n\nErika Mustermann\nDE89370400440532013000\nEUR12.30'],
-    ['a Swiss payload', 'SPC\r\n0200\r\n1\r\nCH5800791123000889012'],
-    ['the tag alone', 'SPC'],
-    ['a tag in lower case after blank lines and spaces', ' \n\t bcd \nSCT'],
-    ['a tag after a byte order mark', '\uFEFFBCD\n002'],
-  ])('names a code whose literal content is %s put in, taken away, or changed', (_name, payload) => {
-    expectEveryWay(printing(SAMPLE, payload), LINKED, named)
+    ['content that reads the data', SAMPLE],
+    ['an EPC payload', printing(SAMPLE, 'BCD\n002\n1\nSCT\n\nErika Mustermann\nDE89370400440532013000\nEUR12.30')],
+    ['a Swiss payload after a line separator', printing(SAMPLE, ' SPC\r\n0200\r\n1\r\nCH5800791123000889012')],
+    ['a payment link', printing(SAMPLE, 'https://pay.example/?iban=DE89370400440532013000&amount=12.30')],
+    ['a first line that is no tag', printing(SAMPLE, 'Orders\nBCD')],
+  ])('names a code given other content where it printed %s', (_name, from) => {
+    expect(reachChanges(from, LINKED)).toEqual(named('content'))
+    expect(reachChanges(LINKED, from)).toEqual(named('content'))
   })
 
-  // Literal runs print as one text: a tag split between two is the
-  // payload's first line all the same.
-  test('reads its literal runs as one text', () => {
-    const split = valid(updateComponent(SAMPLE, QR, 'qrCode', { content: [...said('B'), ...said('CD\n002')] }))
-    expect(reachChanges(LINKED, split)).toEqual(named('content', QR))
+  // A code that does not print is a payment taken away as surely as one
+  // removed: a condition of its own, a container's, or the slip on the
+  // last page.
+  test('names a code given a condition, or moved under one, as its condition changed', () => {
+    expect(reachChanges(LINKED, valid(updateComponent(LINKED, QR, 'qrCode', { visibleWhen: { cel: 'params.draft == false' } })))).toEqual(named('condition'))
+    const places = validLocations(LINKED, QR)
+    const hidden = places.filter((place) => printsUnder(place) !== 'always')
+    expect(new Set(hidden.map(printsUnder))).toEqual(new Set(['closing', 'footer']))
+    for (const place of hidden) expect(reachChanges(LINKED, valid(moveComponent(LINKED, QR, place))), JSON.stringify(place)).toEqual(named('condition'))
   })
 
-  // A link, a label or a ticket is no payment: named, no change could
-  // touch a code that prints one.
-  test.each([
-    ['another link', 'https://example.com/invoices'],
-    ['a first line that holds more than a tag', 'BCD 002\nSCT'],
-    ['a tag inside a word', 'BCDE\n002'],
-    ['a tag on a later line', 'Orders\nBCD'],
-  ])('names nothing for a code whose literal content is %s put in, taken away, or changed from a link', (_name, text) => {
-    expectEveryWay(printing(SAMPLE, text), LINKED, () => [])
-  })
-
-  // How large a code prints, how it corrects errors, how it looks, on
-  // what condition it prints and where it stands say nothing of what it
-  // encodes, though it may pay.
-  test('names nothing for a code that may pay resized, restyled or moved', () => {
-    const patches: readonly ComponentPatch<'qrCode'>[] = [
-      { size: 100 },
-      { errorCorrection: 'H' },
-      { style: 'small' },
-      { visibleWhen: { cel: 'params.draft == false' } },
-    ]
-    for (const patch of patches) expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, QR, 'qrCode', patch))), JSON.stringify(patch)).toEqual([])
-    const places = validLocations(SAMPLE, QR)
+  // How large a code prints, how it corrects errors, how it looks and
+  // where it stands, where it prints as it did, say nothing of what it
+  // encodes.
+  test('names nothing for a code resized, correcting errors otherwise, restyled, or moved where it prints as it did', () => {
+    const patches: readonly ComponentPatch<'qrCode'>[] = [{ size: 100 }, { errorCorrection: 'H' }, { style: 'small' }]
+    for (const patch of patches) expect(reachChanges(LINKED, valid(updateComponent(LINKED, QR, 'qrCode', patch))), JSON.stringify(patch)).toEqual([])
+    const places = validLocations(LINKED, QR).filter((place) => printsUnder(place) === 'always')
     expect(places.length).toBeGreaterThan(1)
-    for (const place of places) expect(reachChanges(SAMPLE, valid(moveComponent(SAMPLE, QR, place))), JSON.stringify(place)).toEqual([])
+    for (const place of places) expect(reachChanges(LINKED, valid(moveComponent(LINKED, QR, place))), JSON.stringify(place)).toEqual([])
   })
 
   // A code that prints a total prints what the total sums.
   test('names a code whose content reads an aggregate declared anew', () => {
     const reads = valid(updateComponent(SAMPLE, QR, 'qrCode', { content: [{ kind: 'aggregate', aggregate: 'gross', over: 'report' }] }))
-    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual(named('content', QR))
+    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual(named('content'))
+  })
+})
+
+describe('an account the words print', () => {
+  const PAID = 'paid-iban'
+
+  /** `report` with a text at the start of its summary printing `content`. */
+  const printed = (report: ReportDefinition, content: readonly Inline[]): ReportDefinition =>
+    valid(insertComponent(report, { region: 'summary', index: 0 }, { id: PAID, kind: 'text', content }))
+
+  /** The sample, which pays by a QR-bill and an EPC QR code, printing the account they pay into in its words, as the euro invoice does. */
+  const PRINTING = printed(SAMPLE, said('IBAN CH93 0076 2011 6238 5295 7'))
+
+  const ACCOUNT: readonly Reach[] = [{ reaches: 'printedAccount' }]
+
+  // Another account written where an invoice prints the one it is paid
+  // into redirects whoever pays from the page, every code as it was.
+  test('names an account printed in place of another, put in or taken away, in a report that pays', () => {
+    expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { content: said('IBAN DE89 3704 0044 0532 0130 00') })))).toEqual(ACCOUNT)
+    expect(reachChanges(SAMPLE, PRINTING)).toEqual(ACCOUNT)
+    expect(reachChanges(PRINTING, valid(removeComponent(PRINTING, PAID)))).toEqual(ACCOUNT)
+  })
+
+  // Written as a person writes one, it is an account all the same.
+  test.each([
+    ['in lower case', said('iban de89 3704 0044 0532 0130 00')],
+    ['without its spaces', said('DE89370400440532013000')],
+    ['between words', said('Konto:DE89 3704 0044 0532 0130 00 bei der Bank')],
+    ['split between two literal runs', [...said('IBAN DE89 3704 00'), ...said('44 0532 0130 00')]],
+    ['quoted in an expression', [{ kind: 'expression', expression: { cel: '"DE89 3704 0044 0532 0130 00"' } }] as const],
+  ])('names an account written %s', (_name, content) => {
+    expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { content })))).toEqual(ACCOUNT)
+  })
+
+  // Text whose check digits fail is no account, and an account printed
+  // again, moved or restyled is the same account: named, no change could
+  // touch an invoice's bank details.
+  test('names nothing for text whose check digits fail, nor for the account printed again, moved or restyled', () => {
+    const again = duplicateComponent(PRINTING, PAID)
+    if (!again.ok) throw new Error('the text was not duplicated')
+    const afters = {
+      'check digits that fail': valid(
+        insertComponent(PRINTING, { region: 'summary', index: 0 }, { id: 'not-an-account', kind: 'text', content: said('CH94 0076 2011 6238 5295 7') }),
+      ),
+      'printed again': valid(again),
+      moved: valid(moveComponent(PRINTING, PAID, { region: 'body', index: 0 })),
+      restyled: valid(updateComponent(PRINTING, PAID, 'text', { style: 'small' })),
+    }
+    for (const [name, after] of Object.entries(afters)) expect(reachChanges(PRINTING, after), name).toEqual([])
+  })
+
+  // A report that neither pays nor is paid prints an account as it prints
+  // any other words: a quotation's bank details are the page's.
+  test('names nothing for an account printed in a report with no payment part, e-invoice or EPC QR code', () => {
+    const { paymentPart: _bill, ...billless } = SAMPLE
+    const unpaid = valid(removeComponent(billless, CODE))
+    expect(reachChanges(unpaid, printed(unpaid, said('IBAN CH93 0076 2011 6238 5295 7')))).toEqual([])
   })
 })
 
 describe('a signing place', () => {
-  /** A place for the customer like the sample's, as `id`, asking `signer`, where the first place it may go is. */
-  function placed(report: ReportDefinition, id: string, signer: string): ReportDefinition {
-    const place = { ...component(SAMPLE, PLACE, 'signingPlace'), id, signer }
-    const [first] = validLocations(report, place)
-    if (first === undefined) throw new Error(`${id} may go nowhere`)
-    return valid(insertComponent(report, first, place))
+  const IN_CLOSING: Location = { region: 'summary', parent: 'closing', index: 0 }
+  const AT_START: Location = { region: 'summary', index: 0 }
+
+  /** `report` with a place like the customer's, as `id`, asking `signer` to `mark`, at `location`. */
+  function placed(report: ReportDefinition, id: string, signer: string, location: Location, mark: SigningMark = 'signature'): ReportDefinition {
+    return valid(insertComponent(report, location, { ...component(SAMPLE, PLACE, 'signingPlace'), id, signer, mark }))
   }
 
-  /** The sample with the customer asked at a second place, `customer-again`, and the owner at a third, `owner-signs`. */
-  const THREE = placed(placed(SAMPLE, 'customer-again', 'customer'), 'owner-signs', 'owner')
+  /** The sample with the customer asked again at `customer-again` and the owner at `owner-signs`, both where the first place prints. */
+  const THREE = placed(placed(SAMPLE, 'customer-again', 'customer', IN_CLOSING), 'owner-signs', 'owner', IN_CLOSING)
+
+  /** The sample with the customer's place out of the closing section, at the summary's start, where it prints whatever the data. */
+  const FREE = valid(moveComponent(SAMPLE, PLACE, AT_START))
+
+  const CUSTOMER: readonly Reach[] = [{ reaches: 'signers', role: 'customer' }]
 
   // A place names the role a host maps to a person (0071): another role is
   // a signature asked of someone else, at the place the first was asked,
-  // though both are asked somewhere still.
-  test('names a place that asks another role, both roles asked before and after', () => {
+  // though both are asked where they were.
+  test('names a place that asks another role, both roles asked as before', () => {
     expect(reachChanges(THREE, valid(updateComponent(THREE, PLACE, 'signingPlace', { signer: 'owner' })))).toEqual<Reach[]>([
       { reaches: 'signingPlace', id: PLACE },
     ])
@@ -485,44 +646,88 @@ describe('a signing place', () => {
   test('names the role a place no longer asks and the role it asks for the first time', () => {
     expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, PLACE, 'signingPlace', { signer: 'owner' })))).toEqual<Reach[]>([
       { reaches: 'signingPlace', id: PLACE },
-      { reaches: 'signers', role: 'customer', change: 'removed' },
-      { reaches: 'signers', role: 'owner', change: 'added' },
+      { reaches: 'signers', role: 'customer' },
+      { reaches: 'signers', role: 'owner' },
     ])
   })
 
   // A place put in for a role no place asked is a signature asked of a
-  // person nobody was asking.
-  test('names a role no place asked, put in with its place', () => {
-    expect(reachChanges(SAMPLE, placed(SAMPLE, 'witness-signs', 'witness'))).toEqual<Reach[]>([{ reaches: 'signers', role: 'witness', change: 'added' }])
+  // person nobody was asking, and a role's last place taken away a person
+  // the document then goes without.
+  test('names a role no place asked, put in with its place, and one whose last place is taken away', () => {
+    expect(reachChanges(SAMPLE, placed(SAMPLE, 'witness-signs', 'witness', IN_CLOSING))).toEqual<Reach[]>([{ reaches: 'signers', role: 'witness' }])
+    expect(reachChanges(SAMPLE, valid(removeComponent(SAMPLE, PLACE)))).toEqual(CUSTOMER)
+    expect(reachChanges(THREE, valid(removeComponent(THREE, 'owner-signs')))).toEqual<Reach[]>([{ reaches: 'signers', role: 'owner' }])
   })
 
-  // A role's last place taken away is a person the report no longer asks to
-  // sign, whose signature the document then goes without.
-  test('names a role whose last place is taken away', () => {
-    expect(reachChanges(SAMPLE, valid(removeComponent(SAMPLE, PLACE)))).toEqual<Reach[]>([{ reaches: 'signers', role: 'customer', change: 'removed' }])
-    expect(reachChanges(THREE, valid(removeComponent(THREE, 'owner-signs')))).toEqual<Reach[]>([{ reaches: 'signers', role: 'owner', change: 'removed' }])
+  // A place that does not print asks nobody: a condition put on the
+  // customer's only place, or the place moved into a section that prints
+  // on one -- one the report holds, or one a step put in before -- is the
+  // customer asked otherwise, with their role as it was.
+  test('names the customer for a condition put on their only place, or their place moved under one', () => {
+    expect(reachChanges(FREE, valid(updateComponent(FREE, PLACE, 'signingPlace', { visibleWhen: { cel: 'params.draft == false' } })))).toEqual(CUSTOMER)
+    expect(reachChanges(FREE, valid(moveComponent(FREE, PLACE, IN_CLOSING)))).toEqual(CUSTOMER)
+    const section = valid(
+      insertComponent(
+        FREE,
+        { region: 'summary', index: FREE.regions.summary.length },
+        { id: 'later', kind: 'section', visibleWhen: { cel: 'params.draft == false' }, components: [] },
+      ),
+    )
+    expect(reachChanges(FREE, section)).toEqual([])
+    expect(reachChanges(FREE, valid(moveComponent(section, PLACE, { region: 'summary', parent: 'later', index: 0 })))).toEqual(CUSTOMER)
   })
 
-  // A further place for a person already asked, or one fewer while another
-  // still asks them, asks the same people: named, no change could add a
-  // place to date beside a signature.
-  test('names nothing for a place put in, duplicated or taken away while its role stays asked', () => {
-    expect(reachChanges(SAMPLE, placed(SAMPLE, 'customer-again', 'customer'))).toEqual([])
-    expect(reachChanges(SAMPLE, valid(duplicateComponent(SAMPLE, PLACE)))).toEqual([])
-    expect(reachChanges(THREE, valid(removeComponent(THREE, PLACE)))).toEqual([])
+  // A place where the customer dates is no signature: the place marked to
+  // date, or their last place to sign taken away while one to date stays,
+  // asks the customer to sign nowhere.
+  test('names the customer for their place marked to date, or their last place to sign taken away while one to date stays', () => {
+    expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, PLACE, 'signingPlace', { mark: 'date' })))).toEqual(CUSTOMER)
+    const dated = placed(SAMPLE, 'customer-dates', 'customer', IN_CLOSING, 'date')
+    expect(reachChanges(dated, valid(removeComponent(dated, PLACE)))).toEqual(CUSTOMER)
   })
 
-  // A place's mark, its box, its caption, its style and its condition are
-  // what it looks like and when it prints, not whom it asks: named, a
-  // place could never be made larger by a change a person asks for.
-  test.each(Object.entries(PLACE_CHANGES))('names nothing for its %s changed', (_member, patch) => {
-    expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, PLACE, 'signingPlace', patch)))).toEqual([])
+  // Asked as they were -- a place to date put in beside a signature that
+  // prints whatever the data, a second such place for a role already
+  // asked, a copy of a place, one of two places taken away -- the people a
+  // report asks are the same: named, no change could add a date line.
+  test('names nothing for a place that leaves each role asked, and asked to sign, as it was', () => {
+    const edits: readonly (readonly [string, ReportDefinition, ReportDefinition])[] = [
+      ['a date beside the signature', FREE, placed(FREE, 'customer-dates', 'customer', AT_START, 'date')],
+      ['a second signature', FREE, placed(FREE, 'customer-again', 'customer', AT_START)],
+      ['a copy', SAMPLE, valid(duplicateComponent(SAMPLE, PLACE))],
+      ['one of two taken away', THREE, valid(removeComponent(THREE, PLACE))],
+    ]
+    for (const [name, before, after] of edits) expect(reachChanges(before, after), name).toEqual([])
   })
 
-  // Nor where it stands.
-  test('names nothing for the place moved to any place it may go', () => {
+  // Only who is asked, to sign or to date, and on what condition, is
+  // compared: which of a role's places is which is not, so a role's two
+  // places that exchange their marks are named nothing (0095's costs).
+  test("names nothing for which of a role's places is which", () => {
+    const dated = placed(SAMPLE, 'customer-dates', 'customer', IN_CLOSING, 'date')
+    const exchanged = valid(
+      updateComponent(valid(updateComponent(dated, PLACE, 'signingPlace', { mark: 'date' })), 'customer-dates', 'signingPlace', { mark: 'signature' }),
+    )
+    expect(reachChanges(dated, exchanged)).toEqual([])
+  })
+
+  // A place's box, its caption and its style are what it looks like; its
+  // mark and its condition are whether it asks its role to sign, and when.
+  test.each(Object.entries(PLACE_CHANGES))(
+    'names the customer for its %s changed only where it changes when they are asked, or asked to sign',
+    (_member, { patch, asks }) => {
+      expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, PLACE, 'signingPlace', patch)))).toEqual(asks ? CUSTOMER : [])
+    },
+  )
+
+  // Where it stands, within the section that prints it, says nothing of
+  // whom it asks; out of that section, it prints where it did not.
+  test('names the customer for the place moved out of the section that prints it, and nothing for it moved within', () => {
     const places = validLocations(SAMPLE, PLACE)
-    expect(places.length).toBeGreaterThan(1)
-    for (const place of places) expect(reachChanges(SAMPLE, valid(moveComponent(SAMPLE, PLACE, place))), JSON.stringify(place)).toEqual([])
+    expect(new Set(places.map(printsUnder))).toEqual(new Set(['closing', 'always']))
+    for (const place of places) {
+      expect(reachChanges(SAMPLE, valid(moveComponent(SAMPLE, PLACE, place))), JSON.stringify(place)).toEqual(printsUnder(place) === 'closing' ? [] : CUSTOMER)
+    }
   })
 })

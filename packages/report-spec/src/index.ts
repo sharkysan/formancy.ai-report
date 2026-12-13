@@ -120,6 +120,7 @@ export {
 } from './qr-bill.js'
 export type { QrBillAccount, QrBillCheck, QrBillPageBreak, QrBillPairingBreak, QrBillReference, QrBillReferenceType, QrBillTextRule } from './qr-bill.js'
 
+export { checkIbanCheckDigits } from './payment-reference.js'
 export type { PaymentCheck } from './payment-reference.js'
 
 export { EPC_CAPTIONS } from './epc-qr-code.js'

@@ -122,19 +122,24 @@ expression for the diagnostics and the runtime
 ([0008](docs/decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md),
 [0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)),
 and says what an edit changes of whom a payment reaches or of whom a
-signature is asked: `reach.ts`'s `reachChanges` names the payment part
-and the e-invoice, each compared whole by value, an EPC QR code put in,
-duplicated or taken away or whose terms changed -- the members its
-payload encodes, report-spec's `EpcPayloadFields`, which `EPC_MEMBERS`
-names by their type -- a QR code that may carry a payment's payload
-(`mayPay`: anything but literal text whose first line is neither `BCD`
-nor `SPC`) put in, taken away or given other content, a payment whose
-aggregate is declared otherwise, to the end of the chain, the e-invoice
-and what asks for its totals where a column its lines are read from
-prints another value, a signing place that asks another role, and a
-role asked for the first time or no longer asked, for a model's
-proposed change to refuse and say first, held by
-`reach.test.ts` and over every report the corpus holds by
+signature is asked: `reach.ts`'s `reachChanges`, by value, each
+component placed by its effective condition, the page region that
+leaves it off page 1 or the last page and every `visibleWhen` from its
+outermost container to its own (`reach-held.ts`), names the payment
+part and the e-invoice's block, each compared whole, an EPC QR code put
+in, duplicated or taken away, or whose terms -- the members its payload
+encodes, report-spec's `EpcPayloadFields`, which `EPC_MEMBERS` names by
+their type -- or effective condition changed, every QR code put in,
+taken away, given other content or another effective condition, the
+e-invoice where the values or the order its lines are read in, or the
+totals its page prints, change, a payment whose aggregate is declared
+otherwise, to the end of the chain (`reach-reads.ts`), in a report that
+pays another set of accounts its words print, by report-spec's
+`checkIbanCheckDigits` (`reach-accounts.ts`), a signing place that asks
+another role, and a role whose places' effective conditions, or whose
+signing places' alone, are another set, for the model's proposed change
+0095 plans to refuse and say first, held by `reach.test.ts` and over
+every report the corpus holds, and against what the runtime prints, by
 report-corpus's `reach.test.ts`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `@formancy/report-runtime` resolves a report against its data into the
