@@ -121,7 +121,12 @@
     Date in the order confirmation, and with its Add series refused, on
     the chart's series in the sales report; report-builder-core's
     `src/css.test.ts`, with a container's label on no ground of its
-    own, on its case of that ground.
+    own, on its case of that ground. After CI: the drag as first built,
+    run alone in Angular at 320 by 820 pixels with Verdana set on every
+    element for Linux's wider fallback, pressing a header as on CI; the
+    drag as it is now, there, inserting the entry, and at 320 by 800
+    saying that a pointer cannot reach both ends and dragging nothing
+    (*The palette a row longer*, below).
   - **The pages.** Nothing new: no page names a signing place (*The
     product pages*, below).
 
@@ -526,6 +531,20 @@ each accept one (0072, 0091). *Decided at the build* (9).
 - **A place takes the Word file away.** The Studio's Preview says so in
   the Word writer's sentence where Download Word stood; nothing in the
   palette or the pane says so before.
+- **The palette a row longer.** At 320 pixels Signing place wraps the
+  Insert group onto one more row, 34 pixels more between Spacer and the
+  outline under it, measured on 13 December 2026 in the Chromium the
+  gate runs, on Windows 11, with Verdana standing in for Linux's
+  fallback, by hiding the entry. On CI, with the web fonts refused, the browser
+  gate's drag in Angular then scrolled the outline pane's body to show
+  the outline's second row, took Spacer under the pane's header, and
+  pressed the header. The drag now goes to the outline's first row, the
+  one nearest the palette, holds each end to what a pointer meets
+  there, and says so where one pane cannot show both
+  (`gate-interactions.mjs`). How much room CI's pane leaves it is not
+  measured: a pane somewhat shorter, or a palette longer again, and the
+  gate says so again. A person at that size has the pane a row shorter
+  to drag in; the place chooser is the keyboard's way either way.
 - **Chosen sizes.** The box's 180 by 36 points is 0071's choice; the
   size a signing service draws its tab at is not measured here (0072).
 - **An emptied caption prints no words.** The validator and the renderer
