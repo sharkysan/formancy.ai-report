@@ -11,6 +11,7 @@ import { booleanField, choiceField, colorField, countField, expressionField, len
 import type { FieldSpec } from './field-specs.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
 import { contentFields, codeTextFields, optionalCodeTextFields, paragraphRuns, refToken, runField } from './run-fields.js'
+import { signingPlaceFields } from './signing-place-fields.js'
 import { formatPercent } from './text.js'
 import type { EditorText } from './text.js'
 import { wordOrTextField } from './word-fields.js'
@@ -130,7 +131,7 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
     ...(component.group === undefined ? [] : [countField('/group/keepWithRows', { id: 'field.keepWithRows' }, component.group.keepWithRows)]),
   ],
   chart: (component, context) => chartFields(component, context), // its own, a table over its properties (0093)
-  signingPlace: () => [],
+  signingPlace: (component, context) => signingPlaceFields(component, context), // its role, its mark, its box and its caption (0094)
   pageBreak: () => [],
   keepTogether: () => [],
 }

@@ -5,16 +5,20 @@
  *
  * A text is named by what it prints, a bound run by the name of what it
  * binds, a QR code by its kind and what it encodes, an EPC payment code by
- * its kind and whom it pays, a signing place by its kind and its caption;
- * anything else by its kind and what it draws.
+ * its kind and whom it pays, a chart by its kind of chart and its title,
+ * a signing place by its mark, its role and its caption; anything else by
+ * its kind and what it draws.
  * Where two would read the same, each says its id, because a label is also
  * an accessible name and two rows with one name cannot be told apart by a
  * screen reader or found by a test.
  */
 import { walkComponents } from '@formancy/report-spec'
-import type { Component, Inline, RegionName, ReportDefinition } from '@formancy/report-spec'
+import type { Component, Inline, RegionName, ReportDefinition, SigningMark } from '@formancy/report-spec'
 import type { PartKind, ReportLevelPart } from './model.js'
 import type { EditorText, MessageId } from './text.js'
+
+/** What each mark of a signing place is called: what names its row and its box, and its field's choices (0094). */
+export const MARK_WORDS: { readonly [M in SigningMark]: MessageId } = { signature: 'mark.signature', date: 'mark.date' }
 
 /** Characters a label keeps before it is cut, so a paragraph does not become an outline row. */
 const LONGEST = 40
@@ -97,10 +101,11 @@ export function componentLabel(component: Component, report: ReportDefinition, t
       const detail = tidy(component.title ?? '') || fieldLabel(report, 'detail', component.category.field.field)
       return t('label.kindDetail', { kind: t(`chart.${component.chart}`), detail })
     }
-    // A signing place by the words under it (0071), which say who signs.
+    // A signing place by what it is for, whose it is, and the words under it, which say who signs (0071, 0094).
     case 'signingPlace': {
-      const detail = printedText(component.caption, report, t)
-      return detail === '' ? kind : t('label.kindDetail', { kind, detail })
+      const mark = t(MARK_WORDS[component.mark])
+      const caption = printedText(component.caption, report, t)
+      return t(caption === '' ? 'label.signingPlaceBare' : 'label.signingPlace', { mark, signer: component.signer, caption })
     }
     default:
       return kind

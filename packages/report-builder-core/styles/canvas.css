@@ -212,11 +212,22 @@
 /* A container's label sits at its top end, so the label of the first
    thing inside it, at the top start, does not cover it; and above the
    boxes inside it, the selected one's too, where axe could not tell the
-   colour behind it (0019). The drop indicators, drawn later, stay above. */
+   colour behind it (0019). The drop indicators, drawn later, stay above.
+   It stands on the sheet's own ground: the box at the top of its last
+   column -- the owner's date in the flat handover's columns block of two
+   places -- stands under part of it, and selected, its tint lay under
+   half the label, where axe could not tell the colour behind it either
+   (0094). Where the container itself is selected, its ground is the
+   selected tint over the sheet, as the box around it is. */
 [data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']) > [data-report-part='box-label'] {
   z-index: 2;
   inset-inline-start: auto;
   inset-inline-end: 0;
+  background: var(--wb-surface);
+}
+
+[data-report-part='box'][data-selected='true']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']) > [data-report-part='box-label'] {
+  background: color-mix(in srgb, var(--wb-signal) 8%, var(--wb-surface));
 }
 
 /* A container no taller than two labels -- a columns block of one line,

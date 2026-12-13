@@ -324,6 +324,8 @@ describe('a component’s properties', () => {
       '/emptyText',
       '/valueLabels',
     ])
+    // A signing place's own, every one it has (0094): its role, its mark, its box and its caption a field a run.
+    expect(keys('customer-signs')).toEqual(['/signer', '/mark', '/width', '/height', '/caption/0/text', '/caption/1'])
     expect(keys('break')).toEqual([])
     expect(keys('keep')).toEqual([])
   })

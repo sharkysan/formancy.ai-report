@@ -9,8 +9,16 @@
 // (gate-parity.mjs), so all of them reach a state the same way. Elements
 // are found by role and accessible name, but for whether a pane is drawn,
 // which the accessibility tree cannot say of a pane it does not hold.
+//
+// And what the gates that edit a starter and hold the page's files to it
+// share (gate-chart.mjs, gate-signing-place.mjs, gate-word.mjs): the
+// starters' images as the page's lookup answers for them, the starter's
+// report as the page holds it after an edit, made under Node by the same
+// actions, and the rows of an outline.
 
-import { editorText } from '@formancy/report-builder-core'
+import { createReportEditor, editorText } from '@formancy/report-builder-core'
+import { openReportSession } from '@formancy/report-core'
+import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { drawnPages } from './gate-page.mjs'
 
 /** How long a state may take to come: Playwright's default, which every wait of the gate runs under. */
@@ -155,15 +163,58 @@ export async function selectRow(editor, name) {
   await (await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))).getByRole('treeitem', { name, exact: true }).click()
 }
 
-/** The selected component's field named `name`, given `value` and left with Tab, as a person commits it; until the editor says it changed. */
-export async function setField(editor, name, value) {
-  const field = await showing(editor, 'Properties', editor.getByRole('textbox', { name, exact: true }))
-  await field.fill(value)
-  await field.press('Tab')
+/**
+ * The selected component's field named `name`, of `role`, a textbox
+ * unless said, given `value` and left with Tab, as a person commits it;
+ * until the editor says `field` changed: the field's own name, which a
+ * length's control names with its unit, "Width (mm)", and the status
+ * without it.
+ */
+export async function setField(editor, name, value, { role = 'textbox', field = name } = {}) {
+  const control = await showing(editor, 'Properties', editor.getByRole(role, { name, exact: true }))
+  await control.fill(value)
+  await control.press('Tab')
   await editor
     .getByRole('status')
-    .filter({ hasText: `Changed ${name}.` })
+    .filter({ hasText: said('status.changed', { field }) })
     .waitFor()
+}
+
+/** The outline shown, and null once its row named `name`, selected where `selected` says so, is there; or why not. */
+export async function rowThere(editor, name, selected) {
+  const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
+  const row = tree.getByRole('treeitem', { name, exact: true, ...(selected ? { selected: true } : {}) })
+  return present(row, `${selected ? 'selected ' : ''}outline row "${name}"`)
+}
+
+/** The starters' approved images, as the page's lookup answers for them: by asset and digest together. */
+export const images = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)
+
+/** Every row of `state`'s outline, a region's after another's, each before the rows inside it: a chart or a place may stand in a columns block. */
+export const rowsOf = (state) => {
+  const walk = (nodes) => nodes.flatMap((node) => [node, ...walk(node.children)])
+  return state.outline.flatMap((region) => walk(region.nodes))
+}
+
+/**
+ * The starter `id`, and its report as the page holds it once `edit` has
+ * dispatched its actions to an editor of builder-core's over it, in the
+ * Studio's English, under Node: the actions a person's keys and clicks
+ * send the page's editor, so the report the gate resolves is the one the
+ * page printed. `edit` is handed the editor and a check that throws where
+ * an action is refused, and what it returns comes back as `given`.
+ */
+export function editedInNode(id, edit) {
+  const starter = STARTERS.find((each) => each.id === id)
+  if (starter === undefined) throw new Error(`the corpus has no starter ${id}`)
+  const opening = openReportSession(starter.report)
+  if (!opening.ok) throw new Error(`the starter ${id} does not open under Node`)
+  const editor = createReportEditor(opening.session, { locale: 'en' })
+  const done = (outcome) => {
+    if (!outcome.ok) throw new Error(`under Node, ${id} refuses an edit: ${outcome.message}`)
+  }
+  const given = edit(editor, done)
+  return { starter, report: opening.session.document(), given }
 }
 
 /** The starter whose corpus id is `id`, opened from the picker by its option's value. */

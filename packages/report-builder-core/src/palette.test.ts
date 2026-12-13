@@ -1,5 +1,5 @@
 import { nextComponentId, validLocations } from '@formancy/report-core'
-import { COMPONENT_KINDS, emptyReport, mmToPt, validateReport } from '@formancy/report-spec'
+import { COMPONENT_KINDS, emptyReport, MAX_SIGNING_PLACES, mmToPt, validateReport } from '@formancy/report-spec'
 import type { Component, FieldContract, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { eInvoiceReport, recordingStore } from './image-test-support.js'
@@ -28,14 +28,14 @@ function detailOf(fields: readonly FieldContract[], locale = 'de-CH'): ReportDef
 }
 
 describe('the palette', () => {
-  // Every kind the format has but a signing place is offered, a chart
-  // among them since the builders edit its own properties (0093), in the
-  // format's order, named in the person's language: a kind missing from it
-  // is one nobody can add without editing JSON.
-  test('offers every kind but a signing place, in the format’s order, in the editor’s language', () => {
+  // Every kind the format has is offered, a chart since the builders edit
+  // its own properties (0093) and a signing place since they edit its own
+  // (0094), in the format's order, named in the person's language: a kind
+  // missing from it is one nobody can add without editing JSON.
+  test('offers every kind the format has, in the format’s order, in the editor’s language', () => {
     const { editor } = editorOver(richReport(), { locale: 'de-CH' })
     const { palette } = editor.state()
-    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS.filter((kind) => kind !== 'signingPlace'))
+    expect(palette.map((entry) => entry.kind)).toEqual(COMPONENT_KINDS)
     expect(palette.map((entry) => entry.label)).toEqual([
       'Text',
       'Bild',
@@ -48,6 +48,7 @@ describe('the palette', () => {
       'Abschnitt',
       'Tabelle',
       'Diagramm',
+      'Unterschriftsstelle',
       'Seitenumbruch',
       'Zusammenhalten',
     ])
@@ -65,37 +66,121 @@ describe('the palette', () => {
     expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'chart' } })).toMatchObject({ ok: true })
   })
 
-  // A signing place inserted now would be a box whose signer, mark and
-  // caption no builder edits (0071): withheld until a record of its own
-  // gives the builders its properties, as a chart was until 0093. Sent anyway, an
-  // insert or a drag of one is refused, and the report is unchanged.
-  test('offers no signing place yet, and refuses one inserted or dragged', () => {
+  // A signing place is offered once the builders edit its signer, its
+  // mark, its box and its caption (0094): inserted, it is the default
+  // below, one step; dragged, it is carried as every kind is. Withheld
+  // again, a person could get one into a report only by editing its file.
+  test('offers a signing place, inserts its default and drags it', () => {
     const { editor, session } = editorOver(richReport())
-    expect(editor.state().palette.some((entry) => entry.kind === 'signingPlace')).toBe(false)
-    expect(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } })).toMatchObject({
-      ok: false,
-      code: 'unavailable',
+    expect(editor.state().palette.find((entry) => entry.kind === 'signingPlace')).toMatchObject({
+      label: 'Signing place',
+      component: { kind: 'signingPlace', mark: 'signature' },
     })
-    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: false, code: 'unavailable' })
-    expect(session.revision()).toBe(0)
+    expect(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } })).toMatchObject({ ok: true })
+    expect(session.revision()).toBe(1)
+    expect(session.document().regions.summary[0]).toMatchObject({ id: 'signing-place', kind: 'signingPlace' })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: true })
   })
 
-  // The default the builders will insert once they offer it: a box the
-  // validator takes, its caption in the report's language, and places
-  // only where a place prints once -- never a page region (0071).
+  // The default a person inserts: a box the validator takes, 180 by 36
+  // points, its caption the report's language's word for a signature,
+  // its role `signer` where the report names none, and places only where
+  // a place prints once -- never a page region (0071).
   test('makes a default signing place the validator takes, its caption in the report’s language, placed only where it prints once', () => {
-    const report = richReport()
-    const place = defaultComponent({ ...report, locale: 'fr-CH' }, 'signingPlace')
-    expect(place).toMatchObject({
+    const report = emptyReport('signed', 'Signed', 'fr-CH')
+    const place = defaultComponent(report, 'signingPlace')
+    expect(place).toEqual({
       id: 'signing-place',
       kind: 'signingPlace',
       signer: 'signer',
       mark: 'signature',
+      width: 180,
+      height: 36,
       caption: [{ kind: 'text', text: editorText('fr-CH')('default.signingCaption') }],
     })
     expect(refusalsWith(report, place)).toEqual([])
-    const regions = new Set(validLocations(report, place as Component).map(({ region }) => region))
+    const regions = new Set(validLocations(richReport(), defaultComponent(richReport(), 'signingPlace') as Component).map(({ region }) => region))
     expect([...regions].sort()).toEqual(['body', 'reportHeader', 'summary'])
+  })
+
+  // A date put beside a signature signs for the same person: the default
+  // takes the role of the report's last place, in the order a reader
+  // meets them and inside containers, so a person types a role once.
+  // Taking the first, or `signer` always, would sign the date for
+  // someone else, which the host would map to whomever that role names.
+  test('signs a new place for the role of the report’s last place, inside containers too', () => {
+    const report = richReport()
+    expect(defaultComponent(report, 'signingPlace')).toMatchObject({ signer: 'customer' })
+    const owner = { ...(defaultComponent(report, 'signingPlace') as Component), id: 'owner-signs', signer: 'owner' }
+    const later = {
+      ...report,
+      regions: { ...report.regions, summary: [...report.regions.summary, { id: 'owner-keeps', kind: 'keepTogether' as const, components: [owner] }] },
+    }
+    expect(validateReport(later).valid).toBe(true)
+    expect(defaultComponent(later, 'signingPlace')).toMatchObject({ signer: 'owner' })
+  })
+
+  // No party of an invoice signs it, so the validator refuses a place in
+  // a report that carries an e-invoice (0071). The entry says so before a
+  // person tries, and an insert or a drag is refused with that sentence,
+  // the report unchanged. The palette reads the e-invoice beside the
+  // validator's rule; where they disagreed, this finds out: unavailable
+  // here, the place has no location, and with the e-invoice taken away it
+  // has some.
+  test('says why a report that carries an e-invoice takes no signing place, and refuses one inserted or dragged', () => {
+    const report = eInvoiceReport()
+    const { editor, session } = editorOver(report)
+    const said = editorText('en')('palette.signingInEInvoice')
+    expect(editor.state().palette.find((entry) => entry.kind === 'signingPlace')).toEqual({
+      kind: 'signingPlace',
+      label: 'Signing place',
+      component: null,
+      unavailable: said,
+    })
+    expect(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } })).toMatchObject({
+      ok: false,
+      code: 'unavailable',
+      message: said,
+    })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: false, code: 'unavailable', message: said })
+    expect(session.revision()).toBe(0)
+    const { eInvoice: _taken, ...unbilled } = report
+    const place = defaultComponent(unbilled, 'signingPlace') as Component
+    expect(validLocations(report, place)).toEqual([])
+    expect(validLocations(unbilled, place).length).toBeGreaterThan(0)
+  })
+
+  // A report holds at most MAX_SIGNING_PLACES places, counted through
+  // containers as the validator counts them (0071). The entry says so,
+  // the bound derived and never typed, and an insert and a drag are
+  // refused with that sentence; with one place taken away the palette offers one again.
+  // Held to the validator: unavailable, the place has no location, and
+  // one fewer, it has some.
+  test('says a report holds every signing place it may, the bound derived, and offers one again once a place goes', () => {
+    const places = Array.from({ length: MAX_SIGNING_PLACES }, (_, index) => ({
+      ...(defaultComponent(emptyReport('full', 'Full', 'en'), 'signingPlace') as Component),
+      id: `place-${String(index + 1)}`,
+    }))
+    const [held, ...loose] = places as [Component, ...Component[]]
+    const blank = emptyReport('full', 'Full', 'en')
+    const full = { ...blank, regions: { ...blank.regions, body: [{ id: 'held', kind: 'section' as const, components: [held] }, ...loose] } }
+    expect(validateReport(full).valid).toBe(true)
+    const { editor, session } = editorOver(full)
+    const said = editorText('en')('palette.signingFull', { count: MAX_SIGNING_PLACES })
+    expect(said).toContain(String(MAX_SIGNING_PLACES))
+    expect(editor.state().palette.find((entry) => entry.kind === 'signingPlace')).toMatchObject({ component: null, unavailable: said })
+    expect(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } })).toMatchObject({
+      ok: false,
+      code: 'unavailable',
+      message: said,
+    })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: false, code: 'unavailable', message: said })
+    expect(session.revision()).toBe(0)
+    const fewer = { ...full, regions: { ...full.regions, body: full.regions.body.slice(0, -1) } }
+    const place = defaultComponent(fewer, 'signingPlace') as Component
+    expect(place).toMatchObject({ kind: 'signingPlace' })
+    expect(validLocations(full, { ...place, id: 'one-more' })).toEqual([])
+    expect(validLocations(fewer, place).length).toBeGreaterThan(0)
   })
 
   // A new component's id is report-core's, so two builders inserting the

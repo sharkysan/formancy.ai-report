@@ -10,6 +10,45 @@ later.
 
 ## Unreleased
 
+**A person adds a signing place in either builder and edits its role,
+its mark, its box and its caption**
+([0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+The renderer has drawn a signing place, and both envelope writers have
+written one, since 0071, 0072 and 0091, but the palettes withheld it:
+the only way to get one into a report was to edit its file. Now both
+palettes offer Signing place, so the palette offers every kind the
+format has, and the properties pane edits a place's own properties, one
+field each: Signer's role, the role your application maps to a person
+when it sends; Mark, Signature or Date; its width and height in
+millimetres; and its caption, a field a run, its words typed and a field
+or a parameter chosen among the header's fields and the parameters.
+Every edit is `@formancy/report-core`'s `updateComponent`, so no command
+is new and nothing your application or an agent sends changes. What you
+notice: a new place signs for the role of the report's last place, else
+`signer`, so that a date put beside a signature signs for the same
+person; choosing Date for a place whose caption is still the palette's
+word for a signature writes the date's word in the same step, and says
+so, and keeps any caption a person wrote, the palette's word too once a
+language the report declares has its own for it, which the date's word
+would leave unused; a role that is no field key,
+and a side under the least a mark needs, are refused on their field in
+the validator's sentence; the place chooser never offers a page region;
+Signing place says why a report that carries an e-invoice, or already
+holds as many places as a report may, takes none; and a place's box and
+outline row are named by its mark, its role and its caption, "Date
+(owner): Datum", where they were named "Signing place: Datum" -- a test
+of yours that finds a place's row by its name changes with it. A role
+typed wrong is a new role, which your send then refuses as
+`unmatched-role`; and a report that holds a place has no Word file, as
+since 0071, which the Studio's Preview says where Download Word stood.
+In the design view, a container's label now stands on the sheet's own
+ground, hiding what stands under it for its width: a selected place at
+the top of a columns block's last column tinted half of it, and axe
+could not tell its contrast. The Studio's browser gate edits the flat handover's date place and
+inserts a place by the keyboard in each builder, with Final on, and
+holds each final Download PDF's places to the document the runtime
+resolves.
+
 **A person adds a bar, line or pie chart in either builder and edits
 every property it has**
 ([0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
@@ -36,8 +75,7 @@ never one read from a detail row -- else its QR-bill's, else CHF, and A
 code chosen after a parameter in the first code it prints, shown on the
 Currency field; a chart's box and
 outline row are named by its kind of chart and its title, "Bar chart:
-Umsatz nach Sparte", where they were named "Chart (by-category)"; and
-the palette still withholds a signing place.
+Umsatz nach Sparte", where they were named "Chart (by-category)".
 `@formancy/report-spec` now exports `CHART_SERIES_TYPES` and
 `FORMAT_DISPLAYS`, the lists its validator reads, so that a choice offers
 what the validator takes; `@formancy/report-core` exports

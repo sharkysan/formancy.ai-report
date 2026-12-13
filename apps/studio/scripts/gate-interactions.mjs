@@ -8,15 +8,18 @@
 // (gate-room.mjs), an image added (gate-images.mjs), the invoice's QR-bill
 // edited (gate-payment-part.mjs), the e-invoice's e-invoice edited
 // (gate-e-invoice.mjs), the invoice given a language
-// (gate-languages.mjs), and the sales report's bar chart made a line and a
-// chart inserted into the order confirmation (gate-chart.mjs). Each is
-// undone, so the journey goes on where the starters left off.
+// (gate-languages.mjs), the sales report's bar chart made a line and a
+// chart inserted into the order confirmation (gate-chart.mjs), and the flat
+// handover's date place edited and a signing place inserted into the order
+// confirmation, each held on the final PDF (gate-signing-place.mjs). Each
+// is undone, so the journey goes on where the starters left off.
 //
 // React binds a pointer's drag to pointer events and Angular to HTML drag
 // and drop (0012), and Playwright drives both as a mouse; where focus goes
 // when a framework redraws is the browser's to say. Found by role and
 // accessible name, but for where an element is drawn, which the drag and
-// the zoom measure, and which of the chooser's places has the keyboard.
+// the zoom measure, what a pointer meets at a point, which the drag holds
+// each of its ends to, and which of the chooser's places has the keyboard.
 
 import { chartChecks } from './gate-chart.mjs'
 import { eInvoiceChecks } from './gate-e-invoice.mjs'
@@ -26,61 +29,87 @@ import { describeFocus } from './gate-measure.mjs'
 import { drawnPages } from './gate-page.mjs'
 import { paymentPartChecks } from './gate-payment-part.mjs'
 import { roomChecks } from './gate-room.mjs'
+import { signingPlaceChecks } from './gate-signing-place.mjs'
 import { editorOf, open, present, previewInView, previewOf, settled, showing, WITHIN } from './gate-steps.mjs'
 
 /**
+ * Run in the page, so self-contained: scrolls `from`, a drag's source, to
+ * the start of its scroll containers and the window, then `to`, its target,
+ * only as far as it must be to be in sight (`block: 'nearest'`), which takes
+ * the source up by no more than the target lay past the end of what scrolls
+ * it; Playwright's scrollIntoViewIfNeeded would centre a target wholly out
+ * of sight. Then reads each end by what a pointer meets there, never by its
+ * box, which ignores the clip of what scrolls it: the press at the middle
+ * of the part of `from` its clipping ancestors and the window leave in
+ * sight, which must meet `from`, and the release at `offset` on `to`, which
+ * must meet `to`.
+ */
+function reachable(from, [to, offset]) {
+  from.scrollIntoView({ block: 'start', inline: 'nearest' })
+  to.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  const box = from.getBoundingClientRect()
+  let [left, top, right, bottom] = [Math.max(box.left, 0), Math.max(box.top, 0), Math.min(box.right, innerWidth), Math.min(box.bottom, innerHeight)]
+  for (let node = from.parentElement; node !== null; node = node.parentElement) {
+    const style = getComputedStyle(node)
+    if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+    const clip = node.getBoundingClientRect()
+    left = Math.max(left, clip.left + node.clientLeft)
+    top = Math.max(top, clip.top + node.clientTop)
+    right = Math.min(right, clip.left + node.clientLeft + node.clientWidth)
+    bottom = Math.min(bottom, clip.top + node.clientTop + node.clientHeight)
+  }
+  const onto = to.getBoundingClientRect()
+  const press = right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null
+  const release = { x: onto.left + offset.x, y: onto.top + offset.y }
+  const pressed = press === null ? null : document.elementFromPoint(press.x, press.y)
+  const released = document.elementFromPoint(release.x, release.y)
+  const named = (element) =>
+    element === null
+      ? 'nothing'
+      : `<${element.tagName.toLowerCase()}> "${(element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40)}"`
+  const at = ({ x, y }) => `${String(Math.round(x))},${String(Math.round(y))}`
+  const sized = (rect) => `${at(rect)} ${String(Math.round(rect.width))}x${String(Math.round(rect.height))}`
+  return {
+    press,
+    release,
+    reached: pressed !== null && from.contains(pressed) && released !== null && to.contains(released),
+    said: [
+      press === null ? `the source at ${sized(box)}, none of it in sight` : `the source at ${sized(box)}, pressed at ${at(press)} on ${named(pressed)}`,
+      `the target at ${sized(onto)}, released at ${at(release)} on ${named(released)}`,
+      `in ${String(innerWidth)}x${String(innerHeight)}`,
+    ].join('; '),
+  }
+}
+
+/**
  * A pointer drag from `source` to `position` on `target`, as a person makes
- * one. Both are in view before the press, so nothing scrolls between the
- * press and the release: the source at the top of the window, and the
- * target, below it, scrolled into view only if it is not then. Scrolled
- * into view one after the other, a target past the fold took the source
- * above the window's top and the press missed it -- on CI, at 320 pixels
- * with the web fonts refused, where Linux's fallback is wider. Two ends
- * that cannot be in view at once are said, with where they are. Then the
- * pointer moves in steps, as a hand does. Chromium starts an HTML drag
- * (Angular's builder, 0012) only once the pointer has moved some way with
- * the button held, and in the headless shell on Linux one jump from the
- * press to the target never started it: locator.dragTo passed on Windows
- * and inserted nothing on CI. Returns where the press and the release were,
- * and what was under each, for a drag that placed nothing to say so.
+ * one: both ends in sight at once before the press, so nothing scrolls
+ * between the press and the release, and each held by what a pointer meets
+ * there (`reachable`). Where they cannot both be, nothing is pressed. On
+ * CI, at 320 pixels with the web fonts refused, where Linux's fallback is
+ * wider, a target scrolled into view after the source once took the source
+ * above the window's top, and later, the source's box still in the window,
+ * under the header of the outline pane, whose body scrolled to show the
+ * target: each time the press missed it, and the drag placed nothing.
+ * The pointer then moves in steps, as a hand does: Chromium starts an HTML drag (Angular's builder,
+ * 0012) only once the pointer has moved some way with the button held, and
+ * in the headless shell on Linux one jump from the press to the target
+ * never started it, locator.dragTo passing on Windows and inserting
+ * nothing on CI. Returns whether it dragged, and where each end stood and
+ * what a pointer met there, for a drag that placed nothing to say so.
  */
 async function drag(page, source, target, position) {
-  await source.evaluate((element) => element.scrollIntoView({ block: 'start', inline: 'nearest' }))
-  await target.scrollIntoViewIfNeeded()
-  const from = await source.boundingBox()
-  const to = await target.boundingBox()
-  if (from === null || to === null) throw new Error('a drag needs both ends drawn')
-  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
-  // A pixel either way for a layout in fractions of one: scrolled to the top, a box can stand a third of a pixel above it.
-  const seen = (box) => box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1
-  const at = (box) => `${String(Math.round(box.x))},${String(Math.round(box.y))} ${String(Math.round(box.width))}x${String(Math.round(box.height))}`
-  if (!seen(from) || !seen(to))
-    throw new Error(
-      `a drag needs both ends in view at once, and in ${String(width)}x${String(height)} the source is at ${at(from)} and the target at ${at(to)}`,
-    )
-  const under = (x, y) =>
-    page.evaluate(
-      ([px, py]) => {
-        const element = document.elementFromPoint(px, py)
-        return element === null
-          ? 'nothing'
-          : `<${element.tagName.toLowerCase()}> "${(element.getAttribute('aria-label') ?? element.textContent ?? '').trim().slice(0, 40)}"`
-      },
-      [x, y],
-    )
-  const said = `pressed at ${at(from)} on ${await under(from.x + from.width / 2, from.y + from.height / 2)}, released at ${String(Math.round(to.x + position.x))},${String(Math.round(to.y + position.y))} on ${await under(to.x + position.x, to.y + position.y)}`
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  const { press, release, reached, said } = await source.evaluate(reachable, [await target.elementHandle(), position])
+  if (!reached || press === null) return { dragged: false, said: `a pointer cannot reach both ends at once: ${said}` }
+  await page.mouse.move(press.x, press.y)
   await page.mouse.down()
   for (let step = 1; step <= 12; step += 1) {
     const share = step / 12
-    await page.mouse.move(
-      from.x + from.width / 2 + (to.x + position.x - (from.x + from.width / 2)) * share,
-      from.y + from.height / 2 + (to.y + position.y - (from.y + from.height / 2)) * share,
-    )
+    await page.mouse.move(press.x + (release.x - press.x) * share, press.y + (release.y - press.y) * share)
   }
-  await page.mouse.move(to.x + position.x, to.y + position.y)
+  await page.mouse.move(release.x, release.y)
   await page.mouse.up()
-  return said
+  return { dragged: true, said }
 }
 
 /**
@@ -96,17 +125,22 @@ export async function interactions(gate, page, framework) {
 
   // A pointer: a palette entry dragged onto the upper half of an outline row
   // lands before it. React binds pointer events, Angular HTML drag and drop
-  // (0012), and Playwright drives both as a mouse. The row is the report
-  // header's second, in view without scrolling the pane: a pane scrolled
-  // between the press and the move is a drag Playwright makes and a person
-  // does not.
+  // (0012), and Playwright drives both as a mouse. The row is the outline's
+  // first, the report header's first component: the outline stands under
+  // the palette in the pane that scrolls them both, so its first row is the
+  // one nearest the entry, and the one a pane reaches together with the
+  // entry at its shortest. Its second, dragged onto before, stood past that
+  // reach once 0094's Signing place took the palette a row longer, on CI at
+  // 320 pixels with the web fonts refused. A pane scrolled between the press
+  // and the release is a drag Playwright makes and a person does not, so a
+  // pane too short even for the first row is said, and nothing dragged.
   const outline = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
   const rows = await outline.getByRole('treeitem').count()
   const entry = editor.getByRole('group', { name: 'Insert', exact: true }).getByRole('button', { name: 'Spacer', exact: true })
-  const dragged = await drag(page, entry, outline.getByRole('treeitem').nth(1), { x: 24, y: 4 })
+  const dragged = await drag(page, entry, outline.getByRole('treeitem').first(), { x: 24, y: 4 })
   const dropped = outline.getByRole('treeitem', { name: 'Spacer (spacer)', exact: true, selected: true })
-  const inserted = await present(dropped, 'selected row "Spacer (spacer)"')
-  check(`${framework}: a palette entry a pointer drags onto a row is inserted there, selected`, inserted === null ? null : `${inserted}: ${dragged}`)
+  const inserted = dragged.dragged ? await present(dropped, 'selected row "Spacer (spacer)"') : 'nothing dragged'
+  check(`${framework}: a palette entry a pointer drags onto a row is inserted there, selected`, inserted === null ? null : `${inserted}: ${dragged.said}`)
   const after = await outline.getByRole('treeitem').count()
   check(`${framework}: and nothing else is`, after === rows + 1 ? null : `${String(rows)} rows before, ${String(after)} after`)
   const onDropped = (await dropped.count()) === 1 && (await dropped.evaluate((element) => element === document.activeElement))
@@ -172,4 +206,5 @@ export async function interactions(gate, page, framework) {
   await eInvoiceChecks(gate, page, framework)
   await languageChecks(gate, page, framework)
   await chartChecks(gate, page, framework)
+  await signingPlaceChecks(gate, page, framework)
 }

@@ -16,7 +16,10 @@
   [0012](0012-the-builders-are-native-and-share-one-session.md), whose
   scenarios both builders run; its fields and lists are
   [0044](0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)'s,
-  applied to a component.
+  applied to a component. Extended by
+  [0094](0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md),
+  which ends *Signing places stay withheld*: both palettes offer a
+  signing place, and `NOT_OFFERED` is gone.
 - **Date:** 2026-12-12
 - **Deciders:** Daniel Bacher
 - **Verified by:**

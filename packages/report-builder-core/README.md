@@ -148,7 +148,8 @@ const editor = createReportEditor(opening.session, {
   calls it: a text by what it prints, a QR code by its kind and what it
   encodes ("QR code: https://…"), an EPC
   payment code by its kind and whom it pays ("EPC payment code: Franz
-  Mustermänn"), a bound run by what it binds. Labels are unique in the
+  Mustermänn"), a signing place by its mark, its role and its caption
+  ("Date (owner): Datum", 0094), a bound run by what it binds. Labels are unique in the
   report, so each can be an accessible name; where two would read the
   same, each gets its id, and a column that still reads as another
   table's column, a duplicate's keeping its ids, gets its table's id
@@ -163,7 +164,7 @@ const editor = createReportEditor(opening.session, {
 - **`selection`**: a component, one column of a table, or a part of the
   report's own level, `{ part: 'paymentPart' }` or `{ part: 'eInvoice' }`
   (`REPORT_LEVEL_PARTS`).
-- **`palette`**: every kind the format has but a signing place, with the default
+- **`palette`**: every kind the format has, with the default
   component inserting it would put in. A new image draws the report's newest asset,
   so the image a person just added is the one Image inserts, else the
   header's image field; with neither, the entry says to add an image with
@@ -194,13 +195,19 @@ const editor = createReportEditor(opening.session, {
   first
   ([0052](../../docs/decisions/0052-a-report-draws-a-bar-line-or-pie-chart-of-its-detail-rows-each-series-a-total-of-one-field-per-category.md),
   [0093](../../docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
-  The palette withholds a signing place until a record of its own
-  gives the builders its signer, its mark, its box and its caption; one a
-  report holds is drawn in the design view as one box, its room, its rule
-  and its caption, and named in the outline by its kind and its caption.
-  Its default, held to the validator, is 180 by 36 points, signed by
-  `signer` and captioned in the report's language
-  ([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+  A new signing place is a signature, 180 by 36 points or the printable
+  area where that is smaller, captioned with the report's language's word
+  for one, and signed for the role of the report's last place, in the
+  order a reader meets them, else `signer`, so that a date put beside a
+  signature signs for the same person. It is unavailable, and says why,
+  in a report that carries an e-invoice, which none of its parties signs,
+  and in one that holds `MAX_SIGNING_PLACES`, counted through containers,
+  the bound derived into the sentence: the validator's two rules read
+  again, held to `validLocations` by `palette.test.ts`. The place chooser
+  offers it what the validator takes, never a page region; the design
+  view draws it as one box, its room, its rule and its caption
+  ([0071](../../docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md),
+  [0094](../../docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
   Where the report lacks what a kind needs (an image with nothing to
   draw, a table with no detail dataset), the entry says what to declare
   first. Table is offered beside a table the report already holds, as a
@@ -351,6 +358,23 @@ const editor = createReportEditor(opening.session, {
   declares, each of its words is that language's field, and an optional
   word it does not hold has none
   ([0093](../../docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)).
+  A signing place's fields are every property of report-spec's
+  `SigningPlaceComponent` but its id, a table over them that does not
+  compile without one (`signing-place-fields.ts`): Signer's role, a text,
+  the same field in every language, since a host maps it to a person;
+  Mark, Signature or Date; Width and Height in millimetres; and its
+  caption a field a run, named by the caption as a payment code's text's
+  are, a literal run its words, a field or a parameter a choice of the
+  header's fields but an image and the parameters, with no Subscript or
+  Superscript and no run added or removed (`captionFields`). Each edit is
+  report-core's `updateComponent`, refused on its field in the
+  validator's sentence. Choosing the other mark for a place whose caption
+  is still one literal run, the report's language's word for the mark it
+  has, writes the other mark's word in the same step, and the live region
+  says so; any other caption is kept. A place is named in the outline and
+  the design view by its mark, its role and its caption, "Signature
+  (owner): Unterschrift", or its mark and its role where its caption
+  prints nothing ([0094](../../docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
 - **`canvas`**: the design view. It is one sheet as wide as the page, with
   the regions the report holds as bands, an empty one a band still, and
   each component's flow box in its band, in points
@@ -1068,7 +1092,16 @@ added by its tag, the report's own refused on the field, its words
 missing as problems that name it, the bar's switch choosing it, a box
 described as missing, a text's word written in it from its field, which
 says where it stands, and seen in the design view, the report's own words
-back with the switch, and the word undone. Six are about a host's view: it takes the design view's place with
+back with the switch, and the word undone. Those of
+`scenario-signing-places.ts` are about a signing place (0094): one
+inserted by keyboard where the place chooser offers no page region, and
+undone; a role typed and one that is no field key refused on its field;
+Date chosen, the palette's word following it and a caption a person
+wrote kept; a side under the least refused on Height; a caption's words
+typed and its field bound to the inspector; three edits undone and
+redone; a signature and its date selected from their rows and boxes; a
+caption written in French; and Signing place saying why a report that
+carries an e-invoice, or holds every place it may, takes no more. Six are about a host's view: it takes the design view's place with
 the outline and the properties beside it, and the toolbar's Design view
 gives the place back; a key pressed in it is the host's; a side pane
 hidden beside it gives it the room and the keyboard; placed beside the

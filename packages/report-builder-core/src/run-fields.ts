@@ -1,15 +1,16 @@
 /**
  * The fields of a run of text -- a text's content, a column's value, a
- * payment code's texts -- one per run: literal text typed, a field or a
- * parameter chosen, an expression's source, a total chosen. Page counters
- * have nothing to edit.
+ * payment code's texts, a signing place's caption -- one per run: literal
+ * text typed, a field or a parameter chosen, an expression's source, a
+ * total chosen. Page counters have nothing to edit.
  *
  * Where the runs stand at a word -- a text's content, a column's value, a
- * bill's message -- and the language edited is not the report's own, a
- * word's run is its translation's field instead (`word-fields.ts`, 0063):
- * literal text that holds a letter, and an expression that prints words,
- * as report-core's `wordExpressions` says. A code's runs -- a QR code's
- * content, a payment code's account -- hold no words.
+ * bill's message, a place's caption -- and the language edited is not the
+ * report's own, a word's run is its translation's field instead
+ * (`word-fields.ts`, 0063): literal text that holds a letter, and an
+ * expression that prints words, as report-core's `wordExpressions` says.
+ * A code's runs -- a QR code's content, a payment code's account -- hold
+ * no words.
  *
  * A paragraph's runs are each a group of their own, holding the run's
  * field and its Subscript and Superscript (0061), in the report's own
@@ -123,6 +124,19 @@ const editable = (fields: readonly (FieldSpec | undefined)[]): FieldSpec[] => fi
 /** A content's runs: a lone run named by what it is, one of several by its place and kind; a QR code's stand in a code. */
 export function contentFields(content: readonly Inline[], context: FieldContext): FieldSpec[] {
   return editable(runsFields(content, '/content', context))
+}
+
+/**
+ * A signing place's caption (0094): its runs where words stand, a field
+ * each, named by the caption as a payment code's text's are -- "Caption",
+ * or "Caption, part 2: Field" -- a literal run its words, a field or a
+ * parameter a choice of what is read where no detail row is current, which
+ * is what the validator takes in a caption. No Subscript or Superscript: a
+ * caption prints on the line under its rule (0061). No run is added or
+ * removed, as no text's is.
+ */
+export function captionFields(caption: readonly Inline[], context: FieldContext): FieldSpec[] {
+  return editable(runsFields(caption, '/caption', context, 'field.caption', 'multiline', 'words'))
 }
 
 /** What each of a run's two buttons is named by, and shows. */

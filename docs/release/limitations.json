@@ -306,7 +306,7 @@
       ]
     },
     "0012": {
-      "reviewed": "sha256:60ad9f36ef82b59ca9905036382319855880eab1fd1ab317b81eda7332c75f1c",
+      "reviewed": "sha256:39ce80144dfa15916b1027f86935444c5e564033f3865b4858ecd581c04c1afd",
       "limitations": [
         {
           "area": "builders",
@@ -3290,13 +3290,8 @@
       ]
     },
     "0071": {
-      "reviewed": "sha256:22c5a64be5f1c7861eac0a0503e67f5aff5e63e527fc56c3223f877af9364a25",
+      "reviewed": "sha256:c2675873ac90a9ce4e25b9741c23069d790bed4ede6b9201095f746c7dfad5e4",
       "limitations": [
-        {
-          "area": "builders",
-          "says": "Neither builder offers a signing place yet: a place comes in a host's report, both builders show it in the design view and the outline and edit nothing of it, and inserting one is refused as unavailable until a record of its own lets the builders edit its signer, its mark, its box and its caption.",
-          "heldBy": "packages/report-builder-core/src/palette.test.ts"
-        },
         {
           "area": "format",
           "says": "A signing place is refused in the page header, the page footer and page 1's own header, and in any report that carries an e-invoice, of either kind; its caption prints literal text, fields and parameters alone, never an expression, an aggregate, a page number or a run set off the line.",
@@ -4325,7 +4320,7 @@
       ]
     },
     "0093": {
-      "reviewed": "sha256:2cb89c70d0098321dc91b55ba93fafd158217f5fced8ce6411cf6f3f8bff6d68",
+      "reviewed": "sha256:601a62ad1c9e9873bb699128c4b10bee2bc80f9465778485aebe92a9599a1a76",
       "limitations": [
         {
           "area": "builders",
@@ -4360,6 +4355,45 @@
         {
           "area": "builders",
           "says": "A chart's formats are the only ones a person chooses in a builder: a run's, a column's and an aggregate's are still kept as they are written and never chosen."
+        }
+      ]
+    },
+    "0094": {
+      "reviewed": "sha256:08b958c4a2d00e5673477830e12ae703cb3be0e2e210987e41f23b455acd6c14",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A signing place's role is typed as a field key: a role typed wrong is a new role, shown in the place's outline row and refused only when your application sends, as `unmatched-role`; a role that is no field key is refused on Signer's role in the validator's sentence, and nothing renames a role on every place that names it.",
+          "heldBy": "packages/report-builder-core/src/signing-place-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A new signing place signs for the role of the report's last place, else `signer`, and is captioned with the report's language's word for a signature, one literal run: a person types its words and rebinds a caption's field or parameter, and cannot give the palette's place a field to read, which a starter, a host or an agent writes.",
+          "heldBy": "packages/report-builder-core/src/palette.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Choosing Date for a place whose caption is still the palette's word for a signature writes the date's word in the same step, and Signature the other way; any other caption, a person's words or one that reads a field, is kept as written, whatever the mark, and so is the palette's word once a language the report declares has its own for it.",
+          "heldBy": "packages/report-builder-core/src/signing-place-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A signing place's box and outline row are named by its mark, its role and its caption, \"Date (owner): Datum\", where they were named \"Signing place: Datum\": a test of a host's that finds a place's row by its name changes with it.",
+          "heldBy": "packages/report-builder-core/src/outline.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A caption emptied prints its rule with nothing under it, and one holding two opening braces together is refused by the self-hosted service's writer as `placeholder`; neither builder says either, since the format takes both."
+        },
+        {
+          "area": "builders",
+          "says": "A place inserted takes the report's Word file away, as every signing place does: the Studio's Preview says so where Download Word stood, and nothing in the palette or the properties says so before.",
+          "heldBy": "packages/report-render-docx/src/refusals.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "In the design view, a section's, a columns block's, a keep-together block's or a table's label stands on the sheet's own ground, and the selected tint where that container is selected, hiding what stands under it for the label's width, a selected box's outline among it.",
+          "heldBy": "packages/report-builder-core/src/css.test.ts"
         }
       ]
     }
