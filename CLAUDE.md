@@ -1328,7 +1328,15 @@ What holds this section:
   Download PDF held by the corpus's `verify` and each Download Word by
   `verifyDocx` to the document resolved under Node, and undone, nothing
   sent (`gate-chart.mjs`,
-  [0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)), and
+  [0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)),
+  with Final on, the flat handover's date place, its caption typed and
+  its box widened, and a place inserted by the keyboard into the order
+  confirmation in each builder, each final Download PDF held by the
+  corpus's `verify`, every place found by its rule and its caption, to the
+  document resolved under Node, the Word file's refusal note held to the
+  writer's sentence there, and undone, nothing sent
+  (`gate-signing-place.mjs`,
+  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)), and
   no request or connection hint to any origin but the built Studio's, its
   faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).
