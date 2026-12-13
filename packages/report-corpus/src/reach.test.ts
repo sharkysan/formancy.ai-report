@@ -13,8 +13,8 @@ import {
 import type { CommandOutcome, Reach } from '@formancy/report-core'
 import { resolveReport } from '@formancy/report-runtime'
 import type { ReportData } from '@formancy/report-runtime'
-import { checkIbanCheckDigits, E_INVOICE_LINE_COLUMNS, validateReport, walkComponents } from '@formancy/report-spec'
-import type { Component, ReportDefinition, TableColumn } from '@formancy/report-spec'
+import { accountsIn, celLiteralText, E_INVOICE_LINE_COLUMNS, pageLeftOff, REGION_NAMES, validateReport, walkComponents } from '@formancy/report-spec'
+import type { Component, ReportDefinition, StyleRule, TableColumn } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { SITE_VISIT_REPORT } from './forms/site-visit.js'
 import {
@@ -33,10 +33,13 @@ import {
  * as `report-size.test.ts` holds them: whom a payment reaches and of whom
  * a signature is asked, named wherever an edit changes either in a
  * starter's payment part, e-invoice, EPC QR codes, signing places, the
- * aggregates its payments read and the accounts its words print, and
- * nothing named for an edit that changes neither. What each edit should
- * name is found by walks of this file's own and a reading of each
- * expression's text, never report-core's.
+ * aggregates its payments read and the components whose words hold an
+ * account, and nothing named for an edit that changes neither. What each
+ * edit should name is found by walks of this file's own and a reading of
+ * each expression's text, never report-core's; whether a text holds an
+ * account is report-spec's detector, `accountsIn`, whose own suite holds
+ * each form it reads, and the page a region is left off report-spec's
+ * `pageLeftOff`, the rule the renderer draws by.
  *
  * And what it names nothing for is held to the runtime: each such edit of
  * a report whose data the corpus holds is resolved in a final render, and
@@ -88,59 +91,39 @@ function accepted(outcome: CommandOutcome): ReportDefinition {
   return report
 }
 
-/** A component of a report, found by this file's own walk: the component, and what keeps it from printing, outermost first. */
+/** A component of a report, found by this file's own walk: the component, what keeps it from printing, outermost first, and the style of each container that holds it and its own. */
 interface Found {
   readonly component: Component
   readonly chain: readonly unknown[]
+  readonly styling: readonly { readonly style: string | undefined; readonly styleWhen: readonly StyleRule[] | undefined }[]
 }
 
 /**
- * Every component of `report`, by a walk of this file's own, each with
- * what keeps it from printing: the page header's page 1 where page 1 has
- * a header of its own (0060), the page footer's last page where a QR-bill
- * stands there (0022), then each condition from the outermost container
- * down to its own.
+ * Every component of `report`, by a walk of this file's own, in the order
+ * report-spec's regions are named, each with what keeps it from printing
+ * -- the page its region is left off, by report-spec's `pageLeftOff`, the
+ * rule the renderer draws the page regions by, then each condition from
+ * the outermost container down to its own -- and each container's style
+ * and style rules, then its own, which the runtime lays under what a
+ * container holds.
  */
 function components(report: ReportDefinition): readonly Found[] {
   const found: Found[] = []
-  const visit = (list: readonly Component[], chain: readonly unknown[]): void => {
+  const visit = (list: readonly Component[], chain: readonly unknown[], styling: Found['styling']): void => {
     for (const component of list) {
       const own = [...chain, ...(component.visibleWhen === undefined ? [] : [component.visibleWhen])]
-      found.push({ component, chain: own })
+      const styled = [...styling, { style: component.style, styleWhen: component.styleWhen }]
+      found.push({ component, chain: own, styling: styled })
       const record = component as unknown as Record<string, unknown>
-      if (Array.isArray(record.components)) visit(record.components as Component[], own)
-      if (Array.isArray(record.columns) && component.kind === 'columns') for (const column of component.columns) visit(column.components, own)
+      if (Array.isArray(record.components)) visit(record.components as Component[], own, styled)
+      if (Array.isArray(record.columns) && component.kind === 'columns') for (const column of component.columns) visit(column.components, own, styled)
     }
   }
-  for (const [region, list] of Object.entries(report.regions) as [string, readonly Component[] | undefined][]) {
-    const leftOut =
-      region === 'pageHeader' && report.regions.firstPageHeader !== undefined
-        ? [{ notOn: 'page 1' }]
-        : region === 'pageFooter' && report.paymentPart !== undefined
-          ? [{ notOn: 'the last page' }]
-          : []
-    visit(list ?? [], leftOut)
+  for (const region of REGION_NAMES) {
+    const page = pageLeftOff(report, region)
+    visit(report.regions[region] ?? [], page === undefined ? [] : [{ notOn: page }], [])
   }
   return found
-}
-
-/** The ids of the EPC QR codes `value` holds, itself among them, in document order, found by a walk of its own rather than report-spec's. */
-function codesIn(value: unknown): readonly string[] {
-  if (Array.isArray(value)) return value.flatMap(codesIn)
-  if (typeof value !== 'object' || value === null) return []
-  const record = value as Record<string, unknown>
-  return [...(record.kind === 'epcQrCode' && typeof record.id === 'string' ? [record.id] : []), ...Object.values(record).flatMap(codesIn)]
-}
-
-/** The roles the signing places `value` holds ask, each once, in document order, found by a walk of its own. */
-function rolesIn(value: unknown): readonly string[] {
-  const roles = (found: unknown): readonly string[] => {
-    if (Array.isArray(found)) return found.flatMap(roles)
-    if (typeof found !== 'object' || found === null) return []
-    const record = found as Record<string, unknown>
-    return [...(record.kind === 'signingPlace' && typeof record.signer === 'string' ? [record.signer] : []), ...Object.values(record).flatMap(roles)]
-  }
-  return [...new Set(roles(value))]
 }
 
 /** Whether `value` holds a QR code, by a walk of its own. */
@@ -247,64 +230,127 @@ function asked(report: ReportDefinition): ReadonlyMap<string, { readonly asked: 
 const sameKeys = (left: ReadonlySet<string> | undefined, right: ReadonlySet<string> | undefined): boolean =>
   (left?.size ?? 0) === (right?.size ?? 0) && [...(left ?? [])].every((key) => right?.has(key) === true)
 
+/** A language's words, as a report declares them. */
+type Language = NonNullable<ReportDefinition['translations']>[number]
+
+/** Of a component in one rendition: each string it holds but its style's, its style rules' and its condition's, by where it stands, written out; and whether any text it holds holds an account. */
+interface Reading {
+  readonly words: string
+  readonly account: boolean
+}
+
+/** A component's own members that are not its words. */
+const NOT_WORDS = new Set(['style', 'styleWhen', 'visibleWhen'])
+
 /**
- * Each account `report`'s components print in their words, by a reading
- * of this file's own: two letters, two digits and groups of up to four
- * letters or digits, one space between two, that pass report-spec's check
- * digits; each string read, and each list of runs with its literal runs
- * joined, a code's members aside. Given a language's words, `into`, each
- * string a word of it translates, and each expression it translates, is
- * read as that language prints it.
+ * Each component of `report` but a code, as one rendition prints it: its
+ * own words, or `into`'s, each string a word of it translates and each
+ * expression it translates read as that language prints it, by a
+ * substitution of this file's own rather than report-spec's `writtenIn`.
+ * Whether a component holds an account is report-spec's detector,
+ * `accountsIn`, asked of each string, of each list of runs with its
+ * literal runs and what its expression runs' literals write joined
+ * (`celLiteralText`), and of what each expression's literals write.
  */
-function accountsIn(report: ReportDefinition, into?: NonNullable<ReportDefinition['translations']>[number]): ReadonlySet<string> {
+function readings(report: ReportDefinition, into?: Language): ReadonlyMap<string, Reading> {
   const words = new Map((into?.words ?? []).map(({ word, text }) => [word, text]))
   const expressions = new Map((into?.expressions ?? []).map(({ cel, expression }) => [cel, expression.cel]))
-  const found = new Set<string>()
-  const read = (text: string): void => {
-    for (const [match] of text.matchAll(/(?<![A-Za-z0-9])[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]{1,4}){3,8}/g)) {
-      const compact = match.replaceAll(' ', '').toUpperCase()
-      if (checkIbanCheckDigits(compact).ok) found.add(compact)
-    }
-  }
   const printed = (text: string, key: string): string => (key === 'cel' ? (expressions.get(text) ?? text) : (words.get(text) ?? text))
-  const walk = (value: unknown, key: string): void => {
-    if (typeof value === 'string') read(printed(value, key))
-    if (typeof value !== 'object' || value === null) return
-    const record = value as Record<string, unknown>
-    if ((record.kind === 'epcQrCode' || record.kind === 'qrCode') && typeof record.id === 'string') return
-    if (Array.isArray(value))
-      read(
-        value
-          .map((run: { kind?: unknown; text?: unknown }) => (run?.kind === 'text' && typeof run.text === 'string' ? printed(run.text, 'text') : '|'))
-          .join(''),
-      )
-    for (const [name, member] of Object.entries(record)) walk(member, name)
+  const literal = (value: unknown): string => {
+    const run = (typeof value === 'object' && value !== null ? value : {}) as { kind?: unknown; text?: unknown; expression?: { cel?: unknown } }
+    if (run.kind === 'text' && typeof run.text === 'string') return printed(run.text, 'text')
+    return run.kind === 'expression' && typeof run.expression?.cel === 'string' ? celLiteralText(printed(run.expression.cel, 'cel')) : ''
   }
-  walk(report.regions, '')
+  const found = new Map<string, Reading>()
+  const all = components(report)
+  // A component inside another is read on its own: known by its identity among the report's components, never by its members' shape.
+  const nested = new Set<unknown>(all.map(({ component }) => component))
+  for (const { component } of all) {
+    if (component.kind === 'epcQrCode' || component.kind === 'qrCode') continue
+    const compared: [string, string][] = []
+    let account = false
+    const look = (text: string): void => {
+      account ||= accountsIn(text).length > 0
+    }
+    const walk = (value: unknown, path: string, key: string, kept: boolean): void => {
+      if (typeof value === 'string') {
+        look(printed(value, key))
+        if (kept) compared.push([path, printed(value, key)])
+        return
+      }
+      if (typeof value !== 'object' || value === null) return
+      const record = value as Record<string, unknown>
+      if (value !== component && nested.has(value)) return
+      if (Array.isArray(value)) look(value.map(literal).join(''))
+      if (typeof record.cel === 'string') look(celLiteralText(printed(record.cel, 'cel')))
+      for (const [name, member] of Object.entries(record)) walk(member, `${path}/${name}`, name, kept && !(value === component && NOT_WORDS.has(name)))
+    }
+    walk(component, '', '', true)
+    found.set(component.id, { words: JSON.stringify(compared.sort(([left], [right]) => left.localeCompare(right))), account })
+  }
   return found
 }
 
-/** Each account each rendition of `report` prints, by its locale: the report's own words, and each language's. */
-function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlySet<string>> {
-  return new Map([[report.locale, accountsIn(report)], ...(report.translations ?? []).map((into) => [into.locale, accountsIn(report, into)] as const)])
+/** Each rendition of `report`: its own words, by the empty string, whatever its locale, and each language's, by its locale. */
+function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+  return new Map([['', readings(report)], ...(report.translations ?? []).map((into) => [into.locale, readings(report, into)] as const)])
 }
 
-/** Whether `before` and `after` print the same accounts in every rendition, one only either declares printing none in the other. */
-function samePrinted(before: ReportDefinition, after: ReportDefinition): boolean {
-  const [was, is] = [renditions(before), renditions(after)]
-  return [...new Set([...was.keys(), ...is.keys()])].every((locale) => sameKeys(was.get(locale) ?? new Set(), is.get(locale) ?? new Set()))
+/** The id of each component that holds an account in any rendition of `report`. */
+function holdingAccounts(report: ReportDefinition): ReadonlySet<string> {
+  return new Set([...renditions(report).values()].flatMap((rendition) => [...rendition].flatMap(([id, { account }]) => (account ? [id] : []))))
+}
+
+/**
+ * What `reachChanges` should name of the components that hold an account
+ * in `before` or `after`: each taken away, given other words in any
+ * rendition, a language one report declares alone among them, or
+ * printing under another condition, in `before`'s order, then each put
+ * in, in `after`'s.
+ */
+function accountsReached(before: ReportDefinition, after: ReportDefinition): readonly Reach[] {
+  const [then, now] = [renditions(before), renditions(after)]
+  const holding = new Set([...holdingAccounts(before), ...holdingAccounts(after)])
+  const locales = [...new Set([...then.keys(), ...now.keys()])]
+  const [was, is] = [before, after].map(
+    (report) =>
+      new Map(
+        components(report).flatMap((found) =>
+          found.component.kind === 'epcQrCode' || found.component.kind === 'qrCode' ? [] : [[found.component.id, found] as const],
+        ),
+      ),
+  ) as [Map<string, Found>, Map<string, Found>]
+  const reached: Reach[] = []
+  for (const [id, { chain }] of was) {
+    if (!holding.has(id)) continue
+    const at = is.get(id)
+    if (at === undefined) reached.push({ reaches: 'printedAccount', id, change: 'removed' })
+    else if (locales.some((locale) => then.get(locale)?.get(id)?.words !== now.get(locale)?.get(id)?.words))
+      reached.push({ reaches: 'printedAccount', id, change: 'words' })
+    else if (JSON.stringify(chain) !== JSON.stringify(at.chain)) reached.push({ reaches: 'printedAccount', id, change: 'condition' })
+  }
+  for (const id of is.keys()) if (holding.has(id) && !was.has(id)) reached.push({ reaches: 'printedAccount', id, change: 'inserted' })
+  return reached
+}
+
+/** What a place prints in, in `report`: its styling and each style it names as the report declares it, written out. */
+function lookOf(report: ReportDefinition, { styling }: Found): string {
+  const named = new Set(styling.flatMap(({ style, styleWhen }) => [...(style === undefined ? [] : [style]), ...(styleWhen ?? []).map((rule) => rule.style)]))
+  return JSON.stringify([styling, [...named].sort().map((id) => report.styles.find((declared) => declared.id === id))])
 }
 
 /** Of each component of an e-invoice that prints its totals, a code aside, the expressions that read them, by where each stands, and what keeps it from printing. */
 function totalsPrinted(report: ReportDefinition): Readonly<Record<string, unknown>> {
   const found: Record<string, unknown> = {}
-  for (const { component, chain } of components(report)) {
+  const all = components(report)
+  const nested = new Set<unknown>(all.map(({ component }) => component))
+  for (const { component, chain } of all) {
     if (component.kind === 'epcQrCode' || component.kind === 'qrCode') continue
     const read: Record<string, string> = {}
     const walk = (value: unknown, path: string): void => {
       if (typeof value !== 'object' || value === null) return
       const record = value as Record<string, unknown>
-      if (value !== component && typeof record.kind === 'string' && typeof record.id === 'string') return
+      if (value !== component && nested.has(value)) return
       if (typeof record.cel === 'string' && READS_INVOICE.test(record.cel)) read[path] = record.cel
       for (const [key, member] of Object.entries(record)) walk(member, `${path}/${key}`)
     }
@@ -319,20 +365,19 @@ function totalsPrinted(report: ReportDefinition): Readonly<Record<string, unknow
  * What `reachChanges` should name between `before` and `after` where an
  * edit moves, puts in, takes away or changes components and leaves the
  * payment part, the e-invoice's block and the aggregates as they were: the
- * e-invoice where what its page prints of its totals changed, an account
- * the words print where a report that pays prints another set of them in
- * its own words or a language's, each EPC QR code taken away, asking for the e-invoice's totals where
- * those are reached, or printing under another condition, then each put
- * in; and each role asked, or asked to sign, under other conditions.
+ * e-invoice where what its page prints of its totals changed; each
+ * component that holds an account as `accountsReached` says, in every
+ * report; each EPC QR code taken away, asking for the e-invoice's totals
+ * where those are reached, or printing under another condition, then each
+ * put in; and each role asked, or asked to sign, under other conditions,
+ * or one of whose places prints in another style.
  */
 function oracle(before: ReportDefinition, after: ReportDefinition): readonly Reach[] {
   const reached: Reach[] = []
   const invoice =
     (before.eInvoice !== undefined || after.eInvoice !== undefined) && JSON.stringify(totalsPrinted(before)) !== JSON.stringify(totalsPrinted(after))
   if (invoice) reached.push({ reaches: 'eInvoice' })
-  const pays = (report: ReportDefinition): boolean =>
-    report.paymentPart !== undefined || report.eInvoice !== undefined || codesIn(report.regions).length > 0 || holdsQrCode(report.regions)
-  if ((pays(before) || pays(after)) && !samePrinted(before, after)) reached.push({ reaches: 'printedAccount' })
+  reached.push(...accountsReached(before, after))
   const [codesBefore, codesAfter] = [before, after].map(
     (report) => new Map(components(report).flatMap((found) => (found.component.kind === 'epcQrCode' ? [[found.component.id, found] as const] : []))),
   ) as [Map<string, Found>, Map<string, Found>]
@@ -343,10 +388,19 @@ function oracle(before: ReportDefinition, after: ReportDefinition): readonly Rea
     else if (JSON.stringify(chain) !== JSON.stringify(now.chain)) reached.push({ reaches: 'epcQrCode', id, change: 'condition' })
   }
   for (const id of codesAfter.keys()) if (!codesBefore.has(id)) reached.push({ reaches: 'epcQrCode', id, change: 'inserted' })
+  const [placesBefore, placesAfter] = [before, after].map(
+    (report) => new Map(components(report).flatMap((found) => (found.component.kind === 'signingPlace' ? [[found.component.id, found] as const] : []))),
+  ) as [Map<string, Found>, Map<string, Found>]
+  const restyled = new Set<string>()
+  for (const [id, found] of placesBefore) {
+    const now = placesAfter.get(id)
+    if (now === undefined || lookOf(before, found) === lookOf(after, now)) continue
+    for (const { component } of [found, now]) if (component.kind === 'signingPlace') restyled.add(component.signer)
+  }
   const [rolesBefore, rolesAfter] = [asked(before), asked(after)]
   for (const role of new Set([...rolesBefore.keys(), ...rolesAfter.keys()])) {
     const [then, now] = [rolesBefore.get(role), rolesAfter.get(role)]
-    if (!sameKeys(then?.asked, now?.asked) || !sameKeys(then?.signs, now?.signs)) reached.push({ reaches: 'signers', role })
+    if (!sameKeys(then?.asked, now?.asked) || !sameKeys(then?.signs, now?.signs) || restyled.has(role)) reached.push({ reaches: 'signers', role })
   }
   return reached
 }
@@ -409,16 +463,27 @@ const PRINTED = new Map(
  */
 const RESOLVING = 60_000
 
-/** How many edits `reachChanges` named nothing for were resolved and found to print what the report did, by the report's id. */
-const HELD_TO_THE_RUNTIME = new Map<string, number>()
+/**
+ * Each kind of edit the sweep makes: the validator's copy, which changes
+ * nothing, and each kind that changes the report, those that may name
+ * nothing among them.
+ */
+const EDITS = ['copy', 'removed', 'duplicated', 'code member', 'moved', 'place member', 'line value', 'line format', 'account', 'aggregate'] as const
+type Edit = (typeof EDITS)[number]
+
+/** The kinds of edit that change the report and that the sweep makes some of that name nothing, each of which the runtime must hold. */
+const NAMING_NOTHING: readonly Edit[] = ['removed', 'duplicated', 'code member', 'moved', 'place member', 'line format', 'aggregate']
+
+/** How many edits `reachChanges` named nothing for were resolved and found to print what the report did, by the kind of edit and the report's id. */
+const HELD_TO_THE_RUNTIME = new Map<Edit, Map<string, number>>()
 
 /**
  * That `reachChanges` names `expected` between `report`, the report `id`,
- * and `after`; and, where it names nothing and the corpus holds the
- * report's data, that the runtime prints of `after` what it printed of
- * `report` that pays or is signed, or refuses `after`.
+ * and `after`, an edit of kind `edit`; and, where it names nothing and the
+ * corpus holds the report's data, that the runtime prints of `after` what
+ * it printed of `report` that pays or is signed, or refuses `after`.
  */
-function expectReach(id: string, report: ReportDefinition, after: ReportDefinition, expected: readonly Reach[], said: string): void {
+function expectReach(edit: Edit, id: string, report: ReportDefinition, after: ReportDefinition, expected: readonly Reach[], said: string): void {
   const reached = reachChanges(report, after)
   expect(reached, said).toEqual(expected)
   const held = REPORTS.get(id) as Case
@@ -426,31 +491,60 @@ function expectReach(id: string, report: ReportDefinition, after: ReportDefiniti
   const now = printed(after, held)
   if (now === undefined) return
   expect(now, `${said}, as the runtime prints it`).toEqual(PRINTED.get(id))
-  HELD_TO_THE_RUNTIME.set(id, (HELD_TO_THE_RUNTIME.get(id) ?? 0) + 1)
+  const counts = HELD_TO_THE_RUNTIME.get(edit) ?? new Map<string, number>()
+  counts.set(id, (counts.get(id) ?? 0) + 1)
+  HELD_TO_THE_RUNTIME.set(edit, counts)
 }
 
-/** What `reachChanges` should name of `report` with its aggregate `id` declared anew: each payment that reads it, each that reads the e-invoice's totals where the e-invoice reads it, each code whose condition reads it, and each role a place asks on a condition that reads it. */
+/**
+ * What `reachChanges` should name of `report` with its aggregate `id`
+ * declared anew: each payment that reads it, the e-invoice where its
+ * lines or a condition its page's totals print on read it, each payment
+ * that reads the e-invoice's totals where those are reached, each
+ * component that holds an account on a condition that reads it, each
+ * code whose condition reads it, and each role a place asks on a
+ * condition, or prints in a style rule, that reads it.
+ */
 function readersOf(report: ReportDefinition, id: string): readonly Reach[] {
   const held = payments(report)
-  const invoice = held.some(({ reach, read }) => reach.reaches === 'eInvoice' && read.aggregates.has(id))
+  const found = components(report)
+  const printing = Object.values(totalsPrinted(report)) as { readonly read: Readonly<Record<string, string>>; readonly chain: readonly unknown[] }[]
+  const totals = readsOf(
+    report,
+    printing.flatMap(({ read, chain }) => [chain, Object.values(read).map((cel) => ({ cel }))]),
+  )
+  const invoice = held.some(({ reach, read }) => reach.reaches === 'eInvoice' && read.aggregates.has(id)) || totals.aggregates.has(id)
   const reads = held.flatMap(({ reach, read, chain }): Reach[] => {
     if (reach.reaches === 'eInvoice') return invoice ? [reach] : []
     if (read.aggregates.has(id) || (invoice && read.invoice)) return [reach]
     return reach.reaches === 'epcQrCode' && chain?.aggregates.has(id) === true ? [{ ...reach, change: 'condition' }] : []
   })
+  const holding = holdingAccounts(report)
+  const accounts = found.flatMap(({ component, chain }): Reach[] =>
+    holding.has(component.id) && readsOf(report, chain).aggregates.has(id) ? [{ reaches: 'printedAccount', id: component.id, change: 'condition' }] : [],
+  )
   const roles = [...asked(report).keys()].filter((role) =>
-    components(report).some(
-      ({ component, chain }) => component.kind === 'signingPlace' && component.signer === role && readsOf(report, chain).aggregates.has(id),
+    found.some(
+      ({ component, chain, styling }) => component.kind === 'signingPlace' && component.signer === role && readsOf(report, [chain, styling]).aggregates.has(id),
     ),
   )
-  return [...reads, ...roles.map((role): Reach => ({ reaches: 'signers', role }))]
+  const parts = reads.filter(({ reaches }) => reaches !== 'epcQrCode')
+  const codes = reads.filter(({ reaches }) => reaches === 'epcQrCode')
+  return [...parts, ...accounts, ...codes, ...roles.map((role): Reach => ({ reaches: 'signers', role }))]
 }
 
-/** `report` with its aggregate `id` declared anew, rounded otherwise, so that the total it gives is another. */
+/**
+ * `report` with its aggregate `id` declared anew: one rounded by the other
+ * mode at its own places, so that a format that prints it at those places
+ * prints it still and the runtime resolves the report; one rounded by
+ * none at four places, which the runtime refuses where a format prints it
+ * at fewer, and a count, which takes no rounding, refused. Each is another
+ * declaration, which is what report-core compares.
+ */
 function redeclared(report: ReportDefinition, id: string): ReportDefinition {
   const { id: _id, ...declared } = report.aggregates.find((aggregate) => aggregate.id === id) as ReportDefinition['aggregates'][number]
   const mode = declared.rounding?.mode === 'half-even' ? 'half-away-from-zero' : 'half-even'
-  return accepted(putAggregate(report, id, { ...declared, rounding: { scale: 4, mode } }))
+  return accepted(putAggregate(report, id, { ...declared, rounding: { scale: declared.rounding?.scale ?? 4, mode } }))
 }
 
 /** Each aggregate every report declares: the report's id, the aggregate's, the report, and what declaring it anew reaches. */
@@ -515,17 +609,11 @@ const LINE_TABLES = CASES.flatMap(([id, report]) => {
   return table?.kind === 'table' ? [[id, report, table] as const] : []
 })
 
-/** Each text component of a report that pays, printing an account in its words: the report's id, the report and the text's id. */
-const PRINTING_ACCOUNTS = CASES.flatMap(([id, report]) =>
-  report.paymentPart === undefined && report.eInvoice === undefined && codesIn(report.regions).length === 0
-    ? []
-    : components(report).flatMap(({ component }) =>
-        component.kind === 'text' &&
-        accountsIn({ ...report, regions: { ...report.regions, body: [component], summary: [], reportHeader: [], pageHeader: [], pageFooter: [] } }).size > 0
-          ? [[id, report, component.id] as const]
-          : [],
-      ),
-)
+/** Each text component of every report that holds an account in its words, in any rendition: the report's id, the report and the text's id. */
+const PRINTING_ACCOUNTS = CASES.flatMap(([id, report]) => {
+  const holding = holdingAccounts(report)
+  return components(report).flatMap(({ component }) => (component.kind === 'text' && holding.has(component.id) ? [[id, report, component.id] as const] : []))
+})
 
 /** That `id`, and each container that holds it, `holders`, moved to every place it may go in the report `reportId`, is named as the oracle says. */
 function expectMovesAsTheOracleSays(reportId: string, report: ReportDefinition, id: string, holders: readonly string[]): void {
@@ -534,7 +622,7 @@ function expectMovesAsTheOracleSays(reportId: string, report: ReportDefinition, 
     if (moved === id) expect(targets.length, `${id} may go nowhere else`).toBeGreaterThan(1)
     for (const target of targets) {
       const after = accepted(moveComponent(report, moved, target))
-      expectReach(reportId, report, after, oracle(report, after), `${moved} to ${JSON.stringify(target)}`)
+      expectReach('moved', reportId, report, after, oracle(report, after), `${moved} to ${JSON.stringify(target)}`)
     }
   }
 }
@@ -568,9 +656,17 @@ describe('what the sweep holds', () => {
   })
 
   // The runtime holds what is named nothing only for a report whose data
-  // the corpus holds: every one but the site visit's, read from a form.
-  test('holds the data of every report but the site visit, which its form gives', () => {
+  // the corpus holds: every one but the site visit's, read from a form,
+  // which holds nothing the runtime would print that pays or is signed --
+  // were it to hold one, its edits named nothing would go unheld.
+  test('holds the data of every report but the site visit, which holds no payment part, e-invoice, code or signing place', () => {
     expect(CASES.filter(([, , held]) => held.data === undefined).map(([id]) => id)).toEqual(['site-visit-report'])
+    const kinds = new Set<string>(walkComponents(SITE_VISIT_REPORT).map(({ component }) => component.kind))
+    expect([SITE_VISIT_REPORT.paymentPart, SITE_VISIT_REPORT.eInvoice, ['epcQrCode', 'qrCode', 'signingPlace'].filter((kind) => kinds.has(kind))]).toEqual([
+      undefined,
+      undefined,
+      [],
+    ])
   })
 
   test('finds no QR code in any report', () => {
@@ -586,7 +682,7 @@ describe.each(CASES)('%s', (id, report) => {
   test("names nothing between it and the validator's copy of it", () => {
     const outcome = validateReport(report)
     if (!outcome.valid) throw new Error('the report is not valid')
-    expectReach(id, report, outcome.report, [], 'the copy')
+    expectReach('copy', id, report, outcome.report, [], 'the copy')
   })
 
   // A component taken away takes every EPC QR code it holds, each a
@@ -602,7 +698,7 @@ describe.each(CASES)('%s', (id, report) => {
         const after = committed(removeComponent(report, component.id))
         if (after === undefined) continue
         removed += 1
-        expectReach(id, report, after, oracle(report, after), component.id)
+        expectReach('removed', id, report, after, oracle(report, after), component.id)
       }
       expect(removed).toBeGreaterThan(0)
     },
@@ -620,7 +716,7 @@ describe.each(CASES)('%s', (id, report) => {
         const after = committed(duplicateComponent(report, component.id))
         if (after === undefined) continue
         duplicated += 1
-        expectReach(id, report, after, oracle(report, after), component.id)
+        expectReach('duplicated', id, report, after, oracle(report, after), component.id)
       }
       expect(duplicated).toBeGreaterThan(0)
     },
@@ -642,6 +738,7 @@ describe('an EPC QR code', () => {
       const expected: readonly Reach[] =
         role === 'term' ? [{ reaches: 'epcQrCode', id, change: 'terms' }] : member === 'visibleWhen' ? [{ reaches: 'epcQrCode', id, change: 'condition' }] : []
       expectReach(
+        'code member',
         reportId,
         report,
         withComponent(report, id, (found) => toggled(found, member)),
@@ -672,7 +769,7 @@ describe('a signing place', () => {
     "%s's %s is named for another role, for its mark where that changes who signs, and not for its box or caption",
     (reportId, id, report, place) => {
       const signer = accepted(updateComponent(report, id, 'signingPlace', { signer: `${place.signer}_other` }))
-      expectReach(reportId, report, signer, [{ reaches: 'signingPlace', id }, ...oracle(report, signer)], 'another role')
+      expectReach('place member', reportId, report, signer, [{ reaches: 'signingPlace', id }, ...oracle(report, signer)], 'another role')
       const patches = [
         { mark: place.mark === 'date' ? 'signature' : 'date' },
         { width: place.width - 1 },
@@ -681,7 +778,7 @@ describe('a signing place', () => {
       ] as const
       for (const patch of patches) {
         const after = accepted(updateComponent(report, id, 'signingPlace', patch))
-        expectReach(reportId, report, after, oracle(report, after), JSON.stringify(patch))
+        expectReach('place member', reportId, report, after, oracle(report, after), JSON.stringify(patch))
       }
     },
   )
@@ -735,11 +832,11 @@ describe("an e-invoice's lines", () => {
       if (value.kind !== 'field') throw new Error(`${column.id} prints no field`)
       const cel = term === 'name' ? `"· " + row.${value.field.field}` : `row.${value.field.field} * dec("1")`
       const after = accepted(updateColumn(report, table.id, column.id, { value: { kind: 'expression', expression: { cel } } }))
-      expectReach(reportId, report, after, invoiced(report), `${term} read from ${cel}`)
+      expectReach('line value', reportId, report, after, invoiced(report), `${term} read from ${cel}`)
     }
     const direction = table.sort?.[0]?.direction === 'desc' ? 'asc' : 'desc'
     const sorted = accepted(setSort(report, table.id, [{ field: { dataset: 'detail', field: 'description' }, direction }]))
-    expectReach(reportId, report, sorted, invoiced(report), 'sorted otherwise')
+    expectReach('line value', reportId, report, sorted, invoiced(report), 'sorted otherwise')
   })
 
   // A column's format prints a line's value and never changes it: one
@@ -754,7 +851,7 @@ describe("an e-invoice's lines", () => {
           value: { ...column.value, format: { kind: 'number', scale: 6, grouping: false } } as TableColumn['value'],
         }),
       )
-      expectReach(reportId, report, after, [], `${term} at six places`)
+      expectReach('line format', reportId, report, after, [], `${term} at six places`)
     }
   })
 })
@@ -765,7 +862,7 @@ describe('an account the words print', () => {
   // as it was.
   test.each(PRINTING_ACCOUNTS)("%s's %s is named for another account written in its place", (reportId, report, id) => {
     const after = accepted(updateComponent(report, id, 'text', { content: [{ kind: 'text', text: 'IBAN: DE89 3704 0044 0532 0130 00' }] }))
-    expectReach(reportId, report, after, [{ reaches: 'printedAccount' }], id)
+    expectReach('account', reportId, report, after, [{ reaches: 'printedAccount', id, change: 'words' }], id)
   })
 })
 
@@ -774,15 +871,28 @@ describe('what a payment reads', () => {
   // what the total sums: the total declared anew is a payment changed
   // with every member as it was. A total no payment reads is the page's.
   test.each(AGGREGATES)("%s's %s declared anew names every payment that reads it, and nothing else", (reportId, id, report, readers) => {
-    expectReach(reportId, report, redeclared(report, id), readers, id)
+    expectReach('aggregate', reportId, report, redeclared(report, id), readers, id)
   })
 })
 
 describe('what the runtime holds', () => {
-  // Every report whose data the corpus holds had an edit named nothing
-  // resolved and held to what it printed: a sweep whose every such edit
-  // the runtime refused would hold nothing to it.
-  test('held an edit of every report whose data the corpus holds to what the runtime prints', () => {
-    expect([...PRINTED.keys()].filter((id) => (HELD_TO_THE_RUNTIME.get(id) ?? 0) === 0)).toEqual([])
+  /** How many edits of `edits`' kinds of the report `id` were held to the runtime. */
+  const heldOf = (id: string, edits: readonly Edit[]): number => edits.reduce((sum, edit) => sum + (HELD_TO_THE_RUNTIME.get(edit)?.get(id) ?? 0), 0)
+
+  // Every report whose data the corpus holds had an edit that changed it,
+  // named nothing, resolved and held to what it printed: the validator's
+  // copy changes nothing, and a sweep whose every real edit the runtime
+  // refused would hold nothing to it.
+  test('held an edit that changed it of every report whose data the corpus holds to what the runtime prints', () => {
+    const real = EDITS.filter((edit) => edit !== 'copy')
+    expect([...PRINTED.keys()].filter((id) => heldOf(id, real) === 0)).toEqual([])
+  })
+
+  // Each kind of edit that names nothing had one held: a kind whose every
+  // such edit the runtime refused, or that named nothing nowhere, would
+  // hold the members and the moves it makes to their types alone.
+  test('held an edit of every kind that names nothing to what the runtime prints', () => {
+    const counts = Object.fromEntries(NAMING_NOTHING.map((edit) => [edit, [...PRINTED.keys()].reduce((sum, id) => sum + heldOf(id, [edit]), 0)]))
+    expect(Object.entries(counts).filter(([, count]) => count === 0)).toEqual([])
   })
 })

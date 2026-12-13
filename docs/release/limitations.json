@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:5a1c4204e76a2229fb5acbc405f65de8b0f1ad83cae39c7eba3cba8f40eb7ed9",
+      "reviewed": "sha256:831a43fc77178a369f500a03559019eb97e54e8e47fffe947f448bb705b895b1",
       "limitations": [
         {
           "area": "editing",
@@ -4417,8 +4417,28 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` finds an account the words of a report that pays print -- a report with a payment part, an e-invoice or either code -- in its own language and each it declares, only as a token that passes the IBAN check digits in literal text: not one read from a field or a parameter, which the format does not mark as an account, nor one split by a run that reads the data, assembled by an expression or written with other separators than single spaces.",
+          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well.",
           "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` does not find an account read from a field or a parameter, which the format does not mark as an account, computed by an expression, written with a Latin letter for a digit other than O, I and L, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
+          "heldBy": "packages/report-spec/src/account-text.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` leaves a component's style free, so a component that holds an account, or a total an e-invoice's page prints, restyled so that it cannot be read, white on white, is not named; a signing place restyled names its role.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An account written with letters of another script is found by a table of look-alikes: those Liberation Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, Liberation Sans's were read once, and a host's face may draw others alike that are not in it.",
+          "heldBy": "packages/report-corpus/src/look-alikes.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The IBAN lengths of the countries outside SEPA are a table written on 13 December 2026 from an example account of each, not from the registry's own file, Honduras's held by none: a country the registry adds, or a length it changes, reaches an installation only through a release, and an account of such a country is not found until then.",
+          "heldBy": "packages/report-spec/src/iban-lengths.test.ts"
         },
         {
           "area": "editing",
@@ -4426,7 +4446,7 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names nothing for a code or a place moved, resized or styled where it prints as it did, nor for a column's format, header or width, which change no line of an e-invoice; it names another order of the lines, a table's group or sort or the report's locale, as the e-invoice changed.",
+          "says": "`reachChanges` names nothing for a code moved, resized or styled where it prints as it did, a place or a component that holds an account moved or resized, nor for a column's format, header or width, which change no line of an e-invoice; it names another order of the lines, a table's group or sort or the report's locale, as the e-invoice changed.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
@@ -4435,7 +4455,7 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` compares a report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
+          "says": "`reachChanges` compares the payment part by the report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
         }
       ]
     }

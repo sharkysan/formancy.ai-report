@@ -720,8 +720,10 @@ it left: report-core's `reachChanges`, by value throughout, since an edit
 hands back the validator's copy. A component's effective condition is
 what keeps it from printing: the page header on page 1 where page 1 has
 a header of its own, the page footer on the last page where a QR-bill's
-slip stands there, then the condition of each container that holds it
-and its own; nothing else leaves a component out (`reach-held.ts`). It
+slip stands there -- report-spec's `REGION_LEFT_OFF`, which the runtime
+hands the renderer and the renderer draws the regions by, so the two
+cannot part -- then the condition of each container that holds it and
+its own; nothing else leaves a component out (`reach-held.ts`). It
 names the payment part and the e-invoice's block, each compared whole;
 the e-invoice for another value a column its lines are read from prints
 them by, another order of its lines -- its table's group, its sort, or
@@ -735,12 +737,23 @@ report-spec's `EpcPayloadFields`, or whose effective condition changed;
 every QR code put in, taken away, given other content or another
 effective condition, since report-spec does not refuse a payment's
 payload in one and no list of what a scanner pays from is complete
-([§11.2](11-risks-and-debt.md)); and, in a report that carries a payment
-part, an e-invoice, an EPC QR code or a QR code, another set of
-accounts its literal words print, in its own words or in a language it
-declares, written by report-spec's `writtenIn` as `reportIn` writes it,
-each a token that passes report-spec's `checkIbanCheckDigits`
-(`reach-accounts.ts`). A payment is reached through what it reads as
+([§11.2](11-risks-and-debt.md)); and, in every report, a component whose
+words hold an account, put in, taken away, given any other string but
+its style's, in its own words or in a language it declares, written by
+report-spec's `writtenIn` as `reportIn` writes it, or given another
+effective condition, since which account a payer is shown cannot be
+compared: two texts that exchange their words or their conditions print
+the same accounts (`reach-accounts.ts`). Whether a component holds one
+is report-spec's lenient `accountsIn` over each string it holds, a list
+of runs with its literal runs and its expressions' literals joined, and
+each expression's literals, its conditions' among them, read by
+`celLiteralText`, a component it holds read on its own, known by its
+identity and never by its members' shape: each look-alike of a Latin letter or a digit read as
+that (`LOOK_ALIKES`), decomposed without its marks and in capitals,
+read again until a reading changes nothing, with all but letters and
+digits dropped, then every run of a country's IBAN length, `ibanLength`, whose
+check digits pass by `checkIbanCheckDigits`, the rule the QR-bill and
+the EPC QR code are held to. A payment is reached through what it reads as
 well: an aggregate any of those reads, to the end of the chain, declared
 otherwise, and every payment that asks for
 the e-invoice's totals wherever the e-invoice is reached
@@ -748,13 +761,20 @@ the e-invoice's totals wherever the e-invoice is reached
 another role, which a host maps to a person (0071), and a role whose
 places' effective conditions, or whose signing places' alone, are
 another set, a role the report asks for the first time or no longer
-asks among them. It names each by its part, its id or its role and
-never quotes a value, and names nothing for a code moved, resized or
-restyled where it prints as it did, or for a place to date put in
+asks among them, and a role whose place is styled otherwise -- its
+style, its style rules, a container's laid under it, or a style any of
+them names declared otherwise -- since the renderer draws a place's
+rule in its style's colour. It names each by its part, its id or its
+role and never quotes a value, and names nothing for a code moved,
+resized or restyled where it prints as it did, a component that holds
+an account moved, resized or restyled, or for a place to date put in
 beside a signature that prints on the same condition, a place
 duplicated, or one taken away while its role stays asked as it was.
-Which of a role's places is which, a caption, an amount no payment
-reads and a picture that depicts a code are not compared
+Which of a role's places is which, a caption, words that point at an
+account from a component of their own, an account split between
+components or printed by an image, a restyle that hides an account or
+a total, an amount no payment reads and a picture that depicts a code
+are not compared
 ([§11.2](11-risks-and-debt.md)). A model's proposed change, which the
 pull requests after the first are to build, is to refuse every step it
 names and say those steps first; a person's own edit is never refused by

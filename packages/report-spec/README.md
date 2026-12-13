@@ -303,6 +303,44 @@ What they do not check:
   write alone;
 - that a bank's app accepts the code, which nothing here can show.
 
+## An account in a report's words
+
+An invoice prints the account it is paid into beside its codes, as a line
+of text. `accountsIn(text)` finds every account a text holds the way a
+person copying it reads it (0095): `accountText(text)` folds each
+character that looks like a Latin letter or a digit to it
+(`LOOK_ALIKES`), takes the compatibility decomposition (NFKD) and drops
+its marks, folds again, writes the text in capitals and folds again,
+until a reading changes nothing, so that an accented look-alike, or a
+small letter whose capital is one, is read as the look-alike; and drops
+everything but A to Z and 0 to 9; then every
+run that begins with a country code the IBAN Registry names, as long as
+that country's IBANs (`ibanLength`, SEPA's lengths from `sepa.ts` and the
+rest's in `IBAN_LENGTHS_ELSEWHERE`), whose check digits pass, as written
+or with O read as 0 and I and L as 1 past its country code, is an
+account. `celLiteralText(cel)` is what an expression's literals print,
+its escapes decoded by `escapedPoints`, the one reading of a CEL escape,
+which report-ai holds a model's text by too (0085).
+
+```ts
+import { accountsIn, celLiteralText } from '@formancy/report-spec'
+
+accountsIn('IBANDE89 3704.0044‑0532 0130 00') // ['DE89370400440532013000']
+accountsIn('DЕ89 3704 0044 0532 0130 00') // a Cyrillic E: ['DE89370400440532013000']
+accountsIn('GB29 NWвK 6016 1331 9268 19') // a small Cyrillic ve, whose capital is a B: ['GB29NWBK60161331926819']
+celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
+```
+
+It finds too many rather than too few: report-core takes a component whose
+words hold one for a component that may tell a payer where to pay, and a
+run of a text's letters and digits that passes its check digits by chance
+costs a person a question. Not found: an account that is no IBAN, of a
+country the registry does not name or at a length it does not give; one
+an expression computes, or reads from a field or a parameter; one written
+with a Latin letter for a digit other than O, I and L; and one split
+between two of a component's texts, between two components, or printed
+by an image.
+
 ## An e-invoice
 
 A report may carry one e-invoice, `eInvoice`: an EN 16931 invoice, which the
@@ -1039,7 +1077,12 @@ holds, each with its components, and the walk visits those alone. What
 stands in it is what the page header holds -- no table, chart, page break
 or keep-together block -- but no page number or count, refused as
 `misplaced-page-counter`: page 1's number and count print in the page
-footer.
+footer. `REGION_LEFT_OFF` is the page each page region is left off and
+what leaves it off there -- the page header page 1, where page 1 has a
+header of its own, and the page footer the last page, where a QR-bill's
+slip stands in its place -- and `pageLeftOff(report, region)` that page
+in a report, or none: one rule, which the renderer draws the regions by
+and report-core reads a component's pages by (0095).
 
 `REPORT_SPEC_VERSION` is `0`, the draft: nothing written under it is promised
 to be read by a later release. Nor by an earlier one: a kind the draft gains

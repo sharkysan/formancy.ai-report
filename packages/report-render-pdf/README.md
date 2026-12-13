@@ -487,7 +487,9 @@ What the slip does not do:
   handed on by the runtime (`QR_BILL_TOP`, `qrBillPageBreak`,
   `QR_BILL_CURRENCIES`, `checkQrBillAmount`,
   `MAX_QR_BILL_ADDITIONAL_INFORMATION`), and the slip is report-spec's
-  `QR_BILL_SIZE` at `QR_BILL_TOP`. The renderer decides only what drawing
+  `QR_BILL_SIZE` at `QR_BILL_TOP`; and the page the page header and the
+  page footer are left off is report-spec's `REGION_LEFT_OFF`, which
+  report-core reads a component's pages by (0095). The renderer decides only what drawing
   decides: the lines an address and the additional information print,
   each section's height, an amount's printed form, and the code's 997.
 

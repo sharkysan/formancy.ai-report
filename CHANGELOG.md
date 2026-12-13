@@ -27,22 +27,34 @@ for another value or another order of the lines it is read from -- a
 column's value, the table's group or sort, or the locale its text is
 sorted in -- and for a total its page prints otherwise, again, nowhere
 or on another condition; a payment where an aggregate it reads, to the
-end of the chain, is declared otherwise; and, in a report that carries
-a payment part, an e-invoice, an EPC QR code or a QR code, another set
-of accounts the components' words print, in the report's own language
-or any it declares, each a token that passes the IBAN check digits, so
-that `IBAN: ` followed by another account where an invoice prints its
-own is named, and so is a word edited so that a language's translation
-printing an account no longer applies. And it names a signing place that asks another
-role, and a role, by its key, asked or asked to sign on another set of
-conditions: a condition put on its place, the place moved into a section
-that prints on one, its mark changed to a date, a role asked for the
-first time or no longer. `EPC_MEMBERS` says which of an EPC QR code's
-members are its payment terms, the ones its payload encodes, and which
-only place it. `@formancy/report-spec` exports `checkIbanCheckDigits`,
-the IBAN check digits the QR-bill and the EPC QR code are held to, so
-that the accounts the words print are found by that rule and no second
-one. It is the first part of changes described in words, which the
+end of the chain, is declared otherwise; and, in every report, a
+component whose words hold an account, in the report's own language or
+any it declares, put in, taken away, given any other words or put on
+another condition, since two texts that exchange their accounts or their
+conditions, or "CHF" and "EUR" exchanged beside two accounts, print the
+same accounts and send a payer to another one. Whether a text holds an
+account is found leniently, as a person copying it reads it: an
+account spelled by an expression's literals or escapes, written against
+the word before it, separated by any spaces, hyphens or dots, or written
+with Greek or Cyrillic letters that look like Latin ones, is found, and
+a component that merely looks like it holds one is held too. And it
+names a signing place that asks another role, and a role, by its key,
+asked or asked to sign on another set of conditions -- a condition put
+on its place, the place moved into a section that prints on one, its
+mark changed to a date, a role asked for the first time or no longer --
+or whose place is styled otherwise, since a place's rule printed white
+asks no one. `EPC_MEMBERS` says which of an EPC QR code's members are
+its payment terms, the ones its payload encodes, and which only place
+it. `@formancy/report-spec` exports `checkIbanCheckDigits`, the IBAN
+check digits the QR-bill and the EPC QR code are held to, and
+`accountsIn`, the lenient reading that finds an account by them, with
+`ibanLength`, the length of each country's IBANs, `celLiteralText`, what
+an expression's literals print, and `escapedPoints`, an expression's
+escapes, which `@formancy/report-ai` now reads from there; and
+`REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
+page footer are left off, which `@formancy/report-runtime` hands on and
+the renderer now draws the regions by, so that report-core reads a
+component's pages by the renderer's own rule. It is the first part of changes described in words, which the
 owner accepted on 13 December 2026: a model's proposed change will
 refuse every step this names and say those steps first, the rule
 decided once, here, for every reader of a proposal. Nothing calls it
@@ -51,13 +63,16 @@ does not name, and so what a reviewer of such a change still has to
 look at: which of a role's places is which, a place to date put in or
 taken away beside a signature that prints on the same condition, and
 every caption, one naming a person among them; an account read from a
-field or a parameter, split by a run that reads the data or written
-otherwise than in single-space groups; an amount printed outside an
+field or a parameter, or computed by an expression; words that point a
+payer at an account from a component of their own, an account split
+between two components, and one an image prints; a component that holds
+an account restyled so that it cannot be read, and a total an
+e-invoice's page prints restyled so; an amount printed outside an
 e-invoice that no payment reads; an image or an SVG that depicts a
-code; a code or a place moved, resized or styled where it prints as it
-did; a column's format, header and width, which change no line; and a
-parameter's default or a field's contract a payment reads, which no
-change may edit.
+code; a code moved, resized or styled where it prints as it did, and a
+place moved or resized; a column's format, header and width, which
+change no line; and a parameter's default or a field's contract a
+payment reads, which no change may edit.
 
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**

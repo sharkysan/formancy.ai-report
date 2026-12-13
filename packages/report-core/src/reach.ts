@@ -16,30 +16,35 @@
  * code is reached the same way, its content its terms: report-spec does
  * not refuse a payment's payload in one, and no list of the payloads a
  * scanner pays from is complete, so every QR code is taken for a payment.
- * And in a report that pays or is paid, another set of accounts its words
- * print, in its own language or any it declares, is reached
+ * And in every report, whether it pays or not, a component whose words
+ * hold an account, in its own language or any it declares, is reached
+ * where it is put in, taken away, written otherwise or shown otherwise
  * (`reach-accounts.ts`).
  *
  * A signature is reached where a signing place asks another role, a role
  * a host maps to a person (0071), and where the people the report asks
  * change: for each role, the effective conditions under which any of its
  * places prints, and those under which a place where it signs prints, a
- * role no place asked before or one no place asks any longer among them.
- * Which of a role's places is which, its places' captions and boxes, and
- * a place to date put in or taken away beside a signature that prints on
- * the same condition are not compared.
+ * role no place asked before or one no place asks any longer among them;
+ * and where a place of the role is restyled, by its own style or a
+ * container's, or a style they name is declared otherwise, since its rule
+ * is drawn in its style's colour, which can hide it. Which of a role's
+ * places is which, its places' captions and boxes, and a place to date
+ * put in or taken away beside a signature that prints on the same
+ * condition are not compared.
  *
- * A code or a place moved, resized, framed, captioned or styled reaches
- * nothing where its effective condition stays. It compares the report's
- * own members. A language's words are not compared: none is an EPC QR
- * code's term, a QR code's content or a signing place's role, which
- * report-spec's `NOT_WORDS` names, and no step a change may hold writes
- * one. Nor are a parameter's default and a field's contract, which a
- * payment may read and which are the host's to state: no step a change
- * may hold edits them.
+ * A code moved, resized, framed, captioned or styled, and a place moved,
+ * resized or captioned, reaches nothing where its effective condition
+ * stays. It compares the report's own members, and the words of each
+ * language it declares only where a component holds an account: none is
+ * an EPC QR code's term, a QR code's content or a signing place's role,
+ * which report-spec's `NOT_WORDS` names. Nor are a parameter's default
+ * and a field's contract compared, which a payment may read and which are
+ * the host's to state: no step a change may hold edits them.
  */
-import type { Component, EpcPayloadFields, EpcQrCodeComponent, ReportDefinition } from '@formancy/report-spec'
-import { sameAccounts } from './reach-accounts.js'
+import type { Component, EpcPayloadFields, EpcQrCodeComponent, ReportDefinition, SigningMark } from '@formancy/report-spec'
+import { accountChanges } from './reach-accounts.js'
+import type { AccountChange } from './reach-accounts.js'
 import { held } from './reach-held.js'
 import type { Condition, Held, Placed } from './reach-held.js'
 import { readChanges } from './reach-reads.js'
@@ -87,17 +92,18 @@ export type EpcTerm = { readonly [M in keyof typeof EPC_MEMBERS]: (typeof EPC_ME
 const EPC_TERMS = (Object.keys(EPC_MEMBERS) as (keyof typeof EPC_MEMBERS)[]).filter((member): member is EpcTerm => EPC_MEMBERS[member] === 'term')
 
 /**
- * What an edit reaches, named and never quoted: the part, an account the
- * words print, a component by its id and what became of it, or a role the
- * report asks to sign by its key, which is the report's own, as an id is,
- * and never a person's name. A code's `terms` and a QR code's `content`
- * are reached where they change or where what they read does, and its
+ * What an edit reaches, named and never quoted: the part, a component by
+ * its id and what became of it, or a role the report asks to sign by its
+ * key, which is the report's own, as an id is, and never a person's name
+ * or an account. A code's `terms` and a QR code's `content` are reached
+ * where they change or where what they read does, a component that holds
+ * an account's `words` where any string it holds does, and either's
  * `condition` where its effective condition, or what that reads, does.
  */
 export type Reach =
   | { readonly reaches: 'paymentPart' }
   | { readonly reaches: 'eInvoice' }
-  | { readonly reaches: 'printedAccount' }
+  | { readonly reaches: 'printedAccount'; readonly id: string; readonly change: AccountChange }
   | { readonly reaches: 'epcQrCode'; readonly id: string; readonly change: 'inserted' | 'removed' | 'terms' | 'condition' }
   | { readonly reaches: 'qrCode'; readonly id: string; readonly change: 'inserted' | 'removed' | 'content' | 'condition' }
   | { readonly reaches: 'signingPlace'; readonly id: string }
@@ -106,12 +112,13 @@ export type Reach =
 /**
  * What changed between `before` and `after`, two reports the validator
  * accepted, that reaches a payment or a signature: the payment part, then
- * the e-invoice, then an account the words print, then each EPC QR code
- * taken away or whose terms or condition changed, in `before`'s order,
- * each put in, in `after`'s, then each QR code the same way, then each
- * signing place that asks another role, in `before`'s order, then each
- * role whose places changed as `signers` says, in `before`'s order, and
- * each no place asked before, in `after`'s. Nothing where nothing does.
+ * the e-invoice, then each component that holds an account, then each
+ * EPC QR code, then each QR code, each of the three taken away or changed
+ * in `before`'s order and put in in `after`'s, then each signing place
+ * that asks another role, in `before`'s order, then each role whose places
+ * changed as `signers` says, or one of whose places was restyled, in
+ * `before`'s order, and each no place asked before, in `after`'s. Nothing
+ * where nothing does.
  *
  * Each is compared by value, never by identity, since an edit hands back
  * the validator's copy, and a component by its id, which is unique in a
@@ -126,24 +133,37 @@ export function reachChanges(before: ReportDefinition, after: ReportDefinition):
   const { invoice, through } = reads
   if (!same(before.paymentPart, after.paymentPart) || through([before.paymentPart], [after.paymentPart])) reached.push({ reaches: 'paymentPart' })
   if (invoice) reached.push({ reaches: 'eInvoice' })
-  if ((pays(before, was) || pays(after, is)) && !sameAccounts(before, after)) reached.push({ reaches: 'printedAccount' })
+  reached.push(...accountChanges(before, after, was, is, reads).map(({ id, change }) => ({ reaches: 'printedAccount' as const, id, change })))
   reached.push(...codeChanges('epcQrCode', was.epcQrCode, is.epcQrCode, (code) => EPC_TERMS.map((term) => code[term]), reads))
   reached.push(...codeChanges('qrCode', was.qrCode, is.qrCode, (code) => [code.content], reads))
-  for (const [id, { component: place }] of was.signingPlace) {
+  const restyled = new Set<string>()
+  for (const [id, placed] of was.signingPlace) {
     const now = is.signingPlace.get(id)
-    if (now !== undefined && now.component.signer !== place.signer) reached.push({ reaches: 'signingPlace', id })
+    if (now === undefined) continue
+    if (now.component.signer !== placed.component.signer) reached.push({ reaches: 'signingPlace', id })
+    const [look, lookNow] = [lookOf(before, placed), lookOf(after, now)]
+    if (!same(look, lookNow) || through([look], [lookNow])) restyled.add(placed.component.signer).add(now.component.signer)
   }
   const [askedBefore, askedAfter] = [signers(was), signers(is)]
   for (const role of new Set([...askedBefore.keys(), ...askedAfter.keys()])) {
     const [then, now] = [askedBefore.get(role) ?? UNASKED, askedAfter.get(role) ?? UNASKED]
-    if (!sameSet(then.asked, now.asked) || !sameSet(then.signs, now.signs) || through(then.asked, now.asked)) reached.push({ reaches: 'signers', role })
+    const changed = !sameSet(then.asked, now.asked) || !sameSet(then.signs, now.signs) || through(then.asked, now.asked)
+    if (changed || restyled.has(role)) reached.push({ reaches: 'signers', role })
   }
   return reached
 }
 
-/** Whether `report` pays or is paid: it carries a payment part, an e-invoice, an EPC QR code or a QR code, any of which may pay. */
-function pays(report: ReportDefinition, components: Held): boolean {
-  return report.paymentPart !== undefined || report.eInvoice !== undefined || components.epcQrCode.size > 0 || components.qrCode.size > 0
+/**
+ * What a signing place prints in, in `report`: its styling, each
+ * container's style and style rules and its own, and every style they
+ * name as the report declares it. The renderer draws the place's rule in
+ * its style's colour (`content.ts`), so a colour the page's own can hide
+ * the place from the person asked to sign it.
+ */
+function lookOf(report: ReportDefinition, { styling }: Placed): unknown {
+  const named = new Set(styling.flatMap(({ style, styleWhen }) => [style, ...(styleWhen ?? []).map((rule) => rule.style)]))
+  const declared = [...named].filter((id): id is string => id !== undefined).map((id) => [id, report.styles.find((style) => style.id === id)])
+  return { styling, styles: Object.fromEntries(declared) }
 }
 
 type CodeKind = 'epcQrCode' | 'qrCode'
@@ -187,13 +207,16 @@ interface Asked {
 
 const UNASKED: Asked = { asked: [], signs: [] }
 
+/** Whether a place of each mark asks its signer to sign, rather than to date: a table over `SigningMark`, so that a mark added to the format does not compile until it is named. */
+const SIGNS: { readonly [M in SigningMark]: boolean } = { signature: true, date: false }
+
 /** Each role the signing places of `components` ask, in document order, with the conditions under which it is asked, and asked to sign. */
 function signers(components: Held): ReadonlyMap<string, Asked> {
   const found = new Map<string, { asked: Condition[]; signs: Condition[] }>()
   for (const { component: place, condition } of components.signingPlace.values()) {
     const role = found.get(place.signer) ?? { asked: [], signs: [] }
     role.asked.push(condition)
-    if (place.mark === 'signature') role.signs.push(condition)
+    if (SIGNS[place.mark]) role.signs.push(condition)
     found.set(place.signer, role)
   }
   return found

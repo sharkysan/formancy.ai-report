@@ -1,107 +1,147 @@
 /**
- * The accounts a report's words print, for `reach.ts` (0095): an invoice
- * prints the account it is paid into beside its codes, as a line of text,
- * and a change that writes another there redirects whoever pays from the
+ * The components whose words may tell a payer where to pay, for
+ * `reach.ts` (0095): an invoice prints the account it is paid into beside
+ * its codes, as a line of text, and a change that writes another there,
+ * or shows one line in another's place, redirects whoever pays from the
  * page rather than from a code.
  *
- * An account is found as an IBAN: two letters, two digits, then groups of
- * letters and digits, one white space between two, together from 15 to 34
- * characters, that pass report-spec's own check digits
- * (`checkIbanCheckDigits`, ISO 13616), every such run of a text's groups
- * that does, in any case. Every string the report's components hold is
- * read, an expression's text and a caption among them, and the literal
- * runs of a list of runs joined, since they print as one text; but not a
- * code's members, which `reach.ts` compares as the code's own.
+ * Which account a text prints cannot be compared: a condition chooses
+ * between texts, a ternary between literals, a label between currencies,
+ * and two reports can print the same accounts and send a payer to a
+ * different one. So it fails closed, as a QR code does: a component holds
+ * an account where any text it holds does, by report-spec's lenient
+ * `accountsIn`, in any rendition a render may print -- the report's own
+ * words, and each language it declares, as report-spec's `writtenIn`
+ * substitutes them (0063) -- each string as it is, the literal runs of a
+ * list of runs joined, with every other run dropped, since they print as
+ * one text, and what an expression's literals write (`celLiteralText`),
+ * its conditions' and its style rules' among them. Not a code's members,
+ * which `reach.ts` compares as the code's own.
  *
- * Every rendition a render may print is read: the report's own words, and
- * each language it declares, written by report-spec's `writtenIn`, the
- * substitutions `reportIn` prints by (0063), so that an account only a
- * translation prints is found, and a source word edited so that another
- * translation applies, or none, is an account printed otherwise in that
- * language. Not `reportIn` itself, which refuses a language that lacks a
- * word: one a person has yet to finish still holds what it will print.
- *
- * What is not found: an account written with other separators, split by a
- * run that reads the data, assembled by an expression from pieces, or
- * read from a field or a parameter, which the format does not mark as an
- * account.
+ * Such a component, in the report before or after, is reached where it is
+ * put in or taken away; where any string it holds, in any rendition, is
+ * another, but for its style's, its style rules' and its own condition,
+ * so that a language's word, a field it reads, a format and a run's kind
+ * are all compared; or else where its effective condition changes
+ * (`reach-held.ts`), or what that reads. The report's own words are
+ * compared with its own words whatever its locale; a language one report
+ * declares and the other does not is compared with none, so a language
+ * put in or taken away reaches every component that holds an account. Moved,
+ * resized or restyled, keeping its effective condition, it is not
+ * reached; nor is a component that holds no account, whatever changes.
  */
-import { checkIbanCheckDigits, declaredLocales, writtenIn } from '@formancy/report-spec'
-import type { ReportDefinition } from '@formancy/report-spec'
+import { accountsIn, celLiteralText, declaredLocales, walkComponents, writtenIn } from '@formancy/report-spec'
+import type { Component, ReportDefinition } from '@formancy/report-spec'
+import type { Held, Placed } from './reach-held.js'
+import type { ReadChanges } from './reach-reads.js'
+import { same } from './same.js'
 
-/** Where an account may start: two letters and two digits, no letter or digit before them. */
-const START = /(?<![\p{L}\p{N}])[A-Za-z]{2}\d{2}/gu
+/** What became of a component that holds an account: put in, taken away, another string, or another effective condition. */
+export type AccountChange = 'inserted' | 'removed' | 'words' | 'condition'
 
-/** The groups from a start: letters and digits, one white space between two. */
-const GROUPS = /^[A-Za-z0-9]+(?:\s[A-Za-z0-9]+)*/
-
-/** An IBAN's length, without its spaces: Norway's 15 to the format's 34 (ISO 13616). */
-const [SHORTEST, LONGEST] = [15, 34]
-
-/** What stands for a value between two literal runs: neither a letter, a digit nor white space, so that no account crosses it. */
-const BREAK = '\u0000'
+/** Of one component, in one rendition: each string it holds, but its style's and its condition's, by where it stands; and whether any text it holds holds an account. */
+interface Reading {
+  readonly words: Readonly<Record<string, string>>
+  readonly account: boolean
+}
 
 /** The kinds of component whose members `reach.ts` compares as a code's own. */
-const CODES: ReadonlySet<unknown> = new Set(['epcQrCode', 'qrCode'])
+const CODES: ReadonlySet<string> = new Set(['epcQrCode', 'qrCode'])
 
-const NONE: ReadonlySet<string> = new Set()
+/** A component's own members that are not its words: what it prints in, compared for a signing place, and its condition, compared as part of its effective condition. */
+const NOT_WORDS: ReadonlySet<string> = new Set(['style', 'styleWhen', 'visibleWhen'])
 
 /**
- * Whether `before` and `after` print the same accounts in every rendition
- * either declares: a language one declares and the other does not counted
- * as printing none there, so a language added or taken away is compared
- * by what it prints.
+ * Each component that holds an account in `before` or `after`, in any
+ * rendition, and what became of it, by its id: each in `before`'s order,
+ * then each put in, in `after`'s. None where nothing that holds an
+ * account changed.
  */
-export function sameAccounts(before: ReportDefinition, after: ReportDefinition): boolean {
-  const [was, is] = [renditionAccounts(before), renditionAccounts(after)]
-  return [...new Set([...was.keys(), ...is.keys()])].every((locale) => {
-    const [then, now] = [was.get(locale) ?? NONE, is.get(locale) ?? NONE]
-    return then.size === now.size && [...then].every((account) => now.has(account))
-  })
-}
-
-/** Each account each rendition of `report` prints in its words, by the locale it prints in. */
-function renditionAccounts(report: ReportDefinition): ReadonlyMap<string, ReadonlySet<string>> {
-  return new Map(declaredLocales(report).map((locale) => [locale, printedAccounts(writtenIn(report, locale))]))
-}
-
-/** Each account the components of `report` print in their words, without its spaces, in capitals. */
-function printedAccounts(report: ReportDefinition): ReadonlySet<string> {
-  const found = new Set<string>()
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string') {
-      accountsIn(value, found)
-      return
-    }
-    if (typeof value !== 'object' || value === null) return
-    if (Array.isArray(value)) accountsIn(literalText(value), found)
-    const record = value as Readonly<Record<string, unknown>>
-    if (CODES.has(record.kind) && typeof record.id === 'string') return
-    for (const member of Object.values(record)) walk(member)
+export function accountChanges(
+  before: ReportDefinition,
+  after: ReportDefinition,
+  was: Held,
+  is: Held,
+  { through }: ReadChanges,
+): readonly { readonly id: string; readonly change: AccountChange }[] {
+  const [then, now] = [renditions(before), renditions(after)]
+  const holding = new Set([...holders(then), ...holders(now)])
+  const locales = [...new Set([...then.keys(), ...now.keys()])]
+  const [placedBefore, placedAfter] = [byId(was), byId(is)]
+  const found: { id: string; change: AccountChange }[] = []
+  for (const [id, placed] of placedBefore) {
+    if (!holding.has(id)) continue
+    const placedNow = placedAfter.get(id)
+    if (placedNow === undefined) found.push({ id, change: 'removed' })
+    else if (locales.some((locale) => !same(then.get(locale)?.get(id)?.words, now.get(locale)?.get(id)?.words))) found.push({ id, change: 'words' })
+    else if (!same(placed.condition, placedNow.condition) || through(placed.condition, placedNow.condition)) found.push({ id, change: 'condition' })
   }
-  walk(report.regions)
+  for (const id of placedAfter.keys()) if (holding.has(id) && !placedBefore.has(id)) found.push({ id, change: 'inserted' })
   return found
 }
 
-/** The literal runs of `values`, read as a list of runs, joined where they stand together; a run of another kind, or any other value, a break between them that no account crosses. */
-function literalText(values: readonly unknown[]): string {
-  return values
-    .map((value) => {
-      const run = value as Readonly<Record<string, unknown>> | null
-      return typeof run === 'object' && run !== null && run.kind === 'text' && typeof run.text === 'string' ? run.text : BREAK
-    })
-    .join('')
+/** Every component of `components` but a code, placed, by its id, in document order. */
+function byId(components: Held): ReadonlyMap<string, Placed> {
+  return new Map(components.all.filter(({ component }) => !CODES.has(component.kind)).map((placed) => [placed.component.id, placed]))
 }
 
-/** Adds to `found` each account `text` prints. */
-function accountsIn(text: string, found: Set<string>): void {
-  for (const start of text.matchAll(START)) {
-    const groups = GROUPS.exec(text.slice(start.index))?.[0].split(/\s/) ?? []
-    let compact = ''
-    for (const group of groups) {
-      compact += group
-      if (compact.length > LONGEST) break
-      if (compact.length >= SHORTEST && checkIbanCheckDigits(compact.toUpperCase()).ok) found.add(compact.toUpperCase())
-    }
+/** The id of every component that holds an account in any rendition of `readings`. */
+function holders(readings: ReadonlyMap<string, ReadonlyMap<string, Reading>>): string[] {
+  return [...readings.values()].flatMap((rendition) => [...rendition].filter(([, reading]) => reading.account).map(([id]) => id))
+}
+
+/** The key of a report's own words among its renditions: not its locale, which another may set without a word changing. */
+const OWN = ''
+
+/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id. */
+function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+  return new Map(
+    declaredLocales(report).map((locale) => {
+      const written = writtenIn(report, locale)
+      const all = [...walkComponents(written)].map(({ component }) => component)
+      const nested: ReadonlySet<unknown> = new Set(all)
+      const read = all.filter((component) => !CODES.has(component.kind)).map((component) => [component.id, readOf(component, nested)] as const)
+      return [locale === report.locale ? OWN : locale, new Map(read)]
+    }),
+  )
+}
+
+/**
+ * `component`'s words and whether it holds an account: a walk of its own
+ * members, never of a component it holds, which is read on its own. A
+ * component is known among `nested`, the report's components, by its
+ * identity, never by its members' shape: an object that carries a kind
+ * and an id and is no component -- none does today, and a member added
+ * to the format might -- is read as the component's own.
+ */
+function readOf(component: Component, nested: ReadonlySet<unknown>): Reading {
+  const words: Record<string, string> = {}
+  let account = false
+  const look = (text: string): void => {
+    if (!account) account = accountsIn(text).length > 0
   }
+  const walk = (value: unknown, path: string, compared: boolean): void => {
+    if (typeof value === 'string') {
+      look(value)
+      if (compared) words[path] = value
+      return
+    }
+    if (typeof value !== 'object' || value === null) return
+    const record = value as Readonly<Record<string, unknown>>
+    if (value !== component && nested.has(value)) return
+    if (Array.isArray(value)) look(value.map(literalOf).join(''))
+    if (typeof record.cel === 'string') look(celLiteralText(record.cel))
+    for (const [name, member] of Object.entries(record)) walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))
+  }
+  walk(component, '', true)
+  return { words, account }
+}
+
+/** What a run prints of its own: a literal run's text, and what an expression run's literals write; nothing for a run that reads a value. */
+function literalOf(value: unknown): string {
+  if (typeof value !== 'object' || value === null) return ''
+  const run = value as Readonly<Record<string, unknown>>
+  if (run.kind === 'text' && typeof run.text === 'string') return run.text
+  const expression = run.kind === 'expression' ? (run.expression as Readonly<Record<string, unknown>> | undefined) : undefined
+  return typeof expression?.cel === 'string' ? celLiteralText(expression.cel) : ''
 }

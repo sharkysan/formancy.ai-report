@@ -40,6 +40,7 @@ export function readChanges(before: ReportDefinition, after: ReportDefinition, w
   const ids = new Set([...before.aggregates, ...after.aggregates].map(({ id }) => id))
   const redeclared = new Set([...ids].filter((id) => !same(aggregate(before, id), aggregate(after, id))))
   const [linesBefore, linesAfter] = [lineReads(before, was), lineReads(after, is)]
+  const [totalsBefore, totalsAfter] = [printedTotals(was), printedTotals(is)]
   /** What `values` read in `before` and `valuesNow` in `after`. */
   const reads = (values: readonly unknown[], valuesNow: readonly unknown[]): readonly [Reads, Reads] => [readsOf(before, values), readsOf(after, valuesNow)]
   /** Whether either of `read` holds an aggregate declared otherwise. */
@@ -49,8 +50,8 @@ export function readChanges(before: ReportDefinition, after: ReportDefinition, w
     invoicing &&
     (!same(before.eInvoice, after.eInvoice) ||
       !same(linesBefore, linesAfter) ||
-      !same(printedTotals(was), printedTotals(is)) ||
-      (redeclared.size > 0 && redefined(reads([before.eInvoice, linesBefore], [after.eInvoice, linesAfter]))))
+      !same(totalsBefore, totalsAfter) ||
+      (redeclared.size > 0 && redefined(reads([before.eInvoice, linesBefore, totalsBefore], [after.eInvoice, linesAfter, totalsAfter]))))
   return {
     invoice,
     through: (values, valuesNow) => {
@@ -150,15 +151,20 @@ function lineReads(report: ReportDefinition, components: Held): unknown {
  * prints it: each value that reads `invoice`, `vatBasis` or `vatAmount`,
  * an expression's run whole with its format, every condition the
  * component holds on its columns, and its effective condition, so that
- * a total printed otherwise, printed again, taken away or hidden is the
- * e-invoice reached, as 0027 holds the page to the XML. A component that
- * prints none is left out, and one moved keeps what it prints. A code is
+ * a total printed otherwise, printed again, taken away or kept from
+ * printing by a condition, or by what a condition reads, is the e-invoice
+ * reached, as 0027 holds the page to the XML. Not its style: a total
+ * restyled so that it cannot be read, white on white, is not compared
+ * (0095's costs). A component that prints none is left out, and one
+ * moved keeps what it prints. A code is
  * left out too: an EPC QR code that asks for the amount due, and a QR
  * code, are compared as payments of their own, the first reached with
  * the e-invoice wherever the e-invoice is.
  */
 function printedTotals(components: Held): unknown {
   const found: Record<string, unknown> = {}
+  // A component inside another is known by its identity among the report's components, never by its members' shape.
+  const nested: ReadonlySet<unknown> = new Set(components.all.map(({ component }) => component))
   for (const { component, condition } of components.all) {
     if (component.kind === 'epcQrCode' || component.kind === 'qrCode') continue
     // Each by where it stands in the component, so that the members of an object are read in any order, as `same` reads them.
@@ -168,7 +174,7 @@ function printedTotals(components: Held): unknown {
       if (typeof value !== 'object' || value === null) return
       const record = value as Readonly<Record<string, unknown>>
       // A component inside this one prints its own, and is read on its own.
-      if (value !== component && typeof record.kind === 'string' && typeof record.id === 'string') return
+      if (value !== component && nested.has(value)) return
       if (key === 'visibleWhen') conditions[path] = value
       if (typeof record.cel === 'string' && readsInvoice(record.cel)) {
         const run = holder as Readonly<Record<string, unknown>> | undefined

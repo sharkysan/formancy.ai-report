@@ -64,6 +64,35 @@ export type Regions = { readonly [R in Exclude<RegionName, OptionalRegionName>]:
   readonly [R in OptionalRegionName]?: readonly Component[]
 }
 
+/** A page a page region may be left off: the first or the last of a render. */
+export type LeftOffPage = 'first' | 'last'
+
+/** What of a report leaves a page region off a page: page 1's own header, or a QR-bill. */
+export type LeftOffBy = 'firstPageHeader' | 'paymentPart'
+
+/**
+ * The page each page region is left off, and what of a report leaves it
+ * off there: the page header page 1, where the report gives page 1 a
+ * header of its own (0060), and the page footer the last page, where the
+ * report carries a QR-bill, whose slip stands there in its place (0022).
+ * Every other region prints wherever its content falls. One rule, read by
+ * the renderer, which draws the regions by it (`definition.ts`), and by
+ * report-core, which reads a component in either region as printed on
+ * every page but that one (`reach-held.ts`, 0095).
+ */
+export const REGION_LEFT_OFF = Object.freeze({
+  pageHeader: Object.freeze({ page: 'first', by: 'firstPageHeader' }),
+  pageFooter: Object.freeze({ page: 'last', by: 'paymentPart' }),
+} as const satisfies { readonly [R in RegionName]?: { readonly page: LeftOffPage; readonly by: LeftOffBy } })
+
+/** The page `region` is left off in `report`, by `REGION_LEFT_OFF`, or undefined where it prints on every page its content falls on. */
+export function pageLeftOff(report: Pick<ReportDefinition, 'regions' | 'paymentPart'>, region: RegionName): LeftOffPage | undefined {
+  if (region !== 'pageHeader' && region !== 'pageFooter') return undefined
+  const { page, by } = REGION_LEFT_OFF[region]
+  const carried = by === 'firstPageHeader' ? report.regions.firstPageHeader !== undefined : report.paymentPart !== undefined
+  return carried ? page : undefined
+}
+
 export const PROVENANCE_KINDS = ['blank', 'form', 'dataset'] as const
 export type ProvenanceKind = (typeof PROVENANCE_KINDS)[number]
 

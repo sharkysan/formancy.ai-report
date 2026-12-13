@@ -1068,11 +1068,25 @@ who reviews it (0095). Of a signing place, who is asked -- to sign or to
 date -- and on what condition is compared; which of a role's places is
 which is not, so a role's place to sign and its place to date may
 exchange their marks, and no caption is, so one may name a person
-otherwise. Of the words, an account they print in a report that pays is
-compared where it is a token that passes the IBAN check digits; one read
-from a field or a parameter, which the format does not mark as an
-account, split by a run that reads the data, assembled by an expression
-or written with other separators is not. An amount printed outside an
+otherwise. Of the words, a component that holds an account is held
+whole, in every report: put in, taken away, given other words in any
+language or another condition, it is reached, which account it prints
+never compared. Whether it holds one is a lenient reading, report-spec's
+`accountsIn`, which finds an account as a person copying it would and
+some runs of letters and digits that are none, so a model may change no
+words of such a component, a translation of an invoice's bank line
+among them. What it does not find is not held: an account read from a
+field or a parameter, which the format does not mark as one, or computed
+by an expression; one written with a Latin letter for a digit other than
+O, I and L; one split between two components or two of a component's
+texts; one an image prints; and the words that point a payer at an
+account from a component of their own, "pay into the account below",
+which a change may reword to point at another. A component's style is
+free, so a restyle that prints an account, or a total an e-invoice's
+page prints, white on white is not compared. Look-alikes are read by a
+table: those Liberation Serif and Mono draw with a Latin letter's
+outline are held to it by a test, Liberation Sans's were read once, and
+a host's face may draw others alike. An amount printed outside an
 e-invoice that no payment reads is the page's, a quotation's total among
 them. And an image asset, a header's image field or an SVG could depict
 a code, and nothing compares what one shows.
