@@ -14,22 +14,33 @@ later.
 reaches or of whom a signature is asked**
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `reachChanges(before, after)` compares the report an edit found with the
-report it left and names, by its part or its id and never by a value,
-the payment part or the e-invoice where either changed at all, an EPC QR
-code put in, duplicated or taken away, one whose payment terms changed,
-and a signing place that asks another role. `EPC_MEMBERS` says which of
-an EPC QR code's members are its payment terms, the ones its payload
-encodes, and which only place it. It is the first part of changes
-described in words, which the owner accepted on 13 December 2026: a
-model's proposed change will refuse every step this names and say those
-steps first, so that a change asked for in words can never redirect a
-payment or a signature, and the rule is decided once, here, for every
-reader of a proposal. Nothing calls it yet, and nothing your application
-or an agent sends changes. What it does not name: a code or a place
-moved, resized, framed, captioned, styled or shown on a condition, a
-condition that hides a code among them, and a signing place put in or
-taken away, which asks the role it names, or no longer asks it, rather
-than another.
+report it left and names, by its part, its id or its role and never by a
+value, the payment part or the e-invoice where either changed at all, an
+EPC QR code put in, duplicated or taken away, one whose payment terms
+changed, and a QR code put in, taken away or given other content unless
+its content, before and after, is literal text that opens with neither
+`BCD` nor `SPC`, the service tags an EPC and a Swiss payload open with,
+since report-spec does not refuse a payment's payload in a plain QR code.
+A payment is named too where what it reads changes: an aggregate its
+amount or its texts read, to the end of the chain, declared otherwise,
+and the columns the e-invoice's lines are read from, which the e-invoice
+and every payment that asks for its totals are named for. And it names a
+signing place that asks another role, and a role the report asks to sign
+for the first time or no longer asks, by its key. `EPC_MEMBERS` says
+which of an EPC QR code's members are its payment terms, the ones its
+payload encodes, and which only place it. It is the first part of
+changes described in words, which the owner accepted on 13 December
+2026: a model's proposed change will refuse every step this names and
+say those steps first, so that a change asked for in words can never
+redirect a payment or a signature, and the rule is decided once, here,
+for every reader of a proposal. Nothing calls it yet, and nothing your
+application or an agent sends changes. What it does not name: a code or
+a place moved, resized, framed, captioned, styled or shown on a
+condition, a condition that hides a code among them; the order the
+e-invoice's lines print in and how their columns look, which change no
+line and no total; a signing place put in, duplicated or taken away
+while its role stays asked; and a parameter's default or a field's
+contract a payment reads, which no change may edit.
 
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**

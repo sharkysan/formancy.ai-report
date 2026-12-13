@@ -4398,17 +4398,26 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:fc28619876ac20597d6bc39c808482f9207ea8200a511a048514249b5efbd050",
+      "reviewed": "sha256:5a1c4204e76a2229fb5acbc405f65de8b0f1ad83cae39c7eba3cba8f40eb7ed9",
       "limitations": [
         {
           "area": "editing",
-          "says": "`reachChanges` names a signing place only where an edit makes the place its id names ask another role: a place put in, duplicated or taken away is not named, and a place one edit takes away and another puts back under its id, asking another role, is named only where the report before the first is what the second is compared with.",
+          "says": "`reachChanges` knows a signing place by its id in the two reports it is given: a place one edit takes away and another puts back under its id, asking another role the report already asks, is named only where the report before the first edit is what the second is compared with.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names nothing for an EPC QR code or a signing place moved, resized, framed, captioned, styled or shown on a condition, a condition that hides a code among them, though a code taken away is named.",
+          "says": "`reachChanges` names nothing for an EPC QR code, a QR code or a signing place moved, resized, framed, captioned, styled or shown on a condition, a condition that hides a code among them, though a code taken away is named; nothing for a signing place put in, duplicated or taken away while its role stays asked; and nothing for the order an e-invoice's lines print in or how their columns look.",
           "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` takes a QR code for a payment unless its content is literal text whose first line, white space and case aside, is neither `BCD` nor `SPC`: one that reads a field, a parameter, an expression or an aggregate, a link to an order among them, and a literal ticket or label that opens with either tag, cannot be put in, taken away or changed by a model's change.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares the aggregates a payment reads and the columns the e-invoice's lines are read from, but not a parameter's default or a field's contract a payment reads, which a change may not edit and a person may."
         },
         {
           "area": "editing",

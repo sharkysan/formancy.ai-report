@@ -42,7 +42,8 @@
   and watched failing on 13 December 2026, under Node 24.21 on Windows
   11, by putting back, one at a time, what each case holds, the suites run
   with `--maxWorkers=1`:
-  - **Whom a change reaches.** report-core's `src/reach.test.ts`:
+  - **Whom a change reaches.** report-core's `src/reach.test.ts`, each
+    edited report the validator's copy, as a session commits an edit:
     `reachChanges(before, after)` names the payment part for a change
     each command of `PART_COMMANDS.paymentPart` makes and the e-invoice
     for one each of `PART_COMMANDS.eInvoice`'s makes, by tables typed
@@ -50,34 +51,76 @@
     that order, for the account they share; an EPC QR code put in,
     duplicated and taken away, each of its payment terms changed alone,
     and one taken away and put back under its id with another account in
-    one batch, as its terms changed; a signing place that asks another
-    role; and nothing between a report and the validator's copy of it or
-    one with its members in another order, for a member written as
-    undefined where the other leaves it out, for each member that places a
-    code or a place changed, for either moved to every place it may go,
-    or for a place put in, duplicated or taken away. report-corpus's
-    `src/reach.test.ts` holds it over every report the corpus holds: each
-    component taken away or duplicated names the EPC QR codes it held and
-    nothing else; each code's members, taken away or given alone, named
-    as `EPC_MEMBERS` says; each signing place's other role named, and its
-    mark, width, height and caption not; each code and place, and each
-    container that holds one, moved to every place it may go, named
-    nothing; and every value the payment part or the e-invoice holds,
-    changed alone, and either taken away, named. `EPC_MEMBERS` does not
+    one batch, as its terms changed; an aggregate declared anew that a
+    code's amount reads, a bill's, both, a code's amount through another
+    aggregate, a code's text by a run of its own and a code's text that
+    reads `totals` whole, as each payment that reads it, and none of the
+    four no payment reads; a column the e-invoice's lines are read from
+    printing another value, and an aggregate such a column reads declared
+    anew, as the e-invoice and the code that asks for its amount due; a
+    QR code whose content reads the data, or is an EPC payload, a Swiss
+    payload, the tag alone, a tag in lower case after blank lines and
+    spaces, or a tag after a byte order mark, duplicated, taken away and
+    changed to and from a link, a tag split between two literal runs, and
+    a QR code whose content prints an aggregate declared anew; a signing
+    place that asks another role, with the role no place asks any longer
+    and the role no place asked before where they are; a role put in with
+    its place, and a role whose last place is taken away. And nothing
+    between a report and the validator's copy of it or one with its
+    members in another order, for a member written as undefined where the
+    other leaves it out, for each member that places a code or a place
+    changed, for either moved to every place it may go, for a column the
+    e-invoice's lines are read from headed otherwise or its lines sorted
+    otherwise, for a QR code whose literal content is another link, a
+    first line that holds more than a tag, a tag inside a word or a tag
+    on a later line, put in, taken away or changed from a link, for a QR
+    code that may pay resized, made to correct errors otherwise, restyled,
+    shown on a condition or moved, or for a place put in, duplicated or
+    taken away while its role stays asked. report-corpus's
+    `src/reach.test.ts` holds it over every report the corpus holds, each
+    edit the validator's copy, what each should name found by walks of
+    its own and a reading of each expression's text: each component taken
+    away names the EPC QR codes it held and the roles no place asks any
+    longer, and each duplicated the codes its copy holds; each aggregate
+    declared anew names the payments that read it, bills and EPC QR
+    codes among them, and nothing where none does; each code's members, taken away or given
+    alone, named as `EPC_MEMBERS` says; each signing place's other role
+    named, and its mark, width, height and caption not; each code and
+    place, and each container that holds one, moved to every place it may
+    go, named nothing; every value the payment part or the e-invoice
+    holds, changed alone, and either taken away, named, with each code
+    that asks for the e-invoice's amount due; and no report the corpus
+    holds holds a QR code, which a case says. `EPC_MEMBERS` does not
     compile without each member of `EpcQrCodeComponent` named, nor with
     one named other than report-spec's `EpcPayloadFields` says. Watched
-    failing: with a part compared by identity, the validator's-copy
-    cases and the undefined member's, three of report-core's and six of
-    the corpus's; with the payment part not compared, seven and six; with
-    the e-invoice not compared, seven and five; with a code taken away not named, one and twelve;
-    with a code put in not named, one and twelve; with another role not
-    named, one and two; with every member of a code compared, five and
-    twelve; with members compared in their order, three and two; with a
-    member written as undefined counted, the case of one; with `iban`
-    named a placement, three of report-core's and the type check; and
-    with `bic` left out of the table, or a member added to
+    failing, report-core's cases of 73 and the corpus's of 159: with the
+    payment part compared by identity, 54 and 24; with it not compared,
+    nine and twelve; with the e-invoice not named, nine and five; with a
+    code taken away not named, one and twelve; with a code put in not
+    named, one and twelve; with every member of a code compared, five and
+    twelve; with members compared in their order, three and eight; with a
+    member written as undefined counted, one of report-core's; with
+    another role not named, two and two; with a role no longer asked not
+    named, two and one; with a role newly asked not named, two and two;
+    with no aggregate compared, eight and thirteen; with an aggregate an
+    expression reads not counted, six and thirteen; with an aggregate a
+    run names not counted, two of report-core's; with the chain not
+    followed, one; with `totals` read whole not counted, one; with what
+    the report after the edit reads not looked at, one; with what reads
+    the e-invoice's totals not counted, two and five; with the columns
+    its lines are read from not compared, one; with the bill not reached
+    through what it reads, two and six; with a code not, seven and
+    twelve; with the e-invoice not, one; with a QR code taken away, put
+    in or given other content not named, six, six and seven; with a
+    literal one's content named whenever it changes, four; with a QR code
+    not reached through what it reads, one; with a run that reads the
+    data taken for no payment, one; with literal content never a payment,
+    six, and always, four; with the tag read as SIX and the EPC write it,
+    two, in one case, one, after no white space, two, and as a prefix of
+    the line, two; with the first literal run read alone, one; with
+    `iban` named a placement, two of report-core's and the type check;
+    and with `bic` left out of the table, or a member added to
     `EpcQrCodeComponent`, the type check.
-
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
     every command the registry's batch takes is offered or refused with
@@ -94,8 +137,10 @@
     starter's sample data's strings, no parameter's default, no asset's or
     font's digest, no translation's word, nothing of the provenance,
     nothing of the payment part, nothing of the e-invoice but its kind,
-    and no EPC QR code's payment term, each as written and as JSON escapes
-    it, by 0085's rule for a string the request carries by design; a
+    no EPC QR code's payment term, and nothing of the content of a QR
+    code that may carry a payment's payload, each as written and as JSON
+    escapes it, by 0085's rule for a string the request carries by
+    design; a
     description blank, or past `MAX_TEXT_LENGTH`, is refused before
     anything is asked.
   - **The briefing.** `src/change/briefing.test.ts` pins its text beside
@@ -216,9 +261,21 @@ and the format to an agent (0088), written so that a model's briefing would
 read the same two.
 
 An EPC QR code is a component, not a part: what it pays is in its own
-members, which `updateComponent` changes like any other. A signing place
-names a role a host maps to a person when it sends (0071); a role changed
-is a signature asked of someone else.
+members, which `updateComponent` changes like any other. A QR code is a
+component too, and report-spec does not refuse a payment's payload in
+one today: content whose first line is `BCD` is an EPC payload a banking
+app pays from, and `SPC` a Swiss one, held to neither the EPC's rules
+(0025) nor SIX's (0022). A later record may make payment codes come only
+from the components that hold them to their rules; this one changes
+nothing in report-spec ([§11.2](../architecture/11-risks-and-debt.md)).
+And what a payment pays is not all in its own members: an amount or a
+text that reads a total pays what the total's declaration sums, and an
+e-invoice's totals, which a code may ask for, are read from the columns
+the e-invoice names. A signing place names a role a host maps to a person
+when it sends (0071): a role changed is a signature asked of someone
+else, and a role no place asks any longer, or one no place asked before,
+is a person the report no longer asks to sign, or asks for the first
+time.
 
 ## Decision
 
@@ -248,9 +305,11 @@ written as the translation's is:
   language, its page, its styles, its aggregates and its regions, every
   component and column whole, its words, its expressions and its
   conditions among them, but an EPC QR code, shown by the members that
-  place it alone; each field of its datasets by id, type, label,
-  nullability and scale; each parameter by id, type, label and whether it
-  is required; each asset by id and media type.
+  place it alone, and a QR code whose content may carry a payment's
+  payload, by `reach.ts`'s rule, the same way; each field of its
+  datasets by id, type, label, nullability and scale; each parameter by
+  id, type, label and whether it is required; each asset by id and media
+  type.
 - **`held`**: what the report carries that the model is not shown and must
   not change: whether it carries a payment part; the kind of its
   e-invoice, if any; and the languages its translations declare, by tag,
@@ -262,10 +321,12 @@ a dataset's or a field's form binding, and the provenance, which name a
 host's form or catalogue; any translation's words; the payment part, its
 message among it, as the owner decided on 27 November 2026; the
 e-invoice's terms; an EPC QR code's payment terms, shown with only the
-members that place it. What an EPC QR code's terms are and what places it
-is one table over its keys in report-core (`reach.ts`), each held by its
-type to what the code's payload encodes, report-spec's
-`EpcPayloadFields`, which the request and the reach rule both read.
+members that place it; and the content of a QR code that may carry a
+payment's payload, which is that payment's terms. What an EPC QR code's
+terms are and what places it is one table over its keys in report-core
+(`reach.ts`), each held by its type to what the code's payload encodes,
+report-spec's `EpcPayloadFields`, which the request and the reach rule
+both read.
 
 ### The briefing
 
@@ -336,10 +397,24 @@ it left:
    made of and `after` the report the step leaves, so that a signing
    place taken away by one step and put back under its id by another,
    asking another role, is compared with the place it was: a step that
-   changes the payment part or the e-invoice, each compared whole,
-   inserts, duplicates or removes an EPC QR code or changes its terms, or
-   changes a signing place's signer, is refused as **reaching**, naming
-   what it would reach and never the value the model wrote;
+   changes the payment part or the e-invoice, each compared whole;
+   inserts, duplicates or removes an EPC QR code or changes its terms;
+   inserts, duplicates or removes a QR code, or changes its content,
+   unless its content, before and after, is literal text whose first
+   line, read as leniently as a scanner might -- white space before it
+   and around it, blank lines among it, and its letters' case passed
+   over -- is neither `BCD` nor `SPC`, so that content that reads a
+   field, a parameter, an expression or an aggregate, which no step can
+   know before the data, may pay; declares otherwise an aggregate a
+   payment's members read, to the end of the chain; makes a column the
+   e-invoice names print its lines by another value, which reaches the
+   e-invoice and every payment that asks for its totals, the lines'
+   table being held to every detail row and its order and its look
+   changing no line and no total; or changes a signing place's signer,
+   or the roles the report asks to sign, a role no place asked before or
+   one no place asks any longer, is refused as **reaching**, naming what
+   it would reach, by its part, its id or its role, and never the value
+   the model wrote;
 5. each word the step adds or changes held by report-spec's
    `refusedCharacter`, the rule the renderers print by;
 6. `diagnoseByLanguage`: an error the report or a language did not give
@@ -373,9 +448,10 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   is held, the other's Ask is said busy.
 - **What reaches, first.** Before the rows, a sentence each for every step
   refused as reaching: what the model proposed to change -- the QR-bill,
-  the e-invoice, an EPC QR code, a signing place's signer, by its outline
-  label -- that a proposal never changes it, and where a person changes it
-  in its fields.
+  the e-invoice, an EPC QR code or a QR code that may pay, by its outline
+  label, a signing place's signer, or a role asked to sign, by its key --
+  that a proposal never changes it, and where a person changes it in its
+  fields.
 - **The rows**, in the answer's order, each a toggle, none accepted to
   begin with, as the translation's: its **summary**, the catalogue's
   sentence for its command, by a table over `CHANGE_COMMANDS` that does
@@ -519,8 +595,11 @@ and a PDF; a change on a page the person does not look at is not seen
 ([§11.2](../architecture/11-risks-and-debt.md)). **Valid is not wanted**
 (formancy.ai 0109): a row that compiles can still be the wrong change. **A
 person who asks for a payment's or a signer's change is told to make it
-themselves.** **A step must stand alone**: a change that would pass
-through a report the validator refuses cannot be proposed in steps, as a
+themselves.** A model is not shown which aggregates a payment reads, so
+a step that declares one otherwise is refused rather than avoided; and a
+QR code that reads the data, a link to an order among them, or whose
+literal text opens with either tag, is one no change can touch. **A step
+must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one
 that this record found, and the build's recorded answers are where one
 would show. **Rows that stand on others are found, not named**: a row left
@@ -552,8 +631,10 @@ The browser gate runs Chromium alone.
 
 **What it forecloses.** A model's change applied without this review; a
 model's change to a report's data contract, its assets, its languages, its
-payment part, its e-invoice, an EPC QR code's terms or a signing place's
-signer, until a record says otherwise.
+payment part, its e-invoice, an EPC QR code's terms, a QR code that may
+carry a payment's payload, an aggregate a payment reads, a column the
+e-invoice's lines are read from, a signing place's signer or the roles a
+report asks to sign, until a record says otherwise.
 
 ## Alternatives considered
 
@@ -576,6 +657,25 @@ as 0085 found for a translation.
 **Offer the payment part, the e-invoice and the codes, shown first and
 never accepted by Accept all.** 0039 and 0044 allow it; decided
 against under *Decided at the build*.
+
+**Compare a payment's own members alone.** An amount that reads a total
+pays what the total's declaration sums, and an aggregate is one of the
+declarations a change may edit: declared otherwise, the amount changes
+with every member as it was.
+
+**Say which of the e-invoice's terms its totals are computed from.**
+That is the runtime's, in `e-invoice-totals.ts`; said again in
+report-core, the two could part and nobody would find out. A payment
+that asks for the totals is reached wherever the e-invoice is, which
+refuses nothing the e-invoice's own reach does not.
+
+**A QR code a payment only where its literal first line is a tag.** A
+run that reads a field, a parameter or an expression prints what the
+data gives it, a payload among it, which no step can know.
+
+**Refuse a payment's payload in a plain QR code now, in report-spec.** A
+change of the format's rules, beside a record about a model's change;
+left to a record of its own ([§11.2](../architecture/11-risks-and-debt.md)).
 
 **Ask again, automatically, with each refused step's sentence.** A
 complaint that quoted the refusals would grow with the answer, which a
@@ -627,7 +727,11 @@ undone apart from the others.
    above the rows, with where a person makes it. Not offered first and
    accepted one at a time, which 0039 and 0044 would allow: a person who
    wants it makes it in one field, and an injected instruction would have
-   to pass a reviewer only once.
+   to pass a reviewer only once. What reaches each is `reachChanges`'s,
+   which the first pull request's review widened to what this decision
+   means: a role the report no longer asks to sign or asks for the first
+   time, a QR code that may carry a payment's payload, an aggregate a
+   payment reads and a column the e-invoice's lines are read from.
 3. **What a change may do.** Decided: add, remove, move and change
    components and columns, a table's group, sort and footer rows, styles,
    aggregates, the page, the title and page 1's own header; never the

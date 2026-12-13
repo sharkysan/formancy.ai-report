@@ -126,8 +126,14 @@ signature is asked: `reach.ts`'s `reachChanges` names the payment part
 and the e-invoice, each compared whole by value, an EPC QR code put in,
 duplicated or taken away or whose terms changed -- the members its
 payload encodes, report-spec's `EpcPayloadFields`, which `EPC_MEMBERS`
-names by their type -- and a signing place that asks another role, for a
-model's proposed change to refuse and say first, held by
+names by their type -- a QR code that may carry a payment's payload
+(`mayPay`: anything but literal text whose first line is neither `BCD`
+nor `SPC`) put in, taken away or given other content, a payment whose
+aggregate is declared otherwise, to the end of the chain, the e-invoice
+and what asks for its totals where a column its lines are read from
+prints another value, a signing place that asks another role, and a
+role asked for the first time or no longer asked, for a model's
+proposed change to refuse and say first, held by
 `reach.test.ts` and over every report the corpus holds by
 report-corpus's `reach.test.ts`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

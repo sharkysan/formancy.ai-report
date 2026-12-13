@@ -720,13 +720,25 @@ it left: report-core's `reachChanges` names the payment part and the
 e-invoice, each compared whole and by value, since an edit hands back the
 validator's copy; an EPC QR code put in, duplicated or taken away, or one
 whose payment terms changed, the members its payload encodes, which
-`EPC_MEMBERS` names by their type, report-spec's `EpcPayloadFields`; and a
-signing place that asks another role, which a host maps to a person
-(0071). It names each by its part or its id and never quotes a value, and
-names nothing for a code or a place moved, resized, framed, captioned or
-shown on a condition, or for a signing place put in or taken away. A
-model's proposed change refuses every step it names and says those steps
-first; a person's own edit is never refused by it
+`EPC_MEMBERS` names by their type, report-spec's `EpcPayloadFields`; and
+a QR code put in, taken away or given other content, unless its content,
+before and after, is literal text whose first line, read as leniently as
+a scanner might, is neither `BCD` nor `SPC`: report-spec does not refuse
+an EPC or a Swiss payload in a plain QR code, so one that may print one
+is a payment ([§11.2](11-risks-and-debt.md)). A payment is reached
+through what it reads as well: an aggregate its members read, to the end
+of the chain, declared otherwise, and, for the e-invoice and every
+payment that asks for its totals, the value a column its lines are read
+from prints them by; the lines' order and how their columns look change
+no line and no total. Of a signature, it names a signing place that asks
+another role, which a host maps to a person (0071), and a role the
+report asks to sign for the first time or no longer asks. It names each
+by its part, its id or its role and never quotes a value, and names
+nothing for a code or a place moved, resized, framed, captioned or shown
+on a condition, or for a signing place put in, duplicated or taken away
+while its role stays asked. A model's proposed change refuses every step
+it names and says those steps first; a person's own edit is never
+refused by it
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 
 ## 8.12 Who is asking, and what they may do

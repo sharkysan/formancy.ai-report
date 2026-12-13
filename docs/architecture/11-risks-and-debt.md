@@ -1041,6 +1041,22 @@ An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well
 ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
 
+### A plain QR code may carry a payment held to no payment's rules
+
+A QR code prints what its content says, and report-spec does not refuse
+a payment's payload there: content that opens with `BCD` is an EPC QR
+code a banking app pays from, and with `SPC` a Swiss QR code, held to
+neither the EPC's rules (0025) nor SIX's (0022) and warned of by no
+diagnostic. report-core's `reachChanges` treats a QR code that may carry
+one -- any content but literal text whose first line is neither tag --
+as a payment, so that a model's proposed change, planned and not built,
+cannot put one in, take one away or change what one encodes; a person's
+own edit can
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+A later record may make a payment code come only from the components
+that hold it to its rules, the QR-bill and the EPC QR code, and refuse a
+payment's payload in a plain QR code; none does yet.
+
 ### An EPC QR code rests on a table, and on readings of the EPC
 
 Which countries the code pays to, and each one's IBAN length, is a table
