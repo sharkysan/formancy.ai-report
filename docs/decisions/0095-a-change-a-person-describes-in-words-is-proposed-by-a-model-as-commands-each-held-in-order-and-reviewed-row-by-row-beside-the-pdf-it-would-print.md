@@ -1,16 +1,19 @@
 # 0095 — A change a person describes in words is proposed by a model as report-core commands, each held in order to the registry, the validator and the compiler, none that changes whom a payment reaches or a signature is asked of, and reviewed row by row beside the PDF it would print before the accepted rows land as one undo step
 
-- **Status:** proposed, on the owner's "resume" of 13 December 2026 to
-  changes described in words, the third of the four model features in the
-  order he chose on 27 November 2026: a language's missing words first
-  (0085 to 0087), the MCP server beside them (0088, 0089), then this, then
-  a problem explained with a fix in its place. Written before it is built.
-  The choices that change what a person sees, what leaves the person's
-  machine or what a host relies on are listed under *Left to the owner*,
-  each with a recommendation, and the text below follows the
-  recommendations until they are answered. The owner's answer of 27
-  November 2026 that a QR-bill's message is never sent to a model stands,
-  and this record does not reopen it. It adds a second kind to
+- **Status:** accepted, on the owner's "yes" of 13 December 2026 to
+  "Build changes described in words with all nine recommendations, in
+  those six pull requests?", which takes every one of them: each is the
+  owner's decision, under *Decided at the build*. Proposed on the owner's
+  "resume" of 13 December 2026 to changes described in words, the third
+  of the four model features in the order he chose on 27 November 2026:
+  a language's missing words first (0085 to 0087), the MCP server beside
+  them (0088, 0089), then this, then a problem explained with a fix in
+  its place; and committed before it was built. It is built in the six
+  pull requests *The build* plans, one after another: the first,
+  report-core's `reachChanges`, is built, and the text below says what the
+  others are to build until each is. The owner's answer of 27 November
+  2026 that a QR-bill's message is never sent to a model stands, and this
+  record does not reopen it. It adds a second kind to
   [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s
   `REQUEST_KINDS`, asked through
   [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)'s
@@ -34,18 +37,48 @@
   departs from 0109 where *Alternatives* says
 - **Date:** 2026-12-13
 - **Deciders:** Daniel Bacher
-- **Verified by:** the build names each case and records what it was
-  watched failing on. Planned:
+- **Verified by:** each case is written before the pull request that
+  builds it runs it, and watched failing; the record says on what. Built,
+  and watched failing on 13 December 2026, under Node 24.21 on Windows
+  11, by putting back, one at a time, what each case holds, the suites run
+  with `--maxWorkers=1`:
   - **Whom a change reaches.** report-core's `src/reach.test.ts`:
-    `reachChanges(before, after)` names the payment part for every change
-    each of `PART_COMMANDS.paymentPart` can make, the e-invoice for each of
-    `PART_COMMANDS.eInvoice`'s, each compared whole; an EPC QR code
-    inserted, duplicated, removed, and each of its payment terms changed;
-    a signing place's signer changed; and nothing for an EPC QR code moved,
-    resized or captioned again, a signing place moved, resized or captioned
-    again, or any change of every other command over every starter. Its
-    table over `EpcQrCodeComponent`'s keys does not compile without each
-    key named a term or a placement.
+    `reachChanges(before, after)` names the payment part for a change
+    each command of `PART_COMMANDS.paymentPart` makes and the e-invoice
+    for one each of `PART_COMMANDS.eInvoice`'s makes, by tables typed
+    over both lists, and the bill, the e-invoice and the EPC QR code, in
+    that order, for the account they share; an EPC QR code put in,
+    duplicated and taken away, each of its payment terms changed alone,
+    and one taken away and put back under its id with another account in
+    one batch, as its terms changed; a signing place that asks another
+    role; and nothing between a report and the validator's copy of it or
+    one with its members in another order, for a member written as
+    undefined where the other leaves it out, for each member that places a
+    code or a place changed, for either moved to every place it may go,
+    or for a place put in, duplicated or taken away. report-corpus's
+    `src/reach.test.ts` holds it over every report the corpus holds: each
+    component taken away or duplicated names the EPC QR codes it held and
+    nothing else; each code's members, taken away or given alone, named
+    as `EPC_MEMBERS` says; each signing place's other role named, and its
+    mark, width, height and caption not; each code and place, and each
+    container that holds one, moved to every place it may go, named
+    nothing; and every value the payment part or the e-invoice holds,
+    changed alone, and either taken away, named. `EPC_MEMBERS` does not
+    compile without each member of `EpcQrCodeComponent` named, nor with
+    one named other than report-spec's `EpcPayloadFields` says. Watched
+    failing: with a part compared by identity, the validator's-copy
+    cases and the undefined member's, three of report-core's and six of
+    the corpus's; with the payment part not compared, seven and six; with
+    the e-invoice not compared, seven and five; with a code taken away not named, one and twelve;
+    with a code put in not named, one and twelve; with another role not
+    named, one and two; with every member of a code compared, five and
+    twelve; with members compared in their order, three and two; with a
+    member written as undefined counted, the case of one; with `iban`
+    named a placement, three of report-core's and the type check; and
+    with `bic` left out of the table, or a member added to
+    `EpcQrCodeComponent`, the type check.
+
+  Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
     every command the registry's batch takes is offered or refused with
     its reason, by a table over `StepName` that does not compile without
@@ -87,7 +120,9 @@
     did not give before with report-core's; a step that writes a character
     report-spec's `refusedCharacter` refuses into a word refused at its
     entry; a step outside `CHANGE_COMMANDS` refused as not offered, and
-    one `reachChanges` names refused as reaching, said apart; a later step
+    one `reachChanges` names refused as reaching, said apart, a signing
+    place taken away by one step and put back under its id by another,
+    asking another role, among them; a later step
     that stood on a refused one refused in its own words, the rest kept;
     a new warning kept on its row; the words each declared language would
     lack counted; the rows applied through a session against the
@@ -228,8 +263,9 @@ host's form or catalogue; any translation's words; the payment part, its
 message among it, as the owner decided on 27 November 2026; the
 e-invoice's terms; an EPC QR code's payment terms, shown with only the
 members that place it. What an EPC QR code's terms are and what places it
-is one table over its keys in report-core (`reach.ts`), which the request
-and the reach rule both read.
+is one table over its keys in report-core (`reach.ts`), each held by its
+type to what the code's payload encodes, report-spec's
+`EpcPayloadFields`, which the request and the reach rule both read.
 
 ### The briefing
 
@@ -296,11 +332,14 @@ it left:
 2. the command, through `describedCommand`, refused in report-core's words
    (`unknown-command`, `invalid-arguments`, `not-found`, …);
 3. the report it leaves validated, refused with the validator's sentence;
-4. `reachChanges(before, after)`: a step that changes the payment part or
-   the e-invoice, each compared whole, inserts, duplicates or removes an
-   EPC QR code or changes its terms, or changes a signing place's signer,
-   is refused as **reaching**, naming what it would reach and never the
-   value the model wrote;
+4. `reachChanges(before, after)`, `before` the report the request was
+   made of and `after` the report the step leaves, so that a signing
+   place taken away by one step and put back under its id by another,
+   asking another role, is compared with the place it was: a step that
+   changes the payment part or the e-invoice, each compared whole,
+   inserts, duplicates or removes an EPC QR code or changes its terms, or
+   changes a signing place's signer, is refused as **reaching**, naming
+   what it would reach and never the value the model wrote;
 5. each word the step adds or changes held by report-spec's
    `refusedCharacter`, the rule the renderers print by;
 6. `diagnoseByLanguage`: an error the report or a language did not give
@@ -535,8 +574,8 @@ names a report's paths, not a step, so one bad step would cost every row,
 as 0085 found for a translation.
 
 **Offer the payment part, the e-invoice and the codes, shown first and
-never accepted by Accept all.** 0039 and 0044 allow it; recommended
-against under *Left to the owner*.
+never accepted by Accept all.** 0039 and 0044 allow it; decided
+against under *Decided at the build*.
 
 **Ask again, automatically, with each refused step's sentence.** A
 complaint that quoted the refusals would grow with the answer, which a
@@ -564,12 +603,16 @@ with checks of its own.
 **Let a host choose which kinds its editor offers.** No release has
 shipped either kind; not before a host asks.
 
-## Left to the owner
+## Decided at the build
 
-Each changes what a person sees, what leaves the person's machine or what
-a host relies on. The text above follows the recommendation.
+Nine choices, each changing what a person sees, what leaves the person's
+machine or what a host relies on, each proposed with a recommendation.
+The owner answered "yes" on 13 December 2026 to "Build changes described
+in words with all nine recommendations, in those six pull requests?", so
+each recommendation below is the owner's decision, and each could be
+undone apart from the others.
 
-1. **What of the report is sent.** Recommended: its layout -- every
+1. **What of the report is sent.** Decided: its layout -- every
    component and column whole, its words outside the payment part, its
    expressions and conditions, its styles, page and aggregates, its fields
    and parameters by id, type and label, its assets by id and media type,
@@ -579,13 +622,13 @@ a host relies on. The text above follows the recommendation.
    EPC QR code without its terms. Not a sample row, which in a host's
    editor would be a customer's data; not the report whole.
 2. **Whether a change may touch the payment part, the e-invoice, an EPC QR
-   code's payment terms or a signing place's signer.** Recommended: never,
+   code's payment terms or a signing place's signer.** Decided: never,
    in this version; such a step refused at its entry and said first,
    above the rows, with where a person makes it. Not offered first and
    accepted one at a time, which 0039 and 0044 would allow: a person who
    wants it makes it in one field, and an injected instruction would have
    to pass a reviewer only once.
-3. **What a change may do.** Recommended: add, remove, move and change
+3. **What a change may do.** Decided: add, remove, move and change
    components and columns, a table's group, sort and footer rows, styles,
    aggregates, the page, the title and page 1's own header; never the
    datasets, parameters, assets, languages, translations or the report's
@@ -593,27 +636,54 @@ a host relies on. The text above follows the recommendation.
    VAT rate" is made where the data has a VAT rate, and declined with why
    where it has none. Not properties alone, which could make none of the
    examples but "make the title larger".
-4. **One turn or a conversation.** Recommended: one request a
+4. **One turn or a conversation.** Decided: one request a
    description, asked again only for an answer of the wrong shape; a
    further change is a new description over the report as it stands, and
    a refused row is said, not asked again. Not a conversation, whose
    history grows past any bound set before the first turn.
-5. **The PDF before and after.** Recommended: while a review is held, the
+5. **The PDF before and after.** Decided: while a review is held, the
    Preview shows the report with the accepted rows first, said as not
    applied, and *As it is* one press away; one render at a time. Not both
    always, which doubles every render; not after on request alone, which
    hides the one view the review is for.
-6. **Rows to begin with, and rows that stand on others.** Recommended:
+6. **Rows to begin with, and rows that stand on others.** Decided:
    none accepted, as the translation's, with *Accept all*; a row left out
    takes with it what stood on it, said; a row that cannot stand alone is
    refused its toggle with report-core's reason.
-7. **One review at a time across kinds.** Recommended: one run and one
+7. **One review at a time across kinds.** Decided: one run and one
    held review in an editor, translation or change; not one of each, which
    would make the second stale the moment the first is applied.
-8. **The product pages.** Recommended: the absence reworded in the pull
+8. **The product pages.** Decided: the absence reworded in the pull
    request that adds the kind and narrowed in the one where both builders
    draw it, as the guard requires; no card, page or README picture
-   claiming it before a release ships it and you say so.
-9. **report-mcp.** Recommended: nothing added; an agent changes a report
+   claiming it before a release ships it and the owner says so.
+9. **report-mcp.** Decided: nothing added; an agent changes a report
    with the commands it already has. Not a `change_a_report` prompt
    restating `write_a_report`'s fourth step.
+
+## The build
+
+A plan, which each pull request corrects as it builds its part: six pull
+requests, each from `main` and green on its own, in this order, the
+fourth and the fifth side by side once the third has merged.
+
+1. **report-core's `reachChanges`**: `reach.ts`, `EPC_MEMBERS` and the
+   cases above, over every report the corpus holds; this record accepted.
+   Built.
+2. **report-ai's change**: the kind, `changeRequest`, `changeBriefing`,
+   `CHANGE_COMMANDS`, the reader, `proposeChange` and the recorded answers
+   in `fixtures/answers/change/`; the relay's sentence of what leaves,
+   which the compiler asks for; the server's route test; the start page's
+   absence reworded, which its guard asks for; and the install gate's
+   `change.ts`.
+3. **report-builder-core's review**: the editor's run and review for a
+   change, the model's wiring moved out of `editor.ts`, the rows'
+   summaries and the words in the three catalogues.
+4. **The Studio's Preview**: *With the accepted changes* and *As it is*,
+   in jsdom through the editor.
+5. **Both builders**: the part drawn in each, `scenario-change.ts` run by
+   the core and by each builder with axe in three languages, the parity
+   and journey tests, the install gate's `structure-change.ts`, and the
+   start page's absence narrowed.
+6. **The browser gate**: `gate-change.mjs` in each builder, the parity
+   gate's states, and the README, the changelog and the roadmap.

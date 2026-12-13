@@ -1031,8 +1031,11 @@ A person changes a QR-bill's IBAN in either builder, and a proposal could
 name the same command. SIX's rules refuse an IBAN of another country, the
 wrong length or the wrong check digits, and the warning names SIX's example
 accounts, but a valid account of someone else's, typed or pasted, is taken
-and printed: nothing confirms a changed account, and the review of a
-proposal that would show such a change above every other is not built. Who
+and printed: nothing confirms a changed account. report-core's
+`reachChanges` names such a change wherever an edit makes it, for a
+model's proposed change to refuse and to say first; that proposal and its
+review are planned, not built, and a person's own edit is never refused by
+it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
 may edit whom a bill pays is the host's ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), §8.11).
 An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well
@@ -1173,8 +1176,11 @@ From the README and the open release gates, and nothing more: the
 server's publication, jobs and artifacts, and its image published, on the
 server that answers who is asking (0046) and keeps a template's draft and
 its images today; fonts kept beside the images, a retention of a draft's
-older revisions, and a Save in both builders (0049); reviewed AI changes,
-whose groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md));
+older revisions, and a Save in both builders (0049); changes described in
+words, proposed by a model as commands and reviewed row by row, whose
+groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md))
+and whose first part, report-core's `reachChanges`, is built
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
 a published PDF viewer; a consistent read from Formancy Data, which
 waits for Data's snapshot export; and, for the MCP server, a render
 check's PDF returned as a resource

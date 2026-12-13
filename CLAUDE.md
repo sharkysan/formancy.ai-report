@@ -120,7 +120,17 @@ and hashes it
 session with undo, says where a component may go, and compiles every
 expression for the diagnostics and the runtime
 ([0008](docs/decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md),
-[0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)).
+[0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)),
+and says what an edit changes of whom a payment reaches or of whom a
+signature is asked: `reach.ts`'s `reachChanges` names the payment part
+and the e-invoice, each compared whole by value, an EPC QR code put in,
+duplicated or taken away or whose terms changed -- the members its
+payload encodes, report-spec's `EpcPayloadFields`, which `EPC_MEMBERS`
+names by their type -- and a signing place that asks another role, for a
+model's proposed change to refuse and say first, held by
+`reach.test.ts` and over every report the corpus holds by
+report-corpus's `reach.test.ts`
+([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `@formancy/report-runtime` resolves a report against its data into the
 renderer-neutral document, exactly, or refuses it
 ([0010](docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)),

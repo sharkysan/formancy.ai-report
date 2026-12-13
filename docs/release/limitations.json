@@ -4396,6 +4396,25 @@
           "heldBy": "packages/report-builder-core/src/css.test.ts"
         }
       ]
+    },
+    "0095": {
+      "reviewed": "sha256:fc28619876ac20597d6bc39c808482f9207ea8200a511a048514249b5efbd050",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "`reachChanges` names a signing place only where an edit makes the place its id names ask another role: a place put in, duplicated or taken away is not named, and a place one edit takes away and another puts back under its id, asking another role, is named only where the report before the first is what the second is compared with.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` names nothing for an EPC QR code or a signing place moved, resized, framed, captioned, styled or shown on a condition, a condition that hides a code among them, though a code taken away is named.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares a report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
+        }
+      ]
     }
   }
 }

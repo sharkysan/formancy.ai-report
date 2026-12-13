@@ -714,6 +714,21 @@ editor confirms no changed account, warns of SIX's examples alone -- its
 example accounts, and the creditor, the debtor and the QR reference a builder
 puts in -- and leaves who may change whom a bill pays to the host ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md)).
 
+What an edit changes of whom a payment reaches, or of whom a signature is
+asked, is decided once, by comparing the report it found with the report
+it left: report-core's `reachChanges` names the payment part and the
+e-invoice, each compared whole and by value, since an edit hands back the
+validator's copy; an EPC QR code put in, duplicated or taken away, or one
+whose payment terms changed, the members its payload encodes, which
+`EPC_MEMBERS` names by their type, report-spec's `EpcPayloadFields`; and a
+signing place that asks another role, which a host maps to a person
+(0071). It names each by its part or its id and never quotes a value, and
+names nothing for a code or a place moved, resized, framed, captioned or
+shown on a condition, or for a signing place put in or taken away. A
+model's proposed change refuses every step it names and says those steps
+first; a person's own edit is never refused by it
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+
 ## 8.12 Who is asking, and what they may do
 
 The server's one answer to both questions

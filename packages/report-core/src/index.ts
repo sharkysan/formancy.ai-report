@@ -56,6 +56,8 @@ export { addLanguage, removeLanguage, translateExpression, translateWord } from 
 export type { FieldReaders } from './commands/readers.js'
 export { ARGUMENTS, batch, COMMANDS, describeCommands, describedCommand, MAX_BATCH_COMMANDS, PART_COMMANDS } from './commands/registry.js'
 export type { CommandDescriptor, CommandFacts, CommandName, StepDescriptor, StepName } from './commands/registry.js'
+export { EPC_MEMBERS, reachChanges } from './reach.js'
+export type { EpcTerm, Reach } from './reach.js'
 export { reportFacts } from './facts.js'
 export type { ReportFacts } from './facts.js'
 

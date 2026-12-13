@@ -10,6 +10,27 @@ later.
 
 ## Unreleased
 
+**`@formancy/report-core` says whether an edit changes whom a payment
+reaches or of whom a signature is asked**
+([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`reachChanges(before, after)` compares the report an edit found with the
+report it left and names, by its part or its id and never by a value,
+the payment part or the e-invoice where either changed at all, an EPC QR
+code put in, duplicated or taken away, one whose payment terms changed,
+and a signing place that asks another role. `EPC_MEMBERS` says which of
+an EPC QR code's members are its payment terms, the ones its payload
+encodes, and which only place it. It is the first part of changes
+described in words, which the owner accepted on 13 December 2026: a
+model's proposed change will refuse every step this names and say those
+steps first, so that a change asked for in words can never redirect a
+payment or a signature, and the rule is decided once, here, for every
+reader of a proposal. Nothing calls it yet, and nothing your application
+or an agent sends changes. What it does not name: a code or a place
+moved, resized, framed, captioned, styled or shown on a condition, a
+condition that hides a code among them, and a signing place put in or
+taken away, which asks the role it names, or no longer asks it, rather
+than another.
+
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**
 ([0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
