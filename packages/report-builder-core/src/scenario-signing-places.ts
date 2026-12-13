@@ -18,12 +18,12 @@
 import { diagnose, translateWord } from '@formancy/report-core'
 import { componentAt, emptyReport, MAX_SIGNING_PLACES, mmToPt, ptToMm, walkComponents } from '@formancy/report-spec'
 import type { Component, ReportDefinition, SigningPlaceComponent } from '@formancy/report-spec'
+import { MARK_WORDS } from './labels.js'
 import { languageName, missingIn } from './languages.js'
 import { PROPERTY_ROLES } from './model-properties.js'
 import { invoicedScenarioReport } from './scenario-e-invoice.js'
 import { body, scenarioReport } from './scenario-report.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
-import { MARK_WORDS } from './signing-place-fields.js'
 import { contentLocale, editorText } from './text.js'
 import type { EditorLocale } from './text.js'
 

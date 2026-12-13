@@ -22,8 +22,10 @@
 // sentence the Word writer refuses that document with under Node, as
 // gate-word.mjs holds a refusal. Each edit is undone -- the order
 // confirmation's Download Word offered again once its place is gone --
-// the report's own properties shown again and Final turned off, so the
-// journey goes on where the starters left off.
+// and Final turned off, so the journey goes on where the starters left
+// off, the place still selected: the journey's axe holds the design view
+// with it, the flat handover's date place standing under the label of its
+// columns block (0094).
 // And nothing is sent: no request but `blob:` and `data:` addresses and
 // GETs without a query of the files the build wrote, and no WebSocket, as
 // gate-images.mjs holds of an image.
@@ -35,14 +37,29 @@
 // Found by role and accessible name, but for the paper's busy state and the
 // downloads' addresses, which the gate reads as the page draws them.
 
-import { createReportEditor } from '@formancy/report-builder-core'
-import { openReportSession } from '@formancy/report-core'
-import { expectation, readPdf, STARTER_IMAGES, STARTERS, verify } from '@formancy/report-corpus'
+import { expectation, readPdf, verify } from '@formancy/report-corpus'
 import { renderDocx, RenderRefusal } from '@formancy/report-render-docx'
 import { resolveReport } from '@formancy/report-runtime'
 import { downloadAddress, offeredPdf } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
-import { editorOf, open, present, previewInView, previewOf, printed, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
+import {
+  editedInNode,
+  editorOf,
+  images,
+  open,
+  present,
+  previewInView,
+  previewOf,
+  printed,
+  rowsOf,
+  rowThere,
+  said,
+  selectRow,
+  setField,
+  settled,
+  showing,
+  WITHIN,
+} from './gate-steps.mjs'
 
 /** What a fixture states of its pages, which no check of a place reads. */
 const PAGES = 99
@@ -56,36 +73,6 @@ const placeName = (caption) => said('label.signingPlace', { mark: said('mark.dat
 
 /** The width the gate gives the date place, in millimetres, as typed. */
 const WIDER = '80'
-
-/** The starters' approved images, as the page's lookup answers for them: by asset and digest together. */
-const images = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)
-
-/** Every row of `state`'s outline, each before the rows inside it: a place stands in a columns block. */
-const rowsOf = (state) => {
-  const walk = (nodes) => nodes.flatMap((node) => [node, ...walk(node.children)])
-  return state.outline.flatMap((region) => walk(region.nodes))
-}
-
-/**
- * The starter `id`, and its report as the page holds it once `edit` has
- * dispatched its actions to an editor of builder-core's over it, in the
- * Studio's English, under Node: the actions a person's keys and clicks
- * send the page's editor, so the report the gate resolves is the one the
- * page printed. `edit` is handed the editor and a check that throws where
- * an action is refused, and what it returns comes back as `given`.
- */
-function editedInNode(id, edit) {
-  const starter = STARTERS.find((each) => each.id === id)
-  if (starter === undefined) throw new Error(`the corpus has no starter ${id}`)
-  const opening = openReportSession(starter.report)
-  if (!opening.ok) throw new Error(`the starter ${id} does not open under Node`)
-  const editor = createReportEditor(opening.session, { locale: 'en' })
-  const done = (outcome) => {
-    if (!outcome.ok) throw new Error(`under Node, ${id} refuses an edit: ${outcome.message}`)
-  }
-  const given = edit(editor, done)
-  return { starter, report: opening.session.document(), given }
-}
 
 /**
  * After an edit: the Preview brought into sight until its Download PDF
@@ -155,13 +142,6 @@ async function noWord(page, refused) {
   return named === 1 ? null : `the Preview's notes say ${JSON.stringify(await preview.getByRole('note').allInnerTexts())}`
 }
 
-/** The outline shown, and null once its row named `name`, selected where `selected` says so, is there; or why not. */
-async function rowThere(editor, name, selected) {
-  const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
-  const row = tree.getByRole('treeitem', { name, exact: true, ...(selected ? { selected: true } : {}) })
-  return present(row, `${selected ? 'selected ' : ''}outline row "${name}"`)
-}
-
 /**
  * Until the paper is no longer busy: `printed` waits for a final render by
  * its status alone, and between a render's status and its pages the
@@ -181,30 +161,6 @@ async function undone(page, editor) {
   await paperDone(page)
 }
 
-/** The selected component's field named `label`, of `role`, given `value` and left with Tab, as a person commits it; until the editor says `field` changed. */
-async function typed(editor, role, label, field, value) {
-  const control = await showing(editor, 'Properties', editor.getByRole(role, { name: label, exact: true }))
-  await control.fill(value)
-  await control.press('Tab')
-  await editor
-    .getByRole('status')
-    .filter({ hasText: said('status.changed', { field }) })
-    .waitFor()
-}
-
-/**
- * The report's own properties shown again, as a person leaves a place, so
- * that the starter's editor, which the other builder takes up, selects
- * nothing: the flat handover's date place, selected, draws over the label
- * of the columns it stands in, whose contrast axe then cannot decide, and
- * the journey's tall pass, which measures that starter after these
- * checks, said so.
- */
-async function backToReport(editor) {
-  const toReport = editor.getByRole('button', { name: said('properties.report'), exact: true })
-  if ((await toReport.count()) === 1) await toReport.click()
-}
-
 /** The Preview's Final, checked or not, and the paper settled on what it prints then. */
 async function final(page, on) {
   await previewInView(page)
@@ -220,6 +176,11 @@ async function dateEdited(gate, page, framework) {
   const editor = editorOf(page)
   await open(page, 'flat-handover')
   await final(page, true)
+  // Read here, with the Preview in sight and settled: once a pane of a
+  // builder of one pane is shown for the place, the Preview is in no
+  // accessibility tree, and no address read then could tell the render
+  // after the edit from the one before it.
+  let before = await downloadAddress(previewOf(page))
   const owned = (node, done) => {
     const row = rowsOf(node.state()).find((each) => each.label === placeName('Datum'))
     if (row === undefined) throw new Error(`under Node, the flat handover has no row ${placeName('Datum')}`)
@@ -242,8 +203,7 @@ async function dateEdited(gate, page, framework) {
     shown === 'date' ? null : `its field says ${shown}`,
   )
 
-  let before = await downloadAddress(previewOf(page))
-  await typed(editor, 'textbox', said('field.caption'), said('field.caption'), CAPTION)
+  await setField(editor, said('field.caption'), CAPTION)
   const pdf = await afterEdit(page, before)
   const held = await heldTo(captioned, pdf)
   check(`${framework}: its caption typed, the final Download PDF draws every place by its rule and its caption, read back with PDF.js`, held.pdf)
@@ -252,12 +212,11 @@ async function dateEdited(gate, page, framework) {
 
   before = pdf?.href ?? (await downloadAddress(previewOf(page)))
   const width = said('field.withUnit', { label: said('field.width'), unit: said('unit.mm') })
-  await typed(editor, 'spinbutton', width, said('field.width'), WIDER)
+  await setField(editor, width, WIDER, { role: 'spinbutton', field: said('field.width') })
   const wider = await heldTo(widened, await afterEdit(page, before))
   check(`${framework}: its box widened, the final Download PDF draws its rule as wide, read back with PDF.js`, wider.pdf)
   await undone(page, editor)
   await undone(page, editor)
-  await backToReport(editor)
   await final(page, false)
 }
 
@@ -287,15 +246,16 @@ async function insertedByKeyboard(gate, page, framework) {
   check(`${framework}: Enter on the palette's Signing place opens the place chooser`, await present(chooser, 'place chooser'))
   await chooser.getByRole('button', { name: edited.given.place, exact: true }).focus()
   await page.keyboard.press('Enter')
-  const held = await heldTo(edited, await afterEdit(page, before))
+  const pdf = await afterEdit(page, before)
+  // Read with the Preview in sight, before the outline is shown for the row, as `before` is.
+  const placed = await downloadAddress(preview)
+  const held = await heldTo(edited, pdf)
   check(`${framework}: inserted at "${edited.given.place}", the final Download PDF draws its rule and its caption, read back with PDF.js`, held.pdf)
   check(`${framework}: and the Download Word is gone, a note naming the writer's refusal of the place in its place`, await noWord(page, held.refused))
   check(`${framework}: and its row is selected, named by its mark, its role and its caption`, await rowThere(editor, edited.given.row, true))
-  const placed = await downloadAddress(preview)
   await undone(page, editor)
   const again = (await rendered(page, placed)) ? await downloadAddress(preview, 'Download Word') : null
   check(`${framework}: undone, the order confirmation offers its Download Word again`, again === null ? 'it offers none' : null)
-  await backToReport(editor)
   await final(page, false)
 }
 

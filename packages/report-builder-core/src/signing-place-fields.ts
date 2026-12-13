@@ -17,13 +17,11 @@ import { SIGNING_MARKS } from '@formancy/report-spec'
 import type { ComponentBase, Inline, ReportDefinition, SigningMark, SigningPlaceComponent } from '@formancy/report-spec'
 import { choiceField, lengthField, textField } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
+import { MARK_WORDS } from './labels.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
 import { captionFields } from './run-fields.js'
 import { contentLocale, editorText } from './text.js'
 import type { MessageId } from './text.js'
-
-/** What each mark is called: the choice, and what names a place's row and box. */
-export const MARK_WORDS: { readonly [M in SigningMark]: MessageId } = { signature: 'mark.signature', date: 'mark.date' }
 
 /** The word the palette writes under a place of each mark, in the report's language. */
 const MARK_CAPTIONS: { readonly [M in SigningMark]: MessageId } = { signature: 'default.signingCaption', date: 'default.signingDateCaption' }
@@ -36,19 +34,27 @@ export function markCaption(report: ReportDefinition, mark: SigningMark): readon
   return [{ kind: 'text', text: editorText(contentLocale(report.locale))(MARK_CAPTIONS[mark]) }]
 }
 
-/** Whether `caption` is the palette's word for `mark` in `report`, and nothing else: what a person has not written. */
+/**
+ * Whether `caption` is the palette's word for `mark` in `report`, and
+ * nothing else, and no language the report declares has written its own
+ * for that word: what a person has not written, in any language. A
+ * translation is keyed by the word, so one written for it stands for
+ * this caption too (0063).
+ */
 function isMarkCaption(caption: readonly Inline[], report: ReportDefinition, mark: SigningMark): boolean {
   const [only, ...rest] = caption
   const [word] = markCaption(report, mark)
-  return rest.length === 0 && only?.kind === 'text' && only.baseline === undefined && word?.kind === 'text' && only.text === word.text
+  if (rest.length !== 0 || only?.kind !== 'text' || only.baseline !== undefined || word?.kind !== 'text' || only.text !== word.text) return false
+  return !(report.translations ?? []).some((language) => language.words.some((written) => written.word === word.text))
 }
 
 /**
  * A place's mark. Choosing the other mark for a place whose caption is
- * still the palette's word for the one it has writes the other's word with
- * it, in the same step, and the live region says so: a date captioned
- * "Signature" prints wrong, and nobody wrote that word. Any other caption
- * is kept, since a person wrote it.
+ * still the palette's word for the one it has, written in no other
+ * language, writes the other's word with it, in the same step, and the
+ * live region says so: a date captioned "Signature" prints wrong, and
+ * nobody wrote that word. Any other caption is kept, since a person wrote
+ * it, in the report's language or another.
  */
 function markField(place: SigningPlaceComponent, { report, t }: FieldContext): FieldSpec {
   const options = SIGNING_MARKS.map((mark) => ({ value: mark, label: t(MARK_WORDS[mark]), stored: mark }))

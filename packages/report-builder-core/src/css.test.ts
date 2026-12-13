@@ -232,10 +232,14 @@ describe('report-builder.css', () => {
   // component's: selected, it is drawn as a selected box is, and the count
   // of its problems stands at its corner as a box's does. A band left out
   // of those rules would be selected with nothing on the sheet to say so,
-  // and its badge would stand in the flow over the report header.
+  // and its badge would stand in the flow over the report header. A
+  // selected container's label is no part of the band, which holds none.
   test('dresses a selected payment part’s band, and its badge, by the rules that dress a selected box’s', () => {
     const selectors = [...RULES.matchAll(/([^{}]+)\{/g)].map((match) => (match[1] ?? '').trim())
-    const selectedBoxes = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.includes("[data-selected='true']"))
+    const selectedBoxes = selectors.filter(
+      (selector) =>
+        selector.includes("[data-report-part='box']") && selector.includes("[data-selected='true']") && !selector.endsWith("> [data-report-part='box-label']"),
+    )
     const badges = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.includes("> [data-report-part='badge']"))
     expect(selectedBoxes.length).toBeGreaterThanOrEqual(1)
     expect(badges.length).toBeGreaterThanOrEqual(1)
@@ -257,6 +261,39 @@ describe('report-builder.css', () => {
     expect(containers.length).toBe(1)
     expect(containers[0]?.body).toMatch(/display:\s*none/)
     for (const kind of ['section', 'columns', 'keepTogether', 'table']) expect(containers[0]?.body).toContain(`[data-kind='${kind}']`)
+  })
+
+  // A container's label stands at its top end, above the boxes inside it
+  // (0019), where the box at the top of its last column -- the owner's
+  // date in the flat handover's columns block of two places -- stands
+  // under part of it; selected, that box's tint lay under half the label,
+  // and axe could not tell the colour behind it (0094). The label stands
+  // on a ground that hides what is under it: the sheet's own, and the
+  // selected tint over the sheet where the container itself is selected,
+  // the tint read from the rule that tints a selected box, so the two
+  // cannot drift apart.
+  test('draws a container’s label on the sheet’s own ground, and the selected tint over it where the container is selected', () => {
+    const rules = [...RULES.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((match) => ({ selector: (match[1] ?? '').trim(), body: match[2] ?? '' }))
+    const ground = (selected: boolean) =>
+      rules
+        .filter((rule) =>
+          selectorsOf(rule.selector).some(
+            (selector) =>
+              /\[data-kind='columns'\].*>\s*\[data-report-part='box-label'\]$/.test(selector) && selector.includes("[data-selected='true']") === selected,
+          ),
+        )
+        .flatMap((rule) => [...rule.body.matchAll(/background:\s*([^;]+);/g)].map((match) => match[1]?.trim()))
+    const sheet = rules
+      .find((rule) => rule.selector === "[data-report-part='sheet']")
+      ?.body.match(/background:\s*([^;]+);/)?.[1]
+      ?.trim()
+    const tint = rules
+      .find((rule) => rule.selector.includes("[data-report-part='box']") && rule.selector.includes("[data-selected='true']") && /background:/.test(rule.body))
+      ?.body.match(/background:\s*color-mix\(in srgb, var\(--wb-signal\) (\d+)%, transparent\);/)?.[1]
+    expect(sheet).toBe('var(--wb-surface)')
+    expect(tint).toBeDefined()
+    expect(ground(false)).toEqual([sheet])
+    expect(ground(true)).toEqual([`color-mix(in srgb, var(--wb-signal) ${String(tint)}%, ${String(sheet)})`])
   })
 
   // A table's own label sits at its top end on its first line, and its

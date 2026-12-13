@@ -1,15 +1,16 @@
 /**
  * The fields of a run of text -- a text's content, a column's value, a
- * payment code's texts, a signing place's caption -- one per run: literal text typed, a field or a
- * parameter chosen, an expression's source, a total chosen. Page counters
- * have nothing to edit.
+ * payment code's texts, a signing place's caption -- one per run: literal
+ * text typed, a field or a parameter chosen, an expression's source, a
+ * total chosen. Page counters have nothing to edit.
  *
  * Where the runs stand at a word -- a text's content, a column's value, a
- * bill's message, a place's caption -- and the language edited is not the report's own, a
- * word's run is its translation's field instead (`word-fields.ts`, 0063):
- * literal text that holds a letter, and an expression that prints words,
- * as report-core's `wordExpressions` says. A code's runs -- a QR code's
- * content, a payment code's account -- hold no words.
+ * bill's message, a place's caption -- and the language edited is not the
+ * report's own, a word's run is its translation's field instead
+ * (`word-fields.ts`, 0063): literal text that holds a letter, and an
+ * expression that prints words, as report-core's `wordExpressions` says.
+ * A code's runs -- a QR code's content, a payment code's account -- hold
+ * no words.
  *
  * A paragraph's runs are each a group of their own, holding the run's
  * field and its Subscript and Superscript (0061), in the report's own

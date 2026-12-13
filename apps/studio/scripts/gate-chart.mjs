@@ -26,13 +26,27 @@
 // Found by role and accessible name, but for the paper's busy state and the
 // downloads' addresses, which the gate reads as the page draws them.
 
-import { createReportEditor } from '@formancy/report-builder-core'
-import { openReportSession } from '@formancy/report-core'
-import { expectation, readDocx, readPdf, STARTER_IMAGES, STARTERS, verify, verifyDocx } from '@formancy/report-corpus'
+import { expectation, readDocx, readPdf, verify, verifyDocx } from '@formancy/report-corpus'
 import { resolveReport } from '@formancy/report-runtime'
 import { downloadAddress, offeredPdf, offeredWord } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
-import { editorOf, open, present, previewInView, previewOf, printed, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
+import {
+  editedInNode,
+  editorOf,
+  images,
+  open,
+  present,
+  previewInView,
+  previewOf,
+  printed,
+  rowsOf,
+  rowThere,
+  said,
+  selectRow,
+  settled,
+  showing,
+  WITHIN,
+} from './gate-steps.mjs'
 
 /** What a fixture states of its pages, which no check of a chart reads. */
 const PAGES = 99
@@ -40,36 +54,6 @@ const PAGES = 99
 /** The sales report's bar chart by its row's name, and the same chart once it is a line. */
 const BAR = said('label.kindDetail', { kind: said('chart.bar'), detail: 'Umsatz nach Sparte' })
 const LINE = said('label.kindDetail', { kind: said('chart.line'), detail: 'Umsatz nach Sparte' })
-
-/** The starters' approved images, as the page's lookup answers for them: by asset and digest together. */
-const images = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)
-
-/** Every row of `state`'s outline, a region's after another's, each before the rows inside it: the sales report's charts stand in its columns. */
-const rowsOf = (state) => {
-  const walk = (nodes) => nodes.flatMap((node) => [node, ...walk(node.children)])
-  return state.outline.flatMap((region) => walk(region.nodes))
-}
-
-/**
- * The starter `id`, and its report as the page holds it once `edit` has
- * dispatched its actions to an editor of builder-core's over it, in the
- * Studio's English, under Node: the actions a person's keys and clicks
- * send the page's editor, so the report the gate resolves is the one the
- * page printed. `edit` is handed the editor and a check that throws where
- * an action is refused, and what it returns comes back as `given`.
- */
-function editedInNode(id, edit) {
-  const starter = STARTERS.find((each) => each.id === id)
-  if (starter === undefined) throw new Error(`the corpus has no starter ${id}`)
-  const opening = openReportSession(starter.report)
-  if (!opening.ok) throw new Error(`the starter ${id} does not open under Node`)
-  const editor = createReportEditor(opening.session, { locale: 'en' })
-  const done = (outcome) => {
-    if (!outcome.ok) throw new Error(`under Node, ${id} refuses an edit: ${outcome.message}`)
-  }
-  const given = edit(editor, done)
-  return { starter, report: opening.session.document(), given }
-}
 
 /**
  * Where the Preview's Download PDF and Download Word point now, read once
@@ -127,13 +111,6 @@ async function heldTo(edited, files) {
     pdf: pdf.length === 0 ? null : pdf.slice(0, 4).join('; '),
     word: docx.length === 0 ? null : docx.slice(0, 4).join('; '),
   }
-}
-
-/** The outline shown, and null once its row named `name`, selected where `selected` says so, is there; or why not. */
-async function rowThere(editor, name, selected) {
-  const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
-  const row = tree.getByRole('treeitem', { name, exact: true, ...(selected ? { selected: true } : {}) })
-  return present(row, `${selected ? 'selected ' : ''}outline row "${name}"`)
 }
 
 /** The toolbar's Undo pressed once, where it has a step to undo, and the paper settled on what it undid. */

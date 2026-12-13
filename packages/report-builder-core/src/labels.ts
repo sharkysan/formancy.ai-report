@@ -13,10 +13,12 @@
  * screen reader or found by a test.
  */
 import { walkComponents } from '@formancy/report-spec'
-import type { Component, Inline, RegionName, ReportDefinition } from '@formancy/report-spec'
+import type { Component, Inline, RegionName, ReportDefinition, SigningMark } from '@formancy/report-spec'
 import type { PartKind, ReportLevelPart } from './model.js'
-import { MARK_WORDS } from './signing-place-fields.js'
 import type { EditorText, MessageId } from './text.js'
+
+/** What each mark of a signing place is called: what names its row and its box, and its field's choices (0094). */
+export const MARK_WORDS: { readonly [M in SigningMark]: MessageId } = { signature: 'mark.signature', date: 'mark.date' }
 
 /** Characters a label keeps before it is cut, so a paragraph does not become an outline row. */
 const LONGEST = 40

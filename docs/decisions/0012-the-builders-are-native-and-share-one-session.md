@@ -40,7 +40,14 @@
   [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md): the editor keeps the language a person edits as view state, as the
   zoom is, a switch in the bar while the report declares more than one,
   and a field at a word writes its translation in the language shown,
-  both builders following the model and `BUILDER_SCENARIOS`.
+  both builders following the model and `BUILDER_SCENARIOS`. Extended by
+  [0093](0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)
+  and
+  [0094](0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md):
+  the palette offers a chart and a signing place, each edited one field
+  a property through report-core's `updateComponent`, a chart's series
+  and colours lists of groups, with scenarios of their own that both
+  builders run.
 - **Date:** 2026-10-15
 - **Deciders:** Daniel Bacher
 - **Verified by:** each package's `test:coverage` job in CI, the `verify` job

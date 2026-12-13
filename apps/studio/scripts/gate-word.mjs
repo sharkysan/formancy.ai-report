@@ -45,20 +45,17 @@
 // state, which the accessibility tree holds as no name.
 
 import { createHash } from 'node:crypto'
-import { expectation, readDocx, STARTER_IMAGES, STARTERS, verifyDocx } from '@formancy/report-corpus'
+import { expectation, readDocx, STARTERS, verifyDocx } from '@formancy/report-corpus'
 import { renderDocx, RenderRefusal } from '@formancy/report-render-docx'
 import { readCopyLabel, resolveReport } from '@formancy/report-runtime'
 import { offeredWord } from './gate-download.mjs'
 import { describeFocus } from './gate-measure.mjs'
-import { previewOf, WITHIN } from './gate-steps.mjs'
+import { images, previewOf, WITHIN } from './gate-steps.mjs'
 
 const WORD_LINK = 'Download Word'
 
 /** What a fixture states of its pages, which no check of a Word file reads: its pages are Word's (0068). */
 const PAGES = 99
-
-/** The starters' approved images, as the page's lookup answers for them: by asset and digest together. */
-const images = (ref) => STARTER_IMAGES.find((image) => image.asset === ref.asset && image.digest === ref.digest)
 
 /**
  * `starter`, the corpus's, resolved under Node as the page resolves it as

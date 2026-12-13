@@ -28,7 +28,9 @@ notice: a new place signs for the role of the report's last place, else
 `signer`, so that a date put beside a signature signs for the same
 person; choosing Date for a place whose caption is still the palette's
 word for a signature writes the date's word in the same step, and says
-so, and keeps any caption a person wrote; a role that is no field key,
+so, and keeps any caption a person wrote, the palette's word too once a
+language the report declares has its own for it, which the date's word
+would leave unused; a role that is no field key,
 and a side under the least a mark needs, are refused on their field in
 the validator's sentence; the place chooser never offers a page region;
 Signing place says why a report that carries an e-invoice, or already
@@ -39,7 +41,10 @@ of yours that finds a place's row by its name changes with it. A role
 typed wrong is a new role, which your send then refuses as
 `unmatched-role`; and a report that holds a place has no Word file, as
 since 0071, which the Studio's Preview says where Download Word stood.
-The Studio's browser gate edits the flat handover's date place and
+In the design view, a container's label now stands on the sheet's own
+ground, hiding what stands under it for its width: a selected place at
+the top of a columns block's last column tinted half of it, and axe
+could not tell its contrast. The Studio's browser gate edits the flat handover's date place and
 inserts a place by the keyboard in each builder, with Final on, and
 holds each final Download PDF's places to the document the runtime
 resolves.

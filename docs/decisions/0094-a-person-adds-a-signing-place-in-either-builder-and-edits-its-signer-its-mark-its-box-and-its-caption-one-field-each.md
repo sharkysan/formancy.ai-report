@@ -38,21 +38,32 @@
     caption's text and binding each one step; Date chosen for the
     palette's place writing the date's word in the report's language in
     the same step, said, undone whole, and Signature bringing its word
-    back; a caption a person wrote, one that reads a field and another
-    language's word kept; a role that is no field key, a side under
-    `MIN_SIGNING_PLACE` and a width past the printable area, said in
-    millimetres, refused on the field typed in, the place unchanged; and,
-    in a language the report declares, a caption's literal run its
-    translation's field, written as the translation alone, the role and
-    the bound run the same fields. `src/properties.test.ts` lists a
-    place's fields by their keys. Watched failing: with
-    `KIND_FIELDS.signingPlace` giving no field, seven of the file's eight
-    cases, the keys' case and 21 scenario cases; with the mark never bringing
-    the word, the case that brings it and the third scenario in each
-    language; with the mark bringing it over any caption, the case that
-    keeps one; with the caption's runs standing in a code, the language
-    case and the eighth scenario; and with a Subscript on each caption
-    run, the case that says there is none.
+    back; a caption a person wrote, one that reads a field, another
+    language's word, and the palette's word where a language the report
+    declares has written its own for it kept; a role that is no field
+    key, a side under `MIN_SIGNING_PLACE` and a width past the printable
+    area, said in millimetres, refused on the field typed in, each
+    sentence the validator's own for that place, the place unchanged;
+    and, in a language the report declares, a caption's literal run its
+    translation's field, written as the translation alone, the role, the
+    mark, the box and the bound run the same fields as in the report's
+    own, and a width and a mark written there the place's own.
+    `src/properties.test.ts` lists a place's fields by their keys.
+    Watched failing: with `KIND_FIELDS.signingPlace` giving no field,
+    seven of the file's eight cases as first built, the keys' case and 21
+    scenario cases; with the mark never bringing the word, the case that
+    brings it and the third scenario in each language; with the mark
+    bringing it over any caption, the case that keeps one; with the
+    caption's runs standing in a code, the language case and the eighth
+    scenario; and with a Subscript on each caption run, the case that
+    says there is none. After the review, on the same day: with the word
+    brought wherever the report's own caption is the palette's, as first
+    built, the case of a declared language's word for it; with Mark
+    withheld in another language, that case and the language case; with
+    a refused field showing the refusal's last error, and then the
+    refusal's own sentence, the refusals' case; and with each caption
+    run a group with Subscript and Superscript, the case of a caption of
+    a literal run and a field.
   - **The palette.** `src/palette.test.ts`: every kind the format has
     offered, in its order, Unterschriftsstelle among them; a signing
     place inserted and dragged; its default 180 by 36 points, captioned
@@ -77,7 +88,8 @@
     place's role, the role's case; with the e-invoice's reason gone, its
     case and the ninth scenario in each language; with the places
     counted at the body's top level alone, the bound's case and the
-    tenth scenario; with a page header offered to a place, the targets'
+    tenth scenario; with a drag starting at the bound, after the review,
+    the bound's case; with a page header offered to a place, the targets'
     case and the first scenario; and with 0071's "kind: caption" name,
     the three outline cases and 24 scenario cases.
   - **The scenarios.** `src/scenario-signing-places.ts`'s ten, run by the
@@ -87,8 +99,10 @@
   - **The Studio.** `apps/studio/src/parity.test.tsx` places a signing
     place in every starter but the e-invoices, whose entry it finds no
     place for, and holds that it did; it compares the two builders' trees
-    with a place selected, a role refused on its field, Date chosen, a
-    side under the least refused and the mark undone. The browser gate's
+    with the place it placed selected, a role refused on its field, Date
+    chosen and its word following, a side under the least refused and
+    the mark undone, each state compared only once the editor holds it,
+    as a chart's are. The browser gate's
     `gate-signing-place.mjs`, with Final on in each builder, edits the
     flat handover's date place, its caption and then its width, and
     inserts a place by the keyboard into the order confirmation, and
@@ -102,7 +116,12 @@
     place checks, run alone against a Studio built so while the gate's
     Node side read the branch's builder-core, stopped at the palette's
     Signing place in each builder, and, against a Studio whose Width
-    wrote the height, failed on the widened box's rule in each.
+    wrote the height, failed on the widened box's rule in each. After
+    the review: the walk, with Date bringing no word, on the place's
+    Date in the order confirmation, and with its Add series refused, on
+    the chart's series in the sales report; report-builder-core's
+    `src/css.test.ts`, with a container's label on no ground of its
+    own, on its case of that ground.
   - **The pages.** Nothing new: no page names a signing place (*The
     product pages*, below).
 
@@ -239,7 +258,13 @@ mark and the date's word ("Datum") in the same step, and the live region
 says so: "Changed Mark. Its caption was the word for a signature, so it
 is now the word for a date." Choosing Signature brings the signature's
 word back the same way. Any other caption is kept: nothing a person
-wrote is changed to fit a mark (0093). *Decided at the build* (4).
+wrote is changed to fit a mark (0093). Nor is the palette's word where a
+language the report declares has written its own for it: a translation
+is keyed by the word, so "Signature de la locataire", written for
+"Unterschrift" in French, is a person's words for this caption, and
+bringing "Datum" would leave them unused, French lacking "Datum", its
+render refused, and the live region saying what the French view does
+not show. *Decided at the build* (4).
 
 ### What a field shows
 
@@ -280,8 +305,31 @@ written and the caption as `printedText` reads it; with no caption to
 print, "{mark} ({signer})". This replaces 0071's "Signing place: …" as
 0093 named a chart by its kind of chart: the mark is what a place is
 for, and two places of one role are seen to belong together. Where two
-labels read the same, each says its id, as every label does. *Left to
-the owner* (7).
+labels read the same, each says its id, as every label does. *Decided
+at the build* (7).
+
+**A container's label stands on the sheet's own ground.** It stands at
+the container's top end, above the boxes inside it (0019), and a place
+at the top of a columns block's last column -- the flat handover's
+owner's date -- stands under part of it. Selected, that box's tint lay
+under half the label, and axe could not tell the colour behind it. As
+first built, the browser gate stepped around the state, showing the
+report's properties again after the place checks; the review found
+that, and that in a builder of one pane, where the Properties pane was
+not the pane shown, the step found no button and did nothing.
+report-builder-core's `styles/canvas.css` gives a container's label a
+ground, `--wb-surface`, the sheet's own, and, where the container itself
+is selected, the selected tint over it, as the box around it is drawn;
+`css.test.ts` holds both to the sheet's ground and the selected box's
+tint. Chromium paints the label over the selected box, as a hit test of
+it with its pointer events turned on showed in both builders, so the
+ground is what the label is read on; 0064's ground changed nothing for a
+column's label, which stood under its column's box. `--wb-surface` is
+opaque in the room the Studio imports, formancy 0.14.0's, and in the
+workbench's own. The gate's step is gone, and its axe holds the design
+view with the place selected. What it costs: what a container's label
+stands over is hidden behind it, a selected place's outline among it,
+for the label's width.
 
 ### What the palette offers
 
@@ -356,8 +404,9 @@ Each by name:
    named "Signature (customer): Signature", the place signing for the
    report's last role; undo takes it away.
 2. **type a signer's role, and refuse one that is no field key on its
-   field**: tenant taken; "the tenant" refused, its sentence on Signer's
-   role, the document unchanged.
+   field**: tenant taken; "the tenant" refused, Signer's role marked
+   invalid, the place keeping the role it had. The sentence on the field
+   is `signing-place-fields.test.ts`'s.
 3. **choose Date for a place's mark, its caption following while it is
    the palette's word**: a place inserted and Date chosen, its caption
    "Date" with it and the live region saying so; the customer's
@@ -365,7 +414,7 @@ Each by name:
    kept.
 4. **change a place's box in millimetres, and refuse a side under the
    least on its field**: Width 70 mm written as points; Height 3 mm
-   refused, its sentence on Height.
+   refused, Height marked invalid, the height as it was.
 5. **write a caption's words and bind its field to another of the
    header's fields**: Caption, part 1 typed; Caption, part 2 the
    inspector; the box's name following.
@@ -374,9 +423,11 @@ Each by name:
 7. **select a signature place and the date beside it from their rows
    and their boxes**: each by its name, its properties its own.
 8. **write a place's caption in a language the report declares**:
-   French chosen, the literal runs' fields empty with the English as
-   placeholder, each written, the box no longer saying a word is
-   missing; the role the same field.
+   French chosen, the box saying a word is missing in French; the
+   caption's literal run's field empty and described as missing in
+   French; the role the same field, as the report holds it; the word
+   written, French's, the row named by the French and the problems
+   counting what French still lacks.
 9. **say why a report that carries an e-invoice holds no signing
    place**: Signing place pressed, its sentence said, the report
    unchanged.
@@ -389,9 +440,11 @@ Each by name:
   kind the palette offers, so it now places a signing place in every
   starter whose report takes one, and draws the entry unavailable in the
   e-invoice starters, each state compared. After a chart's lists, as
-  0093 added them, where a place is in the report: one selected, a role
-  refused on its field, Date chosen, a side under the least refused, and
-  the edits undone.
+  0093 added them, where a place is in the report: the one it placed
+  selected, a role refused on its field, Date chosen and its word
+  following, a side under the least refused, and the mark undone, each
+  state compared only once the editor holds it, as the chart's lists
+  are since the review.
 - **The Studio's browser gate**, a step of its own,
   `gate-signing-place.mjs`, in each builder, at every pass that walks
   the journey:
@@ -406,7 +459,8 @@ Each by name:
     `gate-chart.mjs` does; no Download Word, and a note in its place
     named "No Word file: " and the sentence the Word writer refuses that
     document with under Node, as `gate-word.mjs` holds a refusal; then
-    undone and Final turned off;
+    undone and Final turned off, the place left selected for the
+    journey's axe;
   - a place inserted from the palette by the keyboard at the place
     chooser's last place in the order confirmation, which holds none:
     its row selected, named; with Final on, the final Download PDF held
@@ -414,6 +468,15 @@ Each by name:
     insert gone, the note naming the new place in its place; undone, and
     a Download Word offered again;
   - and nothing sent, as `gate-images.mjs` holds.
+
+  Each render after an edit is told from the one before by the address
+  of its Download PDF, read while the Preview is in sight, before a pane
+  is shown for the edit: in a builder of one pane, the Preview shown
+  for a pane is in no accessibility tree, and an address read then is
+  none, which any render would differ from (the review's finding). The
+  steps the gates that edit a starter share -- the starter edited under
+  Node, an outline's rows, the starters' images, a field set and left --
+  are `gate-steps.mjs`'s.
 
   Where each place landed, as `renderPdfWithPlaces` reports it, is not
   read in the browser: the Studio draws with `renderPdf` and sends
@@ -502,7 +565,8 @@ each accept one (0072, 0091). *Decided at the build* (9).
   more, and from 352,549 to 356,019 under `gzip -9`; no other chunk
   changed. Measured on 13 December 2026 under Node 24.21.0 on Windows
   11, tsdown 0.23.1 building 0fbbc8a's builder-core source and this
-  branch's with one config in one checkout, and `vite build` building
+  branch's as first built, before the review, with one config in one
+  checkout, and `vite build` building
   the Studio over each.
 - **Run time.** The ten scenarios run in three languages, 30 cases a
   runner: 0.2 s of the core's 11.3 s, 25.3 s of React's 306.0 s and
@@ -513,8 +577,8 @@ each accept one (0072, 0091). *Decided at the build* (9).
   check before it to its own last, took 8.6 to 11.6 s in each builder at
   each of the 8 passes that run the journey, 149 s of the gate's
   1,790 s, which passed 8,689 checks, timed by when each check's line was
-  printed. Measured on 13 December 2026 under Node 24.21.0 on a Windows
-  11 workstation shared with other work.
+  printed. Measured on 13 December 2026, as first built, under Node
+  24.21.0 on a Windows 11 workstation shared with other work.
 - **The pictures move.** Every picture that shows the palette is
   retaken, by the script.
 

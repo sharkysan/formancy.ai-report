@@ -253,10 +253,12 @@ const select = (node: OutlineNode | null): EditorAction =>
  * offers, each kind that has a place then placed there; every row
  * selected; a move's chooser; a condition naming no parameter, with its
  * problem; a chart's series added to, a pie refused on its Kind, and its
- * colours chosen, given back and undone (0093); page 1 given a header of
- * its own, a text put in it from the place chooser, and the page header
- * given back (0060); a top margin the
- * page cannot hold, refused; the QR-bill --
+ * colours chosen, given back and undone (0093); the signing place the
+ * palette placed, a role refused on its field, Date chosen and bringing
+ * its word, a side under the least refused, and the mark undone (0094);
+ * page 1 given a header of its own, a text put in it from the place
+ * chooser, and the page header given back (0060); a top margin the page
+ * cannot hold, refused; the QR-bill --
  * the invoice's, or one added from SIX's example to a starter without one
  * -- selected, an IBAN its rules refuse refused on its field, its debtor
  * taken away and given back, the bill deleted and brought back (0039); the
@@ -294,9 +296,21 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
     if (reached !== undefined && !reached()) throw new Error(`${state}: the walk did not reach it`)
     await same(state)
   }
+  /** The selected component's field at `key`, as its properties show it. */
+  const field = (key: string) => editor.state().properties.fields.find((each) => each.key === key)
+  /** How many items of the list at `list` its properties show, a group each: a chart's series or its colours. */
+  const items = (list: string): number =>
+    editor.state().properties.rows.filter((row) => 'group' in row && row.group.key.startsWith(`${list}/`) && /^\d+$/.test(row.group.key.slice(list.length + 1)))
+      .length
+  /** The id of the component selected, if one is. */
+  const selectedId = (): string | undefined => {
+    const selection = editor.state().selection
+    return selection !== null && 'id' in selection ? selection.id : undefined
+  }
 
   await same('opened, the Preview in the design view’s place')
   await dispatch({ type: 'openPanel', panel: 'canvas' }, 'the design view given its place back')
+  let placedPlace: string | undefined
   for (const entry of editor.state().palette) {
     await dispatch({ type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' }, `the place chooser for ${entry.kind}`)
     const first = editor.state().dropTargets[0]
@@ -305,6 +319,7 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
       continue
     }
     await dispatch({ type: 'insert', kind: entry.kind, target: first.location }, `${entry.kind} placed`)
+    if (entry.kind === 'signingPlace') placedPlace = selectedId()
   }
   // One row of each kind, and one table column: each kind's property form,
   // which is what a selection changes; a second row of a kind is the same
@@ -328,26 +343,42 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
   // each, and a pie refused on its Kind while it has two series.
   const chart = rows(editor.state()).find((node) => node.kind === 'chart')
   if (chart !== undefined) {
-    await dispatch(select(chart), 'a chart selected')
-    await dispatch({ type: 'addItem', key: '/series' }, 'a series added to the chart')
-    await dispatch({ type: 'setProperty', key: '/chart', value: 'pie' }, 'a pie of two series, refused on its Kind')
-    await dispatch({ type: 'addGroup', key: '/palette' }, 'the chart’s own colours chosen')
-    await dispatch({ type: 'removeGroup', key: '/palette' }, 'the standard colours given back')
-    await dispatch({ type: 'undo' }, 'the colours chosen again')
-    for (const step of ['colours', 'series'] as const) await dispatch({ type: 'undo' }, `the chart's ${step} undone`)
+    await dispatch(select(chart), 'a chart selected', () => selectedId() === chart.id && field('/chart') !== undefined)
+    const series = items('/series')
+    await dispatch({ type: 'addItem', key: '/series' }, 'a series added to the chart', () => items('/series') === series + 1)
+    await dispatch({ type: 'setProperty', key: '/chart', value: 'pie' }, 'a pie of two series, refused on its Kind', () => field('/chart')?.error !== undefined)
+    await dispatch({ type: 'addGroup', key: '/palette' }, 'the chart’s own colours chosen', () => items('/palette') > 0)
+    await dispatch({ type: 'removeGroup', key: '/palette' }, 'the standard colours given back', () => items('/palette') === 0)
+    await dispatch({ type: 'undo' }, 'the colours chosen again', () => items('/palette') > 0)
+    await dispatch({ type: 'undo' }, "the chart's colours undone", () => items('/palette') === 0)
+    await dispatch({ type: 'undo' }, "the chart's series undone", () => items('/series') === series)
   }
   // A signing place's fields (0094), where the report takes one -- a
   // report that carries an e-invoice holds none, and the palette placed
-  // none: a role that is no field key refused on its field, Date chosen,
-  // a caption at the palette's word following it, and a side under the
-  // least refused on its field.
-  const place = rows(editor.state()).find((node) => node.kind === 'signingPlace')
+  // none: the palette's place, whose caption is the palette's word, a
+  // starter's own being a person's words, which Date keeps; a role that is
+  // no field key refused on its field, Date chosen, the caption following
+  // it, and a side under the least refused on its field.
+  const place = rows(editor.state()).find((node) => node.id === placedPlace)
   if (place !== undefined) {
-    await dispatch(select(place), 'a signing place selected')
-    await dispatch({ type: 'setProperty', key: '/signer', value: 'the tenant' }, 'a role that is no field key, refused on its field')
-    await dispatch({ type: 'setProperty', key: '/mark', value: 'date' }, 'Date chosen for the place')
-    await dispatch({ type: 'setProperty', key: '/height', value: '3' }, 'a side under the least, refused on its field')
-    await dispatch({ type: 'undo' }, 'the place’s mark undone')
+    await dispatch(select(place), 'a signing place selected', () => selectedId() === place.id && field('/signer') !== undefined)
+    const word = field('/caption/0/text')?.value
+    await dispatch(
+      { type: 'setProperty', key: '/signer', value: 'the tenant' },
+      'a role that is no field key, refused on its field',
+      () => field('/signer')?.error !== undefined,
+    )
+    await dispatch(
+      { type: 'setProperty', key: '/mark', value: 'date' },
+      'Date chosen for the place',
+      () => field('/mark')?.value === 'date' && word !== undefined && field('/caption/0/text')?.value !== word,
+    )
+    await dispatch(
+      { type: 'setProperty', key: '/height', value: '3' },
+      'a side under the least, refused on its field',
+      () => field('/height')?.error !== undefined,
+    )
+    await dispatch({ type: 'undo' }, 'the place’s mark undone', () => field('/mark')?.value === 'signature' && field('/caption/0/text')?.value === word)
   }
   await dispatch(select(null), 'the report selected')
   // Page 1 given a header of its own from the report's properties, which

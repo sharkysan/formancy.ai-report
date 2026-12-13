@@ -2032,15 +2032,18 @@ signing for the role of the report's last place, else
    ├─ in a report that carries an e-invoice ──────────────▶ unavailable, said
    ├─ in one that holds MAX_SIGNING_PLACES ───────────────▶ unavailable, said
    ▼
-insertComponent, one undo step; the box and the row        report-core
-named "Signature (<role>): <caption>"
+insertComponent, one undo step                             report-core
+   ▼
+labels.ts: the box and the row named                       report-builder-core
+"Signature (<role>): <caption>"
    ▼
 Signer's role, Mark, Width, Height, a caption's run
    │ setProperty(key, value)
    ▼
 signing-place-fields.ts: the property it writes; Date      report-builder-core
 chosen while the caption is the palette's word for a
-signature writing the date's word too, and said
+signature, in no language written otherwise, writing
+the date's word too, and said
    ▼
 updateComponent(report, id, 'signingPlace', patch), one undo step   report-core
    ▼ the session asks the validator: a role that is no

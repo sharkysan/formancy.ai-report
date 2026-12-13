@@ -152,8 +152,8 @@ describe('the palette', () => {
 
   // A report holds at most MAX_SIGNING_PLACES places, counted through
   // containers as the validator counts them (0071). The entry says so,
-  // the bound derived and never typed, and an insert is refused with that
-  // sentence; with one place taken away the palette offers one again.
+  // the bound derived and never typed, and an insert and a drag are
+  // refused with that sentence; with one place taken away the palette offers one again.
   // Held to the validator: unavailable, the place has no location, and
   // one fewer, it has some.
   test('says a report holds every signing place it may, the bound derived, and offers one again once a place goes', () => {
@@ -174,6 +174,7 @@ describe('the palette', () => {
       code: 'unavailable',
       message: said,
     })
+    expect(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } })).toMatchObject({ ok: false, code: 'unavailable', message: said })
     expect(session.revision()).toBe(0)
     const fewer = { ...full, regions: { ...full.regions, body: full.regions.body.slice(0, -1) } }
     const place = defaultComponent(fewer, 'signingPlace') as Component
