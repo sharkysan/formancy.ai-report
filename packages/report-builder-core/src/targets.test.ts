@@ -86,6 +86,23 @@ describe('drop targets', () => {
     expect(regions.has('pageHeader')).toBe(true)
   })
 
+  // A signing place prints once, where it lands, so it is offered the
+  // report header, the body and the summary and what they hold, and never
+  // a region drawn on every page or page 1's own header (0071, 0094):
+  // offered there, a drop would be refused as `misplaced-signing-place`.
+  // Its targets are validLocations' for its default, as every kind's are.
+  test('for a signing place are where it prints once, never a page region', () => {
+    const report = richReport()
+    const { editor, session } = editorOver({ ...report, regions: { ...report.regions, firstPageHeader: [] } })
+    ok(editor.dispatch({ type: 'startDrag', subject: { kind: 'signingPlace' } }))
+    const entry = editor.state().palette.find((candidate) => candidate.kind === 'signingPlace')
+    const expected = validLocations(session.document(), entry?.component as NonNullable<typeof entry>['component'] & object)
+    expect(editor.state().dropTargets.map((target) => target.location)).toEqual(expected)
+    const regions = new Set(editor.state().dropTargets.map((target) => target.location.region))
+    expect([...regions].sort()).toEqual(['body', 'reportHeader', 'summary'])
+    expect(editor.state().dropTargets.some((target) => target.location.parent === 'notes')).toBe(true)
+  })
+
   // A move is named in the list as it is without the component moved, the
   // list report-core counts its index in: one place down is "after" the
   // next one, not "after" itself.

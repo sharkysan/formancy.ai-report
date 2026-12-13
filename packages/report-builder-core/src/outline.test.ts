@@ -112,7 +112,7 @@ describe('the outline', () => {
       notes: 'Section',
       note: 'Note',
       box: 'Rectangle',
-      'customer-signs': 'Signing place: Signed for [Customer]',
+      'customer-signs': 'Signature (customer): Signed for [Customer]',
       keep: 'Keep together',
       kept: '[expression]',
       break: 'Page break',
@@ -123,20 +123,42 @@ describe('the outline', () => {
     })
   })
 
-  // A signing place is named by its kind and the words under it, in each
-  // language the scenarios run in (0071): a row named in English alone
-  // would be a word a German or a French author cannot read.
-  test('labels a signing place by its kind and its caption, in each language the builders speak', () => {
+  // A signing place is named by what it marks, whose it is and the words
+  // under it, in each language the scenarios run in (0094): "Signing
+  // place" twice, for a signature and its date, would say neither what
+  // each is for nor that both are one signer's, and a row named in English
+  // alone would be a word a German or a French author cannot read.
+  test('labels a signing place by its mark, its role and its caption, in each language the builders speak', () => {
     const label = (locale: 'en' | 'de-CH' | 'fr-CH'): string | undefined =>
       editorOver(richReport(), { locale })
         .editor.state()
         .outline.flatMap((region) => flat(region.nodes))
         .find(({ id }) => id === 'customer-signs')?.label
     expect([label('en'), label('de-CH'), label('fr-CH')]).toEqual([
-      'Signing place: Signed for [Customer]',
-      'Unterschriftsstelle: Signed for [Customer]',
-      'Emplacement de signature : Signed for [Customer]',
+      'Signature (customer): Signed for [Customer]',
+      'Unterschrift (customer): Signed for [Customer]',
+      'Signature (customer) : Signed for [Customer]',
     ])
+  })
+
+  // A place's row follows its mark and its role as they change, and says
+  // both alone where its caption prints nothing: a row that kept a mark
+  // the place no longer has would name a place the report does not hold.
+  test('labels a signing place again as its mark and its role change, and by them alone with no caption', () => {
+    const { editor } = editorOver(richReport())
+    const label = (id: string): string | undefined =>
+      editor
+        .state()
+        .outline.flatMap((region) => flat(region.nodes))
+        .find((node) => node.id === id)?.label
+    ok(editor.dispatch({ type: 'select', id: 'customer-signs' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/mark', value: 'date' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/signer', value: 'owner' }))
+    expect(label('customer-signs')).toBe('Date (owner): Signed for [Customer]')
+    // A place inserted after it signs for its role, and emptied of its word is named by its mark and its role alone.
+    ok(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: '' }))
+    expect(label('signing-place')).toBe('Signature (owner)')
   })
 
   // A chart's row says which chart it is (0093): "Chart" twice, for a bar

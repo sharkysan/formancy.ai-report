@@ -24,7 +24,8 @@
  * (`scenario-host-view.ts`), images (`scenario-images.ts`), the rows a
  * table's group header is kept with (`scenario-table-group.ts`), a
  * report's several tables (`scenario-tables.ts`), a chart added and
- * edited (`scenario-charts.ts`), a report's languages
+ * edited (`scenario-charts.ts`), a signing place added and edited
+ * (`scenario-signing-places.ts`), a report's languages
  * (`scenario-languages.ts`), a run set below or above the line
  * (`scenario-baselines.ts`) and a model's translation reviewed word by
  * word (`scenario-translation.ts`).
@@ -42,6 +43,7 @@ import { eInvoiceScenarios } from './scenario-e-invoice.js'
 import { paymentPartScenarios } from './scenario-payment-part.js'
 import { paymentScenarios } from './scenario-payments.js'
 import { body, scenarioReport } from './scenario-report.js'
+import { signingPlaceScenarios } from './scenario-signing-places.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { tablesScenarios } from './scenario-tables.js'
@@ -311,6 +313,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...tableGroupScenarios(locale),
     ...tablesScenarios(locale),
     ...chartScenarios(locale),
+    ...signingPlaceScenarios(locale),
     ...languageScenarios(locale),
     ...baselineScenarios(locale),
     ...translationScenarios(locale),

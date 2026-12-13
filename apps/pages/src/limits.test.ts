@@ -368,8 +368,8 @@ describe('what the React and Angular pages say their builders do not do yet', ()
   // GitHub and the Studio offer one" (0093) is true of the source while an
   // editor of the source's builder-core, over a report with detail rows,
   // offers a chart in its palette, a default chart and no reason it has
-  // none: a palette that withholds the chart again (`NOT_OFFERED`), or
-  // offers it only as unavailable, fails here. The half it says of the
+  // none: a palette that withholds the chart again, as it did before
+  // 0093, or offers it only as unavailable, fails here. The half it says of the
   // newest release is that release's, which REACT_STATUS and
   // ANGULAR_STATUS send back at the next. That each page still says the
   // sentences is review's: the items are words and no key.

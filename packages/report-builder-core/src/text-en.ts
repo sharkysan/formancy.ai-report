@@ -71,6 +71,9 @@ export const EN = {
   'outline.problems': 'Problems: {count}',
   'outline.duplicate': '{label} ({id})',
   'label.kindDetail': '{kind}: {detail}',
+  // A signing place by its mark, its role and its caption (0094).
+  'label.signingPlace': '{mark} ({signer}): {caption}',
+  'label.signingPlaceBare': '{mark} ({signer})',
   'label.expression': '[expression]',
   'label.pageNumber': '[page]',
   'label.pageCount': '[pages]',
@@ -100,6 +103,8 @@ export const EN = {
   'palette.needsChartData': 'Declare a detail dataset with a text, date or number field first.',
   'palette.needsPayment': 'Add the e-invoice’s payment instructions first: a payment code printed with it is paid to their account.',
   'palette.addImageFirst': 'Add an image first, with “{add}”.',
+  'palette.signingInEInvoice': 'A report that carries an e-invoice holds no signing place: none of an invoice’s parties signs it.',
+  'palette.signingFull': 'A report holds at most {count} signing places, and this one holds them all.',
   'default.text': 'New text',
   'default.qrCode': 'https://formancy.ai/report/',
   'default.epcBeneficiary': 'Name of the beneficiary',
@@ -109,6 +114,7 @@ export const EN = {
   'default.chartSum': 'Sum',
   'default.chartNoCategory': 'None',
   'default.signingCaption': 'Signature',
+  'default.signingDateCaption': 'Date',
 
   // The images a person adds, and the report's own, listed in its
   // properties (0033). A reason follows `images.refused`'s colon.
@@ -191,6 +197,11 @@ export const EN = {
   'field.remittance': 'Remittance text',
   'field.information': 'Note to the payer',
   'field.caption': 'Caption',
+  // A signing place's role, which a host maps to a person, and what it marks (0094).
+  'field.signer': 'Signer’s role',
+  'field.mark': 'Mark',
+  'mark.signature': 'Signature',
+  'mark.date': 'Date',
   // A Swiss QR-bill's terms, in the order its code holds them (IG 2.4,
   // Table 8); a party's parts say whose they are, so that each name is
   // unique in the form.
@@ -300,6 +311,8 @@ export const EN = {
   'status.changed': 'Changed {field}.',
   'status.changedToQrIban': 'Changed {field}. A QR-IBAN is paid to with a QR reference, so the reference is SIX’s example until you give the creditor’s own.',
   'status.changedToIban': 'Changed {field}. An IBAN is never paid to with a QR reference, so the reference was taken away.',
+  'status.captionToDate': 'Changed {field}. Its caption was the word for a signature, so it is now the word for a date.',
+  'status.captionToSignature': 'Changed {field}. Its caption was the word for a date, so it is now the word for a signature.',
   'status.undone': 'Undone: {label}.',
   'status.redone': 'Redone: {label}.',
   'status.nothingToUndo': 'Nothing to undo.',

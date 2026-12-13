@@ -12,11 +12,12 @@
  * palette's own labels are in the editor's.
  */
 import { nextComponentId } from '@formancy/report-core'
-import { CHART_CATEGORY_TYPES, COMPONENT_KINDS, mmToPt, printableArea, squareRoom } from '@formancy/report-spec'
+import { CHART_CATEGORY_TYPES, COMPONENT_KINDS, MAX_SIGNING_PLACES, mmToPt, printableArea, squareRoom, walkComponents } from '@formancy/report-spec'
 import type { Alignment, Component, ComponentKind, FieldType, ImageSource, ReportDefinition } from '@formancy/report-spec'
 import { freshSeries } from './chart-lists.js'
 import { kindLabel } from './labels.js'
 import type { PaletteEntry } from './model.js'
+import { markCaption } from './signing-place-fields.js'
 import { contentLocale, editorText } from './text.js'
 import type { EditorText, MessageId } from './text.js'
 
@@ -52,16 +53,6 @@ const EPC_SIDE = mmToPt(32)
  * (`paymentAccount`).
  */
 export const NO_ACCOUNT = 'DE36 0000 0000 0000 0000 00'
-/**
- * The kinds the format has that the palette does not offer yet: a signing
- * place, until a record of its own gives the builders its signer, its
- * mark, its box and its caption (0071); a chart is offered since the
- * builders edit its own properties (0093). An insert or a drag of one is
- * refused as of a kind the palette does not have. Its default stands
- * below, held to the validator, for the builders that offer it; the list
- * goes with it.
- */
-const NOT_OFFERED: readonly ComponentKind[] = ['signingPlace']
 /** A new rule's thickness, in points: a hairline that prints. */
 const RULE = 0.5
 /** A new spacer's height, in points: about a line of body text. */
@@ -185,16 +176,26 @@ const DEFAULTS: { readonly [K in ComponentKind]: (report: ReportDefinition, word
       emptyText: words('default.chartEmpty'),
     }
   },
-  // A signature, by a role the host maps to a person when it sends (0071),
-  // its caption the report's own word for it.
-  signingPlace: (report, words) => {
+  /*
+   * A signature, by a role the host maps to a person when it sends (0071),
+   * its caption the report's own word for it: the role of the report's
+   * last place, so that a date put beside a signature signs for the same
+   * person, else `signer` (0094). None in a report that carries an
+   * e-invoice, and none past `MAX_SIGNING_PLACES`, counted through
+   * containers: the validator's two rules, read again here to say why, and
+   * held to it by palette.test.ts.
+   */
+  signingPlace: (report) => {
+    if (report.eInvoice !== undefined) return 'palette.signingInEInvoice'
+    const places = walkComponents(report).flatMap(({ component }) => (component.kind === 'signingPlace' ? [component] : []))
+    if (places.length >= MAX_SIGNING_PLACES) return 'palette.signingFull'
     const room = printableArea(report.page)
     return {
-      signer: 'signer',
+      signer: places.at(-1)?.signer ?? 'signer',
       mark: 'signature',
       width: Math.min(BOX.signingPlace.width, room.width),
       height: Math.min(BOX.signingPlace.height, room.height),
-      caption: [{ kind: 'text', text: words('default.signingCaption') }],
+      caption: markCaption(report, 'signature'),
     }
   },
   pageBreak: () => ({}),
@@ -208,10 +209,13 @@ export function defaultComponent(report: ReportDefinition, kind: ComponentKind, 
   return { id: nextComponentId(report, kind), kind, ...body } as Component
 }
 
+/** Every kind the format has, with its default, or why the report cannot hold one: the sentence, the bound it names derived, never typed. */
 export function paletteEntries(report: ReportDefinition, t: EditorText, stored = false): PaletteEntry[] {
-  return COMPONENT_KINDS.filter((kind) => !NOT_OFFERED.includes(kind)).map((kind) => {
+  return COMPONENT_KINDS.map((kind) => {
     const component = defaultComponent(report, kind, stored)
     const label = kindLabel(kind, t)
-    return typeof component === 'string' ? { kind, label, component: null, unavailable: t(component, { add: t('images.add') }) } : { kind, label, component }
+    return typeof component === 'string'
+      ? { kind, label, component: null, unavailable: t(component, { add: t('images.add'), count: MAX_SIGNING_PLACES }) }
+      : { kind, label, component }
   })
 }

@@ -336,6 +336,19 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
     await dispatch({ type: 'undo' }, 'the colours chosen again')
     for (const step of ['colours', 'series'] as const) await dispatch({ type: 'undo' }, `the chart's ${step} undone`)
   }
+  // A signing place's fields (0094), where the report takes one -- a
+  // report that carries an e-invoice holds none, and the palette placed
+  // none: a role that is no field key refused on its field, Date chosen,
+  // a caption at the palette's word following it, and a side under the
+  // least refused on its field.
+  const place = rows(editor.state()).find((node) => node.kind === 'signingPlace')
+  if (place !== undefined) {
+    await dispatch(select(place), 'a signing place selected')
+    await dispatch({ type: 'setProperty', key: '/signer', value: 'the tenant' }, 'a role that is no field key, refused on its field')
+    await dispatch({ type: 'setProperty', key: '/mark', value: 'date' }, 'Date chosen for the place')
+    await dispatch({ type: 'setProperty', key: '/height', value: '3' }, 'a side under the least, refused on its field')
+    await dispatch({ type: 'undo' }, 'the place’s mark undone')
+  }
   await dispatch(select(null), 'the report selected')
   // Page 1 given a header of its own from the report's properties, which
   // no starter has (0060): its group in the outline and its band in the
@@ -506,6 +519,11 @@ describe('the two builders, side by side over one editor', () => {
         // table's rows, its columns or its condition.
         const invoice = starter.report.eInvoice !== undefined
         expect(states).toContain(starter.report.datasets.detail !== undefined && !invoice ? 'table placed' : 'table: no place')
+        // A signing place has a place in every starter but an e-invoice, which none of its parties signs (0094): a walk that found
+        // none where there is one would compare the palette's entry and never a place's fields.
+        expect(states).toEqual(
+          expect.arrayContaining(invoice ? ['signingPlace: no place'] : ['signingPlace placed', 'a signing place selected', 'Date chosen for the place']),
+        )
         // The bill the walk selected is the one the starter has, or SIX's example added to it, and the e-invoice the one it has, edited:
         // an e-invoice in euro takes no bill of SIX's example, which asks for francs.
         expect(mounted?.editor.state().outlineParts.map((row) => row.part)).toEqual(
