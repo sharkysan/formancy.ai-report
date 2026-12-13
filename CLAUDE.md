@@ -359,8 +359,13 @@ caption of text, fields and parameters, at most `MAX_SIGNING_PLACES` a
 report, refused in a page region as `misplaced-signing-place` and in a
 report that carries an e-invoice as `signing-place-in-e-invoice`;
 report-core's `READERS` naming what its caption reads; builder-core's
-palette withholding it (`NOT_OFFERED`), the design view drawing it as
-one box; the runtime's `signingPlace` block,
+palette offering it, unavailable beside an e-invoice and at
+`MAX_SIGNING_PLACES`, a new place signing for the report's last role,
+and `signing-place-fields.ts` editing its role, its mark, its box and
+its caption, each one `updateComponent`, the design view drawing it as
+one box named by its mark, its role and its caption
+([0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md));
+the runtime's `signingPlace` block,
 its signer named in a final render alone; and the renderer drawing it as
 one unbreakable stack, its room, a rule along its foot marked with its
 index (`PLACE_MARK`) and its caption under it, with `renderPdfWithPlaces`

@@ -1,15 +1,14 @@
 # 0094 — A person adds a signing place in either builder and edits its signer, its mark, its box and its caption, one field each; the palette offers it wherever the validator takes one and says why where it takes none; every edit is report-core's `updateComponent`
 
-- **Status:** proposed, on the owner's "ok" of 12 December 2026 to the
-  proposal "let people add signing places in the designers. It's now the
-  only component the palette still hides. The engine already draws
-  signing places, and the Docusign and Documenso writers already use
-  them, but today a person can only get one into a report by editing its
-  file." Written before it is built. What the proposal named is decided
-  here; the choices it did not name that change what a person sees or
-  what a host relies on are listed under *Left to the owner*, each with a
-  recommendation, and the text below follows the recommendations until
-  they are answered. It extends
+- **Status:** accepted, on the owner's "resume" of 13 December 2026 to
+  the proposal of nine recommendations, which takes every one of them:
+  each is the owner's decision, under *Decided at the build*. Proposed
+  on the owner's "ok" of 12 December 2026 to the proposal "let people add
+  signing places in the designers. It's now the only component the
+  palette still hides. The engine already draws signing places, and the
+  Docusign and Documenso writers already use them, but today a person
+  can only get one into a report by editing its file.", and committed
+  before it was built; the text below is what was built. It extends
   [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md),
   whose palette withholds a place "until both builders edit its signer,
   its mark, its box and its caption" and whose accepted recommendation
@@ -24,56 +23,86 @@
   words, applied to a place.
 - **Date:** 2026-12-12
 - **Deciders:** Daniel Bacher
-- **Verified by:** the build names each case and records what it was
-  watched failing on. Planned:
+- **Verified by:** each case below was written before the build ran it
+  and watched failing on 13 December 2026, under Node 24.21 on Windows
+  11, by putting back, one at a time, what it holds, and running the
+  suites with `--maxWorkers=1`:
   - **The fields.** report-builder-core's
     `src/signing-place-fields.test.ts`: a field for every property of
-    `SigningPlaceComponent` a person edits, by a table over its keys that
-    does not compile without one; each field's edit one
-    `updateComponent`, undone whole; a role that is no field key refused
-    on Signer's role with the validator's sentence, the place unchanged,
-    and the role one field in every language; Mark offering
-    `SIGNING_MARKS` in their order, Date written, a caption that is still
-    the palette's word for the old mark written as the new mark's word in
-    the same step and said, and a caption a person typed kept; Width and
-    Height in millimetres, a side under `MIN_SIGNING_PLACE` refused on the
-    field typed in with the validator's sentence, and a width past the
-    printable area on Width; the caption a field a run, a literal run its
-    text, a field or a parameter a choice of exactly the header's fields
-    and the report's parameters, every option one the validator takes in
-    a caption and none a detail field, and no Subscript or Superscript; a
-    core diagnostic at a caption's run shown on that run's field; and, in
-    a language the report declares, each literal run that holds a letter
-    its translation's field, the role, the mark and the box the report's
-    own.
+    `SigningPlaceComponent` but its id, by a table over its keys that
+    does not compile without one, in the order Signer's role, Mark,
+    Width (mm), Height (mm) and a field a caption's run; Mark offering
+    `SIGNING_MARKS`; a caption's field or parameter a choice of exactly
+    the header's fields but its image and the report's parameters, and
+    its runs with no Subscript or Superscript; a role, a width and a
+    caption's text and binding each one step; Date chosen for the
+    palette's place writing the date's word in the report's language in
+    the same step, said, undone whole, and Signature bringing its word
+    back; a caption a person wrote, one that reads a field and another
+    language's word kept; a role that is no field key, a side under
+    `MIN_SIGNING_PLACE` and a width past the printable area, said in
+    millimetres, refused on the field typed in, the place unchanged; and,
+    in a language the report declares, a caption's literal run its
+    translation's field, written as the translation alone, the role and
+    the bound run the same fields. `src/properties.test.ts` lists a
+    place's fields by their keys. Watched failing: with
+    `KIND_FIELDS.signingPlace` giving no field, seven of the file's eight
+    cases, the keys' case and 21 scenario cases; with the mark never bringing
+    the word, the case that brings it and the third scenario in each
+    language; with the mark bringing it over any caption, the case that
+    keeps one; with the caption's runs standing in a code, the language
+    case and the eighth scenario; and with a Subscript on each caption
+    run, the case that says there is none.
   - **The palette.** `src/palette.test.ts`: every kind the format has
-    offered, `NOT_OFFERED` gone; a signing place inserted and dragged; its
-    default's role the role of the report's last place, else `signer`;
-    Signing place unavailable in a report that carries an e-invoice, of
-    either kind, and in one that holds `MAX_SIGNING_PLACES`, each with its
-    sentence, an insert and a drag of it refused as `unavailable`; and
-    both reasons held to the validator: report-core's `validLocations` of
-    the default empty in each such report, and not empty once the
-    e-invoice is taken away or one place removed. `src/targets.test.ts`:
-    the place chooser for a place names no target in the page header, the
-    page footer or page 1's own header of a report whose page regions take
-    a text. `src/outline.test.ts`: a place's row and box named by its
-    mark, its role and its caption, in three languages.
-    `src/properties.test.ts`: a place's fields by their keys.
-  - **The scenarios.** `src/scenario-signing-places.ts`'s, run by the
+    offered, in its order, Unterschriftsstelle among them; a signing
+    place inserted and dragged; its default 180 by 36 points, captioned
+    in the report's language and signing for `signer` in a report with
+    no place; its role the role of the report's last place, one inside a
+    keep-together block after it among them; Signing place unavailable,
+    its sentence said, and an insert and a drag refused as `unavailable`
+    with it, in a report that carries an e-invoice and in one that holds
+    `MAX_SIGNING_PLACES`, the first inside a section, the bound in the
+    sentence derived; and both reasons held to the validator:
+    report-core's `validLocations` of the default empty in each such
+    report and not empty once the e-invoice is taken away or a place
+    removed. `src/targets.test.ts`: the place chooser's places for a
+    signing place are `validLocations`' for its default, in the report
+    header, the body and the summary and inside a section, and none in a
+    page region of a report that has page 1's own header.
+    `src/outline.test.ts`: a place's row named by its mark, its role and
+    its caption in three languages, again once its mark and its role
+    change, and by its mark and its role where its caption prints
+    nothing. Watched failing: with the place filtered out of the palette
+    again, 18 cases of the four files; with the default taking the first
+    place's role, the role's case; with the e-invoice's reason gone, its
+    case and the ninth scenario in each language; with the places
+    counted at the body's top level alone, the bound's case and the
+    tenth scenario; with a page header offered to a place, the targets'
+    case and the first scenario; and with 0071's "kind: caption" name,
+    the three outline cases and 24 scenario cases.
+  - **The scenarios.** `src/scenario-signing-places.ts`'s ten, run by the
     core against the model in three languages (`src/scenarios.test.ts`),
     and by React's `src/scenarios.test.tsx` and Angular's
     `src/scenarios.test.ts`, with axe over the end of each.
-  - **The Studio.** `apps/studio/src/parity.test.tsx` compares the two
-    builders' trees with a place inserted from the palette in every
-    starter that takes one, Signing place unavailable in the e-invoice
-    starters, a place selected, a role refused on its field, Date chosen
-    and a side under the least refused, then undone; the browser gate's
-    `gate-signing-place.mjs` edits the flat handover's date place and
-    inserts a place by the keyboard in each builder, and holds each final
-    Download PDF to the corpus's `verify`, its places among it, and the
+  - **The Studio.** `apps/studio/src/parity.test.tsx` places a signing
+    place in every starter but the e-invoices, whose entry it finds no
+    place for, and holds that it did; it compares the two builders' trees
+    with a place selected, a role refused on its field, Date chosen, a
+    side under the least refused and the mark undone. The browser gate's
+    `gate-signing-place.mjs`, with Final on in each builder, edits the
+    flat handover's date place, its caption and then its width, and
+    inserts a place by the keyboard into the order confirmation, and
+    holds each final Download PDF to the corpus's `verify`, whose
+    `placesDrawn` finds every place by its rule and its caption, and the
     note in Download Word's place to the Word writer's refusal under
-    Node; `test:pictures` walks the pictures retaken.
+    Node. `test:pictures` walks the pictures retaken. Watched failing:
+    with the palette withholding the place again, the parity cases of
+    the order confirmation and the e-invoice, in English, on the place
+    it did not make and the reason it did not find; and the gate's
+    place checks, run alone against a Studio built so while the gate's
+    Node side read the branch's builder-core, stopped at the palette's
+    Signing place in each builder, and, against a Studio whose Width
+    wrote the height, failed on the widened box's rule in each.
   - **The pages.** Nothing new: no page names a signing place (*The
     product pages*, below).
 
@@ -196,7 +225,7 @@ are a paragraph's, narrowed to `CAPTION_RUNS`, so they take
   writes its words; a caption that reads a field -- "Signed for" and the
   customer -- comes from a starter, a host or an agent (report-mcp's
   `apply_commands`), and its runs are then edited here. Whether a person
-  may bind a caption to a field is *Left to the owner* (6).
+  may bind a caption to a field is *Decided at the build* (6).
 
 A lone run is named Caption; one of several "Caption, part 2: Field",
 as a payment code's text is.
@@ -210,7 +239,7 @@ mark and the date's word ("Datum") in the same step, and the live region
 says so: "Changed Mark. Its caption was the word for a signature, so it
 is now the word for a date." Choosing Signature brings the signature's
 word back the same way. Any other caption is kept: nothing a person
-wrote is changed to fit a mark (0093). *Left to the owner* (4).
+wrote is changed to fit a mark (0093). *Decided at the build* (4).
 
 ### What a field shows
 
@@ -228,7 +257,9 @@ wrote is changed to fit a mark (0093). *Left to the owner* (4).
   reads a caption as a paragraph's (`READERS.signingPlace`), so what it
   says of a run, at `/caption/n`, stands on that run's field; and
   `word-missing` stands on a word's field in the language that lacks it.
-  Each is in the problems pane too, as now.
+  Each is in the problems pane too, as now. That is every field's
+  mechanism (`properties.ts`), and no case of this record holds it for a
+  place's run.
 - **What only the renderer can say** -- a place wider than the column it
   stands in, or taller than the body -- is refused by the render as
   `content-too-large`, and the Studio's Preview says so with a link to
@@ -259,7 +290,7 @@ signature, 180 by 36 points -- 63.5 by 12.7 mm -- or the printable area
 where that is smaller, its caption the report's language's word for a
 signature, and its role the role the report's last place names in
 document order, else `signer`, so that a date put beside a signature
-signs for the same person without a role typed. *Left to the owner*
+signs for the same person without a role typed. *Decided at the build*
 (1), (3), (4) and (5).
 
 **Where it may go.** The drop targets and the place chooser offer what
@@ -276,8 +307,8 @@ sentence, as Chart says what a report lacks:
 - **in a report that holds `MAX_SIGNING_PLACES`**, counted through
   containers as the validator counts them: "A report holds at most
   {count} signing places, and this one holds them all."
-  (`palette.signingFull`), the count `MAX_SIGNING_PLACES` written as the
-  editor's language writes a number, never typed.
+  (`palette.signingFull`), the count report-spec's `MAX_SIGNING_PLACES`
+  passed into the sentence, never typed.
 
 The palette reads two facts -- whether the report carries an e-invoice,
 how many places it holds -- beside two of the validator's rules. If they
@@ -399,7 +430,7 @@ release has no chart in the builder's palette yet: the source on GitHub
 and the Studio offer one" stays true, and `limits.test.ts` holds it as
 before. The newest release holds no signing place at all, and the pages
 name the signing services only once the owner's check by hand has seen
-each accept one (0072, 0091). *Left to the owner* (9).
+each accept one (0072, 0091). *Decided at the build* (9).
 
 ## Consequences
 
@@ -455,13 +486,35 @@ each accept one (0072, 0091). *Left to the owner* (9).
   a place's row by its name changes with it, and so do the flat
   handover's rows.
 - **Words.** Every new name is in the three catalogues, beside
-  `kind.signingPlace` and `default.signingCaption`; how many, and each
-  catalogue's lines against the 600-line bound, measured at the build.
-- **Bundle and run time.** builder-core grows by the place's fields and
-  their words, and the Studio's builder chunk with it; no dependency is
-  added. The scenarios add their run to each builder's suite and the
-  core's, and the browser gate a step. Each is measured at the build and
-  written here with its date.
+  `kind.signingPlace` and `default.signingCaption`: eleven messages a
+  language, 33 in all, and no message changed; the catalogues went from
+  507, 454 and 452 lines to 520, 465 and 463, English, Swiss German and
+  Swiss French, against the 600-line bound, counted with `wc -l` against
+  0fbbc8a on 13 December 2026.
+- **Bundle.** No dependency is added. builder-core's `dist/index.mjs`
+  went from 489,134 bytes to 511,315, 22,181 more, and from 130,150 to
+  134,827 under `gzip -9`: the scenarios, which the package exports as
+  `BUILDER_SCENARIOS`, are 14,992 bytes of it, the fields 3,771, the
+  words 2,440 and the rest 978, the label, the palette, a caption's runs
+  and the bundle's imports, read from the module comments tsdown writes.
+  The Studio's page chunk, which carries the editor model and the
+  scenarios with it, went from 1,146,983 bytes to 1,158,839, 11,856
+  more, and from 352,549 to 356,019 under `gzip -9`; no other chunk
+  changed. Measured on 13 December 2026 under Node 24.21.0 on Windows
+  11, tsdown 0.23.1 building 0fbbc8a's builder-core source and this
+  branch's with one config in one checkout, and `vite build` building
+  the Studio over each.
+- **Run time.** The ten scenarios run in three languages, 30 cases a
+  runner: 0.2 s of the core's 11.3 s, 25.3 s of React's 306.0 s and
+  16.1 s of Angular's 179.1 s, each the sum of the cases' durations in
+  vitest's JSON report under `--maxWorkers=1`. The Studio's parity test,
+  whose every case now places a signing place or finds none to place,
+  ran its 43 cases in 420 s. The browser gate's place step, from the
+  check before it to its own last, took 8.6 to 11.6 s in each builder at
+  each of the 8 passes that run the journey, 149 s of the gate's
+  1,790 s, which passed 8,689 checks, timed by when each check's line was
+  printed. Measured on 13 December 2026 under Node 24.21.0 on a Windows
+  11 workstation shared with other work.
 - **The pictures move.** Every picture that shows the palette is
   retaken, by the script.
 
@@ -512,48 +565,51 @@ person wrote. Only the palette's own word follows.
 **A command that renames a role everywhere.** It would be one more
 command the registry describes to an agent (0088) for what a batch of
 `updateComponent` does; whether a person needs it is the role's
-question, *Left to the owner* (2).
+question, *Decided at the build* (2).
 
-## Left to the owner
+## Decided at the build
 
-Each changes what a person sees or what a host relies on. The text above
-follows the recommendation.
+Nine choices the proposal did not name, each changing what a person sees
+or what a host relies on, each proposed with a recommendation. The owner
+answered "resume" on 13 December 2026 to "Build it with all nine
+recommendations?", so each recommendation below is the owner's decision,
+and each could be undone apart from the others.
 
-1. **One place, or a signature and its date side by side.** Recommended:
+1. **One place, or a signature and its date side by side.** Decided:
    one place, as every entry inserts its one kind (0093); a pair is a
    columns block and two places, as the flat handover sets them.
-2. **How a role is entered.** Recommended: a text, the field key as
+2. **How a role is entered.** Decided: a text, the field key as
    written, refused with the validator's sentence where it is none, the
    row naming the role so that a typo shows; not a choice of the roles
    the report names, which needs a control neither builder has or a
    second field, and a rename across places.
-3. **The new place's role.** Recommended: the role of the report's last
+3. **The new place's role.** Decided: the role of the report's last
    place in document order, else `signer`, so that a date put beside a
    signature signs for the same person; not always `signer`, and not a
    new role `signer_2` for each place, which a person would rename as
    often.
-4. **The default caption, and whether it follows the mark.** Recommended:
+4. **The default caption, and whether it follows the mark.** Decided:
    "Signature", "Unterschrift", "Signature" for a signature and "Date",
    "Datum", "Date" for a date, in the report's language, a language it
    declares lacking the word until it is written or asked of a model
    (0063, 0086); and the palette's word following the mark, in the same
    step and said, where the caption is still that word alone.
-5. **The default box.** Recommended: 0071's 180 by 36 points, 63.5 by
+5. **The default box.** Decided: 0071's 180 by 36 points, 63.5 by
    12.7 mm, as `palette.test.ts` holds it; not the flat handover's 200
    by 40, which shows in millimetres as 70.56 by 14.11.
-6. **Whether a person may give a caption a field to read.** Recommended:
+6. **Whether a person may give a caption a field to read.** Decided:
    not here; the caption's runs are edited in place as every text's are,
    and a record that gives every text an Add and a Remove for its runs
    gives the caption them too.
-7. **The row's and the box's name.** Recommended: by the mark, the role
+7. **The row's and the box's name.** Decided: by the mark, the role
    and the caption, "Date (owner): Datum", in place of 0071's "Signing
    place: Datum", which says neither what the place is for nor whose it
    is.
 8. **Whether the builder says a place takes the Word file away.**
-   Recommended: no; the Studio's Preview says it in the Word writer's
+   Decided: no; the Studio's Preview says it in the Word writer's
    sentence, the builders know no Word file, and a host may print a PDF
    alone.
-9. **The product pages.** Recommended: no sentence changes, no page
+9. **The product pages.** Decided: no sentence changes, no page
    naming a signing place until the release that ships the writers, after
    the owner's checks by hand (0072, 0091); not "no chart and no signing
    place in the builder's palette yet" on the React and Angular pages,

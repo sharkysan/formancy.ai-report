@@ -15,7 +15,11 @@
   and
   [0011](0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md).
   Record 0072, on a branch of its own, writes of the places it reports
-  the envelope a host sends for signing.
+  the envelope a host sends for signing. Extended by
+  [0094](0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md),
+  under which both builders' palettes offer a place and a person edits
+  its role, its mark, its box and its caption, the place's row and box
+  named by its mark, its role and its caption.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds

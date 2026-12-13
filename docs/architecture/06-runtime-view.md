@@ -2016,3 +2016,56 @@ do, and the browser gate makes the sales report's bar a line and inserts
 a chart by the keyboard in each builder, holding each Download PDF and
 Download Word to the block the runtime resolves under Node
 (`apps/studio/scripts/gate-chart.mjs`).
+
+## 6.34 A signing place a person makes, from the palette to the final PDF
+
+```
+Signing place in the palette, Enter, a place chosen        either builder
+   │ the chooser's places are validLocations' alone: never
+   │ the page header, the page footer or page 1's own
+   │ dispatch insert('signingPlace', place)
+   ▼
+palette.ts: the default -- a signature, 180 by 36 pt,      report-builder-core
+captioned with the report's language's word for one,
+signing for the role of the report's last place, else
+`signer` -- or Signing place unavailable
+   ├─ in a report that carries an e-invoice ──────────────▶ unavailable, said
+   ├─ in one that holds MAX_SIGNING_PLACES ───────────────▶ unavailable, said
+   ▼
+insertComponent, one undo step; the box and the row        report-core
+named "Signature (<role>): <caption>"
+   ▼
+Signer's role, Mark, Width, Height, a caption's run
+   │ setProperty(key, value)
+   ▼
+signing-place-fields.ts: the property it writes; Date      report-builder-core
+chosen while the caption is the palette's word for a
+signature writing the date's word too, and said
+   ▼
+updateComponent(report, id, 'signingPlace', patch), one undo step   report-core
+   ▼ the session asks the validator: a role that is no
+   │ field key, a side under MIN_SIGNING_PLACE, a box
+   │ past the page ────────────────────────────────────────▶ refused on the field
+   ▼                                                        typed into, in the
+the Preview re-renders (6.5) ──▶ resolveReport, the place   validator's words
+named by its signer in a final render (6.29) ──▶ renderPdf
+draws its rule and its caption; renderDocx refuses it
+```
+
+No command is new: every edit of a place is report-core's
+`updateComponent`, so the registry, report-mcp's `describe_commands` and
+report-ai's proposals are as they were. Two of the validator's rules --
+no place beside an e-invoice, none past `MAX_SIGNING_PLACES` -- are read
+again by the palette to say why it offers none, and held to
+`validLocations` by `report-builder-core/src/palette.test.ts`; the rule
+that a page region takes no place is the chooser's, never restated.
+What only a send can say -- a role no signer is given for -- is the
+host's, refused by either writer as `unmatched-role` (6.31, 6.32).
+`report-builder-core/src/signing-place-fields.test.ts` holds the fields,
+`scenario-signing-places.ts` what both builders do, and the browser gate
+edits the flat handover's date place and inserts a place by the keyboard
+in each builder, with Final on, holding each final Download PDF's places
+to the document the runtime resolves under Node and the note in Download
+Word's place to the Word writer's refusal
+(`apps/studio/scripts/gate-signing-place.mjs`,
+[0094](../decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
