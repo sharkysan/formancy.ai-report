@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { accountText, PRINTED_BLOCKS } from '@formancy/report-spec'
@@ -6,12 +7,18 @@ import { describe, expect, test } from 'vitest'
 
 /**
  * report-spec's `LOOK_ALIKES` held to what a face draws (0095): every
- * character of every block a report prints, Basic Latin aside, that
- * Liberation Serif or Mono 2.1.5 draws with the very outline of a Latin
- * letter or digit is read by `accountText` as that letter or digit, so an
- * account written with it is found. A look-alike that is not the same
- * outline -- a Cyrillic Ze for a 3 -- is the table's own, and nothing here
- * holds it; a face other than these may draw others alike.
+ * character of every block a report prints, Basic Latin aside, that a
+ * face a report prints in draws with the very outline of a Latin letter
+ * or digit is read by `accountText` as that letter or digit, so an
+ * account written with it is found. The faces are Roboto, which the
+ * renderer prints a report's own words in, from the pdfmake the corpus
+ * pins at the renderer's version; Liberation Sans 2.1.5, a QR-bill's
+ * slip's, from the renderer's own `fonts` directory, read by its path,
+ * as report-render-docx's tests read it, since the corpus depends on no
+ * renderer; and Liberation Serif and Mono 2.1.5, the corpus's host
+ * fonts. A look-alike that is not the same outline -- a Cyrillic Ze for a
+ * 3 -- is the table's own, and nothing here holds it; a face a host maps
+ * may draw others alike.
  *
  * A glyph's outline is read from the face's own tables by this file's
  * walk: the character map's format 4 subtable, which holds every block a
@@ -21,15 +28,20 @@ import { describe, expect, test } from 'vitest'
  */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROBOTO = path.join(path.dirname(createRequire(import.meta.url).resolve('pdfmake/package.json')), 'fonts', 'Roboto')
 
-/** The faces the corpus holds, each of whose look-alikes is held. */
+/** The faces a report prints in, each of whose look-alikes is held. */
 const FACES = [
-  'LiberationSerif-Regular.ttf',
-  'LiberationSerif-Bold.ttf',
-  'LiberationSerif-Italic.ttf',
-  'LiberationSerif-BoldItalic.ttf',
-  'LiberationMono-Regular.ttf',
-  'LiberationMono-Bold.ttf',
+  ...['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Italic.ttf', 'Roboto-MediumItalic.ttf'].map((file) => path.join(ROBOTO, file)),
+  ...['LiberationSans-Regular.ttf', 'LiberationSans-Bold.ttf'].map((file) => path.join(HERE, '..', '..', 'report-render-pdf', 'fonts', file)),
+  ...[
+    'LiberationSerif-Regular.ttf',
+    'LiberationSerif-Bold.ttf',
+    'LiberationSerif-Italic.ttf',
+    'LiberationSerif-BoldItalic.ttf',
+    'LiberationMono-Regular.ttf',
+    'LiberationMono-Bold.ttf',
+  ].map((file) => path.join(HERE, 'fixtures', 'host-fonts', file)),
 ] as const
 
 /** The Latin letters and digits an account is written with. */
@@ -40,7 +52,7 @@ const [WORDS, MORE, SCALE, XY_SCALE, TWO_BY_TWO] = [0x0001, 0x0020, 0x0008, 0x00
 
 /** Of a TrueType face: the glyph each code point of the Basic Multilingual Plane maps to, and each glyph's outline as a key two equal outlines share. */
 function readFace(file: string): { readonly glyphOf: ReadonlyMap<number, number>; readonly outline: (glyph: number) => string } {
-  const bytes = new Uint8Array(readFileSync(path.join(HERE, 'fixtures', 'host-fonts', file)))
+  const bytes = new Uint8Array(readFileSync(file))
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const tables = new Map<string, number>()
   for (let index = 0; index < view.getUint16(4); index++) {

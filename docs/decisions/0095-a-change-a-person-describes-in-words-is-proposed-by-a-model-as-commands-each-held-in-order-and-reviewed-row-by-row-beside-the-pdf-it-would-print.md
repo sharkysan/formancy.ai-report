@@ -87,8 +87,10 @@
     turned, a hidden one shown, two currencies' labels exchanged, and an
     account parked in a condition while the text prints another; one
     moved under a condition, or whose condition reads an aggregate
-    declared anew; one in a report with no payment part, e-invoice or
-    code; one only a language prints, its source word edited; and a
+    declared anew; a ternary that chooses its account by an aggregate,
+    and a table whose `rowsWhen` or whose column's condition reads one,
+    that aggregate declared anew, as its words; one in a report with no
+    payment part, e-invoice or code; one only a language prints, its source word edited; and a
     language put in or taken away where a component holds one. A container's condition put on, changed and
     taken off, as each code, each component that holds an account and
     each role whose place it holds. A signing place that asks another
@@ -99,8 +101,8 @@
     condition or out of the section that prints it; its mark changed to
     a date, and its last place to sign taken away while one to date
     stays; and its style, its style rules, a style it prints in declared
-    otherwise, its section restyled and an aggregate only its style rule
-    reads declared anew. And nothing between a report and
+    otherwise, its section restyled or filled and an aggregate only its
+    style rule reads declared anew. And nothing between a report and
     the validator's copy of it or one with its members in another order,
     for a member written as undefined where the other leaves it out, for
     a code's style, its styles on a condition, its size and its caption,
@@ -112,7 +114,8 @@
     prints as it did, for a component that holds no account put in or
     changed, or one that holds one moved where it prints as it did,
     restyled or given style rules, for a section that holds one
-    restyled, for a language added to a report whose
+    restyled, for one in the page footer of a report paid by a QR-bill
+    with a page break put in elsewhere, a cost the case holds, for a language added to a report whose
     words hold none, for the report's locale set otherwise, and for a
     place to date put in beside a signature that prints whatever the
     data, a second place to sign there, a copy of a place, one of two
@@ -122,10 +125,18 @@
     `src/account-text.test.ts` finds an account written in groups, in
     one run, in lower case, against the word before it, whatever
     separates its groups, in Cyrillic or Greek look-alikes, full-width
-    or accented, a Cyrillic Ё among them, and with O, I or L or a
-    Cyrillic letter for a digit,
-    finds every run that passes and none that does not, and reads every
-    entry of `LOOK_ALIKES` as its capital or digit;
+    or accented, a Cyrillic Ё among them, with O, I or L or a
+    Cyrillic letter for a digit, with a letter for a digit and a digit
+    for a letter in one group, spaced and not, with a 1 for its country's
+    L and an O for a check digit, and with slashed zeros; finds every run
+    that passes and none that does not, none in a run of digits that
+    passes only with a digit among digits read as a letter, in a sentence
+    with no digit, in a sender's line or with a vertical bar for a 1;
+    reads every entry of `LOOK_ALIKES` as its capital or digit, and every
+    entry of `MARKED_LATIN` as its letter, each in a block a report
+    prints and left as it is by NFKD; and reads every code point but the
+    surrogates so that a second reading changes nothing, in about a
+    second and a half;
     `src/cel-literals.test.ts` reads every escape CEL decodes, joins the
     literals, reads a number outside a string and a name, passes over a
     comment and an escaped quote, and writes nothing for an escape CEL
@@ -134,9 +145,10 @@
     Honduras's, and to no country of SEPA; and `src/page-left-off.test.ts`
     holds `pageLeftOff` to page 1's own header and the QR-bill's slip.
     report-corpus's `src/look-alikes.test.ts` holds `LOOK_ALIKES` to
-    every character of every block a report prints that Liberation Serif
-    or Mono 2.1.5 draws with a Latin letter's or digit's outline, read
-    from the faces' own tables. report-corpus's `src/reach.test.ts`
+    every character of every block a report prints that Roboto, from
+    the pdfmake the corpus pins, or Liberation Sans, Serif or Mono 2.1.5
+    draws with a Latin letter's or digit's outline, read from the faces'
+    own tables. report-corpus's `src/reach.test.ts`
     holds `reachChanges` over every report the corpus holds, each edit
     the validator's copy, what each should name found by walks of its
     own, a reading of each expression's text and report-spec's detector:
@@ -171,51 +183,88 @@
     component's pages by. `EPC_MEMBERS` does not compile without each
     member of `EpcQrCodeComponent` named, nor with one named other than
     report-spec's `EpcPayloadFields` says, and `SIGNS` without each
-    `SigningMark`. Watched failing, after the first pull request's
-    security reviews, at the commit every suite passed whole,
-    report-core's cases of 104, report-spec's detector's of 17 and the
-    corpus's of 186, run for each of the detector's faults and for two of
-    report-core's: with a component's enclosing conditions ignored, 7 of
-    report-core's, and with its own, 7; with the page regions' rule
-    ignored, 3; with a place's mark ignored, 2; with a role compared by
-    whether it is asked alone, 4; with a role's conditions not read
-    through, 2; with a place restyled not reached, 4; with its containers'
-    styling ignored, 1, its style rules, 3, the styles it names not
-    compared, 1, and its look not read through, 1; with plain QR codes not
-    compared, 4, a plain QR code's condition not compared, 2, and a code's
-    condition not read through, 1; with the EPC amount labelled a
-    placement, 12, and 13 of the corpus's, 12 of them where the runtime
-    prints the edit otherwise; with accounts not compared, 25; with
-    a component that holds one taken away not named, 1, and put in, 17;
-    with its strings not compared, 6, its condition, 4, and that condition
-    not read through, 1; with the report's own language read alone, 2, and
-    its own words keyed by its locale, 1; with a style compared as words,
-    1, and a condition, 1; with a container read with what it holds, 4;
-    with a member skipped by its kind and its id rather than as a
-    component, in a component that holds an account, 1, and in one that
-    prints a total, 1; with runs not joined, 3, an expression's literals
-    not read, 1, and an expression run dropped from the join, 1; with the
-    printed totals' reads not followed, 1, the totals not compared, 2, and
-    their conditions ignored, 2; with a code read as a printed total, none
-    of report-core's and 20 of the corpus's; with the lines' group, their
-    order and their locale ignored, 1 each, and a line column's format
-    compared, 1. Of the detector, by report-spec's, report-core's and the
-    corpus's: with look-alikes not folded, 6, 2 and 1; with no
-    compatibility decomposition, 2, none and none; with the marks kept
-    until the capitals, which write a Greek iota under a letter as an I,
-    1, none and none; with look-alikes not folded before the
-    decomposition, 1, none and 1, and not before the capitals, 1, none and
-    none; with the reading done once in the order before, the capitals
-    last and not folded, 2, none and none; with no capitals, 5, 1 and
-    none; with only spaces dropped, 2, 1 and none; with O, I and L never
-    read as digits, 1, 1 and none; with only the first start tried, 3, 15
-    and 1 of the corpus's 174, its sweep finding fewer accounts to hold;
-    with the lengths outside SEPA unknown, 1, none and none; with escapes
-    not decoded, 3, 2 and none; with numbers not read, 2, 1 and none; and
-    with comments read, 1, none and none. With the reading done once, or
-    the look-alikes not folded after the capitals, nothing fails, nor can:
-    each does the other's work, and one reading changes no character of
-    the Unicode Node 24 holds a second time.
+    `SigningMark`.
+
+    Watched failing on 13 and 14 December 2026, after the first pull
+    request's fifth review, at the commit every suite passed whole: each
+    fault below put in alone and the suites that hold it run, report-core's
+    `src/reach.test.ts` for every fault, report-spec's detector suites
+    (`src/account-text.test.ts`, `src/cel-literals.test.ts` and
+    `src/iban-lengths.test.ts`) for the detector's alone, a dash where
+    they were not, and report-corpus's `src/reach.test.ts` and
+    `src/look-alikes.test.ts` only where report-core's passed, and for the
+    EPC amount labelled a placement, which the corpus holds to what the
+    runtime prints. Every fault fails a suite; none is caught by nothing.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | enclosing conditions ignored | — | fails | not run |
+    | own condition ignored | — | fails | not run |
+    | page regions ignored | — | fails | not run |
+    | a place's mark ignored | — | fails | not run |
+    | a role compared by whether it is asked | — | fails | not run |
+    | a role's conditions not read through | — | fails | not run |
+    | a place restyled not reached | — | fails | not run |
+    | a place's containers' styling ignored | — | fails | not run |
+    | a place's style rules ignored | — | fails | not run |
+    | a section's fill under a place ignored | — | fails | not run |
+    | the styles a place names not compared | — | fails | not run |
+    | a place's look not read through | — | fails | not run |
+    | plain QR codes not compared | — | fails | not run |
+    | a plain QR code's condition not compared | — | fails | not run |
+    | a code's condition not read through | — | fails | not run |
+    | the EPC amount labelled a placement (the runtime's mislabel) | — | fails | fails |
+    | accounts not compared | — | fails | not run |
+    | an account holder taken away not named | — | fails | not run |
+    | an account holder put in not named | — | fails | not run |
+    | an account holder's strings not compared | — | fails | not run |
+    | an account holder's own members not read through | — | fails | not run |
+    | an account holder's condition not compared | — | fails | not run |
+    | an account holder's condition not read through | — | fails | not run |
+    | languages not read | — | fails | not run |
+    | the report's own words keyed by its locale | — | fails | not run |
+    | a style compared as words | — | fails | not run |
+    | a condition compared as words | — | fails | not run |
+    | a container read with what it holds | — | fails | not run |
+    | a nested object skipped by its shape in an account holder | — | fails | not run |
+    | runs not joined | — | fails | not run |
+    | an expression's literals not read | — | fails | not run |
+    | an expression run dropped from the join | — | fails | not run |
+    | look-alikes not folded | fails | fails | not run |
+    | Latin letters a mark sets apart not read | fails | passes | fails |
+    | no compatibility decomposition | fails | passes | passes |
+    | marks kept to the capitals | fails | passes | fails |
+    | look-alikes not folded before the decomposition | fails | passes | fails |
+    | look-alikes not folded before the capitals | fails | passes | fails |
+    | look-alikes not folded after the capitals | fails | passes | passes |
+    | read once in the order before, the capitals last and not folded | fails | passes | fails |
+    | no capitals | fails | fails | not run |
+    | only spaces dropped | fails | passes | passes |
+    | groups parted only by spaces | fails | fails | not run |
+    | a letter read as no digit in a basic number | fails | fails | not run |
+    | a digit read as no letter in a basic number | fails | passes | passes |
+    | I and L not read as each other | fails | passes | passes |
+    | a letter read as a digit wherever it stands | fails | passes | passes |
+    | a digit read as a letter wherever it stands | fails | fails | not run |
+    | a country code read as written | fails | passes | passes |
+    | check digits read as written | fails | passes | passes |
+    | no digit required | fails | passes | fails |
+    | the cheapest reading by its changes alone | fails | passes | passes |
+    | only the first start tried | fails | fails | not run |
+    | lengths outside SEPA not known | fails | passes | passes |
+    | escapes not decoded | fails | fails | not run |
+    | numbers not read | fails | fails | not run |
+    | comments read | fails | passes | passes |
+    | printed totals' reads not followed | — | fails | not run |
+    | printed totals not compared | — | fails | not run |
+    | printed totals' conditions ignored | — | fails | not run |
+    | a nested object skipped by its shape in a printed total | — | fails | not run |
+    | codes read as printed totals | — | passes | fails |
+    | the lines' group ignored | — | fails | not run |
+    | the lines' order ignored | — | fails | not run |
+    | the lines' locale ignored | — | fails | not run |
+    | a line column's format compared | — | fails | not run |
+
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
     every command the registry's batch takes is offered or refused with
@@ -556,27 +605,36 @@ it left:
      code. Whether a text
      holds one is report-spec's lenient `accountsIn`, which reads it as a
      person copying it would: each look-alike of a Latin letter or a
-     digit as that letter or digit (`LOOK_ALIKES`), its compatibility
-     decomposition without its marks, and its capitals, each read again
-     until a reading changes nothing, so that neither leaves a
-     look-alike unread, with every other character dropped, then
+     digit as that letter or digit (`LOOK_ALIKES`, every Latin letter a
+     stroke, a bar, a slash or a hook sets apart among them), its
+     compatibility decomposition without its marks, and its capitals,
+     the look-alikes read before and after them, so that a second
+     reading changes nothing, with every other character dropped, then
      every run that begins with a country code the IBAN Registry names,
-     as long as that country's IBANs, whose check digits pass, as
-     written or with O read as 0 and I and L as 1; an expression's
-     literals by `celLiteralText`, its escapes by `escapedPoints`, the
-     reading report-ai holds a model's text by. Moved, resized or
-     restyled where its effective condition stays, it is not reached; a
-     language put in or taken away reaches every component that holds an
-     account;
+     as long as that country's IBANs, holding a digit past its country
+     code, whose check digits pass with its characters read where 0 and
+     O, or 1, I and L, look alike: the country code as letters, the
+     check digits as digits, and each character after them as itself or
+     as the one it looks like where what stands beside it in its group
+     calls for one, the cheapest reading found in one pass; an
+     expression's literals by `celLiteralText`, its escapes by
+     `escapedPoints`, the reading report-ai holds a model's text by.
+     Where what those members read is defined otherwise -- an aggregate
+     a ternary chooses its account by, a table's `rowsWhen` or a
+     column's condition reads -- it is reached as its words, though none
+     is another. Moved, resized or restyled where its effective condition
+     stays, it is not reached; a language put in or taken away reaches
+     every component that holds an account;
    - declares otherwise an aggregate any of those reads, to the end of the
      chain, the e-invoice reaching every payment that asks for its totals;
    - changes a signing place's signer; or changes, for any role, the set
      of effective conditions of its places, `Asked`, or of its places that
      sign rather than date, `Signs`, a role no place asked before or one
      no place asks any longer among them; or restyles a place of a role --
-     its style, its style rules, a container's laid under it, or a style
-     any of them names declared otherwise -- since the renderer draws a
-     place's rule in its style's colour, which can hide it. A place to
+     its style, its style rules, a container's laid under it, a section's
+     fill drawn under it, or a style any of them names declared
+     otherwise -- since the renderer draws a place's rule and its caption
+     in its style's colour over that fill, which can hide them. A place to
      date put in beside a signature that prints whatever the data, a
      second place for a role already asked under the same condition, and
      a place moved, resized or captioned where its condition and its
@@ -781,8 +839,11 @@ signature that prints on the same condition, nor its caption, which may
 name a person otherwise. Of the words, a component that holds an
 account, found by report-spec's lenient detector: not an account read
 from a field or a parameter, which the format does not mark as one,
-computed by an expression, written with a Latin letter for a digit other
-than O, I and L, or that is no IBAN of a country the registry names; not
+computed by an expression, written with no digit past its country code,
+with a letter for a digit or a digit for a letter that nothing beside it
+calls for, with a Latin letter for a digit other than O, I and L or a
+vertical bar for a 1, or that is no IBAN of a country the registry names;
+not
 the words that point a payer at an account from a component of their
 own -- "pay into the account below" -- nor an account split between two
 components or two of a component's texts; not an account an image
@@ -792,14 +853,22 @@ page prints. Not a caption naming a person; and not an amount printed
 outside an e-invoice that no payment reads, a quotation's total or a
 reminder's balance beside a bill that reads none. And of a picture,
 nothing: an image asset, a header's image field or an SVG may depict a
-code, and nothing compares one with what it shows. Each is the
-reviewer's to catch, on rows and a PDF
+code, and nothing compares one with what it shows. And not a page region
+a report has not yet run onto: a page region is read by the pages
+report-spec's rule leaves it off, never by the pages a report runs to,
+so a component that holds an account in the page footer of a report
+paid by a QR-bill, whose slip leaves the footer off the last page,
+prints on no page while the report runs to one, and on the first of two
+once a change elsewhere, a page break or a longer table, adds a page,
+with no change to it named; where such a line stands is the author's.
+Each is the reviewer's to catch, on rows and a PDF
 ([§11.2](../architecture/11-risks-and-debt.md)). **A component that holds
 an account is a person's to word**: any change of its words, in any
 language, is refused, a model's translation of an invoice's bank line
 and a run of a text's letters and digits that passes the check digits by
-chance among them; a language put in or taken away by a person reaches
-it too.
+chance among them -- a sender's line, a street, a town and a VAT number
+run together, among the corpus's starters that pay in euro; a language
+put in or taken away by a person reaches it too.
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one
@@ -908,6 +977,31 @@ literals, written against the word before it, separated by doubled
 spaces, hyphens or dots, or written with Cyrillic or Greek look-alikes,
 each of which a person copies as the account. Finding too many costs a
 question; finding too few lets an account change unseen.
+
+**Read 0 and O, and 1, I and L, each run all as written or all as
+digits**, the fourth round's reading. The review that followed found
+that one mixed disguise in a bank's code defeats both readings --
+`NL20 INGB OOO1 2345 67`, a small l for the I of `MIDL`, a 0 for the O of
+`RABO` -- and that a Latin letter with a stroke, a slashed zero among
+them, has no decomposition and was dropped. Each character is now read
+for itself, as the characters beside it in its group call for, and the
+letters with a mark drawn through them are read from Unicode's names.
+Read wherever they stand, as the review first put it, those five
+characters multiply the readings of a run, each by two or three: a run
+of random digits after a country code then passed many times as often
+as written, and the sender's line of most starters, measured on 13
+December 2026; read where what stands beside them calls for it, the
+digit runs passed as often as written, and fewer sender's lines.
+
+**Fail closed on any character outside A to Z and 0 to 9 that survives
+inside a run that looks like an account**, so that no unread disguise
+is passed over. Spaces and every other separator are dropped before a
+run is taken, so a letter left from a Greek, Cyrillic, Polish or Nordic
+word falls inside a run all the time, and would make an ordinary
+component one that holds an account; and it would still miss the
+disguise written in ASCII alone, a 0 for an O. The table of look-alikes,
+the letters a mark sets apart, and the reading of each character where
+it stands take what it would have found.
 
 **Find an account by a rule of report-core's own.** Report-spec's check
 digits already decide what the QR-bill and the EPC QR code take as an

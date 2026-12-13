@@ -729,6 +729,22 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(counted, redeclared(counted, 'lines'))).toEqual<Reach[]>([named('condition'), { reaches: 'signers', role: 'customer' }])
   })
 
+  // A ternary that chooses between two accounts by an aggregate prints
+  // the other where the aggregate is declared anew, and a table that
+  // prints its rows, or a column, on a condition that reads one prints
+  // other rows or another column: not one string of the component is
+  // another, and the account a payer is shown is.
+  test('names a component that holds an account whose own members read an aggregate declared anew', () => {
+    const counted = valid(putAggregate(SAMPLE, 'rows', { fn: 'count' }))
+    const chosen = printed(counted, [computed(`totals.rows > 1 ? "CH93 0076 2011 6238 5295 7" : "${SPACED}"`)])
+    expect(reachChanges(chosen, redeclared(chosen, 'rows'))).toEqual([named('words')])
+    const headed = valid(updateColumn(counted, 'lines', 'sku', { header: `IBAN ${SPACED}` }))
+    const selected = valid(updateComponent(headed, 'lines', 'table', { rowsWhen: { cel: 'totals.rows > 1' } }))
+    expect(reachChanges(selected, redeclared(selected, 'rows'))).toEqual([named('words', 'lines')])
+    const shown = valid(updateColumn(headed, 'lines', 'sku', { visibleWhen: { cel: 'totals.rows > 1' } }))
+    expect(reachChanges(shown, redeclared(shown, 'rows'))).toEqual([named('words', 'lines')])
+  })
+
   // A component that does not print shows no account, and one that
   // prints where it did not shows one: a condition of its own or a
   // container's, put on, changed or taken off, is its condition changed.
@@ -738,6 +754,18 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { style: 'small' })))).toEqual([])
     const ruled = valid(updateComponent(PRINTING, PAID, 'text', { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }))
     expect(reachChanges(PRINTING, ruled)).toEqual([])
+  })
+
+  // A known cost, held so it is seen if it changes: a page region is read
+  // by the pages report-spec's rule leaves it off, never by the pages a
+  // report runs to. The sample pays by a QR-bill, whose slip leaves the
+  // page footer off the last page, so an account there prints on no page
+  // of a report of one page, and on the first of two once a page break
+  // elsewhere adds one, with no change to the footer named.
+  test('names nothing for a component that holds an account in the page footer of a report paid by a QR-bill, a page break put in elsewhere', () => {
+    const footed = printed(SAMPLE, said('IBAN CH93 0076 2011 6238 5295 7'), PAID)
+    const inFooter = valid(moveComponent(footed, PAID, { region: 'pageFooter', index: 0 }))
+    expect(reachChanges(inFooter, valid(insertComponent(inFooter, { region: 'body', index: 0 }, { id: 'turn', kind: 'pageBreak' })))).toEqual([])
   })
 
   /** The sample without its QR-bill, its EPC QR code and its QR code: a report that neither pays nor is paid by a code. */
@@ -944,6 +972,13 @@ describe('a signing place', () => {
     expect(reachChanges(ruled, valid(putStyle(ruled, 'negative', { color: '#ffffff' })))).toEqual(CUSTOMER)
     expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, 'closing', 'section', { style: 'negative' })))).toEqual(CUSTOMER)
     expect(reachChanges(SAMPLE, valid(putStyle(SAMPLE, 'negative', { color: '#ffffff' })))).toEqual([])
+  })
+
+  // The renderer draws a section's fill under what it holds: a fill of
+  // the place's own colour hides its rule and its caption from the
+  // person asked to sign, with every member of the place as it was.
+  test('names the customer for the section their place prints in filled', () => {
+    expect(reachChanges(SAMPLE, valid(updateComponent(SAMPLE, 'closing', 'section', { fill: '#000000' })))).toEqual(CUSTOMER)
   })
 
   // A style rule prints its style where its condition holds: an aggregate

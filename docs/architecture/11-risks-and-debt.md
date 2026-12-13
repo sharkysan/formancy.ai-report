@@ -1077,16 +1077,24 @@ some runs of letters and digits that are none, so a model may change no
 words of such a component, a translation of an invoice's bank line
 among them. What it does not find is not held: an account read from a
 field or a parameter, which the format does not mark as one, or computed
-by an expression; one written with a Latin letter for a digit other than
-O, I and L; one split between two components or two of a component's
-texts; one an image prints; and the words that point a payer at an
+by an expression; one written with no digit past its country code, with
+a letter for a digit or a digit for a letter that nothing beside it
+calls for, with a Latin letter for a digit other than O, I and L or with
+a vertical bar for a 1; one split between two components or two of a
+component's texts; one an image prints; and the words that point a payer at an
 account from a component of their own, "pay into the account below",
 which a change may reword to point at another. A component's style is
 free, so a restyle that prints an account, or a total an e-invoice's
 page prints, white on white is not compared. Look-alikes are read by a
-table: those Liberation Serif and Mono draw with a Latin letter's
-outline are held to it by a test, Liberation Sans's were read once, and
-a host's face may draw others alike. An amount printed outside an
+table: those Roboto, Liberation Sans, Serif and Mono draw with a Latin
+letter's outline are held to it by a test, the Latin letters a stroke, a
+bar, a slash or a hook sets apart are read from Unicode 15.1.0's names,
+and a host's face may draw others alike. A page region is read by the
+pages report-spec's rule leaves it off, never by the pages a report
+runs to: a component that holds an account in the page footer of a
+report paid by a QR-bill prints on no page of a report of one page, and
+prints once a change elsewhere adds a page, with no change to it
+named. An amount printed outside an
 e-invoice that no payment reads is the page's, a quotation's total among
 them. And an image asset, a header's image field or an SVG could depict
 a code, and nothing compares what one shows.

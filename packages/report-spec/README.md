@@ -307,20 +307,28 @@ What they do not check:
 
 An invoice prints the account it is paid into beside its codes, as a line
 of text. `accountsIn(text)` finds every account a text holds the way a
-person copying it reads it (0095): `accountText(text)` folds each
-character that looks like a Latin letter or a digit to it
-(`LOOK_ALIKES`), takes the compatibility decomposition (NFKD) and drops
-its marks, folds again, writes the text in capitals and folds again,
-until a reading changes nothing, so that an accented look-alike, or a
-small letter whose capital is one, is read as the look-alike; and drops
-everything but A to Z and 0 to 9; then every
-run that begins with a country code the IBAN Registry names, as long as
-that country's IBANs (`ibanLength`, SEPA's lengths from `sepa.ts` and the
-rest's in `IBAN_LENGTHS_ELSEWHERE`), whose check digits pass, as written
-or with O read as 0 and I and L as 1 past its country code, is an
-account. `celLiteralText(cel)` is what an expression's literals print,
-its escapes decoded by `escapedPoints`, the one reading of a CEL escape,
-which report-ai holds a model's text by too (0085).
+person copying it reads it (0095). `accountText(text)` reads each
+character that looks like a Latin letter or a digit as it
+(`LOOK_ALIKES`: the Greek, Cyrillic and Latin letters a face draws or a
+reader takes as one, and every Latin letter a stroke, a bar, a slash or a
+hook sets apart, `MARKED_LATIN`, derived from Unicode's names), takes the
+compatibility decomposition (NFKD) and drops its marks, reads the
+look-alikes again, writes the text in capitals and reads them once more,
+so that an accented look-alike, or a small letter whose capital is one, is
+read as the look-alike, and a second reading changes nothing; and drops
+everything but A to Z and 0 to 9. Then every run that begins with a
+country code the IBAN Registry names, as long as that country's IBANs
+(`ibanLength`, SEPA's lengths from `sepa.ts` and the rest's in
+`IBAN_LENGTHS_ELSEWHERE`), that holds a digit past its country code, and
+whose check digits pass is an account, its characters read where 0 and O,
+or 1, I and L, look alike: the country code as letters, the check digits
+as digits, and each character after them as itself or as the one it looks
+like where what stands beside it in its group calls for one -- a letter as
+a digit beside a digit, a digit as a letter beside a letter -- the
+cheapest reading that passes found in one pass over the run.
+`celLiteralText(cel)` is what an expression's literals print, its escapes
+decoded by `escapedPoints`, the one reading of a CEL escape, which
+report-ai holds a model's text by too (0085).
 
 ```ts
 import { accountsIn, celLiteralText } from '@formancy/report-spec'
@@ -328,18 +336,28 @@ import { accountsIn, celLiteralText } from '@formancy/report-spec'
 accountsIn('IBANDE89 3704.0044‑0532 0130 00') // ['DE89370400440532013000']
 accountsIn('DЕ89 3704 0044 0532 0130 00') // a Cyrillic E: ['DE89370400440532013000']
 accountsIn('GB29 NWвK 6016 1331 9268 19') // a small Cyrillic ve, whose capital is a B: ['GB29NWBK60161331926819']
+accountsIn('NL44 RAB0 0123 4567 89') // a 0 for the O of the bank's code: ['NL44RABO0123456789']
+accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH9300762011623852957']
 celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
 ```
 
-It finds too many rather than too few: report-core takes a component whose
-words hold one for a component that may tell a payer where to pay, and a
-run of a text's letters and digits that passes its check digits by chance
-costs a person a question. Not found: an account that is no IBAN, of a
-country the registry does not name or at a length it does not give; one
-an expression computes, or reads from a field or a parameter; one written
-with a Latin letter for a digit other than O, I and L; and one split
-between two of a component's texts, between two components, or printed
-by an image.
+Where a reading is in doubt it finds rather than misses: report-core takes
+a component whose words hold one for a component that may tell a payer
+where to pay, and a run of a text's letters and digits that passes its
+check digits by chance costs a person a question -- a sender's line, a
+street, a town and a VAT number run together, does now and then. It
+reads a character as another only where what stands beside it calls for
+one, and takes no run without a digit, since every reading more passes a
+run of words by chance as often; what that leaves unfound is listed. Not
+found: an account that is no IBAN, of a country the registry does not
+name or at a length it does not give; one written with no digit past its
+country code; one written with a letter for a digit, or a digit for a
+letter, that nothing beside it calls for -- an O for a 0 within a word,
+a 0 for an O among digits; one written with a Latin letter for a digit
+other than O, I and L, or with a vertical bar for a 1, which separates in
+real text; one an expression computes, or reads from a field or a
+parameter; and one split between two of a component's texts, between two
+components, or printed by an image.
 
 ## An e-invoice
 

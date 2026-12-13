@@ -35,15 +35,19 @@ conditions, or "CHF" and "EUR" exchanged beside two accounts, print the
 same accounts and send a payer to another one. Whether a text holds an
 account is found leniently, as a person copying it reads it: an
 account spelled by an expression's literals or escapes, written against
-the word before it, separated by any spaces, hyphens or dots, or written
-with Greek or Cyrillic letters that look like Latin ones, is found, and
-a component that merely looks like it holds one is held too. And it
+the word before it, separated by any spaces, hyphens or dots, written
+with Greek or Cyrillic letters that look like Latin ones or with Latin
+letters a stroke sets apart, a slashed zero among them, or with a 0 for
+an O, an O for a 0 or an l for an I where what stands beside it calls
+for one, is found, and a component that merely looks like it holds one
+-- a sender's line, now and then -- is held too; it is reached, too,
+where an aggregate its words read is declared otherwise. And it
 names a signing place that asks another role, and a role, by its key,
 asked or asked to sign on another set of conditions -- a condition put
 on its place, the place moved into a section that prints on one, its
 mark changed to a date, a role asked for the first time or no longer --
-or whose place is styled otherwise, since a place's rule printed white
-asks no one. `EPC_MEMBERS` says which of an EPC QR code's members are
+or whose place is styled otherwise, or filled under by its section,
+since a place's rule printed white, or black on black, asks no one. `EPC_MEMBERS` says which of an EPC QR code's members are
 its payment terms, the ones its payload encodes, and which only place
 it. `@formancy/report-spec` exports `checkIbanCheckDigits`, the IBAN
 check digits the QR-bill and the EPC QR code are held to, and

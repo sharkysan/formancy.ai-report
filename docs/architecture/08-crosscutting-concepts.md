@@ -748,12 +748,17 @@ is report-spec's lenient `accountsIn` over each string it holds, a list
 of runs with its literal runs and its expressions' literals joined, and
 each expression's literals, its conditions' among them, read by
 `celLiteralText`, a component it holds read on its own, known by its
-identity and never by its members' shape: each look-alike of a Latin letter or a digit read as
-that (`LOOK_ALIKES`), decomposed without its marks and in capitals,
-read again until a reading changes nothing, with all but letters and
-digits dropped, then every run of a country's IBAN length, `ibanLength`, whose
-check digits pass by `checkIbanCheckDigits`, the rule the QR-bill and
-the EPC QR code are held to. A payment is reached through what it reads as
+identity and never by its members' shape: each look-alike of a Latin
+letter or a digit read as that (`LOOK_ALIKES`, the Latin letters a
+stroke or a hook sets apart among them), decomposed without its marks
+and in capitals, read so that a second reading changes nothing, with all
+but letters and digits dropped, then every run of a country's IBAN
+length, `ibanLength`, holding a digit past its country code, whose check
+digits pass by `checkIbanCheckDigits`, the rule the QR-bill and the EPC
+QR code are held to, each 0 and O, 1, I and L read as the other where
+what stands beside it calls for one. Such a component is reached, too,
+where what its words read -- an aggregate a ternary or a table's
+condition reads -- is declared otherwise. A payment is reached through what it reads as
 well: an aggregate any of those reads, to the end of the chain, declared
 otherwise, and every payment that asks for
 the e-invoice's totals wherever the e-invoice is reached

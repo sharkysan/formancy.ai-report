@@ -135,12 +135,14 @@ e-invoice where the values or the order its lines are read in, or the
 totals its page prints, change, a payment whose aggregate is declared
 otherwise, to the end of the chain (`reach-reads.ts`), in every report
 a component whose words hold an account, in its own language or any it
-declares, put in, taken away, given other words or another effective
-condition, an account found leniently by report-spec's `accountsIn`
-(`account-text.ts`, `iban-lengths.ts`, `cel-literals.ts`,
+declares, put in, taken away, given other words, words reading an
+aggregate declared otherwise or another effective condition, an account
+found leniently by report-spec's `accountsIn` (`account-text.ts`,
+`latin-marked.ts`, `iban-lengths.ts`, `cel-literals.ts`,
 `reach-accounts.ts`), a signing place that asks another role, and a
 role whose places' effective conditions, or whose signing places'
-alone, are another set, or whose place is styled otherwise, the page
+alone, are another set, or whose place is styled or filled under
+otherwise, the page
 regions read by report-spec's `REGION_LEFT_OFF`, which the renderer
 draws them by, for the model's proposed change
 0095 plans to refuse and say first, held by `reach.test.ts` and over

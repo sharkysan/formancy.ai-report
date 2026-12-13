@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { accountsIn, accountText, LOOK_ALIKES } from './account-text.js'
-import { PRINTED_BLOCKS } from './font-scripts.js'
+import { accountsIn, accountText, LOOK_ALIKES, readAccountText } from './account-text.js'
+import { PRINTED_BLOCKS, refusedCharacter } from './font-scripts.js'
+import { MARKED_LATIN } from './latin-marked.js'
 
 /**
  * An account found in a text the way a person copying it would read it
@@ -62,6 +63,34 @@ describe('an account a text holds', () => {
     expect(accountsIn('DE89 З7О4 0044 0532 0130 00')).toEqual([ACCOUNT])
   })
 
+  // A bank's code is letters and the rest digits, and a person copies
+  // each character as the one it looks like where it stands, whichever
+  // way: O for 0 among the digits beside a code that holds an I, a small
+  // l for its I, and a 0 for its O. Read all as written or all as digits,
+  // none of these would pass, and each pays into the account a person
+  // copies, its groups spaced or not.
+  test('is found with a letter for a digit and a digit for a letter, each where it stands', () => {
+    expect(accountsIn('NL20 INGB OOO1 2345 67')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn('GB15 MlDL 4005 1512 3456 78')).toEqual(['GB15MIDL40051512345678'])
+    expect(accountsIn('NL44 RAB0 0123 4567 89')).toEqual(['NL44RABO0123456789'])
+    expect(accountsIn('NL20INGBOOO1234567')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn('NL44RAB00123456789')).toEqual(['NL44RABO0123456789'])
+  })
+
+  // A country code is letters and its check digits digits, wherever
+  // they stand: a 1 for the L of NL, and an O for a check digit's 0.
+  test('is found with a digit for a letter of its country code, and a letter for a check digit', () => {
+    expect(accountsIn('N120 INGB 0001 2345 67')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn('NL2O INGB 0001 2345 67')).toEqual(['NL20INGB0001234567'])
+  })
+
+  // A Danish or a Norwegian O is written with a stroke through it, and a
+  // zero often is: no decomposition reads either as an O, and dropped as
+  // a letter of no script the run would come out short.
+  test('is found written with a Latin letter a stroke sets apart, as a slashed zero', () => {
+    expect(accountsIn('CH93 ØØ76 2Ø11 6238 5295 7')).toEqual(['CH9300762011623852957'])
+  })
+
   // Every start is tried, so a run that holds one account inside a longer
   // one, or two side by side, holds both; a run whose check digits do not
   // pass, or a country the registry names none for, is none.
@@ -71,9 +100,69 @@ describe('an account a text holds', () => {
     expect(accountsIn('XX89 3704 0044 0532 0130 00')).toEqual([])
     expect(accountsIn('Rechnung 2026-0042 vom 12.03.2026')).toEqual([])
   })
+
+  // A run of digits whose check digits fail is no account for a zero
+  // read as an O or a one as an I: read so wherever a digit stands, a
+  // third of all such runs would pass, and the check digits would say
+  // nearly nothing of a run of digits after a country's code.
+  test('is no run of digits whose check digits pass only with a digit among digits read as a letter', () => {
+    expect(accountsIn('CH94 0076 2011 6238 5295 7')).toEqual([])
+    expect(accountsIn('AT62 1904 3002 3457 3201')).toEqual([])
+  })
+
+  // A sentence's letters run together once its spaces are dropped, and
+  // one run in about 97 of them passes a check by chance: a run with no
+  // digit past its country code is no account, so that a sentence with
+  // none is not one.
+  test('is no run with no digit past its country code, as in a sentence of words alone', () => {
+    expect(accountsIn('Every other refusal is word for word what it was.')).toEqual([])
+  })
+
+  // The letters of a word are letters and a group of digits digits: read
+  // as one another wherever they stand, each O, I, L, 0 and 1 doubles
+  // the readings of a run, and a sender's line, a street, a town and a
+  // VAT number, passes the check as an account.
+  test('is no word read as digits, and no group of digits read as letters', () => {
+    expect(accountsIn('Formancy Haustechnik AG · Industriestrasse 7 · 3052 Zollikofen · CHE-123.456.789 MWST')).toEqual([])
+  })
+
+  // A vertical bar separates in real text -- a table typed out, a
+  // breadcrumb, a field and its value -- so it is never a 1.
+  test('is none written with a vertical bar for a 1', () => {
+    expect(accountsIn('CH93 0076 2O|| 6238 5295 7')).toEqual([])
+  })
 })
 
 describe('the text an account is looked for in', () => {
+  // A Latin letter a mark sets apart, and a small capital, is read as the
+  // letter only where the table says so: each it holds prints, so that a
+  // report can write it, and no decomposition writes it as its letter,
+  // which would leave the entry a second way to read it.
+  test('reads each Latin letter a mark sets apart as its letter, each one that prints and that no decomposition writes as it', () => {
+    const marked = Object.entries(MARKED_LATIN).flatMap(([letter, points]) => points.map((point) => [point, letter] as const))
+    expect(marked.length).toBeGreaterThan(0)
+    for (const [point, letter] of marked) {
+      const character = String.fromCodePoint(point)
+      expect(refusedCharacter(point), point.toString(16)).toBeUndefined()
+      expect(character.normalize('NFKD'), point.toString(16)).toBe(character)
+      expect(accountText(character), point.toString(16)).toBe(letter)
+    }
+  })
+
+  // One reading must leave nothing a second would read otherwise: a
+  // capital or a decomposition a reading writes, read again, would be
+  // another letter, and an account written with it found only by a
+  // reading the detector does not make. Every code point, so every text.
+  test('reads every character so that reading it again changes nothing', () => {
+    const changed: string[] = []
+    for (let point = 0; point <= 0x10ffff; point++) {
+      if (point >= 0xd800 && point <= 0xdfff) continue
+      const once = readAccountText(String.fromCodePoint(point))
+      if (readAccountText(once) !== once) changed.push(point.toString(16))
+    }
+    expect(changed).toEqual([])
+  })
+
   // Each look-alike read as anything but a Latin capital or a digit would
   // be dropped with the other scripts' letters, and an account written
   // with it never found.

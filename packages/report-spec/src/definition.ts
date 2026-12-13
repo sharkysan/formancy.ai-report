@@ -89,8 +89,11 @@ export const REGION_LEFT_OFF = Object.freeze({
 export function pageLeftOff(report: Pick<ReportDefinition, 'regions' | 'paymentPart'>, region: RegionName): LeftOffPage | undefined {
   if (region !== 'pageHeader' && region !== 'pageFooter') return undefined
   const { page, by } = REGION_LEFT_OFF[region]
-  const carried = by === 'firstPageHeader' ? report.regions.firstPageHeader !== undefined : report.paymentPart !== undefined
-  return carried ? page : undefined
+  const carried: { readonly [B in LeftOffBy]: boolean } = {
+    firstPageHeader: report.regions.firstPageHeader !== undefined,
+    paymentPart: report.paymentPart !== undefined,
+  }
+  return carried[by] ? page : undefined
 }
 
 export const PROVENANCE_KINDS = ['blank', 'form', 'dataset'] as const

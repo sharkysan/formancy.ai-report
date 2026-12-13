@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:831a43fc77178a369f500a03559019eb97e54e8e47fffe947f448bb705b895b1",
+      "reviewed": "sha256:4589173cd1ac3fd0b822af6bb8438cff7025f3013c20365df4a9d962e1200725",
       "limitations": [
         {
           "area": "editing",
@@ -4417,12 +4417,12 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well.",
+          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: of the corpus's starters that pay in euro, the sender's line of several, a street, a town and a VAT number run together, on 13 December 2026.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",
-          "says": "`reachChanges` does not find an account read from a field or a parameter, which the format does not mark as an account, computed by an expression, written with a Latin letter for a digit other than O, I and L, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
+          "says": "`reachChanges` does not find an account read from a field or a parameter, which the format does not mark as an account, computed by an expression, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it calls for, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
           "heldBy": "packages/report-spec/src/account-text.test.ts"
         },
         {
@@ -4432,7 +4432,7 @@
         },
         {
           "area": "editing",
-          "says": "An account written with letters of another script is found by a table of look-alikes: those Liberation Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, Liberation Sans's were read once, and a host's face may draw others alike that are not in it.",
+          "says": "An account written with letters of another script is found by a table of look-alikes: those Roboto, Liberation Sans, Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, and every Latin letter a stroke, a bar, a slash or a hook sets apart is in it, read from Unicode 15.1.0's names; a host's face may draw others alike that are not in it, and a letter Unicode added since is not.",
           "heldBy": "packages/report-corpus/src/look-alikes.test.ts"
         },
         {
@@ -4451,7 +4451,12 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` compares the aggregates a payment reads and the columns the e-invoice's lines are read from, but not a parameter's default or a field's contract a payment reads, which a change may not edit and a person may."
+          "says": "`reachChanges` compares the aggregates a payment reads and the columns the e-invoice's lines are read from, but not a parameter's default or a field's contract a payment reads: an edit to either names nothing."
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` reads a page region by the pages report-spec's rule leaves it off, not by the pages a report runs to: a component that holds an account in the page footer of a report paid by a QR-bill, which the slip leaves off the last page, prints on no page while the report runs to one, and prints once a change elsewhere, a page break or a longer table, adds a page, with no change to it named.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",

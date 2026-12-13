@@ -27,8 +27,9 @@
  * places prints, and those under which a place where it signs prints, a
  * role no place asked before or one no place asks any longer among them;
  * and where a place of the role is restyled, by its own style or a
- * container's, or a style they name is declared otherwise, since its rule
- * is drawn in its style's colour, which can hide it. Which of a role's
+ * container's, a section's fill around it, or a style they name declared
+ * otherwise, since its rule is drawn in its style's colour over that
+ * fill, which can hide it. Which of a role's
  * places is which, its places' captions and boxes, and a place to date
  * put in or taken away beside a signature that prints on the same
  * condition are not compared.
@@ -40,7 +41,7 @@
  * an EPC QR code's term, a QR code's content or a signing place's role,
  * which report-spec's `NOT_WORDS` names. Nor are a parameter's default
  * and a field's contract compared, which a payment may read and which are
- * the host's to state: no step a change may hold edits them.
+ * the host's to state: a step that edits one reaches nothing here.
  */
 import type { Component, EpcPayloadFields, EpcQrCodeComponent, ReportDefinition, SigningMark } from '@formancy/report-spec'
 import { accountChanges } from './reach-accounts.js'
@@ -155,14 +156,15 @@ export function reachChanges(before: ReportDefinition, after: ReportDefinition):
 
 /**
  * What a signing place prints in, in `report`: its styling, each
- * container's style and style rules and its own, and every style they
- * name as the report declares it. The renderer draws the place's rule in
- * its style's colour (`content.ts`), so a colour the page's own can hide
- * the place from the person asked to sign it.
+ * container's style, style rules and fill and its own, and every style
+ * they name as the report declares it. The renderer draws the place's
+ * rule and its caption in its style's colour over the fill of each
+ * section it stands in (`content.ts`), so a colour or a fill the page's
+ * own can hide the place from the person asked to sign it.
  */
 function lookOf(report: ReportDefinition, { styling }: Placed): unknown {
   const named = new Set(styling.flatMap(({ style, styleWhen }) => [style, ...(styleWhen ?? []).map((rule) => rule.style)]))
-  const declared = [...named].filter((id): id is string => id !== undefined).map((id) => [id, report.styles.find((style) => style.id === id)])
+  const declared = [...named].filter((id): id is string => id !== undefined).map((id) => [id, report.styles.find((style) => style.id === id)] as const)
   return { styling, styles: Object.fromEntries(declared) }
 }
 

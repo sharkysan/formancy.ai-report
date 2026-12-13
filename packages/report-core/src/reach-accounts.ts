@@ -22,13 +22,17 @@
  * put in or taken away; where any string it holds, in any rendition, is
  * another, but for its style's, its style rules' and its own condition,
  * so that a language's word, a field it reads, a format and a run's kind
- * are all compared; or else where its effective condition changes
- * (`reach-held.ts`), or what that reads. The report's own words are
- * compared with its own words whatever its locale; a language one report
- * declares and the other does not is compared with none, so a language
- * put in or taken away reaches every component that holds an account. Moved,
- * resized or restyled, keeping its effective condition, it is not
- * reached; nor is a component that holds no account, whatever changes.
+ * are all compared, or where what those members read is defined
+ * otherwise (`reach-reads.ts`'s `through`) -- an aggregate a ternary
+ * chooses its account by, a table's `rowsWhen` or a column's condition
+ * reads -- so that its words print otherwise though none is another; or
+ * else where its effective condition changes (`reach-held.ts`), or what
+ * that reads. The report's own words are compared with its own words
+ * whatever its locale; a language one report declares and the other does
+ * not is compared with none, so a language put in or taken away reaches
+ * every component that holds an account. Moved, resized or restyled,
+ * keeping its effective condition, it is not reached; nor is a component
+ * that holds no account, whatever changes.
  */
 import { accountsIn, celLiteralText, declaredLocales, walkComponents, writtenIn } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
@@ -39,9 +43,10 @@ import { same } from './same.js'
 /** What became of a component that holds an account: put in, taken away, another string, or another effective condition. */
 export type AccountChange = 'inserted' | 'removed' | 'words' | 'condition'
 
-/** Of one component, in one rendition: each string it holds, but its style's and its condition's, by where it stands; and whether any text it holds holds an account. */
+/** Of one component, in one rendition: each string it holds, but its style's and its condition's, by where it stands; those members themselves, with no component they hold, for `through`; and whether any text it holds holds an account. */
 interface Reading {
   readonly words: Readonly<Record<string, string>>
+  readonly own: unknown
   readonly account: boolean
 }
 
@@ -73,11 +78,17 @@ export function accountChanges(
     if (!holding.has(id)) continue
     const placedNow = placedAfter.get(id)
     if (placedNow === undefined) found.push({ id, change: 'removed' })
-    else if (locales.some((locale) => !same(then.get(locale)?.get(id)?.words, now.get(locale)?.get(id)?.words))) found.push({ id, change: 'words' })
+    else if (locales.some((locale) => !same(then.get(locale)?.get(id)?.words, now.get(locale)?.get(id)?.words)) || through(own(then, id), own(now, id)))
+      found.push({ id, change: 'words' })
     else if (!same(placed.condition, placedNow.condition) || through(placed.condition, placedNow.condition)) found.push({ id, change: 'condition' })
   }
   for (const id of placedAfter.keys()) if (holding.has(id) && !placedBefore.has(id)) found.push({ id, change: 'inserted' })
   return found
+}
+
+/** The members whose strings are the words of the component `id`, in each rendition of `readings` that holds it. */
+function own(readings: ReadonlyMap<string, ReadonlyMap<string, Reading>>, id: string): readonly unknown[] {
+  return [...readings.values()].flatMap((rendition) => rendition.get(id)?.own ?? [])
 }
 
 /** Every component of `components` but a code, placed, by its id, in document order. */
@@ -107,12 +118,13 @@ function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlyMap<s
 }
 
 /**
- * `component`'s words and whether it holds an account: a walk of its own
- * members, never of a component it holds, which is read on its own. A
- * component is known among `nested`, the report's components, by its
- * identity, never by its members' shape: an object that carries a kind
- * and an id and is no component -- none does today, and a member added
- * to the format might -- is read as the component's own.
+ * `component`'s words, the members they are, and whether it holds an
+ * account: a walk of its own members, never of a component it holds,
+ * which is read on its own. A component is known among `nested`, the
+ * report's components, by its identity, never by its members' shape: an
+ * object that carries a kind and an id and is no component -- none does
+ * today, and a member added to the format might -- is read as the
+ * component's own.
  */
 function readOf(component: Component, nested: ReadonlySet<unknown>): Reading {
   const words: Record<string, string> = {}
@@ -120,21 +132,25 @@ function readOf(component: Component, nested: ReadonlySet<unknown>): Reading {
   const look = (text: string): void => {
     if (!account) account = accountsIn(text).length > 0
   }
-  const walk = (value: unknown, path: string, compared: boolean): void => {
+  /** `value`, at `path`, read; what of it are words, with no component it holds, or undefined where none is. */
+  const walk = (value: unknown, path: string, compared: boolean): unknown => {
     if (typeof value === 'string') {
       look(value)
       if (compared) words[path] = value
-      return
+      return compared ? value : undefined
     }
-    if (typeof value !== 'object' || value === null) return
+    if (typeof value !== 'object' || value === null) return compared ? value : undefined
     const record = value as Readonly<Record<string, unknown>>
-    if (value !== component && nested.has(value)) return
+    if (value !== component && nested.has(value)) return undefined
     if (Array.isArray(value)) look(value.map(literalOf).join(''))
     if (typeof record.cel === 'string') look(celLiteralText(record.cel))
-    for (const [name, member] of Object.entries(record)) walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))
+    const members = Object.entries(record).map(
+      ([name, member]) => [name, walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))] as const,
+    )
+    return compared ? (Array.isArray(value) ? members.map(([, member]) => member) : Object.fromEntries(members)) : undefined
   }
-  walk(component, '', true)
-  return { words, account }
+  const own = walk(component, '', true)
+  return { words, own, account }
 }
 
 /** What a run prints of its own: a literal run's text, and what an expression run's literals write; nothing for a run that reads a value. */

@@ -20,10 +20,14 @@
  * value. A component moved among containers that hold no condition, in
  * regions that print on every page, keeps it.
  *
- * The styling is each container's style and style rules, outermost first,
- * then the component's own: the runtime lays a container's style under
- * what it holds (`styles.ts`), so a container restyled restyles what it
- * holds.
+ * The styling is each container's style, style rules and fill, outermost
+ * first, then the component's own: the runtime lays a container's style
+ * under what it holds (`styles.ts`), so a container restyled restyles what
+ * it holds, and the renderer draws a section's fill as the cell its
+ * blocks stand in (`content.ts`'s `sectionContent`), under what it holds.
+ * A section's fill is the one fill drawn under a component: no other
+ * container fills, and a rectangle is a block of its own beside the
+ * others, never under one.
  */
 import { pageLeftOff, walkComponents } from '@formancy/report-spec'
 import type { Component, Expression, LeftOffPage, RegionName, ReportDefinition, StyleRule } from '@formancy/report-spec'
@@ -36,13 +40,14 @@ export interface PageLeftOut {
 /** What keeps a component from printing, outermost first: a page its region leaves out, then each condition. Empty where nothing does. */
 export type Condition = readonly (PageLeftOut | Expression)[]
 
-/** What one component lays over the style of what it holds, or prints in itself: its style and its style rules. */
+/** What one component lays over the style of what it holds, or draws under it, or prints in itself: its style, its style rules and, a section's, its fill. */
 export interface Styled {
   readonly style: string | undefined
   readonly styleWhen: readonly StyleRule[] | undefined
+  readonly fill: string | undefined
 }
 
-/** A component, its effective condition and its styling: each container's style, outermost first, then its own. */
+/** A component, its effective condition and its styling: each container's style and fill, outermost first, then its own. */
 export interface Placed<C extends Component = Component> {
   readonly component: C
   readonly condition: Condition
@@ -68,7 +73,7 @@ export function held(report: ReportDefinition): Held {
     styles.length = depth
     const own = component.visibleWhen
     const conditions = [...enclosing, own].filter((condition): condition is Expression => condition !== undefined)
-    const styled = { style: component.style, styleWhen: component.styleWhen }
+    const styled = { style: component.style, styleWhen: component.styleWhen, fill: component.kind === 'section' ? component.fill : undefined }
     const placed = { component, condition: [...leftOut(report, region), ...conditions], styling: [...styles, styled] }
     enclosing.push(own)
     styles.push(styled)
