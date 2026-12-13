@@ -440,11 +440,17 @@ it left:
      complete, so every QR code is held as one that pays, a link's among
      them; one moved, resized or restyled where it prints as it did is
      not;
-   - in a report that carries a payment part, an e-invoice or an EPC QR
-     code, changes the set of accounts its components' literal words
-     print, each a token that passes report-spec's IBAN check digits,
-     `checkIbanCheckDigits`, a list of runs read with its literal runs
-     joined and a code's members left to the code (`reach-accounts.ts`);
+   - in a report that carries a payment part, an e-invoice, an EPC QR
+     code or a QR code, changes the set of accounts its components'
+     literal words print in any rendition a render may print -- its own
+     words, or a language it declares, written by report-spec's
+     `writtenIn`, the substitutions `reportIn` prints by, so that a
+     source word edited so that another translation applies, or none, is
+     compared by what that language then prints, and a language added or
+     taken away by what it prints -- each a token that passes
+     report-spec's IBAN check digits, `checkIbanCheckDigits`, a list of
+     runs read with its literal runs joined and a code's members left to
+     the code (`reach-accounts.ts`);
    - declares otherwise an aggregate any of those reads, to the end of the
      chain, the e-invoice reaching every payment that asks for its totals;
    - changes a signing place's signer; or changes, for any role, the set

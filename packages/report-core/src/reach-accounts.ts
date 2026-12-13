@@ -13,12 +13,20 @@
  * runs of a list of runs joined, since they print as one text; but not a
  * code's members, which `reach.ts` compares as the code's own.
  *
+ * Every rendition a render may print is read: the report's own words, and
+ * each language it declares, written by report-spec's `writtenIn`, the
+ * substitutions `reportIn` prints by (0063), so that an account only a
+ * translation prints is found, and a source word edited so that another
+ * translation applies, or none, is an account printed otherwise in that
+ * language. Not `reportIn` itself, which refuses a language that lacks a
+ * word: one a person has yet to finish still holds what it will print.
+ *
  * What is not found: an account written with other separators, split by a
  * run that reads the data, assembled by an expression from pieces, or
  * read from a field or a parameter, which the format does not mark as an
  * account.
  */
-import { checkIbanCheckDigits } from '@formancy/report-spec'
+import { checkIbanCheckDigits, declaredLocales, writtenIn } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 
 /** Where an account may start: two letters and two digits, no letter or digit before them. */
@@ -36,8 +44,29 @@ const BREAK = '\u0000'
 /** The kinds of component whose members `reach.ts` compares as a code's own. */
 const CODES: ReadonlySet<unknown> = new Set(['epcQrCode', 'qrCode'])
 
+const NONE: ReadonlySet<string> = new Set()
+
+/**
+ * Whether `before` and `after` print the same accounts in every rendition
+ * either declares: a language one declares and the other does not counted
+ * as printing none there, so a language added or taken away is compared
+ * by what it prints.
+ */
+export function sameAccounts(before: ReportDefinition, after: ReportDefinition): boolean {
+  const [was, is] = [renditionAccounts(before), renditionAccounts(after)]
+  return [...new Set([...was.keys(), ...is.keys()])].every((locale) => {
+    const [then, now] = [was.get(locale) ?? NONE, is.get(locale) ?? NONE]
+    return then.size === now.size && [...then].every((account) => now.has(account))
+  })
+}
+
+/** Each account each rendition of `report` prints in its words, by the locale it prints in. */
+function renditionAccounts(report: ReportDefinition): ReadonlyMap<string, ReadonlySet<string>> {
+  return new Map(declaredLocales(report).map((locale) => [locale, printedAccounts(writtenIn(report, locale))]))
+}
+
 /** Each account the components of `report` print in their words, without its spaces, in capitals. */
-export function printedAccounts(report: ReportDefinition): ReadonlySet<string> {
+function printedAccounts(report: ReportDefinition): ReadonlySet<string> {
   const found = new Set<string>()
   const walk = (value: unknown): void => {
     if (typeof value === 'string') {

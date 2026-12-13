@@ -17,7 +17,8 @@
  * not refuse a payment's payload in one, and no list of the payloads a
  * scanner pays from is complete, so every QR code is taken for a payment.
  * And in a report that pays or is paid, another set of accounts its words
- * print is reached (`reach-accounts.ts`).
+ * print, in its own language or any it declares, is reached
+ * (`reach-accounts.ts`).
  *
  * A signature is reached where a signing place asks another role, a role
  * a host maps to a person (0071), and where the people the report asks
@@ -38,7 +39,7 @@
  * may hold edits them.
  */
 import type { Component, EpcPayloadFields, EpcQrCodeComponent, ReportDefinition } from '@formancy/report-spec'
-import { printedAccounts } from './reach-accounts.js'
+import { sameAccounts } from './reach-accounts.js'
 import { held } from './reach-held.js'
 import type { Condition, Held, Placed } from './reach-held.js'
 import { readChanges } from './reach-reads.js'
@@ -125,7 +126,7 @@ export function reachChanges(before: ReportDefinition, after: ReportDefinition):
   const { invoice, through } = reads
   if (!same(before.paymentPart, after.paymentPart) || through([before.paymentPart], [after.paymentPart])) reached.push({ reaches: 'paymentPart' })
   if (invoice) reached.push({ reaches: 'eInvoice' })
-  if ((pays(before, was) || pays(after, is)) && !sameSet([...printedAccounts(before)], [...printedAccounts(after)])) reached.push({ reaches: 'printedAccount' })
+  if ((pays(before, was) || pays(after, is)) && !sameAccounts(before, after)) reached.push({ reaches: 'printedAccount' })
   reached.push(...codeChanges('epcQrCode', was.epcQrCode, is.epcQrCode, (code) => EPC_TERMS.map((term) => code[term]), reads))
   reached.push(...codeChanges('qrCode', was.qrCode, is.qrCode, (code) => [code.content], reads))
   for (const [id, { component: place }] of was.signingPlace) {
@@ -140,9 +141,9 @@ export function reachChanges(before: ReportDefinition, after: ReportDefinition):
   return reached
 }
 
-/** Whether `report` pays or is paid: it carries a payment part, an e-invoice or an EPC QR code. */
+/** Whether `report` pays or is paid: it carries a payment part, an e-invoice, an EPC QR code or a QR code, any of which may pay. */
 function pays(report: ReportDefinition, components: Held): boolean {
-  return report.paymentPart !== undefined || report.eInvoice !== undefined || components.epcQrCode.size > 0
+  return report.paymentPart !== undefined || report.eInvoice !== undefined || components.epcQrCode.size > 0 || components.qrCode.size > 0
 }
 
 type CodeKind = 'epcQrCode' | 'qrCode'

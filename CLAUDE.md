@@ -134,8 +134,9 @@ taken away, given other content or another effective condition, the
 e-invoice where the values or the order its lines are read in, or the
 totals its page prints, change, a payment whose aggregate is declared
 otherwise, to the end of the chain (`reach-reads.ts`), in a report that
-pays another set of accounts its words print, by report-spec's
-`checkIbanCheckDigits` (`reach-accounts.ts`), a signing place that asks
+pays another set of accounts its words print, in its own language or
+any it declares, by report-spec's `checkIbanCheckDigits`
+(`reach-accounts.ts`), a signing place that asks
 another role, and a role whose places' effective conditions, or whose
 signing places' alone, are another set, for the model's proposed change
 0095 plans to refuse and say first, held by `reach.test.ts` and over

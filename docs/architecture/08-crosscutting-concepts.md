@@ -736,11 +736,13 @@ every QR code put in, taken away, given other content or another
 effective condition, since report-spec does not refuse a payment's
 payload in one and no list of what a scanner pays from is complete
 ([§11.2](11-risks-and-debt.md)); and, in a report that carries a payment
-part, an e-invoice or an EPC QR code, another set of accounts its
-literal words print, each a token that passes report-spec's
-`checkIbanCheckDigits` (`reach-accounts.ts`). A payment is reached
-through what it reads as well: an aggregate any of those reads, to the
-end of the chain, declared otherwise, and every payment that asks for
+part, an e-invoice, an EPC QR code or a QR code, another set of
+accounts its literal words print, in its own words or in a language it
+declares, written by report-spec's `writtenIn` as `reportIn` writes it,
+each a token that passes report-spec's `checkIbanCheckDigits`
+(`reach-accounts.ts`). A payment is reached through what it reads as
+well: an aggregate any of those reads, to the end of the chain, declared
+otherwise, and every payment that asks for
 the e-invoice's totals wherever the e-invoice is reached
 (`reach-reads.ts`). Of a signature, it names a signing place that asks
 another role, which a host maps to a person (0071), and a role whose

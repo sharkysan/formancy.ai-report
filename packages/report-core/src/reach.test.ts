@@ -10,6 +10,7 @@ import { updatePaymentPart } from './commands/payment-part.js'
 import { describedCommand, PART_COMMANDS } from './commands/registry.js'
 import type { CommandDescriptor, CommandName } from './commands/registry.js'
 import { setSort, updateColumn } from './commands/table.js'
+import { addLanguage, removeLanguage } from './commands/translations.js'
 import { validLocations } from './locations.js'
 import { EPC_MEMBERS, reachChanges } from './reach.js'
 import type { EpcTerm, Reach } from './reach.js'
@@ -605,12 +606,71 @@ describe('an account the words print', () => {
     for (const [name, after] of Object.entries(afters)) expect(reachChanges(PRINTING, after), name).toEqual([])
   })
 
+  /** The sample without its QR-bill and its EPC QR code: a report whose one code is the plain QR code `order-code`. */
+  const CODED = (() => {
+    const { paymentPart: _bill, ...billless } = SAMPLE
+    return valid(removeComponent(billless, CODE))
+  })()
+
+  // A plain QR code may pay as surely as an EPC QR code: the account the
+  // words print beside it is the one whoever pays from the page pays into.
+  test('names an account printed otherwise in a report whose one code is a plain QR code', () => {
+    const coded = printed(CODED, said('IBAN CH93 0076 2011 6238 5295 7'))
+    expect(reachChanges(coded, valid(updateComponent(coded, PAID, 'text', { content: said('IBAN DE89 3704 0044 0532 0130 00') })))).toEqual(ACCOUNT)
+  })
+
   // A report that neither pays nor is paid prints an account as it prints
   // any other words: a quotation's bank details are the page's.
-  test('names nothing for an account printed in a report with no payment part, e-invoice or EPC QR code', () => {
-    const { paymentPart: _bill, ...billless } = SAMPLE
-    const unpaid = valid(removeComponent(billless, CODE))
+  test('names nothing for an account printed in a report with no payment part, e-invoice or code', () => {
+    const unpaid = valid(removeComponent(CODED, QR))
     expect(reachChanges(unpaid, printed(unpaid, said('IBAN CH93 0076 2011 6238 5295 7')))).toEqual([])
+  })
+
+  const WORD = 'Zahlbar auf'
+  const OTHER = 'Zu zahlen auf'
+
+  /** The sample printing `Zahlbar auf` in its words, declaring French with `words`. */
+  const inFrench = (words: readonly { readonly word: string; readonly text: string }[]): ReportDefinition =>
+    valid({ ok: true, report: { ...printed(SAMPLE, said(WORD)), translations: [{ locale: 'fr-CH', words, expressions: [] }] } })
+
+  /** The sample whose French alone prints an account, for the word it prints. */
+  const TRANSLATED = inFrench([{ word: WORD, text: 'Payable sur FR76 3000 6000 0112 3456 7890 189' }])
+
+  /** `report` with its word `Zahlbar auf` written `Zu zahlen auf` instead. */
+  const reworded = (report: ReportDefinition): ReportDefinition => valid(updateComponent(report, PAID, 'text', { content: said(OTHER) }))
+
+  // A render in a language prints that language's words: an account only
+  // its translation prints is an account a reader in that language pays
+  // into. A source word edited so that its translation no longer applies,
+  // or another does, prints another in that language, with the report's
+  // own words holding none.
+  test("names an account only a language prints, its word edited so that its translation no longer applies, or another's does", () => {
+    expect(reachChanges(TRANSLATED, reworded(TRANSLATED))).toEqual(ACCOUNT)
+    const another = inFrench([
+      { word: WORD, text: 'Payable sur FR76 3000 6000 0112 3456 7890 189' },
+      { word: OTHER, text: 'Payable sur DE89 3704 0044 0532 0130 00' },
+    ])
+    expect(reachChanges(another, reworded(another))).toEqual(ACCOUNT)
+  })
+
+  // A language added prints the report's words until they are translated,
+  // the accounts among them; one taken away prints nothing.
+  test('names a language added where the words print an account, and one taken away whose words print one', () => {
+    expect(reachChanges(PRINTING, valid(addLanguage(PRINTING, 'fr-CH')))).toEqual(ACCOUNT)
+    expect(reachChanges(TRANSLATED, valid(removeLanguage(TRANSLATED, 'fr-CH')))).toEqual(ACCOUNT)
+  })
+
+  // Where the translation that applies after the edit prints the account
+  // the one before did, every language prints what it printed, and a
+  // language added that prints no account adds none: named, no change
+  // could touch a translated invoice's words.
+  test('names nothing for a word edited so that another translation printing the same account applies, nor for a language added that prints none', () => {
+    const same = inFrench([
+      { word: WORD, text: 'Payable sur FR76 3000 6000 0112 3456 7890 189' },
+      { word: OTHER, text: 'Virement sur FR76 3000 6000 0112 3456 7890 189' },
+    ])
+    expect(reachChanges(same, reworded(same))).toEqual([])
+    expect(reachChanges(SAMPLE, valid(addLanguage(SAMPLE, 'fr-CH')))).toEqual([])
   })
 })
 

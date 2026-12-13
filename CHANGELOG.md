@@ -28,10 +28,12 @@ column's value, the table's group or sort, or the locale its text is
 sorted in -- and for a total its page prints otherwise, again, nowhere
 or on another condition; a payment where an aggregate it reads, to the
 end of the chain, is declared otherwise; and, in a report that carries
-a payment part, an e-invoice or an EPC QR code, another set of accounts
-the components' words print, each a token that passes the IBAN check
-digits, so that `IBAN: ` followed by another account where an invoice
-prints its own is named. And it names a signing place that asks another
+a payment part, an e-invoice, an EPC QR code or a QR code, another set
+of accounts the components' words print, in the report's own language
+or any it declares, each a token that passes the IBAN check digits, so
+that `IBAN: ` followed by another account where an invoice prints its
+own is named, and so is a word edited so that a language's translation
+printing an account no longer applies. And it names a signing place that asks another
 role, and a role, by its key, asked or asked to sign on another set of
 conditions: a condition put on its place, the place moved into a section
 that prints on one, its mark changed to a date, a role asked for the

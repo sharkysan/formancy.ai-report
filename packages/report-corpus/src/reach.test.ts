@@ -252,9 +252,13 @@ const sameKeys = (left: ReadonlySet<string> | undefined, right: ReadonlySet<stri
  * of this file's own: two letters, two digits and groups of up to four
  * letters or digits, one space between two, that pass report-spec's check
  * digits; each string read, and each list of runs with its literal runs
- * joined, a code's members aside.
+ * joined, a code's members aside. Given a language's words, `into`, each
+ * string a word of it translates, and each expression it translates, is
+ * read as that language prints it.
  */
-function accountsIn(report: ReportDefinition): ReadonlySet<string> {
+function accountsIn(report: ReportDefinition, into?: NonNullable<ReportDefinition['translations']>[number]): ReadonlySet<string> {
+  const words = new Map((into?.words ?? []).map(({ word, text }) => [word, text]))
+  const expressions = new Map((into?.expressions ?? []).map(({ cel, expression }) => [cel, expression.cel]))
   const found = new Set<string>()
   const read = (text: string): void => {
     for (const [match] of text.matchAll(/(?<![A-Za-z0-9])[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]{1,4}){3,8}/g)) {
@@ -262,17 +266,33 @@ function accountsIn(report: ReportDefinition): ReadonlySet<string> {
       if (checkIbanCheckDigits(compact).ok) found.add(compact)
     }
   }
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string') read(value)
+  const printed = (text: string, key: string): string => (key === 'cel' ? (expressions.get(text) ?? text) : (words.get(text) ?? text))
+  const walk = (value: unknown, key: string): void => {
+    if (typeof value === 'string') read(printed(value, key))
     if (typeof value !== 'object' || value === null) return
     const record = value as Record<string, unknown>
     if ((record.kind === 'epcQrCode' || record.kind === 'qrCode') && typeof record.id === 'string') return
     if (Array.isArray(value))
-      read(value.map((run: { kind?: unknown; text?: unknown }) => (run?.kind === 'text' && typeof run.text === 'string' ? run.text : '|')).join(''))
-    for (const member of Object.values(record)) walk(member)
+      read(
+        value
+          .map((run: { kind?: unknown; text?: unknown }) => (run?.kind === 'text' && typeof run.text === 'string' ? printed(run.text, 'text') : '|'))
+          .join(''),
+      )
+    for (const [name, member] of Object.entries(record)) walk(member, name)
   }
-  walk(report.regions)
+  walk(report.regions, '')
   return found
+}
+
+/** Each account each rendition of `report` prints, by its locale: the report's own words, and each language's. */
+function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlySet<string>> {
+  return new Map([[report.locale, accountsIn(report)], ...(report.translations ?? []).map((into) => [into.locale, accountsIn(report, into)] as const)])
+}
+
+/** Whether `before` and `after` print the same accounts in every rendition, one only either declares printing none in the other. */
+function samePrinted(before: ReportDefinition, after: ReportDefinition): boolean {
+  const [was, is] = [renditions(before), renditions(after)]
+  return [...new Set([...was.keys(), ...is.keys()])].every((locale) => sameKeys(was.get(locale) ?? new Set(), is.get(locale) ?? new Set()))
 }
 
 /** Of each component of an e-invoice that prints its totals, a code aside, the expressions that read them, by where each stands, and what keeps it from printing. */
@@ -300,8 +320,8 @@ function totalsPrinted(report: ReportDefinition): Readonly<Record<string, unknow
  * edit moves, puts in, takes away or changes components and leaves the
  * payment part, the e-invoice's block and the aggregates as they were: the
  * e-invoice where what its page prints of its totals changed, an account
- * the words print where a report that pays prints another set of them,
- * each EPC QR code taken away, asking for the e-invoice's totals where
+ * the words print where a report that pays prints another set of them in
+ * its own words or a language's, each EPC QR code taken away, asking for the e-invoice's totals where
  * those are reached, or printing under another condition, then each put
  * in; and each role asked, or asked to sign, under other conditions.
  */
@@ -310,8 +330,9 @@ function oracle(before: ReportDefinition, after: ReportDefinition): readonly Rea
   const invoice =
     (before.eInvoice !== undefined || after.eInvoice !== undefined) && JSON.stringify(totalsPrinted(before)) !== JSON.stringify(totalsPrinted(after))
   if (invoice) reached.push({ reaches: 'eInvoice' })
-  const pays = (report: ReportDefinition): boolean => report.paymentPart !== undefined || report.eInvoice !== undefined || codesIn(report.regions).length > 0
-  if ((pays(before) || pays(after)) && !sameKeys(accountsIn(before), accountsIn(after))) reached.push({ reaches: 'printedAccount' })
+  const pays = (report: ReportDefinition): boolean =>
+    report.paymentPart !== undefined || report.eInvoice !== undefined || codesIn(report.regions).length > 0 || holdsQrCode(report.regions)
+  if ((pays(before) || pays(after)) && !samePrinted(before, after)) reached.push({ reaches: 'printedAccount' })
   const [codesBefore, codesAfter] = [before, after].map(
     (report) => new Map(components(report).flatMap((found) => (found.component.kind === 'epcQrCode' ? [[found.component.id, found] as const] : []))),
   ) as [Map<string, Found>, Map<string, Found>]

@@ -4417,7 +4417,7 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` finds an account the words of a report that pays print only as a token that passes the IBAN check digits in literal text: not one read from a field or a parameter, which the format does not mark as an account, nor one split by a run that reads the data, assembled by an expression or written with other separators than single spaces.",
+          "says": "`reachChanges` finds an account the words of a report that pays print -- a report with a payment part, an e-invoice or either code -- in its own language and each it declares, only as a token that passes the IBAN check digits in literal text: not one read from a field or a parameter, which the format does not mark as an account, nor one split by a run that reads the data, assembled by an expression or written with other separators than single spaces.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
