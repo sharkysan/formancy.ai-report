@@ -13,15 +13,23 @@ import { memberPieces, PARAMETER_NAMES } from './reads.js'
 /** How the stand-in misplaces the mark it writes for `params.tail`: not at all, a mark written into a string as well, or one read left unmarked. */
 const misplacing = vi.hoisted((): { way: 'none' | 'extra' | 'left' } => ({ way: 'none' }))
 
+/** `source` with `inserted` put in at the first `at` and `taken` characters taken out there: one place alone, on purpose. */
+function spliced(source: string, at: string, inserted: string, taken: number): string {
+  const index = source.indexOf(at)
+  return index === -1 ? source : source.slice(0, index) + inserted + source.slice(index + taken)
+}
+
 vi.mock('@formancy/expressions', async (original) => {
   const actual = await original<typeof import('@formancy/expressions')>()
   return {
     ...actual,
     rewritePath: (source: string, from: string, to: string) => {
       if (from !== 'params.tail' || misplacing.way === 'none') return actual.rewritePath(source, from, to)
-      if (misplacing.way === 'left') return { ok: true, changed: true, source: source.replace(from, to) }
+      // The first read alone marked, the one after it left as written.
+      if (misplacing.way === 'left') return { ok: true, changed: true, source: spliced(source, from, to, from.length) }
+      // A mark written inside the first string, after its opening quote, besides the one at the read.
       const rewritten = actual.rewritePath(source, from, to)
-      return rewritten.ok ? { ...rewritten, source: rewritten.source.replace('"', `"${to}`) } : rewritten
+      return rewritten.ok ? { ...rewritten, source: spliced(rewritten.source, '"', `"${to}`, 1) } : rewritten
     },
   }
 })

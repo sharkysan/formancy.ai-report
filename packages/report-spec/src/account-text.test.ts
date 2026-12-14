@@ -212,13 +212,15 @@ describe('whether a text holds an account', () => {
   // never let through unasked. Each run of 11O1 repeated is read by the
   // table and none passes. The list `accountsIn` gives is never cut at
   // the bound, since a reader that hides the accounts a text holds must
-  // find the one after it.
+  // find the one after it. Under coverage on CI's runner the case took
+  // about seven seconds (14 December 2026), past vitest's five, so it is
+  // given thirty.
   test('is yes past its bound of runs read by the table, and the accounts a text holds are every one past it', () => {
     const runs = (share: number): string => '11O1'.repeat(Math.round((MAX_ACCOUNT_READINGS * share) / 4))
     expect(holdsAccount(runs(0.8))).toBe(false)
     expect(holdsAccount(runs(1.2))).toBe(true)
     expect(accountsIn(`${runs(1.2)} ${SPACED}`)).toEqual([ACCOUNT])
-  })
+  }, 30_000)
 })
 
 describe('the text an account is looked for in', () => {
