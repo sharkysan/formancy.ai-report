@@ -140,7 +140,9 @@ account, or that reads a parameter whose default holds one, in its own
 language or any it declares, put in, taken away, given other words,
 words reading an aggregate or a parameter declared otherwise or another
 effective condition, an account found leniently by report-spec's
-`holdsAccount`, a parameter's default read in its place, the question
+`holdsAccount`, a parameter's default and nothing read where the
+parser places each read, a read it cannot place and a text past
+`MAX_DEFAULT_CHARACTERS` held, the question
 answered yes past `MAX_ACCOUNT_READINGS` (`account-text.ts`,
 `latin-marked.ts`, `iban-lengths.ts`, `cel-literals.ts`,
 `reach-accounts.ts`), a signing place that asks another role, and a

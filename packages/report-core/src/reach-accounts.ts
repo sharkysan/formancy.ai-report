@@ -17,11 +17,17 @@
  * they print as one text, and what an expression's literals write
  * (`celLiteralText`), its conditions' and its style rules' among them.
  * The runtime prints a parameter's default where a host supplies none
- * (report-runtime's `parameters.ts`), so a run that prints a parameter
- * is read as its default, and so is an expression's read of one, in its
- * place: once with the defaults of the report before, once with those of
- * the report after, so that an account a literal begins and a default
- * ends is read whole in either. And a component holds one where it
+ * (report-runtime's `parameters.ts`), and nothing where a host supplies
+ * an empty value, so a run that prints a parameter is read as nothing,
+ * as its default in the report before and as its default in the report
+ * after, each once, and so is an expression's read of one, in the place
+ * the parser gives it: an account a literal begins and a default ends,
+ * and one written about a default, are each read whole in one reading.
+ * A read that names no one parameter, or one the parser's splice does
+ * not place, may print any default there, so its text holds an account
+ * wherever any parameter has a default that prints; and so does a text
+ * that would write more than `MAX_DEFAULT_CHARACTERS` of defaults into
+ * one reading of a report, unread. And a component holds one where it
  * reads a parameter, by a run, a currency or an expression, whose
  * default holds one in the report before or after. Not a code's
  * members, which `reach.ts` compares as the code's own.
@@ -43,9 +49,10 @@
  * keeping its effective condition, it is not reached; nor is a component
  * that holds no account, whatever changes.
  */
-import { celLiteralText, declaredLocales, holdsAccount, walkComponents, writtenIn } from '@formancy/report-spec'
+import { celLiteralText, declaredLocales, holdsAccount, MAX_REPORT_BYTES, walkComponents, writtenIn } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
-import { expressionReads, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
+import { expressionReads, memberPieces, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
+import type { MemberPieces } from './expressions/reads.js'
 import type { Held, Placed } from './reach-held.js'
 import type { ReadChanges } from './reach-reads.js'
 import { same } from './same.js'
@@ -79,10 +86,15 @@ export function accountChanges(
   is: Held,
   { through }: ReadChanges,
 ): readonly { readonly id: string; readonly change: AccountChange }[] {
-  const paying = payingParameters(before, after)
-  const [defaultsBefore, defaultsAfter] = [defaultsOf(before), defaultsOf(after)]
-  const printed = same([...defaultsBefore], [...defaultsAfter]) ? [defaultsAfter] : [defaultsBefore, defaultsAfter]
-  const [then, now] = [renditions(before, paying, printed), renditions(after, paying, printed)]
+  const ways = [new Map<string, string>(), defaultsOf(before), defaultsOf(after)]
+  const reader: Reader = {
+    paying: payingParameters(before, after),
+    ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
+    unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
+    pieces: new Map(),
+    held: new Map(),
+  }
+  const [then, now] = [renditions(before, reader), renditions(after, reader)]
   const holding = new Set([...holders(then), ...holders(now)])
   const locales = [...new Set([...then.keys(), ...now.keys()])]
   const [placedBefore, placedAfter] = [byId(was), byId(is)]
@@ -125,21 +137,68 @@ function defaultsOf(report: ReportDefinition): ReadonlyMap<string, string> {
   return new Map(report.parameters.flatMap(({ id, default: value }) => (typeof value === 'string' ? [[id, value] as const] : [])))
 }
 
+/**
+ * How many characters of parameters' defaults one reading of a report
+ * writes into its texts, every rendition together, before each text that
+ * would write more is taken for one that holds an account, unread: four
+ * times `MAX_REPORT_BYTES`. A report prints a default wherever it reads
+ * its parameter, so a default read over and over, by many runs or by an
+ * expression that reads it many times, would otherwise make a text far
+ * longer than the report, read in full. No starter or fixture of the
+ * corpus declares a default, so none spends any, measured on 14 December
+ * 2026 (0095).
+ */
+export const MAX_DEFAULT_CHARACTERS = 4 * MAX_REPORT_BYTES
+
+/** One reading of a report's texts: each parameter's default by its id, or none, and how many characters of defaults it may still write. */
+interface Printing {
+  readonly defaults: ReadonlyMap<string, string>
+  left: number
+}
+
+/**
+ * What a report's texts are read with: the parameters whose default
+ * holds an account; each way its parameters print -- none, as a host's
+ * empty value prints, and the defaults of the report before and after,
+ * each once; whether a read that names no one parameter, or that the
+ * parser's splice does not place, holds an account, as it does where
+ * any parameter has a default that prints; and each expression's
+ * pieces, and whether each text read holds an account, kept for both
+ * reports, so that a text a language leaves as the report's own, or that
+ * reads as one of its runs alone, is read once.
+ */
+interface Reader {
+  readonly paying: ReadonlySet<string>
+  readonly ways: readonly ReadonlyMap<string, string>[]
+  readonly unplaced: boolean
+  readonly pieces: Map<string, MemberPieces | undefined>
+  readonly held: Map<string, boolean>
+}
+
+/** Whether `text` holds an account, by `holdsAccount`, asked once of each text `reader` reads. */
+function holds(reader: Reader, text: string): boolean {
+  let held = reader.held.get(text)
+  if (held === undefined) {
+    held = holdsAccount(text)
+    reader.held.set(text, held)
+  }
+  return held
+}
+
 /** The key of a report's own words among its renditions: not its locale, which another may set without a word changing. */
 const OWN = ''
 
-/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, with the parameters `paying` and each of `printed`'s defaults. */
-function renditions(
-  report: ReportDefinition,
-  paying: ReadonlySet<string>,
-  printed: readonly ReadonlyMap<string, string>[],
-): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, by `reader`, each of its ways a reading of the report with `MAX_DEFAULT_CHARACTERS` of its own. */
+function renditions(report: ReportDefinition, reader: Reader): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+  const printings = reader.ways.map((defaults): Printing => ({ defaults, left: MAX_DEFAULT_CHARACTERS }))
   return new Map(
     declaredLocales(report).map((locale) => {
       const written = writtenIn(report, locale)
       const all = [...walkComponents(written)].map(({ component }) => component)
       const nested: ReadonlySet<unknown> = new Set(all)
-      const read = all.filter((component) => !CODES.has(component.kind)).map((component) => [component.id, readOf(component, nested, paying, printed)] as const)
+      const read = all
+        .filter((component) => !CODES.has(component.kind))
+        .map((component) => [component.id, readOf(component, nested, reader, printings)] as const)
       return [locale === report.locale ? OWN : locale, new Map(read)]
     }),
   )
@@ -147,26 +206,31 @@ function renditions(
 
 /**
  * `component`'s words, the members they are, and whether it holds an
- * account, in a text, each parameter it prints read as its default in
- * any of `printed`, or by reading a parameter of `paying`: a walk of
+ * account, in a text read in each of `printings`, or by reading a
+ * parameter of `reader`'s `paying`: a walk of
  * its own members, never of a component it holds, which is read on its
  * own. A component is known among `nested`, the report's components, by
  * its identity, never by its members' shape: an object that carries a
  * kind and an id and is no component -- none does today, and a member
  * added to the format might -- is read as the component's own.
  */
-function readOf(component: Component, nested: ReadonlySet<unknown>, paying: ReadonlySet<string>, printed: readonly ReadonlyMap<string, string>[]): Reading {
+function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Reader, printings: readonly Printing[]): Reading {
   const words: Record<string, string> = {}
   let account = false
   const look = (text: string): void => {
-    if (!account) account = holdsAccount(text)
+    if (!account) account = holds(reader, text)
   }
-  /** A text that prints a parameter, read with each of `printed`'s defaults. */
-  const lookPrinting = (text: (defaults: ReadonlyMap<string, string>) => string): void => {
-    for (const defaults of printed) look(text(defaults))
+  /** A text that may print a parameter, read in each of `printings`; one that cannot be read in one holds an account. */
+  const lookPrinting = (text: (printing: Printing) => string | undefined): void => {
+    for (const printing of printings) {
+      if (account) return
+      const read = text(printing)
+      account = read === undefined || holds(reader, read)
+    }
   }
   /** Whether `record` is a run or a currency that names a parameter of `paying`, or an expression that reads one. */
   const pays = (record: Readonly<Record<string, unknown>>): boolean => {
+    const { paying } = reader
     if (paying.size === 0) return false
     if (record.kind === 'parameter' && typeof record.parameter === 'string') return paying.has(record.parameter)
     if (typeof record.cel !== 'string') return false
@@ -183,9 +247,9 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, paying: Read
     if (typeof value !== 'object' || value === null) return compared ? value : undefined
     const record = value as Readonly<Record<string, unknown>>
     if (value !== component && nested.has(value)) return undefined
-    if (Array.isArray(value)) lookPrinting((defaults) => value.map((run) => literalOf(run, defaults)).join(''))
+    if (Array.isArray(value)) lookPrinting((printing) => runsText(value, printing, reader))
     const { cel } = record
-    if (typeof cel === 'string') lookPrinting((defaults) => literalText(cel, defaults))
+    if (typeof cel === 'string') lookPrinting((printing) => expressionText(cel, printing, reader))
     if (!account && pays(record)) account = true
     const members = Object.entries(record).map(
       ([name, member]) => [name, walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))] as const,
@@ -196,32 +260,61 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, paying: Read
   return { words, own, account }
 }
 
-/** What a run prints of its own, with `defaults`: a literal run's text, a parameter run's default, and what an expression run's literals write; nothing for a run that reads any other value. */
-function literalOf(value: unknown, defaults: ReadonlyMap<string, string>): string {
-  if (typeof value !== 'object' || value === null) return ''
-  const run = value as Readonly<Record<string, unknown>>
-  if (run.kind === 'text' && typeof run.text === 'string') return run.text
-  if (run.kind === 'parameter' && typeof run.parameter === 'string') return defaults.get(run.parameter) ?? ''
-  const expression = run.kind === 'expression' ? (run.expression as Readonly<Record<string, unknown>> | undefined) : undefined
-  return typeof expression?.cel === 'string' ? literalText(expression.cel, defaults) : ''
+/**
+ * What a list of runs prints of its own in `printing`: each literal run's
+ * text, each parameter run's default, and what each expression run
+ * prints of its own, joined; nothing for a run that reads any other
+ * value. Undefined where a run cannot be read.
+ */
+function runsText(runs: readonly unknown[], printing: Printing, reader: Reader): string | undefined {
+  let text = ''
+  for (const value of runs) {
+    if (typeof value !== 'object' || value === null) continue
+    const run = value as Readonly<Record<string, unknown>>
+    const expression = run.kind === 'expression' ? (run.expression as Readonly<Record<string, unknown>> | undefined) : undefined
+    const printed =
+      run.kind === 'text' && typeof run.text === 'string'
+        ? run.text
+        : run.kind === 'parameter' && typeof run.parameter === 'string'
+          ? spent(printing, run.parameter)
+          : typeof expression?.cel === 'string'
+            ? expressionText(expression.cel, printing, reader)
+            : ''
+    if (printed === undefined) return undefined
+    text += printed
+  }
+  return text
 }
 
 /**
- * What `cel` prints of its own, with `defaults`: its literals, and each
- * parameter it reads as its default, in its place where the source
- * reads it as `params.<id>`, and after them, in the order the report
- * declares them, each it reads otherwise -- by a key, or the whole map
- * -- which no walk of its literals places.
+ * What `cel` prints of its own in `printing`: its literals, each read of
+ * a parameter as its default where the source reads it, as the parser
+ * places it (`memberPieces`). Where a read names no one parameter, or the
+ * parser's splice does not place it, the text is unread: undefined where
+ * any parameter has a default that prints, which it may print there, and
+ * its literals alone where none has. Undefined, too, where a default
+ * would spend more than `printing` has left.
  */
-function literalText(cel: string, defaults: ReadonlyMap<string, string>): string {
-  if (defaults.size === 0 || !PARAMETER_NAMES.some((name) => cel.includes(name))) return celLiteralText(cel)
-  const placed = new Set<string>()
-  const text = celLiteralText(cel, (name, member) => {
-    const value = PARAMETER_NAMES.includes(name) ? defaults.get(member) : undefined
-    if (value !== undefined) placed.add(member)
-    return value
-  })
-  const read = expressionReads([cel])
-  const rest = [...defaults].filter(([id]) => !placed.has(id) && readsMember(read, PARAMETER_NAMES, id))
-  return text + rest.map(([, value]) => value).join('')
+function expressionText(cel: string, printing: Printing, reader: Reader): string | undefined {
+  if (!reader.pieces.has(cel)) reader.pieces.set(cel, memberPieces(cel, PARAMETER_NAMES))
+  const placed = reader.pieces.get(cel)
+  if (placed === undefined) return reader.unplaced ? undefined : celLiteralText(cel)
+  let text = celLiteralText(placed.pieces[0] as string)
+  for (const [index, member] of placed.members.entries()) {
+    const value = spent(printing, member)
+    if (value === undefined) return undefined
+    text += value + celLiteralText(placed.pieces[index + 1] as string)
+  }
+  return text
+}
+
+/** The default of the parameter `id` in `printing`, or none, its characters spent; undefined, and nothing left, where it holds more than are. */
+function spent(printing: Printing, id: string): string | undefined {
+  const value = printing.defaults.get(id) ?? ''
+  if (value.length > printing.left) {
+    printing.left = 0
+    return undefined
+  }
+  printing.left -= value.length
+  return value
 }

@@ -7,9 +7,10 @@
  * expression reads. An expression that does not parse reads nothing it
  * can be credited with; its own diagnostic says why.
  */
-import { parse, referencedPaths } from '@formancy/expressions'
+import { parse, referencedPaths, rewritePath } from '@formancy/expressions'
 import type { DatasetRole } from '@formancy/report-spec'
 import { pathParts } from './compile-site.js'
+import { markFor } from './spans.js'
 
 /** The name an expression reads each dataset's fields under: `header.<id>`, `row.<id>`. */
 export const READ_AS: { readonly [R in DatasetRole]: 'header' | 'row' } = { header: 'header', detail: 'row' }
@@ -46,6 +47,51 @@ export function expressionReads(cels: Iterable<string>): Reads {
     }
   }
   return reads
+}
+
+/** An expression's source cut at each read of a member: the source between the reads, one piece more than there are reads, and the member each read names, in the order the source reads them. */
+export interface MemberPieces {
+  readonly pieces: readonly string[]
+  readonly members: readonly string[]
+}
+
+/**
+ * `source` cut at each read of a member of any of `names`, by the
+ * parser's own spans: each member's reads spliced by `rewritePath` to a
+ * mark of its own, the mark, the member's number and the mark again,
+ * which no character of the source holds, and the result cut at the
+ * marks. So a read written with a key, an escape, a comment or white
+ * space inside it is placed where the source reads it, and a member of
+ * another name's member, or a name a comprehension binds, is no read.
+ * Undefined where `source` reads one of `names` whole -- by itself, or
+ * by a key that is a value -- which may read any member, or where the
+ * splice does not place a read the parser names, `(params).tail` among
+ * them. A source that does not parse reads nothing, and is one piece,
+ * as is one that does not spell any of `names`, which no read can name
+ * otherwise.
+ */
+export function memberPieces(source: string, names: readonly string[]): MemberPieces | undefined {
+  const parsed = names.some((name) => source.includes(name)) ? parse(source) : undefined
+  if (parsed?.ok !== true) return { pieces: [source], members: [] }
+  const read: { readonly path: string; readonly member: string }[] = []
+  for (const path of referencedPaths(parsed.ast)) {
+    const { name, member, rest } = pathParts(path)
+    if (!names.includes(name)) continue
+    if (member === undefined && rest === '') return undefined
+    if (member !== undefined && !read.some((known) => known.path === `${name}.${member}`)) read.push({ path: `${name}.${member}`, member })
+  }
+  const mark = markFor(source)
+  let spliced = source
+  for (const [index, { path }] of read.entries()) {
+    const rewritten = rewritePath(spliced, path, `${mark}${String(index)}${mark}`)
+    if (!rewritten.ok || !rewritten.changed) return undefined
+    spliced = rewritten.source
+  }
+  const cut = spliced.split(new RegExp(`${mark}(\\d+)${mark}`))
+  return {
+    pieces: cut.filter((_, index) => index % 2 === 0),
+    members: cut.filter((_, index) => index % 2 === 1).map((index) => (read[Number(index)] as { readonly member: string }).member),
+  }
 }
 
 /** Whether `reads` read `id` under any of `names`: by its id, or by reading the name whole. */

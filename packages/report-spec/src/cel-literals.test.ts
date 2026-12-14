@@ -50,20 +50,6 @@ describe('the text of a CEL source by its literals', () => {
     expect(celLiteralText(`// it's the account\n"DE89" + 'it${BACKSLASH}'s'`)).toBe("DE89it's")
   })
 
-  // report-core reads a parameter an expression prints as its default
-  // where it looks for an account (0095): written where the source
-  // reads it, an account a literal begins and the default ends is read
-  // whole, by a dot or by its key; and a member of a member, or a name
-  // read by a key that is no literal, is no member read of a name, and
-  // writes nothing.
-  test('writes what a member read prints in its place, where asked, and nothing for a name read otherwise', () => {
-    const tail = (name: string, member: string): string | undefined => (name === 'params' && member === 'tail' ? '5295 7' : undefined)
-    expect(celLiteralText('"IBAN CH93 0076 2011 6238 " + params.tail + "!"', tail)).toBe('IBAN CH93 0076 2011 6238 5295 7!')
-    expect(celLiteralText('params . tail + row.tail + a.params.tail + a.b.params.tail + f().params.tail + size(params.tail)', tail)).toBe('5295 75295 7')
-    expect(celLiteralText(`"IBAN " + params["tail"] + params [ 'tail' ] + params[key]`, tail)).toBe('IBAN 5295 75295 7')
-    expect(celLiteralText('"IBAN " + params.tail')).toBe('IBAN ')
-  })
-
   // An escape CEL refuses, or one past the last code point, prints
   // nothing: the compiler refuses the expression before it prints.
   test('writes nothing for an escape CEL refuses or one past the last code point', () => {

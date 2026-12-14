@@ -47,8 +47,13 @@ a group read past, and a component that merely looks like it holds one
 -- a sender's line, a street, a town and a VAT number such as
 DE123456789 run together, may be read as one -- is held too, as is one
 that reads a parameter whose default holds an account, and one whose
-words begin an account a parameter's default ends, the default read in
-its place, since the runtime prints it there; it is reached, too, where an
+words hold an account where a parameter prints its default or nothing,
+as the runtime prints it where your application supplies none or an
+empty value, each read of it where the expression's parser places it;
+one that reads the parameters by a key from its data, or whole, is held
+wherever any parameter has a default, and one that would print more
+defaults than four times the size a report may be is held unread, since
+a default read many times makes a text far longer than the report; it is reached, too, where an
 aggregate or a parameter its words read is declared otherwise. And it
 names a signing place that asks another role, and a role, by its key,
 asked or asked to sign on another set of conditions -- a condition put
@@ -65,8 +70,7 @@ past `MAX_ACCOUNT_READINGS` runs read by its table of remainders, since a
 text written to have nearly every run read so took seconds at a
 report's size bound, with
 `ibanLength`, the length of each country's IBANs, `celLiteralText`, what
-an expression's literals print, and, where asked, what each member it
-reads prints in its place, and `escapedPoints`, an expression's
+an expression's literals print, and `escapedPoints`, an expression's
 escapes, which `@formancy/report-ai` now reads from there; and
 `REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
 page footer are left off, which `@formancy/report-runtime` hands on and

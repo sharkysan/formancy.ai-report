@@ -1097,12 +1097,14 @@ and a host's face may draw others alike. A space is read as none where
 each of Roboto's faces draws it narrower than its own, held to their
 advance widths by a test, and so are the narrow no-break and the medium
 mathematical space, which Roboto does not draw; a host's face may draw
-another space narrower, or one of these as wide. A parameter's default
-a text prints is read in its place where a run prints it or an
-expression reads it by its member or its key; one an expression reads
-whole is read after its literals, every default in the order the report
-declares them, so an account a literal begins and such a default ends
-is read apart where another default stands between. A page region is read by the
+another space narrower, or one of these as wide. A parameter a text
+prints is read as its default and as the empty value a host may supply,
+where the compiler's parser places each read of it; a read that names
+no one parameter, by a key its data gives or the parameters whole, or
+one the parser's splice does not place, makes its text hold an account
+wherever any parameter has a default, whatever it holds; and a date's,
+a decimal's or an integer's default is read as written, not as its
+format prints it. A page region is read by the
 pages report-spec's rule leaves it off, never by the pages a report
 runs to: a component that holds an account in the page footer of a
 report paid by a QR-bill prints on no page of a report of one page, and
@@ -1134,6 +1136,30 @@ written is taken for one that holds an account, whatever it holds, and
 its component's words are a person's to change. `accountsIn`, which a
 reader that hides the accounts a text holds will take whole, has no
 bound, and such a text costs it seconds.
+
+A text that prints a parameter is read with each default where the
+parser places its read, so a default read many times makes a text far
+longer than the report: one expression `MAX_EXPRESSION_LENGTH` allows
+may read a default of two hundred characters, the most a default holds,
+over a hundred times. Each reading of a
+report, with the defaults before and with those after, writes at most
+`MAX_DEFAULT_CHARACTERS`, four times `MAX_REPORT_BYTES`, of defaults
+into its texts, and a text that would write more is taken for one that
+holds an account, unread; each text is asked once a comparison,
+however many languages or readings print it. No starter or fixture of
+the corpus declares a default, so none spends any of it, measured on
+14 December 2026. On the same machine and day, `reachChanges` took
+about one and a half seconds over a report at its size bound of
+twenty-six texts of ten thousand characters, `11O1` repeated, compared
+with itself, in one language, two or three alike; about three and a
+third over a report of thirty-one texts, each another, each reading a
+default of two hundred characters, `11O1` repeated, 84 times, so that
+a reading spends nearly all its budget; and about thirteen where the
+report after printed each of those texts otherwise and gave the
+default another such value, each of the four readings that write a
+default spending its budget on texts no other reads. With `DE89 `
+repeated, the same two comparisons took under half a second and about
+one and a half.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 

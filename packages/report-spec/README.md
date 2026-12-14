@@ -341,9 +341,7 @@ have nearly every run read so costs it a fraction of a second, where
 `accountsIn` takes seconds over it and gives every account all the same.
 `celLiteralText(cel)` is what an expression's literals print, its escapes
 decoded by `escapedPoints`, the one reading of a CEL escape, which
-report-ai holds a model's text by too (0085); `celLiteralText(cel,
-member)` writes, in the place of each member a name is read by,
-`params.tail` or `params["tail"]`, what `member` says it prints.
+report-ai holds a model's text by too (0085).
 
 ```ts
 import { accountsIn, celLiteralText, holdsAccount } from '@formancy/report-spec'
@@ -357,8 +355,6 @@ accountsIn('NL44 RAB\u200a0 0123 4567 89') // a hair space, read as none: ['NL44
 accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH9300762011623852957']
 holdsAccount('Rechnung 2026-0042 vom 12.03.2026') // false
 celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
-celLiteralText('"CH93 0076 2011 6238 " + params.tail', (name, member) => (name === 'params' && member === 'tail' ? '5295 7' : undefined))
-// 'CH93 0076 2011 6238 5295 7'
 ```
 
 report-core takes a component whose words hold one for a component that
@@ -381,8 +377,9 @@ wide as a space, among what parts it from what
 would call for it; one written with a Latin letter for a digit other
 than O, I and L, or with a vertical bar for a 1, which separates in real
 text; one an expression computes, or reads from a field or from a
-parameter's value a host supplies -- report-core reads a parameter's
-default in its place; and one split between two of a component's texts,
+parameter's value a host supplies -- report-core reads each read of a
+parameter as its default and as nothing, where its parser places it;
+and one split between two of a component's texts,
 between two components, or printed by an image.
 
 ## An e-invoice

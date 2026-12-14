@@ -99,9 +99,18 @@
     account or one that holds none, or from one that held none, as its
     words; a text that holds an account a literal begins and a
     parameter's default ends, printed by a run or by an expression that
-    reads it by its member, by its key or whole, that default changed to
-    another account, to none or from none, as its words, and nothing for
-    a text such a default ends in no account; a text that prints a
+    reads it by its member, by its key, by a key an escape spells or
+    across a comment, or one a default stands inside, that default
+    changed to another account, to none or from none, as its words, and
+    nothing for a text such a default ends in no account or that reads
+    a member of another name's member; a text that holds an account
+    written about a parameter, by a run or an expression, whatever its
+    default, put in; a text that reads the parameters by a key its data
+    gives, whole or through parentheses, beside an account a literal
+    begins and a default ends, or beside other literals, as its words
+    wherever any parameter has a default, and nothing where none has; a
+    text that would write more defaults than a reading of its report may,
+    put in, and nothing for one that writes as many as it may; a text that prints a
     default that holds an account against a word, which reads its last
     group as letters, by a run or an expression, or as an amount's
     currency, that default changed to another or to none, as its
@@ -169,10 +178,15 @@
     surrogates so that a second reading changes nothing;
     `src/cel-literals.test.ts` reads every escape CEL decodes, joins the
     literals, reads a number outside a string and a name, passes over a
-    comment and an escaped quote, writes nothing for an escape CEL
-    refuses, and, asked, writes what a member read prints in its place,
-    by a dot or by its key, and nothing for a member of a member or a
-    key that is no literal; `src/iban-lengths.test.ts` holds each length outside SEPA to
+    comment and an escaped quote, and writes nothing for an escape CEL
+    refuses; report-core's `src/expressions/reads.test.ts` places a
+    parameter's read where the parser reads it, by its member, by its
+    key, by a key an escape spells, across a comment and with a member
+    of its own, every read of every parameter in order, none in a
+    member of another name's member, a comprehension's own name, a key
+    that is no name or a source that does not parse, and nothing where
+    a source reads the parameters by a key its data gives, whole or
+    through parentheses; `src/iban-lengths.test.ts` holds each length outside SEPA to
     an example account of that country whose check digits pass, but
     Honduras's, and to no country of SEPA; and `src/page-left-off.test.ts`
     holds `pageLeftOff` to page 1's own header and the QR-bill's slip.
@@ -403,6 +417,41 @@
     | a parameter's run not read as its default | — | fails | not run |
     | an expression's parameter not read as its default in its place | — | fails | not run |
     | an expression's parameters read whole not read as their defaults | — | fails | not run |
+    | the report after's defaults alone | — | fails | not run |
+    | the report before's defaults alone | — | fails | not run |
+    | runs not joined | — | fails | not run |
+    | an expression's literals not read | — | fails | not run |
+    | an expression run dropped from the join | — | fails | not run |
+    | a parameter's default not read as an account | — | fails | not run |
+    | a parameter's run not read as an account | — | fails | not run |
+    | an expression's paying parameter not read as an account | — | fails | not run |
+    | a parameter's default read in the report after alone | — | fails | not run |
+    | languages not read | — | fails | not run |
+    | the report's own words keyed by its locale | — | fails | not run |
+
+    Watched failing on 14 December 2026, after the eighth review, the
+    same way: each fault below put in alone -- one for each rule the
+    eighth review added, the three readings, the parser's places, a read
+    it cannot place failing closed, the budget and each text asked once,
+    and each of report-core's earlier faults whose code the eighth
+    changed -- and the suites that hold it run as above, report-core's
+    `src/expressions/reads.test.ts` beside its reach suite, report-corpus's
+    where report-core's passed. Every fault fails report-core's suites.
+    The seventh review's member faults in report-spec are gone with the
+    member reading, which report-core's parser does now.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | the empty reading dropped | — | fails | not run |
+    | an unplaceable read appended after the literals | — | fails | not run |
+    | a read naming no one parameter not failing closed | — | fails | not run |
+    | a placed read appended after the next literal | — | fails | not run |
+    | the budget not counted | — | fails | not run |
+    | a read the parser names whole taken for no read | — | fails | not run |
+    | a read the splice does not place taken for no read | — | fails | not run |
+    | every text answered as the first one asked | — | fails | not run |
+    | a parameter's run not read as its default | — | fails | not run |
+    | an expression's parameter not read as its default in its place | — | fails | not run |
     | the report after's defaults alone | — | fails | not run |
     | the report before's defaults alone | — | fails | not run |
     | runs not joined | — | fails | not run |
@@ -783,12 +832,25 @@ it left:
      literals are read by `celLiteralText`, its escapes by
      `escapedPoints`, the reading report-ai holds a model's text by.
      The runtime prints a parameter's default where the host supplies
-     none, so a parameter a text prints is read as its default, in its
-     place where a run prints it or an expression reads it by its member
-     or its key, and after the expression's literals, every default in
-     the order the report declares them, where it reads them whole --
-     once with the defaults of the report before and once with those of
-     the report after. A component that reads a parameter whose default
+     none, and nothing where it supplies an empty value, so a text that
+     prints a parameter is read three ways, each once: with every
+     parameter printing nothing, with the defaults of the report before
+     and with those of the report after, each read of a parameter where
+     the parser places it, cut at the spans the compiler's own parser
+     gives (`memberPieces`), by its member or its key, an escaped key and
+     a comment between among them. A read that names no one parameter --
+     by a key its data gives, the parameters whole, or one the parser's
+     splice does not place, through parentheses -- may print any default
+     there, so its text holds an account wherever any parameter of either
+     report has a default other than an empty one, whatever it holds, and
+     is read as its literals where none has. Each reading of a report
+     writes at most `MAX_DEFAULT_CHARACTERS`, four times
+     `MAX_REPORT_BYTES`, of defaults into its texts, every component in
+     every language together, and a text that would write more holds an
+     account, unread;
+     each text is asked once a comparison, however many languages or
+     readings print it ([§11.2](../architecture/11-risks-and-debt.md)).
+     A component that reads a parameter whose default
      holds an account, in the report before or after, holds one too,
      whatever it prints the default in. Where what those members
      read is defined otherwise -- an aggregate or a parameter a ternary
@@ -1052,10 +1114,17 @@ is then refused any edit to it; a language put in or taken away by a
 person reaches it too. A text that has the detector read more runs by
 its table than `MAX_ACCOUNT_READINGS` is taken for one that holds an
 account, whatever it holds, so that the question stays bounded; no
-starter's or fixture's text comes within a tenth of it. A default an
-expression reads whole is read after its literals, every default in
-the report's order, so an account a literal begins and that default
-ends is read apart from it where another default stands between.
+starter's or fixture's text comes within a tenth of it. A text that
+reads the parameters by a key its data gives, or whole, or in a way the
+parser's splice does not place, holds an account wherever any parameter
+has a default, whatever it holds, and so does a text that would write
+more than `MAX_DEFAULT_CHARACTERS` of defaults into one reading of its
+report; no starter or fixture reads a parameter so or declares a
+default, measured on 14 December 2026. A date's, a decimal's or an
+integer's default is read as written, not as its format prints it, so
+an account a format's digits would end is not found. A report written
+to spend every reading's budget costs the comparison seconds
+([§11.2](../architecture/11-risks-and-debt.md)).
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one

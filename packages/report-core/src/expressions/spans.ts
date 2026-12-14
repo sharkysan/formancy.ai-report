@@ -24,7 +24,7 @@ const RESERVED = new Set(['as', 'if', 'in'])
  * the mark finds each one. A source of at most 1,024 characters has fewer
  * pairs than there are, so there is always one.
  */
-function markFor(source: string): string {
+export function markFor(source: string): string {
   for (const letter of LETTERS) if (!source.includes(letter)) return letter
   for (const first of LETTERS) {
     for (const second of LETTERS) {
