@@ -1104,7 +1104,17 @@ no one parameter, by a key its data gives or the parameters whole, or
 one the parser's splice does not place, makes its text hold an account
 wherever any parameter has a default, whatever it holds; and a date's,
 a decimal's or an integer's default is read as written, not as its
-format prints it. A page region is read by the
+format prints it. An expression's literals stand for what it prints
+only where report-spec's `celPrinting` says it prints them joined: a
+text that prints an expression that chooses among them holds an
+account wherever it holds a digit, and one that prints what a call but
+`string()` computes holds one, unread, so a table that prints a VAT
+row's rounded amount, or a grouped table whose heading compares a count
+with 1, is a person's to change where it holds no account -- sixteen
+components of the corpus's report definitions, measured on 14 December
+2026. A cell that prints a number and nothing beside it holds no
+account, which the compiler's type of its expression could tell, and
+nothing reads it yet. A page region is read by the
 pages report-spec's rule leaves it off, never by the pages a report
 runs to: a component that holds an account in the page footer of a
 report paid by a QR-bill prints on no page of a report of one page, and

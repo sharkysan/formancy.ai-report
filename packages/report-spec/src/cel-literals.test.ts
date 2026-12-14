@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { celLiteralText, escapedPoints } from './cel-literals.js'
+import { celLiteralText, celPrinting, escapedPoints } from './cel-literals.js'
 
 /**
  * What a CEL source writes by its literals, read without the compiler:
@@ -54,5 +54,59 @@ describe('the text of a CEL source by its literals', () => {
   // nothing: the compiler refuses the expression before it prints.
   test('writes nothing for an escape CEL refuses or one past the last code point', () => {
     expect(celLiteralText(`"a${BACKSLASH}qb${BACKSLASH}U00110000c"`)).toBe('abc')
+  })
+})
+
+describe('how a CEL source prints', () => {
+  // Strings, names, a key a name is read by, parentheses, `+` and
+  // `string()` print the literals joined in the order the source holds
+  // them, with what it reads between: the reading an account is looked
+  // for in stands for what prints. A `?`, a call or a name written inside
+  // a string or a comment is none.
+  test.each([
+    ['strings and reads joined', '"IBAN " + header.iban + " " + params.tail'],
+    ['string() of a read', '"Ref. " + string(header.number)'],
+    ['string() after spaces and a comment', 'string // the number\n (header.number)'],
+    ['a key a read is taken by', 'header["checks_roof"] + row[header.key]'],
+    ['parentheses', '("a" + (header.b))'],
+    ['a ?, a call and a number inside strings and a comment', '"why? f(1)" + header.a // g(2) ?'],
+    ['a name that holds a constant', 'header.trueValue + header.in_force'],
+  ])('reads %s as joined', (_what, cel) => {
+    expect(celPrinting(cel)).toBe('joined')
+  })
+
+  // Each of these prints some of its literals and not others, in another
+  // order or another form, or a word CEL writes: read joined, it parts an
+  // account the runtime prints whole, or joins one it never prints, so
+  // report-core reads such a text otherwise (0095). None prints a digit
+  // its literals or what it reads do not hold.
+  test.each([
+    ['a conditional', '(header.paid ? "CH93 0076 2011 6238 5295 " : "Ref ") + "7"'],
+    ['a nested conditional', 'header.a ? "x" : header.b ? "y" : "z"'],
+    ['a list an index chooses from', '["CH93 0076 2011 6238 5295 ", "Ref "][header.k] + "7"'],
+    ['a list joined to a list an index chooses from', '(["CH93 0076 2011 6238 5295 "] + ["Ref "])[header.k] + "7"'],
+    ['a map', '{"a": "CH93 0076"}[header.k]'],
+    ['a number', '"DE" + string(89370400440532013000)'],
+    ['an operator but +', 'string(-header.a)'],
+    ['a comparison', 'string(header.a == "x")'],
+    ['a constant CEL writes as a word', 'string(false) + "45 5000 0000 0583 9825 7466"'],
+    ['a constant inside string()', 'header.a + string(true)'],
+    ['a constant that ends the source', 'false'],
+  ])('reads %s as chosen', (_what, cel) => {
+    expect(celPrinting(cel)).toBe('chosen')
+  })
+
+  // A call but string() may make anything of what it is given -- cut it,
+  // reorder it, count it -- and so print digits no literal holds.
+  test.each([
+    ['a member function', '"CH93 0076 2011 6238 5295 X".substring(0, 25) + "7"'],
+    ['a member function after spaces and a comment', '"a" . substring // where\n (0, 1)'],
+    ['a function of letters alone', '"CH93 0076 2011 6238 5295 " + string(size("abcdefg"))'],
+    ['a macro', 'header.items.filter(i, i.paid).size()'],
+    ['a call inside string()', 'string(size(header.name))'],
+    ['string() as a member function', 'header.name.string()'],
+    ['a call after a conditional', 'header.a ? "x" : dec("1")'],
+  ])('reads %s as computed', (_what, cel) => {
+    expect(celPrinting(cel)).toBe('computed')
   })
 })

@@ -341,10 +341,17 @@ have nearly every run read so costs it a fraction of a second, where
 `accountsIn` takes seconds over it and gives every account all the same.
 `celLiteralText(cel)` is what an expression's literals print, its escapes
 decoded by `escapedPoints`, the one reading of a CEL escape, which
-report-ai holds a model's text by too (0085).
+report-ai holds a model's text by too (0085). `celPrinting(cel)` says,
+by the same lexer, whether it prints them `'joined'`, `'chosen'` -- a
+conditional, a list or a map, a number, a constant or an operator but
+`+` may print one branch without the other, or a literal in another
+form -- or `'computed'`, by any call but `string()`, which may print
+any character; report-core takes a text that prints a choice and holds
+a digit, and one that prints anything computed, for one that may hold
+an account.
 
 ```ts
-import { accountsIn, celLiteralText, holdsAccount } from '@formancy/report-spec'
+import { accountsIn, celLiteralText, celPrinting, holdsAccount } from '@formancy/report-spec'
 
 accountsIn('IBANDE89 3704.0044‑0532 0130 00') // ['DE89370400440532013000']
 accountsIn('DЕ89 3704 0044 0532 0130 00') // a Cyrillic E: ['DE89370400440532013000']
@@ -355,6 +362,9 @@ accountsIn('NL44 RAB\u200a0 0123 4567 89') // a hair space, read as none: ['NL44
 accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH9300762011623852957']
 holdsAccount('Rechnung 2026-0042 vom 12.03.2026') // false
 celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
+celPrinting('"Ref. " + string(row.number)') // 'joined'
+celPrinting('(header.paid ? "CH93 0076 2011 6238 5295 " : "Ref ") + "7"') // 'chosen'
+celPrinting('"CH93 0076 2011 6238 5295 X".substring(0, 25) + "7"') // 'computed'
 ```
 
 report-core takes a component whose words hold one for a component that

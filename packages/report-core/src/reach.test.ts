@@ -51,6 +51,14 @@ const CODE = 'payment-code'
 const QR = 'order-code'
 const PLACE = 'customer-signs'
 
+/**
+ * The sample's table, `lines`, named for its words: it prints each
+ * line's amount as a call computes it, `round(...)`, which may print any
+ * digit, so it holds an account, unread (0095), and is reached wherever
+ * what it reads or prints changes. A known cost, held where it shows.
+ */
+const TABLE: Reach = { reaches: 'printedAccount', id: 'lines', change: 'words' }
+
 /** The component `id` of `kind` in `report`, as it stands. */
 function component<K extends ComponentKind>(report: ReportDefinition, id: string, kind: K): Extract<Component, { kind: K }> {
   const found = componentAt(report, id)?.component
@@ -341,7 +349,7 @@ describe('an EPC QR code', () => {
   // declaration says, as surely as by its own text.
   test('names a code whose condition reads an aggregate declared anew as its condition changed', () => {
     const conditioned = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { visibleWhen: { cel: 'totals.gross > dec("0")' } }))
-    expect(reachChanges(conditioned, redeclared(conditioned, 'gross'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'condition' }])
+    expect(reachChanges(conditioned, redeclared(conditioned, 'gross'))).toEqual<Reach[]>([TABLE, { reaches: 'epcQrCode', id: CODE, change: 'condition' }])
   })
 
   // The page header prints on every page but page 1 once page 1 has a
@@ -359,13 +367,13 @@ describe('what a payment reads', () => {
   // a comparison of the terms alone would never name.
   test('names an EPC QR code whose amount reads an aggregate declared anew', () => {
     const reads = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { amount: { cel: 'totals.gross' } }))
-    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([TABLE, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
   // So does a QR-bill's, which the bill compared whole would never name.
   test("names the payment part whose bill's amount reads an aggregate declared anew", () => {
     const reads = valid(updatePaymentPart(SAMPLE, { amount: { cel: 'totals.gross' } }))
-    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([{ reaches: 'paymentPart' }])
+    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([{ reaches: 'paymentPart' }, TABLE])
   })
 
   // The sample's bill and code ask for one total: naming the first
@@ -374,21 +382,28 @@ describe('what a payment reads', () => {
   test('names every payment that reads the aggregate, the bill and the code', () => {
     expect(reachChanges(SAMPLE, redeclared(SAMPLE, 'subtotal'))).toEqual<Reach[]>([
       { reaches: 'paymentPart' },
+      TABLE,
       { reaches: 'epcQrCode', id: CODE, change: 'terms' },
     ])
   })
 
   // A total only the page prints is the page's: named, no change could
   // touch a report's totals, which is most of what a person asks of one.
-  test.each(['gross', 'average', 'latest'])('names nothing for %s, which no payment and no condition reads, declared anew', (id) => {
-    expect(reachChanges(SAMPLE, redeclared(SAMPLE, id))).toEqual([])
+  // The table that prints the gross total is named for it, as a table
+  // that holds an account (TABLE).
+  test.each<[string, readonly Reach[]]>([
+    ['gross', [TABLE]],
+    ['average', []],
+    ['latest', []],
+  ])('names no payment for %s, which no payment and no condition reads, declared anew', (id, reached) => {
+    expect(reachChanges(SAMPLE, redeclared(SAMPLE, id))).toEqual(reached)
   })
 
   // The customer's place prints in the closing section, only where the
   // count of lines says: the count declared anew is the customer asked
   // otherwise, with nothing of the place changed.
   test('names the customer, whose place prints on the count of lines, for that count declared anew', () => {
-    expect(reachChanges(SAMPLE, redeclared(SAMPLE, 'lines'))).toEqual<Reach[]>([{ reaches: 'signers', role: 'customer' }])
+    expect(reachChanges(SAMPLE, redeclared(SAMPLE, 'lines'))).toEqual<Reach[]>([TABLE, { reaches: 'signers', role: 'customer' }])
   })
 
   // An aggregate may read another's total (a share of the whole): the
@@ -398,7 +413,7 @@ describe('what a payment reads', () => {
       putAggregate(SAMPLE, 'share', { fn: 'sum', of: { kind: 'expression', expression: { cel: 'divide(row.amount * dec("100"), totals.gross, 2)' } } }),
     )
     const reads = valid(updateComponent(share, CODE, 'epcQrCode', { amount: { cel: 'totals.share' } }))
-    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual<Reach[]>([TABLE, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
   // A term's text may print a total by a run of its own, which names the
@@ -420,7 +435,7 @@ describe('what a payment reads', () => {
   // value changes the invoice, and the amount due the code asks for.
   test('names the e-invoice, and the code that asks for its amount due, where a column its lines are read from reads another value', () => {
     const after = valid(updateColumn(INVOICED, 'lines', 'sku', { value: { kind: 'expression', expression: { cel: '"Art. " + row.sku' } } }))
-    expect(reachChanges(INVOICED, after)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(INVOICED, after)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, TABLE, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
   // A total a column reads is the column's value as much as its
@@ -432,7 +447,11 @@ describe('what a payment reads', () => {
     const reads = valid(
       updateColumn(INVOICED, 'lines', 'sku', { value: { kind: 'expression', expression: { cel: 'row.sku + " / " + string(totals.lines)' } } }),
     )
-    expect(reachChanges(reads, redeclared(reads, 'lines'))).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(reads, redeclared(reads, 'lines'))).toEqual<Reach[]>([
+      { reaches: 'eInvoice' },
+      TABLE,
+      { reaches: 'epcQrCode', id: CODE, change: 'terms' },
+    ])
   })
 
   // The XML holds the lines in the order the table prints them
@@ -440,17 +459,18 @@ describe('what a payment reads', () => {
   // reads its lines by their place, though no amount changes.
   test('names the e-invoice, and the code that asks for its amount due, for the lines in another order', () => {
     const sorted = valid(setSort(INVOICED, 'lines', [{ field: { dataset: 'detail', field: 'sku' }, direction: 'asc' }]))
-    expect(reachChanges(INVOICED, sorted)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(INVOICED, sorted)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, TABLE, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
   })
 
   // A group orders the lines before any sort does (`orderTable`): lines
   // grouped, or grouped by another field, are another order; the words
-  // that head a group are the page's.
-  test('names the e-invoice, and the code that asks for its amount due, for the lines grouped, and nothing for a group headed otherwise', () => {
+  // that head a group are the page's, and the table's, which holds an
+  // account (TABLE).
+  test('names the e-invoice, and the code that asks for its amount due, for the lines grouped, and no payment for a group headed otherwise', () => {
     const group = { by: { dataset: 'detail', field: 'site' }, direction: 'desc', header: said('Artikel'), footer: [] } as const
     const grouped = valid(setGroup(INVOICED, 'lines', group))
-    expect(reachChanges(INVOICED, grouped)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
-    expect(reachChanges(grouped, valid(setGroup(grouped, 'lines', { ...group, header: said('Position') })))).toEqual([])
+    expect(reachChanges(INVOICED, grouped)).toEqual<Reach[]>([{ reaches: 'eInvoice' }, TABLE, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(grouped, valid(setGroup(grouped, 'lines', { ...group, header: said('Position') })))).toEqual([TABLE])
   })
 
   // Text is sorted as the report's locale sorts it: another locale may
@@ -465,9 +485,10 @@ describe('what a payment reads', () => {
   // A column's header, width and format print the lines and change none:
   // a format that would round a term the XML writes as the data gives it
   // refuses the render. Named, no change could touch how the invoice's
-  // table looks.
-  test('names nothing for a column its lines are read from headed, sized or formatted otherwise', () => {
-    expect(reachChanges(INVOICED, valid(updateColumn(INVOICED, 'lines', 'sku', { header: 'Artikel', width: 90 })))).toEqual([])
+  // table looks; the table is named for its words, as one that holds an
+  // account (TABLE).
+  test('names no payment for a column its lines are read from headed, sized or formatted otherwise', () => {
+    expect(reachChanges(INVOICED, valid(updateColumn(INVOICED, 'lines', 'sku', { header: 'Artikel', width: 90 })))).toEqual([TABLE])
     const quantity = (component(INVOICED, 'lines', 'table').columns.find(({ id }) => id === 'qty') as TableColumn).value
     if (quantity.kind !== 'field') throw new Error('the quantity is no field')
     const formatted = valid(updateColumn(INVOICED, 'lines', 'qty', { value: { ...quantity, format: { kind: 'number', scale: 2, grouping: false } } }))
@@ -539,7 +560,11 @@ describe("what the page prints of the e-invoice's totals", () => {
   // did not, with every member of the component as it was (0095's review).
   test("names the e-invoice, and the code that asks for its amount due, for an aggregate a total's condition reads declared anew", () => {
     const counted = valid(updateComponent(INVOICED, TOTALS, 'text', { visibleWhen: { cel: 'totals.lines > 1' } }))
-    expect(reachChanges(counted, redeclared(counted, 'lines'))).toEqual<Reach[]>([{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(counted, redeclared(counted, 'lines'))).toEqual<Reach[]>([
+      { reaches: 'eInvoice' },
+      TABLE,
+      { reaches: 'epcQrCode', id: CODE, change: 'terms' },
+    ])
   })
 
   // A component is told from what it holds by identity: a run that
@@ -612,7 +637,7 @@ describe('a QR code', () => {
   // A code that prints a total prints what the total sums.
   test('names a code whose content reads an aggregate declared anew', () => {
     const reads = valid(updateComponent(SAMPLE, QR, 'qrCode', { content: [{ kind: 'aggregate', aggregate: 'gross', over: 'report' }] }))
-    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual(named('content'))
+    expect(reachChanges(reads, redeclared(reads, 'gross'))).toEqual([TABLE, ...named('content')])
   })
 })
 
@@ -760,7 +785,7 @@ describe('a component whose words hold an account', () => {
   // member of the component as it was.
   test('names a component that holds an account whose condition reads an aggregate declared anew', () => {
     const counted = printed(SAMPLE, said('IBAN CH93 0076 2011 6238 5295 7'), PAID, { visibleWhen: { cel: 'totals.lines > 1' } })
-    expect(reachChanges(counted, redeclared(counted, 'lines'))).toEqual<Reach[]>([named('condition'), { reaches: 'signers', role: 'customer' }])
+    expect(reachChanges(counted, redeclared(counted, 'lines'))).toEqual<Reach[]>([TABLE, named('condition'), { reaches: 'signers', role: 'customer' }])
   })
 
   // A ternary that chooses between two accounts by an aggregate prints
@@ -871,6 +896,67 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(unset, valid(updateComponent(unset, PAID, 'text', { content: [computed('"Ref: " + params[header.customer]')] })))).toEqual([])
   })
 
+  /** The sample with a parameter `tail` whose default ends the account CH93 0076 2011 6238 5295 7. */
+  const TAILED = valid(putParameter(SAMPLE, 'tail', { type: 'string', label: 'Tail', required: false, default: '5295 7' }))
+
+  // An expression prints one branch of a conditional, and what a call
+  // makes of its literals, not its literals joined: a branch that never
+  // prints with the others parts an account the runtime prints whole,
+  // and a call may cut, choose or count. So a text that prints an
+  // expression that chooses holds an account wherever the text holds a
+  // digit, and one that prints what a call makes holds one, unread -- a
+  // conditional, nested or choosing a parameter whose default ends the
+  // account, a list an index chooses from, two lists joined and indexed,
+  // a part a call cuts, a digit a call counts from letters, a number
+  // written otherwise than it prints, a constant printed as its word,
+  // inside an expression -- a field between, so that its source, read as
+  // words, holds no account -- or as all of it, and letters chosen
+  // between the runs that print the account's digits, an account none of
+  // whose digits the expression holds.
+  test.each<[string, readonly Inline[]]>([
+    ['one branch of a conditional', [computed('(header.paid ? "CH93 0076 2011 6238 5295 " : "Ref ") + "7"')]],
+    ['one branch of a nested conditional', [computed('(header.paid ? "Ref " : header.due ? "CH93 0076 2011 6238 5295 " : "") + "7"')]],
+    ['a parameter a conditional chooses', [computed('"CH93 0076 2011 6238 " + (header.paid ? "Ref " : params.tail)')]],
+    ['a list an index chooses from', [computed('["CH93 0076 2011 6238 5295 ", "Ref "][header.kind] + "7"')]],
+    ['two lists joined that an index chooses from', [computed('(["CH93 0076 2011 6238 5295 "] + ["Ref "])[header.kind] + "7"')]],
+    ['a number written in hexadecimal', [computed('"CH93 0076 2011 6238 5295 " + string(0x7)')]],
+    ['a constant CEL prints as a word', [computed('string(false) + header.customer + "45 5000 0000 0583 9825 7466"')]],
+    ['a constant that is all of its expression', [computed('false'), ...said('45 5000 0000 0583 9825 7466')]],
+    ['a part a call cuts', [computed('"CH93 0076 2011 6238 5295 X".substring(0, 25) + "7"')]],
+    ['a digit a call counts', [computed('"CH93 0076 2011 6238 5295 " + string(size("abcdefg"))')]],
+    ['letters chosen between the runs that print its digits', [...said('NL91 '), computed('(header.paid ? "AB" : "XY") + "NA"'), ...said(' 0417 1643 00')]],
+  ])('names a component that prints an account by %s, put in', (_how, content) => {
+    expect(reachChanges(TAILED, printed(TAILED, content))).toEqual([named('inserted')])
+  })
+
+  // Every account holds a digit: a text that chooses among words and
+  // holds none prints none, whichever it chooses, and a condition prints
+  // nothing, so that its literals are read joined whatever it computes.
+  // Neither is named, put in, where every word it may print holds an O,
+  // an I or an L a person may read as a digit.
+  test('names nothing for a text that chooses among words and holds no digit, or for a condition that computes, put in', () => {
+    expect(reachChanges(SAMPLE, printed(SAMPLE, [computed('header.paid ? "Gutschrift" : "Zahlung"')]))).toEqual([])
+    const conditioned = printed(SAMPLE, said('Danke.'), PAID, { visibleWhen: { cel: 'size(header.customer) > 10 ? true : false' } })
+    expect(reachChanges(SAMPLE, conditioned)).toEqual([])
+  })
+
+  // A source of every letter and every pair of letters leaves the
+  // parser's splice no mark to cut it with: longer than any expression a
+  // valid report holds, but a comparison reads reports nobody validated,
+  // and such a text holds an account, unread, rather than throwing.
+  test('takes a text whose expression the splice has no mark for for one that holds an account, unvalidated', () => {
+    const letters = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ']
+    const pairs = letters.flatMap((first) => letters.filter((second) => second !== first).map((second) => first + second))
+    const literals = Array.from({ length: Math.ceil(pairs.length / 300) }, (_, index) => JSON.stringify(pairs.slice(index * 300, (index + 1) * 300).join(' ')))
+    const short = '"Ref. " + params.tail'
+    const before = printed(TAILED, [computed(short)])
+    const after = JSON.parse(
+      JSON.stringify(before).replace(JSON.stringify(short), JSON.stringify([...literals, 'params.tail'].join(' + '))),
+    ) as ReportDefinition
+    expect(reachChanges(TAILED, before)).toEqual([])
+    expect(reachChanges(TAILED, after)).toEqual([named('inserted')])
+  })
+
   // A default a report prints over and over -- by many runs, or by an
   // expression that reads it many times -- would make a text far longer
   // than the report: a comparison writes at most MAX_DEFAULT_CHARACTERS
@@ -941,7 +1027,7 @@ describe('a component whose words hold an account', () => {
     const chosen = printed(SAMPLE, [computed(`params.currency == "CHF" ? "CH93 0076 2011 6238 5295 7" : "${SPACED}"`)])
     expect(reachChanges(chosen, defaulted(chosen, 'currency', 'EUR'))).toEqual([named('words')])
     const shown = printed(SAMPLE, said(`IBAN ${SPACED}`), PAID, { visibleWhen: { cel: 'params.draft == false' } })
-    expect(reachChanges(shown, defaulted(shown, 'draft', true))).toEqual([named('condition')])
+    expect(reachChanges(shown, defaulted(shown, 'draft', true))).toEqual([TABLE, named('condition')])
   })
 
   // A component that does not print shows no account, and one that
@@ -1008,11 +1094,14 @@ describe('a component whose words hold an account', () => {
 
   // A language added prints the report's words until they are translated,
   // the accounts among them; one taken away prints nothing. A language
-  // added to a report that prints no account adds none.
+  // added to a report that prints no account adds none: the sample with
+  // its table printing each line's amount from the data, which holds
+  // none, rather than as a call computes it (TABLE).
   test('names a language put in or taken away where a component holds an account, and nothing where none does', () => {
-    expect(reachChanges(PRINTING, valid(addLanguage(PRINTING, 'fr-CH')))).toEqual([named('words')])
-    expect(reachChanges(TRANSLATED, valid(removeLanguage(TRANSLATED, 'fr-CH')))).toEqual([named('words')])
-    expect(reachChanges(SAMPLE, valid(addLanguage(SAMPLE, 'fr-CH')))).toEqual([])
+    expect(reachChanges(PRINTING, valid(addLanguage(PRINTING, 'fr-CH')))).toEqual([TABLE, named('words')])
+    expect(reachChanges(TRANSLATED, valid(removeLanguage(TRANSLATED, 'fr-CH')))).toEqual([TABLE, named('words')])
+    const plain = valid(updateColumn(SAMPLE, 'lines', 'amount', { value: { kind: 'field', field: { dataset: 'detail', field: 'amount' } } }))
+    expect(reachChanges(plain, valid(addLanguage(plain, 'fr-CH')))).toEqual([])
   })
 
   // The report's own words are compared with its own words: a locale set

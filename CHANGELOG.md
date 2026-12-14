@@ -50,6 +50,12 @@ that reads a parameter whose default holds an account, and one whose
 words hold an account where a parameter prints its default or nothing,
 as the runtime prints it where your application supplies none or an
 empty value, each read of it where the expression's parser places it;
+one that prints an expression that chooses among its literals -- a
+conditional, a list, a number -- is held wherever its words hold a
+digit, since one branch may print what its literals joined part, and
+one that prints what a call but `string()` computes is held unread, a
+table's rounded VAT row among them, so its words are a person's to
+change;
 one that reads the parameters by a key from its data, or whole, is held
 wherever any parameter has a default, and one that would print
 defaults past four times the size a report may be, every reading of
@@ -71,7 +77,8 @@ past `MAX_ACCOUNT_READINGS` runs read by its table of remainders, since a
 text written to have nearly every run read so took seconds at a
 report's size bound, with
 `ibanLength`, the length of each country's IBANs, `celLiteralText`, what
-an expression's literals print, and `escapedPoints`, an expression's
+an expression's literals print, `celPrinting`, whether it prints them
+joined, chooses among them or computes, and `escapedPoints`, an expression's
 escapes, which `@formancy/report-ai` now reads from there; and
 `REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
 page footer are left off, which `@formancy/report-runtime` hands on and

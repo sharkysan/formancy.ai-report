@@ -13,7 +13,17 @@ import {
 import type { CommandOutcome, Reach } from '@formancy/report-core'
 import { resolveReport } from '@formancy/report-runtime'
 import type { ReportData } from '@formancy/report-runtime'
-import { accountsIn, celLiteralText, E_INVOICE_LINE_COLUMNS, pageLeftOff, REGION_NAMES, validateReport, walkComponents } from '@formancy/report-spec'
+import {
+  accountsIn,
+  accountText,
+  celLiteralText,
+  celPrinting,
+  E_INVOICE_LINE_COLUMNS,
+  pageLeftOff,
+  REGION_NAMES,
+  validateReport,
+  walkComponents,
+} from '@formancy/report-spec'
 import type { Component, ReportDefinition, StyleRule, TableColumn } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { SITE_VISIT_REPORT } from './forms/site-visit.js'
@@ -242,6 +252,9 @@ interface Reading {
 /** A component's own members that are not its words. */
 const NOT_WORDS = new Set(['style', 'styleWhen', 'visibleWhen'])
 
+/** The members whose expression is a condition, which prints nothing. */
+const CONDITIONS = new Set(['visibleWhen', 'rowsWhen', 'when'])
+
 /**
  * Each component of `report` but a code, as one rendition prints it: its
  * own words, or `into`'s, each string a word of it translates and each
@@ -250,7 +263,10 @@ const NOT_WORDS = new Set(['style', 'styleWhen', 'visibleWhen'])
  * Whether a component holds an account is report-spec's detector,
  * `accountsIn`, asked of each string, of each list of runs with its
  * literal runs and what its expression runs' literals write joined
- * (`celLiteralText`), and of what each expression's literals write.
+ * (`celLiteralText`), and of what each expression's literals write; but
+ * a text that prints an expression that does not print its literals
+ * joined (`celPrinting`) holds one where it computes, or chooses and the
+ * text holds a digit. A condition prints nothing, and is read joined.
  */
 function readings(report: ReportDefinition, into?: Language): ReadonlyMap<string, Reading> {
   const words = new Map((into?.words ?? []).map(({ word, text }) => [word, text]))
@@ -261,6 +277,12 @@ function readings(report: ReportDefinition, into?: Language): ReadonlyMap<string
     if (run.kind === 'text' && typeof run.text === 'string') return printed(run.text, 'text')
     return run.kind === 'expression' && typeof run.expression?.cel === 'string' ? celLiteralText(printed(run.expression.cel, 'cel')) : ''
   }
+  const printing = (value: unknown): string => {
+    const run = (typeof value === 'object' && value !== null ? value : {}) as { kind?: unknown; expression?: { cel?: unknown } }
+    return run.kind === 'expression' && typeof run.expression?.cel === 'string' ? celPrinting(printed(run.expression.cel, 'cel')) : 'joined'
+  }
+  const holding = (text: string, printings: readonly string[]): boolean =>
+    printings.includes('computed') || (printings.includes('chosen') && /[0-9]/.test(accountText(text))) || accountsIn(text).length > 0
   const found = new Map<string, Reading>()
   const all = components(report)
   // A component inside another is read on its own: known by its identity among the report's components, never by its members' shape.
@@ -269,8 +291,8 @@ function readings(report: ReportDefinition, into?: Language): ReadonlyMap<string
     if (component.kind === 'epcQrCode' || component.kind === 'qrCode') continue
     const compared: [string, string][] = []
     let account = false
-    const look = (text: string): void => {
-      account ||= accountsIn(text).length > 0
+    const look = (text: string, printings: readonly string[] = []): void => {
+      account ||= holding(text, printings)
     }
     const walk = (value: unknown, path: string, key: string, kept: boolean): void => {
       if (typeof value === 'string') {
@@ -281,8 +303,11 @@ function readings(report: ReportDefinition, into?: Language): ReadonlyMap<string
       if (typeof value !== 'object' || value === null) return
       const record = value as Record<string, unknown>
       if (value !== component && nested.has(value)) return
-      if (Array.isArray(value)) look(value.map(literal).join(''))
-      if (typeof record.cel === 'string') look(celLiteralText(printed(record.cel, 'cel')))
+      if (Array.isArray(value)) look(value.map(literal).join(''), value.map(printing))
+      if (typeof record.cel === 'string') {
+        const cel = printed(record.cel, 'cel')
+        look(celLiteralText(cel), CONDITIONS.has(key) ? [] : [celPrinting(cel)])
+      }
       for (const [name, member] of Object.entries(record)) walk(member, `${path}/${name}`, name, kept && !(value === component && NOT_WORDS.has(name)))
     }
     walk(component, '', '', true)
@@ -496,14 +521,38 @@ function expectReach(edit: Edit, id: string, report: ReportDefinition, after: Re
   HELD_TO_THE_RUNTIME.set(edit, counts)
 }
 
+/** `component`'s own members but its style, its style rules and its condition, with no component it holds: what its words are, and read. */
+function ownWords(component: Component, nested: ReadonlySet<unknown>): unknown {
+  const own = (value: unknown): unknown => {
+    if (typeof value !== 'object' || value === null) return value
+    if (value !== component && nested.has(value)) return undefined
+    if (Array.isArray(value)) return value.map(own)
+    const entries = Object.entries(value).filter(([key]) => value !== component || !NOT_WORDS.has(key))
+    return Object.fromEntries(entries.map(([key, member]) => [key, own(member)]))
+  }
+  return own(component)
+}
+
+/**
+ * `expected`, what `reachChanges` should name of the payments, with what
+ * `accountsReached` says of `before` and `after` where it names it: after
+ * the payment part and the e-invoice, before the codes and the roles.
+ */
+function andAccounts(expected: readonly Reach[], before: ReportDefinition, after: ReportDefinition): readonly Reach[] {
+  const parts = expected.filter(({ reaches }) => reaches === 'paymentPart' || reaches === 'eInvoice')
+  const rest = expected.filter(({ reaches }) => reaches !== 'paymentPart' && reaches !== 'eInvoice')
+  return [...parts, ...accountsReached(before, after), ...rest]
+}
+
 /**
  * What `reachChanges` should name of `report` with its aggregate `id`
  * declared anew: each payment that reads it, the e-invoice where its
  * lines or a condition its page's totals print on read it, each payment
  * that reads the e-invoice's totals where those are reached, each
- * component that holds an account on a condition that reads it, each
- * code whose condition reads it, and each role a place asks on a
- * condition, or prints in a style rule, that reads it.
+ * component that holds an account whose words read it, as its words, or
+ * else on a condition that reads it, as its condition, each code whose
+ * condition reads it, and each role a place asks on a condition, or
+ * prints in a style rule, that reads it.
  */
 function readersOf(report: ReportDefinition, id: string): readonly Reach[] {
   const held = payments(report)
@@ -520,9 +569,12 @@ function readersOf(report: ReportDefinition, id: string): readonly Reach[] {
     return reach.reaches === 'epcQrCode' && chain?.aggregates.has(id) === true ? [{ ...reach, change: 'condition' }] : []
   })
   const holding = holdingAccounts(report)
-  const accounts = found.flatMap(({ component, chain }): Reach[] =>
-    holding.has(component.id) && readsOf(report, chain).aggregates.has(id) ? [{ reaches: 'printedAccount', id: component.id, change: 'condition' }] : [],
-  )
+  const nested = new Set<unknown>(found.map(({ component }) => component))
+  const accounts = found.flatMap(({ component, chain }): Reach[] => {
+    if (!holding.has(component.id)) return []
+    if (readsOf(report, [ownWords(component, nested)]).aggregates.has(id)) return [{ reaches: 'printedAccount', id: component.id, change: 'words' }]
+    return readsOf(report, chain).aggregates.has(id) ? [{ reaches: 'printedAccount', id: component.id, change: 'condition' }] : []
+  })
   const roles = [...asked(report).keys()].filter((role) =>
     found.some(
       ({ component, chain, styling }) => component.kind === 'signingPlace' && component.signer === role && readsOf(report, [chain, styling]).aggregates.has(id),
@@ -638,10 +690,12 @@ describe('what the sweep holds', () => {
   // A starter whose bill or code asks for a total, one whose code asks
   // for the e-invoice's amount due, and a total no payment reads: without
   // each, the cases below prove one half. No starter's e-invoice reads an
-  // aggregate; report-core's case holds one that does.
+  // aggregate; report-core's case holds one that does. A table whose cell
+  // computes from a total, a VAT row's, holds an account, unread, so a
+  // total it reads declared anew reaches its words.
   test('finds an aggregate a bill and a code read, a payment that reads the e-invoice, and an aggregate no payment reads', () => {
     const reached = new Set(AGGREGATES.flatMap(([, , , readers]) => readers.map(({ reaches }) => reaches)))
-    expect(reached).toEqual(new Set(['paymentPart', 'epcQrCode']))
+    expect(reached).toEqual(new Set(['paymentPart', 'printedAccount', 'epcQrCode']))
     expect(CASES.some(([, report]) => payments(report).some(({ reach, read }) => reach.reaches !== 'eInvoice' && read.invoice))).toBe(true)
     expect(AGGREGATES.some(([, , , readers]) => readers.length === 0)).toBe(true)
   })
@@ -832,11 +886,11 @@ describe("an e-invoice's lines", () => {
       if (value.kind !== 'field') throw new Error(`${column.id} prints no field`)
       const cel = term === 'name' ? `"· " + row.${value.field.field}` : `row.${value.field.field} * dec("1")`
       const after = accepted(updateColumn(report, table.id, column.id, { value: { kind: 'expression', expression: { cel } } }))
-      expectReach('line value', reportId, report, after, invoiced(report), `${term} read from ${cel}`)
+      expectReach('line value', reportId, report, after, andAccounts(invoiced(report), report, after), `${term} read from ${cel}`)
     }
     const direction = table.sort?.[0]?.direction === 'desc' ? 'asc' : 'desc'
     const sorted = accepted(setSort(report, table.id, [{ field: { dataset: 'detail', field: 'description' }, direction }]))
-    expectReach('line value', reportId, report, sorted, invoiced(report), 'sorted otherwise')
+    expectReach('line value', reportId, report, sorted, andAccounts(invoiced(report), report, sorted), 'sorted otherwise')
   })
 
   // A column's format prints a line's value and never changes it: one
@@ -851,7 +905,7 @@ describe("an e-invoice's lines", () => {
           value: { ...column.value, format: { kind: 'number', scale: 6, grouping: false } } as TableColumn['value'],
         }),
       )
-      expectReach('line format', reportId, report, after, [], `${term} at six places`)
+      expectReach('line format', reportId, report, after, andAccounts([], report, after), `${term} at six places`)
     }
   })
 })

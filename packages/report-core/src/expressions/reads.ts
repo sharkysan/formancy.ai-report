@@ -66,9 +66,11 @@ export interface MemberPieces {
  * Undefined where `source` reads one of `names` whole -- by itself, or
  * by a key that is a value -- which may read any member, or where the
  * splice does not place a read the parser names, `(params).tail` among
- * them. A source that does not parse reads nothing, and is one piece,
- * as is one that does not spell any of `names`, which no read can name
- * otherwise.
+ * them; and, behind `rewritePath`'s own check, where the spliced source
+ * is not exactly the source with each read marked (`marksAreReads`),
+ * so that no piece is cut inside a string or a comment. A source that
+ * does not parse reads nothing, and is one piece, as is one that does
+ * not spell any of `names`, which no read can name otherwise.
  */
 export function memberPieces(source: string, names: readonly string[]): MemberPieces | undefined {
   const parsed = names.some((name) => source.includes(name)) ? parse(source) : undefined
@@ -87,11 +89,35 @@ export function memberPieces(source: string, names: readonly string[]): MemberPi
     if (!rewritten.ok || !rewritten.changed) return undefined
     spliced = rewritten.source
   }
+  if (!marksAreReads(spliced, mark, read.length, names)) return undefined
   const cut = spliced.split(new RegExp(`${mark}(\\d+)${mark}`))
   return {
     pieces: cut.filter((_, index) => index % 2 === 0),
     members: cut.filter((_, index) => index % 2 === 1).map((index) => (read[Number(index)] as { readonly member: string }).member),
   }
+}
+
+/**
+ * Whether every mark in `spliced` is a read the parser names, and no read
+ * of `names` is left, each counted by the parser: `spliced`, parsed
+ * afresh, reads none of `names` whole or by a member; and each of the `members` marks,
+ * lengthened by one more mark wherever the parser reads it, lengthens
+ * the source by a mark for every time it stands there, so that there are
+ * exactly as many marks as reads, a member read twice among them.
+ */
+function marksAreReads(spliced: string, mark: string, members: number, names: readonly string[]): boolean {
+  const parsed = parse(spliced)
+  const left = (path: string): boolean => {
+    const { name, member, rest } = pathParts(path)
+    return names.includes(name) && (member !== undefined || rest === '')
+  }
+  if (!parsed.ok || referencedPaths(parsed.ast).some(left)) return false
+  for (let index = 0; index < members; index += 1) {
+    const marked = `${mark}${String(index)}${mark}`
+    const counted = rewritePath(spliced, marked, `${marked}${mark}`)
+    if (!counted.ok || counted.source.length - spliced.length !== (spliced.split(marked).length - 1) * mark.length) return false
+  }
+  return true
 }
 
 /** Whether `reads` read `id` under any of `names`: by its id, or by reading the name whole. */

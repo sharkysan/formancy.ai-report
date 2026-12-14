@@ -747,7 +747,10 @@ the same accounts (`reach-accounts.ts`). Whether a component holds one
 is report-spec's lenient `holdsAccount` over each string it holds, a
 list of runs with its literal runs and its expressions' literals joined,
 and each expression's literals, its conditions' among them, read by
-`celLiteralText`, each parameter it prints read as nothing and as its
+`celLiteralText`, a text whose expression chooses among its literals
+held wherever it holds a digit and one whose expression computes, by a
+call but `string()`, held unread, as report-spec's `celPrinting` says,
+a condition read joined, each parameter it prints read as nothing and as its
 default in the report before and in the report after, where the
 parser places each read, a read it cannot place held wherever any
 parameter has a default and a text past `MAX_DEFAULT_CHARACTERS` held

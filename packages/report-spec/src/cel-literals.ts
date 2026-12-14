@@ -6,8 +6,9 @@
  * it runs: report-ai holds a model's expression to the characters a
  * report prints by what its escapes write (0085), and an account is
  * looked for in what an expression's literals print (`account-text.ts`,
- * 0095). One reading, so that the two never decode an escape
- * differently.
+ * 0095), and how far it prints them otherwise than joined (`celPrinting`). One
+ * reading, so that the two never decode an escape differently, nor take
+ * a string's quote for something else.
  *
  * It is lenient, and reads more than CEL would print: a raw string's
  * escapes are decoded as though it were none, a bytes literal's as text,
@@ -84,18 +85,21 @@ const DIGIT = /[0-9]/
 /** A run of digits where it starts, read in place rather than from a copy of the rest of the source. */
 const NUMBER = /[0-9]+/y
 
+/** A piece of a CEL source as it is read here: a string literal's text, its escapes decoded; a run of digits outside a string and a name; or one other character. A comment is no piece. */
+interface Piece {
+  readonly kind: 'string' | 'number' | 'other'
+  readonly text: string
+}
+
 /**
- * The text of every literal in `cel`, in the order it holds them, joined
- * with nothing between: each string literal's, its escapes decoded, in
- * single or double quotes, tripled or not, with any prefix; and each run
- * of digits outside a string and an identifier, as written. A comment is
- * passed over, so that a quote in one is never read as a string's start.
- * Whatever else the source holds -- a name, an operator, a function -- is
- * dropped, so that literals an operator joins, or a value separates, are
- * read together, as they may print.
+ * The pieces of `cel`, left to right: each string literal, in single or
+ * double quotes, tripled or not, with any prefix, its escapes decoded;
+ * each run of digits outside a string and an identifier, as written; and
+ * every other character on its own. A comment is passed over, so that a
+ * quote in one is never read as a string's start, and an escaped quote
+ * never ends a string.
  */
-export function celLiteralText(cel: string): string {
-  let text = ''
+function* piecesOf(cel: string): Generator<Piece> {
   let at = 0
   while (at < cel.length) {
     const character = cel[at] as string
@@ -106,14 +110,89 @@ export function celLiteralText(cel: string): string {
       const quote = cel.startsWith(character.repeat(3), at) ? character.repeat(3) : character
       let end = at + quote.length
       while (end < cel.length && !cel.startsWith(quote, end)) end += cel[end] === '\\' ? 2 : 1
-      text += decoded(cel.slice(at + quote.length, Math.min(end, cel.length)))
+      yield { kind: 'string', text: decoded(cel.slice(at + quote.length, Math.min(end, cel.length))) }
       at = end + quote.length
     } else if (DIGIT.test(character) && (at === 0 || !IDENTIFIER.test(cel[at - 1] as string))) {
       NUMBER.lastIndex = at
       const digits = NUMBER.exec(cel)?.[0] ?? character
-      text += digits
+      yield { kind: 'number', text: digits }
       at += digits.length
-    } else at += 1
+    } else {
+      yield { kind: 'other', text: character }
+      at += 1
+    }
   }
+}
+
+/**
+ * The text of every literal in `cel`, in the order it holds them, joined
+ * with nothing between: each string literal's, its escapes decoded, and
+ * each number's, as written. Whatever else the source holds -- a name,
+ * an operator, a function -- is dropped, so that literals an operator
+ * joins, or a value separates, are read together, as they may print.
+ */
+export function celLiteralText(cel: string): string {
+  let text = ''
+  for (const { kind, text: written } of piecesOf(cel)) if (kind !== 'other') text += written
   return text
+}
+
+/** A character outside a literal that stands between two tokens and is none. */
+const SPACE = /\s/
+
+/** The names CEL gives a value of its own -- printed as a word it writes, or a test -- rather than a read. */
+const CONSTANTS: ReadonlySet<string> = new Set(['true', 'false', 'null', 'in'])
+
+/**
+ * How `cel` prints, read without the compiler (0095):
+ *
+ * - `joined`: its literals, as `celLiteralText` reads them, in the order
+ *   it holds them, each read and `string()` of each between them --
+ *   strings, names read, a key a name is read by, parentheses, `+` and
+ *   `string()`, and nothing else outside a string and a comment;
+ * - `chosen`: some of its literals and not others, in another order or
+ *   in another form, or a word CEL writes, but no digit its literals or
+ *   what it reads do not hold -- a conditional, which prints one branch;
+ *   a list or a map, which an index chooses from; a number, which prints
+ *   as CEL writes it and not as the source does; an operator but `+`;
+ *   or `true`, `false`, `null` and `in`;
+ * - `computed`: what a call but `string()` makes of what it is given --
+ *   a function, a member function or a macro, which may cut, split,
+ *   filter, reorder or count it, and so print a digit nothing holds.
+ *
+ * Whatever is not known to print the literals joined is `chosen` at
+ * least: the reading fails closed on what it does not know.
+ */
+export type CelPrinting = 'joined' | 'chosen' | 'computed'
+
+/** How `cel` prints: `joined`, `chosen` or `computed`, as `CelPrinting` says. */
+export function celPrinting(cel: string): CelPrinting {
+  let printing: CelPrinting = 'joined'
+  let name = ''
+  let member = false
+  let read: { readonly name: string; readonly member: boolean } | undefined
+  let operand = true
+  for (const { kind, text } of piecesOf(cel)) {
+    if (kind === 'other' && IDENTIFIER.test(text)) {
+      name += text
+      continue
+    }
+    if (name !== '') {
+      read = { name, member }
+      if (!member && CONSTANTS.has(name)) printing = 'chosen'
+      ;[name, member, operand] = ['', false, false]
+    }
+    if (kind === 'other' && SPACE.test(text)) continue
+    if (read !== undefined && kind === 'other' && text === '(' && (read.member || read.name !== 'string')) return 'computed'
+    read = undefined
+    if (kind !== 'other') {
+      if (kind === 'number') printing = 'chosen'
+      operand = false
+      continue
+    }
+    if (!['+', '(', ')', '[', ']', '.'].includes(text) || (text === '[' && operand)) printing = 'chosen'
+    member = text === '.'
+    operand = text !== ')' && text !== ']'
+  }
+  return name !== '' && !member && CONSTANTS.has(name) ? 'chosen' : printing
 }

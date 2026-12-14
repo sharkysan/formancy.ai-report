@@ -16,6 +16,16 @@
  * list of runs joined, with every run that reads a value dropped, since
  * they print as one text, and what an expression's literals write
  * (`celLiteralText`), its conditions' and its style rules' among them.
+ * The literals joined stand for what an expression prints only where it
+ * prints them so, which report-spec's lexer says (`celPrinting`): a text
+ * that prints an expression that chooses among its literals, or writes
+ * them in another form -- a conditional, a list, a number, an operator
+ * but `+` -- holds an account wherever the text, so read, holds a digit,
+ * since its parts may print together where the joined reading parts
+ * them, and an account holds a digit; one that prints what a call but
+ * `string()` makes, which may print any digit, holds one, unread; and so
+ * does one the parser's splice cannot run on. A condition and a style
+ * rule print nothing, and are read as their literals joined.
  * The runtime prints a parameter's default where a host supplies none
  * (report-runtime's `parameters.ts`), and nothing where a host supplies
  * an empty value, so a run that prints a parameter is read as nothing,
@@ -50,8 +60,8 @@
  * keeping its effective condition, it is not reached; nor is a component
  * that holds no account, whatever changes.
  */
-import { celLiteralText, declaredLocales, holdsAccount, MAX_REPORT_BYTES, walkComponents, writtenIn } from '@formancy/report-spec'
-import type { Component, ReportDefinition } from '@formancy/report-spec'
+import { accountText, celLiteralText, celPrinting, declaredLocales, holdsAccount, MAX_REPORT_BYTES, walkComponents, writtenIn } from '@formancy/report-spec'
+import type { CelPrinting, Component, ReportDefinition } from '@formancy/report-spec'
 import { expressionReads, memberPieces, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
 import type { MemberPieces } from './expressions/reads.js'
 import type { Held, Placed } from './reach-held.js'
@@ -93,7 +103,7 @@ export function accountChanges(
     ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
     unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
     budget: { left: MAX_DEFAULT_CHARACTERS },
-    pieces: new Map(),
+    expressions: new Map(),
     held: new Map(),
   }
   const [then, now] = [renditions(before, reader), renditions(after, reader)]
@@ -173,7 +183,7 @@ interface Printing {
  * each once; whether a read that names no one parameter, or that the
  * parser's splice does not place, holds an account, as it does where
  * any parameter has a default that prints; the budget every reading
- * spends; and each expression's pieces, and whether each text read
+ * spends; and each expression's reading, and whether each text read
  * holds an account, kept for both reports, so that a text a language
  * leaves as the report's own, or that reads as one of its runs alone, is
  * read once.
@@ -183,8 +193,54 @@ interface Reader {
   readonly ways: readonly ReadonlyMap<string, string>[]
   readonly unplaced: boolean
   readonly budget: Budget
-  readonly pieces: Map<string, MemberPieces | undefined>
+  readonly expressions: Map<string, ExpressionReading>
   readonly held: Map<string, boolean>
+}
+
+/**
+ * How an expression is read: its pieces at each parameter it reads
+ * (`memberPieces`), undefined where a read cannot be placed, or `UNREAD`
+ * where the parser's splice cannot run on it at all, as on a source that
+ * holds every mark it could splice with; and how it prints its literals
+ * (`celPrinting`).
+ */
+interface ExpressionReading {
+  readonly placed: MemberPieces | undefined | typeof UNREAD
+  readonly printing: CelPrinting
+}
+
+/** An expression the parser's splice cannot run on. */
+const UNREAD = 'unread'
+
+/** A digit, once a text is read as an account is (`accountText`): every account holds one past its country code. */
+const DIGIT = /[0-9]/
+
+/** The members whose expression is a condition, a component's, a column's, a table's rows' or a style rule's, which prints nothing. */
+const CONDITIONS: ReadonlySet<string> = new Set(['visibleWhen', 'rowsWhen', 'when'])
+
+/** How `reader` reads `cel`, asked once of each expression. */
+function readingOf(reader: Reader, cel: string): ExpressionReading {
+  let reading = reader.expressions.get(cel)
+  if (reading === undefined) {
+    reading = { placed: placedOf(cel), printing: celPrinting(cel) }
+    reader.expressions.set(cel, reading)
+  }
+  return reading
+}
+
+/**
+ * `cel`'s pieces at each parameter it reads, or `UNREAD` where the
+ * splice throws: a source of every letter and every pair of letters
+ * leaves `markFor` no mark, and is longer than any expression a valid
+ * report holds, but a comparison reads reports nobody validated.
+ */
+function placedOf(cel: string): MemberPieces | undefined | typeof UNREAD {
+  try {
+    return memberPieces(cel, PARAMETER_NAMES)
+  } catch (error) {
+    if (error instanceof RangeError) return UNREAD
+    throw error
+  }
 }
 
 /** Whether `text` holds an account, by `holdsAccount`, asked once of each text `reader` reads. */
@@ -249,8 +305,8 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
     const read = expressionReads([record.cel])
     return [...paying].some((id) => readsMember(read, PARAMETER_NAMES, id))
   }
-  /** `value`, at `path`, read; what of it are words, with no component it holds, or undefined where none is. */
-  const walk = (value: unknown, path: string, compared: boolean): unknown => {
+  /** `value`, the member `name` at `path`, read; what of it are words, with no component it holds, or undefined where none is. */
+  const walk = (value: unknown, name: string, path: string, compared: boolean): unknown => {
     if (typeof value === 'string') {
       look(value)
       if (compared) words[path] = value
@@ -261,14 +317,20 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
     if (value !== component && nested.has(value)) return undefined
     if (Array.isArray(value)) lookPrinting((printing) => runsText(value, printing, reader))
     const { cel } = record
-    if (typeof cel === 'string') lookPrinting((printing) => expressionText(cel, printing, reader))
+    if (typeof cel === 'string') {
+      const printed = !CONDITIONS.has(name)
+      lookPrinting((printing) => {
+        const text = expressionText(cel, printing, reader)
+        return printed ? printedText(text, [readingOf(reader, cel).printing]) : text
+      })
+    }
     if (!account && pays(record)) account = true
     const members = Object.entries(record).map(
-      ([name, member]) => [name, walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))] as const,
+      ([key, member]) => [key, walk(member, key, `${path}/${key}`, compared && !(value === component && NOT_WORDS.has(key)))] as const,
     )
     return compared ? (Array.isArray(value) ? members.map(([, member]) => member) : Object.fromEntries(members)) : undefined
   }
-  const own = walk(component, '', true)
+  const own = walk(component, '', '', true)
   return { words, own, account }
 }
 
@@ -276,10 +338,12 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
  * What a list of runs prints of its own in `printing`: each literal run's
  * text, each parameter run's default, and what each expression run
  * prints of its own, joined; nothing for a run that reads any other
- * value. Undefined where a run cannot be read.
+ * value. Undefined where a run cannot be read, or the text cannot be
+ * read joined (`printedText`).
  */
 function runsText(runs: readonly unknown[], printing: Printing, reader: Reader): string | undefined {
   let text = ''
+  const printings: CelPrinting[] = []
   for (const value of runs) {
     if (typeof value !== 'object' || value === null) continue
     const run = value as Readonly<Record<string, unknown>>
@@ -293,29 +357,45 @@ function runsText(runs: readonly unknown[], printing: Printing, reader: Reader):
             ? expressionText(expression.cel, printing, reader)
             : ''
     if (printed === undefined) return undefined
+    if (typeof expression?.cel === 'string') printings.push(readingOf(reader, expression.cel).printing)
     text += printed
   }
-  return text
+  return printedText(text, printings)
 }
 
 /**
- * What `cel` prints of its own in `printing`: its literals, each read of
- * a parameter as its default where the source reads it, as the parser
- * places it (`memberPieces`). Where a read names no one parameter, or the
- * parser's splice does not place it, the text is unread: undefined where
- * any parameter has a default that prints, which it may print there, and
- * its literals alone where none has. Undefined, too, where a default
- * would spend more than `printing`'s budget has left.
+ * `text`, which prints expressions that print as `printings` say, where
+ * it is read as it prints: undefined where one prints what a call makes,
+ * which may be any digit, and where one chooses among its literals or
+ * writes them in another form and `text` holds a digit, which what it
+ * chooses may complete an account with, or part one by. Every account
+ * holds a digit (`account-text.ts`), and such an expression prints none
+ * its literals, the defaults it prints and the data it reads do not.
+ */
+function printedText(text: string | undefined, printings: readonly CelPrinting[]): string | undefined {
+  if (text === undefined || printings.includes('computed')) return undefined
+  return printings.includes('chosen') && DIGIT.test(accountText(text)) ? undefined : text
+}
+
+/**
+ * What `cel` prints of its own in `printing`, its literals joined: each
+ * read of a parameter as its default where the source reads it, as the
+ * parser places it (`memberPieces`). Where a read names no one
+ * parameter, or the parser's splice does not place it, the text is
+ * unread: undefined where any parameter has a default that prints, which
+ * it may print there, and its literals alone where none has. Undefined,
+ * too, where a default would spend more than `printing`'s budget has
+ * left, and where the splice cannot run.
  */
 function expressionText(cel: string, printing: Printing, reader: Reader): string | undefined {
-  if (!reader.pieces.has(cel)) reader.pieces.set(cel, memberPieces(cel, PARAMETER_NAMES))
-  const placed = reader.pieces.get(cel)
-  if (placed === undefined) return reader.unplaced ? undefined : celLiteralText(cel)
-  let text = celLiteralText(placed.pieces[0] as string)
-  for (const [index, member] of placed.members.entries()) {
+  const { placed } = readingOf(reader, cel)
+  if (placed === UNREAD || (placed === undefined && reader.unplaced)) return undefined
+  const { pieces, members } = placed ?? { pieces: [cel], members: [] }
+  let text = celLiteralText(pieces[0] as string)
+  for (const [index, member] of members.entries()) {
     const value = spent(printing, member)
     if (value === undefined) return undefined
-    text += value + celLiteralText(placed.pieces[index + 1] as string)
+    text += value + celLiteralText(pieces[index + 1] as string)
   }
   return text
 }

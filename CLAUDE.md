@@ -142,7 +142,9 @@ words reading an aggregate or a parameter declared otherwise or another
 effective condition, an account found leniently by report-spec's
 `holdsAccount`, a parameter's default and nothing read where the
 parser places each read, a read it cannot place and a text past
-`MAX_DEFAULT_CHARACTERS` held, the question
+`MAX_DEFAULT_CHARACTERS` held, a text that prints an expression that
+chooses held where it holds a digit and one that computes held, as
+report-spec's `celPrinting` says, the question
 answered yes past `MAX_ACCOUNT_READINGS` (`account-text.ts`,
 `latin-marked.ts`, `iban-lengths.ts`, `cel-literals.ts`,
 `reach-accounts.ts`), a signing place that asks another role, and a

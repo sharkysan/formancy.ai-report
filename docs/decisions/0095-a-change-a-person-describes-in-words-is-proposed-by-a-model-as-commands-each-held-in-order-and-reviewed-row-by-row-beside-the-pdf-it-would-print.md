@@ -83,7 +83,16 @@
     between two literal runs, by a run that reads a field or by an
     expression run of literals, spelled by escapes in an expression, as
     the number an expression prints, and parked in its condition or in a
-    style rule, or spelled by escapes in its condition; a table whose
+    style rule, or spelled by escapes in its condition; one put in
+    that prints an account by one branch of a conditional or of a
+    nested one, by a parameter a conditional chooses, from a list, or
+    two joined, an index chooses from, by a part a call cuts or a digit
+    a call counts, by a number written in hexadecimal, by a constant
+    printed as its word inside an expression or as all of it, or with
+    letters chosen between the runs that print its digits, and
+    nothing for a text that chooses among words and holds no digit or a
+    condition that computes; one whose expression the splice has no
+    mark for, in a report never validated, put in; a table whose
     column's header or cell holds one; a run that carries an id beside
     its kind, as a later member might, read as its component's words;
     a section put in that holds such a text, as the text alone; two
@@ -181,14 +190,23 @@
     `src/cel-literals.test.ts` reads every escape CEL decodes, joins the
     literals, reads a number outside a string and a name, passes over a
     comment and an escaped quote, and writes nothing for an escape CEL
-    refuses; report-core's `src/expressions/reads.test.ts` places a
+    refuses, and says of a source that it prints its literals joined,
+    through `string()`, keys and parentheses, a `?`, a call or a number
+    inside a string or a comment among them, that it chooses by a
+    conditional, nested or not, a list, two joined and indexed, a map, a
+    number, a unary minus, a comparison or a constant, inside `string()`
+    or ending the source, and that it computes by a call or a member
+    call, across spaces and a comment, inside `string()` among them;
+    report-core's `src/expressions/reads.test.ts` places a
     parameter's read where the parser reads it, by its member, by its
     key, by a key an escape spells, across a comment and with a member
     of its own, every read of every parameter in order, none in a
     member of another name's member, a comprehension's own name, a key
     that is no name or a source that does not parse, and nothing where
     a source reads the parameters by a key its data gives, whole or
-    through parentheses; `src/iban-lengths.test.ts` holds each length outside SEPA to
+    through parentheses, and `src/expressions/reads-splice.test.ts`
+    nothing where a rewrite would mark a read twice or leave one, behind
+    `rewritePath`'s own check; `src/iban-lengths.test.ts` holds each length outside SEPA to
     an example account of that country whose check digits pass, but
     Honduras's, and to no country of SEPA; and `src/page-left-off.test.ts`
     holds `pageLeftOff` to page 1's own header and the QR-bill's slip.
@@ -205,7 +223,8 @@
     report-corpus's `src/reach.test.ts`
     holds `reachChanges` over every report the corpus holds, each edit
     the validator's copy, what each should name found by walks of its
-    own, a reading of each expression's text and report-spec's detector:
+    own, a reading of each expression's text, how report-spec's
+    `celPrinting` says it prints, and report-spec's detector:
     each component taken away and each duplicated names what its oracle
     says of the EPC QR codes, the totals an e-invoice's page prints, the
     components that hold an account and each role's conditions and
@@ -476,6 +495,61 @@
     | --- | --- | --- | --- |
     | the budget not counted | — | fails | not run |
     | a budget for each reading | — | fails | not run |
+
+    Watched failing on 14 December 2026, once an expression was read by
+    how it prints, the same way: each fault below put in alone -- one
+    for each rule of report-spec's `celPrinting`, one for each of
+    report-core's reading by it, its splice's count and fresh parse and
+    the `RangeError` caught at its boundary, and each earlier fault whose
+    code this changed -- report-spec's `src/cel-literals.test.ts` beside
+    its detector suites, report-core's
+    `src/expressions/reads-splice.test.ts` beside its reach and reads
+    suites, and report-corpus's where report-core's passed. A member
+    function named `string` and a call after spaces fail report-spec's
+    suite alone: report-core's cases hold neither. The two earlier
+    faults that take a read the parser names whole, or one the splice
+    does not place, for no read pass, the splice's check placing nothing
+    for either; each fails report-core's suites with the fresh parse, the
+    count or the check taken out beside it, the last rows, each two
+    edits. The lexer counts no alternatives, so there is no bound, and
+    no fault of one.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | branches joined | fails | fails | not run |
+    | an unknown call read as its literals | fails | fails | not run |
+    | a member function read as `string()` | fails | passes | passes |
+    | a call after spaces read as no call | fails | passes | passes |
+    | a list read as an index | fails | fails | not run |
+    | a number read as joined | fails | fails | not run |
+    | a constant read as a name | fails | fails | not run |
+    | a constant ending the source read as a name | fails | fails | not run |
+    | a chosen expression read as its literals joined | — | fails | not run |
+    | a computed expression read as its literals joined | — | fails | not run |
+    | a letter read as a digit, O, I and L among the digits | — | fails | not run |
+    | a condition read as printed | — | fails | not run |
+    | a list of runs read by each expression alone | — | fails | not run |
+    | an expression alone read as its literals joined | — | fails | not run |
+    | the splice's `RangeError` thrown | — | fails | not run |
+    | the marks not counted | — | fails | not run |
+    | the spliced source not parsed afresh | — | fails | not run |
+    | escapes not decoded | fails | fails | not run |
+    | numbers not read | fails | fails | not run |
+    | comments read | fails | fails | not run |
+    | an unplaceable read appended after the literals | — | fails | not run |
+    | a placed read appended after the next literal | — | fails | not run |
+    | an expression's parameter not read as its default in its place | — | fails | not run |
+    | a parameter's run not read as its default | — | fails | not run |
+    | runs not joined | — | fails | not run |
+    | an expression's literals not read | — | fails | not run |
+    | an expression run dropped from the join | — | fails | not run |
+    | a read the parser names whole taken for no read | — | passes | passes |
+    | a read the splice does not place taken for no read | — | passes | passes |
+    | a read the parser names whole taken for no read, the source not parsed afresh | — | fails | not run |
+    | a read the parser names whole taken for no read, the backstop gone | — | fails | not run |
+    | a read the splice does not place taken for no read, the marks not counted | — | fails | not run |
+    | a read the splice does not place taken for no read, the source not parsed afresh | — | fails | not run |
+    | a read the splice does not place taken for no read, the backstop gone | — | fails | not run |
 
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
@@ -844,6 +918,23 @@ it left:
      `accountsIn` gives every account, with no bound. An expression's
      literals are read by `celLiteralText`, its escapes by
      `escapedPoints`, the reading report-ai holds a model's text by.
+     They stand for what it prints only where it prints them joined,
+     which report-spec's `celPrinting` says by the same lexer: an
+     expression that chooses among its literals or writes them in
+     another form -- a conditional, a list or a map, a number, `true`,
+     `false` or `null`, an operator but `+` -- may print together parts
+     the joined reading parts, or one branch of a choice without the
+     other, so a text that prints one holds an account wherever the text,
+     so read, holds a digit, since every account holds one past its
+     country code as written; and one that prints what a call but
+     `string()` makes -- `substring`, `split`, `join`, `filter`,
+     `replace`, a macro, `round` -- which may print any digit and any
+     letter, holds one, unread. The compiler's parser gives no tree to
+     read the strings an expression may print from: `@formancy/expressions`
+     0.14.0's `ExpressionAst` exposes its source alone, by its own
+     declaration, so the lexer reads the source, and no count of the
+     alternatives a choice prints is bounded, none being enumerated. A
+     condition prints nothing, and is read as its literals joined.
      The runtime prints a parameter's default where the host supplies
      none, and nothing where it supplies an empty value, so a text that
      prints a parameter is read three ways, each once: with every
@@ -851,7 +942,13 @@ it left:
      and with those of the report after, each read of a parameter where
      the parser places it, cut at the spans the compiler's own parser
      gives (`memberPieces`), by its member or its key, an escaped key and
-     a comment between among them. A read that names no one parameter --
+     a comment between among them, and only where the source it splices
+     parses again with no read of a parameter left and with exactly one
+     mark for each read the parser reports, so that no piece is cut
+     inside a string or a comment; a source the splice has no mark for,
+     one that holds every letter and every pair of letters, past
+     `MAX_EXPRESSION_LENGTH` and so only in a report never validated, is
+     a read it cannot place. A read that names no one parameter --
      by a key its data gives, the parameters whole, or one the parser's
      splice does not place, through parentheses -- may print any default
      there, so its text holds an account wherever any parameter of either
@@ -1139,6 +1236,15 @@ December 2026. A date's, a decimal's or an integer's default is read
 as written, not as its format prints it, so an account a format's
 digits would end is not found. A pair of reports written to spend the
 budget costs the comparison seconds
+([§11.2](../architecture/11-risks-and-debt.md)). A text that prints what
+an expression computes by a call but `string()` holds an account,
+unread, and so does one that prints an expression that chooses where
+its words hold any digit: over every report definition the corpus
+holds, on 14 December 2026, that held thirty-five components where
+nineteen were held before, and none of the sixteen more holds an
+account -- fifteen tables or texts that print a rounded VAT amount or
+a quotient, and a grouped table whose heading compares a count with 1
+-- whose words, and the totals they read, are then a person's to change
 ([§11.2](../architecture/11-risks-and-debt.md)).
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
@@ -1394,8 +1500,8 @@ fourth and the fifth side by side once the third has merged.
 1. **report-core's `reachChanges`**: `reach.ts`, `EPC_MEMBERS`, the
    modules beside it (`reach-held.ts`, `reach-reads.ts`,
    `reach-accounts.ts`, `same.ts`), report-spec's `checkIbanCheckDigits`
-   exported, its detector, `accountsIn`, with `celLiteralText` and the
-   `escapedPoints` report-ai now reads, and its `REGION_LEFT_OFF`, which
+   exported, its detector, `accountsIn`, with `celLiteralText`,
+   `celPrinting` and the `escapedPoints` report-ai now reads, and its `REGION_LEFT_OFF`, which
    the renderer draws the page regions by, and the cases above, over
    every report the corpus holds and held to the runtime; this record
    accepted. Built.
