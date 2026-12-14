@@ -26,11 +26,12 @@
  * A read that names no one parameter, or one the parser's splice does
  * not place, may print any default there, so its text holds an account
  * wherever any parameter has a default that prints; and so does a text
- * that would write more than `MAX_DEFAULT_CHARACTERS` of defaults into
- * one reading of a report, unread. And a component holds one where it
- * reads a parameter, by a run, a currency or an expression, whose
- * default holds one in the report before or after. Not a code's
- * members, which `reach.ts` compares as the code's own.
+ * that would write defaults past `MAX_DEFAULT_CHARACTERS`, the budget
+ * every reading of both reports spends together, unread. And a
+ * component holds one where it reads a parameter, by a run, a currency
+ * or an expression, whose default holds one in the report before or
+ * after. Not a code's members, which `reach.ts` compares as the code's
+ * own.
  *
  * Such a component, in the report before or after, is reached where it is
  * put in or taken away; where any string it holds, in any rendition, is
@@ -91,6 +92,7 @@ export function accountChanges(
     paying: payingParameters(before, after),
     ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
     unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
+    budget: { left: MAX_DEFAULT_CHARACTERS },
     pieces: new Map(),
     held: new Map(),
   }
@@ -138,22 +140,30 @@ function defaultsOf(report: ReportDefinition): ReadonlyMap<string, string> {
 }
 
 /**
- * How many characters of parameters' defaults one reading of a report
- * writes into its texts, every rendition together, before each text that
- * would write more is taken for one that holds an account, unread: four
- * times `MAX_REPORT_BYTES`. A report prints a default wherever it reads
- * its parameter, so a default read over and over, by many runs or by an
+ * How many characters of parameters' defaults one comparison writes into
+ * the texts of both reports, every reading, rendition and component
+ * together, in the order it reads them, before each text that would
+ * write more is taken for one that holds an account, unread: four times
+ * `MAX_REPORT_BYTES`. A report prints a default wherever it reads its
+ * parameter, so a default read over and over, by many runs or by an
  * expression that reads it many times, would otherwise make a text far
- * longer than the report, read in full. No starter or fixture of the
- * corpus declares a default, so none spends any, measured on 14 December
- * 2026 (0095).
+ * longer than the report, read in full; one budget for the comparison
+ * bounds what an untrusted pair of reports costs it however many
+ * readings print their defaults. No starter or fixture of the corpus
+ * declares a default, so none spends any, measured on 14 December 2026
+ * (0095).
  */
 export const MAX_DEFAULT_CHARACTERS = 4 * MAX_REPORT_BYTES
 
-/** One reading of a report's texts: each parameter's default by its id, or none, and how many characters of defaults it may still write. */
+/** How many characters of defaults a comparison may still write into its texts. */
+interface Budget {
+  left: number
+}
+
+/** One reading of a report's texts: each parameter's default by its id, or none, and the comparison's budget, which it spends. */
 interface Printing {
   readonly defaults: ReadonlyMap<string, string>
-  left: number
+  readonly budget: Budget
 }
 
 /**
@@ -162,15 +172,17 @@ interface Printing {
  * empty value prints, and the defaults of the report before and after,
  * each once; whether a read that names no one parameter, or that the
  * parser's splice does not place, holds an account, as it does where
- * any parameter has a default that prints; and each expression's
- * pieces, and whether each text read holds an account, kept for both
- * reports, so that a text a language leaves as the report's own, or that
- * reads as one of its runs alone, is read once.
+ * any parameter has a default that prints; the budget every reading
+ * spends; and each expression's pieces, and whether each text read
+ * holds an account, kept for both reports, so that a text a language
+ * leaves as the report's own, or that reads as one of its runs alone, is
+ * read once.
  */
 interface Reader {
   readonly paying: ReadonlySet<string>
   readonly ways: readonly ReadonlyMap<string, string>[]
   readonly unplaced: boolean
+  readonly budget: Budget
   readonly pieces: Map<string, MemberPieces | undefined>
   readonly held: Map<string, boolean>
 }
@@ -188,9 +200,9 @@ function holds(reader: Reader, text: string): boolean {
 /** The key of a report's own words among its renditions: not its locale, which another may set without a word changing. */
 const OWN = ''
 
-/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, by `reader`, each of its ways a reading of the report with `MAX_DEFAULT_CHARACTERS` of its own. */
+/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, by `reader`, each of its ways a reading of the report that spends the comparison's one budget. */
 function renditions(report: ReportDefinition, reader: Reader): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
-  const printings = reader.ways.map((defaults): Printing => ({ defaults, left: MAX_DEFAULT_CHARACTERS }))
+  const printings = reader.ways.map((defaults): Printing => ({ defaults, budget: reader.budget }))
   return new Map(
     declaredLocales(report).map((locale) => {
       const written = writtenIn(report, locale)
@@ -293,7 +305,7 @@ function runsText(runs: readonly unknown[], printing: Printing, reader: Reader):
  * parser's splice does not place it, the text is unread: undefined where
  * any parameter has a default that prints, which it may print there, and
  * its literals alone where none has. Undefined, too, where a default
- * would spend more than `printing` has left.
+ * would spend more than `printing`'s budget has left.
  */
 function expressionText(cel: string, printing: Printing, reader: Reader): string | undefined {
   if (!reader.pieces.has(cel)) reader.pieces.set(cel, memberPieces(cel, PARAMETER_NAMES))
@@ -308,13 +320,14 @@ function expressionText(cel: string, printing: Printing, reader: Reader): string
   return text
 }
 
-/** The default of the parameter `id` in `printing`, or none, its characters spent; undefined, and nothing left, where it holds more than are. */
+/** The default of the parameter `id` in `printing`, or none, its characters spent from its budget; undefined, and nothing left, where it holds more than are. */
 function spent(printing: Printing, id: string): string | undefined {
   const value = printing.defaults.get(id) ?? ''
-  if (value.length > printing.left) {
-    printing.left = 0
+  const { budget } = printing
+  if (value.length > budget.left) {
+    budget.left = 0
     return undefined
   }
-  printing.left -= value.length
+  budget.left -= value.length
   return value
 }

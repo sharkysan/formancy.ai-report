@@ -109,8 +109,10 @@
     gives, whole or through parentheses, beside an account a literal
     begins and a default ends, or beside other literals, as its words
     wherever any parameter has a default, and nothing where none has; a
-    text that would write more defaults than a reading of its report may,
-    put in, and nothing for one that writes as many as it may; a text that prints a
+    text that would write more defaults than a comparison may, put in,
+    and nothing for one that writes as many as it may, and the texts each
+    reading of two reports could write alone, once the readings before
+    them have spent the comparison's budget, as their words; a text that prints a
     default that holds an account against a word, which reads its last
     group as letters, by a run or an expression, or as an amount's
     currency, that default changed to another or to none, as its
@@ -463,6 +465,17 @@
     | a parameter's default read in the report after alone | — | fails | not run |
     | languages not read | — | fails | not run |
     | the report's own words keyed by its locale | — | fails | not run |
+
+    Watched failing on 14 December 2026, once the budget was the
+    comparison's rather than each reading's, the same way: the budget's
+    count taken out again, and each reading of each report given a
+    budget of its own, as the eighth review had it. Each fails
+    report-core's reach suite.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | the budget not counted | — | fails | not run |
+    | a budget for each reading | — | fails | not run |
 
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
@@ -843,11 +856,11 @@ it left:
      splice does not place, through parentheses -- may print any default
      there, so its text holds an account wherever any parameter of either
      report has a default other than an empty one, whatever it holds, and
-     is read as its literals where none has. Each reading of a report
-     writes at most `MAX_DEFAULT_CHARACTERS`, four times
-     `MAX_REPORT_BYTES`, of defaults into its texts, every component in
-     every language together, and a text that would write more holds an
-     account, unread;
+     is read as its literals where none has. A comparison writes at most
+     `MAX_DEFAULT_CHARACTERS`, four times `MAX_REPORT_BYTES`, of defaults
+     into the texts of both reports, every reading, language and
+     component together, in the order it reads them, and a text that
+     would write more holds an account, unread;
      each text is asked once a comparison, however many languages or
      readings print it ([§11.2](../architecture/11-risks-and-debt.md)).
      A component that reads a parameter whose default
@@ -1118,12 +1131,14 @@ starter's or fixture's text comes within a tenth of it. A text that
 reads the parameters by a key its data gives, or whole, or in a way the
 parser's splice does not place, holds an account wherever any parameter
 has a default, whatever it holds, and so does a text that would write
-more than `MAX_DEFAULT_CHARACTERS` of defaults into one reading of its
-report; no starter or fixture reads a parameter so or declares a
-default, measured on 14 December 2026. A date's, a decimal's or an
-integer's default is read as written, not as its format prints it, so
-an account a format's digits would end is not found. A report written
-to spend every reading's budget costs the comparison seconds
+defaults past `MAX_DEFAULT_CHARACTERS`, which every reading of both
+reports spends together, so that a text one reading could write alone
+is held once the readings before it have spent the budget; no starter
+or fixture reads a parameter so or declares a default, measured on 14
+December 2026. A date's, a decimal's or an integer's default is read
+as written, not as its format prints it, so an account a format's
+digits would end is not found. A pair of reports written to spend the
+budget costs the comparison seconds
 ([§11.2](../architecture/11-risks-and-debt.md)).
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a

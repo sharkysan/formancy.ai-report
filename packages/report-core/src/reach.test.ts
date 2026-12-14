@@ -873,13 +873,13 @@ describe('a component whose words hold an account', () => {
 
   // A default a report prints over and over -- by many runs, or by an
   // expression that reads it many times -- would make a text far longer
-  // than the report: each reading of a report writes at most
-  // MAX_DEFAULT_CHARACTERS of defaults into its texts, every component
-  // together in the order the report holds them, and a text that would
+  // than the report: a comparison writes at most MAX_DEFAULT_CHARACTERS
+  // of defaults into the texts of both reports, every reading and
+  // component together in the order it reads them, and a text that would
   // write more is taken for one that holds an account, unread. An
   // expression run is read in its list of runs and on its own, so it
   // writes its defaults twice.
-  test('takes a text that would print more defaults than a reading of the report may for one that holds an account', () => {
+  test('takes a text that would print more defaults than a comparison may for one that holds an account', () => {
     const long = valid(putParameter(SAMPLE, 'long', { type: 'string', label: 'Long', required: false, default: 'x'.repeat(200) }))
     const reads = Array.from({ length: 85 }, () => 'params.long').join('+')
     const content = Array.from({ length: 20 }, () => computed(reads))
@@ -889,6 +889,27 @@ describe('a component whose words hold an account', () => {
     const once = printed(long, content, 'last')
     expect(reachChanges(long, once)).toEqual([])
     expect(reachChanges(long, printed(once, content, 'first'))).toEqual([named('inserted', 'last')])
+  })
+
+  // The budget is the comparison's, not a reading's: the report before
+  // and the report after, each read with its own default and the
+  // other's, spend one budget together, so that a pair of reports that
+  // prints a default in every reading costs no more than one that
+  // prints it in one. Texts each reading could write alone are taken
+  // for ones that hold an account once the readings before them have
+  // spent the budget, and are reached where the default changes.
+  test('spends one budget of defaults over every reading of both reports', () => {
+    const long = valid(putParameter(SAMPLE, 'long', { type: 'string', label: 'Long', required: false, default: 'x'.repeat(200) }))
+    const reads = Array.from({ length: 85 }, () => 'params.long').join('+')
+    const ids = Array.from({ length: 10 }, (_, index) => `c${String(index)}`)
+    const before = [...ids].reverse().reduce((report, id) => printed(report, [computed(reads)], id), long)
+    const after = defaulted(before, 'long', 'y'.repeat(200))
+    const reading = 2 * ids.length * 85 * 200
+    expect(reading).toBeLessThan(MAX_DEFAULT_CHARACTERS / 2)
+    expect(4 * reading).toBeGreaterThan(MAX_DEFAULT_CHARACTERS)
+    const reached = reachChanges(before, after)
+    expect(reached).toHaveLength(5)
+    expect(reached).toEqual(expect.arrayContaining(ids.slice(5).map((id) => named('words', id))))
   })
 
   // A parameter whose default holds an account is a payment's account

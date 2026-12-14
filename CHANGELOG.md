@@ -51,8 +51,9 @@ words hold an account where a parameter prints its default or nothing,
 as the runtime prints it where your application supplies none or an
 empty value, each read of it where the expression's parser places it;
 one that reads the parameters by a key from its data, or whole, is held
-wherever any parameter has a default, and one that would print more
-defaults than four times the size a report may be is held unread, since
+wherever any parameter has a default, and one that would print
+defaults past four times the size a report may be, every reading of
+the two reports compared together, is held unread, since
 a default read many times makes a text far longer than the report; it is reached, too, where an
 aggregate or a parameter its words read is declared otherwise. And it
 names a signing place that asks another role, and a role, by its key,

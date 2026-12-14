@@ -1141,25 +1141,28 @@ A text that prints a parameter is read with each default where the
 parser places its read, so a default read many times makes a text far
 longer than the report: one expression `MAX_EXPRESSION_LENGTH` allows
 may read a default of two hundred characters, the most a default holds,
-over a hundred times. Each reading of a
-report, with the defaults before and with those after, writes at most
+over a hundred times. A comparison writes at most
 `MAX_DEFAULT_CHARACTERS`, four times `MAX_REPORT_BYTES`, of defaults
-into its texts, and a text that would write more is taken for one that
-holds an account, unread; each text is asked once a comparison,
-however many languages or readings print it. No starter or fixture of
+into the texts of both reports, every reading -- with nothing, with
+the defaults before and with those after -- together, and a text that
+would write more is taken for one that holds an account, unread; each
+text is asked once a comparison, however many languages or readings
+print it. One budget for the comparison, rather than one for each
+reading, bounds what a pair of reports costs however many readings
+print their defaults, and holds a text one reading could write alone
+once the readings before it have spent it. No starter or fixture of
 the corpus declares a default, so none spends any of it, measured on
 14 December 2026. On the same machine and day, `reachChanges` took
 about one and a half seconds over a report at its size bound of
 twenty-six texts of ten thousand characters, `11O1` repeated, compared
-with itself, in one language, two or three alike; about three and a
-third over a report of thirty-one texts, each another, each reading a
-default of two hundred characters, `11O1` repeated, 84 times, so that
-a reading spends nearly all its budget; and about thirteen where the
-report after printed each of those texts otherwise and gave the
-default another such value, each of the four readings that write a
-default spending its budget on texts no other reads. With `DE89 `
-repeated, the same two comparisons took under half a second and about
-one and a half.
+with itself, in one language, two or three alike; and about three and
+a quarter over a report of thirty-one texts, each another, each
+reading a default of two hundred characters, `11O1` repeated, 84
+times, so that one reading spends nearly all the budget, whether
+compared with itself or with a report that prints each of those texts
+otherwise and gives the default another such value, where a budget
+for each reading took about thirteen. With `DE89 ` repeated, the same
+two comparisons took under half a second.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 
