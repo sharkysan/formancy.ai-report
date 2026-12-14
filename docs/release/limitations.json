@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:214334be85b6eff835f4818bebc5bf8fe5ff4a769e7912c9a0330f44464c945b",
+      "reviewed": "sha256:5002861785ee14dafc50fda59c979965bdd15dc0c859c633b8e82580592c2b65",
       "limitations": [
         {
           "area": "editing",
@@ -4417,12 +4417,12 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: a sender's line, a street, a town and a VAT number such as DE123456789 run together, may be read as an account, and a model is then refused any edit to it. A component that reads a parameter whose default holds an account is held too.",
+          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `holdsAccount`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: a sender's line, a street, a town and a VAT number such as DE123456789 run together, may be read as an account, and a model is then refused any edit to it. A component that reads a parameter whose default holds an account is held too, and so is one whose words begin an account a parameter's default ends, the default read in its place. A text that has the detector read more runs by its table of remainders than `MAX_ACCOUNT_READINGS` is held as one that holds an account, whatever it holds.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",
-          "says": "`reachChanges` does not find an account read from a field, or from a parameter's value a host supplies, which the format does not mark as an account, computed by an expression, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it calls for, a visible separator inside a group, a middle dot, among what parts it from what would call for it, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
+          "says": "`reachChanges` does not find an account read from a field, or from a parameter's value a host supplies, which the format does not mark as an account, computed by an expression, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it or in its run calls for, a visible separator inside a group, a middle dot or a space as wide as a space, among what parts it from what would call for it, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, begun by an expression's literals and ended by the default of a parameter it reads whole where another default is read between them, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
           "heldBy": "packages/report-spec/src/account-text.test.ts"
         },
         {
@@ -4432,7 +4432,7 @@
         },
         {
           "area": "editing",
-          "says": "An account written with letters of another script is found by a table of look-alikes: those Roboto, Liberation Sans, Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, and every Latin letter a stroke, a bar, a slash or a hook sets apart is in it, read from Unicode 15.1.0's names; a host's face may draw others alike that are not in it, and a letter Unicode added since is not.",
+          "says": "An account written with letters of another script is found by a table of look-alikes: those Roboto, Liberation Sans, Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, and every Latin letter a stroke, a bar, a slash or a hook sets apart is in it, read from Unicode 15.1.0's names; a host's face may draw others alike that are not in it, and a letter Unicode added since is not. A space is read as none where each of Roboto's faces draws it narrower than its own, held to their advance widths by the same test, and so are the narrow no-break and the medium mathematical space, which Roboto does not draw; a host's face may draw another space narrower, which parts an account's group, or one of these as wide.",
           "heldBy": "packages/report-corpus/src/look-alikes.test.ts"
         },
         {

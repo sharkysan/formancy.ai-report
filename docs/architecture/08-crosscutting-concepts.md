@@ -744,20 +744,25 @@ report-spec's `writtenIn` as `reportIn` writes it, or given another
 effective condition, since which account a payer is shown cannot be
 compared: two texts that exchange their words or their conditions print
 the same accounts (`reach-accounts.ts`). Whether a component holds one
-is report-spec's lenient `accountsIn` over each string it holds, a list
-of runs with its literal runs and its expressions' literals joined, and
-each expression's literals, its conditions' among them, read by
-`celLiteralText`, a component it holds read on its own, known by its
+is report-spec's lenient `holdsAccount` over each string it holds, a
+list of runs with its literal runs and its expressions' literals joined,
+and each expression's literals, its conditions' among them, read by
+`celLiteralText`, each parameter it prints read as its default in its
+place, with the defaults of the report before and of the report after,
+a component it holds read on its own, known by its
 identity and never by its members' shape: each look-alike of a Latin
 letter or a digit read as that (`LOOK_ALIKES`, the Latin letters a
-stroke or a hook sets apart among them), decomposed without its marks
-and its format characters, which print nothing a reader sees, and in
+stroke or a hook sets apart among them), decomposed without its marks,
+its format characters, which print nothing a reader sees, and the
+spaces narrower than a space, which a reader sees as none, and in
 capitals, read so that a second reading changes nothing, with all
 but letters and digits dropped, then every run of a country's IBAN
 length, `ibanLength`, holding a digit past its country code, whose check
 digits pass by `checkIbanCheckDigits`, the rule the QR-bill and the EPC
 QR code are held to, each 0 and O, 1, I and L read as the other where
-what stands beside it calls for one; and a component that reads a
+what stands beside it, or a digit written in its run, calls for one,
+the question answered yes past `MAX_ACCOUNT_READINGS` runs read by its
+table, so that it stays bounded; and a component that reads a
 parameter whose default holds an account holds one, since the runtime
 prints the default where the host supplies none. Such a component is
 reached, too, where what its words read -- an aggregate or a parameter

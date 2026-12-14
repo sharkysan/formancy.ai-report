@@ -97,6 +97,14 @@
     parameter whose default holds an account, by a run or by an
     expression, put in, and that default changed, to one that holds an
     account or one that holds none, or from one that held none, as its
+    words; a text that holds an account a literal begins and a
+    parameter's default ends, printed by a run or by an expression that
+    reads it by its member, by its key or whole, that default changed to
+    another account, to none or from none, as its words, and nothing for
+    a text such a default ends in no account; a text that prints a
+    default that holds an account against a word, which reads its last
+    group as letters, by a run or an expression, or as an amount's
+    currency, that default changed to another or to none, as its
     words; a ternary that chooses its account by a parameter given
     another default, as its words, and a condition that reads one, as
     its condition; one in a report with no
@@ -142,20 +150,29 @@
     an African D for a D and a small capital I with a stroke for an I;
     reads a text whose groups hold a character that prints nothing -- a
     zero-width space, a soft hyphen, a word joiner, a byte order mark --
-    as the text that prints; finds every run that passes and none that
+    as the text that prints, and one whose group holds a space narrower
+    than a space -- a six-per-em, a thin, a hair, a narrow no-break and a
+    medium mathematical space -- as one group, and one parted by a space
+    as wide as a space, a four-per-em and a punctuation space among
+    them, as two; finds a run of look-alikes a digit is written in as
+    digits, beside a letter; finds every run that passes and none that
     does not, none in a run of digits that passes only with a digit among
     digits read as a letter, in a sentence with no digit, in a sender's
     line, with a vertical bar for a 1 or with a middle dot inside a
     group; reads a run of a hundred thousand letters within the suite's
-    timeout;
+    timeout; answers whether a text holds an account by the accounts it
+    holds, and yes past `MAX_ACCOUNT_READINGS` runs read by the table,
+    while `accountsIn` gives the account after them;
     reads every entry of `LOOK_ALIKES` as its capital or digit, and every
     entry of `MARKED_LATIN` as its letter, each in a block a report
     prints and left as it is by NFKD; and reads every code point but the
     surrogates so that a second reading changes nothing;
     `src/cel-literals.test.ts` reads every escape CEL decodes, joins the
     literals, reads a number outside a string and a name, passes over a
-    comment and an escaped quote, and writes nothing for an escape CEL
-    refuses; `src/iban-lengths.test.ts` holds each length outside SEPA to
+    comment and an escaped quote, writes nothing for an escape CEL
+    refuses, and, asked, writes what a member read prints in its place,
+    by a dot or by its key, and nothing for a member of a member or a
+    key that is no literal; `src/iban-lengths.test.ts` holds each length outside SEPA to
     an example account of that country whose check digits pass, but
     Honduras's, and to no country of SEPA; and `src/page-left-off.test.ts`
     holds `pageLeftOff` to page 1's own header and the QR-bill's slip.
@@ -164,7 +181,11 @@
     the pdfmake the corpus pins, or Liberation Sans, Serif or Mono 2.1.5
     draws with a Latin letter's or digit's outline, read from the faces'
     own tables, each face held to having been read: every Latin letter
-    and digit mapped to an outline, and a look-alike found in it.
+    and digit mapped to an outline, and a look-alike found in it; and
+    holds the spaces report-spec reads as none to every space of the
+    Basic Multilingual Plane each of Roboto's faces draws narrower than
+    its own, read from their advance widths, and to two it does not
+    draw.
     report-corpus's `src/reach.test.ts`
     holds `reachChanges` over every report the corpus holds, each edit
     the validator's copy, what each should name found by walks of its
@@ -316,6 +337,83 @@
     | an expression's paying parameter not read as an account | — | fails | not run |
     | a parameter's default read in the report after alone | — | fails | not run |
     | one face read as nothing | — | — | fails |
+
+    Watched failing on 14 December 2026, after the seventh review, the
+    same way: each fault below put in alone -- one for each rule the
+    seventh review added, two among them that make the integer path,
+    which reads as written a run none of whose characters may be read
+    two ways, disagree with the table; each of the earlier reviews'
+    detector faults, put in again in
+    the search the seventh rewrote; and each of report-core's whose code
+    the seventh changed -- and the suites that hold it run as above,
+    report-corpus's where report-core's passed. Every fault fails a
+    suite. One, a member of a member read as a name, first failed none,
+    since the case read such a member only where a name's own member
+    read had passed over it; the case reads one after a call and after
+    a member of a member now, and report-spec's suite fails it. No digit
+    required no longer fails report-corpus's suites, which it failed
+    after the sixth review; report-spec's detector suite still fails it.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | narrow spaces kept | fails | passes | fails |
+    | narrow spaces dropped after the decomposition | fails | passes | fails |
+    | a hair space taken for a space | fails | passes | fails |
+    | a run that holds a digit read by its neighbours alone | fails | passes | passes |
+    | the integer path one character short | fails | fails | not run |
+    | the integer path for every run | fails | fails | not run |
+    | the table read at 1 for the remainder wanted | fails | fails | not run |
+    | the remainder wanted taken as 1 | fails | fails | not run |
+    | the table's way back lost | fails | fails | not run |
+    | the question failing open past its bound | fails | passes | passes |
+    | runs read by the table not counted | fails | passes | passes |
+    | the list cut at the bound | fails | passes | passes |
+    | a member read writing nothing | fails | fails | not run |
+    | a member of a member read as a name | fails | passes | passes |
+    | a member read by its key writing nothing | fails | passes | passes |
+    | look-alikes not folded | fails | fails | not run |
+    | Latin letters a mark sets apart not read | fails | passes | fails |
+    | no compatibility decomposition | fails | passes | passes |
+    | marks kept to the capitals | fails | passes | passes |
+    | format characters kept | fails | passes | passes |
+    | look-alikes not folded before the decomposition | fails | passes | fails |
+    | look-alikes not folded before the capitals | fails | passes | passes |
+    | look-alikes not folded after the capitals | fails | passes | passes |
+    | read once in the order before, the capitals last and not folded | fails | passes | fails |
+    | no capitals | fails | fails | not run |
+    | only spaces dropped | fails | passes | passes |
+    | groups parted only by spaces | fails | fails | not run |
+    | a letter read as no digit in a basic number | fails | fails | not run |
+    | a digit read as no letter in a basic number | fails | passes | fails |
+    | I and L not read as each other | fails | passes | passes |
+    | a letter read as a digit wherever it stands | fails | passes | passes |
+    | a digit read as a letter wherever it stands | fails | fails | not run |
+    | a country code read as written | fails | passes | passes |
+    | check digits read as written | fails | passes | passes |
+    | no digit required | fails | passes | passes |
+    | the cheapest reading by its changes alone | fails | passes | passes |
+    | only the first start tried | fails | fails | not run |
+    | the rest of the text copied at every start | fails | passes | passes |
+    | an eth not read as a D | fails | passes | passes |
+    | a small capital letter with a stroke not read | fails | passes | passes |
+    | lengths outside SEPA not known | fails | passes | passes |
+    | escapes not decoded | fails | fails | not run |
+    | numbers not read | fails | fails | not run |
+    | comments read | fails | passes | passes |
+    | a parameter's run not read as its default | — | fails | not run |
+    | an expression's parameter not read as its default in its place | — | fails | not run |
+    | an expression's parameters read whole not read as their defaults | — | fails | not run |
+    | the report after's defaults alone | — | fails | not run |
+    | the report before's defaults alone | — | fails | not run |
+    | runs not joined | — | fails | not run |
+    | an expression's literals not read | — | fails | not run |
+    | an expression run dropped from the join | — | fails | not run |
+    | a parameter's default not read as an account | — | fails | not run |
+    | a parameter's run not read as an account | — | fails | not run |
+    | an expression's paying parameter not read as an account | — | fails | not run |
+    | a parameter's default read in the report after alone | — | fails | not run |
+    | languages not read | — | fails | not run |
+    | the report's own words keyed by its locale | — | fails | not run |
 
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
@@ -655,25 +753,44 @@ it left:
      object a later member of the format adds with a kind and an id is
      read as the component's own; a code's members are left to the
      code. Whether a text
-     holds one is report-spec's lenient `accountsIn`, which reads it as a
-     person copying it would: each look-alike of a Latin letter or a
+     holds one is report-spec's lenient `holdsAccount`, which reads it as
+     a person copying it would: each look-alike of a Latin letter or a
      digit as that letter or digit (`LOOK_ALIKES`, every Latin letter a
      stroke, a bar, a slash or a hook sets apart among them), its
-     compatibility decomposition without its marks, and its capitals,
-     the look-alikes read before and after them, so that a second
-     reading changes nothing, with every other character dropped, then
+     compatibility decomposition without its marks, every format
+     character and every space narrower than a space -- those each of
+     Roboto's faces draws narrower than its own, and the narrow
+     no-break and the medium mathematical space, which Roboto does not
+     draw -- dropped, and its capitals, the look-alikes read before and
+     after them, so that a second reading changes nothing, with every
+     other character dropped, then
      every run that begins with a country code the IBAN Registry names,
      as long as that country's IBANs, holding a digit past its country
      code, whose check digits pass with its characters read where 0 and
      O, or 1, I and L, look alike: the country code as letters, the
      check digits as digits, and each character after them as itself or
-     as the one it looks like where what stands beside it in its group
-     calls for one, the cheapest reading found in one pass; an
-     expression's literals by `celLiteralText`, its escapes by
+     as the one it looks like where what stands beside it in its group,
+     or a digit written in its run of look-alikes, calls for one, the
+     cheapest reading found in one pass over a table of remainders, and
+     a run none of whose characters may be read two ways read as
+     written, in integers; it stops at the first account, and past
+     `MAX_ACCOUNT_READINGS` runs read by the table, more than ten times
+     the most any text of the corpus's starters and fixtures has it
+     read, it answers yes, so that a text written to have nearly every
+     run read by the table costs it no more than a fraction of a second
+     at a report's size bound ([§11.2](../architecture/11-risks-and-debt.md));
+     `accountsIn` gives every account, with no bound. An expression's
+     literals are read by `celLiteralText`, its escapes by
      `escapedPoints`, the reading report-ai holds a model's text by.
-     A component that reads a parameter whose default holds an account,
-     in the report before or after, holds one too: the runtime prints
-     the default where the host supplies none. Where what those members
+     The runtime prints a parameter's default where the host supplies
+     none, so a parameter a text prints is read as its default, in its
+     place where a run prints it or an expression reads it by its member
+     or its key, and after the expression's literals, every default in
+     the order the report declares them, where it reads them whole --
+     once with the defaults of the report before and once with those of
+     the report after. A component that reads a parameter whose default
+     holds an account, in the report before or after, holds one too,
+     whatever it prints the default in. Where what those members
      read is defined otherwise -- an aggregate or a parameter a ternary
      chooses its account by, a parameter it prints, a table's `rowsWhen`
      or a column's condition reads -- it is reached as its words, though
@@ -901,8 +1018,9 @@ from a parameter's value a host supplies, which the format does not
 mark as one,
 computed by an expression, written with no digit past its country code,
 with a letter for a digit or a digit for a letter that nothing beside it
-calls for, a visible separator inside a group, a middle dot, among what
-parts it from what would call for it, with a Latin letter for a digit
+or in its run calls for, a visible separator inside a group, a middle
+dot or a space as wide as a space, among what parts it from what would
+call for it, with a Latin letter for a digit
 other than O, I and L or a vertical bar for a 1, or that is no IBAN of a
 country the registry names;
 not
@@ -931,7 +1049,13 @@ and a run of a text's letters and digits that passes the check digits by
 chance among them -- a sender's line, a street, a town and a VAT number
 such as DE123456789 run together, may be read as an account, and a model
 is then refused any edit to it; a language put in or taken away by a
-person reaches it too.
+person reaches it too. A text that has the detector read more runs by
+its table than `MAX_ACCOUNT_READINGS` is taken for one that holds an
+account, whatever it holds, so that the question stays bounded; no
+starter's or fixture's text comes within a tenth of it. A default an
+expression reads whole is read after its literals, every default in
+the report's order, so an account a literal begins and that default
+ends is read apart from it where another default stands between.
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one

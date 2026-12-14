@@ -43,6 +43,8 @@ const FILE = 'a file the report names by its digest, held to it by report-specâ€
 /** report-spec's limits that are no bound a report is refused past, each with why. */
 const NOT_BOUNDS: Readonly<Record<string, string>> = {
   MAX_ERRORS: 'how many errors the validator lists of a report it refuses, not a bound a report is refused past',
+  MAX_ACCOUNT_READINGS:
+    'how many runs of a text the account detector reads by its table before it takes the text for one that holds an account, not a bound a report is refused past',
   MAX_ASSET_BYTES: FILE,
   MAX_ASSET_SIDE: FILE,
   MAX_FONT_BYTES: FILE,

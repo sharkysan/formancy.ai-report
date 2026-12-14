@@ -12,8 +12,9 @@
  * a mark drawn through or onto it sets apart, as that letter or digit
  * (`LOOK_ALIKES`, `MARKED_LATIN`); its compatibility decomposition
  * (NFKD), which writes a full-width, a circled or a styled letter as the
- * letter, with every mark it writes after a letter dropped, and every
- * format character, which prints nothing a reader sees; and in capitals,
+ * letter, with every mark it writes after a letter dropped, every
+ * format character, which prints nothing a reader sees, and every space
+ * narrower than a space, which a reader sees as none; and in capitals,
  * each look-alike read again before and after them. Every character but
  * A to Z and 0 to 9 is then dropped, so that no space, dot, hyphen or
  * word between two of its characters parts an account.
@@ -26,10 +27,14 @@
  * 1; and each character after them as itself or as one it looks like
  * where the characters beside it in its group, the letters and digits
  * between two other characters, call for one (`charactersOf`) -- a
- * letter as a digit beside a digit, a digit as a letter beside a letter,
- * and I and L as each other beside a letter. Of the readings that pass,
- * it is the one that reads the fewest letters where a digit could stand,
- * then the fewest characters otherwise than written.
+ * letter as a digit beside a digit, or in a run of look-alikes a digit
+ * is written in, a digit as a letter beside a letter, and I and L as
+ * each other beside a letter. Of the
+ * readings that pass, it is the one that reads the fewest letters
+ * where a digit could stand, then the fewest characters otherwise than
+ * written. `accountsIn` gives every account a text holds, whatever it
+ * costs; `holdsAccount`, the question report-core asks, stops at the
+ * first, and past `MAX_ACCOUNT_READINGS` answers yes.
  *
  * Not found: an account that is no IBAN, of a country the registry does
  * not name or at a length it does not give; one written with no digit
@@ -40,11 +45,11 @@
  * for a 1, which in real text separates; one whose look-alike a visible
  * separator inside its group, a middle dot or a hyphen, sets apart from
  * the characters that would call for its reading, since a reader sees
- * the group parted there; one assembled by an expression from values it
- * computes, or read from a field, or from a parameter a host supplies,
- * which the format does not mark as an account, report-core reading a
- * parameter's default as a text; and one split between two components,
- * or printed by an image.
+ * the group parted there, or a space as wide as a space; one assembled
+ * by an expression from values it computes, or read from a field, or
+ * from a parameter a host supplies, which the format does not mark as
+ * an account, report-core reading a parameter's default in its place;
+ * and one split between two components, or printed by an image.
  */
 import { checkIbanCheckDigits } from './payment-reference.js'
 import { ibanLength } from './iban-lengths.js'
@@ -196,9 +201,23 @@ const MARK = /\p{M}/gu
 const FORMAT = /\p{Cf}/gu
 
 /**
- * One reading of a text: its compatibility decomposition (NFKD), which
- * writes an accented look-alike as the look-alike and its mark, with
- * every mark dropped, since in capitals a Greek iota written under a
+ * Every space narrower than a space: a six-per-em, a thin and a hair
+ * space, which each of Roboto's four faces, the faces a report prints in
+ * unless its host maps its own, draws narrower than its space, read from
+ * their advance widths in pdfmake 0.3.11's copies; and a narrow no-break
+ * and a medium mathematical space, which none of them draws and Unicode
+ * names narrower. A reader sees a gap of a fraction of a point between
+ * two characters and no space, so that the 0 in RAB0 written so is read
+ * as an O; dropped before the decomposition, which writes each as a
+ * space. A punctuation and a four-per-em space, which Roboto draws
+ * wider than its space, part a group as a space does.
+ */
+const NARROW = /[\u2006\u2009\u200A\u202F\u205F]/g
+
+/**
+ * One reading of a text: with every narrow space dropped, its
+ * compatibility decomposition (NFKD), which writes an accented
+ * look-alike as the look-alike and its mark, with every mark dropped, since in capitals a Greek iota written under a
  * letter would be an iota beside it, and every format character; each
  * look-alike as the letter or digit it is read as, before the capitals,
  * which read a look-alike otherwise -- a Greek eta, an n, is a capital
@@ -207,7 +226,7 @@ const FORMAT = /\p{Cf}/gu
  * a B.
  */
 function reading(text: string): string {
-  return folded(folded(text.normalize('NFKD').replace(MARK, '').replace(FORMAT, '')).toUpperCase())
+  return folded(folded(text.replace(NARROW, '').normalize('NFKD').replace(MARK, '').replace(FORMAT, '')).toUpperCase())
 }
 
 /**
@@ -217,8 +236,10 @@ function reading(text: string): string {
  * C, as a sigma, which is none; then one `reading`. A second reading
  * changes nothing, which `account-text.test.ts` holds of every code
  * point, and so of every text: each step reads a text a character at a
- * time -- the table; the decomposition, whose one reordering moves marks
- * alone, which are dropped; the format characters, each dropped alone;
+ * time -- the table; the narrow spaces, each dropped alone, and which no
+ * other character decomposes into; the decomposition, whose one
+ * reordering moves marks alone, which are dropped; the format
+ * characters, each dropped alone;
  * and the capitals, which JavaScript writes
  * with no regard to a character's neighbours -- so a text a second
  * reading would change holds a character a second reading changes.
@@ -246,52 +267,33 @@ const AS_DIGIT: Readonly<Record<string, readonly string[]>> = { O: ['0'], I: ['1
 /** What a digit is read as where a letter stands, 0 as O and 1 as I or L, and I and L as each other. */
 const AS_LETTER: Readonly<Record<string, readonly string[]>> = { 0: ['O'], 1: ['I', 'L'], I: ['L'], L: ['I'] }
 
-/** A character of a text as an account is looked for in it, and what it may be read as in an account's basic number, itself first. */
-interface Character {
-  readonly written: string
-  readonly basic: readonly string[]
+/** What a character is worth in the check: a digit its own, a letter 10 for A to 35 for Z (ISO 13616). */
+function valueOf(character: string): number {
+  return Number.parseInt(character, 36)
 }
+
+/** The character worth `value` in the check. */
+function characterOf(value: number): string {
+  return value.toString(36).toUpperCase()
+}
+
+/** What 0, 1, O, I and L are worth in the check. */
+const [ZERO, ONE, O, I, L] = ['0', '1', 'O', 'I', 'L'].map(valueOf) as [number, number, number, number, number]
 
 /**
- * Each character of `text` an account is written with, as
- * `readAccountText` reads it, and what it may be read as in an account's
- * basic number: itself and, where it is one of 0, O, 1, I and L, what
- * the characters beside its run of them in its group call for, as a
- * person reads a group -- as a digit where a digit stands beside the run
- * or nothing does, and as a letter where a letter stands beside it. So
- * the O in 37O4 is read as a 0, the 0 in RAB0 as an O and the l in MlDL
- * as an I, while a group of digits stays digits and the letters of a
- * word stay letters, but for its I and L.
+ * For each value a character is worth and each remainder modulo 97 a
+ * reading leaves before it, the remainder once it is read: a digit adds
+ * one digit to the number the check reads, a letter two (ISO 13616).
+ * Read at every step of every reading, so worked out once.
  */
-function charactersOf(text: string): readonly Character[] {
-  const characters: Character[] = []
-  for (const [group] of readAccountText(text).matchAll(GROUP)) {
-    for (const { 0: run, index } of group.matchAll(ALIKE_RUN)) {
-      const beside = group.charAt(index - 1) + group.charAt(index + run.length)
-      const digits = beside === '' || DIGIT.test(beside)
-      const letters = LETTER.test(beside)
-      for (const written of run) {
-        const basic = [written, ...(digits ? (AS_DIGIT[written] ?? []) : []), ...(letters ? (AS_LETTER[written] ?? []) : [])]
-        characters.push({ written, basic })
-      }
-    }
-  }
-  return characters
-}
+const NEXT = new Uint8Array(36 * 97).map((_, index) => {
+  const [value, remainder] = [Math.floor(index / 97), index % 97]
+  return value < 10 ? (remainder * 10 + value) % 97 : (remainder * 100 + value) % 97
+})
 
-/** What the character at a country code's place is read as: a letter as itself, 0 as O and 1 as I or L. */
-function countryLetters(written: string): readonly string[] {
-  return LETTER.test(written) ? [written] : written === '0' ? ['O'] : written === '1' ? ['I', 'L'] : []
-}
-
-/** What the character at a check digit's place is read as: a digit as itself, O, I and L as the digits they look like. */
-function checkDigits(written: string): readonly string[] {
-  return DIGIT.test(written) ? [written] : (AS_DIGIT[written] ?? [])
-}
-
-/** The remainder modulo 97 of `remainder`'s digits followed by `character`'s in the check: a digit's own, a letter's 10 for A to 35 for Z (ISO 13616). */
-function nextRemainder(remainder: number, character: string): number {
-  return DIGIT.test(character) ? (remainder * 10 + Number(character)) % 97 : (remainder * 100 + character.charCodeAt(0) - 55) % 97
+/** The remainder modulo 97 once a character worth `value` is read after `remainder`. */
+function next(remainder: number, value: number): number {
+  return NEXT[value * 97 + remainder] as number
 }
 
 /**
@@ -302,97 +304,246 @@ function nextRemainder(remainder: number, character: string): number {
  */
 const LETTER_FOR_DIGIT = 64
 
-/** A reading of an account in the order its check reads it, and what it costs. */
+/**
+ * A character of a text as an account is looked for in it, by what it
+ * is worth in the check: as written, what it may be read as where it
+ * stands, itself first, and what each reading costs.
+ */
+interface Character {
+  readonly written: number
+  readonly values: readonly number[]
+  readonly costs: readonly number[]
+}
+
+/** The characters of a text an account is looked for in, and, before each, how many are written as digits and how many may be read more ways than one. */
+interface Characters {
+  readonly all: readonly Character[]
+  readonly digits: Int32Array
+  readonly ambiguous: Int32Array
+}
+
+/**
+ * Each character of `text` an account is written with, as
+ * `readAccountText` reads it, and what it may be read as in an account's
+ * basic number: itself and, where it is one of 0, O, 1, I and L, what
+ * the characters beside its run of them in its group call for, as a
+ * person reads a group -- as a digit where a digit stands beside the run
+ * or in it, or nothing stands beside it, and as a letter where a letter
+ * stands beside it. So the O in 37O4 is read as a 0, the O in OOO1 as a
+ * 0 though a letter stands before it, the 0 in RAB0 as an O and the l
+ * in MlDL as an I, while a group of digits stays digits and the letters
+ * of a word stay letters, but for its I and L. Each reading costs a
+ * letter where a digit could stand `LETTER_FOR_DIGIT`, and a character
+ * read otherwise than written one more.
+ */
+function charactersOf(text: string): Characters {
+  const all: Character[] = []
+  for (const [group] of readAccountText(text).matchAll(GROUP)) {
+    for (const { 0: run, index } of group.matchAll(ALIKE_RUN)) {
+      const beside = group.charAt(index - 1) + group.charAt(index + run.length)
+      const digits = beside === '' || DIGIT.test(beside) || DIGIT.test(run)
+      const letters = LETTER.test(beside)
+      for (const written of run) {
+        const options = [written, ...(digits ? (AS_DIGIT[written] ?? []) : []), ...(letters ? (AS_LETTER[written] ?? []) : [])]
+        const digitCould = options.some((option) => DIGIT.test(option))
+        const costs = options.map((option) => (digitCould && LETTER.test(option) ? LETTER_FOR_DIGIT : 0) + (option === written ? 0 : 1))
+        all.push({ written: valueOf(written), values: options.map(valueOf), costs })
+      }
+    }
+  }
+  const [digits, ambiguous] = [new Int32Array(all.length + 1), new Int32Array(all.length + 1)]
+  all.forEach(({ written, values }, index) => {
+    digits[index + 1] = (digits[index] as number) + (written < 10 ? 1 : 0)
+    ambiguous[index + 1] = (ambiguous[index] as number) + (values.length > 1 ? 1 : 0)
+  })
+  return { all, digits, ambiguous }
+}
+
+/** What the character at a country code's place is read as: a letter as itself, 0 as O and 1 as I or L. */
+function countryLetters(written: number): readonly number[] {
+  return written >= 10 ? [written] : written === ZERO ? [O] : written === ONE ? [I, L] : []
+}
+
+/** What the character at a check digit's place is read as: a digit as itself, O as 0 and I and L as 1; undefined for any other letter. */
+function checkDigit(written: number): number | undefined {
+  return written < 10 ? written : written === O ? ZERO : written === I || written === L ? ONE : undefined
+}
+
+/** A reading of an account's basic number, and what it costs. */
 interface Read {
   readonly read: string
   readonly cost: number
 }
 
 /**
- * Of every reading of `choices` -- for each character, in the order the
- * check reads them, what it is written as and what it may be read as,
- * itself first -- the cheapest whose value modulo 97 is 1 (ISO 13616);
- * undefined where none is. One pass over the characters, keeping for
- * each remainder the cheapest reading that leaves it, then back from 1:
- * linear in the account's length, whatever the number of readings.
+ * The basic number from `from` to `to` of `all` as written, where its
+ * remainder modulo 97 is `wanted`, at no cost; undefined where it is
+ * not. What `cheapest` gives where no character of it may be read a
+ * second way, in integers and with no table.
  */
-function cheapest(choices: readonly (readonly [string, readonly string[]])[]): Read | undefined {
-  let costs: readonly number[] = Array.from({ length: 97 }, (_, remainder) => (remainder === 0 ? 0 : Infinity))
-  const steps: (readonly [number, string] | undefined)[][] = []
-  for (const [written, options] of choices) {
-    const digitCould = options.some((option) => DIGIT.test(option))
-    const reached = Array.from({ length: 97 }, () => Infinity)
-    const from = Array.from({ length: 97 }, (): readonly [number, string] | undefined => undefined)
-    costs.forEach((cost, remainder) => {
-      if (cost === Infinity) return
-      for (const character of options) {
-        const to = nextRemainder(remainder, character)
-        const total = cost + (digitCould && LETTER.test(character) ? LETTER_FOR_DIGIT : 0) + (character === written ? 0 : 1)
-        if (total < (reached[to] as number)) {
-          reached[to] = total
-          from[to] = [remainder, character]
+function asWritten(all: readonly Character[], from: number, to: number, wanted: number): Read | undefined {
+  let remainder = 0
+  for (let at = from; at < to; at++) remainder = next(remainder, (all[at] as Character).written)
+  if (remainder !== wanted) return undefined
+  let read = ''
+  for (let at = from; at < to; at++) read += characterOf((all[at] as Character).written)
+  return { read, cost: 0 }
+}
+
+/** In `cheapest`'s tables, a remainder no reading leaves yet. */
+const UNREACHED = 0x3fffffff
+
+/**
+ * `cheapest`'s tables, made once for a text: the cheapest cost of each
+ * remainder before a step and after it, and, for each step and the
+ * remainder it leaves, the remainder before it times four and which of
+ * the step's readings left it; and how many runs it has read.
+ */
+interface Tables {
+  readonly before: Int32Array
+  readonly after: Int32Array
+  back: Uint16Array
+  readings: number
+}
+
+/**
+ * Of every reading of the basic number from `from` to `to` of `all` --
+ * each character as any of what it may be read as -- the cheapest whose
+ * remainder modulo 97 is `wanted`; undefined where none is. One pass
+ * over the characters, keeping for each remainder the cheapest reading
+ * that leaves it, the first found of two that cost the same, then back
+ * from `wanted`: linear in the account's length, whatever the number of
+ * readings, in `tables`.
+ */
+function cheapest(all: readonly Character[], from: number, to: number, wanted: number, tables: Tables): Read | undefined {
+  const steps = to - from
+  tables.readings++
+  if (tables.back.length < steps * 97) tables.back = new Uint16Array(steps * 97)
+  const { back } = tables
+  let [costs, reached] = [tables.before, tables.after]
+  costs.fill(UNREACHED)
+  costs[0] = 0
+  for (let step = 0; step < steps; step++) {
+    const { values, costs: costOf } = all[from + step] as Character
+    reached.fill(UNREACHED)
+    for (let remainder = 0; remainder < 97; remainder++) {
+      const cost = costs[remainder] as number
+      if (cost === UNREACHED) continue
+      for (let option = 0; option < values.length; option++) {
+        const after = next(remainder, values[option] as number)
+        const total = cost + (costOf[option] as number)
+        if (total < (reached[after] as number)) {
+          reached[after] = total
+          back[step * 97 + after] = remainder * 4 + option
         }
       }
-    })
-    steps.push(from)
-    costs = reached
+    }
+    ;[costs, reached] = [reached, costs]
   }
-  const cost = costs[1] as number
-  if (cost === Infinity) return undefined
+  const cost = costs[wanted] as number
+  if (cost === UNREACHED) return undefined
   let read = ''
-  let remainder = 1
-  for (const from of steps.reverse()) {
-    const [before, character] = from[remainder] as readonly [number, string]
-    read = character + read
-    remainder = before
+  let remainder = wanted
+  for (let step = steps - 1; step >= 0; step--) {
+    const came = back[step * 97 + remainder] as number
+    read = characterOf((all[from + step] as Character).values[came % 4] as number) + read
+    remainder = Math.floor(came / 4)
   }
   return { read, cost }
 }
 
 /**
+ * The remainder modulo 97 a basic number must leave for the check to
+ * pass once the country code `one` `two` and the check digits `check`
+ * `digit` are read after it (ISO 13616): the one they carry to 1, and
+ * one alone, since each character read multiplies a remainder by a
+ * power of ten, which 97, a prime, divides none of.
+ */
+function wantedBefore(one: number, two: number, check: number, digit: number): number {
+  let wanted = 0
+  while (next(next(next(next(wanted, one), two), check), digit) !== 1) wanted++
+  return wanted
+}
+
+/**
  * The account that begins at `at` of `characters`: of each country its
  * first two characters may name, a run as long as its IBANs that holds a
- * digit past them as written, read by `cheapest` -- its basic number,
- * then its country code as letters, then its check digits as digits, the
- * order the check reads them in -- the cheapest reading, in IBAN order;
- * undefined where none passes.
+ * digit past them as written, its basic number read as written where no
+ * character of it may be read a second way, and by `cheapest` where one
+ * may, to the remainder its country code and check digits carry to 1,
+ * the cheapest reading; undefined where none passes.
  */
-function accountAt(characters: readonly Character[], at: number): string | undefined {
-  const [first, second] = [characters[at], characters[at + 1]]
-  if (first === undefined || second === undefined) return undefined
-  let found: Read | undefined
+function accountAt({ all, digits, ambiguous }: Characters, at: number, tables: Tables): string | undefined {
+  const [first, second, check, digit] = [all[at], all[at + 1], all[at + 2], all[at + 3]]
+  if (first === undefined || second === undefined || check === undefined || digit === undefined) return undefined
+  const [checkAs, digitAs] = [checkDigit(check.written), checkDigit(digit.written)]
+  if (checkAs === undefined || digitAs === undefined) return undefined
+  const checkCost = (checkAs === check.written ? 0 : 1) + (digitAs === digit.written ? 0 : 1)
+  let found: { readonly account: string; readonly cost: number } | undefined
   for (const one of countryLetters(first.written)) {
     for (const two of countryLetters(second.written)) {
-      const length = ibanLength(one + two)
-      if (length === undefined || at + length > characters.length) continue
-      const [check, digit, ...basic] = characters.slice(at + 2, at + length) as [Character, Character, ...Character[]]
-      if (![check, digit, ...basic].some(({ written }) => DIGIT.test(written))) continue
-      const read = cheapest([
-        ...basic.map(({ written, basic: options }) => [written, options] as const),
-        [first.written, [one]],
-        [second.written, [two]],
-        [check.written, checkDigits(check.written)],
-        [digit.written, checkDigits(digit.written)],
-      ])
-      if (read !== undefined && (found === undefined || read.cost < found.cost)) found = read
+      const country = characterOf(one) + characterOf(two)
+      const length = ibanLength(country)
+      if (length === undefined || at + length > all.length || digits[at + length] === digits[at + 2]) continue
+      const wanted = wantedBefore(one, two, checkAs, digitAs)
+      const basic =
+        ambiguous[at + length] === ambiguous[at + 4] ? asWritten(all, at + 4, at + length, wanted) : cheapest(all, at + 4, at + length, wanted, tables)
+      if (basic === undefined) continue
+      const cost = basic.cost + checkCost + (one === first.written ? 0 : 1) + (two === second.written ? 0 : 1)
+      if (found === undefined || cost < found.cost) found = { account: country + characterOf(checkAs) + characterOf(digitAs) + basic.read, cost }
     }
   }
-  if (found === undefined) return undefined
-  const account = found.read.slice(-4) + found.read.slice(0, -4)
-  return checkIbanCheckDigits(account).ok ? account : undefined
+  return found !== undefined && checkIbanCheckDigits(found.account).ok ? found.account : undefined
+}
+
+/**
+ * The accounts `text` holds, as `charactersOf` reads it and `accountAt`
+ * reads a run of it: one for every start that begins one, in the order
+ * they start, the first alone where `first` is set; and whether
+ * `cheapest` read more than `budget` runs, where the search stops.
+ */
+function search(text: string, first: boolean, budget: number): { readonly found: readonly string[]; readonly over: boolean } {
+  const characters = charactersOf(text)
+  const tables: Tables = { before: new Int32Array(97), after: new Int32Array(97), back: new Uint16Array(0), readings: 0 }
+  const found: string[] = []
+  for (let at = 0; at + 4 <= characters.all.length; at++) {
+    const account = accountAt(characters, at, tables)
+    if (account !== undefined) found.push(account)
+    if (first && found.length > 0) break
+    if (tables.readings > budget) return { found, over: true }
+  }
+  return { found, over: false }
 }
 
 /**
  * Each account `text` holds, as `charactersOf` reads it and `accountAt`
  * reads a run of it: one for every start that begins one, in the order
- * they start.
+ * they start. Every one, whatever it costs, since a reader that hides
+ * the accounts a text holds must find each.
  */
 export function accountsIn(text: string): readonly string[] {
-  const characters = charactersOf(text)
-  const found: string[] = []
-  for (let at = 0; at + 4 <= characters.length; at++) {
-    const account = accountAt(characters, at)
-    if (account !== undefined) found.push(account)
-  }
-  return found
+  return search(text, false, Infinity).found
+}
+
+/**
+ * How many runs `holdsAccount` reads by `cheapest`, runs whose basic
+ * number holds a character that may be read a second way, before it
+ * takes a text for one that holds an account: more than ten times the
+ * most any text of the corpus's starters and fixtures has it read, which
+ * was 2,408, in a paragraph of 49,170 characters (14 December 2026), so
+ * that no report a person writes meets it.
+ */
+export const MAX_ACCOUNT_READINGS = 25_000
+
+/**
+ * Whether `text` holds an account, as `accountsIn` finds one: at the
+ * first it finds; and, failing closed, once it has read more than
+ * `MAX_ACCOUNT_READINGS` runs by `cheapest`, which a text written to
+ * cost the most has it read at nearly every start, so that the question
+ * is answered in a time the text's length bounds and the runs read
+ * by a table do not.
+ */
+export function holdsAccount(text: string): boolean {
+  const { found, over } = search(text, true, MAX_ACCOUNT_READINGS)
+  return over || found.length > 0
 }

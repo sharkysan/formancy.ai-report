@@ -1072,7 +1072,7 @@ otherwise. Of the words, a component that holds an account is held
 whole, in every report: put in, taken away, given other words in any
 language or another condition, it is reached, which account it prints
 never compared. Whether it holds one is a lenient reading, report-spec's
-`accountsIn`, which finds an account as a person copying it would and
+`holdsAccount`, which finds an account as a person copying it would and
 some runs of letters and digits that are none, so a model may change no
 words of such a component, a translation of an invoice's bank line
 among them; a sender's line, a street, a town and a VAT number such as
@@ -1081,10 +1081,10 @@ it does not find is not held: an account read from a field, or from a
 parameter's value a host supplies, which the format does not mark as
 one, or computed by an expression; one written with no digit past its
 country code, with a letter for a digit or a digit for a letter that
-nothing beside it calls for, a visible separator inside a group, a
-middle dot, among what parts it from what would call for it, with a
-Latin letter for a digit other than O, I and L or with a vertical bar
-for a 1; one split between two components or two of a
+nothing beside it or in its run calls for, a visible separator inside
+a group, a middle dot or a space as wide as a space, among what parts
+it from what would call for it, with a Latin letter for a digit other
+than O, I and L or with a vertical bar for a 1; one split between two components or two of a
 component's texts; one an image prints; and the words that point a payer at an
 account from a component of their own, "pay into the account below",
 which a change may reword to point at another. A component's style is
@@ -1093,7 +1093,16 @@ page prints, white on white is not compared. Look-alikes are read by a
 table: those Roboto, Liberation Sans, Serif and Mono draw with a Latin
 letter's outline are held to it by a test, the Latin letters a stroke, a
 bar, a slash or a hook sets apart are read from Unicode 15.1.0's names,
-and a host's face may draw others alike. A page region is read by the
+and a host's face may draw others alike. A space is read as none where
+each of Roboto's faces draws it narrower than its own, held to their
+advance widths by a test, and so are the narrow no-break and the medium
+mathematical space, which Roboto does not draw; a host's face may draw
+another space narrower, or one of these as wide. A parameter's default
+a text prints is read in its place where a run prints it or an
+expression reads it by its member or its key; one an expression reads
+whole is read after its literals, every default in the order the report
+declares them, so an account a literal begins and such a default ends
+is read apart where another default stands between. A page region is read by the
 pages report-spec's rule leaves it off, never by the pages a report
 runs to: a component that holds an account in the page footer of a
 report paid by a QR-bill prints on no page of a report of one page, and
@@ -1105,6 +1114,26 @@ compared; a parameter a payment or such a component reads is compared
 whole, so its label changed alone is reached too. And an image asset, a
 header's image field or an SVG could depict a code, and nothing compares
 what one shows.
+
+Reading a text for an account costs time with the text, and with how
+many of its runs the detector reads by its table of remainders, a run
+that holds a character it may read two ways. On an Intel Core i9-10900K
+under Windows 11 and Node 24.21.0, on 14 December 2026, `accountsIn`
+read a text of 260,000 characters, about a report's size bound, in about
+a fifth of a second where none of its runs held such a character, `DE89 `
+repeated; in up to two seconds where a text was written so that nearly
+every start began such a run and none passed, `11O1` or nineteen 1s and
+an L repeated; and in under four where every one passed, `I1L1`
+repeated, a quarter of a million accounts. The longest text of the corpus's starters and
+fixtures, a paragraph of 49,170 characters, took under a tenth of a
+second, its table reading 2,408 runs. `holdsAccount`, the question
+`reachChanges` asks, stops at the first account and, past
+`MAX_ACCOUNT_READINGS` runs read by the table, answers yes, so it took
+under a third of a second over any of those texts; a text so
+written is taken for one that holds an account, whatever it holds, and
+its component's words are a person's to change. `accountsIn`, which a
+reader that hides the accounts a text holds will take whole, has no
+bound, and such a text costs it seconds.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 

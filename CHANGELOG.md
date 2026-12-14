@@ -40,12 +40,15 @@ account spelled by an expression's literals or escapes, written against
 the word before it, separated by any spaces, hyphens or dots, written
 with Greek or Cyrillic letters that look like Latin ones or with Latin
 letters a stroke sets apart, a slashed zero among them, or with a 0 for
-an O, an O for a 0 or an l for an I where what stands beside it calls
-for one, is found, a character that prints nothing inside a group read
-past, and a component that merely looks like it holds one -- a sender's
-line, a street, a town and a VAT number such as DE123456789 run
-together, may be read as one -- is held too, as is one that reads a
-parameter whose default holds an account; it is reached, too, where an
+an O, an O for a 0 or an l for an I where what stands beside it, or a
+digit written among the look-alikes, calls for one, is found, a
+character that prints nothing, or a space narrower than a space, inside
+a group read past, and a component that merely looks like it holds one
+-- a sender's line, a street, a town and a VAT number such as
+DE123456789 run together, may be read as one -- is held too, as is one
+that reads a parameter whose default holds an account, and one whose
+words begin an account a parameter's default ends, the default read in
+its place, since the runtime prints it there; it is reached, too, where an
 aggregate or a parameter its words read is declared otherwise. And it
 names a signing place that asks another role, and a role, by its key,
 asked or asked to sign on another set of conditions -- a condition put
@@ -56,9 +59,14 @@ since a place's rule printed white, or black on black, asks no one. `EPC_MEMBERS
 its payment terms, the ones its payload encodes, and which only place
 it. `@formancy/report-spec` exports `checkIbanCheckDigits`, the IBAN
 check digits the QR-bill and the EPC QR code are held to, and
-`accountsIn`, the lenient reading that finds an account by them, with
+`accountsIn`, the lenient reading that finds every account a text holds
+by them, and `holdsAccount`, whether a text holds one, which answers yes
+past `MAX_ACCOUNT_READINGS` runs read by its table of remainders, since a
+text written to have nearly every run read so took seconds at a
+report's size bound, with
 `ibanLength`, the length of each country's IBANs, `celLiteralText`, what
-an expression's literals print, and `escapedPoints`, an expression's
+an expression's literals print, and, where asked, what each member it
+reads prints in its place, and `escapedPoints`, an expression's
 escapes, which `@formancy/report-ai` now reads from there; and
 `REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
 page footer are left off, which `@formancy/report-runtime` hands on and

@@ -85,6 +85,17 @@ const DIGIT = /[0-9]/
 const NUMBER = /[0-9]+/y
 
 /**
+ * A name and the member read of it where it starts: by a dot,
+ * `name.member`, or by a key in quotes with no escape, `name["member"]`
+ * or `name['member']`, white space about the dot and in the brackets
+ * allowed, as CEL allows it.
+ */
+const MEMBER = /([A-Za-z_][A-Za-z0-9_]*)(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)|\s*\[\s*(?:"([^"\\\n]*)"|'([^'\\\n]*)')\s*\])/y
+
+/** A character a name holds, or the dot before a member, after which a name is a member, never a name read of itself. */
+const IN_NAME = /[A-Za-z0-9_.]/
+
+/**
  * The text of every literal in `cel`, in the order it holds them, joined
  * with nothing between: each string literal's, its escapes decoded, in
  * single or double quotes, tripled or not, with any prefix; and each run
@@ -92,9 +103,14 @@ const NUMBER = /[0-9]+/y
  * passed over, so that a quote in one is never read as a string's start.
  * Whatever else the source holds -- a name, an operator, a function -- is
  * dropped, so that literals an operator joins, or a value separates, are
- * read together, as they may print.
+ * read together, as they may print. Where `member` is given, each member
+ * read of a name, `name.member` or by its key, `name["member"]`, writes
+ * in its place what `member` says it prints, if anything, and its key
+ * nothing: report-core reads a parameter, `params.<id>`,
+ * as its default where it looks for an account (0095), so that an
+ * account a literal begins and a default ends is read whole.
  */
-export function celLiteralText(cel: string): string {
+export function celLiteralText(cel: string, member?: (name: string, member: string) => string | undefined): string {
   let text = ''
   let at = 0
   while (at < cel.length) {
@@ -113,7 +129,15 @@ export function celLiteralText(cel: string): string {
       const digits = NUMBER.exec(cel)?.[0] ?? character
       text += digits
       at += digits.length
-    } else at += 1
+    } else {
+      MEMBER.lastIndex = at
+      const read = member !== undefined && (at === 0 || !IN_NAME.test(cel[at - 1] as string)) ? MEMBER.exec(cel) : null
+      if (read === null || member === undefined) at += 1
+      else {
+        text += member(read[1] as string, (read[2] ?? read[3] ?? read[4]) as string) ?? ''
+        at += read[0].length
+      }
+    }
   }
   return text
 }

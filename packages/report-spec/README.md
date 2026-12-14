@@ -312,9 +312,13 @@ character that looks like a Latin letter or a digit as it
 (`LOOK_ALIKES`: the Greek, Cyrillic and Latin letters a face draws or a
 reader takes as one, and every Latin letter a stroke, a bar, a slash or a
 hook sets apart, an eth among them, `MARKED_LATIN`, derived from
-Unicode's names), takes the compatibility decomposition (NFKD) and drops
-its marks and every format character, a zero-width space or a soft
-hyphen, which print nothing a reader sees, reads the
+Unicode's names), drops every space narrower than a space -- a
+six-per-em, a thin and a hair space, which each of Roboto's faces draws
+narrower than its own, and a narrow no-break and a medium mathematical
+space -- which a reader sees as none, takes the compatibility
+decomposition (NFKD) and drops its marks and every format character, a
+zero-width space or a soft hyphen, which print nothing a reader sees,
+reads the
 look-alikes again, writes the text in capitals and reads them once more,
 so that an accented look-alike, or a small letter whose capital is one, is
 read as the look-alike, and a second reading changes nothing; and drops
@@ -326,22 +330,35 @@ whose check digits pass is an account, its characters read where 0 and O,
 or 1, I and L, look alike: the country code as letters, the check digits
 as digits, and each character after them as itself or as the one it looks
 like where what stands beside it in its group calls for one -- a letter as
-a digit beside a digit, a digit as a letter beside a letter, and I and L
-as each other beside a letter -- the cheapest reading that passes found
-in one pass over the run.
+a digit beside a digit, or in a run of look-alikes a digit is written
+in, a digit as a letter beside a letter, and I and L as each other
+beside a letter -- the cheapest reading that passes found in one pass
+over the run, and a run none of whose characters may be read two ways
+read as written. `holdsAccount(text)` is whether a text holds one: it
+stops at the first, and answers yes once its table of remainders has
+read more runs than `MAX_ACCOUNT_READINGS`, so that a text written to
+have nearly every run read so costs it a fraction of a second, where
+`accountsIn` takes seconds over it and gives every account all the same.
 `celLiteralText(cel)` is what an expression's literals print, its escapes
 decoded by `escapedPoints`, the one reading of a CEL escape, which
-report-ai holds a model's text by too (0085).
+report-ai holds a model's text by too (0085); `celLiteralText(cel,
+member)` writes, in the place of each member a name is read by,
+`params.tail` or `params["tail"]`, what `member` says it prints.
 
 ```ts
-import { accountsIn, celLiteralText } from '@formancy/report-spec'
+import { accountsIn, celLiteralText, holdsAccount } from '@formancy/report-spec'
 
 accountsIn('IBANDE89 3704.0044‑0532 0130 00') // ['DE89370400440532013000']
 accountsIn('DЕ89 3704 0044 0532 0130 00') // a Cyrillic E: ['DE89370400440532013000']
 accountsIn('GB29 NWвK 6016 1331 9268 19') // a small Cyrillic ve, whose capital is a B: ['GB29NWBK60161331926819']
 accountsIn('NL44 RAB0 0123 4567 89') // a 0 for the O of the bank's code: ['NL44RABO0123456789']
+accountsIn('NL20 INGBOOO1 2345 67') // O for 0 in a run a 1 is written in: ['NL20INGB0001234567']
+accountsIn('NL44 RAB\u200a0 0123 4567 89') // a hair space, read as none: ['NL44RABO0123456789']
 accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH9300762011623852957']
+holdsAccount('Rechnung 2026-0042 vom 12.03.2026') // false
 celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
+celLiteralText('"CH93 0076 2011 6238 " + params.tail', (name, member) => (name === 'params' && member === 'tail' ? '5295 7' : undefined))
+// 'CH93 0076 2011 6238 5295 7'
 ```
 
 report-core takes a component whose words hold one for a component that
@@ -350,20 +367,22 @@ that passes its check digits by chance costs a person a question -- a
 sender's line, a street, a town and a VAT number such as DE123456789 run
 together, may be read as one. It reads past what separates an account's
 groups and the look-alikes it is written with, and no further: it reads
-a character as another only where what stands beside it in its group
-calls for one, and takes no run without a digit, since every
+a character as another only where what stands beside it in its group,
+or a digit written in its run, calls for one, and takes no run without
+a digit, since every
 reading more passes a run of words by chance as often; what that leaves
 unfound is listed. Not found: an account that is no IBAN, of a country
 the registry does not name or at a length it does not give; one written
 with no digit past its country code; one written with a letter for a
-digit, or a digit for a letter, that nothing beside it calls for -- an O
-for a 0 within a word, a 0 for an O among digits -- a visible separator
-inside a group, a middle dot or a hyphen, among what parts it from what
+digit, or a digit for a letter, that nothing beside it or in its run
+calls for -- an O for a 0 within a word, a 0 for an O among digits -- a
+visible separator inside a group, a middle dot, a hyphen or a space as
+wide as a space, among what parts it from what
 would call for it; one written with a Latin letter for a digit other
 than O, I and L, or with a vertical bar for a 1, which separates in real
 text; one an expression computes, or reads from a field or from a
 parameter's value a host supplies -- report-core reads a parameter's
-default as a text; and one split between two of a component's texts,
+default in its place; and one split between two of a component's texts,
 between two components, or printed by an image.
 
 ## An e-invoice

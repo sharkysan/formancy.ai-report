@@ -1,5 +1,15 @@
 import { componentAt, validateReport } from '@formancy/report-spec'
-import type { Component, ComponentKind, Inline, ReportDefinition, SigningMark, SigningPlaceComponent, TableColumn, TextComponent } from '@formancy/report-spec'
+import type {
+  Component,
+  ComponentKind,
+  Inline,
+  ParameterDef,
+  ReportDefinition,
+  SigningMark,
+  SigningPlaceComponent,
+  TableColumn,
+  TextComponent,
+} from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { duplicateComponent, insertComponent, moveComponent, removeComponent, updateComponent } from './commands/components.js'
 import type { ComponentPatch } from './commands/components.js'
@@ -795,6 +805,61 @@ describe('a component whose words hold an account', () => {
     const unset = defaulted(run, 'payTo', 'to follow')
     expect(reachChanges(unset, defaulted(unset, 'payTo', SPACED))).toEqual([named('words')])
     expect(reachChanges(run, unset)).toEqual([named('words')])
+  })
+
+  // An account a literal begins and a parameter's default ends prints
+  // whole where no host supplies the parameter: the default changed to
+  // another with the same remainder is another account, though neither
+  // the literal nor the default holds one alone. A run that prints the
+  // parameter, and an expression that reads it, by its member or by a
+  // key, are read with the default in its place, and one that reads
+  // them all with every default after its literals; with the defaults
+  // of the report before and of the report after, so that a default
+  // that holds the account's end on one side alone is still a change to
+  // it. A text a default ends in no account holds none.
+  test("names a component that holds an account a literal begins and a parameter's default ends, for another default", () => {
+    const tailed = valid(putParameter(SAMPLE, 'tail', { type: 'string', label: 'Tail', required: false, default: '5295 7' }))
+    const run = printed(tailed, [...said('IBAN CH93 0076 2011 6238 '), { kind: 'parameter', parameter: 'tail' }])
+    expect(reachChanges(run, defaulted(run, 'tail', '5305 4'))).toEqual([named('words')])
+    expect(reachChanges(run, defaulted(run, 'tail', 'to follow'))).toEqual([named('words')])
+    expect(reachChanges(defaulted(run, 'tail', 'to follow'), run)).toEqual([named('words')])
+    for (const cel of ['"IBAN CH93 0076 2011 6238 " + params.tail', '"IBAN CH93 0076 2011 6238 " + params["tail"]']) {
+      const expression = printed(tailed, [computed(cel)])
+      expect(reachChanges(expression, defaulted(expression, 'tail', '5305 4')), cel).toEqual([named('words')])
+    }
+    const banked = valid(putParameter(SAMPLE, 'bank', { type: 'string', label: 'Bank', required: false, default: '2011' }))
+    const placed = printed(banked, [computed('"IBAN CH93 0076 " + params.bank + " 6238 5295 7"')])
+    expect(reachChanges(placed, defaulted(placed, 'bank', '2108'))).toEqual([named('words')])
+    const alone = ['currency', 'copies'].reduce((report, id) => {
+      const { id: _id, default: _default, ...declared } = report.parameters.find((parameter) => parameter.id === id) as ParameterDef
+      return valid(putParameter(report, id, declared))
+    }, tailed)
+    const whole = printed(alone, [computed('"IBAN CH93 0076 2011 6238 " + params[header.customer]')])
+    expect(reachChanges(whole, defaulted(whole, 'tail', '5305 4'))).toEqual([named('words')])
+    const plain = printed(tailed, [...said('Ref. '), { kind: 'parameter', parameter: 'tail' }])
+    expect(reachChanges(plain, defaulted(plain, 'tail', '5305 4'))).toEqual([])
+  })
+
+  // A parameter whose default holds an account is a payment's account
+  // wherever it prints: a component that prints it against a word,
+  // which reads the account's last group as letters, and one that
+  // prints an amount in it as its currency, which prints no default as a
+  // text, are reached by another default all the same, or by none, a
+  // default in the report before alone holding an account.
+  test('names a component that reads a parameter whose default holds an account, whatever it prints it in, for another default', () => {
+    const lettered = 'DE89 3704 0044 0532 0130 OO'
+    const paying = valid(putParameter(SAMPLE, 'payTo', { type: 'string', label: 'Pay to', required: false, default: lettered }))
+    const against = [
+      printed(paying, [{ kind: 'parameter', parameter: 'payTo' }, ...said('zahlbar')]),
+      printed(paying, [computed('params.payTo + "zahlbar"')]),
+      printed(paying, [
+        { kind: 'parameter', parameter: 'threshold', format: { kind: 'currency', currency: { kind: 'parameter', parameter: 'payTo' }, scale: 2 } },
+      ]),
+    ]
+    for (const report of against) {
+      expect(reachChanges(report, defaulted(report, 'payTo', SPACED))).toEqual([named('words')])
+      expect(reachChanges(report, defaulted(report, 'payTo', 'to follow'))).toEqual([named('words')])
+    }
   })
 
   // A ternary that chooses between two accounts by a parameter, and a

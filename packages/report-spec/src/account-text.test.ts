@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { accountsIn, accountText, LOOK_ALIKES, readAccountText } from './account-text.js'
+import { accountsIn, accountText, holdsAccount, LOOK_ALIKES, MAX_ACCOUNT_READINGS, readAccountText } from './account-text.js'
 import { PRINTED_BLOCKS, refusedCharacter } from './font-scripts.js'
 import { MARKED_LATIN } from './latin-marked.js'
 
@@ -39,15 +39,14 @@ describe('an account a text holds', () => {
   // break at and a byte order mark print nothing a reader sees: kept,
   // each would end a group where a reader sees none ended, and a 0 for
   // an O, or an l for an I, written against it read otherwise than the
-  // text that prints. NL20 INGBOOO1 is no account printed plainly either:
-  // its run OOO1 stands beside a letter alone.
+  // text that prints.
   test('is read as the text that prints, whatever inside a group prints nothing', () => {
     expect(accountsIn('NL44 RAB\u200b0 0123 4567 89')).toEqual(['NL44RABO0123456789'])
     expect(accountsIn('GB15 M\u200bl\u200bDL 4005 1512 3456 78')).toEqual(['GB15MIDL40051512345678'])
     expect(accountsIn('NL20 INGB\u00ad0001 2345 67')).toEqual(['NL20INGB0001234567'])
     expect(accountsIn('NL20 INGB\u20600001 2345 67')).toEqual(['NL20INGB0001234567'])
     expect(accountsIn(`\ufeff${SPACED.replace('0532', '05\u200b32')}`)).toEqual([ACCOUNT])
-    expect(accountsIn('NL20 INGBOOO\u200b1 2345 67')).toEqual(accountsIn('NL20 INGBOOO1 2345 67'))
+    expect(accountsIn('NL20 INGBOOO\u200b1 2345 67')).toEqual(['NL20INGB0001234567'])
   })
 
   // Each look-alike is drawn as the letter or the digit, so a reader
@@ -90,6 +89,31 @@ describe('an account a text holds', () => {
     expect(accountsIn('NL44 RAB0 0123 4567 89')).toEqual(['NL44RABO0123456789'])
     expect(accountsIn('NL20INGBOOO1234567')).toEqual(['NL20INGB0001234567'])
     expect(accountsIn('NL44RAB00123456789')).toEqual(['NL44RABO0123456789'])
+  })
+
+  // A digit written in a run of look-alikes says the run is digits,
+  // though a letter stands beside it: OOO1 against the bank's code INGB
+  // is copied as 0001. Read by what stands beside it alone, the run
+  // stands beside a letter alone, and the account is not found.
+  test('is found with a letter for a digit in a run of look-alikes that holds a digit, beside a letter', () => {
+    expect(accountsIn('NL20 INGBOOO1 2345 67')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn('NL20 INGB0OO1 2345 67')).toEqual(['NL20INGB0001234567'])
+  })
+
+  // A six-per-em, a thin and a hair space are drawn narrower than a
+  // space, and a narrow no-break and a medium mathematical space are
+  // narrow by name: RAB0 written with one inside prints with a gap a
+  // reader takes for none, and its 0 is copied as an O. A space as wide
+  // as a space parts a group for a reader, and the 0 after it stands
+  // beside nothing. Which spaces Roboto draws narrower is held to its
+  // faces in report-corpus's look-alikes.test.ts.
+  test('is read through a space narrower than a space, and parted by one as wide', () => {
+    for (const narrow of ['\u2006', '\u2009', '\u200a', '\u202f', '\u205f']) {
+      expect(accountsIn(`NL44 RAB${narrow}0 0123 4567 89`), JSON.stringify(narrow)).toEqual(['NL44RABO0123456789'])
+    }
+    for (const space of [' ', '\u00a0', '\u2005', '\u2008']) {
+      expect(accountsIn(`NL44 RAB${space}0 0123 4567 89`), JSON.stringify(space)).toEqual([])
+    }
   })
 
   // A country code is letters and its check digits digits, wherever
@@ -169,6 +193,31 @@ describe('an account a text holds', () => {
   // a tenth of a second (Node 24.21 on Windows 11, 14 December 2026).
   test('is read in a time that grows with the text, not with its square', () => {
     expect(accountsIn('A'.repeat(100_000))).toEqual([])
+  })
+})
+
+describe('whether a text holds an account', () => {
+  // The question a change's reach asks of every text a report holds: a
+  // text that holds an account holds one, and one that holds none, none.
+  test('is the answer the accounts it holds give', () => {
+    expect(holdsAccount(`Zahlbar auf ${SPACED}`)).toBe(true)
+    expect(holdsAccount('NL20 INGB OOO1 2345 67')).toBe(true)
+    expect(holdsAccount('Rechnung 2026-0042 vom 12.03.2026')).toBe(false)
+  })
+
+  // A text written so that nearly every start is a run read by the
+  // table took seconds at a report's size bound (0095): the question
+  // stops past its bound and answers that the text holds one, so that
+  // a change to a text that may hide an account is put to a person,
+  // never let through unasked. Each run of 11O1 repeated is read by the
+  // table and none passes. The list `accountsIn` gives is never cut at
+  // the bound, since a reader that hides the accounts a text holds must
+  // find the one after it.
+  test('is yes past its bound of runs read by the table, and the accounts a text holds are every one past it', () => {
+    const runs = (share: number): string => '11O1'.repeat(Math.round((MAX_ACCOUNT_READINGS * share) / 4))
+    expect(holdsAccount(runs(0.8))).toBe(false)
+    expect(holdsAccount(runs(1.2))).toBe(true)
+    expect(accountsIn(`${runs(1.2)} ${SPACED}`)).toEqual([ACCOUNT])
   })
 })
 

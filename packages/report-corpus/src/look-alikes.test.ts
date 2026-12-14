@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { accountText, PRINTED_BLOCKS } from '@formancy/report-spec'
+import { accountsIn, accountText, PRINTED_BLOCKS } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 
 /**
@@ -25,14 +25,21 @@ import { describe, expect, test } from 'vitest'
  * report prints, and each glyph's bytes in `glyf`, a glyph made of one
  * other at no offset and no scale read as that other, as Liberation
  * draws most Greek and Cyrillic capitals.
+ *
+ * The spaces report-spec reads as none, those narrower than a space,
+ * are held to Roboto's advance widths, read from `hmtx` by the same
+ * walk.
  */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROBOTO = path.join(path.dirname(createRequire(import.meta.url).resolve('pdfmake/package.json')), 'fonts', 'Roboto')
 
+/** Roboto's four faces, which a report's own words print in. */
+const ROBOTO_FACES = ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Italic.ttf', 'Roboto-MediumItalic.ttf'].map((file) => path.join(ROBOTO, file))
+
 /** The faces a report prints in, each of whose look-alikes is held. */
 const FACES = [
-  ...['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Italic.ttf', 'Roboto-MediumItalic.ttf'].map((file) => path.join(ROBOTO, file)),
+  ...ROBOTO_FACES,
   ...['LiberationSans-Regular.ttf', 'LiberationSans-Bold.ttf'].map((file) => path.join(HERE, '..', '..', 'report-render-pdf', 'fonts', file)),
   ...[
     'LiberationSerif-Regular.ttf',
@@ -50,8 +57,12 @@ const LATIN = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 /** A composite glyph's flags: its arguments are words, another component follows, and three kinds of scale. */
 const [WORDS, MORE, SCALE, XY_SCALE, TWO_BY_TWO] = [0x0001, 0x0020, 0x0008, 0x0040, 0x0080]
 
-/** Of a TrueType face: the glyph each code point of the Basic Multilingual Plane maps to, and each glyph's outline as a key two equal outlines share. */
-function readFace(file: string): { readonly glyphOf: ReadonlyMap<number, number>; readonly outline: (glyph: number) => string } {
+/** Of a TrueType face: the glyph each code point of the Basic Multilingual Plane maps to, each glyph's outline as a key two equal outlines share, and each glyph's advance width. */
+function readFace(file: string): {
+  readonly glyphOf: ReadonlyMap<number, number>
+  readonly outline: (glyph: number) => string
+  readonly advance: (glyph: number) => number
+} {
   const bytes = new Uint8Array(readFileSync(file))
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const tables = new Map<string, number>()
@@ -93,7 +104,10 @@ function readFace(file: string): { readonly glyphOf: ReadonlyMap<number, number>
     const alone = (flags & (MORE | SCALE | XY_SCALE | TWO_BY_TWO)) === 0 && dx === 0 && dy === 0
     return alone ? outline(view.getUint16(at + 12)) : `composite ${Buffer.from(whole).toString('hex')}`
   }
-  return { glyphOf, outline }
+  // A glyph past the last of `hhea`'s metrics takes the last one's width.
+  const metrics = view.getUint16(table('hhea') + 34)
+  const advance = (glyph: number): number => view.getUint16(table('hmtx') + 4 * Math.min(glyph, metrics - 1))
+  return { glyphOf, outline, advance }
 }
 
 /** Of one face: how many of the Latin letters and digits it maps to a glyph with an outline, and each character of every block a report prints, Basic Latin aside, that it draws with the outline of one, with each letter or digit, in capitals, it draws it as. */
@@ -151,5 +165,36 @@ describe('a look-alike of a Latin letter or digit', () => {
     for (const [point, as] of found) {
       expect([...as], `U+${point.toString(16).toUpperCase()}`).toContain(accountText(String.fromCodePoint(point)))
     }
+  })
+})
+
+describe('a space narrower than a space', () => {
+  // A space each of Roboto's faces draws narrower than its own is no
+  // space a reader sees: RAB0 written with one inside prints as RAB0,
+  // and its 0 is copied as an O. Read from the faces, so that a space
+  // report-spec misses, or one it drops that a face draws as wide as a
+  // space, fails here; of those no face of Roboto draws, the two Unicode
+  // names narrow are dropped, and no other.
+  test('is read as none where every face of Roboto draws it narrower than its space, and as a space where one draws it as wide', () => {
+    const faces = ROBOTO_FACES.map(readFace)
+    const [narrow, undrawn] = [[] as string[], [] as string[]]
+    for (let point = 0; point <= 0xffff; point++) {
+      const space = String.fromCodePoint(point)
+      if (!/^\p{Zs}$/u.test(space)) continue
+      const name = `U+${point.toString(16).toUpperCase().padStart(4, '0')}`
+      const through = accountsIn(`NL44 RAB${space}0 0123 4567 89`).length > 0
+      const widths = faces.map(({ glyphOf, advance }) => {
+        const glyph = glyphOf.get(point)
+        return glyph === undefined ? undefined : advance(glyph) / advance(glyphOf.get(0x20) as number)
+      })
+      if (widths.some((width) => width === undefined)) {
+        if (through) undrawn.push(name)
+        continue
+      }
+      expect(through, name).toBe(widths.every((width) => (width as number) < 1))
+      if (through) narrow.push(name)
+    }
+    expect(narrow).toEqual(['U+2006', 'U+2009', 'U+200A'])
+    expect(undrawn).toEqual(['U+202F', 'U+205F'])
   })
 })
