@@ -10,9 +10,14 @@
  * reading, so that the two never decode an escape differently, nor take
  * a string's quote for something else.
  *
- * It is lenient, and reads more than CEL would print: a raw string's
- * escapes are decoded as though it were none, a bytes literal's as text,
- * and an escape CEL refuses writes nothing, for the compiler to refuse.
+ * Every string literal's escapes are read as a plain string's, the one
+ * reading `escapedPoints` gives, and an escape CEL refuses writes
+ * nothing, for the compiler to refuse. That is not what CEL prints of a
+ * literal with a prefix: a raw string prints its escapes as written, and
+ * a bytes literal prints, through `string()`, its bytes read as UTF-8,
+ * so `\xef\xbc\x97` is one full-width 7 there and three characters here.
+ * `celPrinting` takes a source that holds one for a source that computes
+ * what it prints.
  */
 
 /**
@@ -85,10 +90,17 @@ const DIGIT = /[0-9]/
 /** A run of digits where it starts, read in place rather than from a copy of the rest of the source. */
 const NUMBER = /[0-9]+/y
 
-/** A piece of a CEL source as it is read here: a string literal's text, its escapes decoded; a run of digits outside a string and a name; or one other character. A comment is no piece. */
+/**
+ * A piece of a CEL source as it is read here: a string literal's text,
+ * its escapes decoded, and whether a name's character stands against its
+ * opening quote, as a raw or a bytes literal's prefix does; a run of
+ * digits outside a string and a name; or one other character. A comment
+ * is no piece.
+ */
 interface Piece {
   readonly kind: 'string' | 'number' | 'other'
   readonly text: string
+  readonly prefixed?: boolean
 }
 
 /**
@@ -110,7 +122,8 @@ function* piecesOf(cel: string): Generator<Piece> {
       const quote = cel.startsWith(character.repeat(3), at) ? character.repeat(3) : character
       let end = at + quote.length
       while (end < cel.length && !cel.startsWith(quote, end)) end += cel[end] === '\\' ? 2 : 1
-      yield { kind: 'string', text: decoded(cel.slice(at + quote.length, Math.min(end, cel.length))) }
+      const prefixed = at > 0 && IDENTIFIER.test(cel[at - 1] as string)
+      yield { kind: 'string', text: decoded(cel.slice(at + quote.length, Math.min(end, cel.length))), prefixed }
       at = end + quote.length
     } else if (DIGIT.test(character) && (at === 0 || !IDENTIFIER.test(cel[at - 1] as string))) {
       NUMBER.lastIndex = at
@@ -158,7 +171,10 @@ const CONSTANTS: ReadonlySet<string> = new Set(['true', 'false', 'null', 'in'])
  *   or `true`, `false`, `null` and `in`;
  * - `computed`: what a call but `string()` makes of what it is given --
  *   a function, a member function or a macro, which may cut, split,
- *   filter, reorder or count it, and so print a digit nothing holds.
+ *   filter, reorder or count it, and so print a digit nothing holds --
+ *   or a string literal with a prefix, `r`, `b`, `rb` or `br` in either
+ *   case, which prints otherwise than its escapes read: a raw string as
+ *   written, a bytes literal as UTF-8, a full-width digit among it.
  *
  * Whatever is not known to print the literals joined is `chosen` at
  * least: the reading fails closed on what it does not know.
@@ -172,7 +188,8 @@ export function celPrinting(cel: string): CelPrinting {
   let member = false
   let read: { readonly name: string; readonly member: boolean } | undefined
   let operand = true
-  for (const { kind, text } of piecesOf(cel)) {
+  for (const { kind, text, prefixed } of piecesOf(cel)) {
+    if (prefixed === true) return 'computed'
     if (kind === 'other' && IDENTIFIER.test(text)) {
       name += text
       continue

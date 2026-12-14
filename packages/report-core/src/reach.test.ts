@@ -59,6 +59,19 @@ const PLACE = 'customer-signs'
  */
 const TABLE: Reach = { reaches: 'printedAccount', id: 'lines', change: 'words' }
 
+/**
+ * The sample's components that print a parameter of another type than a
+ * string with a default, which the runtime prints as it formats one, not
+ * as it is written, so that each holds an account wherever it holds a
+ * digit, unread (0095): its introduction, which prints the number of
+ * copies, named for its words or its condition, and the running title
+ * and the statistics, which print the date the report starts from once
+ * that has a default. Known costs, held where they show.
+ */
+const INTRO_WORDS: Reach = { reaches: 'printedAccount', id: 'intro', change: 'words' }
+const INTRO_CONDITION: Reach = { reaches: 'printedAccount', id: 'intro', change: 'condition' }
+const DATED: readonly Reach[] = ['running-title', 'statistics'].map((id): Reach => ({ reaches: 'printedAccount', id, change: 'words' }))
+
 /** The component `id` of `kind` in `report`, as it stands. */
 function component<K extends ComponentKind>(report: ReportDefinition, id: string, kind: K): Extract<Component, { kind: K }> {
   const found = componentAt(report, id)?.component
@@ -505,7 +518,7 @@ describe('what a payment reads', () => {
     expect(reachChanges(reads, defaulted(reads, 'currency', 'EUR'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
     const run = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { information: [{ kind: 'parameter', parameter: 'currency' }] }))
     expect(reachChanges(run, defaulted(run, 'currency', 'EUR'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
-    expect(reachChanges(SAMPLE, defaulted(SAMPLE, 'from', '2026-01-01'))).toEqual<Reach[]>([{ reaches: 'qrCode', id: QR, change: 'content' }])
+    expect(reachChanges(SAMPLE, defaulted(SAMPLE, 'from', '2026-01-01'))).toEqual<Reach[]>([...DATED, { reaches: 'qrCode', id: QR, change: 'content' }])
   })
 
   // The e-invoice's delivery date reads a parameter: its default another
@@ -515,6 +528,7 @@ describe('what a payment reads', () => {
   test('names the e-invoice, and the code that asks for its amount due, where a parameter its block reads has another default', () => {
     expect(reachChanges(INVOICED, defaulted(INVOICED, 'from', '2026-01-01'))).toEqual<Reach[]>([
       { reaches: 'eInvoice' },
+      ...DATED,
       { reaches: 'epcQrCode', id: CODE, change: 'terms' },
       { reaches: 'qrCode', id: QR, change: 'content' },
     ])
@@ -929,6 +943,44 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(TAILED, printed(TAILED, content))).toEqual([named('inserted')])
   })
 
+  /** `text` written as a CEL bytes literal's body, each digit as the UTF-8 bytes of its full-width form. */
+  const fullWidth = (text: string): string => text.replace(/[0-9]/g, (digit) => `\\xef\\xbc\\x9${digit}`)
+
+  // A raw string prints its escapes as written, and string() reads a
+  // bytes literal as UTF-8, where the literals are read as a plain
+  // string's: r"\5" prints a backslash and a 5, which an account is read
+  // past, where the reading writes nothing, and b"\xef\xbc\x97" a
+  // full-width 7, every digit of an account so spelled among them. A
+  // text that prints a string with a prefix holds an account, unread.
+  test.each([
+    ['a raw string a default ends', 'r"CH93 0076 2011 6238 \\5" + params.tail'],
+    ['a bytes literal that ends it with a full-width digit', 'string(b"CH93 0076 2011 6238 5295 \\xef\\xbc\\x97")'],
+    ['a bytes literal that spells every digit full-width', `string(b"${fullWidth('CH93 0076 2011 6238 5295 7')}")`],
+  ])('names a component that prints an account by %s, put in', (_how, cel) => {
+    const report = valid(putParameter(SAMPLE, 'tail', { type: 'string', label: 'Tail', required: false, default: '295 7' }))
+    expect(reachChanges(report, printed(report, [computed(cel)]))).toEqual([named('inserted')])
+  })
+
+  // The runtime prints a date, a number or a boolean as its format and
+  // the render's locale write it, never as its default is written, and
+  // an expression computes with it: a date parameter's default,
+  // 2026-01-07, prints 07.01.2026 in the report's de-CH, which ends an
+  // account a literal begins, and two integers an expression adds print
+  // their sum, not their defaults side by side. A text that prints a
+  // parameter of any type but a string that has a default reads as one
+  // that chooses. A string's default prints as it is written, and is read
+  // so, by a run and by an expression, digits and all.
+  test('names a component that prints an account a formatted default ends, put in, and reads a string default as written', () => {
+    const dated = valid(putParameter(SAMPLE, 'due', { type: 'date', label: 'Due', required: false, default: '2026-01-07' }))
+    const due = printed(dated, [...said('IBAN DE89 3704 0044 05'), { kind: 'parameter', parameter: 'due', format: { kind: 'date', style: 'medium' } }])
+    expect(reachChanges(dated, due)).toEqual([named('inserted')])
+    const added = valid(putParameter(SAMPLE, 'a', { type: 'integer', label: 'A', required: false, default: '3' }))
+    const summed = valid(putParameter(added, 'b', { type: 'integer', label: 'B', required: false, default: '4' }))
+    expect(reachChanges(summed, printed(summed, [computed('"CH93 0076 2011 6238 5295 " + string(params.a + params.b)')]))).toEqual([named('inserted')])
+    expect(reachChanges(TAILED, printed(TAILED, [...said('Ref. '), { kind: 'parameter', parameter: 'tail' }]))).toEqual([])
+    expect(reachChanges(TAILED, printed(TAILED, [computed('"Ref. " + params.tail')]))).toEqual([])
+  })
+
   // Every account holds a digit: a text that chooses among words and
   // holds none prints none, whichever it chooses, and a condition prints
   // nothing, so that its literals are read joined whatever it computes.
@@ -1027,7 +1079,7 @@ describe('a component whose words hold an account', () => {
     const chosen = printed(SAMPLE, [computed(`params.currency == "CHF" ? "CH93 0076 2011 6238 5295 7" : "${SPACED}"`)])
     expect(reachChanges(chosen, defaulted(chosen, 'currency', 'EUR'))).toEqual([named('words')])
     const shown = printed(SAMPLE, said(`IBAN ${SPACED}`), PAID, { visibleWhen: { cel: 'params.draft == false' } })
-    expect(reachChanges(shown, defaulted(shown, 'draft', true))).toEqual([TABLE, named('condition')])
+    expect(reachChanges(shown, defaulted(shown, 'draft', true))).toEqual([INTRO_CONDITION, TABLE, named('condition')])
   })
 
   // A component that does not print shows no account, and one that
@@ -1096,11 +1148,14 @@ describe('a component whose words hold an account', () => {
   // the accounts among them; one taken away prints nothing. A language
   // added to a report that prints no account adds none: the sample with
   // its table printing each line's amount from the data, which holds
-  // none, rather than as a call computes it (TABLE).
+  // none, rather than as a call computes it (TABLE), and its number of
+  // copies given no default, which its introduction would print as the
+  // runtime formats it (INTRO_WORDS).
   test('names a language put in or taken away where a component holds an account, and nothing where none does', () => {
-    expect(reachChanges(PRINTING, valid(addLanguage(PRINTING, 'fr-CH')))).toEqual([TABLE, named('words')])
-    expect(reachChanges(TRANSLATED, valid(removeLanguage(TRANSLATED, 'fr-CH')))).toEqual([TABLE, named('words')])
-    const plain = valid(updateColumn(SAMPLE, 'lines', 'amount', { value: { kind: 'field', field: { dataset: 'detail', field: 'amount' } } }))
+    expect(reachChanges(PRINTING, valid(addLanguage(PRINTING, 'fr-CH')))).toEqual([INTRO_WORDS, TABLE, named('words')])
+    expect(reachChanges(TRANSLATED, valid(removeLanguage(TRANSLATED, 'fr-CH')))).toEqual([INTRO_WORDS, TABLE, named('words')])
+    const fielded = valid(updateColumn(SAMPLE, 'lines', 'amount', { value: { kind: 'field', field: { dataset: 'detail', field: 'amount' } } }))
+    const plain = valid(putParameter(fielded, 'copies', { type: 'integer', label: 'Copies', required: false }))
     expect(reachChanges(plain, valid(addLanguage(plain, 'fr-CH')))).toEqual([])
   })
 

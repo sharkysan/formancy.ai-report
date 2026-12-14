@@ -71,6 +71,7 @@ describe('how a CEL source prints', () => {
     ['parentheses', '("a" + (header.b))'],
     ['a ?, a call and a number inside strings and a comment', '"why? f(1)" + header.a // g(2) ?'],
     ['a name that holds a constant', 'header.trueValue + header.in_force'],
+    ['a name a space parts from a string', `header.r + "x" + header.b + 'y'`],
   ])('reads %s as joined', (_what, cel) => {
     expect(celPrinting(cel)).toBe('joined')
   })
@@ -107,6 +108,24 @@ describe('how a CEL source prints', () => {
     ['string() as a member function', 'header.name.string()'],
     ['a call after a conditional', 'header.a ? "x" : dec("1")'],
   ])('reads %s as computed', (_what, cel) => {
+    expect(celPrinting(cel)).toBe('computed')
+  })
+
+  // A raw string prints its escapes as written, and string() reads a
+  // bytes literal as UTF-8, where the reading decodes both as a plain
+  // string's: r"\5" prints a backslash and a 5 where the reading writes
+  // nothing, and b"\xef\xbc\x97" a full-width 7 where it writes three
+  // characters, none a digit. Every prefix CEL takes, in either case and
+  // either order, before a string in any quotes, prints otherwise than
+  // the reading.
+  const PREFIXES = ['r', 'R', 'b', 'B', 'rb', 'rB', 'Rb', 'RB', 'br', 'bR', 'Br', 'BR']
+  test.each<readonly [string, string]>([
+    ['a raw string', `r"CH93 0076 2011 6238 ${BACKSLASH}5" + params.tail`],
+    ['a bytes literal', `string(b"CH93 0076 2011 6238 5295 ${BACKSLASH}xef${BACKSLASH}xbc${BACKSLASH}x97")`],
+    ...PREFIXES.flatMap((prefix) =>
+      ['"', "'", "'''", '"""'].map((quote): readonly [string, string] => [`${prefix} before ${quote}`, `"a" + ${prefix}${quote}b${quote}`]),
+    ),
+  ])('reads a string with a prefix, %s, as computed', (_what, cel) => {
     expect(celPrinting(cel)).toBe('computed')
   })
 })

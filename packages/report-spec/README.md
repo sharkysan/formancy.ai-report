@@ -345,8 +345,9 @@ report-ai holds a model's text by too (0085). `celPrinting(cel)` says,
 by the same lexer, whether it prints them `'joined'`, `'chosen'` -- a
 conditional, a list or a map, a number, a constant or an operator but
 `+` may print one branch without the other, or a literal in another
-form -- or `'computed'`, by any call but `string()`, which may print
-any character; report-core takes a text that prints a choice and holds
+form -- or `'computed'`, by any call but `string()`, or by a string
+with a prefix, `r` or `b`, which CEL prints otherwise than its escapes
+read, either of which may print any character; report-core takes a text that prints a choice and holds
 a digit, and one that prints anything computed, for one that may hold
 an account.
 

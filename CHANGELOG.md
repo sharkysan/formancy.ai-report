@@ -55,7 +55,12 @@ conditional, a list, a number -- is held wherever its words hold a
 digit, since one branch may print what its literals joined part, and
 one that prints what a call but `string()` computes is held unread, a
 table's rounded VAT row among them, so its words are a person's to
-change;
+change, and so is one that prints a string with a prefix, `r` or `b`,
+which CEL prints otherwise than its escapes read; one that prints a
+parameter of another type than a string that has a default -- a date,
+a number or a boolean, which the runtime prints as its format and the
+locale write it, not as the default is written -- is held wherever its
+words hold a digit;
 one that reads the parameters by a key from its data, or whole, is held
 wherever any parameter has a default, and one that would print
 defaults past four times the size a report may be, every reading of

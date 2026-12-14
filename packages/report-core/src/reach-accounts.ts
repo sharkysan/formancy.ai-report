@@ -23,7 +23,9 @@
  * but `+` -- holds an account wherever the text, so read, holds a digit,
  * since its parts may print together where the joined reading parts
  * them, and an account holds a digit; one that prints what a call but
- * `string()` makes, which may print any digit, holds one, unread; and so
+ * `string()` makes, or a string with a prefix, which CEL prints
+ * otherwise than its escapes read, and either of which may print any
+ * digit, holds one, unread; and so
  * does one the parser's splice cannot run on. A condition and a style
  * rule print nothing, and are read as their literals joined.
  * The runtime prints a parameter's default where a host supplies none
@@ -33,6 +35,11 @@
  * after, each once, and so is an expression's read of one, in the place
  * the parser gives it: an account a literal begins and a default ends,
  * and one written about a default, are each read whole in one reading.
+ * A default is written where it prints only for a string parameter: the
+ * runtime prints a date, a number or a boolean as its format and its
+ * locale write it, and an expression may compute with one, so a text
+ * that prints a parameter of any other type that has a default reads as
+ * one that chooses, and holds an account wherever it holds a digit.
  * A read that names no one parameter, or one the parser's splice does
  * not place, may print any default there, so its text holds an account
  * wherever any parameter has a default that prints; and so does a text
@@ -100,6 +107,7 @@ export function accountChanges(
   const ways = [new Map<string, string>(), defaultsOf(before), defaultsOf(after)]
   const reader: Reader = {
     paying: payingParameters(before, after),
+    formatted: formattedParameters(before, after),
     ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
     unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
     budget: { left: MAX_DEFAULT_CHARACTERS },
@@ -144,6 +152,18 @@ function payingParameters(before: ReportDefinition, after: ReportDefinition): Re
   return new Set(paying.map(({ id }) => id))
 }
 
+/**
+ * The id of each parameter, in `before` or `after`, that has a default
+ * the runtime prints otherwise than it is written: every type but a
+ * string, a date in the render's locale and the style its run names, a
+ * number grouped or signed, a boolean as a word, and any of them as an
+ * expression computes with it -- a sum of two integers prints neither.
+ */
+function formattedParameters(before: ReportDefinition, after: ReportDefinition): ReadonlySet<string> {
+  const formatted = [...before.parameters, ...after.parameters].filter(({ type, default: value }) => type !== 'string' && value !== undefined)
+  return new Set(formatted.map(({ id }) => id))
+}
+
 /** Each parameter's default in `report` that is a string, by the parameter's id, in the order the report declares them. */
 function defaultsOf(report: ReportDefinition): ReadonlyMap<string, string> {
   return new Map(report.parameters.flatMap(({ id, default: value }) => (typeof value === 'string' ? [[id, value] as const] : [])))
@@ -178,7 +198,8 @@ interface Printing {
 
 /**
  * What a report's texts are read with: the parameters whose default
- * holds an account; each way its parameters print -- none, as a host's
+ * holds an account; those whose default prints otherwise than it is
+ * written, which a text reads as a choice; each way its parameters print -- none, as a host's
  * empty value prints, and the defaults of the report before and after,
  * each once; whether a read that names no one parameter, or that the
  * parser's splice does not place, holds an account, as it does where
@@ -190,6 +211,7 @@ interface Printing {
  */
 interface Reader {
   readonly paying: ReadonlySet<string>
+  readonly formatted: ReadonlySet<string>
   readonly ways: readonly ReadonlyMap<string, string>[]
   readonly unplaced: boolean
   readonly budget: Budget
@@ -202,7 +224,9 @@ interface Reader {
  * (`memberPieces`), undefined where a read cannot be placed, or `UNREAD`
  * where the parser's splice cannot run on it at all, as on a source that
  * holds every mark it could splice with; and how it prints its literals
- * (`celPrinting`).
+ * (`celPrinting`), `chosen` at least where it reads a parameter whose
+ * default prints otherwise than it is written, in the place the parser
+ * gives it.
  */
 interface ExpressionReading {
   readonly placed: MemberPieces | undefined | typeof UNREAD
@@ -222,7 +246,10 @@ const CONDITIONS: ReadonlySet<string> = new Set(['visibleWhen', 'rowsWhen', 'whe
 function readingOf(reader: Reader, cel: string): ExpressionReading {
   let reading = reader.expressions.get(cel)
   if (reading === undefined) {
-    reading = { placed: placedOf(cel), printing: celPrinting(cel) }
+    const placed = placedOf(cel)
+    const printing = celPrinting(cel)
+    const formatted = typeof placed === 'object' && placed.members.some((id) => reader.formatted.has(id))
+    reading = { placed, printing: formatted && printing === 'joined' ? 'chosen' : printing }
     reader.expressions.set(cel, reading)
   }
   return reading
@@ -339,7 +366,8 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
  * text, each parameter run's default, and what each expression run
  * prints of its own, joined; nothing for a run that reads any other
  * value. Undefined where a run cannot be read, or the text cannot be
- * read joined (`printedText`).
+ * read joined (`printedText`), a parameter run whose default prints
+ * otherwise than it is written read as a choice.
  */
 function runsText(runs: readonly unknown[], printing: Printing, reader: Reader): string | undefined {
   let text = ''
@@ -358,6 +386,7 @@ function runsText(runs: readonly unknown[], printing: Printing, reader: Reader):
             : ''
     if (printed === undefined) return undefined
     if (typeof expression?.cel === 'string') printings.push(readingOf(reader, expression.cel).printing)
+    if (run.kind === 'parameter' && typeof run.parameter === 'string' && reader.formatted.has(run.parameter)) printings.push('chosen')
     text += printed
   }
   return printedText(text, printings)

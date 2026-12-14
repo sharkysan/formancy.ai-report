@@ -88,10 +88,15 @@
     nested one, by a parameter a conditional chooses, from a list, or
     two joined, an index chooses from, by a part a call cuts or a digit
     a call counts, by a number written in hexadecimal, by a constant
-    printed as its word inside an expression or as all of it, or with
-    letters chosen between the runs that print its digits, and
-    nothing for a text that chooses among words and holds no digit or a
-    condition that computes; one whose expression the splice has no
+    printed as its word inside an expression or as all of it, with
+    letters chosen between the runs that print its digits, by a raw
+    string a default ends, by a bytes literal that ends it with a
+    full-width digit or spells every digit so, by a date parameter's
+    default as the report's locale prints it, or by two integers'
+    defaults an expression adds, and nothing for a text that chooses
+    among words and holds no digit, a condition that computes, or a
+    string parameter's default, by a run or an expression, which reads
+    as written; one whose expression the splice has no
     mark for, in a report never validated, put in; a table whose
     column's header or cell holds one; a run that carries an id beside
     its kind, as a later member might, read as its component's words;
@@ -192,11 +197,14 @@
     comment and an escaped quote, and writes nothing for an escape CEL
     refuses, and says of a source that it prints its literals joined,
     through `string()`, keys and parentheses, a `?`, a call or a number
-    inside a string or a comment among them, that it chooses by a
+    inside a string or a comment and a name a space parts from a string
+    among them, that it chooses by a
     conditional, nested or not, a list, two joined and indexed, a map, a
     number, a unary minus, a comparison or a constant, inside `string()`
     or ending the source, and that it computes by a call or a member
-    call, across spaces and a comment, inside `string()` among them;
+    call, across spaces and a comment, inside `string()` among them, and
+    by a string with any prefix CEL takes, in either case and in any
+    quotes, a raw string and a bytes literal among them;
     report-core's `src/expressions/reads.test.ts` places a
     parameter's read where the parser reads it, by its member, by its
     key, by a key an escape spells, across a comment and with a member
@@ -550,6 +558,28 @@
     | a read the splice does not place taken for no read, the marks not counted | — | fails | not run |
     | a read the splice does not place taken for no read, the source not parsed afresh | — | fails | not run |
     | a read the splice does not place taken for no read, the backstop gone | — | fails | not run |
+
+    Watched failing on 14 December 2026, once a string with a prefix was
+    read as computed and a default of another type than a string as a
+    choice, the same way: each fault below put in alone -- the prefix
+    not seen and the string it begins read as a plain one, a formatted
+    parameter read as its default written, by a run and by an
+    expression, and a string parameter's default read as formatted --
+    with each earlier fault on a line this changed, report-spec's
+    `src/cel-literals.test.ts` beside its detector suites and
+    report-core's reach suites as above. Each fails report-core's
+    suites.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | a prefixed string read as a plain one | fails | fails | not run |
+    | a prefix not seen | fails | fails | not run |
+    | a formatted parameter's run read as its default written | — | fails | not run |
+    | a formatted parameter an expression reads read as its default written | — | fails | not run |
+    | a string parameter's default read as formatted | — | fails | not run |
+    | escapes not decoded | fails | fails | not run |
+    | a parameter's run not read as its default | — | fails | not run |
+    | a list of runs read by each expression alone | — | fails | not run |
 
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
@@ -929,7 +959,13 @@ it left:
      country code as written; and one that prints what a call but
      `string()` makes -- `substring`, `split`, `join`, `filter`,
      `replace`, a macro, `round` -- which may print any digit and any
-     letter, holds one, unread. The compiler's parser gives no tree to
+     letter, holds one, unread. So does a string literal with a prefix
+     -- `r`, `b`, `rb` or `br`, in either case -- whose escapes the
+     reading decodes as a plain string's, the one reading of an escape:
+     CEL prints a raw string as written, and a bytes literal, through
+     `string()`, as UTF-8, so `r"\5"` prints a backslash and a 5 the
+     reading drops, and `b"\xef\xbc\x97"` a full-width 7 the reading
+     writes as three characters. The compiler's parser gives no tree to
      read the strings an expression may print from: `@formancy/expressions`
      0.14.0's `ExpressionAst` exposes its source alone, by its own
      declaration, so the lexer reads the source, and no count of the
@@ -960,6 +996,14 @@ it left:
      would write more holds an account, unread;
      each text is asked once a comparison, however many languages or
      readings print it ([§11.2](../architecture/11-risks-and-debt.md)).
+     A default is written where it prints only for a string parameter:
+     the runtime prints a date, a number or a boolean as its format and
+     the render's locale write it -- 2026-01-07 as 07.01.2026 in de-CH --
+     and an expression computes with one, a sum of two integers printing
+     neither default, so a text that prints, by a run or by an
+     expression, a parameter of any other type that has a default, in
+     the report before or after, reads as one that chooses, and holds an
+     account wherever it holds a digit.
      A component that reads a parameter whose default
      holds an account, in the report before or after, holds one too,
      whatever it prints the default in. Where what those members
@@ -1232,20 +1276,27 @@ defaults past `MAX_DEFAULT_CHARACTERS`, which every reading of both
 reports spends together, so that a text one reading could write alone
 is held once the readings before it have spent the budget; no starter
 or fixture reads a parameter so or declares a default, measured on 14
-December 2026. A date's, a decimal's or an integer's default is read
-as written, not as its format prints it, so an account a format's
-digits would end is not found. A pair of reports written to spend the
+December 2026. A text that prints a parameter of another type than
+a string that has a default holds an account wherever it holds a
+digit, so a line that prints a date, a number or an amount a person
+may supply, with a default, is a person's to change -- report-core's
+sample's introduction, which prints its number of copies, among them;
+no definition of the corpus declares a default, so none is held so,
+measured on 14 December 2026. A pair of reports written to spend the
 budget costs the comparison seconds
 ([§11.2](../architecture/11-risks-and-debt.md)). A text that prints what
-an expression computes by a call but `string()` holds an account,
-unread, and so does one that prints an expression that chooses where
+an expression computes by a call but `string()`, or a string with a
+prefix, holds an account, unread, and so does one that prints an
+expression that chooses where
 its words hold any digit: over every report definition the corpus
 holds, on 14 December 2026, that held thirty-five components where
 nineteen were held before, and none of the sixteen more holds an
 account -- fifteen tables or texts that print a rounded VAT amount or
 a quotient, and a grouped table whose heading compares a count with 1
 -- whose words, and the totals they read, are then a person's to change
-([§11.2](../architecture/11-risks-and-debt.md)).
+([§11.2](../architecture/11-risks-and-debt.md)); none writes a string with
+a prefix, and the same thirty-five are held once one is read so, measured
+the same day.
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one

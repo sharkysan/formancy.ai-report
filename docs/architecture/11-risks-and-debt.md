@@ -1102,13 +1102,17 @@ prints is read as its default and as the empty value a host may supply,
 where the compiler's parser places each read of it; a read that names
 no one parameter, by a key its data gives or the parameters whole, or
 one the parser's splice does not place, makes its text hold an account
-wherever any parameter has a default, whatever it holds; and a date's,
-a decimal's or an integer's default is read as written, not as its
-format prints it. An expression's literals stand for what it prints
+wherever any parameter has a default, whatever it holds; and a text
+that prints a parameter of another type than a string that has a
+default -- a date, a number or a boolean, which the runtime prints as
+its format and the render's locale write it, and an expression
+computes with -- holds an account wherever it holds a digit, so a line
+that prints one is a person's to change. An expression's literals stand for what it prints
 only where report-spec's `celPrinting` says it prints them joined: a
 text that prints an expression that chooses among them holds an
 account wherever it holds a digit, and one that prints what a call but
-`string()` computes holds one, unread, so a table that prints a VAT
+`string()` computes, or a string with a prefix, which CEL prints
+otherwise than its escapes read, holds one, unread, so a table that prints a VAT
 row's rounded amount, or a grouped table whose heading compares a count
 with 1, is a person's to change where it holds no account -- sixteen
 components of the corpus's report definitions, measured on 14 December
