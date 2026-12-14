@@ -93,6 +93,16 @@ change no line; and a field's contract a payment reads, which no change
 may edit. A parameter is compared whole, so one a payment reads is
 reached where only its label changes.
 
+**The server's image runs Node 26.15.0 on Alpine 3.25, where it ran
+26.12.1 on Alpine 3.24.** Node has published two security releases of
+26 since 26.12.1, 26.13.1 on 2026-11-10 and 26.15.0 on 2026-12-07, by
+nodejs.org's release index, and the image had neither. Both stages stay
+pinned at the digest of the tag's multi-platform index, read from the
+registry on 2026-12-13, and the container gate builds and runs the
+image on every pull request. The packages' own floor, Node 22.13, does
+not move. The image is still not published: an operator who built one
+from an earlier checkout builds it again.
+
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**
 ([0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).

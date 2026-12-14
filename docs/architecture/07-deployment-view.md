@@ -51,7 +51,7 @@ a later record's, as [`RELEASING.md`](../../RELEASING.md) says.
 ```
 packages/report-server/Dockerfile, built from the repository root
    │
-   ├─ build    node:26.12.1-alpine3.24@sha256:40cd011b…, pnpm 12.4.2 by npm;
+   ├─ build    node:26.15.0-alpine3.25@sha256:86e5f875…, pnpm 12.4.2 by npm;
    │           the lockfile installed for report-server and what it declares,
    │           by production dependencies, report-ai and report-core among
    │           them, the corpus's and the runtime's manifests alone beside
