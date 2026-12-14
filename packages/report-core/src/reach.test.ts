@@ -3,7 +3,7 @@ import type { Component, ComponentKind, Inline, ReportDefinition, SigningMark, S
 import { describe, expect, test } from 'vitest'
 import { duplicateComponent, insertComponent, moveComponent, removeComponent, updateComponent } from './commands/components.js'
 import type { ComponentPatch } from './commands/components.js'
-import { putAggregate, putStyle } from './commands/declarations.js'
+import { putAggregate, putParameter, putStyle } from './commands/declarations.js'
 import { setLocale } from './commands/document.js'
 import { putFirstPageHeader } from './commands/first-page-header.js'
 import { updatePaymentPart } from './commands/payment-part.js'
@@ -183,6 +183,14 @@ function redeclared(report: ReportDefinition, id: string): ReportDefinition {
   const { id: _id, ...declared } = found
   const mode = declared.rounding?.mode === 'half-even' ? 'half-away-from-zero' : 'half-even'
   return valid(putAggregate(report, id, { ...declared, rounding: { scale: 4, mode } }))
+}
+
+/** `report` with its parameter `id` declared anew, with `default` its default, the rest as it was. */
+function defaulted(report: ReportDefinition, id: string, value: string | boolean): ReportDefinition {
+  const found = report.parameters.find((parameter) => parameter.id === id)
+  if (found === undefined) throw new Error(`the report declares no parameter ${id}`)
+  const { id: _id, ...declared } = found
+  return valid(putParameter(report, id, { ...declared, default: value }))
 }
 
 /** Every object in `value` with its members in the reverse order. */
@@ -464,6 +472,31 @@ describe('what a payment reads', () => {
     const formatted = valid(updateColumn(INVOICED, 'lines', 'qty', { value: { ...quantity, format: { kind: 'number', scale: 2, grouping: false } } }))
     expect(reachChanges(INVOICED, formatted)).toEqual([])
   })
+
+  // The runtime prints a parameter's default where the host supplies
+  // none: a term that reads the parameter encodes another value where
+  // the default is another, with every term of the code as it was.
+  test('names an EPC QR code whose term reads a parameter whose default is another, and a QR code whose content does', () => {
+    const reads = valid(
+      updateComponent(SAMPLE, CODE, 'epcQrCode', { information: [{ kind: 'expression', expression: { cel: '"Orders in " + params.currency' } }] }),
+    )
+    expect(reachChanges(reads, defaulted(reads, 'currency', 'EUR'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    const run = valid(updateComponent(SAMPLE, CODE, 'epcQrCode', { information: [{ kind: 'parameter', parameter: 'currency' }] }))
+    expect(reachChanges(run, defaulted(run, 'currency', 'EUR'))).toEqual<Reach[]>([{ reaches: 'epcQrCode', id: CODE, change: 'terms' }])
+    expect(reachChanges(SAMPLE, defaulted(SAMPLE, 'from', '2026-01-01'))).toEqual<Reach[]>([{ reaches: 'qrCode', id: QR, change: 'content' }])
+  })
+
+  // The e-invoice's delivery date reads a parameter: its default another
+  // is another invoice, and the amount due the code asks for is reached
+  // with it, though no member of the block is another; the QR code's
+  // content reads it too.
+  test('names the e-invoice, and the code that asks for its amount due, where a parameter its block reads has another default', () => {
+    expect(reachChanges(INVOICED, defaulted(INVOICED, 'from', '2026-01-01'))).toEqual<Reach[]>([
+      { reaches: 'eInvoice' },
+      { reaches: 'epcQrCode', id: CODE, change: 'terms' },
+      { reaches: 'qrCode', id: QR, change: 'content' },
+    ])
+  })
 })
 
 describe("what the page prints of the e-invoice's totals", () => {
@@ -743,6 +776,35 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(selected, redeclared(selected, 'rows'))).toEqual([named('words', 'lines')])
     const shown = valid(updateColumn(headed, 'lines', 'sku', { visibleWhen: { cel: 'totals.rows > 1' } }))
     expect(reachChanges(shown, redeclared(shown, 'rows'))).toEqual([named('words', 'lines')])
+  })
+
+  // A parameter's default prints where the host supplies none: a text
+  // that prints a parameter whose default is an account prints that
+  // account, and another default is another account a payer is shown,
+  // with every string of the text as it was -- printed by a run or by an
+  // expression, and a default that held none before, or holds none
+  // after, among them.
+  test('names a component that prints a parameter whose default holds an account, put in and for another default', () => {
+    const paying = valid(putParameter(SAMPLE, 'payTo', { type: 'string', label: 'Pay to', required: false, default: 'CH93 0076 2011 6238 5295 7' }))
+    const run = printed(paying, [{ kind: 'parameter', parameter: 'payTo' }])
+    expect(reachChanges(paying, run)).toEqual([named('inserted')])
+    expect(reachChanges(run, defaulted(run, 'payTo', SPACED))).toEqual([named('words')])
+    const expression = printed(paying, [computed('"IBAN " + params.payTo')])
+    expect(reachChanges(paying, expression)).toEqual([named('inserted')])
+    expect(reachChanges(expression, defaulted(expression, 'payTo', SPACED))).toEqual([named('words')])
+    const unset = defaulted(run, 'payTo', 'to follow')
+    expect(reachChanges(unset, defaulted(unset, 'payTo', SPACED))).toEqual([named('words')])
+    expect(reachChanges(run, unset)).toEqual([named('words')])
+  })
+
+  // A ternary that chooses between two accounts by a parameter, and a
+  // condition that reads one, print the other account, or show one,
+  // where the parameter's default is another.
+  test('names a component that holds an account whose words or condition read a parameter whose default is another', () => {
+    const chosen = printed(SAMPLE, [computed(`params.currency == "CHF" ? "CH93 0076 2011 6238 5295 7" : "${SPACED}"`)])
+    expect(reachChanges(chosen, defaulted(chosen, 'currency', 'EUR'))).toEqual([named('words')])
+    const shown = printed(SAMPLE, said(`IBAN ${SPACED}`), PAID, { visibleWhen: { cel: 'params.draft == false' } })
+    expect(reachChanges(shown, defaulted(shown, 'draft', true))).toEqual([named('condition')])
   })
 
   // A component that does not print shows no account, and one that

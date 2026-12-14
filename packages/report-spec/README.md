@@ -311,8 +311,10 @@ person copying it reads it (0095). `accountText(text)` reads each
 character that looks like a Latin letter or a digit as it
 (`LOOK_ALIKES`: the Greek, Cyrillic and Latin letters a face draws or a
 reader takes as one, and every Latin letter a stroke, a bar, a slash or a
-hook sets apart, `MARKED_LATIN`, derived from Unicode's names), takes the
-compatibility decomposition (NFKD) and drops its marks, reads the
+hook sets apart, an eth among them, `MARKED_LATIN`, derived from
+Unicode's names), takes the compatibility decomposition (NFKD) and drops
+its marks and every format character, a zero-width space or a soft
+hyphen, which print nothing a reader sees, reads the
 look-alikes again, writes the text in capitals and reads them once more,
 so that an accented look-alike, or a small letter whose capital is one, is
 read as the look-alike, and a second reading changes nothing; and drops
@@ -324,8 +326,9 @@ whose check digits pass is an account, its characters read where 0 and O,
 or 1, I and L, look alike: the country code as letters, the check digits
 as digits, and each character after them as itself or as the one it looks
 like where what stands beside it in its group calls for one -- a letter as
-a digit beside a digit, a digit as a letter beside a letter -- the
-cheapest reading that passes found in one pass over the run.
+a digit beside a digit, a digit as a letter beside a letter, and I and L
+as each other beside a letter -- the cheapest reading that passes found
+in one pass over the run.
 `celLiteralText(cel)` is what an expression's literals print, its escapes
 decoded by `escapedPoints`, the one reading of a CEL escape, which
 report-ai holds a model's text by too (0085).
@@ -341,23 +344,27 @@ accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH93007620116238
 celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
 ```
 
-Where a reading is in doubt it finds rather than misses: report-core takes
-a component whose words hold one for a component that may tell a payer
-where to pay, and a run of a text's letters and digits that passes its
-check digits by chance costs a person a question -- a sender's line, a
-street, a town and a VAT number run together, does now and then. It
-reads a character as another only where what stands beside it calls for
-one, and takes no run without a digit, since every reading more passes a
-run of words by chance as often; what that leaves unfound is listed. Not
-found: an account that is no IBAN, of a country the registry does not
-name or at a length it does not give; one written with no digit past its
-country code; one written with a letter for a digit, or a digit for a
-letter, that nothing beside it calls for -- an O for a 0 within a word,
-a 0 for an O among digits; one written with a Latin letter for a digit
-other than O, I and L, or with a vertical bar for a 1, which separates in
-real text; one an expression computes, or reads from a field or a
-parameter; and one split between two of a component's texts, between two
-components, or printed by an image.
+report-core takes a component whose words hold one for a component that
+may tell a payer where to pay, so a run of a text's letters and digits
+that passes its check digits by chance costs a person a question -- a
+sender's line, a street, a town and a VAT number such as DE123456789 run
+together, may be read as one. It reads past what separates an account's
+groups and the look-alikes it is written with, and no further: it reads
+a character as another only where what stands beside it in its group
+calls for one, and takes no run without a digit, since every
+reading more passes a run of words by chance as often; what that leaves
+unfound is listed. Not found: an account that is no IBAN, of a country
+the registry does not name or at a length it does not give; one written
+with no digit past its country code; one written with a letter for a
+digit, or a digit for a letter, that nothing beside it calls for -- an O
+for a 0 within a word, a 0 for an O among digits -- a visible separator
+inside a group, a middle dot or a hyphen, among what parts it from what
+would call for it; one written with a Latin letter for a digit other
+than O, I and L, or with a vertical bar for a 1, which separates in real
+text; one an expression computes, or reads from a field or from a
+parameter's value a host supplies -- report-core reads a parameter's
+default as a text; and one split between two of a component's texts,
+between two components, or printed by an image.
 
 ## An e-invoice
 

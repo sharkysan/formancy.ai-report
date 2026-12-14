@@ -12,10 +12,11 @@
  * a mark drawn through or onto it sets apart, as that letter or digit
  * (`LOOK_ALIKES`, `MARKED_LATIN`); its compatibility decomposition
  * (NFKD), which writes a full-width, a circled or a styled letter as the
- * letter, with every mark it writes after a letter dropped; and in
- * capitals, each look-alike read again before and after them. Every
- * character but A to Z and 0 to 9 is then dropped, so that no space,
- * dot, hyphen or word between two of its characters parts an account.
+ * letter, with every mark it writes after a letter dropped, and every
+ * format character, which prints nothing a reader sees; and in capitals,
+ * each look-alike read again before and after them. Every character but
+ * A to Z and 0 to 9 is then dropped, so that no space, dot, hyphen or
+ * word between two of its characters parts an account.
  * An account is any run of what is left that begins with an IBAN country
  * code, is as long as that country's IBANs (`iban-lengths.ts`), holds a
  * digit past its country code as written, and whose check digits pass
@@ -36,10 +37,14 @@
  * digit for a letter, that nothing beside it in its group calls for -- an
  * O for a 0 in a word, a 0 for an O among digits; one written with a
  * Latin letter for a digit other than O, I and L, or with a vertical bar
- * for a 1, which in real text separates; one assembled by an expression
- * from values it computes, or read from a field or a parameter, which the
- * format does not mark as an account; and one split between two
- * components, or printed by an image.
+ * for a 1, which in real text separates; one whose look-alike a visible
+ * separator inside its group, a middle dot or a hyphen, sets apart from
+ * the characters that would call for its reading, since a reader sees
+ * the group parted there; one assembled by an expression from values it
+ * computes, or read from a field, or from a parameter a host supplies,
+ * which the format does not mark as an account, report-core reading a
+ * parameter's default as a text; and one split between two components,
+ * or printed by an image.
  */
 import { checkIbanCheckDigits } from './payment-reference.js'
 import { ibanLength } from './iban-lengths.js'
@@ -182,17 +187,27 @@ function folded(text: string): string {
 const MARK = /\p{M}/gu
 
 /**
+ * Every format character: one that prints nothing a reader sees, or
+ * nothing between two letters -- a zero-width space, a word joiner, a
+ * soft hyphen where the line does not break, a byte order mark -- and
+ * that would otherwise end a group (`charactersOf`) where a reader sees
+ * none ended, so that a 0 for an O, written beside it, is read as a 0.
+ */
+const FORMAT = /\p{Cf}/gu
+
+/**
  * One reading of a text: its compatibility decomposition (NFKD), which
  * writes an accented look-alike as the look-alike and its mark, with
  * every mark dropped, since in capitals a Greek iota written under a
- * letter would be an iota beside it; each look-alike as the letter or
- * digit it is read as, before the capitals, which read a look-alike
- * otherwise -- a Greek eta, an n, is a capital eta, an H; in capitals;
- * and each look-alike so again, since a small letter's capital may be
- * one the small letter is not, a Cyrillic ve's a B.
+ * letter would be an iota beside it, and every format character; each
+ * look-alike as the letter or digit it is read as, before the capitals,
+ * which read a look-alike otherwise -- a Greek eta, an n, is a capital
+ * eta, an H; in capitals; and each look-alike so again, since a small
+ * letter's capital may be one the small letter is not, a Cyrillic ve's
+ * a B.
  */
 function reading(text: string): string {
-  return folded(folded(text.normalize('NFKD').replace(MARK, '')).toUpperCase())
+  return folded(folded(text.normalize('NFKD').replace(MARK, '').replace(FORMAT, '')).toUpperCase())
 }
 
 /**
@@ -203,7 +218,8 @@ function reading(text: string): string {
  * changes nothing, which `account-text.test.ts` holds of every code
  * point, and so of every text: each step reads a text a character at a
  * time -- the table; the decomposition, whose one reordering moves marks
- * alone, which are dropped; and the capitals, which JavaScript writes
+ * alone, which are dropped; the format characters, each dropped alone;
+ * and the capitals, which JavaScript writes
  * with no regard to a character's neighbours -- so a text a second
  * reading would change holds a character a second reading changes.
  */
@@ -342,14 +358,14 @@ function cheapest(choices: readonly (readonly [string, readonly string[]])[]): R
  * undefined where none passes.
  */
 function accountAt(characters: readonly Character[], at: number): string | undefined {
-  const [first, second, ...rest] = characters.slice(at)
+  const [first, second] = [characters[at], characters[at + 1]]
   if (first === undefined || second === undefined) return undefined
   let found: Read | undefined
   for (const one of countryLetters(first.written)) {
     for (const two of countryLetters(second.written)) {
       const length = ibanLength(one + two)
-      if (length === undefined || rest.length < length - 2) continue
-      const [check, digit, ...basic] = rest.slice(0, length - 2) as [Character, Character, ...Character[]]
+      if (length === undefined || at + length > characters.length) continue
+      const [check, digit, ...basic] = characters.slice(at + 2, at + length) as [Character, Character, ...Character[]]
       if (![check, digit, ...basic].some(({ written }) => DIGIT.test(written))) continue
       const read = cheapest([
         ...basic.map(({ written, basic: options }) => [written, options] as const),

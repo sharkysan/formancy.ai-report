@@ -27,7 +27,9 @@ for another value or another order of the lines it is read from -- a
 column's value, the table's group or sort, or the locale its text is
 sorted in -- and for a total its page prints otherwise, again, nowhere
 or on another condition; a payment where an aggregate it reads, to the
-end of the chain, is declared otherwise; and, in every report, a
+end of the chain, or a parameter they read, is declared otherwise, since
+the runtime prints a parameter's default where your application
+supplies none; and, in every report, a
 component whose words hold an account, in the report's own language or
 any it declares, put in, taken away, given any other words or put on
 another condition, since two texts that exchange their accounts or their
@@ -39,9 +41,12 @@ the word before it, separated by any spaces, hyphens or dots, written
 with Greek or Cyrillic letters that look like Latin ones or with Latin
 letters a stroke sets apart, a slashed zero among them, or with a 0 for
 an O, an O for a 0 or an l for an I where what stands beside it calls
-for one, is found, and a component that merely looks like it holds one
--- a sender's line, now and then -- is held too; it is reached, too,
-where an aggregate its words read is declared otherwise. And it
+for one, is found, a character that prints nothing inside a group read
+past, and a component that merely looks like it holds one -- a sender's
+line, a street, a town and a VAT number such as DE123456789 run
+together, may be read as one -- is held too, as is one that reads a
+parameter whose default holds an account; it is reached, too, where an
+aggregate or a parameter its words read is declared otherwise. And it
 names a signing place that asks another role, and a role, by its key,
 asked or asked to sign on another set of conditions -- a condition put
 on its place, the place moved into a section that prints on one, its
@@ -67,7 +72,8 @@ does not name, and so what a reviewer of such a change still has to
 look at: which of a role's places is which, a place to date put in or
 taken away beside a signature that prints on the same condition, and
 every caption, one naming a person among them; an account read from a
-field or a parameter, or computed by an expression; words that point a
+field or from a parameter's value your application supplies, or
+computed by an expression; words that point a
 payer at an account from a component of their own, an account split
 between two components, and one an image prints; a component that holds
 an account restyled so that it cannot be read, and a total an
@@ -75,8 +81,9 @@ e-invoice's page prints restyled so; an amount printed outside an
 e-invoice that no payment reads; an image or an SVG that depicts a
 code; a code moved, resized or styled where it prints as it did, and a
 place moved or resized; a column's format, header and width, which
-change no line; and a parameter's default or a field's contract a
-payment reads, which no change may edit.
+change no line; and a field's contract a payment reads, which no change
+may edit. A parameter is compared whole, so one a payment reads is
+reached where only its label changes.
 
 **A person adds a signing place in either builder and edits its role,
 its mark, its box and its caption**

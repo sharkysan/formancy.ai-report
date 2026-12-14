@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:4589173cd1ac3fd0b822af6bb8438cff7025f3013c20365df4a9d962e1200725",
+      "reviewed": "sha256:214334be85b6eff835f4818bebc5bf8fe5ff4a769e7912c9a0330f44464c945b",
       "limitations": [
         {
           "area": "editing",
@@ -4417,12 +4417,12 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: of the corpus's starters that pay in euro, the sender's line of several, a street, a town and a VAT number run together, on 13 December 2026.",
+          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `accountsIn`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: a sender's line, a street, a town and a VAT number such as DE123456789 run together, may be read as an account, and a model is then refused any edit to it. A component that reads a parameter whose default holds an account is held too.",
           "heldBy": "packages/report-core/src/reach.test.ts"
         },
         {
           "area": "editing",
-          "says": "`reachChanges` does not find an account read from a field or a parameter, which the format does not mark as an account, computed by an expression, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it calls for, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
+          "says": "`reachChanges` does not find an account read from a field, or from a parameter's value a host supplies, which the format does not mark as an account, computed by an expression, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it calls for, a visible separator inside a group, a middle dot, among what parts it from what would call for it, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
           "heldBy": "packages/report-spec/src/account-text.test.ts"
         },
         {
@@ -4451,7 +4451,7 @@
         },
         {
           "area": "editing",
-          "says": "`reachChanges` compares the aggregates a payment reads and the columns the e-invoice's lines are read from, but not a parameter's default or a field's contract a payment reads: an edit to either names nothing."
+          "says": "`reachChanges` compares the aggregates and the parameters a payment reads and the columns the e-invoice's lines are read from, but not a field's contract a payment reads: an edit to it names nothing. A parameter is compared whole, as `putParameter` puts it, so one that a payment, or a component that holds an account, reads is reached where only its label changes, and a model is refused that edit."
         },
         {
           "area": "editing",

@@ -1075,12 +1075,16 @@ never compared. Whether it holds one is a lenient reading, report-spec's
 `accountsIn`, which finds an account as a person copying it would and
 some runs of letters and digits that are none, so a model may change no
 words of such a component, a translation of an invoice's bank line
-among them. What it does not find is not held: an account read from a
-field or a parameter, which the format does not mark as one, or computed
-by an expression; one written with no digit past its country code, with
-a letter for a digit or a digit for a letter that nothing beside it
-calls for, with a Latin letter for a digit other than O, I and L or with
-a vertical bar for a 1; one split between two components or two of a
+among them; a sender's line, a street, a town and a VAT number such as
+DE123456789 run together, may be read as an account and held so. What
+it does not find is not held: an account read from a field, or from a
+parameter's value a host supplies, which the format does not mark as
+one, or computed by an expression; one written with no digit past its
+country code, with a letter for a digit or a digit for a letter that
+nothing beside it calls for, a visible separator inside a group, a
+middle dot, among what parts it from what would call for it, with a
+Latin letter for a digit other than O, I and L or with a vertical bar
+for a 1; one split between two components or two of a
 component's texts; one an image prints; and the words that point a payer at an
 account from a component of their own, "pay into the account below",
 which a change may reword to point at another. A component's style is
@@ -1096,8 +1100,11 @@ report paid by a QR-bill prints on no page of a report of one page, and
 prints once a change elsewhere adds a page, with no change to it
 named. An amount printed outside an
 e-invoice that no payment reads is the page's, a quotation's total among
-them. And an image asset, a header's image field or an SVG could depict
-a code, and nothing compares what one shows.
+them. A field's contract a payment reads is the host's and is not
+compared; a parameter a payment or such a component reads is compared
+whole, so its label changed alone is reached too. And an image asset, a
+header's image field or an SVG could depict a code, and nothing compares
+what one shows.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 

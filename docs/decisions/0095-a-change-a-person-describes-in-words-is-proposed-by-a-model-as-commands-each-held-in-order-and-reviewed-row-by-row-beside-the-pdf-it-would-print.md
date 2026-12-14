@@ -59,7 +59,11 @@
     through another aggregate, a code's text by a run of its own and a
     code's text that reads `totals` whole, as each payment that reads it,
     the count of lines the customer's place prints on as the customer,
-    and none of three no payment and no condition reads. A column the
+    and none of three no payment and no condition reads. A parameter
+    given another default that a code's term reads, by an expression or a
+    run, and that a QR code's content reads, as that code; and one the
+    e-invoice's block reads, as the e-invoice, the code that asks for its
+    amount due and the QR code that reads it too. A column the
     e-invoice's lines are read from printing another value, an aggregate
     such a column reads declared anew, the lines sorted or grouped
     otherwise and the report's locale changed, as the e-invoice and the
@@ -89,7 +93,13 @@
     moved under a condition, or whose condition reads an aggregate
     declared anew; a ternary that chooses its account by an aggregate,
     and a table whose `rowsWhen` or whose column's condition reads one,
-    that aggregate declared anew, as its words; one in a report with no
+    that aggregate declared anew, as its words; a text that prints a
+    parameter whose default holds an account, by a run or by an
+    expression, put in, and that default changed, to one that holds an
+    account or one that holds none, or from one that held none, as its
+    words; a ternary that chooses its account by a parameter given
+    another default, as its words, and a condition that reads one, as
+    its condition; one in a report with no
     payment part, e-invoice or code; one only a language prints, its source word edited; and a
     language put in or taken away where a component holds one. A container's condition put on, changed and
     taken off, as each code, each component that holds an account and
@@ -128,15 +138,20 @@
     or accented, a Cyrillic Ё among them, with O, I or L or a
     Cyrillic letter for a digit, with a letter for a digit and a digit
     for a letter in one group, spaced and not, with a 1 for its country's
-    L and an O for a check digit, and with slashed zeros; finds every run
-    that passes and none that does not, none in a run of digits that
-    passes only with a digit among digits read as a letter, in a sentence
-    with no digit, in a sender's line or with a vertical bar for a 1;
+    L and an O for a check digit, with slashed zeros, and with an eth or
+    an African D for a D and a small capital I with a stroke for an I;
+    reads a text whose groups hold a character that prints nothing -- a
+    zero-width space, a soft hyphen, a word joiner, a byte order mark --
+    as the text that prints; finds every run that passes and none that
+    does not, none in a run of digits that passes only with a digit among
+    digits read as a letter, in a sentence with no digit, in a sender's
+    line, with a vertical bar for a 1 or with a middle dot inside a
+    group; reads a run of a hundred thousand letters within the suite's
+    timeout;
     reads every entry of `LOOK_ALIKES` as its capital or digit, and every
     entry of `MARKED_LATIN` as its letter, each in a block a report
     prints and left as it is by NFKD; and reads every code point but the
-    surrogates so that a second reading changes nothing, in about a
-    second and a half;
+    surrogates so that a second reading changes nothing;
     `src/cel-literals.test.ts` reads every escape CEL decodes, joins the
     literals, reads a number outside a string and a name, passes over a
     comment and an escaped quote, and writes nothing for an escape CEL
@@ -148,7 +163,9 @@
     every character of every block a report prints that Roboto, from
     the pdfmake the corpus pins, or Liberation Sans, Serif or Mono 2.1.5
     draws with a Latin letter's or digit's outline, read from the faces'
-    own tables. report-corpus's `src/reach.test.ts`
+    own tables, each face held to having been read: every Latin letter
+    and digit mapped to an outline, and a look-alike found in it.
+    report-corpus's `src/reach.test.ts`
     holds `reachChanges` over every report the corpus holds, each edit
     the validator's copy, what each should name found by walks of its
     own, a reading of each expression's text and report-spec's detector:
@@ -264,6 +281,41 @@
     | the lines' order ignored | — | fails | not run |
     | the lines' locale ignored | — | fails | not run |
     | a line column's format compared | — | fails | not run |
+
+    Watched failing on 14 December 2026, after the sixth review, the same
+    way: each fault below put in alone -- one for each rule the sixth
+    review added, and each of the fifth review's whose injected code the
+    sixth changed, run again -- and the suites that hold it run as above,
+    report-corpus's where report-core's passed; and the look-alikes
+    test's own fault, one face of the corpus's read as nothing, which
+    the fifth review's test, holding every face together, passed. Every
+    fault fails a suite. Two of the fifth review's, marks kept to the
+    capitals and look-alikes not folded before the capitals, no longer
+    fail report-corpus's case of the payment reminder's bill that they
+    failed then; report-spec's detector suites still fail both.
+
+    | Fault | Detector | Core | Corpus |
+    | --- | --- | --- | --- |
+    | format characters kept | fails | passes | passes |
+    | the rest of the text copied at every start | fails | passes | passes |
+    | an eth not read as a D | fails | passes | passes |
+    | a small capital letter with a stroke not read | fails | passes | passes |
+    | no compatibility decomposition | fails | passes | passes |
+    | marks kept to the capitals | fails | passes | passes |
+    | look-alikes not folded before the capitals | fails | passes | passes |
+    | look-alikes not folded after the capitals | fails | passes | passes |
+    | no capitals | fails | fails | not run |
+    | no digit required | fails | passes | fails |
+    | a parameter declared otherwise not followed | — | fails | not run |
+    | a parameter's run not followed | — | fails | not run |
+    | an expression's parameters not followed | — | fails | not run |
+    | the e-invoice not followed into its parameters | — | fails | not run |
+    | a parameter declared otherwise taken for no change | — | fails | not run |
+    | a parameter's default not read as an account | — | fails | not run |
+    | a parameter's run not read as an account | — | fails | not run |
+    | an expression's paying parameter not read as an account | — | fails | not run |
+    | a parameter's default read in the report after alone | — | fails | not run |
+    | one face read as nothing | — | — | fails |
 
   Planned, for the pull requests after it:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
@@ -619,14 +671,20 @@ it left:
      calls for one, the cheapest reading found in one pass; an
      expression's literals by `celLiteralText`, its escapes by
      `escapedPoints`, the reading report-ai holds a model's text by.
-     Where what those members read is defined otherwise -- an aggregate
-     a ternary chooses its account by, a table's `rowsWhen` or a
-     column's condition reads -- it is reached as its words, though none
-     is another. Moved, resized or restyled where its effective condition
-     stays, it is not reached; a language put in or taken away reaches
-     every component that holds an account;
+     A component that reads a parameter whose default holds an account,
+     in the report before or after, holds one too: the runtime prints
+     the default where the host supplies none. Where what those members
+     read is defined otherwise -- an aggregate or a parameter a ternary
+     chooses its account by, a parameter it prints, a table's `rowsWhen`
+     or a column's condition reads -- it is reached as its words, though
+     none is another. Moved, resized or restyled where its effective
+     condition stays, it is not reached; a language put in or taken away
+     reaches every component that holds an account;
    - declares otherwise an aggregate any of those reads, to the end of the
-     chain, the e-invoice reaching every payment that asks for its totals;
+     chain, or a parameter any of those or such an aggregate reads,
+     compared whole as `putParameter` puts it, its label among it, since
+     the runtime prints its default where the host supplies none, the
+     e-invoice reaching every payment that asks for its totals;
    - changes a signing place's signer; or changes, for any role, the set
      of effective conditions of its places, `Asked`, or of its places that
      sign rather than date, `Signs`, a role no place asked before or one
@@ -837,12 +895,16 @@ which, so a role's place to sign and its place to date may exchange
 their marks unseen, nor a place to date put in or taken away beside a
 signature that prints on the same condition, nor its caption, which may
 name a person otherwise. Of the words, a component that holds an
-account, found by report-spec's lenient detector: not an account read
-from a field or a parameter, which the format does not mark as one,
+account, found by report-spec's lenient detector, or that reads a
+parameter whose default holds one: not an account read from a field, or
+from a parameter's value a host supplies, which the format does not
+mark as one,
 computed by an expression, written with no digit past its country code,
 with a letter for a digit or a digit for a letter that nothing beside it
-calls for, with a Latin letter for a digit other than O, I and L or a
-vertical bar for a 1, or that is no IBAN of a country the registry names;
+calls for, a visible separator inside a group, a middle dot, among what
+parts it from what would call for it, with a Latin letter for a digit
+other than O, I and L or a vertical bar for a 1, or that is no IBAN of a
+country the registry names;
 not
 the words that point a payer at an account from a component of their
 own -- "pay into the account below" -- nor an account split between two
@@ -867,8 +929,9 @@ an account is a person's to word**: any change of its words, in any
 language, is refused, a model's translation of an invoice's bank line
 and a run of a text's letters and digits that passes the check digits by
 chance among them -- a sender's line, a street, a town and a VAT number
-run together, among the corpus's starters that pay in euro; a language
-put in or taken away by a person reaches it too.
+such as DE123456789 run together, may be read as an account, and a model
+is then refused any edit to it; a language put in or taken away by a
+person reaches it too.
 **A step
 must stand alone**: a change that would pass through a report the validator refuses cannot be proposed in steps, as a
 person cannot make it in a builder; none of the offered commands needs one
@@ -905,10 +968,10 @@ The browser gate runs Chromium alone.
 model's change to a report's data contract, its assets, its languages, its
 payment part, its e-invoice's block, the lines it is read from or the
 totals its page prints, an EPC QR code's terms or whether it prints, any
-QR code, a component whose words hold an account, an aggregate any of
-those reads, a signing place's signer, or whom a report asks to sign or
-to date, on what condition and in what style, until a record says
-otherwise.
+QR code, a component whose words hold an account, an aggregate or a
+parameter any of those reads, a signing place's signer, or whom a report
+asks to sign or to date, on what condition and in what style, until a
+record says otherwise.
 
 ## Alternatives considered
 

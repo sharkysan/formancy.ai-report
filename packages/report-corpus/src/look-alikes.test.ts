@@ -96,25 +96,37 @@ function readFace(file: string): { readonly glyphOf: ReadonlyMap<number, number>
   return { glyphOf, outline }
 }
 
-/** Of each character of every block a report prints, Basic Latin aside, that a face draws with the outline of a Latin letter or digit: each letter or digit, in capitals, any of the faces draws it as. */
-function lookAlikes(): ReadonlyMap<number, ReadonlySet<string>> {
-  const found = new Map<number, Set<string>>()
-  for (const file of FACES) {
-    const { glyphOf, outline } = readFace(file)
-    const latin = new Map<string, string[]>()
-    for (const character of LATIN) {
-      const key = outline(glyphOf.get(character.codePointAt(0) as number) as number)
-      latin.set(key, [...(latin.get(key) ?? []), character.toUpperCase()])
-    }
-    for (const { from, to } of PRINTED_BLOCKS) {
-      for (let point = Math.max(from, 0x80); point <= to; point++) {
-        const glyph = glyphOf.get(point)
-        const as = glyph === undefined ? undefined : latin.get(outline(glyph))
-        if (as !== undefined) found.set(point, new Set([...(found.get(point) ?? []), ...as]))
+/** Of one face: how many of the Latin letters and digits it maps to a glyph with an outline, and each character of every block a report prints, Basic Latin aside, that it draws with the outline of one, with each letter or digit, in capitals, it draws it as. */
+interface FaceLookAlikes {
+  readonly drawn: number
+  readonly found: ReadonlyMap<number, readonly string[]>
+}
+
+/** Each face's look-alikes, by its file. */
+function lookAlikes(): ReadonlyMap<string, FaceLookAlikes> {
+  return new Map(
+    FACES.map((file) => {
+      const { glyphOf, outline } = readFace(file)
+      const latin = new Map<string, string[]>()
+      let drawn = 0
+      for (const character of LATIN) {
+        const glyph = glyphOf.get(character.codePointAt(0) as number)
+        if (glyph === undefined) continue
+        const key = outline(glyph)
+        if (key !== 'empty') drawn++
+        latin.set(key, [...(latin.get(key) ?? []), character.toUpperCase()])
       }
-    }
-  }
-  return found
+      const found = new Map<number, readonly string[]>()
+      for (const { from, to } of PRINTED_BLOCKS) {
+        for (let point = Math.max(from, 0x80); point <= to; point++) {
+          const glyph = glyphOf.get(point)
+          const as = glyph === undefined ? undefined : latin.get(outline(glyph))
+          if (as !== undefined) found.set(point, as)
+        }
+      }
+      return [file, { drawn, found }] as const
+    }),
+  )
 }
 
 describe('a look-alike of a Latin letter or digit', () => {
@@ -125,12 +137,19 @@ describe('a look-alike of a Latin letter or digit', () => {
   // capital iota, an I upright and an l in italics -- is read as one of
   // them, and either reads as a 1 where a digit stands.
   test('is read as a letter or digit a face draws it as, in every block a report prints', () => {
-    const found = lookAlikes()
+    const faces = lookAlikes()
+    const found = new Map<number, Set<string>>()
+    for (const [file, face] of faces) {
+      // A face whose map or outlines were read as nothing would hold
+      // nothing of its own, and the other faces would hide it: each
+      // draws every Latin letter and digit, and the Greek and Cyrillic
+      // capitals that look like Latin ones as those.
+      expect(face.drawn, path.basename(file)).toBe(LATIN.length)
+      expect(face.found.size, path.basename(file)).toBeGreaterThan(0)
+      for (const [point, as] of face.found) found.set(point, new Set([...(found.get(point) ?? []), ...as]))
+    }
     for (const [point, as] of found) {
       expect([...as], `U+${point.toString(16).toUpperCase()}`).toContain(accountText(String.fromCodePoint(point)))
     }
-    // A walk that found none would hold nothing: Liberation draws the
-    // Greek and Cyrillic capitals that look like Latin ones as those.
-    expect(found.size).toBeGreaterThan(30)
   })
 })

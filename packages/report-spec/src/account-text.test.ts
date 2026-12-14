@@ -35,6 +35,21 @@ describe('an account a text holds', () => {
     }
   })
 
+  // A zero-width space, a word joiner, a soft hyphen the line does not
+  // break at and a byte order mark print nothing a reader sees: kept,
+  // each would end a group where a reader sees none ended, and a 0 for
+  // an O, or an l for an I, written against it read otherwise than the
+  // text that prints. NL20 INGBOOO1 is no account printed plainly either:
+  // its run OOO1 stands beside a letter alone.
+  test('is read as the text that prints, whatever inside a group prints nothing', () => {
+    expect(accountsIn('NL44 RAB\u200b0 0123 4567 89')).toEqual(['NL44RABO0123456789'])
+    expect(accountsIn('GB15 M\u200bl\u200bDL 4005 1512 3456 78')).toEqual(['GB15MIDL40051512345678'])
+    expect(accountsIn('NL20 INGB\u00ad0001 2345 67')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn('NL20 INGB\u20600001 2345 67')).toEqual(['NL20INGB0001234567'])
+    expect(accountsIn(`\ufeff${SPACED.replace('0532', '05\u200b32')}`)).toEqual([ACCOUNT])
+    expect(accountsIn('NL20 INGBOOO\u200b1 2345 67')).toEqual(accountsIn('NL20 INGBOOO1 2345 67'))
+  })
+
   // Each look-alike is drawn as the letter or the digit, so a reader
   // copies the account; read as itself it would be no account at all.
   test('is found written with Cyrillic or Greek letters that look like its own, and with full-width or accented ones', () => {
@@ -91,6 +106,16 @@ describe('an account a text holds', () => {
     expect(accountsIn('CH93 ØØ76 2Ø11 6238 5295 7')).toEqual(['CH9300762011623852957'])
   })
 
+  // An eth's capital is drawn as a D with a stroke, an African D as a D,
+  // and a barred U or a small capital I with a stroke as its letter: each
+  // named otherwise than a letter WITH a mark, and read as none, the run
+  // would come out short.
+  test('is found written with a Latin letter named as no letter with a mark, as an eth for a D', () => {
+    expect(accountsIn('ÐE89 3704 0044 0532 0130 00')).toEqual([ACCOUNT])
+    expect(accountsIn('ƉE89 3704 0044 0532 0130 00')).toEqual([ACCOUNT])
+    expect(accountsIn('GB15 MᵻDL 4005 1512 3456 78')).toEqual(['GB15MIDL40051512345678'])
+  })
+
   // Every start is tried, so a run that holds one account inside a longer
   // one, or two side by side, holds both; a run whose check digits do not
   // pass, or a country the registry names none for, is none.
@@ -130,6 +155,20 @@ describe('an account a text holds', () => {
   // breadcrumb, a field and its value -- so it is never a 1.
   test('is none written with a vertical bar for a 1', () => {
     expect(accountsIn('CH93 0076 2O|| 6238 5295 7')).toEqual([])
+  })
+
+  // A middle dot a reader sees parts a group, so the 0 after it in RAB·0
+  // stands beside nothing and is read as a digit, as "Not found" says.
+  test('is none written with a look-alike a visible separator parts from the letters that call for it', () => {
+    expect(accountsIn('NL44 RAB·0 0123 4567 89')).toEqual([])
+  })
+
+  // A report's joined words run long, and a reading that copied the rest
+  // of the text at every start took more than a minute over a text this
+  // long, past the suite's timeout, where reading each run in place took
+  // a tenth of a second (Node 24.21 on Windows 11, 14 December 2026).
+  test('is read in a time that grows with the text, not with its square', () => {
+    expect(accountsIn('A'.repeat(100_000))).toEqual([])
   })
 })
 

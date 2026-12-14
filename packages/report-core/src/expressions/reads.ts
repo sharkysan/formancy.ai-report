@@ -22,6 +22,9 @@ export const READ_AS: { readonly [R in DatasetRole]: 'header' | 'row' } = { head
  */
 export const AGGREGATE_NAMES: readonly string[] = ['totals', 'table', 'group']
 
+/** The name an expression reads a parameter under, `params.<id>`: one list, so that what counts as using a parameter and what follows one declared otherwise (`reach-reads.ts`) cannot disagree. */
+export const PARAMETER_NAMES: readonly string[] = ['params']
+
 /** What expressions read, by name: the members read, or 'all' where one reads the whole map. */
 export type Reads = ReadonlyMap<string, ReadonlySet<string> | 'all'>
 

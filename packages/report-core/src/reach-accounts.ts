@@ -15,17 +15,22 @@
  * substitutes them (0063) -- each string as it is, the literal runs of a
  * list of runs joined, with every other run dropped, since they print as
  * one text, and what an expression's literals write (`celLiteralText`),
- * its conditions' and its style rules' among them. Not a code's members,
- * which `reach.ts` compares as the code's own.
+ * its conditions' and its style rules' among them. And a component holds
+ * one where it reads a parameter, by a run, a currency or an expression,
+ * whose default holds one in the report before or after, since the
+ * runtime prints the default where a host supplies none (report-runtime's
+ * `parameters.ts`). Not a code's members, which `reach.ts` compares as
+ * the code's own.
  *
  * Such a component, in the report before or after, is reached where it is
  * put in or taken away; where any string it holds, in any rendition, is
  * another, but for its style's, its style rules' and its own condition,
  * so that a language's word, a field it reads, a format and a run's kind
  * are all compared, or where what those members read is defined
- * otherwise (`reach-reads.ts`'s `through`) -- an aggregate a ternary
- * chooses its account by, a table's `rowsWhen` or a column's condition
- * reads -- so that its words print otherwise though none is another; or
+ * otherwise (`reach-reads.ts`'s `through`) -- an aggregate or a
+ * parameter a ternary chooses its account by, a parameter it prints, a
+ * table's `rowsWhen` or a column's condition reads -- so that its words
+ * print otherwise though none is another; or
  * else where its effective condition changes (`reach-held.ts`), or what
  * that reads. The report's own words are compared with its own words
  * whatever its locale; a language one report declares and the other does
@@ -36,6 +41,7 @@
  */
 import { accountsIn, celLiteralText, declaredLocales, walkComponents, writtenIn } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
+import { expressionReads, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
 import type { Held, Placed } from './reach-held.js'
 import type { ReadChanges } from './reach-reads.js'
 import { same } from './same.js'
@@ -69,7 +75,8 @@ export function accountChanges(
   is: Held,
   { through }: ReadChanges,
 ): readonly { readonly id: string; readonly change: AccountChange }[] {
-  const [then, now] = [renditions(before), renditions(after)]
+  const paying = payingParameters(before, after)
+  const [then, now] = [renditions(before, paying), renditions(after, paying)]
   const holding = new Set([...holders(then), ...holders(now)])
   const locales = [...new Set([...then.keys(), ...now.keys()])]
   const [placedBefore, placedAfter] = [byId(was), byId(is)]
@@ -101,17 +108,23 @@ function holders(readings: ReadonlyMap<string, ReadonlyMap<string, Reading>>): s
   return [...readings.values()].flatMap((rendition) => [...rendition].filter(([, reading]) => reading.account).map(([id]) => id))
 }
 
+/** The id of each parameter whose default, in `before` or `after`, holds an account. */
+function payingParameters(before: ReportDefinition, after: ReportDefinition): ReadonlySet<string> {
+  const paying = [...before.parameters, ...after.parameters].filter(({ default: value }) => typeof value === 'string' && accountsIn(value).length > 0)
+  return new Set(paying.map(({ id }) => id))
+}
+
 /** The key of a report's own words among its renditions: not its locale, which another may set without a word changing. */
 const OWN = ''
 
-/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id. */
-function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, with the parameters `paying`. */
+function renditions(report: ReportDefinition, paying: ReadonlySet<string>): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
   return new Map(
     declaredLocales(report).map((locale) => {
       const written = writtenIn(report, locale)
       const all = [...walkComponents(written)].map(({ component }) => component)
       const nested: ReadonlySet<unknown> = new Set(all)
-      const read = all.filter((component) => !CODES.has(component.kind)).map((component) => [component.id, readOf(component, nested)] as const)
+      const read = all.filter((component) => !CODES.has(component.kind)).map((component) => [component.id, readOf(component, nested, paying)] as const)
       return [locale === report.locale ? OWN : locale, new Map(read)]
     }),
   )
@@ -119,18 +132,26 @@ function renditions(report: ReportDefinition): ReadonlyMap<string, ReadonlyMap<s
 
 /**
  * `component`'s words, the members they are, and whether it holds an
- * account: a walk of its own members, never of a component it holds,
- * which is read on its own. A component is known among `nested`, the
- * report's components, by its identity, never by its members' shape: an
- * object that carries a kind and an id and is no component -- none does
- * today, and a member added to the format might -- is read as the
- * component's own.
+ * account, in a text or by reading a parameter of `paying`: a walk of
+ * its own members, never of a component it holds, which is read on its
+ * own. A component is known among `nested`, the report's components, by
+ * its identity, never by its members' shape: an object that carries a
+ * kind and an id and is no component -- none does today, and a member
+ * added to the format might -- is read as the component's own.
  */
-function readOf(component: Component, nested: ReadonlySet<unknown>): Reading {
+function readOf(component: Component, nested: ReadonlySet<unknown>, paying: ReadonlySet<string>): Reading {
   const words: Record<string, string> = {}
   let account = false
   const look = (text: string): void => {
     if (!account) account = accountsIn(text).length > 0
+  }
+  /** Whether `record` is a run or a currency that names a parameter of `paying`, or an expression that reads one. */
+  const pays = (record: Readonly<Record<string, unknown>>): boolean => {
+    if (paying.size === 0) return false
+    if (record.kind === 'parameter' && typeof record.parameter === 'string') return paying.has(record.parameter)
+    if (typeof record.cel !== 'string') return false
+    const read = expressionReads([record.cel])
+    return [...paying].some((id) => readsMember(read, PARAMETER_NAMES, id))
   }
   /** `value`, at `path`, read; what of it are words, with no component it holds, or undefined where none is. */
   const walk = (value: unknown, path: string, compared: boolean): unknown => {
@@ -144,6 +165,7 @@ function readOf(component: Component, nested: ReadonlySet<unknown>): Reading {
     if (value !== component && nested.has(value)) return undefined
     if (Array.isArray(value)) look(value.map(literalOf).join(''))
     if (typeof record.cel === 'string') look(celLiteralText(record.cel))
+    if (!account && pays(record)) account = true
     const members = Object.entries(record).map(
       ([name, member]) => [name, walk(member, `${path}/${name}`, compared && !(value === component && NOT_WORDS.has(name)))] as const,
     )

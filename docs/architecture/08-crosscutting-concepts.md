@@ -751,16 +751,20 @@ each expression's literals, its conditions' among them, read by
 identity and never by its members' shape: each look-alike of a Latin
 letter or a digit read as that (`LOOK_ALIKES`, the Latin letters a
 stroke or a hook sets apart among them), decomposed without its marks
-and in capitals, read so that a second reading changes nothing, with all
+and its format characters, which print nothing a reader sees, and in
+capitals, read so that a second reading changes nothing, with all
 but letters and digits dropped, then every run of a country's IBAN
 length, `ibanLength`, holding a digit past its country code, whose check
 digits pass by `checkIbanCheckDigits`, the rule the QR-bill and the EPC
 QR code are held to, each 0 and O, 1, I and L read as the other where
-what stands beside it calls for one. Such a component is reached, too,
-where what its words read -- an aggregate a ternary or a table's
-condition reads -- is declared otherwise. A payment is reached through what it reads as
-well: an aggregate any of those reads, to the end of the chain, declared
-otherwise, and every payment that asks for
+what stands beside it calls for one; and a component that reads a
+parameter whose default holds an account holds one, since the runtime
+prints the default where the host supplies none. Such a component is
+reached, too, where what its words read -- an aggregate or a parameter
+a ternary or a table's condition reads, a parameter it prints -- is
+declared otherwise. A payment is reached through what it reads as
+well: an aggregate any of those reads, to the end of the chain, or a
+parameter they read, declared otherwise, and every payment that asks for
 the e-invoice's totals wherever the e-invoice is reached
 (`reach-reads.ts`). Of a signature, it names a signing place that asks
 another role, which a host maps to a person (0071), and a role whose

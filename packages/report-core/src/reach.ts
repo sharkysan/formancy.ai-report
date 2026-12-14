@@ -10,7 +10,8 @@
  * encodes, by `EPC_MEMBERS`, and where its effective condition changes
  * (`reach-held.ts`), so that a code is never hidden by a change; and where
  * a payment reads what changed (`reach-reads.ts`): an aggregate its
- * members read, to the end of the chain, declared otherwise, and the
+ * members read, to the end of the chain, or a parameter they read, whose
+ * default prints where a host supplies none, declared otherwise, and the
  * e-invoice whose totals it reads, which is reached where what its lines
  * are read from or what the page prints of its totals changes too. A QR
  * code is reached the same way, its content its terms: report-spec does
@@ -39,9 +40,9 @@
  * stays. It compares the report's own members, and the words of each
  * language it declares only where a component holds an account: none is
  * an EPC QR code's term, a QR code's content or a signing place's role,
- * which report-spec's `NOT_WORDS` names. Nor are a parameter's default
- * and a field's contract compared, which a payment may read and which are
- * the host's to state: a step that edits one reaches nothing here.
+ * which report-spec's `NOT_WORDS` names. Nor is a field's contract
+ * compared, which a payment may read and which is the host's to state: a
+ * step that edits one reaches nothing here.
  */
 import type { Component, EpcPayloadFields, EpcQrCodeComponent, ReportDefinition, SigningMark } from '@formancy/report-spec'
 import { accountChanges } from './reach-accounts.js'

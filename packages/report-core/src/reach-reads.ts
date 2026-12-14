@@ -1,12 +1,15 @@
 /**
  * What a payment reads beyond its own members, for `reach.ts` (0095): the
- * aggregates its amount or its texts read, to the end of the chain, and,
- * for the e-invoice and every payment that asks for its totals, what the
- * runtime reads its lines from and what the page prints of its totals.
+ * aggregates its amount or its texts read, to the end of the chain, the
+ * parameters they read, whose default the runtime prints where a host
+ * supplies none (report-runtime's `parameters.ts`), and, for the
+ * e-invoice and every payment that asks for its totals, what the runtime
+ * reads its lines from and what the page prints of its totals.
  */
 import { E_INVOICE_LINE_COLUMNS, E_INVOICE_NAMES } from '@formancy/report-spec'
 import type { EInvoiceLineColumn, ReportDefinition } from '@formancy/report-spec'
-import { AGGREGATE_NAMES, expressionReads, readsMember } from './expressions/reads.js'
+import { AGGREGATE_NAMES, expressionReads, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
+import type { Reads as Named } from './expressions/reads.js'
 import type { Held } from './reach-held.js'
 import { same } from './same.js'
 
@@ -21,8 +24,10 @@ export interface ReadChanges {
  * its own members: whether the e-invoice is reached, and whether a payment
  * whose values are `values` in `before` and `valuesNow` in `after` -- its
  * members, or a condition -- is reached through what they read: an
- * aggregate either reads, to the end of the chain, declared otherwise, or,
- * where either reads the e-invoice's totals, `invoice`, `vatBasis` or
+ * aggregate either reads, to the end of the chain, or a parameter either
+ * or such an aggregate reads, declared otherwise -- its default, its type
+ * or whether it is required, compared whole as `putParameter` puts it --
+ * or, where either reads the e-invoice's totals, `invoice`, `vatBasis` or
  * `vatAmount`, the e-invoice reached.
  *
  * The e-invoice is reached where its block changes, compared whole; where
@@ -34,37 +39,47 @@ export interface ReadChanges {
  * is.
  *
  * What a payment reads is looked for only where something it could read
- * changed: an aggregate declared otherwise, or the e-invoice.
+ * changed: an aggregate or a parameter declared otherwise, or the
+ * e-invoice.
  */
 export function readChanges(before: ReportDefinition, after: ReportDefinition, was: Held, is: Held): ReadChanges {
-  const ids = new Set([...before.aggregates, ...after.aggregates].map(({ id }) => id))
-  const redeclared = new Set([...ids].filter((id) => !same(aggregate(before, id), aggregate(after, id))))
+  const [aggregates, parameters] = [redeclared(before, after, 'aggregates'), redeclared(before, after, 'parameters')]
   const [linesBefore, linesAfter] = [lineReads(before, was), lineReads(after, is)]
   const [totalsBefore, totalsAfter] = [printedTotals(was), printedTotals(is)]
   /** What `values` read in `before` and `valuesNow` in `after`. */
   const reads = (values: readonly unknown[], valuesNow: readonly unknown[]): readonly [Reads, Reads] => [readsOf(before, values), readsOf(after, valuesNow)]
-  /** Whether either of `read` holds an aggregate declared otherwise. */
-  const redefined = (read: readonly [Reads, Reads]): boolean => read.some(({ aggregates }) => [...aggregates].some((id) => redeclared.has(id)))
+  /** Whether either of `read` holds an aggregate or a parameter declared otherwise. */
+  const redefined = (read: readonly [Reads, Reads]): boolean =>
+    read.some((found) => [...found.aggregates].some((id) => aggregates.has(id)) || [...found.parameters].some((id) => parameters.has(id)))
+  const declaredOtherwise = aggregates.size > 0 || parameters.size > 0
   const invoicing = before.eInvoice !== undefined || after.eInvoice !== undefined
   const invoice =
     invoicing &&
     (!same(before.eInvoice, after.eInvoice) ||
       !same(linesBefore, linesAfter) ||
       !same(totalsBefore, totalsAfter) ||
-      (redeclared.size > 0 && redefined(reads([before.eInvoice, linesBefore, totalsBefore], [after.eInvoice, linesAfter, totalsAfter]))))
+      (declaredOtherwise && redefined(reads([before.eInvoice, linesBefore, totalsBefore], [after.eInvoice, linesAfter, totalsAfter]))))
   return {
     invoice,
     through: (values, valuesNow) => {
-      if (redeclared.size === 0 && !invoice) return false
+      if (!declaredOtherwise && !invoice) return false
       const read = reads(values, valuesNow)
       return redefined(read) || (invoice && read.some((found) => found.invoice))
     },
   }
 }
 
-/** What a payment, or an aggregate, reads beyond its own members: the aggregates it reads, by id, and whether it reads the e-invoice's totals. */
+/** The id of each of `before`'s and `after`'s `list` that one declares otherwise than the other, or one alone declares. */
+function redeclared(before: ReportDefinition, after: ReportDefinition, list: 'aggregates' | 'parameters'): ReadonlySet<string> {
+  const declared = (report: ReportDefinition, id: string): unknown => (report[list] as readonly { readonly id: string }[]).find((found) => found.id === id)
+  const ids = new Set([...before[list], ...after[list]].map(({ id }) => id))
+  return new Set([...ids].filter((id) => !same(declared(before, id), declared(after, id))))
+}
+
+/** What a payment, or an aggregate, reads beyond its own members: the aggregates and the parameters it reads, by id, and whether it reads the e-invoice's totals. */
 interface Reads {
   readonly aggregates: ReadonlySet<string>
+  readonly parameters: ReadonlySet<string>
   readonly invoice: boolean
 }
 
@@ -79,22 +94,31 @@ function readsInvoice(cel: string): boolean {
  * each an expression among them reads, by what the parser the compiler
  * asks says it reads (`reads.ts`), one that reads `totals` whole reading
  * every aggregate, and each those aggregates read in turn, to the end of
- * the chain; and whether any reads the e-invoice's totals. A walk of the
- * values themselves, a run and an expression known by their shapes, so
- * that a member a payment holds is read wherever it holds a run or an
- * expression, with no list of its members to keep.
+ * the chain; each parameter a run or a currency among them, or those
+ * aggregates, names, and each such an expression reads, one that reads
+ * `params` whole reading every parameter; and whether any reads the
+ * e-invoice's totals. A walk of the values themselves, a run and an
+ * expression known by their shapes, so that a member a payment holds is
+ * read wherever it holds a run or an expression, with no list of its
+ * members to keep.
  */
 function readsOf(report: ReportDefinition, values: readonly unknown[]): Reads {
   const aggregates = new Set<string>()
+  const parameters = new Set<string>()
   let invoice = false
-  const declared = report.aggregates.map(({ id }) => id)
+  /** Each of `ids` that `read` reads under `names` into `into`. */
+  const add = (read: Named, names: readonly string[], ids: readonly { readonly id: string }[], into: Set<string>): void => {
+    for (const { id } of ids) if (readsMember(read, names, id)) into.add(id)
+  }
   const walk = (value: unknown): void => {
     if (typeof value !== 'object' || value === null) return
     const record = value as Readonly<Record<string, unknown>>
     if (record.kind === 'aggregate' && typeof record.aggregate === 'string') aggregates.add(record.aggregate)
+    if (record.kind === 'parameter' && typeof record.parameter === 'string') parameters.add(record.parameter)
     if (typeof record.cel === 'string') {
       const read = expressionReads([record.cel])
-      for (const id of declared) if (readsMember(read, AGGREGATE_NAMES, id)) aggregates.add(id)
+      add(read, AGGREGATE_NAMES, report.aggregates, aggregates)
+      add(read, PARAMETER_NAMES, report.parameters, parameters)
       if (E_INVOICE_NAMES.some((name) => read.has(name))) invoice = true
     }
     for (const member of Object.values(record)) walk(member)
@@ -104,12 +128,7 @@ function readsOf(report: ReportDefinition, values: readonly unknown[]): Reads {
   // read reads what its own value reads, to the end of the chain, and a
   // cycle, which the compiler diagnoses, ends where it began.
   for (const id of aggregates) walk(report.aggregates.find((found) => found.id === id)?.of)
-  return { aggregates, invoice }
-}
-
-/** The aggregate `id` as `report` declares it; none where it declares none. */
-function aggregate(report: ReportDefinition, id: string): unknown {
-  return report.aggregates.find((declared) => declared.id === id)
+  return { aggregates, parameters, invoice }
 }
 
 const LINE_COLUMNS = Object.keys(E_INVOICE_LINE_COLUMNS) as EInvoiceLineColumn[]
