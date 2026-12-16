@@ -49,16 +49,21 @@ export interface PreviewState {
   readonly fault: string | null
 }
 
-/** `changes`: the report a change held for review would leave, printed in the document's place; null for the document. */
-export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode, changes: ReportDefinition | null): PreviewState {
+/**
+ * `after`: the report a change held for review would leave, null while
+ * none is held with a row accepted; printed in the document's place unless
+ * `asIs`, the person's choice of the report as it is.
+ */
+export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode, after: ReportDefinition | null, asIs: boolean): PreviewState {
   const { session, starter, editor } = opened
   const document = useSyncExternalStore(session.subscribe, session.document)
   const locale = useSyncExternalStore(editor.subscribe, () => editor.state().languages.edited)
-  const changed = changes !== null
-  const report = changes ?? document
+  const changed = after !== null && !asIs
+  const report = changed ? after : document
   const [state, setState] = useState<PreviewState>({ shown: null, rendering: true, fault: null })
   const renders = useRef<Latest<Asked> | null>(null)
-  const lastMode = useRef<DataMode | null>(null)
+  /** What the last render asked for was of: its mode, whether it was of a change, and the person's choice. */
+  const asked = useRef<{ readonly mode: DataMode; readonly changed: boolean; readonly asIs: boolean } | null>(null)
 
   useEffect(() => {
     const made = latest<Asked, Shown>({
@@ -76,20 +81,24 @@ export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode
     return () => {
       made.dispose()
       renders.current = null
-      lastMode.current = null
+      asked.current = null
     }
   }, [])
 
   useEffect(() => {
-    // The first render, and a switch between preview and final, run at once;
-    // an edit waits for the next, and so do a row accepted or left out and
-    // the switch between the report as it is and with the accepted changes,
-    // whose arrows move the choice: passed through and back, it renders once.
-    const now = lastMode.current !== mode
-    lastMode.current = mode
-    setState((was) => (was.rendering ? was : { ...was, rendering: true }))
+    // The first render, a switch between preview and final, and the report
+    // as it stands once a change shown goes -- applied, discarded, or its
+    // last row left out -- run at once: nothing follows them to wait for.
+    // An edit waits for the next, and so do a row accepted or left out
+    // while another stays, and the switch between the report as it is and
+    // with the accepted changes, whose arrows move the choice: passed
+    // through and back, it renders once.
+    const was = asked.current
+    const now = was === null || was.mode !== mode || (was.changed && !changed && was.asIs === asIs)
+    asked.current = { mode, changed, asIs }
+    setState((then) => (then.rendering ? then : { ...then, rendering: true }))
     renders.current?.request({ request: { report, starter, mode, images, creationDate: new Date().toISOString(), locale }, changed }, { now })
-  }, [report, changed, starter, mode, images, locale])
+  }, [report, changed, asIs, starter, mode, images, locale])
 
   return state
 }

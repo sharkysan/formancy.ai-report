@@ -961,8 +961,14 @@ accepted changes*, the second shown first and said as not applied, and
 `preview/use-preview.ts` asks the same scheduler and pipeline for the one
 shown, the review's `after` or the session's document, so the PDF and
 the Word file beside it are the shown one's; with no row accepted there
-is no switch, and the status says when the review lacks an edit made
-since the model answered
+is no switch, and once a change shown goes the report as it stands is
+asked for at once. What the status and the list of what a render found
+say is of the render whose PDF the viewer holds, which
+`preview/pdf-view.tsx` tells the pane once PDF.js has opened it, so that
+neither names a newer render the pages and the downloads do not hold
+yet; the status says a render of a change is not applied while its
+review is held, and when the review lacks an edit made since the model
+answered
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `images/image-store.ts` keeps the starters' images and every image a person
 adds in the page, by digest, for the tab's life: the store every editor is

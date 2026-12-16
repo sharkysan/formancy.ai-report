@@ -12,6 +12,7 @@ import { createWorkspace } from '../workspace.js'
 import type { Opened, Workspace } from '../workspace.js'
 import type { PreviewOutcome, PreviewRequest } from './pipeline.js'
 import { PreviewPane } from './preview-pane.js'
+import { PREVIEW_DELAY } from './use-preview.js'
 
 /**
  * The Preview of a change a person described in words, held for review
@@ -24,7 +25,9 @@ import { PreviewPane } from './preview-pane.js'
  *
  * The preview is the real pipeline, watched on its way through: what each
  * render was asked to print is what these cases hold. PDF.js is stood in
- * for, as in the Studio's own suite: jsdom has no canvas for it.
+ * for, as in the Studio's own suite: jsdom has no canvas for it. A case
+ * holds it back from opening a PDF, as a slow one does, to see what the
+ * Preview says of the paper meanwhile.
  */
 
 const seen = vi.hoisted(() => ({
@@ -43,15 +46,21 @@ vi.mock('./pipeline.js', async (importOriginal) => {
   }
 })
 
+/** How many PDFs the viewer asked PDF.js to open, and the wait a case holds each new one back by, if any. */
+const pdfjs = vi.hoisted(() => ({ loads: 0, held: null as Promise<void> | null }))
+
 vi.mock('./pdf-document.js', () => ({
-  loadPdf: () => ({
-    promise: Promise.resolve({
-      pageCount: 1,
-      pageSize: () => Promise.resolve({ width: 595.28, height: 841.89 }),
-      drawPage: () => ({ done: Promise.resolve(), cancel: () => undefined }),
-    }),
-    destroy: () => undefined,
-  }),
+  loadPdf: () => {
+    pdfjs.loads += 1
+    return {
+      promise: (pdfjs.held ?? Promise.resolve()).then(() => ({
+        pageCount: 1,
+        pageSize: () => Promise.resolve({ width: 595.28, height: 841.89 }),
+        drawPage: () => ({ done: Promise.resolve(), cancel: () => undefined }),
+      })),
+      destroy: () => undefined,
+    }
+  },
 }))
 
 const { starters, images } = decodeStarters(encodeStarters(STARTERS, STARTER_IMAGES))
@@ -73,6 +82,7 @@ afterEach(() => {
   cleanup()
   workspace?.dispose()
   seen.requests.length = 0
+  pdfjs.held = null
 })
 
 /** A starter's Preview, beside where a builder would stand, over the Studio's own editor and relay, once it printed as `printed` says. */
@@ -96,6 +106,37 @@ async function wordTitle(): Promise<string | undefined> {
 }
 const shown = (): HTMLElement | null => screen.queryByRole('group', { name: 'Report shown' })
 const radio = (name: 'With the accepted changes' | 'As it is'): HTMLInputElement => within(shown() as HTMLElement).getByRole('radio', { name })
+/** Every text the status takes while `during` runs and once it settles, as a screen reader's live region would hear it. */
+async function statusesWhile(during: () => Promise<void>): Promise<string[]> {
+  const element = screen.getByRole('status')
+  const heard = [element.textContent]
+  const observer = new MutationObserver(() => heard.push(element.textContent))
+  observer.observe(element, { childList: true, characterData: true, subtree: true })
+  try {
+    await during()
+  } finally {
+    observer.disconnect()
+  }
+  return heard
+}
+
+/**
+ * Whether the render `action` asks for is asked at once: recorded with no
+ * wait of `PREVIEW_DELAY` set on its way, the wait an edit makes for the
+ * next one.
+ */
+async function askedAtOnce(action: () => void): Promise<boolean> {
+  const before = seen.requests.length
+  const waits = vi.spyOn(globalThis, 'setTimeout')
+  try {
+    action()
+    await waitFor(() => expect(seen.requests.length).toBe(before + 1))
+    return !waits.mock.calls.some(([, delay]) => delay === PREVIEW_DELAY)
+  } finally {
+    waits.mockRestore()
+  }
+}
+
 /** A step as a model writes it. */
 const step = (command: string, ...args: unknown[]) => ({ command, args })
 /** An action dispatched as a builder dispatches one, inside `act`: the pane follows the editor as it follows anything it holds. */
@@ -125,8 +166,8 @@ describe('the Preview of a change held for review', () => {
   // is applied (0095's decision 5): printed first, said as not applied,
   // with the report as it is one press of the keyboard away, the switch
   // named for axe and a screen reader. Nothing is offered while no row is
-  // accepted, when both would print the same. Until the other report
-  // prints, the status names the one on the paper: said by the choice, it
+  // accepted, when both would print the same. Until the other report is
+  // on the paper, the status names the one that is: said by the choice, it
   // would call the change's PDF the report as it is.
   test('prints the report the accepted rows leave first, said as not applied, and the report as it is one press away', async () => {
     const { opened, user, own } = await previewOf('quotation')
@@ -266,16 +307,91 @@ describe('the Preview of a change held for review', () => {
     expect(seen.requests.at(-1)).toMatchObject({ title: `${own} 2026-117` })
   })
 
-  // Applied, the review goes, and the report as it stands -- which holds
-  // the change now -- prints, said as itself.
-  test('prints the report as it stands once the change is applied', async () => {
-    const { opened, own } = await previewOf('quotation')
+  // The status and every download name the render on the paper, not the
+  // newest one delivered: PDF.js opens a PDF after the renderer wrote it,
+  // and until it has, the pages, Download PDF and Download Word are still
+  // the earlier render's. Said by the render delivered, the status would
+  // call the change's pages the report as it is while a download gave the
+  // change -- and so would a final render's pages be called a preview.
+  test('names the report on the paper, and downloads it, while PDF.js opens the next', async () => {
+    const { opened, user, own } = await previewOf('quotation')
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
-    expect(dispatch(opened.editor, { type: 'applyChange' })).toEqual({ ok: true })
-    expect(shown()).toBeNull()
+    await waitFor(async () => expect(await wordTitle()).toBe(`${own} 2026-117`))
+    let open = (): void => undefined
+    pdfjs.held = new Promise((resolve) => {
+      open = resolve
+    })
+    const loads = pdfjs.loads
+    await user.click(radio('As it is'))
+    // The report as it is delivered, and handed to PDF.js, which has not opened it.
+    await waitFor(() => expect(pdfjs.loads).toBe(loads + 1))
+    expect(status()).toBe('Preview with the accepted changes, not applied: printed. Rendering the latest edit…')
+    expect(await wordTitle()).toBe(`${own} 2026-117`)
+    act(() => open())
     await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    expect(await wordTitle()).toBe(own)
+
+    pdfjs.held = new Promise((resolve) => {
+      open = resolve
+    })
+    await user.click(screen.getByRole('checkbox', { name: 'Final' }))
+    await waitFor(() => expect(pdfjs.loads).toBe(loads + 2))
+    expect(status()).toBe('Preview: printed. Rendering the latest edit…')
+    act(() => open())
+    await waitFor(() => expect(status()).toBe('Final render: printed.'))
+  })
+
+  // A render that printed nothing takes its PDF off the paper: the next
+  // PDF opens on an empty paper, and what is said of it is never the PDF
+  // that stood there before. A narrowed column the renderer will not draw
+  // stands between two PDFs here; were the first still said to be on the
+  // paper, the status would call the empty paper the report from before
+  // the change.
+  test('says nothing of a PDF a render that printed none took off the paper', async () => {
+    const { opened, user } = await previewOf('quotation')
+    await reviewed(opened, [step('updateColumn', 'positions', 'quantity', { width: 8 })])
+    dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: not drawn by the renderer.'))
+    expect(screen.queryByRole('link', { name: 'Download PDF' })).toBeNull()
+    pdfjs.held = new Promise(() => undefined)
+    const loads = pdfjs.loads
+    await user.click(radio('As it is'))
+    await waitFor(() => expect(pdfjs.loads).toBe(loads + 1))
+    expect(status()).toBe('Preview: printed.')
+  })
+
+  // A change that goes -- applied, discarded, or every row left out --
+  // leaves the paper with nothing to wait for: the report as it stands is
+  // asked for at once, not after the wait an edit makes, which kept a
+  // render of the change on the paper for no reason. And a render of it
+  // is said as not applied only while the review is held: after Apply the
+  // paper still holds it until the report as it stands prints, and is
+  // never called not applied, which it is no longer.
+  test('asks for the report as it stands at once when a change goes, and never says an applied one is not applied', async () => {
+    const { opened, own } = await previewOf('quotation')
+    const notApplied = 'Preview with the accepted changes, not applied: printed.'
+    await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
+    dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
+    await waitFor(() => expect(status()).toBe(notApplied))
+    expect(await askedAtOnce(() => dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: false }))).toBe(true)
+    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+
+    dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
+    await waitFor(() => expect(status()).toBe(notApplied))
+    expect(await askedAtOnce(() => dispatch(opened.editor, { type: 'discardChange' }))).toBe(true)
+    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+
+    await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
+    dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
+    await waitFor(() => expect(status()).toBe(notApplied))
+    const heard = await statusesWhile(async () => {
+      expect(await askedAtOnce(() => expect(dispatch(opened.editor, { type: 'applyChange' })).toEqual({ ok: true }))).toBe(true)
+      expect(shown()).toBeNull()
+      await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    })
+    expect(heard.slice(1).filter((text) => text.includes('not applied'))).toEqual([])
     expect(seen.requests.at(-1)).toMatchObject({ title: `${own} 2026-117` })
     expect(opened.session.document().title).toBe(`${own} 2026-117`)
   })

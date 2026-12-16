@@ -12,10 +12,17 @@
  * While the editor holds a change a person described for review, with a
  * row accepted, it prints the report those rows leave, said as not
  * applied, and offers the report as it is beside it, one arrow away
- * (0095): the choice is the person's while there is one to make, and
- * forgotten when there is none, so a row accepted again prints the change
- * first. A review held while the person edited the report is of the report
- * the model answered, and the status says what it lacks.
+ * (0095): the choice is the person's while there is one to make, and a
+ * change offered again, once no row was accepted, prints first. A review
+ * held while the person edited the report is of the report the model
+ * answered, and the status says what it lacks.
+ *
+ * What the status and the list of what printing found say is of the
+ * render on the paper: the one whose PDF the viewer has opened, which its
+ * pages and every download hold, and not a newer one delivered while
+ * PDF.js opens it -- a change's pages are never called the report as it
+ * is, nor a final render's a preview. A render of a change is said as not
+ * applied only while its review is held.
  *
  * It stands beside the builder, a region and a panel of its own, or in the
  * builder's middle, in the design view's place (0029): there the builder's
@@ -63,13 +70,14 @@ function ended(outcome: Shown['outcome'], problems: number): string {
 
 /**
  * What the status line says: what is shown, and whether a newer one is on
- * its way. `stale`: the change held is of a report the person has edited
- * since, which a render of it lacks.
+ * its way. `review`: the change held for review, if one is, which a render
+ * of it is not applied by, and which, `stale`, is of a report the person
+ * has edited since, which a render of it lacks.
  */
-function said(shown: Shown | null, rendering: boolean, problems: number, stale: boolean): string {
+function said(shown: Shown | null, rendering: boolean, problems: number, review: { readonly stale: boolean } | null): string {
   if (shown === null) return rendering ? 'Rendering the preview…' : 'Nothing printed yet.'
-  const render = `${rendered(shown, 'Final render', 'Preview')}${shown.changed ? ', not applied' : ''}`
-  const lacks = shown.changed && stale ? ' It lacks what was edited since the model answered.' : ''
+  const render = `${rendered(shown, 'Final render', 'Preview')}${shown.changed && review !== null ? ', not applied' : ''}`
+  const lacks = shown.changed && review?.stale === true ? ' It lacks what was edited since the model answered.' : ''
   const now = rendering ? ' Rendering the latest edit…' : ''
   return `${render}: ${ended(shown.outcome, problems)}.${lacks}${now}`
 }
@@ -120,13 +128,22 @@ export function PreviewPane({
   const { outline, change } = useEditorState(opened.editor)
   const review = change?.review ?? null
   const after = review?.after ?? null
-  // With no row accepted there is no choice to make: the person's is forgotten, so the next one shows the change first.
-  if (after === null && asIs) setAsIs(false)
-  const { shown, rendering, fault } = usePreview(opened, images, mode, asIs ? null : after)
+  // A change offered again, once no row was accepted, shows first, whatever the person chose before it went.
+  const [offered, setOffered] = useState(after !== null)
+  if (offered !== (after !== null)) {
+    setOffered(after !== null)
+    if (after !== null) setAsIs(false)
+  }
+  const { shown, rendering, fault } = usePreview(opened, images, mode, after, asIs)
+  // The printed render whose PDF the viewer holds, as it says once PDF.js has opened it; none while no PDF is drawn.
+  const [onPaper, setOnPaper] = useState<Shown | null>(null)
+  const printed = shown?.outcome.kind === 'printed' ? shown : null
+  if (printed === null && onPaper !== null) setOnPaper(null)
+  const described = printed === null ? shown : (onPaper ?? printed)
   const heading = useId()
   const reports = useId()
 
-  const outcome = shown?.outcome
+  const outcome = described?.outcome
   const problems =
     outcome === undefined
       ? []
@@ -157,7 +174,7 @@ export function PreviewPane({
           />
         )}
         <p role="status" className="preview-status" data-outcome={outcome?.kind ?? 'none'}>
-          {said(shown, rendering, problems.length, review?.stale === true)}
+          {said(described, rendering || described !== shown, problems.length, review)}
         </p>
       </header>
       {fault === null ? null : (
@@ -168,9 +185,19 @@ export function PreviewPane({
       {/* Named apart from the builder's own "Problems", which are the
           editor's diagnostics: these are what printing found, named for
           the render that found them. */}
-      {problems.length === 0 || shown === null ? null : <Problems problems={problems} label={listName(shown, outcome?.kind === 'printed')} select={select} />}
-      {outcome?.kind === 'printed' ? (
-        <PdfView pdf={outcome.pdf} xml={outcome.xml} word={outcome.word} bill={outcome.bill} name={opened.starter.id} stale={rendering} />
+      {problems.length === 0 || described === null ? null : (
+        <Problems problems={problems} label={listName(described, outcome?.kind === 'printed')} select={select} />
+      )}
+      {printed?.outcome.kind === 'printed' ? (
+        <PdfView
+          pdf={printed.outcome.pdf}
+          xml={printed.outcome.xml}
+          word={printed.outcome.word}
+          bill={printed.outcome.bill}
+          name={opened.starter.id}
+          stale={rendering}
+          onLoaded={(pdf) => setOnPaper((was) => (printed.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
+        />
       ) : null}
     </Pane>
   )

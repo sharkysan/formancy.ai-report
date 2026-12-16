@@ -24,9 +24,16 @@ double every render, and the change first, because the review is for
 seeing it before it lands. With no row accepted there is no switch and
 the report as it stands prints. While the person has edited the report
 since the model answered, a render of the change says that it lacks the
-edit, which it does: the review is of the report the model answered. No
-builder draws the change's part yet, so a visitor to the Studio cannot
-ask for a change until one does.
+edit, which it does: the review is of the report the model answered.
+The status names the render whose PDF is on the paper, which every
+download gives, and not a newer one while PDF.js opens it, so the
+change's pages are never called the report as it is, nor a final
+render's a preview, a window that between Final and Preview predates the
+change; and once a change shown goes -- applied, discarded, or its last
+row left out -- the report as it stands is asked for at once, and an
+applied change is never said to be not applied. No builder draws the
+change's part yet, so a visitor to the Studio cannot ask for a change
+until one does.
 
 **`@formancy/report-builder-core` asks a model for a change a person
 describes in words and holds its answer for review step by step, though

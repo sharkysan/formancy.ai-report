@@ -881,33 +881,41 @@
   - **The PDF before and after, in jsdom.** The Studio's
     `src/preview/change-preview.test.tsx`, through the Studio's own
     editor and relay, its turn answered as a visitor pastes one, the
-    real pipeline watched on its way and PDF.js stood in for: the report
-    the accepted rows leave printed first, said as not applied, and the
-    report as it is one arrow away, the switch named for axe; no switch
-    with no row accepted, and a row accepted again shown first; two
-    toggles rendered once; the status naming the render on the paper
-    until the other prints; what a render of the change lacks named for
-    it; a final render's Word file, read back by the corpus's reader, the
-    report shown's, and an e-invoice's change written as its copy; a
-    stale review said of a render of the change alone, the edit printing
-    nothing new; a Preview drawn again while a change is held showing it
-    first; and the report as it stands once applied.
+    real pipeline watched on its way and PDF.js stood in for, held back
+    from opening a PDF where a case says so: the report the accepted
+    rows leave printed first, said as not applied, and the report as it
+    is one arrow away, the switch named for axe; no switch with no row
+    accepted, and a change offered again shown first; two toggles
+    rendered once; the status naming the render on the paper while the
+    other is rendered, and while PDF.js opens it, a final render's too,
+    Download Word giving the paper's; nothing said of a PDF a render
+    that printed none took off the paper; what a render of the change
+    lacks named for it; a final render's Word file, read back by the
+    corpus's reader, the report shown's, and an e-invoice's change
+    written as its copy; a stale review said of a render of the change
+    alone, the edit printing nothing new; a Preview drawn again while a
+    change is held showing it first; and the report as it stands asked
+    for at once when a change goes -- its last row left out, discarded
+    or applied -- and an applied one never said not applied.
 
   Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
-  at the commit the Studio's suite passed whole: each fault below put in
-  alone, and the Studio's `src/preview/change-preview.test.tsx` run for
-  each in the app. Every fault fails it. The report as it is shown first
-  passed when first put in: the choice is forgotten whenever no row is
-  accepted, which is how a Preview opens before a review, so its first
-  value is read only by a Preview drawn while a row is already accepted,
-  which no case drew; it fails the case added since, which draws one.
+  at the commit the Studio's suite passed whole, and again, the whole
+  table, once the review of the fourth pull request had added the
+  faults from *the status said of the render delivered* on: each fault
+  below put in alone, and the Studio's
+  `src/preview/change-preview.test.tsx` run for each in the app. Every
+  fault fails it. The report as it is shown first passed when first put
+  in: the choice is set back whenever a change is offered, which is how
+  a Preview meets one, so its first value is read only by a Preview
+  drawn while a row is already accepted, which no case drew then; it
+  fails the case added since, which draws one.
 
     | Fault | Result | Fails in |
     | --- | --- | --- |
     | no switch offered while a change is held | fails | `src/preview/change-preview.test.tsx` |
     | the switch offered while no row is accepted | fails | `src/preview/change-preview.test.tsx` |
     | the report as it is shown first | fails | `src/preview/change-preview.test.tsx` |
-    | the person's choice kept once no row is accepted | fails | `src/preview/change-preview.test.tsx` |
+    | a change offered again shown as the person last chose | fails | `src/preview/change-preview.test.tsx` |
     | As it is choosing the change | fails | `src/preview/change-preview.test.tsx` |
     | the session's document printed while a change is shown | fails | `src/preview/change-preview.test.tsx` |
     | a render of the change not said as not applied | fails | `src/preview/change-preview.test.tsx` |
@@ -917,6 +925,11 @@
     | a stale review not said | fails | `src/preview/change-preview.test.tsx` |
     | a stale review said of the report as it is | fails | `src/preview/change-preview.test.tsx` |
     | what a render of the change lacks named as the preview's | fails | `src/preview/change-preview.test.tsx` |
+    | the status said of the render delivered, not of the one on the paper | fails | `src/preview/change-preview.test.tsx` |
+    | the viewer never telling the Preview which PDF it holds | fails | `src/preview/change-preview.test.tsx` |
+    | a PDF still said to be on the paper after a render that printed none | fails | `src/preview/change-preview.test.tsx` |
+    | the report as it stands, once a change goes, waiting as an edit does | fails | `src/preview/change-preview.test.tsx` |
+    | a render of a change said not applied once its review is gone | fails | `src/preview/change-preview.test.tsx` |
 
   Planned, for the pull requests after it:
   - **The builders' half.** `src/scenario-change.ts`'s scenarios, run by
@@ -1428,15 +1441,21 @@ does, and so does the switch, whose arrows move the choice; and the Word
 file beside it is the shown one's, as is the PDF, Download PDF and
 Download Word giving it under the starter's name, with no download of
 its own. With no row accepted there is nothing to choose: the switch is
-not drawn, the report as it stands prints, and the person's choice is
-forgotten, so the next row accepted shows the change first. The status
-names the render on the paper, not the choice, until the other prints;
-what a render of the change found is listed as what *the preview with
-the accepted changes* lacks; and while the review is `stale` a render of
-the change says that it lacks what was edited since the model answered,
-an edit that does not print the change again. A host draws `after` as it
-draws the session's document (`preview/preview-pane.tsx`, which
-chooses, and `preview/use-preview.ts`, which asks the pipeline for it).
+not drawn and the report as it stands prints, and a change offered
+again shows first, whatever the person chose before it went. Once a
+change shown goes -- applied, discarded, or its last row left out --
+the report as it stands is asked for at once, with nothing to wait for.
+The status, and the list of what a render found, name the render on the
+paper: the one whose PDF the viewer, `preview/pdf-view.tsx`, has opened
+and says it holds, which its pages and every download hold -- not the
+choice, nor a newer render while PDF.js opens it. A render of the change
+is said as not applied while its review is held, and what it found is
+listed as what *the preview with the accepted changes* lacks; while the
+review is `stale` a render of the change says that it lacks what was
+edited since the model answered, an edit that does not print the change
+again. A host draws `after` as it draws the session's document
+(`preview/preview-pane.tsx`, which chooses and says, and
+`preview/use-preview.ts`, which asks the pipeline for it).
 
 ### The bounds
 
@@ -2034,11 +2053,11 @@ fourth and the fifth side by side once the third has merged.
    and the text above says what was built:
    - **With no row accepted there is no switch**, and the report as it
      stands prints, `after` being null; the plan left the Preview's
-     answer to a review with nothing accepted unsaid. The person's
-     choice is forgotten then, so a row accepted again shows the change
-     first; it is the Preview's own, as Final is, so a Preview drawn
-     again, as one moved across the window's width or hidden and shown
-     is, shows the change first too.
+     answer to a review with nothing accepted unsaid. A change offered
+     again then shows first, whatever the person chose before; the
+     choice is the Preview's own, as Final is, so a Preview drawn again,
+     as one moved across the window's width or hidden and shown is,
+     shows the change first too.
    - **The switch renders once the choice stops**, as an edit does, not
      at once as Final does: its arrows move the choice, so a person who
      passes through it and back renders once.
@@ -2046,11 +2065,23 @@ fourth and the fifth side by side once the third has merged.
      Preview's status, where the plan said a host says it without saying
      of which render: the person's edit does not print the change again,
      and the report as it is, which holds the edit, is said as itself.
-   - **The status and the list name the render on the paper**: until
-     the other prints, the status names the one shown, and what a render
-     of the change found is listed as what *the preview with the
-     accepted changes* lacks, or why it was not printed, as a final
-     render's list is named for it.
+   - **The status and the list name the render on the paper**, and what
+     a render of the change found is listed as what *the preview with
+     the accepted changes* lacks, or why it was not printed, as a final
+     render's list is named for it. As first built they named the render
+     delivered, which the review of this pull request found: PDF.js
+     opens a PDF after the renderer wrote it, and until it had, the
+     status called the change's pages, which Download PDF and Download
+     Word still gave, the report as it is. The viewer now says which PDF
+     it holds, and the status, the list and every download are of that
+     one; the same window between a final render and a preview, which
+     predates the change, is closed with it.
+   - **A change that goes is followed at once**, found by the same
+     review: applied, the paper waited the delay an edit waits and said
+     "not applied" of a change that was. The report as it stands is
+     asked for at once when a change shown goes -- applied, discarded or
+     its last row left out -- and a render of a change is said as not
+     applied only while its review is held.
    - **Download PDF and Download Word give the report shown**, under the
      starter's name; the record said so of the Word file alone, and
      names no download of the change of its own, so none was added.

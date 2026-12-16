@@ -138,6 +138,10 @@ function useObjectUrl(content: BlobPart | undefined, type: string): string | und
  * `word`, the Word file of the document `pdf` was drawn from, after them
  * as `name`.docx, or, where the writer wrote none, a note that says why.
  * `bill` says the document carries a QR-bill, which the paper opens at.
+ * `onLoaded` is told of each PDF, by its bytes, once PDF.js has opened it
+ * and it is the one the pages and every download hold, so that what the
+ * host says of the paper is said of that PDF and not of a newer one still
+ * opening.
  */
 export function PdfView({
   pdf,
@@ -146,6 +150,7 @@ export function PdfView({
   name,
   stale,
   bill = false,
+  onLoaded,
 }: {
   pdf: Uint8Array
   xml?: string | undefined
@@ -153,6 +158,7 @@ export function PdfView({
   name: string
   stale: boolean
   bill?: boolean
+  onLoaded?: (pdf: Uint8Array) => void
 }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -184,6 +190,13 @@ export function PdfView({
 
   useEffect(() => () => onPaper.current?.destroy(), [])
 
+  // The host's latest word for it, read when a PDF is opened: a load is not
+  // begun again because the host drew itself again.
+  const told = useRef(onLoaded)
+  useEffect(() => {
+    told.current = onLoaded
+  })
+
   // PDF.js loads with the first PDF, not with the page.
   useEffect(() => {
     let live = true
@@ -205,6 +218,7 @@ export function PdfView({
         setLoaded({ pdf: document, sizes, from: pdf, xml, word })
         setFailed(null)
         setCurrent((page) => Math.min(page, sizes.length))
+        told.current?.(pdf)
         // A draw of it still on its way rejects, and is not said to be drawn.
         replaced?.destroy()
       })

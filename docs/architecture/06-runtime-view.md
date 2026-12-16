@@ -2206,5 +2206,7 @@ first, said as not applied, with the report as it is one press away,
 one render at a time through the scheduler and the pipeline every render
 takes, a toggle and the switch rendering once they stop, as an edit
 does; with none accepted it prints the session's document and offers no
-switch. No builder draws the part yet
+switch, asked for at once when a change shown goes, applied, discarded
+or its last row left out. Its status names the render whose PDF the
+viewer has opened, never a newer one while PDF.js opens it. No builder draws the part yet
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
