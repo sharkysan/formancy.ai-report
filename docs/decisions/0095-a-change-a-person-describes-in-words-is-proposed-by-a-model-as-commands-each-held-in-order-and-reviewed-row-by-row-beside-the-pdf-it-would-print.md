@@ -790,17 +790,26 @@
     hash, labelled with their count, saying what each language lacks as
     the language switch counts it, and the description cleared; Apply
     refused once the report moved, and Review again, with no new turn,
-    keeping what was accepted; Discard forgetting a run waiting; what
-    reaches a payment or a signer said first and never a row, the shared
-    account's step among it; a step refused for another reason said under
-    the rows in report-core's English, with nothing of what a language
+    keeping what was accepted; the review said stale while the report
+    differs from the one the model answered, Apply unavailable and Review
+    again offered, and current again after an undo back to it, a refused
+    Apply among it, and after an edit undone by hand; Discard forgetting
+    a run waiting; what reaches a payment or a signer said first and
+    never a row, the shared account's step among it; a step refused for
+    another reason said under the rows in report-core's English, with
+    nothing of what a language
     would lack; and the change's turn carried by a relay inside its own
     part. `src/change-rows.test.ts`: an insert's and a move's place as the
     place chooser names the same place; a column and its table by their
     outline labels and a position from one; a report's own property by
     its field, an option by its label; a style's by its key, a switch as
-    yes or no, and nothing for a style put in whole; a row in the
-    editor's language; and every ending a run has, each said as itself.
+    yes or no, and nothing for a style put in whole; a currency's code by
+    its own field, never by the source's, which reads "A code" on both
+    sides; page 1's own header replaced, put in and taken away, said by
+    the components it holds, one kept and changed by its keys, and two
+    lists whose labels read the same by kinds and ids, no line of any
+    reading the same on both sides; a row in the editor's language; and
+    every ending a run has, each said as itself.
     Each summary is the catalogue's, by a table over report-ai's offered
     commands that does not compile without one, and `src/text.test.ts`
     holds every word in the three catalogues.
@@ -810,7 +819,10 @@
     in neither builder's source.
 
   Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
-  at the commit every suite passed whole: each fault below put in alone,
+  at the commit every suite passed whole, and again, the whole table,
+  once the review of the third pull request had added the faults from
+  *a field that shows the same before and after* on: each fault below
+  put in alone,
   report-builder-core's `src/change-review.test.ts`,
   `src/change-rows.test.ts`, `src/relay-turn.test.ts` and
   `src/translation-review.test.ts` run for each in the package, and
@@ -852,6 +864,17 @@
     | the change's turn not shown in its part | fails | `src/change-review.test.ts`, `src/relay-turn.test.ts` |
     | a pasted answer refused while a change waits | fails | `src/change-review.test.ts` |
     | a builder that asks for a change | fails | `apps/pages/src/limits.test.ts` |
+    | a field that shows the same before and after credited with what changed under it | fails | `src/change-rows.test.ts` |
+    | page 1's header choice said where it reads the same | fails | `src/change-rows.test.ts` |
+    | a header page 1 already has said as given, not replaced | fails | `src/change-rows.test.ts` |
+    | the components page 1's header holds not said | fails | `src/change-rows.test.ts` |
+    | two lists of components whose labels read the same not told apart | fails | `src/change-rows.test.ts` |
+    | a component the header keeps and changes not said | fails | `src/change-rows.test.ts` |
+    | a review held while the report moved not said stale | fails | `src/change-review.test.ts` |
+    | a review said stale by the report's identity, not its hash | fails | `src/change-review.test.ts` |
+    | Apply offered while the review is stale | fails | `src/change-review.test.ts` |
+    | Review again not offered while the review is stale | fails | `src/change-review.test.ts` |
+    | a refused Apply holding the review stale after an undo back to the report the model answered | fails | `src/change-review.test.ts` |
     | Accept all taking the proposal's rows whole, not held again | passes | — |
 
   Planned, for the pull requests after it:
@@ -1303,12 +1326,20 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   not compile without one, naming its subject by its outline label or the
   place the place chooser names; **what changes**, each property the step
   changes on its subject before and after, by its field's label where the
-  builder has a field for it, as the field shows it -- a length in its
-  unit, an option by its label -- and by its key as the report writes it
-  where not, a switch as yes or no and a text quoted; its new warnings;
-  and the subject its focus selects, none where the subject is one the
-  row or a row before it inserts, or a style or a total, which no pane
-  selects.
+  builder has a field for it that shows another value after the step, as
+  the field shows it -- a length in its unit, an option by its label --
+  and by its key as the report writes it where no such field shows it, a
+  switch as yes or no and a text quoted: where the builder has no field,
+  and where the one it has shows less than it holds, a currency's source
+  "A code" whichever code it is, so that no line reads the same on both
+  sides while something under it changed. Page 1's own header, which its
+  field shows as a choice alone, is said by what it holds, each component
+  by its outline label, by its kind and its id where the labels of two
+  lists read the same, and a component it keeps and changes by its keys
+  under its name; a header page 1 already has, put in again, is said
+  replaced. Its new warnings; and the subject its focus selects, none
+  where the subject is one the row or a row before it inserts, or a style
+  or a total, which no pane selects.
 - **Rows that stand on others.** Accepting and leaving out hold the
   accepted rows again with `holdChange`: a row left out leaves out with it
   every accepted row that no longer stands, and the status says which; a
@@ -1321,8 +1352,14 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   with the accepted rows applied.
 - **Apply** is one `batch` of the accepted rows' steps against the
   proposal's `expectedHash`, labelled *Change the report as described: 3*
-  in each editor's words. Refused as stale, nothing changes and *Review
-  again* reads the held answer against the report as it stands; applied,
+  in each editor's words. While the report differs from the one the
+  model answered -- an edit of the person's own since -- the review says
+  so, `stale`, in the part's status, Apply unavailable and *Review again*
+  offered, its rows and its `after` being of that report; the report that
+  one again, by an undo or an edit undone by hand, makes it current
+  again. Pressed then, Apply is refused as stale by report-core, nothing
+  changes, and *Review again* reads the held answer against the report
+  as it stands; applied,
   the live region says how many rows landed and what each language now
   lacks, beside the translation's Ask, and the description is cleared;
   discarded, stopped or refused, it stays for another try. *Accept all*,
@@ -1907,6 +1944,25 @@ fourth and the fifth side by side once the third has merged.
    - **A property no field shows** is said by its key as the report
      writes it, a switch as yes or no and a text quoted; the plan said
      its key alone.
+   - **A field that shows less than it holds says nothing for what
+     changed under it**, found by the review of this pull request: the
+     row credited every change inside a field's key to that field, so a
+     header page 1 already has, put in again empty, read "Header on page
+     1: A header of its own → A header of its own" while it deleted the
+     logo and the address, which reach lets through, and a currency's
+     code changed read "Currency: A code → A code". A field that shows
+     the same on both sides says nothing now, and what changed under it
+     is said by the field that shows it or by its key; page 1's own
+     header is said by what it holds, and a header it already has, put
+     in again, as replaced.
+   - **A held review says it is stale** while the report differs from
+     the one the model answered, which the plan left to Apply's refusal,
+     found by the same review: its `after`, which the fourth pull
+     request's Preview draws beside the PDF, lacks the person's edit
+     until then. `stale` is read from the session's hash against the
+     proposal's, so an undo back to that report makes the review current
+     again; Apply is unavailable meanwhile, and its refusal, pressed all
+     the same, is no longer held, so that it does not outlive the undo.
    - **The relay moved with the model's wiring**: `model-wiring.ts` holds
      the model's check, `EditorModel` among it, and the relay's actions,
      which `translation-review.ts` held; `scenario-translation.ts`

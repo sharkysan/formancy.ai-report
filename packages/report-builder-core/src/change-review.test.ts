@@ -13,6 +13,7 @@
  */
 import { createRelay } from '@formancy/report-ai'
 import type { AskModel, ModelPrompt, RequestKind } from '@formancy/report-ai'
+import { updateComponent } from '@formancy/report-core'
 import { componentAt, MAX_TEXT_LENGTH } from '@formancy/report-spec'
 import type { ReportDefinition, TextComponent, Translation } from '@formancy/report-spec'
 import { describe, expect, test, vi } from 'vitest'
@@ -96,6 +97,10 @@ async function answered(editor: ReportEditor, held: ReturnType<typeof heldModel>
   ;(held.turns.at(-1) as Turn).answer(answer)
   return run
 }
+
+/** What the part says while the report differs from the one the model answered, and what Apply says then. */
+const STALE =
+  'The report has changed since the model answered, and nothing of its change has been applied. Review again to read its answer against the report as it is now.'
 
 /** The answer most cases review: a paragraph put in, then restyled, and the spacer made taller. */
 const THREE = steps(
@@ -367,16 +372,48 @@ describe('the review', () => {
     editor.dispatch({ type: 'select', id: 'intro' })
     expect(editor.dispatch({ type: 'delete' })).toEqual({ ok: true })
     const moved = session.revision()
-    const stale = 'Not applied: the report has changed since the model answered. Review again to read its answer against the report as it is now.'
-    expect(editor.dispatch({ type: 'applyChange' })).toMatchObject({ ok: false, code: 'refused', message: stale })
+    expect(editor.dispatch({ type: 'applyChange' })).toMatchObject({ ok: false, code: 'refused', message: STALE })
     expect(session.revision()).toBe(moved)
-    expect(change(editor)).toMatchObject({ status: stale, review: { reviewAgain: { label: 'Review again', available: true } } })
+    expect(change(editor)).toMatchObject({ status: STALE, review: { reviewAgain: { label: 'Review again', available: true } } })
     expect(editor.dispatch({ type: 'reviewChangeAgain' })).toEqual({ ok: true })
     expect(rows(editor).map(({ accepted }) => accepted)).toEqual([false, false, true])
-    expect(change(editor).review?.reviewAgain).toBeNull()
+    expect(change(editor).review).toMatchObject({ stale: false, reviewAgain: null })
     expect(editor.dispatch({ type: 'applyChange' })).toEqual({ ok: true })
     expect(componentAt(session.document(), 'gap')?.component).toMatchObject({ height: 24 })
     expect(held.turns).toHaveLength(1)
+  })
+
+  // A review held while the person edits the report is of the report the
+  // model answered: its `after` lacks their edit, and a Preview drawing it
+  // beside the PDF would show the edit undone. The review says so as
+  // soon as the report differs from that one, Apply unavailable and
+  // Review again offered, and is current again once the report is that
+  // one again, by an undo or by an edit undone by hand.
+  test('says the review is stale while the report differs from the one the model answered, and current once it is that one again', async () => {
+    const held = heldModel()
+    const { editor, session } = editing(held.model)
+    await answered(editor, held, THREE)
+    editor.dispatch({ type: 'acceptChange', key: 's3', accepted: true })
+    const current = change(editor)
+    expect(current).toMatchObject({
+      status: 'Steps ready to review: 3. Nothing has been applied.',
+      review: { stale: false, apply: { available: true }, reviewAgain: null },
+    })
+    editor.dispatch({ type: 'select', id: 'intro' })
+    expect(editor.dispatch({ type: 'delete' })).toEqual({ ok: true })
+    expect(change(editor)).toMatchObject({
+      status: STALE,
+      review: { stale: true, apply: { label: 'Apply the accepted steps: 1', available: false }, reviewAgain: { label: 'Review again', available: true } },
+    })
+    expect(editor.dispatch({ type: 'applyChange' })).toMatchObject({ ok: false, code: 'refused', message: STALE })
+    expect(editor.dispatch({ type: 'undo' })).toEqual({ ok: true })
+    expect(change(editor)).toEqual(current)
+    expect(session.apply((report) => updateComponent(report, 'gap', 'spacer', { height: 30 })).ok).toBe(true)
+    expect(change(editor).review?.stale).toBe(true)
+    expect(session.apply((report) => updateComponent(report, 'gap', 'spacer', { height: 12 })).ok).toBe(true)
+    expect(change(editor)).toEqual(current)
+    expect(editor.dispatch({ type: 'applyChange' })).toEqual({ ok: true })
+    expect(componentAt(session.document(), 'gap')?.component).toMatchObject({ height: 24 })
   })
 
   // Discarding a run waiting forgets it: its answer, when it comes, is

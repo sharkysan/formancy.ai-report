@@ -27,7 +27,15 @@ field shows it. Accepting a row, leaving one out, *Accept all* and
 and what *Apply* applies, as one undo step against the proposal's hash,
 so that a row that stood on one refused or left out never lands: a row
 that cannot stand alone is refused its toggle in report-core's words,
-and one left out takes with it what stood on it, said. One run and one
+and one left out takes with it what stood on it, said. While the person
+edits the report the review says it is stale, by the session's hash
+against the proposal's, Apply unavailable and *Review again* offered,
+and an undo back to the report the model answered makes it current
+again, so that a Preview of `after` is never taken for the report with
+the edit. A field that shows the same on both sides of a step says
+nothing for it: what changed is said by the field that shows it, or by
+its key, and page 1's own header by the components it holds, so that a
+header replaced is never said as unchanged. One run and one
 held review stand in an editor, a translation's or a change's, since
 applying one would make the other stale, so each kind's Ask is busy
 while the other waits or is held. The model's wiring left `editor.ts`,

@@ -27,6 +27,8 @@ export const CHANGE_EN = {
   'change.no': 'no',
   'change.quoted': '“{text}”',
   'change.unlabelled': '{kind} “{id}”',
+  // A member of a component the step keeps, by its key from the component.
+  'change.member': '{name}, {key}',
   'history.describe': 'Change the report as described: {count}',
 
   // Each row's summary, by its command: {name} is its subject's outline
@@ -56,6 +58,7 @@ export const CHANGE_EN = {
   'change.do.putFooterCell': 'Set a footer cell of {name}',
   'change.do.removeFooterCell': 'Delete a footer cell of {name}',
   'change.do.putFirstPageHeader': 'Give page 1 a header of its own',
+  'change.do.replaceFirstPageHeader': 'Replace page 1’s own header',
   'change.do.removeFirstPageHeader': 'Print the page header on page 1 too',
 
   // What a proposal never changes, said first, above the rows: {what} is
@@ -76,7 +79,8 @@ export const CHANGE_EN = {
   'change.status.ready': 'Steps ready to review: {count}. Nothing has been applied.',
   'change.status.fell': 'Left out with it, since they stood on it: {list}.',
   'change.status.noneHeld': 'The model proposed steps, and none of them can be applied: each is said here, with why. Nothing has been applied.',
-  'change.status.stale': 'Not applied: the report has changed since the model answered. Review again to read its answer against the report as it is now.',
+  'change.status.stale':
+    'The report has changed since the model answered, and nothing of its change has been applied. Review again to read its answer against the report as it is now.',
   'change.status.notApplied': 'Not applied: {reason}',
   'change.status.stopped': 'Stopped. Nothing has been applied.',
   'change.status.unreachable': 'Nothing has been applied. The model could not be reached: {reason}',

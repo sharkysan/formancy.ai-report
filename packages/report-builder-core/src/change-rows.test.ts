@@ -39,6 +39,29 @@ function chooserPlaces(subject: DragSubject): readonly { readonly location: Loca
   return editor.state().dropTargets.map(({ location, label }) => ({ location, label }))
 }
 
+/** The rich report, page 1 printing a header of its own that holds a logo and an address. */
+function ownHeader(): ReportDefinition {
+  const report = richReport()
+  const firstPageHeader = [
+    { id: 'logo-top', kind: 'image', source: { kind: 'asset', asset: 'logo' }, width: 100, height: 40, fit: 'contain' },
+    { id: 'address', kind: 'text', content: [{ kind: 'text', text: 'Seestrasse 1' }] },
+  ]
+  return { ...report, regions: { ...report.regions, firstPageHeader } } as ReportDefinition
+}
+
+/** The rich report, its chart's values printed as amounts in the code `code`. */
+function chartIn(code: string): ReportDefinition {
+  const report = richReport()
+  const body = report.regions.body.map((component) =>
+    component.id === 'sales' ? { ...component, valueFormat: { kind: 'currency', scale: 2, currency: { kind: 'code', code } } } : component,
+  )
+  return { ...report, regions: { ...report.regions, body } } as ReportDefinition
+}
+
+/** Each line of `rows` whose two sides read the same: a line that says nothing changed where something did. */
+const unchanged = (rows: readonly ChangeReviewRow[]): string[] =>
+  rows.flatMap(({ changes }) => changes.filter(({ before, after }) => before === after).map(({ text }) => text))
+
 /** The first, a middle and the last of `list`: places in different lists, so that each case reads a list of its own. */
 const spread = <T>(list: readonly T[]): T[] => [...new Set([list[0], list[Math.floor(list.length / 2)], list.at(-1)])].filter((each) => each !== undefined)
 
@@ -98,6 +121,57 @@ describe('what a row changes', () => {
     ])
     expect(rows[0]?.changes.map(({ text }) => text)).toEqual(['size: 8 → 9', 'italic: none → yes'])
     expect(rows[1]?.changes).toEqual([])
+  })
+
+  // A field that shows less than it holds -- a currency's source, which
+  // shows a code typed as "A code" whichever code it is -- would read
+  // "A code → A code" for a step that changes the code: what changed is
+  // said by the field that shows it, or by its key where none does, and
+  // never by a line whose two sides read the same.
+  test('says what changed under a field that reads the same before and after by the field that shows it', async () => {
+    const rows = await rowsOf(
+      [step('updateComponent', 'sales', 'chart', { valueFormat: { kind: 'currency', scale: 2, currency: { kind: 'code', code: 'EUR' } } })],
+      chartIn('CHF'),
+    )
+    expect(rows[0]?.changes.map(({ text }) => text)).toEqual(['Currency code: CHF → EUR'])
+    expect(unchanged(rows)).toEqual([])
+  })
+
+  // A header page 1 already has, replaced by an empty one, would read
+  // "Header on page 1: A header of its own → A header of its own" while
+  // its logo and its address are deleted, which only the PDF would show:
+  // the row says it replaces the header, and what the header holds
+  // before and after, each component by its outline label, and by its id
+  // where another component's label reads the same; one it keeps and
+  // changes is said by its keys, under its name.
+  test('says what a step that puts in or takes away page 1’s own header deletes, puts in and changes', async () => {
+    const replaced = await rowsOf([step('putFirstPageHeader', [])], ownHeader())
+    expect(replaced.map(({ summary, changes }) => [summary, changes.map(({ text }) => text)])).toEqual([
+      ['Replace page 1’s own header', ['First page header: Image: logo (logo-top) and Seestrasse 1 → none']],
+    ])
+    const kept = await rowsOf([step('putFirstPageHeader', [{ id: 'address', kind: 'text', content: [{ kind: 'text', text: 'Seestrasse 2' }] }])], ownHeader())
+    expect(kept[0]?.changes.map(({ text }) => text)).toEqual([
+      'First page header: Image: logo (logo-top) and Seestrasse 1 → Seestrasse 1',
+      'Seestrasse 1, content/0/text: “Seestrasse 1” → “Seestrasse 2”',
+    ])
+    const removed = await rowsOf([step('removeFirstPageHeader')], ownHeader())
+    expect(removed.map(({ summary, changes }) => [summary, changes.map(({ text }) => text)])).toEqual([
+      [
+        'Print the page header on page 1 too',
+        ['Header on page 1: A header of its own (none while empty) → The page header', 'First page header: Image: logo (logo-top) and Seestrasse 1 → none'],
+      ],
+    ])
+    const given = await rowsOf([step('putFirstPageHeader', [{ id: 'hello', kind: 'text', content: [{ kind: 'text', text: 'Hello' }] }])])
+    expect(given.map(({ summary, changes }) => [summary, changes.map(({ text }) => text)])).toEqual([
+      ['Give page 1 a header of its own', ['Header on page 1: The page header → A header of its own (none while empty)', 'First page header: none → Hello']],
+    ])
+    const [logo] = ownHeader().regions.firstPageHeader ?? []
+    const street = { id: 'street', kind: 'text', content: [{ kind: 'text', text: 'Seestrasse 1' }] }
+    const relabelled = await rowsOf([step('putFirstPageHeader', [logo, street])], ownHeader())
+    expect(relabelled[0]?.changes.map(({ text }) => text)).toEqual([
+      'First page header: Image “logo-top” and Text “address” → Image “logo-top” and Text “street”',
+    ])
+    expect(unchanged([...replaced, ...kept, ...removed, ...given, ...relabelled])).toEqual([])
   })
 
   // A row says what it changes in the editor's language, field labels,

@@ -71,14 +71,22 @@ export interface ChangeReview {
   /** What each row's toggle shows: the word of its name a person sees, which its name, the row's `toggle`, holds (WCAG 2.5.3). */
   readonly accept: string
   readonly acceptAll: TranslationButton
-  /** Applies the rows accepted as one undo step, counting them. */
+  /** Applies the rows accepted as one undo step, counting them: unavailable while `stale`. */
   readonly apply: TranslationButton
-  /** Offered once Apply was refused: the held answer read again against the report as it stands, with no new turn. */
+  /** Offered while `stale`, and once Apply was refused: the held answer read again against the report as it stands, with no new turn. */
   readonly reviewAgain: TranslationButton | null
+  /**
+   * Whether the report differs from the one the model answered, which the
+   * rows, `after` and Apply are of: the status says so, Apply is
+   * unavailable and Review again offered. The report that one again, by
+   * an undo or an edit undone, makes the review current again.
+   */
+  readonly stale: boolean
   /**
    * The report the accepted rows leave, held by report-ai's `holdChange`,
    * or null with none accepted: what a host previews as the report with
-   * the accepted changes, never applied.
+   * the accepted changes, never applied. Of the report the model
+   * answered, so without an edit made since while `stale`.
    */
   readonly after: ReportDefinition | null
 }

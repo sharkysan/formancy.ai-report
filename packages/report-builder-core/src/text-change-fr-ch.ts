@@ -29,6 +29,7 @@ export const CHANGE_FR_CH: ChangeCatalogue = {
   'change.no': 'non',
   'change.quoted': `«${NB}{text}${NB}»`,
   'change.unlabelled': `{kind} «${NB}{id}${NB}»`,
+  'change.member': '{name}, {key}',
   'history.describe': `Modification du rapport telle que décrite${NB}: {count}`,
 
   'change.do.setTitle': 'Changer le titre',
@@ -55,6 +56,7 @@ export const CHANGE_FR_CH: ChangeCatalogue = {
   'change.do.putFooterCell': 'Définir une cellule de pied de {name}',
   'change.do.removeFooterCell': 'Supprimer une cellule de pied de {name}',
   'change.do.putFirstPageHeader': 'Donner à la page 1 un en-tête propre',
+  'change.do.replaceFirstPageHeader': 'Remplacer l’en-tête propre de la page 1',
   'change.do.removeFirstPageHeader': 'Imprimer aussi l’en-tête de page sur la page 1',
 
   'change.reaching': `{step} changerait {what}, ce qu’une modification décrite ne fait jamais${NB}: une personne le change dans ses propres champs.`,
@@ -69,7 +71,7 @@ export const CHANGE_FR_CH: ChangeCatalogue = {
   'change.status.ready': `Étapes à examiner${NB}: {count}. Rien n’a été appliqué.`,
   'change.status.fell': `Laissées de côté avec elle, puisqu’elles en dépendaient${NB}: {list}.`,
   'change.status.noneHeld': `Le modèle a proposé des étapes, et aucune ne peut être appliquée${NB}: chacune figure ici, avec sa raison. Rien n’a été appliqué.`,
-  'change.status.stale': `Non appliqué${NB}: le rapport a changé depuis la réponse du modèle. Examinez de nouveau pour lire sa réponse face au rapport tel qu’il est maintenant.`,
+  'change.status.stale': `Le rapport a changé depuis la réponse du modèle, et rien de sa modification n’a été appliqué. Examinez de nouveau pour lire sa réponse face au rapport tel qu’il est maintenant.`,
   'change.status.notApplied': `Non appliqué${NB}: {reason}`,
   'change.status.stopped': 'Arrêté. Rien n’a été appliqué.',
   'change.status.unreachable': `Rien n’a été appliqué. Le modèle n’a pas pu être joint${NB}: {reason}`,

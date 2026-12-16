@@ -2177,6 +2177,10 @@ the review: a row a step, none accepted, each said by change-rows.ts
    ├─ a row that cannot stand without one left out ──▶ refused, in
    │                                                   report-core's words
    ├─ a row left out ──▶ every accepted row that stood on it left out, said
+   ├─ the report edited since ──▶ stale (the session's hash against the
+   │                              proposal's): said, Apply unavailable,
+   │                              Review again offered; an undo back to
+   │                              it, or the edit undone, makes it current
    ▼
 applyChange ──▶ session.apply(batch of the rows the holder kept,
    │              { expectedHash: the proposal's, label: "Change the
@@ -2196,6 +2200,7 @@ proposal was held against, so that no row that stood on one refused or
 left out lands. One run and one held review stand in an editor, whatever
 their kind, since applying one would make the other stale; a host draws
 the held review's `after` as it draws the session's document, which the
-Studio's Preview is to do (0095's fourth pull request). No builder draws
+Studio's Preview is to do (0095's fourth pull request), and says, while
+the review's `stale` is true, that it lacks what was edited since. No builder draws
 the part yet
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

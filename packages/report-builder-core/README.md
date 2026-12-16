@@ -493,9 +493,9 @@ session's do.
 | `editChangeDescription(text)` | Holds what is typed in the box a change is described in, the editor's own, so that a builder drawn again shows it (0095). The same text again changes nothing and tells no listener. |
 | `stopChange` | Stops the model's run for a change: it ends as stopped, its model told. Refused (`unavailable`) with none waiting. |
 | `acceptChange(key, accepted)`, `acceptAllChanges` | Accepts a row of the change's review by its key, or takes it back, or accepts every row, each holding the rows wanted again by report-ai's `holdChange`, whose rows are what is accepted: a row taken back takes with it every accepted row that stood on it, and the status says which. Refused (`refused`), nothing changed, for a row that cannot stand without one not accepted, in report-core's sentence, which the row then carries; (`not-found`) for a key that names no row; and (`unavailable`) with no review held. |
-| `applyChange` | Applies the rows the holder kept as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Change the report as described: 2", and clears the description. Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, once the report moved since the model answered, the review kept with Review again beside it. |
+| `applyChange` | Applies the rows the holder kept as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Change the report as described: 2", and clears the description. Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, by report-core while the report differs from the one the model answered, which the review's `stale` says before it is pressed. |
 | `discardChange` | Forgets what is held, a run waiting among it, its model told and its answer, when it comes, held for nobody; the description stays. Refused (`unavailable`) with nothing held. |
-| `reviewChangeAgain` | Reads the held answer again against the report as it stands, with no new turn, what was accepted held again. Refused (`unavailable`) with no answer held. |
+| `reviewChangeAgain` | Reads the held answer again against the report as it stands, with no new turn, what was accepted held again: offered while the review is `stale`. Refused (`unavailable`) with no answer held. |
 | `editRelayAnswer(text)` | Holds what is in the answer box of the turn a relay holds, for that turn alone; an edit takes back Use it anyway. Refused (`unavailable`) with no turn waiting for a change or under the language edited, and under another language in the sentence the state says there (0087). |
 | `answerRelay(anyway?)` | Hands the answer box to the run, Check this answer, which the relay pre-checks by the run's own reader: with no JSON object in it, refused (`no-object`), the turn still waiting and Use it anyway offered, which `anyway` is, the answer then sent as it is. Refused (`unavailable`) with nothing pasted, and for `anyway` before a paste with no object. |
 | `copyRelay(text, copied)` | Says what Copy wrote and whether the browser let it, which only the builder that wrote the clipboard knows: "Copied." or, refused, the text shown in the request box for the person to copy by hand. A text no turn waiting copies -- a clipboard that answered after its turn went -- changes nothing and is said nowhere (`not-found`). |
@@ -815,16 +815,28 @@ here once.
   a place as the place chooser names it ("Insert Text: Body, before
   Introduction"); `changes`, each property it changes on its subject,
   before and after, by its field's label as the field shows it ("Height
-  (mm): 4.23 → 8.47"), or by its key where no field shows it; `warnings`,
+  (mm): 4.23 → 8.47"), or by its key where no field that shows another
+  value shows it ("size: 8 → 9"), so that no line reads the same on both
+  sides -- a currency's code changed by the code's field, not the
+  source's, which reads "A code" either way -- and page 1's own header by
+  the components it holds ("First page header: Image: logo and Address →
+  none"), one it keeps and changes by its keys under its name; `warnings`,
   report-core's new ones; `select`, the action its focus sends to show its
   subject, null for one the row or a row before it puts in and for a
   style or a total; `accepted`, for `aria-pressed`; `toggle`, its
   accessible name ("Accept Step 3: Change Spacer"); and `refused`, the
   sentence a refused toggle left on it. No row is accepted to begin with.
   Then `accept`, the toggle's one word, `acceptAll`, `apply`, counting
-  what is accepted, `reviewAgain` once Apply was refused, and `after`,
-  the report the accepted rows leave, held by `holdChange`, or null with
-  none accepted: a host draws it as it draws the session's document.
+  what is accepted, `reviewAgain` while the review is stale or once Apply
+  was refused, `stale`, and `after`, the report the accepted rows leave,
+  held by `holdChange`, or null with none accepted: a host draws it as it
+  draws the session's document, and says, while `stale` is true, that it
+  lacks what was edited since.
+- **A stale review.** `stale` is true while the report differs from the
+  one the model answered, by the session's hash against the proposal's:
+  the rows and `after` are of that report, the status says so, Apply is
+  unavailable and Review again offered. An undo back to that report, or
+  an edit undone by hand, makes the review current again.
 - **What is accepted is what report-ai's holder keeps.** A toggle, Accept
   all and Review again hold the rows wanted again, against the report the
   proposal was held against: a row taken back takes with it every
@@ -833,8 +845,9 @@ here once.
   report-core's sentence. Apply applies exactly the rows the holder kept,
   so no row that stood on one refused or left out lands.
 - **The status** is the part's own live region: a run waiting, an Apply
-  refused, a run that ended without an answer, then how many steps are
-  ready and which a toggle left out. **The notes**, under the rows: each
+  refused, a run that ended without an answer, a report that moved since
+  the model answered, then how many steps are ready and which a toggle
+  left out. **The notes**, under the rows: each
   step refused for another reason, with its sentence, report-core's and
   report-ai's English in every editor language; and, where a row stands,
   what each declared language would lack with the accepted rows applied,

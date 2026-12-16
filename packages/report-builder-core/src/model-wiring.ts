@@ -76,6 +76,8 @@ export interface EditorLent {
   refuse(code: EditorRefusalCode, text: string, refusal?: Refusal): EditorOutcome
   /** Applies `command` as one step labelled `label`, refused as `stale-document` where the report's hash is not `expectedHash`. */
   commit(command: Command<object>, label: string, expectedHash: string): CommandOutcome
+  /** The session's `reportHash` of the report as it stands: what a proposal is bound to. */
+  hash(): string
   /** Runs `run` as one action, listeners told once when it is done; what was thrown on the way is added to `errors`. */
   act<T>(run: () => T, errors: unknown[]): T | undefined
   raise(errors: readonly unknown[]): void

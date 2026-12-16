@@ -73,7 +73,7 @@ export interface AnsweredChange {
   readonly unstood: ReadonlyMap<string, string>
   /** The accepted rows the last toggle left out with the one it changed, by key: the status says which. */
   readonly fell: readonly string[]
-  /** Why Apply was refused, in the editor's words: Review again is offered beside it. */
+  /** Why Apply was refused other than for a report that moved, which the review says while it differs, in the editor's words: Review again is offered beside it. */
   readonly refusal?: string
 }
 
@@ -246,7 +246,9 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       if (held.state === 'ended') return { ...idle, status: changeEnded(held.result, words) }
       const reaching = changeReaching(held.proposal.refused, (id) => derived.labels.get(id), words)
       const notes = changeNotes(held.proposal, held.held, words)
-      const status = held.refusal ?? changeAnswered(held.proposal, held.fell, words)
+      // The report the rows were held against, and Apply's hash, against the report as it stands, an undo back to it among it.
+      const stale = lent.hash() !== held.held.expectedHash
+      const status = held.refusal ?? (stale ? t('change.status.stale') : changeAnswered(held.proposal, held.fell, words))
       if (held.proposal.rows.length === 0) return { ...idle, status, reaching, notes }
       const rows = rowsOf(derived, held)
       const count = held.held.rows.length
@@ -255,8 +257,9 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         rows,
         accept: t('change.acceptRow'),
         acceptAll: { label: t('change.acceptAll'), available: count < rows.length },
-        apply: { label: t('change.apply', { count }), available: count > 0 },
-        reviewAgain: held.refusal === undefined ? null : { label: t('change.reviewAgain'), available: true },
+        apply: { label: t('change.apply', { count }), available: count > 0 && !stale },
+        reviewAgain: held.refusal === undefined && !stale ? null : { label: t('change.reviewAgain'), available: true },
+        stale,
         after: count === 0 ? null : held.held.after,
       }
       return { ...idle, discard: { label: t('change.discard'), available: true }, status, reaching, review, notes }
@@ -351,8 +354,10 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       if (steps.length === 0) return lent.refuse('unavailable', t('change.nothingAccepted'))
       const outcome = lent.commit((report) => batch(report, steps), stepLabel({ do: 'describe', count: steps.length }), held.held.expectedHash)
       if (!outcome.ok) {
-        // Said by the part's own status, beside Review again, and not again by the editor's.
-        const message = outcome.code === 'stale-document' ? t('change.status.stale') : t('change.status.notApplied', { reason: refusalMessage(outcome, '') })
+        // Said by the part's own status, beside Review again, and not again by the editor's: a report that moved is said by the
+        // review itself while it differs, and no longer once an undo takes it back to the one the model answered.
+        if (outcome.code === 'stale-document') return { ok: false, code: 'refused', message: t('change.status.stale'), refusal: outcome }
+        const message = t('change.status.notApplied', { reason: refusalMessage(outcome, '') })
         lent.setLocal({ change: { ...held, refusal: message } })
         return { ok: false, code: 'refused', message, refusal: outcome }
       }

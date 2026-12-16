@@ -130,7 +130,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   // Checked before the editor subscribes to anything: a host's mistake in its model throws here.
   const models = modelActions(
     options.model,
-    { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed },
+    { current, local: () => local, setLocal, announce, refuse, commit, hash: session.hash, act, raise, disposed: () => disposed },
     translationWords(t, locale),
   )
   let local: Local = {

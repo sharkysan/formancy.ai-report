@@ -26,6 +26,7 @@ export const CHANGE_DE_CH: ChangeCatalogue = {
   'change.no': 'nein',
   'change.quoted': '«{text}»',
   'change.unlabelled': '{kind} «{id}»',
+  'change.member': '{name}, {key}',
   'history.describe': 'Den Bericht wie beschrieben ändern: {count}',
 
   'change.do.setTitle': 'Den Titel ändern',
@@ -52,6 +53,7 @@ export const CHANGE_DE_CH: ChangeCatalogue = {
   'change.do.putFooterCell': 'Eine Fusszelle von {name} setzen',
   'change.do.removeFooterCell': 'Eine Fusszelle von {name} löschen',
   'change.do.putFirstPageHeader': 'Seite 1 einen eigenen Kopf geben',
+  'change.do.replaceFirstPageHeader': 'Den eigenen Kopf von Seite 1 ersetzen',
   'change.do.removeFirstPageHeader': 'Den Seitenkopf auch auf Seite 1 drucken',
 
   'change.reaching': '{step} würde {what} ändern, was eine beschriebene Änderung nie tut: Eine Person ändert es in seinen eigenen Feldern.',
@@ -68,7 +70,7 @@ export const CHANGE_DE_CH: ChangeCatalogue = {
   'change.status.noneHeld':
     'Das Modell hat Schritte vorgeschlagen, und keiner davon lässt sich übernehmen: Jeder steht hier, mit dem Grund. Nichts wurde übernommen.',
   'change.status.stale':
-    'Nicht übernommen: Der Bericht hat sich geändert, seit das Modell geantwortet hat. Prüfen Sie erneut, um seine Antwort am Bericht zu lesen, wie er jetzt ist.',
+    'Der Bericht hat sich geändert, seit das Modell geantwortet hat, und nichts von seiner Änderung wurde übernommen. Prüfen Sie erneut, um seine Antwort am Bericht zu lesen, wie er jetzt ist.',
   'change.status.notApplied': 'Nicht übernommen: {reason}',
   'change.status.stopped': 'Angehalten. Nichts wurde übernommen.',
   'change.status.unreachable': 'Nichts wurde übernommen. Das Modell war nicht erreichbar: {reason}',
