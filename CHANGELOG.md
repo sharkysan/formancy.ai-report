@@ -10,6 +10,24 @@ later.
 
 ## Unreleased
 
+**The Studio's Preview prints the report a change's accepted rows would
+leave, first, said as not applied, with the report as it is one press
+away** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+While an editor holds a change a person described for review with a row
+accepted, the Preview offers *As it is* and *With the accepted changes*,
+shows the second first, and renders the one shown through the same
+scheduler and pipeline as every render, so a row accepted or left out,
+like an edit, renders once the toggles stop, and Download PDF and
+Download Word give the report on the paper, an e-invoice's change
+written as its copy. One render at a time, because both always would
+double every render, and the change first, because the review is for
+seeing it before it lands. With no row accepted there is no switch and
+the report as it stands prints. While the person has edited the report
+since the model answered, a render of the change says that it lacks the
+edit, which it does: the review is of the report the model answered. No
+builder draws the change's part yet, so a visitor to the Studio cannot
+ask for a change until one does.
+
 **`@formancy/report-builder-core` asks a model for a change a person
 describes in words and holds its answer for review step by step, though
 no builder draws it yet** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
@@ -41,9 +59,8 @@ applying one would make the other stale, so each kind's Ask is busy
 while the other waits or is held. The model's wiring left `editor.ts`,
 which would otherwise have passed 600 lines, for `model-wiring.ts`, and
 the package exports `EditorModel` from there as before. The
-words are in the three catalogues. Neither builder draws the part, the
-Studio's Preview does not show the accepted rows yet, and the start
-page still says no builder asks for a change.
+words are in the three catalogues. Neither builder draws the part, and
+the start page still says no builder asks for a change.
 
 **`@formancy/report-ai` asks a model for the commands of a change a person
 describes in words, and holds each step it answers in order before anyone

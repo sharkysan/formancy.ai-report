@@ -955,6 +955,15 @@ chart (0076) or a QR-bill's slip (0075) among them, or a note that says why the 
 of the build's own, and what it throws that is no refusal leaves the PDF
 as it printed (`preview/pipeline.ts`,
 [0068](../decisions/0068-a-report-is-written-as-a-word-file-by-a-writer-of-its-own-and-what-belongs-to-its-pdf-is-refused.md)).
+While the editor holds a change a person described for review with a row
+accepted, `preview/preview-pane.tsx` offers *As it is* and *With the
+accepted changes*, the second shown first and said as not applied, and
+`preview/use-preview.ts` asks the same scheduler and pipeline for the one
+shown, the review's `after` or the session's document, so the PDF and
+the Word file beside it are the shown one's; with no row accepted there
+is no switch, and the status says when the review lacks an edit made
+since the model answered
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `images/image-store.ts` keeps the starters' images and every image a person
 adds in the page, by digest, for the tab's life: the store every editor is
 made with and the lookup every Preview hands the runtime ([0033](../decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)).

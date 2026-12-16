@@ -972,7 +972,12 @@ in report-core's words; `discardChange` and `stopChange` are actions;
 one run and one held review stand in an editor, whatever their kind,
 `model-wiring.ts` lending each kind the other's refusal and holding the
 model's check and the relay; and every word is in `text-change-*.ts`
-(`change-review.ts`, 0095).
+(`change-review.ts`, 0095). While one is held with a row accepted, the
+Studio's Preview prints the report those rows leave first, said as not
+applied, and the report as it is one press away, one at a time through
+the scheduler and the pipeline every render takes, and says when the
+review lacks an edit made since (`preview/preview-pane.tsx`,
+`preview/use-preview.ts`).
 Beside them, `@formancy/report-corpus` is test support and is never published:
 the adversarial report fixtures, the starter reports, the reader and
 checks that prove a rendered PDF against them, a rasteriser for page images,

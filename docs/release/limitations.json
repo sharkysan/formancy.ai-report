@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:903b00dc83cb70e910329ef8b5753173a8bac4a90e40a14751cc7b8dfb3fb64f",
+      "reviewed": "sha256:2e2d1e517e6fe7de71e88893d5b9cfacd9724004159a5fadb4298f4648d2cdb9",
       "limitations": [
         {
           "area": "editing",
@@ -4464,8 +4464,13 @@
         },
         {
           "area": "editing",
-          "says": "No builder draws a change described in words yet: report-builder-core's editor asks for one (`askChange`) and holds its review in the state's `change`, but neither builder draws the part and the Studio's Preview does not show the report the accepted rows leave, so a host that wants it now draws the state itself.",
+          "says": "No builder draws a change described in words yet: report-builder-core's editor asks for one (`askChange`) and holds its review in the state's `change`, and the Studio's Preview prints the report the accepted rows leave, but neither builder draws the part, so a visitor to the Studio cannot ask for a change, and a host that wants it now draws the state itself.",
           "heldBy": "apps/pages/src/limits.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "While a change is held with a row accepted, the Studio's Preview prints one report at a time, the change first and said as not applied: the report as it is is a press away and renders again, the two never side by side, and Download PDF and Download Word give the one shown under the starter's name. The choice is the Preview's, as Final is, so a Preview drawn again shows the change first.",
+          "heldBy": "apps/studio/src/preview/change-preview.test.tsx"
         },
         {
           "area": "editing",

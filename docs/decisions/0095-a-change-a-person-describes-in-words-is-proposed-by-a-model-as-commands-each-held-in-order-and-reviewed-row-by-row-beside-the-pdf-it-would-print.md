@@ -9,9 +9,10 @@
   a language's missing words first (0085 to 0087), the MCP server beside
   them (0088, 0089), then this, then a problem explained with a fix in
   its place; and committed before it was built. It is built in the six
-  pull requests *The build* plans, one after another: the first three,
-  report-core's `reachChanges`, report-ai's change and
-  report-builder-core's review, are built, and the text below says what
+  pull requests *The build* plans, one after another: the first four,
+  report-core's `reachChanges`, report-ai's change,
+  report-builder-core's review and the Studio's Preview of a change, are
+  built, and the text below says what
   the others are to build until each is; where building one showed the
   plan wrong, the text says what was built, and *The build* lists each
   correction. The owner's answer of 27 November
@@ -877,16 +878,55 @@
     | a refused Apply holding the review stale after an undo back to the report the model answered | fails | `src/change-review.test.ts` |
     | Accept all taking the proposal's rows whole, not held again | passes | — |
 
+  - **The PDF before and after, in jsdom.** The Studio's
+    `src/preview/change-preview.test.tsx`, through the Studio's own
+    editor and relay, its turn answered as a visitor pastes one, the
+    real pipeline watched on its way and PDF.js stood in for: the report
+    the accepted rows leave printed first, said as not applied, and the
+    report as it is one arrow away, the switch named for axe; no switch
+    with no row accepted, and a row accepted again shown first; two
+    toggles rendered once; the status naming the render on the paper
+    until the other prints; what a render of the change lacks named for
+    it; a final render's Word file, read back by the corpus's reader, the
+    report shown's, and an e-invoice's change written as its copy; a
+    stale review said of a render of the change alone, the edit printing
+    nothing new; a Preview drawn again while a change is held showing it
+    first; and the report as it stands once applied.
+
+  Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
+  at the commit the Studio's suite passed whole: each fault below put in
+  alone, and the Studio's `src/preview/change-preview.test.tsx` run for
+  each in the app. Every fault fails it. The report as it is shown first
+  passed when first put in: the choice is forgotten whenever no row is
+  accepted, which is how a Preview opens before a review, so its first
+  value is read only by a Preview drawn while a row is already accepted,
+  which no case drew; it fails the case added since, which draws one.
+
+    | Fault | Result | Fails in |
+    | --- | --- | --- |
+    | no switch offered while a change is held | fails | `src/preview/change-preview.test.tsx` |
+    | the switch offered while no row is accepted | fails | `src/preview/change-preview.test.tsx` |
+    | the report as it is shown first | fails | `src/preview/change-preview.test.tsx` |
+    | the person's choice kept once no row is accepted | fails | `src/preview/change-preview.test.tsx` |
+    | As it is choosing the change | fails | `src/preview/change-preview.test.tsx` |
+    | the session's document printed while a change is shown | fails | `src/preview/change-preview.test.tsx` |
+    | a render of the change not said as not applied | fails | `src/preview/change-preview.test.tsx` |
+    | a render said by the choice, not by the report it printed | fails | `src/preview/change-preview.test.tsx` |
+    | a row accepted rendered at once, not once the toggles stop | fails | `src/preview/change-preview.test.tsx` |
+    | the change printed again for an edit of the person's own | fails | `src/preview/change-preview.test.tsx` |
+    | a stale review not said | fails | `src/preview/change-preview.test.tsx` |
+    | a stale review said of the report as it is | fails | `src/preview/change-preview.test.tsx` |
+    | what a render of the change lacks named as the preview's | fails | `src/preview/change-preview.test.tsx` |
+
   Planned, for the pull requests after it:
   - **The builders' half.** `src/scenario-change.ts`'s scenarios, run by
     the core against the model in three languages and by both builders
     with axe over the end of each; each builder's `change.test`; the
     Angular builder's `parts.test.ts`; `css.test.ts`; the Studio's
     `parity.test.tsx` and `journey.test.tsx` with a change review held.
-  - **The PDF before and after.** The Studio's preview tests render the
-    held review's `after` while the switch says so, and the report as it
-    stands otherwise; the browser gate's `gate-change.mjs` carries a turn
-    by hand in each builder and holds both renders on the paper.
+  - **The PDF before and after, in Chromium.** The browser gate's
+    `gate-change.mjs` carries a turn by hand in each builder and holds
+    both renders on the paper.
   - **The start page, narrowed.** `apps/pages/src/limits.test.ts`, its
     AI absence read again from what report-builder-core calls of
     report-ai, and report-mcp's `PROMPTS` still the two it names.
@@ -1379,12 +1419,24 @@ part, so that a row's focus selecting its subject reflows nothing above it.
 
 The builders print nothing; a host does. The state's held review carries
 `after`, the report its accepted rows leave, held by `holdChange`, or null
-with none accepted. The Studio's Preview, while a change review is held,
-offers *As it is* and *With the accepted changes*, showing the second
-first, its status line saying it is not applied; it renders the one shown,
-through the same pipeline and scheduler, so a toggle renders again once
-the edits stop, as an edit does, and the Word file beside it is the shown
-one's. A host draws `after` as it draws the session's document.
+with none accepted. The Studio's Preview, while a change review is held
+with a row accepted, offers *As it is* and *With the accepted changes*,
+in that order, showing the second first, its status line saying it is
+not applied; it renders the one shown, through the same pipeline and
+scheduler, so a toggle renders again once the edits stop, as an edit
+does, and so does the switch, whose arrows move the choice; and the Word
+file beside it is the shown one's, as is the PDF, Download PDF and
+Download Word giving it under the starter's name, with no download of
+its own. With no row accepted there is nothing to choose: the switch is
+not drawn, the report as it stands prints, and the person's choice is
+forgotten, so the next row accepted shows the change first. The status
+names the render on the paper, not the choice, until the other prints;
+what a render of the change found is listed as what *the preview with
+the accepted changes* lacks; and while the review is `stale` a render of
+the change says that it lacks what was edited since the model answered,
+an edit that does not print the change again. A host draws `after` as it
+draws the session's document (`preview/preview-pane.tsx`, which
+chooses, and `preview/use-preview.ts`, which asks the pipeline for it).
 
 ### The bounds
 
@@ -1978,7 +2030,33 @@ fourth and the fifth side by side once the third has merged.
      change is asked, so that it fails when the fifth pull request draws
      the part and narrows the sentence; the plan read only the first.
 4. **The Studio's Preview**: *With the accepted changes* and *As it is*,
-   in jsdom through the editor.
+   in jsdom through the editor. Built. Building it corrected the plan,
+   and the text above says what was built:
+   - **With no row accepted there is no switch**, and the report as it
+     stands prints, `after` being null; the plan left the Preview's
+     answer to a review with nothing accepted unsaid. The person's
+     choice is forgotten then, so a row accepted again shows the change
+     first; it is the Preview's own, as Final is, so a Preview drawn
+     again, as one moved across the window's width or hidden and shown
+     is, shows the change first too.
+   - **The switch renders once the choice stops**, as an edit does, not
+     at once as Final does: its arrows move the choice, so a person who
+     passes through it and back renders once.
+   - **A stale review is said of a render of the change alone**, in the
+     Preview's status, where the plan said a host says it without saying
+     of which render: the person's edit does not print the change again,
+     and the report as it is, which holds the edit, is said as itself.
+   - **The status and the list name the render on the paper**: until
+     the other prints, the status names the one shown, and what a render
+     of the change found is listed as what *the preview with the
+     accepted changes* lacks, or why it was not printed, as a final
+     render's list is named for it.
+   - **Download PDF and Download Word give the report shown**, under the
+     starter's name; the record said so of the Word file alone, and
+     names no download of the change of its own, so none was added.
+   - **The pipeline is unchanged**: the Preview asks it for the report
+     shown, and an e-invoice's change, rendered final, is written into
+     Word as its copy by the pipeline's one decision (0077).
 5. **Both builders**: the part drawn in each, `scenario-change.ts` run by
    the core and by each builder with axe in three languages, the parity
    and journey tests, the install gate's `structure-change.ts`, and the
