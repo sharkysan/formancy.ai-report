@@ -445,6 +445,63 @@ describe('a code read from data', () => {
   })
 })
 
+describe('a free text of the code that reads data, before its data and after', () => {
+  const runs = (...parts: readonly (string | FieldRef)[]): readonly Inline[] =>
+    parts.map((part) => (typeof part === 'string' ? { kind: 'text', text: part } : { kind: 'field', field: part }))
+  /** The text `written` prints with every value it reads empty: its literal runs, as written. */
+  const printedEmpty = (written: readonly Inline[]): string => written.map((run) => (run.kind === 'text' ? run.text : '')).join('')
+  /** The free texts, each by the header field a code reads it from whole. */
+  const FREE = { beneficiary: 'name', text: 'text', information: 'information' } as const
+  type Written = Partial<Record<keyof typeof FREE, readonly Inline[]>>
+  const keys = (texts: Written): (keyof typeof FREE)[] => (Object.keys(texts) as (keyof typeof FREE)[]).filter((key) => texts[key] !== undefined)
+  /** A code holding the case's texts as written. */
+  const asWritten = (texts: Written): ReportDefinition => invoice(code(texts))
+  /** A code reading each of the case's texts whole from data, as its runs print it with every value empty. */
+  const readWhole = (texts: Written): readonly [ReportDefinition, ReportData] => [
+    invoice(code(Object.fromEntries(keys(texts).map((key) => [key, read(FREE[key])])))),
+    data({ ...MAX, ...Object.fromEntries(keys(texts).map((key) => [FREE[key], printedEmpty(texts[key] ?? [])])) }),
+  ]
+  /** The validator's refusals of the code, as code and path. */
+  const validated = (report: ReportDefinition): readonly string[] => {
+    const outcome = spec.validateReport(report)
+    return outcome.valid ? [] : outcome.errors.filter(({ path }) => path.startsWith('/regions/summary/0')).map(({ code, path }) => `${code} ${path}`)
+  }
+
+  // The validator refuses a free text whose literal runs alone pass its
+  // length; the runtime refuses the text the data resolved. The same text,
+  // written as literal runs beside a value that prints nothing, and read
+  // whole from data, is judged alike by both: literal runs that are blank
+  // say nothing to the validator, and a text the data gives blank is
+  // unused to the runtime. Had the two counted apart, one would refuse a
+  // code the other prints, and nobody would find out. The runtime
+  // validates a report before it resolves it, so it is handed the text
+  // read whole, which the validator cannot see into.
+  test('is refused by the validator on its literal runs where the runtime refuses the text they print', () => {
+    const cases: readonly (readonly [string, Written])[] = [
+      ['a text at its length', { text: runs('t'.repeat(140), header('text')) }],
+      ['a text past it', { text: runs('t'.repeat(140), header('text'), ' ') }],
+      ['a text of blanks past it', { text: runs(' '.repeat(141), header('text')) }],
+      ['a name past its length', { beneficiary: runs(header('invoiceNo'), 'M'.repeat(71)) }],
+      ['information at its length', { information: runs('i'.repeat(35), header('information'), 'i'.repeat(35)) }],
+      ['information past it, in characters', { information: runs('😀'.repeat(71), header('information')) }],
+    ]
+    const refused = cases.map(([name, texts]) => ({ name, texts, paths: validated(asWritten(texts)) }))
+    expect(refused.filter(({ paths }) => paths.length > 0).map(({ name }) => name)).toEqual([
+      'a text past it',
+      'a name past its length',
+      'information past it, in characters',
+    ])
+    for (const { name, texts, paths } of refused) {
+      const [report, values] = readWhole(texts)
+      expect(validated(report), name).toEqual([])
+      expect(
+        errors(report, values).map(({ code, path }) => `${code} ${path}`),
+        name,
+      ).toEqual(paths)
+    }
+  })
+})
+
 describe('a value the code lacks', () => {
   // A run whose value is null prints as nothing in a paragraph. In a code
   // it would make the transfer say less than the invoice -- a name cut

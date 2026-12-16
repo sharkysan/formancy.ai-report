@@ -204,8 +204,9 @@ describe('the texts of an EPC QR code', () => {
   })
 
   // What a field, a parameter or an expression prints is not known until
-  // a render, and is the runtime's to check with the same rules.
-  test('are checked only when literal: one read from the data is left to the render', () => {
+  // a render, and is the runtime's to check with the same rules. Only
+  // what its literal runs already break is said here, below.
+  test('are checked whole only when literal: one read from the data is left to the render', () => {
     expect(refusals(code({ '/iban': customer, '/bic': customer, '/beneficiary': customer, '/reference': customer }))).toEqual([])
     expect(
       refusals(
@@ -217,6 +218,27 @@ describe('the texts of an EPC QR code', () => {
         }),
       ),
     ).toEqual([])
+  })
+
+  // A value read from data only adds characters to the runs written
+  // beside it, so a free text whose literal runs alone pass its length can
+  // never be encoded, and is refused where it is written, by the EPC's
+  // rule and its count. Literal runs that are blank say nothing: the data
+  // may leave an optional text blank, its element unused.
+  test("are refused where a text's literal runs alone already pass its length", () => {
+    const reading = (text: string): unknown[] => [{ kind: 'text', text }, ...customer]
+    const free = { '/reference': undefined }
+    expect(refusals(code({ ...free, '/text': reading('t'.repeat(140)) }))).toEqual([])
+    const long = code({ ...free, '/text': reading('t'.repeat(141)) })
+    expect(refusals(long)).toEqual([`invalid-epc-qr-code ${CODE}/text`])
+    expect(messages(long)[`${CODE}/text`]).toBe(
+      'the text holds 141 characters in its literal runs alone, and a value read from data only adds to them; the EPC allows at most 140',
+    )
+    expect(refusals(code({ ...free, '/text': reading(' '.repeat(141)) }))).toEqual([])
+    expect(refusals(code({ '/beneficiary': reading('x'.repeat(71)), '/information': reading('i'.repeat(71)) })).sort()).toEqual([
+      `invalid-epc-qr-code ${CODE}/beneficiary`,
+      `invalid-epc-qr-code ${CODE}/information`,
+    ])
   })
 
   // "Only one of the elements may be populated" (EPC069-12 2.2, {Or}): a

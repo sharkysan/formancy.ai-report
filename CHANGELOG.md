@@ -10,6 +10,39 @@ later.
 
 ## Unreleased
 
+**A QR-bill's message that reads data is refused where it is written
+once the words beside the value already pass SIX's length**
+([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).
+`@formancy/report-spec`'s validator held a payment code's text to its
+rules only when every run of it was written in the report, and left a
+text that reads a field, a parameter or an expression to the render. So
+a message of 141 characters and the customer's name was saved, and
+every render of it refused: SIX allows the message and the billing
+information 140 characters together. A value only adds characters to
+the words written beside it, so a text whose written words alone pass
+its length can never print, and it is now refused on its field, in the
+rule's words and its count. That holds for every QR-bill text whose
+rule is a length -- each part of an address, the message, the billing
+information and the 140 the last two share -- and for an EPC QR code's
+name, text and information, whose written words that are blank hold
+nothing, since a value may leave such a text unused. What a value adds
+is still the render's to refuse. A report saved before whose words
+already passed the length, which no render could print, is refused
+now: a session does not open it, and Report's server does not save it,
+until they are shortened. `EPC_TEXT_FIELDS` gives the name, the text
+and the information that rule beside their `check`, as `atLeast`.
+
+Around a QR-bill's text, the validator and the runtime drop a space and
+a no-break space, the blanks SIX allows, and nothing else, where they
+dropped what the engine's `trim()` calls white space. What you notice:
+a value read from data with a tab, a line ending or a byte-order mark
+before or after it is refused by the render, naming the character's
+position, where it printed with that character dropped; your
+application cleans such values before it hands them over. Which
+characters were dropped depended on the Unicode version of the engine
+that ran the rule, the editor's or the render's, and SIX allows none of
+them in a bill.
+
 **A person describes a change to a report in words, a model proposes it
 as report-core commands, and either builder shows each step for review
 beside the PDF it would print, before the steps the person accepted land

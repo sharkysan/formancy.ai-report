@@ -8,6 +8,7 @@ import {
   checkEpcPurpose,
   checkEpcReference,
   checkEpcText,
+  checkEpcTextAtLeast,
   EPC_BENEFICIARY_RULE,
   EPC_INFORMATION_RULE,
   EPC_MAX_BYTES,
@@ -301,6 +302,24 @@ describe('a text the code holds', () => {
   test('refuses half of a character', () => {
     expect(broken(checkEpcText('Max \ud83d', EPC_TEXT_RULE))).toBe('holds half of a character at character 5, which UTF-8 cannot write')
     expect(broken(checkEpcText('\ude00 Max', EPC_TEXT_RULE))).toBe('holds half of a character at character 1, which UTF-8 cannot write')
+  })
+
+  // A text that reads data holds at least what its literal runs write
+  // alone: the EPC trims nothing, so a value only adds characters. Past
+  // its field's length on those alone, no data can make a code of it, and
+  // it is refused where it is written. Literal runs that are blank hold
+  // nothing at least: a value that leaves them blank leaves an optional
+  // text's element unused, which no length binds (`epcBlank`).
+  test('is refused on its literal runs alone where they already pass its length, unless they are blank', () => {
+    for (const rule of [EPC_BENEFICIARY_RULE, EPC_TEXT_RULE, EPC_INFORMATION_RULE]) {
+      expect(accepted(checkEpcTextAtLeast('a'.repeat(rule.max), rule))).toBe('a'.repeat(rule.max))
+      expect(broken(checkEpcTextAtLeast('a'.repeat(rule.max + 1), rule))).toBe(
+        `holds ${rule.max + 1} characters in its literal runs alone, and a value read from data only adds to them; the EPC allows at most ${rule.max}`,
+      )
+      // Counted in characters, as the whole text is.
+      expect(accepted(checkEpcTextAtLeast('😀'.repeat(rule.max), rule))).toHaveLength(rule.max * 2)
+      expect(accepted(checkEpcTextAtLeast(' '.repeat(rule.max + 1), rule))).toBe('')
+    }
   })
 })
 

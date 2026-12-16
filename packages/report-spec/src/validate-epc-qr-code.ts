@@ -8,8 +8,10 @@
  * text of literal runs prints the same in every render, so
  * `epc-payload.ts`'s rules are applied to it here, where it is written; any
  * other is checked by the runtime with the same rules, once the data has
- * resolved it. A literal optional text that is blank is refused as the
- * text left out, so that a code has one spelling (`checkEpcField`). What
+ * resolved it, and a free text is held here only to the length its
+ * literal runs already hold (`checkEpcTextAtLeast`). A literal optional
+ * text that is blank is refused as the text left out, so that a code has
+ * one spelling (`checkEpcField`). What
  * only literal texts can say together is said too: a BIC the IBAN does not
  * go with, and a payload already past its bytes before any data is read.
  */
@@ -93,8 +95,10 @@ export function readEpcQrCode(
   size: number | undefined,
 ): EpcQrCodeComponent | undefined {
   const scope: PaymentScope = { region, reads: 'report', encoded: 'an EPC QR code' }
-  const field = (key: EpcTextField): PaymentText<string> =>
-    readPaymentText(c, o[key], at(path, key), scope, 'invalid-epc-qr-code', EPC_TEXT_FIELDS[key].what, (written) => checkEpcField(key, written))
+  const field = (key: EpcTextField): PaymentText<string> => {
+    const { what, atLeast } = EPC_TEXT_FIELDS[key]
+    return readPaymentText(c, o[key], at(path, key), scope, 'invalid-epc-qr-code', what, (written) => checkEpcField(key, written), atLeast)
+  }
   const texts = {
     beneficiary: field('beneficiary'),
     iban: field('iban'),

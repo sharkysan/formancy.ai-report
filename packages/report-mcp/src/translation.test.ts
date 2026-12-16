@@ -26,6 +26,7 @@ import {
   MAX_TABLE_COLUMNS,
   MAX_TEXT_LENGTH,
   MAX_WORDS,
+  QR_BILL_MESSAGE_RULE,
   REGION_NAMES,
   reportHash,
   reportIn,
@@ -499,21 +500,33 @@ const longestLine = (() => {
 
 /**
  * The invoice in French, its payment part's message the worst the format
- * admits: `MAX_INLINES - 1` literal runs of `MAX_TEXT_LENGTH` characters,
- * each a letter and its number and then characters JSON writes at six
- * bytes, and an expression run of `MAX_EXPRESSION_LENGTH`, a string, which
- * keeps SIX's rule for a message of literals alone from applying.
+ * admits: `MAX_INLINES` runs, each a word of its own. Its literal runs hold
+ * SIX's 140 characters together and no more, counted without the blanks
+ * around them, whatever runs read beside them (0096): so the first and the
+ * last are each a letter and its number and then characters JSON writes at
+ * six bytes, half of the 140, beside `MAX_TEXT_LENGTH` less that of
+ * no-break spaces, which the code never holds, the first's before its
+ * characters and the last's after them; and every run between them is an
+ * expression of `MAX_EXPRESSION_LENGTH`, a string of those characters,
+ * which what its literal runs hold does not count.
  */
 function worstPaymentPart(): { readonly report: ReportDefinition; readonly locale: string } {
   const { report } = INVOICE
   const part = report.paymentPart
-  if (part === undefined) throw new Error('the invoice holds no payment part')
-  const literal = (index: number): Inline => {
+  if (part === undefined || part.billingInformation !== undefined)
+    throw new Error('the invoice holds no payment part, or one whose billing information shares the message’s 140')
+  const costly = (index: number, length: number): string => {
     const tag = `w${String(index).padStart(2, '0')}`
-    return { kind: 'text', text: tag + String.fromCharCode(1).repeat(MAX_TEXT_LENGTH - tag.length) }
+    return tag + String.fromCharCode(1).repeat(length - tag.length)
   }
-  const expression: Inline = { kind: 'expression', expression: { cel: `"${'b'.repeat(MAX_EXPRESSION_LENGTH - 2)}"` } }
-  const message = [...Array.from({ length: MAX_INLINES - 1 }, (_, index) => literal(index)), expression]
+  const half = QR_BILL_MESSAGE_RULE.max / 2
+  const blanks = '\u00a0'.repeat(MAX_TEXT_LENGTH - half)
+  const expression = (index: number): Inline => ({ kind: 'expression', expression: { cel: `"${costly(index, MAX_EXPRESSION_LENGTH - 2)}"` } })
+  const message: readonly Inline[] = [
+    { kind: 'text', text: blanks + costly(0, half) },
+    ...Array.from({ length: MAX_INLINES - 2 }, (_, index) => expression(index + 1)),
+    { kind: 'text', text: costly(MAX_INLINES - 1, half) + blanks },
+  ]
   return withLanguage({ ...report, paymentPart: { ...part, message } })
 }
 

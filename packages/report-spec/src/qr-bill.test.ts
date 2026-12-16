@@ -7,6 +7,7 @@ import {
   checkQrBillAmount,
   checkQrBillReference,
   checkQrBillText,
+  checkQrBillTextAtLeast,
   QR_BILL_ADDRESS_RULES,
   QR_BILL_BILLING_RULE,
   QR_BILL_EXAMPLE,
@@ -204,6 +205,65 @@ describe('a text on the bill', () => {
     expect(accepted(checkQrBillText('', QR_BILL_ADDRESS_RULES.street))).toBe('')
   })
 
+  // SIX forbids filling an element with blanks (IG 4.1.3), and a blank in
+  // its words is a space (IG 3.5.3, "a blank (space)"): of the characters
+  // it allows (IG 4.1.1), a space and a no-break space print as nothing.
+  // Those two are dropped around a text, and its length is counted without
+  // them, as the code holds it. Nothing else is dropped: `trim()` would
+  // drop the engine's every white space besides -- a tab, a line break,
+  // U+3000, U+FEFF -- none of which SIX allows, from what a person wrote
+  // or the data gave, unseen, and by the Unicode version of whichever
+  // engine ran it, the editor's or the render's.
+  test('drops a space and a no-break space around it, and refuses any other white space there by its position', () => {
+    expect(accepted(checkQrBillText('\u00a0 Rue du Lac \u00a0', QR_BILL_ADDRESS_RULES.street))).toBe('Rue du Lac')
+    expect(accepted(checkQrBillText(`  ${'a'.repeat(140)}\u00a0 `, QR_BILL_MESSAGE_RULE))).toBe('a'.repeat(140))
+    expect(broken(checkQrBillText('\u00a0'.repeat(3), QR_BILL_ADDRESS_RULES.town))).toBe('is empty, and a QR-bill needs it')
+    const outside = 'is not written in the characters SIX allows (IG 4.1.1): character'
+    for (const blank of ['\t', '\n', '\v', '\f', '\r', '\u1680', '\u2000', '\u200a', '\u2028', '\u2029', '\u202f', '\u205f', '\u3000', '\ufeff']) {
+      const named = `U+${(blank.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, '0')}`
+      expect(broken(checkQrBillText(`${blank}Rue du Lac`, QR_BILL_ADDRESS_RULES.street)), named).toBe(`${outside} 1 is outside them`)
+      expect(broken(checkQrBillText(` Rue du Lac${blank}`, QR_BILL_ADDRESS_RULES.street)), named).toBe(`${outside} 12 is outside them`)
+    }
+  })
+
+  // A text that reads data holds at least what its literal runs write
+  // alone: a value only adds to them, and a character put anywhere never
+  // makes a text shorter once its blanks are dropped. Past its field's
+  // length on those alone, no data can make a bill of it, so it is refused
+  // where it is written, not by every render after. Its length is the one
+  // rule held: a value may yet begin billing information with its //, or
+  // make a country's two letters.
+  test('is refused on its literal runs alone where they already pass its length, counted without the blanks around them', () => {
+    expect(accepted(checkQrBillTextAtLeast(`  ${'a'.repeat(140)}\u00a0 `, QR_BILL_MESSAGE_RULE))).toBe('a'.repeat(140))
+    expect(broken(checkQrBillTextAtLeast('a'.repeat(141), QR_BILL_MESSAGE_RULE))).toBe(
+      'holds 141 characters in its literal runs alone, and a value read from data only adds to them; SIX allows at most 140',
+    )
+    expect(broken(checkQrBillTextAtLeast('CHE', QR_BILL_ADDRESS_RULES.country))).toBe(
+      'holds 3 characters in its literal runs alone, and a value read from data only adds to them; SIX allows at most 2',
+    )
+    expect(accepted(checkQrBillTextAtLeast('/10/10201409', QR_BILL_BILLING_RULE))).toBe('/10/10201409')
+    expect(accepted(checkQrBillTextAtLeast('C', QR_BILL_ADDRESS_RULES.country))).toBe('C')
+    expect(accepted(checkQrBillTextAtLeast('  ', QR_BILL_ADDRESS_RULES.name))).toBe('')
+  })
+
+  // The text a literal's runs make and the same runs beside a value that
+  // prints nothing are one text to the code, so the two are measured
+  // alike: were they counted apart, adding a run that reads data would
+  // let a text through that the validator refused, or refuse one it took.
+  test('is measured at least as it is measured whole', () => {
+    const texts = ['a'.repeat(140), `  ${'a'.repeat(140)}  `, `\u00a0${'a'.repeat(140)}`, 'a'.repeat(141), ` ${'a'.repeat(70)} ${'b'.repeat(70)} `, '']
+    for (const text of texts) {
+      const whole = checkQrBillText(text, QR_BILL_MESSAGE_RULE)
+      const least = checkQrBillTextAtLeast(text, QR_BILL_MESSAGE_RULE)
+      expect(least.ok, JSON.stringify(text.length)).toBe(whole.ok)
+      if (whole.ok) expect(accepted(least)).toBe(whole.value)
+      else
+        expect(broken(least)).toBe(
+          broken(whole)?.replace(/^is (\d+) characters long/, 'holds $1 characters in its literal runs alone, and a value read from data only adds to them'),
+        )
+    }
+  })
+
   // IG 4.1.1: Basic Latin, Latin-1, Latin Extended-A, Ș ș Ț ț and the euro
   // sign. A line break inside a field would end its line of the code early
   // and shift every line after it; an emoji is outside the set too. The
@@ -255,6 +315,11 @@ describe('a text on the bill', () => {
     expect(checkQrBillAdditionalInformation('a'.repeat(70), `//${'b'.repeat(68)}`)).toBeUndefined()
     expect(checkQrBillAdditionalInformation('a'.repeat(71), `//${'b'.repeat(68)}`)).toBe(
       'the message and the billing information are 141 characters long together; SIX allows at most 140',
+    )
+    // Where either reads data, what their literal runs hold together alone, which a value only adds to.
+    expect(checkQrBillAdditionalInformation('a'.repeat(70), `//${'b'.repeat(68)}`, { atLeast: true })).toBeUndefined()
+    expect(checkQrBillAdditionalInformation('a'.repeat(71), `//${'b'.repeat(68)}`, { atLeast: true })).toBe(
+      'the message and the billing information hold 141 characters together in their literal runs alone, and a value read from data only adds to them; SIX allows at most 140',
     )
   })
 })

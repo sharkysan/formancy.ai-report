@@ -194,14 +194,46 @@ export function checkEpcText(text: string, rule: EpcTextRule): PaymentCheck<stri
   return ok(text)
 }
 
+/**
+ * What a free text of the code whose runs read data holds at least:
+ * `literal`, the text its literal runs write with every other run printing
+ * nothing, counted in characters as `checkEpcText` counts a whole text. A
+ * text is not trimmed, so a value only adds characters, and literal runs
+ * past `rule`'s length alone are refused where they are written, as no
+ * data could make a code of them. Literal runs that are blank hold nothing
+ * at least: a value that leaves the text blank leaves an optional text's
+ * element unused (`epcBlank`), which no length binds. Its length is all
+ * that is held; the whole text is the render's to check.
+ */
+export function checkEpcTextAtLeast(literal: string, rule: EpcTextRule): PaymentCheck<string> {
+  if (epcBlank(literal)) return ok('')
+  const length = [...literal].length
+  if (length > rule.max) {
+    return no(`holds ${length} characters in its literal runs alone, and a value read from data only adds to them; the EPC allows at most ${rule.max}`)
+  }
+  return ok(literal)
+}
+
 /** The texts a code holds, by their names in its component, in the order its payload holds them. */
 export type EpcTextField = 'bic' | 'beneficiary' | 'iban' | 'reference' | 'text' | 'information'
 
-/** How a text of the code is held: what a refusal calls it, whether the code may leave its element unused, and the rule it is held to when it holds one. */
+/**
+ * How a text of the code is held: what a refusal calls it, whether the
+ * code may leave its element unused, the rule it is held to when it holds
+ * one, and, for a free text, what its literal runs alone are held to where
+ * one reads data (`checkEpcTextAtLeast`). The BIC, the IBAN and the
+ * reference are shapes, which a value may complete, and have none.
+ */
 export interface EpcTextFieldRule {
   readonly what: string
   readonly optional: boolean
   readonly check: (text: string) => PaymentCheck<string>
+  readonly atLeast?: (literal: string) => PaymentCheck<string>
+}
+
+/** A free text's two rules, the whole text's and its literal runs' alone, of one length. */
+function free(rule: EpcTextRule): Pick<EpcTextFieldRule, 'check' | 'atLeast'> {
+  return { check: (text) => checkEpcText(text, rule), atLeast: (literal) => checkEpcTextAtLeast(literal, rule) }
 }
 
 /**
@@ -213,11 +245,11 @@ export interface EpcTextFieldRule {
  */
 export const EPC_TEXT_FIELDS: { readonly [K in EpcTextField]: EpcTextFieldRule } = {
   bic: { what: 'the BIC', optional: true, check: checkEpcBic },
-  beneficiary: { what: "the beneficiary's name", optional: false, check: (text) => checkEpcText(text, EPC_BENEFICIARY_RULE) },
+  beneficiary: { what: "the beneficiary's name", optional: false, ...free(EPC_BENEFICIARY_RULE) },
   iban: { what: 'the IBAN', optional: false, check: checkEpcIban },
   reference: { what: 'the reference', optional: true, check: checkEpcReference },
-  text: { what: 'the text', optional: true, check: (text) => checkEpcText(text, EPC_TEXT_RULE) },
-  information: { what: 'the information', optional: true, check: (text) => checkEpcText(text, EPC_INFORMATION_RULE) },
+  text: { what: 'the text', optional: true, ...free(EPC_TEXT_RULE) },
+  information: { what: 'the information', optional: true, ...free(EPC_INFORMATION_RULE) },
 }
 
 /** Whether a text prints nothing a payer reads: empty, or white space alone. */

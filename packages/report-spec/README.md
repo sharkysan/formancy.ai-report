@@ -47,11 +47,14 @@ if (!outcome.valid) {
 - a payment part on a page other than A4 in portrait, or whose top margin
   reaches past the slip's top (`QR_BILL_TOP`, 544.25 pt), refused as
   `payment-part-page` on `/page` or `/page/margins/top`; and a text of its
-  QR-bill, written in literal runs, that SIX's rules refuse
+  QR-bill, written in literal runs, that SIX's rules refuse, or one that
+  reads data whose literal runs alone already pass its length or, with
+  the billing information, the 140 characters the two share
   (`invalid-qr-bill`);
 - an EPC QR code that the EPC's rules refuse where it is written
-  (`invalid-epc-qr-code`): a literal text that breaks its rule, a reference
-  and a text together, a BIC its IBAN does not go with or none where one is
+  (`invalid-epc-qr-code`): a literal text that breaks its rule, a name, a
+  text or information that reads data whose literal runs alone already
+  pass its length, a reference and a text together, a BIC its IBAN does not go with or none where one is
   needed, literal texts already past 331 bytes, or, with Austria's caption,
   a size in which no version prints the modules the PSA allows with a
   symbol as tall as the caption beside it;
@@ -112,9 +115,13 @@ and all of them part of the report's hash, in no order.
 
 A message names the field and the rule, and never quotes a payment code's
 text. It reports up to `MAX_ERRORS` errors and says when there were more.
-It checks structure, and what a payment code's literal texts say: whether
-an expression compiles, what a code's data resolves to, and whether the
-rendered output fits, are the runtime's and the renderer's questions.
+It checks structure, and what a payment code's literal texts say, and of
+a text that reads data the length its literal runs already hold, which no
+value can shorten
+([0096](../../docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)):
+whether an expression compiles, what a code's data resolves to, and
+whether the rendered output fits, are the runtime's and the renderer's
+questions.
 
 ## Several tables
 
@@ -213,9 +220,12 @@ qrBillPageBreak(page, 500) // the same rule, 500 pt a render measured above the 
 
 These are the rules of SIX's Swiss Implementation Guidelines for the
 QR-bill, version 2.3, and version 2.4's QR-IBAN and QR reference for CHF
-only. The validator applies them to a text no data can change; the runtime
-applies the same functions to what the data resolves a text to. A rule
-broken is said without the value. `qrBillPageBreak` is the page's rule:
+only. The validator applies them to a text no data can change, and to a
+text that reads data the length its literal runs already hold, measured
+as the whole text is; the runtime applies the same functions to what the
+data resolves a text to. Around a text, a space and a no-break space, SIX's
+blanks, are dropped, and any other white space there is refused by its
+position. A rule broken is said without the value. `qrBillPageBreak` is the page's rule:
 the validator passes the page alone, and the renderer, which reaches it
 through the runtime, adds the page header's height and the instruction to
 separate above the slip, so a header that reaches into the slip is
@@ -281,7 +291,10 @@ written as the PSA writes one: `EUR45`, `EUR184.6`. A free text holds no
 control character or line break, which would end its line of the code.
 No text is blank: `checkEpcField` refuses a blank name or IBAN as needed,
 and a blank optional text as the text left out, by `EPC_TEXT_FIELDS`, the
-one table of the code's texts the validator and the runtime read.
+one table of the code's texts the validator and the runtime read. A name,
+a text or information that reads data is refused where it is written once
+its literal runs alone pass its length, unless they are blank, which a
+value may leave unused.
 With the caption, `epcModule` and `epcCaptionBreak` hold the modules to
 15 to 20 mil and the symbol to at least the caption's length, 51.36 pt in
 Liberation Sans at 7 pt, since the caption stands beside it: the validator

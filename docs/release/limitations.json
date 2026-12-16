@@ -514,7 +514,7 @@
       ]
     },
     "0022": {
-      "reviewed": "sha256:7ba67017abafb16daed38f905a2c6b3afdfa0d308acf03ffeaef12f9310c4931",
+      "reviewed": "sha256:0e068f6eec9be33707a31e789cc714d8268f6af3e85b7ab8b77c5d5691f909b5",
       "limitations": [
         {
           "area": "format",
@@ -645,7 +645,7 @@
       ]
     },
     "0025": {
-      "reviewed": "sha256:ab0ab36d75e2998df9191546ee1a4d20f3bd6850c7009186d24642d1cd40e21f",
+      "reviewed": "sha256:d745787898d5a9cdce2cefaeb7a2bf3bd43fd4e2bb8ad8cce19c310669baa7bf",
       "limitations": [
         {
           "area": "format",
@@ -4520,6 +4520,31 @@
           "area": "editing",
           "says": "A change's step is held to the format, the compiler, the characters a report prints and `reachChanges`, and kept with any new warning: a step that stands can still be the wrong change, which only a person's review tells.",
           "heldBy": "packages/report-ai/src/change/proposal.test.ts"
+        }
+      ]
+    },
+    "0096": {
+      "reviewed": "sha256:4608484b8ec8a2d50d61d2ea43b16dcd827ee1da4411ef968f5c84afefc93b67",
+      "limitations": [
+        {
+          "area": "runtime",
+          "says": "A QR-bill's text read from data with a tab, a line ending, a byte-order mark or any white space but a space and a no-break space at either edge is refused by the render, naming the character's position, where before 0096 that character was dropped unseen; a host whose values carry such characters cleans them before it hands them over.",
+          "heldBy": "packages/report-runtime/src/lower-payment-part.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The editor holds a payment code's text that reads data to the length its literal runs alone hold, never to what its values add; a character SIX does not allow in those runs, billing information that does not begin with //, an account or a reference that reads data, and a value that takes a text past its length are still refused only when the report renders.",
+          "heldBy": "packages/report-spec/src/validate-payment-part.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A report whose QR-bill or EPC QR code text already passes its length in its literal runs alone, which no render could print, was valid before 0096 and is refused now: a session does not open it and Report's server does not save it until those words are shortened.",
+          "heldBy": "packages/report-spec/src/validate-epc-qr-code.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "The spaces and no-break spaces around a QR-bill's literal text are dropped from its code and its slip and bounded only as any run's text is, by MAX_TEXT_LENGTH, so a text may hold blanks a builder's field shows and no code prints.",
+          "heldBy": "packages/report-spec/src/qr-bill.test.ts"
         }
       ]
     }
