@@ -112,6 +112,18 @@
 //     front door in a new tab, an answer pasted, the review applied, French
 //     lacking no word, and undone, nothing sent, no window opened, no
 //     WebSocket and no connection hint (gate-translate.mjs, 0087);
+//   - in each builder, a change described in words on the invoice and its
+//     turn carried by hand: the request read back from the clipboard,
+//     holding the description and the title's words and none of the
+//     values of the invoice's data or its QR-bill, its account among
+//     them; an answer pasted whose step that sets the account is said
+//     among what a change never changes and offered as no row; the
+//     title's row accepted, the Preview's With the accepted changes and
+//     As it is each held by `verify` to the document resolved under
+//     Node, the switch holding its options inside its track, and the
+//     state measured as the journey's are; every row accepted, applied
+//     as one step and undone in one, nothing sent and no window opened
+//     (gate-change.mjs, 0095);
 //   - the page wears the released room: every variable the installed
 //     @formancy/themes/room.css sets, and its colour scheme, computed on
 //     the page as room.css gives it, at every pass (0034);
@@ -148,11 +160,12 @@ import { LAUNCH_OPTIONS } from '../../../scripts/browsers.mjs'
 import { headersFor } from '../../../scripts/demo-headers.mjs'
 import { demoBase, readDemoConfig } from '../../../scripts/demo.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
+import { changeChecks } from './gate-change.mjs'
 import { offeredPdf, rereadsOn } from './gate-download.mjs'
 import { downloadXmlChecks } from './gate-e-invoice.mjs'
 import { interactions } from './gate-interactions.mjs'
-import { audit, connectionHints, describeFocus, fontProblem, fromTheTop, listenForRefusals, measureWidth, paletteProblem, refusalsOf } from './gate-measure.mjs'
-import { app, cutControls, downloaded, drawnPages, passes, rulesOnThePaper } from './gate-page.mjs'
+import { audit, connectionHints, describeFocus, fontProblem, fromTheTop, listenForRefusals, paletteProblem, refusalsOf } from './gate-measure.mjs'
+import { app, downloaded, drawnPages, measured, passes, rulesOnThePaper } from './gate-page.mjs'
 import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
 import { gateRecorder } from './gate-results.mjs'
@@ -197,65 +210,6 @@ async function focusAfterEnter(page, pressed, expected) {
     if (Date.now() > deadline) return `the focus is on ${await describeFocus(page)}`
     await page.waitForTimeout(50)
   }
-}
-
-/**
- * The design view's note, which says the view is not the PDF, as the page
- * paints it: how much of its width an ancestor that scrolls cuts off. Null
- * when the design view is not shown (one pane at a time, below 48rem).
- */
-function noteCut(page) {
-  return page.evaluate(() => {
-    const note = document.querySelector("[data-report-part='canvas-note']")
-    if (note === null || note.getClientRects().length === 0) return null
-    const own = note.getBoundingClientRect()
-    let [left, right] = [own.left, own.right]
-    for (let ancestor = note.parentElement; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
-      if (getComputedStyle(ancestor).overflowX === 'visible') continue
-      const box = ancestor.getBoundingClientRect()
-      ;[left, right] = [Math.max(left, box.left), Math.min(right, box.right)]
-    }
-    return Math.max(0, Math.round(own.width - Math.max(0, right - left)))
-  })
-}
-
-/** The layout, the colours and the targets of the state the page is in, said under `state`. */
-async function measured(gate, page, state) {
-  const { check } = gate
-  const width = await measureWidth(page)
-  check(`${state}: no sideways scroll`, width.overflow > 0 ? `${String(width.overflow)}px of horizontal overflow` : null)
-  check(`${state}: nothing past either edge`, width.past.length === 0 ? null : width.past.join('; '))
-  // The pane scrolls the sheet, and the gate's edges count what it paints;
-  // a sentence it cuts is read by nobody, so it wraps to the pane instead.
-  const cut = await noteCut(page)
-  check(`${state}: the design view's note is not cut by its pane`, cut === null || cut === 0 ? null : `${String(cut)}px of it is cut off`)
-  // The Preview in a middle pane narrower than its tools scrolls to them
-  // (0029); one that clipped them would leave them out of a pointer's reach.
-  const controls = await cutControls(page)
-  check(
-    `${state}: no control of the Preview is cut off by a pane that does not scroll to it`,
-    controls.cut.length === 0 ? null : controls.cut.slice(0, 4).join('; '),
-  )
-  const { width: wide, height: high } = page.viewportSize() ?? { width: 0, height: 0 }
-  gate.measure({
-    name: `${state}, ${String(wide)} by ${String(high)}: controls of the Preview its pane scrolls to`,
-    value: controls.scrolled,
-    unit: `of ${String(controls.controls)} controls`,
-  })
-  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined))
-  const result = await audit(page)
-  gate.axe(result.axe)
-  check(`${state}: axe's default rules and target size find nothing`, result.violations.length === 0 ? null : result.violations.join('; '))
-  check(`${state}: contrast and target size measured, over something`, result.measured.length === 2 ? null : `only ${result.measured.join(', ') || 'nothing'}`)
-  check(
-    `${state}: the contrast of every text in view decided, but PDF.js's text over the PDF`,
-    result.undecided.length === 0 ? null : `undecided: ${result.undecided.join('; ')}`,
-  )
-  gate.measure({
-    name: `${state}: texts whose contrast axe could not decide because their pane had scrolled them out of view`,
-    value: result.hidden,
-    unit: 'texts',
-  })
 }
 
 /** The printed preview of a pictured starter, held to what its picture's page prints. */
@@ -440,6 +394,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
     }
     await interactions(gate, page, framework)
     await translateChecks(gate, page, framework)
+    await changeChecks(gate, page, framework, { measured })
     if (framework === 'React') await frameworkSwitch(gate, page)
   }
   await refusal(gate, page, {

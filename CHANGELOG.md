@@ -10,8 +10,21 @@ later.
 
 ## Unreleased
 
-**Both builders let a person describe a change in words, ask a model
-for it and review it step by step before it lands** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+**A person describes a change to a report in words, a model proposes it
+as report-core commands, and either builder shows each step for review
+beside the PDF it would print, before the steps the person accepted land
+as one undo step** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+A model's change is otherwise a list of commands nobody has read. Here
+each step is held in order to the registry, the validator and the
+compiler before anyone sees it, a step that changes whom a payment
+reaches or a signature is asked of is never offered, and a person
+accepts the rest row by row, seeing the report it would print, or
+applies none of it. The model is the one your application gives an
+editor, asked as for a language's missing words
+([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md));
+in the Studio a visitor carries its turn to a chat of their own
+([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+
 `@formancy/report-builder-react`'s `change.tsx` and
 `@formancy/report-builder-angular`'s `ReportChange` draw the editor's
 `change` at the top of the properties pane, above a model's
@@ -36,9 +49,9 @@ and the scenario model now waits while a change's run waits too; the
 start page's absence narrows to what is still absent, a problem
 explained with a fix in its place, in all four languages.
 
-**The Studio's Preview prints the report a change's accepted rows would
+The Studio's Preview prints the report a change's accepted rows would
 leave, first, said as not applied, with the report as it is one press
-away** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+away.
 While an editor holds a change a person described for review with a row
 accepted, the Preview offers *As it is* and *With the accepted changes*,
 shows the second first, and renders the one shown through the same
@@ -57,13 +70,34 @@ change's pages are never called the report as it is, nor a final
 render's a preview, a window that between Final and Preview predates the
 change; and once a change shown goes -- applied, discarded, or its last
 row left out -- the report as it stands is asked for at once, and an
-applied change is never said to be not applied. No builder draws the
-change's part yet, so a visitor to the Studio cannot ask for a change
-until one does.
+applied change is never said to be not applied.
 
-**`@formancy/report-builder-core` asks a model for a change a person
-describes in words and holds its answer for review step by step, though
-no builder draws it yet** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+The switch between the two, *As it is* and *With the accepted changes*,
+needs 287 pixels on one line, and its second option stood past its
+track wherever the Preview had less: 277 in a window 320 pixels wide,
+and 54 in the builder's middle at 769, both measured in Chromium on
+16 December 2026. The Studio's choice of a few is now never narrower
+than its widest option, which a pane scrolls to where its line is
+narrower still, as to the Preview's other tools
+([0029](docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)),
+and its track gives each option a row of its own where the line is too
+short for both, the builder switch in the bar included; a track of one
+row is the pill it was. The browser gate's `gate-change.mjs` carries a
+change by hand in each builder on the invoice: the request read back
+from the clipboard, holding the description and none of the values of
+the invoice's data or its QR-bill, its account among them; the step
+that sets the account said and offered as no row; each Download PDF,
+the change's and the report's as it is, held by the corpus's `verify`
+to the document resolved under Node; the switch's options inside its
+track, and the state measured at every width the journey takes, 320
+pixels among them; every row accepted, applied as one step and undone
+in one; and nothing sent and no window opened. The parity gate compares
+both builders' trees with a change's turn waiting, its review held, a
+step refused for the one it stands on, every step accepted and the
+steps applied, on every starter.
+
+`@formancy/report-builder-core` asks the model and holds the answer for
+review step by step.
 An editor given a model holds a description, `editChangeDescription`,
 and `editor.askChange()` asks report-ai's `askForChange` with it and what
 is selected. The state's new `change` says first every step that would
@@ -92,12 +126,11 @@ applying one would make the other stale, so each kind's Ask is busy
 while the other waits or is held. The model's wiring left `editor.ts`,
 which would otherwise have passed 600 lines, for `model-wiring.ts`, and
 the package exports `EditorModel` from there as before. The
-words are in the three catalogues. Neither builder draws the part, and
-the start page still says no builder asks for a change.
+words are in the three catalogues.
 
-**`@formancy/report-ai` asks a model for the commands of a change a person
-describes in words, and holds each step it answers in order before anyone
-sees it** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`@formancy/report-ai` asks a model for the commands of a change a person
+describes in words, and holds each step it answers in order before
+anyone sees it.
 `REQUEST_KINDS` is now the translation and the change. `askForChange(ask,
 report, description, selected?)` sends the person's words, what they
 selected, and the report's layout -- its components and columns with
@@ -139,13 +172,10 @@ change's own briefing, which Report's server now serves beside the
 translation's; a host whose server pins the briefing by its digest adds
 the change's. The relay's sentence of what leaves with a change's turn is
 written in three languages, beside the claims a test checks against the
-request. No builder asks for a change yet: the review is
-report-builder-core's, above, and the Preview of the accepted rows and
-the builders' part are still to come, and the start page says so.
+request.
 
-**`@formancy/report-core` says whether an edit changes whom a payment
-reaches or of whom a signature is asked**
-([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`@formancy/report-core` says whether an edit changes whom a payment
+reaches or of whom a signature is asked.
 `reachChanges(before, after)` compares the report an edit found with the
 report it left and names, by its part, its id or its role and never by a
 value, the payment part or the e-invoice's block where either changed at
@@ -221,12 +251,10 @@ escapes, which `@formancy/report-ai` now reads from there; and
 `REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
 page footer are left off, which `@formancy/report-runtime` hands on and
 the renderer now draws the regions by, so that report-core reads a
-component's pages by the renderer's own rule. It is the first part of changes described in words, which the
-owner accepted on 13 December 2026: a model's proposed change will
-refuse every step this names and say those steps first, the rule
-decided once, here, for every reader of a proposal. Nothing calls it
-yet, and nothing your application or an agent sends changes. What it
-does not name, and so what a reviewer of such a change still has to
+component's pages by the renderer's own rule. report-ai's proposal refuses every step
+it names and says those steps first, the rule decided once, here, for
+every reader of a proposal; nothing else your application or an agent
+applies is held to it. What it does not name, and so what a reviewer of such a change still has to
 look at: which of a role's places is which, a place to date put in or
 taken away beside a signature that prints on the same condition, and
 every caption, one naming a person among them; an account read from a

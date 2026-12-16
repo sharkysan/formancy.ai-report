@@ -1343,12 +1343,12 @@ From the README and the open release gates, and nothing more: the
 server's publication, jobs and artifacts, and its image published, on the
 server that answers who is asking (0046) and keeps a template's draft and
 its images today; fonts kept beside the images, a retention of a draft's
-older revisions, and a Save in both builders (0049); changes described in
-words, proposed by a model as commands and reviewed row by row, whose
-groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md))
-and whose first two parts, report-core's `reachChanges` and report-ai's
-request, reader and proposal, are built
-([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
+older revisions, and a Save in both builders (0049); a problem explained
+by a model with an expression that compiles in its place, a kind of
+request beside the translation and the change described in words, which
+is built and reviewed row by row beside the PDF it would print, on
+commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md),
+[0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
 a published PDF viewer; a consistent read from Formancy Data, which
 waits for Data's snapshot export; and, for the MCP server, a render
 check's PDF returned as a resource

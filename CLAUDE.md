@@ -917,7 +917,7 @@ alone where it is not offered, refused by its command or the validator,
 named by `reachChanges` against the report it is held against, written
 in a character `texts.ts` refuses, or giving a new error, and gives one
 batch against the report's hash; report-builder-core's editor asks for
-one, which no builder draws yet, and the recorded answers are
+one, which both builders draw, and the recorded answers are
 `fixtures/answers/change/`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 report-builder-core holds that proposal for a person's review, which
@@ -1425,7 +1425,17 @@ What holds this section:
   document resolved under Node, the Word file's refusal note held to the
   writer's sentence there, and undone, nothing sent
   (`gate-signing-place.mjs`,
-  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)), and
+  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)),
+  a change described in words on the invoice in each builder, its turn
+  carried by hand, the request read back from the clipboard holding none
+  of the values of its data or its QR-bill, its account among them, the
+  answer pasted, the step that sets the account offered as no row, a row
+  accepted, the Preview's *With the accepted changes* and *As it is* each
+  held by the corpus's `verify` to the document resolved under Node, the
+  switch's options inside its track at every pass, every row accepted,
+  applied as one step and undone in one, nothing sent and no window
+  opened (`gate-change.mjs`,
+  [0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)), and
   no request or connection hint to any origin but the built Studio's, its
   faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).

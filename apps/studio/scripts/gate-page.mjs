@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { drawingsOn, JOIN_GAP, readPdf } from '@formancy/report-corpus'
 import { SHIFTED_SIZE } from '@formancy/report-runtime'
+import { audit, measureWidth } from './gate-measure.mjs'
 
 export const app = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
@@ -410,4 +411,63 @@ export async function downloaded(bytes, number) {
   const head = new TextDecoder().decode(bytes.subarray(0, 5))
   const sheet = head === '%PDF-' ? (await readPdf(bytes)).pages[number - 1] : undefined
   return { head, drawings: sheet === undefined ? [] : drawingsOn(sheet) }
+}
+
+/**
+ * The design view's note, which says the view is not the PDF, as the page
+ * paints it: how much of its width an ancestor that scrolls cuts off. Null
+ * when the design view is not shown (one pane at a time, below 48rem).
+ */
+function noteCut(page) {
+  return page.evaluate(() => {
+    const note = document.querySelector("[data-report-part='canvas-note']")
+    if (note === null || note.getClientRects().length === 0) return null
+    const own = note.getBoundingClientRect()
+    let [left, right] = [own.left, own.right]
+    for (let ancestor = note.parentElement; ancestor !== null && ancestor !== document.documentElement; ancestor = ancestor.parentElement) {
+      if (getComputedStyle(ancestor).overflowX === 'visible') continue
+      const box = ancestor.getBoundingClientRect()
+      ;[left, right] = [Math.max(left, box.left), Math.min(right, box.right)]
+    }
+    return Math.max(0, Math.round(own.width - Math.max(0, right - left)))
+  })
+}
+
+/** The layout, the colours and the targets of the state the page is in, said under `state`. */
+export async function measured(gate, page, state) {
+  const { check } = gate
+  const width = await measureWidth(page)
+  check(`${state}: no sideways scroll`, width.overflow > 0 ? `${String(width.overflow)}px of horizontal overflow` : null)
+  check(`${state}: nothing past either edge`, width.past.length === 0 ? null : width.past.join('; '))
+  // The pane scrolls the sheet, and the gate's edges count what it paints;
+  // a sentence it cuts is read by nobody, so it wraps to the pane instead.
+  const cut = await noteCut(page)
+  check(`${state}: the design view's note is not cut by its pane`, cut === null || cut === 0 ? null : `${String(cut)}px of it is cut off`)
+  // The Preview in a middle pane narrower than its tools scrolls to them
+  // (0029); one that clipped them would leave them out of a pointer's reach.
+  const controls = await cutControls(page)
+  check(
+    `${state}: no control of the Preview is cut off by a pane that does not scroll to it`,
+    controls.cut.length === 0 ? null : controls.cut.slice(0, 4).join('; '),
+  )
+  const { width: wide, height: high } = page.viewportSize() ?? { width: 0, height: 0 }
+  gate.measure({
+    name: `${state}, ${String(wide)} by ${String(high)}: controls of the Preview its pane scrolls to`,
+    value: controls.scrolled,
+    unit: `of ${String(controls.controls)} controls`,
+  })
+  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined))
+  const result = await audit(page)
+  gate.axe(result.axe)
+  check(`${state}: axe's default rules and target size find nothing`, result.violations.length === 0 ? null : result.violations.join('; '))
+  check(`${state}: contrast and target size measured, over something`, result.measured.length === 2 ? null : `only ${result.measured.join(', ') || 'nothing'}`)
+  check(
+    `${state}: the contrast of every text in view decided, but PDF.js's text over the PDF`,
+    result.undecided.length === 0 ? null : `undecided: ${result.undecided.join('; ')}`,
+  )
+  gate.measure({
+    name: `${state}: texts whose contrast axe could not decide because their pane had scrolled them out of view`,
+    value: result.hidden,
+    unit: 'texts',
+  })
 }

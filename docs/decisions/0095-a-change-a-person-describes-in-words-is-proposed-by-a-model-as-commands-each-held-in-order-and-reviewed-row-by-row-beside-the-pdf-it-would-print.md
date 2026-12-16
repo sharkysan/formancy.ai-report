@@ -9,13 +9,12 @@
   a language's missing words first (0085 to 0087), the MCP server beside
   them (0088, 0089), then this, then a problem explained with a fix in
   its place; and committed before it was built. It is built in the six
-  pull requests *The build* plans, one after another: the first five,
-  report-core's `reachChanges`, report-ai's change,
-  report-builder-core's review, the Studio's Preview of a change and the
-  part both builders draw, are built, and the text below says what
-  the others are to build until each is; where building one showed the
-  plan wrong, the text says what was built, and *The build* lists each
-  correction. The owner's answer of 27 November
+  pull requests *The build* plans, one after another, and all six are
+  built: report-core's `reachChanges`, report-ai's change,
+  report-builder-core's review, the Studio's Preview of a change, the
+  part both builders draw, and the browser gate; where building one
+  showed the plan wrong, the text says what was built, and *The build*
+  lists each correction. The owner's answer of 27 November
   2026 that a QR-bill's message is never sent to a model stands, and this
   record does not reopen it. It adds a second kind to
   [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s
@@ -1033,10 +1032,96 @@
     | Angular's box named by nothing | fails | the Studio's `src/journey.test.tsx` |
     | Angular's refused toggle described by an id nothing holds | passes the journey | held by `src/scenarios.test.ts` |
 
-  Planned, for the pull request after it:
-  - **The PDF before and after, in Chromium.** The browser gate's
-    `gate-change.mjs` carries a turn by hand in each builder and holds
-    both renders on the paper.
+  - **The PDF before and after, in Chromium.** The Studio's browser
+    gate, `apps/studio/scripts/gate-change.mjs`, in each builder at
+    every pass of the journey -- 320 pixels with the web fonts and
+    without them, a phone, one pixel past each breakpoint, a laptop and
+    the builder beside the Preview -- on the invoice: the title selected
+    and a change described in the part's box; the turn arriving inside
+    the part with the keyboard on Copy; the clipboard read back, the
+    request box's text, the change's briefing first, holding the
+    description, the title selected and the title's words, and none of
+    the values of the invoice's data, its QR-bill's terms or the
+    defaults its parameters give, its account among what is looked for;
+    an answer pasted as a chat gives one, whose `setPaymentAccount` is
+    said among what a described change
+    never changes and offered as no row; the title's row accepted and
+    the other left out; *With the accepted changes* printed first, said
+    as not applied, and *As it is* one press away, each Download PDF
+    read back with PDF.js, its title and its terms at the sizes the
+    report shown gives them, the terms in the title's bold face or
+    another, and held by the corpus's `verify` above the bill's slip to
+    the document resolved under Node; the switch's options inside its
+    track, and the state measured as the journey measures its states,
+    the PDF's pages brought into sight and then the review; every row
+    then accepted and applied as one step, the box emptied, the switch
+    gone, the title larger and the terms in bold; one undo taking both
+    back, nothing left to undo; whatever a failure left stopped,
+    discarded or undone, and the change's part idle, no Stop, no Discard
+    and no turn or review in it; and nothing sent, no window opened, no
+    WebSocket and no connection hint. The parity gate,
+    `gate-parity.mjs`, on every starter in the first pass of each
+    layout, both builders' trees the same with a change of the text the
+    walk placed described and its turn waiting, the answer pasted and
+    held with what it never changes, its rows and its notes, the step
+    that stands on another accepted alone and refused, every step
+    accepted, and the steps applied.
+
+  Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
+  in the Chromium Playwright pins: each fault below put in alone, the
+  package it is in built again with the Studio, and `gate-change.mjs`
+  run alone through a scratch harness that serves the built Studio as
+  the browser gate serves it -- vite preview, under the demo's base and
+  headers -- and runs the checks in React and then in Angular at 320
+  pixels, and at 769 too for the stylesheet, with the journey's own
+  measure of a state, `gate-page.mjs`'s `measured`. The browser gate
+  takes no subset of its passes, and a whole run takes over half an
+  hour. Angular's notes ran through `gate-parity.mjs`'s walk alone, on
+  the invoice at 1441 pixels. Each file was restored from a backup and
+  compared byte for byte before the next. Every fault but one fails the
+  gate. A fetch with a query passes it, because nothing is sent: the
+  browser gate serves the Studio under the demo's headers,
+  `headersFor(served)` in `browser-test.mjs`, whose policy refuses every
+  connection, `connect-src 'none'`, which `scripts/demo.test.mjs`'s
+  "refuses every connection, form, frame, base, object and manifest"
+  fails without, so the page refuses the fetch before it is sent; the
+  image and the window, which the policy lets through, are the faults
+  that show the check sees what is sent. The Preview's two faults first
+  failed in React alone. The gate's cleanup found the change's Discard
+  by role, which a pane a narrow builder hides leaves out, so the
+  change stayed held and Angular's run stopped where it began. The
+  cleanup now finds what the part holds hidden too and brings the part
+  into sight, reported as a check of its own, and both builders fail
+  those faults. The review of the pull request found that the cleanup
+  left a run still asking as it was, since a run asking offers no
+  Discard, and that its check passed all the same, the Preview printing
+  the report as it stands: a throw put in right after Ask, against the
+  cleanup as first committed, left Stop and the turn in the part in
+  both builders, and Angular's run then stopped on a busy editor. The
+  cleanup now presses Stop first and holds the part idle. Its first
+  run against that fault stopped React's run and not Angular's, which
+  draws Stop a frame after Ask, so the cleanup reads the part once two
+  frames have passed, as the parity walk reads a tree (`frames`, now
+  `gate-steps.mjs`'s).
+
+    | Fault | Result | Fails in |
+    | --- | --- | --- |
+    | report-ai's request carrying the payment part | fails | both builders: the clipboard holds the account |
+    | React's part not saying what a described change never changes | fails | React: the step that sets the account said nowhere |
+    | the Preview showing the report as it is first, a change offered | fails | both builders: the Preview never says it prints the change |
+    | the Preview printing the session's report while the change is shown | fails | both builders: the change's Download PDF prints the title at its old size |
+    | a render of the change not said as not applied | fails | both builders: the Preview never says it prints the change |
+    | the Studio's `styles/controls.css` as it was before this pull request | fails | both builders, at 320 and at 769: *With the accepted changes* past its track, and *As it is* too at 769 |
+    | report-builder-core's Apply leaving the description in the box | fails | both builders: the box holds it |
+    | Apply landing each accepted step as an undo step of its own | fails | both builders: an undo leaves a step to undo |
+    | Apply landing only the first accepted step | fails | both builders: the terms printed at the body's size in another face |
+    | a fetch with a query while a change is held | passes | the policy refuses it in the page, and nothing is sent |
+    | an image asked for with a query while a change is held | fails | both builders: the GET named |
+    | a window opened while a change is held | fails | both builders: the window named |
+    | Angular's notes named as what a described change never changes | fails | `gate-parity.mjs`: React's list of notes against Angular's second list of what never changes, with the answer held, a step refused and every step accepted |
+    | a throw right after Ask, against the cleanup as first committed | fails the change, and the cleanup's check passes | both builders: Stop and the turn left in the part, and Angular's next click waiting on a busy editor |
+    | a throw right after Ask | fails the change alone | both builders: the run stopped, the part idle |
+    | a throw right after Ask, the cleanup's Stop taken out | fails | both builders: the part not idle, Stop and a turn in it |
 
 ## Context
 
@@ -1617,8 +1702,14 @@ hands the relay, the turn the change's part shows, in every language
   its QR-bill; an answer pasted with a step that enlarges the title and a
   `setPaymentAccount`; the latter said first as reaching and offered
   nowhere; the row accepted, the Preview *With the accepted changes*
-  printing the title larger on its paper and *As it is* as it was; applied
-  as one step and undone; and nothing sent.
+  printing the title larger on its paper and *As it is* as it was, each
+  Download PDF held by the corpus's `verify` above the bill's slip and
+  the switch's options inside its track at every width the journey
+  takes; every row then accepted, applied as one step and undone in
+  one; and nothing sent. The Studio's
+  choice of a few is never narrower than its widest option, and its
+  track gives each option a row of its own where its line is too short
+  for both (`styles/controls.css`).
 - **The start page** says "No changes described in words in the
   builders". Its guard fails the moment `REQUEST_KINDS` changes, so the
   pull request that adds the kind rewords its clause about what report-ai
@@ -2232,4 +2323,52 @@ fourth and the fifth side by side once the third has merged.
      check** with `structure-translation.ts`, which exports
      `relayProblems`, each part's turn checked inside that part.
 6. **The browser gate**: `gate-change.mjs` in each builder, the parity
-   gate's states, and the README, the changelog and the roadmap.
+   gate's states, and the README, the changelog and the roadmap. Built.
+   Building it corrected the plan, and the text above says what was
+   built:
+   - **The Preview's switch held its options inside its track**, which
+     it did not: *As it is* and *With the accepted changes* need 287
+     pixels on one line, and the second stood past the track wherever
+     the Preview had less -- 277 in a window 320 pixels wide, and 54 in
+     the builder's middle at 769, measured in Chromium on 16 December
+     2026 -- inside the window, where the journey's measure of its edges
+     never looked. The Studio's `.choice` is now never narrower than its
+     widest option, which a pane scrolls to where its line is narrower
+     still, as to the Preview's other tools (0029), and its `.segmented`
+     track wraps, each option a row of its own, filling it, its corners
+     its options' rounded out, so that a track of one row is the pill it
+     was; the bar's builder switch shares the rule. `gate-change.mjs`
+     holds each option's box, its radio's, inside the group's.
+   - **A bill's PDF is held by `verify` above its slip**, as the
+     renderer's own tests read one: the slip is drawn across the paper,
+     past the margins
+     ([0022](0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md)),
+     where the corpus's layout checks would call its words outside the
+     printable area, and it is proved by the checks of its own.
+   - **The request is held free of the invoice's defaults as it holds
+     them**: the gate looks for every default the invoice's parameters
+     give, read from the invoice when it runs, beside its data and its
+     QR-bill's terms, failing where its account is not among what it
+     looks for; report-ai's `src/change/request.test.ts` holds a default
+     withheld whatever a starter gives.
+   - **The parity walk describes its change before it asks for the
+     translation**, and applies it: an editor holds one run and one
+     review, so a change held would leave the translation's Ask busy.
+     It describes a change of the text it placed, by the id the request
+     names, so that every starter answers with two rows.
+   - **The journey's measure of a state moved into `gate-page.mjs`**,
+     with the design view's note it reads: `browser-test.mjs` stood at
+     the 600 lines a source file may have.
+   - **The PDF's pages are brought into sight before the change is
+     measured**: in the builder's middle at 769 pixels the Preview's
+     tools, the switch among them, stand its pages below the window,
+     and axe 4.14's contrast rule, finding PDF.js's text scrolled above
+     pages out of sight, stopped with an error and measured nothing,
+     which the measure's own check that contrast was measured over
+     something failed in the gate's first whole run.
+   - **Every row is accepted before Apply**, so that one undo taking
+     both steps back is what shows the change applied as one step; the
+     terms' size and face, the title's bold one or another, tell the
+     second step's PDF from the first's. A toggle's state is read once
+     the builder draws it, which Angular did after the click returned in
+     that first run.

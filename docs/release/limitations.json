@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:082d2fcd229b72f1b61d25433e8674791dc37b7527e5ed0bc1b990186afd5fe4",
+      "reviewed": "sha256:d8bb1bb8324423e8d07cd06f1d26e252f3e22ddc411905bf209b54c5b5823d93",
       "limitations": [
         {
           "area": "editing",
@@ -4471,6 +4471,10 @@
           "area": "builders",
           "says": "While a change is held with a row accepted, the Studio's Preview prints one report at a time, the change first and said as not applied: the report as it is is a press away and renders again, the two never side by side, and Download PDF and Download Word give the one shown under the starter's name. The choice is the Preview's, as Final is, so a Preview drawn again shows the change first.",
           "heldBy": "apps/studio/src/preview/change-preview.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The Studio's switch between the report as it is and with the accepted changes needs 287 pixels on one line: where the Preview's head has less, each option takes a row of its own, and in the builder's middle between both side panes, 54 pixels for it in a window 769 wide, it keeps its widest option's 213 pixels and stands past the head, which the pane scrolls sideways to, measured in Chromium on 16 December 2026."
         },
         {
           "area": "editing",
