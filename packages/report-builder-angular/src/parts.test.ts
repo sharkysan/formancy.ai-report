@@ -11,6 +11,7 @@
 import { TestBed } from '@angular/core/testing'
 import {
   BUILDER_SCENARIOS,
+  CHANGE_REPORT_ID,
   createReportEditor,
   EDITOR_PANELS,
   editorText,
@@ -166,6 +167,27 @@ async function relayHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+/**
+ * The hooks of the builder given a model (0095), a change described and
+ * the answer held of the scenario that ends with a review held: what a
+ * proposal never changes, the review with its Apply, a toggle refused and
+ * why, and the notes under it, which only a change's review draws.
+ */
+async function changeHooks(): Promise<Set<string | null>> {
+  TestBed.resetTestingModule()
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === CHANGE_REPORT_ID)
+  const script = scenario === undefined ? undefined : scenarioModel(scenario)
+  if (scenario === undefined || script === undefined) throw new Error('no scenario holds a change’s review as it ends')
+  const mounted = await mountBuilder(createReportEditor(sessionOver(scenario.report()), { model: script.model }))
+  mounted.editor.dispatch({ type: 'editChangeDescription', text: 'Set the note smaller.' })
+  expect(await mounted.editor.askChange()).toEqual({ ok: true })
+  // The note's step before the style it stands on: refused, and why drawn in its row.
+  expect(mounted.editor.dispatch({ type: 'acceptChange', key: 's2', accepted: true })).toMatchObject({ ok: false, code: 'refused' })
+  await mounted.settle()
+  const root = mounted.fixture.nativeElement as HTMLElement
+  return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
+}
+
 /** The data attributes of the root of a builder whose outline the person hid. */
 async function hiddenRoot(): Promise<string[]> {
   TestBed.resetTestingModule()
@@ -202,6 +224,9 @@ describe('the stylesheet’s hooks', () => {
     // A turn a person carries is drawn only while a run waits on a relay (0087).
     expect(rendered.has('relay')).toBe(false)
     for (const part of await relayHooks()) rendered.add(part)
+    // What never changes, a change's review, a refused toggle and the notes are drawn only while a change's review is held (0095).
+    expect(rendered.has('change-review')).toBe(false)
+    for (const part of await changeHooks()) rendered.add(part)
     expect(rendered).toEqual(new Set(REPORT_PARTS))
   })
 

@@ -1,0 +1,163 @@
+/**
+ * A change a person describes in words as the React builder draws it
+ * (0095): every name it gives -- the part's group and its live region, the
+ * box, the review's region, what never changes and the notes, each row's
+ * toggle and the word the toggle shows -- the catalogue's, in each
+ * language the editor speaks, and none of the builder's own; each row's
+ * step, summary, lines and warnings drawn in it; the part above the
+ * translation's and the form, what never changes before the rows and the
+ * notes after them; the turn of a relay drawn in it; a toggle's
+ * focus selecting the row's subject only where it has one; and nothing
+ * drawn for an editor given no model.
+ *
+ * The report and the model are those of the shared scenario that ends
+ * with a review held, so the words are those both builders' scenarios
+ * review. Found by role and accessible name, but for three reads of the
+ * DOM: the word a toggle shows, which its name holds and Testing Library
+ * cannot tell apart from it; a row's own lines, which are no element a
+ * role names apart from the row; and the order the parts stand in, which
+ * the accessibility tree does not say.
+ */
+import { BUILDER_SCENARIOS, CHANGE_REPORT_ID, editorText, EDITOR_LOCALES, scenarioModel } from '@formancy/report-builder-core'
+import type { BuilderScenario, ChangeReview } from '@formancy/report-builder-core'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import { mount } from './test-support.js'
+
+afterEach(cleanup)
+
+const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && candidate.report().id === CHANGE_REPORT_ID) as BuilderScenario
+
+/** A shared scenario whose model is a relay: its script hands the editor a relay of its own. */
+const relayed = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && 'relay' in candidate.model) as BuilderScenario
+
+/** What the scenario describes, as a person types it. */
+const DESCRIBED = 'Set the note smaller.'
+
+/** The builder over the scenario's report, given its model, the change described and asked for, its review drawn. */
+async function reviewing(locale: (typeof EDITOR_LOCALES)[number] = 'en') {
+  const t = editorText(locale)
+  const mounted = mount(scenario.report(), locale, undefined, undefined, scenarioModel(scenario))
+  await mounted.user.type(screen.getByRole('textbox', { name: t('change.describe') }), DESCRIBED)
+  await mounted.user.click(screen.getByRole('button', { name: t('change.ask') }))
+  const region = await screen.findByRole('region', { name: t('change.heading', { count: 3 }) })
+  return { ...mounted, t, region, review: mounted.editor.state().change?.review as ChangeReview }
+}
+
+describe('a described change, in React', () => {
+  // A word the builder wrote itself is one the Swiss German and Swiss
+  // French editors say in English, or not at all; the names are the
+  // catalogue's, read here from the catalogue and not from the state the
+  // builder draws, so a builder that drew the state's English would fail.
+  for (const locale of EDITOR_LOCALES) {
+    test(`${locale}: names the part, its box, its lists, its review and each toggle in the catalogue’s words`, async () => {
+      const { t, region, review } = await reviewing(locale)
+      const part = screen.getByRole('group', { name: t('change.label') })
+      expect(within(part).getByRole('status', { name: t('change.label') }).textContent).toBe(t('change.status.ready', { count: 3 }))
+      expect(within(part).getByRole('textbox', { name: t('change.describe') })).toBeTruthy()
+      expect(within(part).getByRole('list', { name: t('change.reachingLabel') })).toBeTruthy()
+      expect(within(part).getByRole('list', { name: t('change.notes') })).toBeTruthy()
+      for (const [at, row] of review.rows.entries()) {
+        const toggle = within(region).getByRole('button', {
+          name: t('change.acceptOne', { step: t('change.step', { n: at + 1 }), summary: row.summary }),
+          pressed: false,
+        })
+        expect(toggle.textContent).toBe(t('change.acceptRow'))
+      }
+    })
+  }
+
+  // A row says what its step does: its step's name, which every other
+  // sentence names it by, its summary, each property before and after,
+  // and the warnings it gives. A row drawn as its toggle alone would ask
+  // a person to accept what they cannot read.
+  test('draws each row’s step, summary, lines and warnings in the row', async () => {
+    const { region, review } = await reviewing()
+    const items = within(region)
+      .getAllByRole('listitem')
+      .filter((item) => item.parentElement?.parentElement === region)
+    expect(items).toHaveLength(review.rows.length)
+    for (const [at, row] of review.rows.entries()) {
+      const text = items[at]?.textContent ?? ''
+      for (const said of [row.step, row.summary, ...row.changes.map((line) => line.text), ...row.warnings]) expect(text).toContain(said)
+    }
+    expect(review.rows.some((row) => row.changes.length > 0) && review.rows.some((row) => row.warnings.length > 0)).toBe(true)
+  })
+
+  // What a change never changes is said before the rows, so that a person
+  // reads it before accepting any, and the notes after them, as the
+  // translation's are; the order is the DOM's, which no role says.
+  test('says what never changes before the rows, and the notes after them', async () => {
+    const { t, region } = await reviewing()
+    const part = screen.getByRole('group', { name: t('change.label') })
+    const reaching = within(part).getByRole('list', { name: t('change.reachingLabel') })
+    const notes = within(part).getByRole('list', { name: t('change.notes') })
+    expect(reaching.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(region.compareDocumentPosition(notes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // The part stands above the translation's and the form, so that a row's
+  // focus, which changes what is selected and so the form, moves nothing
+  // above the row; the order is the DOM's, which no role says.
+  test('stands above a model’s translation and the properties’ form', async () => {
+    const { t, editor } = await reviewing()
+    const part = screen.getByRole('group', { name: t('change.label') })
+    const translation = screen.getByRole('group', { name: t('translation.label') })
+    const form = screen.getByRole('form', { name: editor.state().properties.heading })
+    expect(part.compareDocumentPosition(translation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(part.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // Safari, and Firefox on macOS, focus no button a pointer clicks: a
+  // toggle that selected its subject on focus alone would show a person
+  // who clicks it nothing of it. A click with no focus before it selects,
+  // accepts, and keeps the keyboard on the toggle; a row whose subject the
+  // report does not hold yet selects nothing.
+  test('selects a row’s subject on a click that focuses nothing, and nothing for a row with none', async () => {
+    const { t, editor, review } = await reviewing()
+    const spacer = review.rows.find((row) => row.select !== null && 'id' in row.select && row.select.id === 'gap')
+    const style = review.rows.find((row) => row.select === null)
+    if (spacer === undefined || style === undefined) throw new Error('the review holds no row of the spacer and none without a subject')
+    const toggle = screen.getByRole('button', { name: spacer.toggle, pressed: false })
+    fireEvent.click(toggle)
+    expect(screen.getByRole('treeitem', { name: t('kind.spacer'), selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: spacer.toggle, pressed: true })).toBe(document.activeElement)
+    act(() => screen.getByRole('button', { name: style.toggle }).focus())
+    expect(editor.state().selection).toEqual({ id: 'gap' })
+  })
+
+  // The box shows what the editor holds, typed into as it is written: Ask
+  // asks once there are words, and is unavailable, and still there, while
+  // the box is blank.
+  test('holds what is typed into the box in the editor, Ask unavailable while it is blank', async () => {
+    const t = editorText('en')
+    const { editor, user } = mount(scenario.report(), 'en', undefined, undefined, scenarioModel(scenario))
+    const ask = screen.getByRole('button', { name: t('change.ask') })
+    expect(ask.getAttribute('aria-disabled')).toBe('true')
+    await user.type(screen.getByRole('textbox', { name: t('change.describe') }), 'Taller')
+    expect(editor.state().change?.description.value).toBe('Taller')
+    expect(ask.getAttribute('aria-disabled')).toBeNull()
+  })
+
+  // A relay's turn for a change is the change's, drawn inside its part,
+  // never the translation's, so that what a person carries stands by the
+  // words they wrote.
+  test('draws a change’s turn inside its part', async () => {
+    const t = editorText('en')
+    const { user } = mount(scenario.report(), 'en', undefined, undefined, scenarioModel(relayed))
+    await user.type(screen.getByRole('textbox', { name: t('change.describe') }), DESCRIBED)
+    await user.click(screen.getByRole('button', { name: t('change.ask') }))
+    const turn = await screen.findByRole('region', { name: t('relay.title') })
+    expect(within(screen.getByRole('group', { name: t('change.label') })).getByRole('region', { name: t('relay.title') })).toBe(turn)
+    expect(within(screen.getByRole('group', { name: t('translation.label') })).queryByRole('region', { name: t('relay.title') })).toBeNull()
+  })
+
+  // A host that gives no model gets a builder that draws nothing of one:
+  // a box that asks nobody is a promise the editor cannot keep.
+  test('draws nothing of it for an editor given no model', () => {
+    const t = editorText('en')
+    mount(scenario.report())
+    expect(screen.queryByRole('group', { name: t('change.label') })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: t('change.describe') })).toBeNull()
+  })
+})

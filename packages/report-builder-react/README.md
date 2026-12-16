@@ -121,6 +121,23 @@ keyboard goes where the outcome's `then` says, the pressed button of the
 run that holds the text now. A run bound to a value is a select, and is
 set whole.
 
+**A change described in words, reviewed step by step** ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+where the host gives the editor a model: at the top of the properties
+pane, above a model's translation, a group named by its label holds the
+box the change is described in, Ask, which calls `editor.askChange()`,
+Stop while the model is asked, the part's own live region, what a
+proposal never changes, a list said before the rows, the review -- a
+region named by its heading, a list of the rows, each its step, its
+summary, what it changes and its new warnings, with a toggle named by its
+step and its summary, `aria-pressed` as it is accepted and described by
+why it was refused, Accept all, Apply and Review again -- the notes under
+it and Discard. Its rows are a list, not a table, since a step has no
+column in common with another. A toggle's focus, and a click on it,
+select what the row changes where the report holds it already. Once the
+button the keyboard stood on there is gone, the keyboard goes to Apply,
+else an Ask that asks, else the box, which Apply clears for the next
+change; `change.tsx` draws what report-builder-core decides.
+
 **A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
 where the host gives the editor a model (`createReportEditor`'s `model`):
 at the top of the properties pane, above what is selected's own fields,
@@ -151,7 +168,8 @@ clipboard and tells the editor; refused, the request's text is selected.
 A turn the part has not drawn takes the keyboard to Copy; one found
 waiting, or drawn before another language hid it, leaves it where it
 was, by report-builder-core's `relayTurnArrived`; once an answer is checked the
-keyboard waits for the review's Apply or the next turn's Copy.
+keyboard waits for the review's Apply or the next turn's Copy. A
+described change's turn is drawn the same, inside its own part.
 `relay.tsx` draws what report-builder-core decides, and sends nothing
 anywhere.
 
@@ -306,6 +324,17 @@ jsdom with Testing Library and user-event:
   Discard, and an undo that takes the review's language, sending the
   keyboard to Ask and to the first field.
   The scenarios walk the review with a scripted model (0086).
+- **A described change**: `change.test.tsx` holds every name the part
+  gives -- its group, its live region, the box, its two lists, the
+  review's region, each row's toggle and the word it shows -- to the
+  catalogue's words in each language, read from the catalogue rather than
+  the state; each row's step, summary, lines and warnings drawn in it;
+  the part above the translation's and the form; a click that focuses
+  nothing selecting what a row changes, and nothing for a row whose
+  subject the report does not hold; the box held by the editor as it is
+  typed into, Ask unavailable while it is blank; a relay's turn drawn
+  inside the change's part; and nothing drawn without a model. The
+  scenarios walk the review with a scripted model (0095).
 - **A turn carried by hand**: `relay.test.tsx` holds every name the turn
   gives to the catalogue's words in each language, the chat's link and
   its `target` and `rel`; presses every Copy, the first turn's and a

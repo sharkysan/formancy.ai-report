@@ -324,12 +324,10 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       const { next, fell } = holding(held, keys)
       const refused = accepted === true ? next.refused.find((step) => step.key === key) : undefined
       if (refused !== undefined) {
-        lent.setLocal({ change: { ...held, unstood: new Map([...held.unstood, [key, refused.message]]) } })
-        return {
-          ok: false,
-          code: 'refused',
-          message: t('change.cannotStand', { step: t('change.step', { n: stepNumber(key) }), reason: refused.message }),
-        }
+        // Said in the editor's live region, as every refusal of the editor's is: the toggle stays as it was, and the row's sentence is no news.
+        const message = t('change.cannotStand', { step: t('change.step', { n: stepNumber(key) }), reason: refused.message })
+        lent.setLocal({ change: { ...held, unstood: new Map([...held.unstood, [key, refused.message]]) }, ...lent.announce(message) })
+        return { ok: false, code: 'refused', message }
       }
       lent.setLocal({ change: { ...held, held: next, unstood: NONE, fell } })
       return DONE

@@ -954,8 +954,12 @@ anyway, and `copyRelay` are actions; both builders draw it inside the
 part (`relay.tsx`, `relay.ts`), Copy writing the clipboard and a turn
 arriving taking the keyboard to it
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
-report-builder-core holds a change's answer for review too, which no
-builder draws yet: `editor.askChange()`, no action, runs `askForChange`
+report-builder-core holds a change's answer for review too, which both
+builders draw above the translation's part (`change.tsx`, `change.ts`),
+held to each other by `scenario-change.ts`'s scenarios, a refused toggle
+described by its sentence, which the live region says, and the keyboard
+going to Apply, an Ask that asks or the box: `editor.askChange()`, no
+action, runs `askForChange`
 with the description the editor holds, `editChangeDescription`, and
 what is selected; the state's `change` says first each step refused as
 reaching, or of the payment part's, the e-invoice's or their account's
@@ -1045,16 +1049,16 @@ status, which stops the build once the changelog names a later release;
 every card names the tests it rests on; every absence on the start page
 but one detail table and one level of grouping, which review holds, is
 held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `dist`,
-devDependencies no page imports (the absence of changes described in
-words in the builders to report-ai's `REQUEST_KINDS` being the
+devDependencies no page imports (the absence of a problem explained
+with a fix in its place to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
 packages beside report-ai that take it, the first calling its
 translation's run, its proposal and a stop, 0086, and a change's run,
-its proposal and its holder, neither builder naming `askChange`, 0095,
-and for the shared
-scenario that carries a turn by hand a relay and the request it shows,
-`createRelay` and `translationRequest`, 0087, the second its
+its proposal and its holder, each builder calling `askTranslation` and
+`askChange`, 0095, and for the shared
+scenarios that carry a turn by hand a relay and the request each shows,
+`createRelay`, `translationRequest` and `changeRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
 places, its briefing's digest, its reader and its proposal alone, 0088),
 and to the published packages' manifests

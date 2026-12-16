@@ -13,8 +13,8 @@
  * A scenario with a `model` makes it with the model `scenarioModel` gives
  * it, which answers each turn it is asked with the next of its answers and
  * holds a turn asked past them unanswered, and after each `do` waits until
- * no run waits, or one waits on a turn the model holds, so that Stop can be
- * pressed (0086); or, where the scenario's model is a relay, until no run
+ * no run waits, of a translation or a described change, or one waits on a
+ * turn the model holds, so that Stop can be pressed (0086, 0095); or, where the scenario's model is a relay, until no run
  * waits, or one waits on a turn a person is to carry, which the steps
  * carry by hand: the request read from its box, the answer pasted with
  * `fill` (0087). The clipboard is the browser gate's.
@@ -129,6 +129,6 @@ export interface BuilderScenario {
   readonly host?: ScenarioHost
   /** Where the scenario's editor keeps images a person adds: a store that keeps each, or one that refuses each; none when absent. */
   readonly store?: 'keeps' | 'refuses'
-  /** The model the scenario's editor asks for a language's missing words; none, and nothing of a model's translation drawn, when absent. */
+  /** The model the scenario's editor asks for a language's missing words and a described change; none, and nothing of either drawn, when absent. */
   readonly model?: ScenarioModel
 }

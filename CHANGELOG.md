@@ -10,6 +10,32 @@ later.
 
 ## Unreleased
 
+**Both builders let a person describe a change in words, ask a model
+for it and review it step by step before it lands** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`@formancy/report-builder-react`'s `change.tsx` and
+`@formancy/report-builder-angular`'s `ReportChange` draw the editor's
+`change` at the top of the properties pane, above a model's
+translation: the box the change is described in, Ask, Stop while the
+model is asked, the part's live region, what a described change never
+changes, said before the rows, the review -- a row a step, saying its
+summary, each property before and after and its new warnings, with a
+toggle named by its step and its summary -- Accept all, Apply, Review
+again, the notes and Discard. The rows are a list rather than the
+translation's table, since a step has no column in common with another.
+A toggle refused for a step it stands on is described by report-core's
+sentence, and the editor's live region now says it too: the row's
+sentence alone was news no screen reader heard. Once the button the
+keyboard stood on is gone the keyboard goes to Apply, an Ask that asks,
+or the box, which Apply empties for the next change, never the page. A
+relay's turn is drawn inside the part whose run waits on it, so the
+Angular builder's `ReportRelay` now takes its turn as `[reportRelay]`,
+which a host that arranges the parts itself never placed alone.
+`BUILDER_SCENARIOS` holds both builders to the same change, run by the
+core against the model and by each builder with axe in three languages,
+and the scenario model now waits while a change's run waits too; the
+start page's absence narrows to what is still absent, a problem
+explained with a fix in its place, in all four languages.
+
 **The Studio's Preview prints the report a change's accepted rows would
 leave, first, said as not applied, with the report as it is one press
 away** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

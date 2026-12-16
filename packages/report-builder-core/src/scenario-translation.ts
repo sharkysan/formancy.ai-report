@@ -105,11 +105,15 @@ export interface ScenarioScript {
   readonly model: EditorModel
   /**
    * Whether a run has come to where the next step may look: none waits,
-   * or one waits on a turn past the script's answers, which it never
+   * of either kind -- a translation or a described change (0095) -- or
+   * one waits on a turn past the script's answers, which it never
    * answers, so that Stop can be pressed.
    */
   settled(state: EditorState): boolean
 }
+
+/** The parts whose run waits now: a model's translation under the language edited, and a described change. */
+const waiting = (state: EditorState) => [state.translation, state.change].filter((part) => part?.busy === true)
 
 /**
  * The model `scenario`'s editor is made with, or undefined for a scenario
@@ -120,11 +124,11 @@ export interface ScenarioScript {
 export function scenarioModel(scenario: BuilderScenario): ScenarioScript | undefined {
   if (scenario.model === undefined) return undefined
   if ('relay' in scenario.model) {
-    // The steps carry its turn: the step after Ask looks once the turn waits for them.
+    // The steps carry its turn: the step after Ask looks once the turn waits for them, in the part whose run waits.
     const relay = createRelay<RequestKind>()
     return {
       model: { relay, chat: scenario.model.chat },
-      settled: (state) => state.translation?.busy !== true || state.translation.relay !== null,
+      settled: (state) => waiting(state).every((part) => part?.relay !== null),
     }
   }
   const { answers } = scenario.model
@@ -143,7 +147,7 @@ export function scenarioModel(scenario: BuilderScenario): ScenarioScript | undef
         return new Promise<string>(() => undefined)
       },
     },
-    settled: (state) => state.translation?.busy !== true || holding,
+    settled: (state) => waiting(state).length === 0 || holding,
   }
 }
 

@@ -65,6 +65,30 @@ export const REPORT_PARTS = [
   /** The sentence under a field at a word in a language besides the report's own: which language it writes, and where the word stands (0063). */
   'property-note',
   /**
+   * A change a person describes in words (0095), at the top of the
+   * properties pane, above a model's translation: a group named by the
+   * part's label, holding the box the change is described in, its Ask,
+   * its Stop, its own live region, what a proposal never changes, the
+   * review, the notes and its Discard.
+   */
+  'change',
+  /** The box the change is described in, which the keyboard goes to once a review it stood in is applied. */
+  'change-describe',
+  /** Ask, which the keyboard goes to once a run or a review it stood in ends with the description still there. */
+  'change-ask',
+  /** The part's own live region, named by the part's label. */
+  'change-status',
+  /** What a proposal never changes, said first, above the rows: a list named by the state, a sentence an item. */
+  'change-reaching',
+  /** The review: a region named by its heading, a list of its rows with a toggle each, Accept all, Apply and Review again. */
+  'change-review',
+  /** Why a row's toggle was refused, report-core's sentence, which describes the toggle. */
+  'change-refused',
+  /** Apply, which the keyboard goes to first once the button it stood on in the part is gone. */
+  'change-apply',
+  /** What the answer says outside its rows, a sentence an item. */
+  'change-notes',
+  /**
    * A model's translation of the language edited (0086), at the top of the
    * properties pane: a group named by the part's label, holding its Ask,
    * its Stop, its own live region, the review, the notes and its Discard.

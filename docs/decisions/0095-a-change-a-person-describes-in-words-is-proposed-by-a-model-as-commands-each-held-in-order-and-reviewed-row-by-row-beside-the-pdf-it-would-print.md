@@ -9,10 +9,10 @@
   a language's missing words first (0085 to 0087), the MCP server beside
   them (0088, 0089), then this, then a problem explained with a fix in
   its place; and committed before it was built. It is built in the six
-  pull requests *The build* plans, one after another: the first four,
+  pull requests *The build* plans, one after another: the first five,
   report-core's `reachChanges`, report-ai's change,
-  report-builder-core's review and the Studio's Preview of a change, are
-  built, and the text below says what
+  report-builder-core's review, the Studio's Preview of a change and the
+  part both builders draw, are built, and the text below says what
   the others are to build until each is; where building one showed the
   plan wrong, the text says what was built, and *The build* lists each
   correction. The owner's answer of 27 November
@@ -931,20 +931,112 @@
     | the report as it stands, once a change goes, waiting as an edit does | fails | `src/preview/change-preview.test.tsx` |
     | a render of a change said not applied once its review is gone | fails | `src/preview/change-preview.test.tsx` |
 
-  Planned, for the pull requests after it:
-  - **The builders' half.** `src/scenario-change.ts`'s scenarios, run by
-    the core against the model in three languages and by both builders
-    with axe over the end of each; each builder's `change.test`; the
-    Angular builder's `parts.test.ts`; `css.test.ts`; the Studio's
-    `parity.test.tsx` and `journey.test.tsx` with a change review held.
+  - **The builders' half.** report-builder-core's
+    `src/scenario-change.ts`, six scenarios in `BUILDER_SCENARIOS`, run
+    by the core's `src/scenarios.test.ts` against the model alone and by
+    each builder's `scenarios.test` with axe over the end of each, in
+    three languages: a change described and asked for, what it never
+    changes said, a row's focus selecting the spacer, three steps
+    accepted by Enter and by clicks and applied as one step, the editor
+    saying so, the keyboard in the emptied box, and undone; a toggle
+    refused for the step it stands on, said live and describing the
+    toggle, a step left out taking the one on it, and Discard, the
+    keyboard on Ask and the box keeping its words; a decline said, and a
+    run asked again, stopped and asking nothing more; a review made stale
+    by an edit, Apply refused, and an undo making it current; the turn
+    carried by hand, the request read from its box as report-ai's
+    `changeRequest` writes it with what was selected; and a review held
+    as the scenario ends, with what never changes, a step refused into
+    the notes, a refused toggle, what French would lack, Review again and
+    Discard. Each builder's `change.test`: every name the part gives the
+    catalogue's in each language; each row's step, summary, lines and
+    warnings in the row; what never changes before the rows and the
+    notes after them; the part above the translation's and the form; a
+    click that focuses nothing selecting what a row changes, and a row
+    whose subject the report does not hold selecting nothing; the box
+    held as it is typed, Ask unavailable while it is blank; a relay's
+    turn inside the change's part and not the translation's; nothing
+    without a model, and Angular's part placed by a host over one given
+    none drawing nothing. The Angular builder's `parts.test.ts` with a
+    review held and a toggle refused; `css.test.ts` over `change.css`;
+    `change-review.test.ts`, a refused toggle said in the editor's live
+    region; the Studio's `parity.test.tsx`, both trees the same at a
+    change described, its turn waiting, its answer pasted, its review
+    held, a step refused, every step accepted, the review stale,
+    reviewed again and applied, on every starter in three languages, and
+    `journey.test.tsx`, axe and a name on every control with the turn
+    waiting, the review held in each builder and a step refused.
+  - **The start page, narrowed.** `apps/pages/src/limits.test.ts` reads
+    report-ai's `REQUEST_KINDS`, the translation and the change, what
+    report-builder-core calls of report-ai, `changeRequest` among it,
+    and finds `askTranslation` and `askChange` called in each builder's
+    code, its comments taken out, so that "No problem explained with a
+    fix in its place" fails there when report-ai asks for another kind,
+    and its second sentence, that both builders ask for both, when a
+    builder's code no longer calls either. It reads calls, not what a
+    builder draws: Angular's parts call Ask in files of their own, which
+    a builder that drew no part would keep, so that each builder draws
+    both parts is held by the builders' own suites, their
+    `scenarios.test` and their parts' tests, and Angular's
+    `parts.test.ts`.
+  - **The builders, packed.** The install gate's
+    `scripts/install-fixture/structure-change.ts`, from each builder's
+    host: a change's review held, made stale and a toggle refused, and a
+    change's turn waiting through a relay, each drawn on a server and
+    held to report-builder-core's README.
+
+  Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
+  at the commit every suite passed whole: each fault below put in alone,
+  the suites it names run for it one at a time with one worker, the
+  builders' and the core's `scenarios.test` filtered to the change's
+  scenarios -- the Angular runner fails any filtered run on its own check
+  that every scenario ran, so its result is read from its failed cases --
+  and the Studio's suites against the builder rebuilt with the fault in
+  it, each file restored from a backup and compared byte for byte before
+  the next. Every fault but one fails a suite. React drawing no change
+  passed the start page's guard when first put in: it found `askChange`
+  in a comment that says what Ask calls, and reads each builder's calls
+  with its comments taken out since, which React's fault fails, its call
+  made where it draws the part. Angular drawing no change passes that
+  guard still, put in again after the review read it: `change.ts` calls
+  Ask in a file the builder no longer draws, as `translation.ts` would
+  for the translation, and the builder's own suites fail it. A refused
+  toggle described by an id nothing holds passes the journey, axe filing
+  a description that leads nowhere as incomplete; the scenarios'
+  `described` step holds it, which the faults that drop the description
+  fail.
+
+    | Fault | Result | Fails in |
+    | --- | --- | --- |
+    | a refused toggle said nowhere live | fails | report-builder-core's `src/change-review.test.ts`, `src/scenarios.test.ts` |
+    | the scenario model blind to a change's run | fails | report-builder-core's `src/scenarios.test.ts` |
+    | a hook the change's stylesheet selects that no builder renders | fails | report-builder-core's `src/css.test.ts` |
+    | React drawing no change | fails | `src/change.test.tsx`, `src/scenarios.test.tsx`, `apps/pages/src/limits.test.ts` |
+    | React's part drawn under the translation's | fails | `src/change.test.tsx` |
+    | React saying what never changes after the rows | fails | `src/change.test.tsx` |
+    | React's toggle focus selecting the report where the row names nothing | fails | `src/change.test.tsx` |
+    | React's refused toggle not described by why | fails | `src/scenarios.test.tsx` |
+    | React's change turn not drawn in its part | fails | `src/change.test.tsx`, `src/scenarios.test.tsx` |
+    | React's box not held by the editor | fails | `src/change.test.tsx` |
+    | React's keyboard on an Ask that asks nothing after Apply | fails | `src/scenarios.test.tsx` |
+    | React's keyboard dropped once a button of the change went | fails | `src/scenarios.test.tsx` |
+    | Angular drawing no change, `ReportChange` no longer imported and `change.ts` kept | fails | `src/change.test.ts`, `src/parts.test.ts`, `src/scenarios.test.ts`; `apps/pages/src/limits.test.ts` passes |
+    | Angular's Ask asking the editor nothing | fails | `src/change.test.ts`, `apps/pages/src/limits.test.ts` |
+    | Angular's change turn not handed to its relay | fails | `src/change.test.ts`, `src/scenarios.test.ts` |
+    | Angular's refused toggle not described by why | fails | `src/scenarios.test.ts` |
+    | Angular's refused sentence drawn without its hook | fails | `src/parts.test.ts` |
+    | Angular's toggle focus selecting the report where the row names nothing | fails | `src/change.test.ts` |
+    | Angular's keyboard on an Ask that asks nothing after Apply | fails | `src/scenarios.test.ts` |
+    | Angular's keyboard dropped once a button of the change went | fails | `src/scenarios.test.ts` |
+    | Angular saying what never changes after the rows | fails | `src/change.test.ts` |
+    | Angular's row drawn without its step | fails | the Studio's `src/parity.test.tsx` |
+    | Angular's box named by nothing | fails | the Studio's `src/journey.test.tsx` |
+    | Angular's refused toggle described by an id nothing holds | passes the journey | held by `src/scenarios.test.ts` |
+
+  Planned, for the pull request after it:
   - **The PDF before and after, in Chromium.** The browser gate's
     `gate-change.mjs` carries a turn by hand in each builder and holds
     both renders on the paper.
-  - **The start page, narrowed.** `apps/pages/src/limits.test.ts`, its
-    AI absence read again from what report-builder-core calls of
-    report-ai, and report-mcp's `PROMPTS` still the two it names.
-  - **The builders, packed.** The install gate's `structure-change.ts` in
-    each builder's host.
 
 ## Context
 
@@ -1398,7 +1490,8 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   every accepted row that no longer stands, and the status says which; a
   row that cannot stand without one left out is refused its toggle when
   it is pressed, in report-core's sentence, which names what it lacks,
-  and the row carries that sentence until what is accepted changes.
+  which the editor's live region says, and the row carries that sentence,
+  describing its toggle, until what is accepted changes.
 - **Outside the rows**, under them: each step refused for another reason,
   with its sentence, report-core's English in every editor language as in
   0086; and, where a row stands, what each declared language would lack
@@ -1426,7 +1519,10 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   other's refusal, and the relay's turn, followed for whichever run waits
   on it. An insert's or a move's place is named by the place chooser's
   own rule, `targets.ts`'s `placeLabel`. The builders draw the state and
-  move the focus.
+  move the focus: the rows a list, not the translation's table, a step
+  having no column in common with another, and the keyboard, once the
+  button it stood on is gone, on Apply, an Ask that asks, or the box,
+  which Apply empties for the next change.
 
 ### The PDF before and after
 
@@ -1526,10 +1622,10 @@ hands the relay, the turn the change's part shows, in every language
 - **The start page** says "No changes described in words in the
   builders". Its guard fails the moment `REQUEST_KINDS` changes, so the
   pull request that adds the kind rewords its clause about what report-ai
-  asks, the builders still drawing nothing; the one in which both builders
-  draw the part narrows the absence to what is then still absent, a
-  problem explained with a fix in its place, in German, French, Italian and
-  English. No card, page or README picture claims the feature before a
+  asks, the builders still drawing nothing; the fifth, in which both
+  builders draw the part, narrows the absence to what is then still
+  absent, a problem explained with a fix in its place, in German, French,
+  Italian and English. No card, page or README picture claims the feature before a
   release ships it.
 - **report-mcp gains nothing.** An agent is the model that writes
   commands: it already has `describe_commands`, `apply_commands` under an
@@ -2091,6 +2187,49 @@ fourth and the fifth side by side once the third has merged.
 5. **Both builders**: the part drawn in each, `scenario-change.ts` run by
    the core and by each builder with axe in three languages, the parity
    and journey tests, the install gate's `structure-change.ts`, and the
-   start page's absence narrowed.
+   start page's absence narrowed. Built. Building it corrected the plan,
+   and the text above says what was built:
+   - **A refused toggle is said in the editor's live region**, as every
+     refusal of the editor's is: the row's sentence alone, drawn where
+     the toggle stands, changed nothing a screen reader hears, since the
+     toggle's state does not change. report-builder-core's
+     `acceptChange` now announces it, found as the scenarios were
+     written, and the row's sentence describes the toggle
+     (`aria-describedby`).
+   - **The rows are a list, not the translation's table**: a step has no
+     column in common with another, only lines of its own, and the list
+     draws no number of its own, each row's step naming it as every
+     sentence about it does.
+   - **A toggle's focus selects only what the state names**: a row whose
+     subject the report does not hold yet, a style or a total, selects
+     nothing and leaves the selection where it was, where the
+     translation's toggle selects the report for a word it holds itself.
+   - **The keyboard after Apply goes to the box**, emptied for the next
+     change, and not to Ask, which the translation's Apply hands it to:
+     Ask asks nothing while the box is blank. The order is Apply, an Ask
+     that asks, and the box; after Stop and Discard it is Ask, the box
+     keeping its words.
+   - **A relay's turn is handed to it by the part it stands in**: the
+     Angular builder's `ReportRelay` read the translation's turn from the
+     root, and a change's would have been drawn in the translation's
+     part, so it takes the turn as `[reportRelay]`, which each part
+     passes; React's `Relay` took it as a prop already.
+   - **The scenario model waits for either kind's run**: its `settled`
+     read the translation's alone, so a builder's runner went on while a
+     change's run waited.
+   - **The scenarios read the change's request from report-ai's
+     `changeRequest`**, as the translation's read theirs from
+     `translationRequest`, so the start page's guard lists it among what
+     report-builder-core calls of report-ai; and the guard now finds
+     both `askTranslation` and `askChange` called in each builder's
+     code, its comments taken out, where it found `askChange` named in
+     neither: a name read with the comments, as first written, passed a
+     builder whose code no longer called it. It reads calls alone: that
+     each builder draws both parts is held by its own suites, since
+     Angular's parts call Ask in files a builder that drew neither would
+     keep.
+   - **The install gate's `structure-change.ts` shares the relay's
+     check** with `structure-translation.ts`, which exports
+     `relayProblems`, each part's turn checked inside that part.
 6. **The browser gate**: `gate-change.mjs` in each builder, the parity
    gate's states, and the README, the changelog and the roadmap.

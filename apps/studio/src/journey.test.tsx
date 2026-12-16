@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
-import type { ImageStore, KeptImage, OutlineNode, TranslationState } from '@formancy/report-builder-core'
+import type { ChangeState, ImageStore, KeptImage, OutlineNode, TranslationState } from '@formancy/report-builder-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -30,7 +30,9 @@ import type { Workspace } from './workspace.js'
  * across the steps rather than inside one is checked at each of them.
  * And, apart from the walk, a model's turn carried by hand and its
  * translation held for review, in both builders, through the relay the
- * Studio gives each starter's editor (0086, 0087).
+ * Studio gives each starter's editor (0086, 0087); and a change described
+ * in words, its turn carried by hand and its review held, in both
+ * builders, a step of it refused (0095).
  *
  * The preview is the real pipeline -- the runtime, and the renderer's
  * browser entry, pdfmake's browser build with its virtual-file Roboto --
@@ -564,6 +566,73 @@ describe('the journey', () => {
     const { workspace: opened, user, images: kept } = mount()
     await walk(user, opened, () => Promise.resolve(), kept)
     expect(asked.filter((url) => new URL(url).origin !== location.origin)).toEqual([])
+  })
+})
+
+describe('a described change, in the Studio', () => {
+  // A change's part holds a box, its turn, what it never changes, a review
+  // whose rows are lists, toggles, a refusal describing one, and live
+  // regions: a box left unnamed, a list named like another, or a part
+  // drawn outside every landmark is one a screen reader cannot work
+  // through. The turn waiting, the review held in each builder, and a step
+  // refused in the second, for the step it stands on, each state audited
+  // as the journey's are (0095). That the refusal describes its toggle is
+  // the scenarios' `described` step's: axe files a description that leads
+  // nowhere as incomplete, and nothing here reads one.
+  test('carried by hand and held for review, a step refused, passes axe and names every control, in both builders', async () => {
+    const served = new DOMParser().parseFromString(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8'), 'text/html')
+    document.documentElement.lang = served.documentElement.lang
+    document.title = served.title
+    const listed = studioStarters(starters)
+    const kept = studioImages(images)
+    workspace = createWorkspace(listed, { images: kept.store })
+    const root = document.body.appendChild(document.createElement('div'))
+    root.id = 'root'
+    render(<Studio starters={listed} workspace={workspace} images={kept.resolve} />, { container: root })
+    const user = userEvent.setup()
+    const findings: Record<string, string[]> = {}
+    const record = async (state: string): Promise<void> => {
+      findings[state] = [...(await violations()).map((rule) => `${rule.id}: ${rule.nodes.join(' | ')}`), ...(await page()), ...unnamed()]
+    }
+    const invoice = workspace.open('invoice').editor
+    const change = (): ChangeState => invoice.state().change as ChangeState
+
+    // The invoice's editor drawn, its title in its field: the Preview it prints is the walk's to hold, not this test's.
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Starter' }), 'invoice')
+    await waitFor(() =>
+      expect(within(editor()).getByRole<HTMLInputElement>('textbox', { name: words('field.title') }).value).toBe(invoice.state().document.title),
+    )
+    const part = within(editor()).getByRole('group', { name: words('change.label') })
+    await user.type(within(part).getByRole('textbox', { name: words('change.describe') }), 'Set the sender smaller.')
+    await user.click(within(part).getByRole('button', { name: words('change.ask') }))
+    const carried = await within(part).findByRole('region', { name: words('relay.title') })
+    await record('Invoice, a described change’s turn waiting to be carried, in React')
+    // A style declared, the sender given it, which stands on the first, and the account every payment code shares, which no described change may set.
+    const steps = [
+      { command: 'putStyle', args: ['small', { size: 9 }] },
+      { command: 'updateComponent', args: ['sender', 'text', { style: 'small' }] },
+      { command: 'setPaymentAccount', args: ['CH44 3199 9123 0008 8901 2'] },
+    ]
+    await user.type(
+      within(carried).getByRole('textbox', { name: words('relay.answer') }),
+      `Here it is:\n\n\`\`\`json\n${JSON.stringify({ steps })}\n\`\`\``.replace(/[{[]/g, (opening) => opening.repeat(2)),
+    )
+    await user.click(within(carried).getByRole('button', { name: words('relay.check') }))
+    await waitFor(() => expect(change().review).not.toBeNull())
+    const heading = change().review?.heading ?? ''
+    await within(editor()).findByRole('region', { name: heading })
+    expect(within(part).getByRole('list', { name: words('change.reachingLabel') })).toBeTruthy()
+    await record('Invoice, a described change held for review, in React')
+    await show(user, 'Angular')
+    const review = await within(editor()).findByRole('region', { name: heading })
+    await record('Invoice, a described change held for review, in Angular')
+    const [, standing] = change().review?.rows ?? []
+    await user.click(within(review).getByRole('button', { name: standing?.toggle ?? 'no row', pressed: false }))
+    await waitFor(() => expect(change().review?.rows[1]?.refused).not.toBeNull())
+    await record('Invoice, a step refused, the one it stands on left out, in Angular')
+
+    expect(Object.keys(findings)).toHaveLength(4)
+    expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
   })
 })
 

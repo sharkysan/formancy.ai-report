@@ -27,9 +27,18 @@
  * state, and Discard; the
  * keyboard staying on a button of the part as its words change, and
  * going, once the button it stood on is gone, to Apply, else Ask, else
- * the language switch, else the first field. After each step the driver
- * waits for the scenario's model, as a framework's runner does (0086).
- * Where the model is a relay, its turn inside the part while it waits: a
+ * the language switch, else the first field. Above it, a described change
+ * (0095): a group named by its label holding the box the change is
+ * described in, whose `fill` hands the editor the words, Ask, which calls
+ * `askChange`, Stop, its own status, what a proposal never changes and the
+ * notes, each a list named by the state, the review -- a region named by
+ * its heading, a toggle a row, whose focus, or click, selects the row's
+ * subject where it has one and which is described by why it was refused,
+ * Accept all, Apply and Review again -- and Discard; the keyboard going,
+ * once the button it stood on there is gone, to Apply, else an Ask that
+ * asks, else the box. After each step the driver waits for the scenario's
+ * model, as a framework's runner does (0086). Where the model is a relay,
+ * its turn inside the part whose run waits on it: a
  * region named by its heading, the request box, Copy -- pressed, the
  * clipboard taking what it copies -- the chat's link, the answer box,
  * whose `fill` hands the editor what was pasted, Check this answer and Use
@@ -51,6 +60,7 @@ import { createReportEditor } from './editor.js'
 import type { ReportEditor } from './editor.js'
 import { actionForKey } from './keys.js'
 import type { EditorState, HideablePanel, OutlineNode, Selection } from './model.js'
+import type { ChangeState } from './model-change.js'
 import type { TranslationRelay, TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import type { PropertyGroup } from './model-properties.js'
@@ -138,52 +148,96 @@ const shown = (state: EditorState, panel: HideablePanel): boolean => !state.hidd
 /** A model's translation as the properties draw it, at their top: none without a model, or while they are hidden (0086). */
 const partOf = (state: EditorState): TranslationState | null => (shown(state, 'properties') ? state.translation : null)
 
+/** A described change as the properties draw it, above a model's translation: none without a model, or while they are hidden (0095). */
+const changeOf = (state: EditorState): ChangeState | null => (shown(state, 'properties') ? state.change : null)
+
 /**
- * A button of a model's translation: which of them it is, which a builder
- * keeps the keyboard on as its words change -- Ask, Stop, a row's toggle
- * by its key, Accept all, Apply, Review again, Discard -- its name, and
- * what pressing it does: Ask has no action, and calls `askTranslation`.
- * A toggle's focus selects where its row's word stands.
+ * A button of a model's part: which part it stands in, and which of them
+ * it is, which a builder keeps the keyboard on as its words change -- Ask,
+ * Stop, a row's toggle by its key, Accept all, Apply, Review again,
+ * Discard, and a turn's buttons -- its name, and what pressing it does:
+ * Ask has no action, and calls `askTranslation` or `askChange`. A toggle's
+ * focus selects what its row is about: where a word stands, or a step's
+ * subject, where it has one.
  */
 interface PartButton {
+  readonly part: 'translation' | 'change'
   readonly slot: string
   readonly name: string
   readonly action?: EditorAction
-  readonly target?: Selection | null
+  readonly select?: EditorAction | null
   readonly pressed?: boolean
+  /** Why the row's toggle was refused, which describes it. */
+  readonly refused?: string | null
 }
 
-/** The part's buttons, in the order a builder draws them. */
-function partButtons(state: EditorState): PartButton[] {
-  const part = partOf(state)
+/** The turn's buttons, in the part `part` whose run waits on it. */
+function relayButtons(part: 'translation' | 'change', relay: TranslationRelay | null): PartButton[] {
+  if (relay === null) return []
+  // Copy, as a builder presses it: the clipboard takes the text, and the editor is told so.
+  const found: PartButton[] = [{ part, slot: 'copy', name: relay.copy.label, action: { type: 'copyRelay', text: relay.copy.text, copied: true } }]
+  if (relay.copyAll !== null)
+    found.push({ part, slot: 'copyAll', name: relay.copyAll.label, action: { type: 'copyRelay', text: relay.copyAll.text, copied: true } })
+  found.push({ part, slot: 'check', name: relay.check.label, action: { type: 'answerRelay' } })
+  if (relay.anyway !== null) found.push({ part, slot: 'anyway', name: relay.anyway.label, action: { type: 'answerRelay', anyway: true } })
+  return found
+}
+
+/** A described change's buttons, in the order a builder draws them (0095). */
+function changeButtons(state: EditorState): PartButton[] {
+  const part = changeOf(state)
   if (part === null) return []
-  const found: PartButton[] = []
-  if (part.ask !== null) found.push({ slot: 'ask', name: part.ask.label })
-  if (part.busy) found.push({ slot: 'stop', name: part.stop, action: { type: 'stopTranslation' } })
-  const { relay } = part
-  if (relay !== null) {
-    // Copy, as a builder presses it: the clipboard takes the text, and the editor is told so.
-    found.push({ slot: 'copy', name: relay.copy.label, action: { type: 'copyRelay', text: relay.copy.text, copied: true } })
-    if (relay.copyAll !== null)
-      found.push({ slot: 'copyAll', name: relay.copyAll.label, action: { type: 'copyRelay', text: relay.copyAll.text, copied: true } })
-    found.push({ slot: 'check', name: relay.check.label, action: { type: 'answerRelay' } })
-    if (relay.anyway !== null) found.push({ slot: 'anyway', name: relay.anyway.label, action: { type: 'answerRelay', anyway: true } })
-  }
+  const found: PartButton[] = [{ part: 'change', slot: 'ask', name: part.ask.label }]
+  if (part.busy) found.push({ part: 'change', slot: 'stop', name: part.stop, action: { type: 'stopChange' } })
+  found.push(...relayButtons('change', part.relay))
   const { review } = part
   if (review !== null) {
     for (const row of review.rows)
       found.push({
+        part: 'change',
+        slot: `row ${row.key}`,
+        name: row.toggle,
+        action: { type: 'acceptChange', key: row.key, accepted: !row.accepted },
+        select: row.select,
+        pressed: row.accepted,
+        refused: row.refused,
+      })
+    found.push({ part: 'change', slot: 'acceptAll', name: review.acceptAll.label, action: { type: 'acceptAllChanges' } })
+    found.push({ part: 'change', slot: 'apply', name: review.apply.label, action: { type: 'applyChange' } })
+    if (review.reviewAgain !== null) found.push({ part: 'change', slot: 'reviewAgain', name: review.reviewAgain.label, action: { type: 'reviewChangeAgain' } })
+  }
+  if (part.discard !== null) found.push({ part: 'change', slot: 'discard', name: part.discard.label, action: { type: 'discardChange' } })
+  return found
+}
+
+/** What selecting `target` dispatches: a component or a column, or nothing, the report's own, for the title. */
+const selectOf = (target: Selection | null): EditorAction => (target === null ? { type: 'select', id: null } : { type: 'select', ...target })
+
+/** The buttons of both of a model's parts, a described change's first, which stands above, in the order a builder draws them. */
+function partButtons(state: EditorState): PartButton[] {
+  const found = changeButtons(state)
+  const part = partOf(state)
+  if (part === null) return found
+  if (part.ask !== null) found.push({ part: 'translation', slot: 'ask', name: part.ask.label })
+  if (part.busy) found.push({ part: 'translation', slot: 'stop', name: part.stop, action: { type: 'stopTranslation' } })
+  found.push(...relayButtons('translation', part.relay))
+  const { review } = part
+  if (review !== null) {
+    for (const row of review.rows)
+      found.push({
+        part: 'translation',
         slot: `row ${row.key}`,
         name: row.toggle,
         action: { type: 'acceptTranslation', key: row.key, accepted: !row.accepted },
-        target: row.target,
+        select: selectOf(row.target),
         pressed: row.accepted,
       })
-    found.push({ slot: 'acceptAll', name: review.acceptAll.label, action: { type: 'acceptAllTranslations' } })
-    found.push({ slot: 'apply', name: review.apply.label, action: { type: 'applyTranslation' } })
-    if (review.reviewAgain !== null) found.push({ slot: 'reviewAgain', name: review.reviewAgain.label, action: { type: 'reviewTranslationAgain' } })
+    found.push({ part: 'translation', slot: 'acceptAll', name: review.acceptAll.label, action: { type: 'acceptAllTranslations' } })
+    found.push({ part: 'translation', slot: 'apply', name: review.apply.label, action: { type: 'applyTranslation' } })
+    if (review.reviewAgain !== null)
+      found.push({ part: 'translation', slot: 'reviewAgain', name: review.reviewAgain.label, action: { type: 'reviewTranslationAgain' } })
   }
-  if (part.discard !== null) found.push({ slot: 'discard', name: part.discard.label, action: { type: 'discardTranslation' } })
+  if (part.discard !== null) found.push({ part: 'translation', slot: 'discard', name: part.discard.label, action: { type: 'discardTranslation' } })
   return found
 }
 
@@ -234,8 +288,8 @@ function relayText(relay: TranslationRelay): string {
     .join(' ')
 }
 
-/** The turn a person is to carry, as the properties draw it: none while they are hidden. */
-const relayOf = (state: EditorState): TranslationRelay | null => partOf(state)?.relay ?? null
+/** The turn a person is to carry, as the properties draw it, in the part whose run waits on it: none while they are hidden. */
+const relayOf = (state: EditorState): TranslationRelay | null => changeOf(state)?.relay ?? partOf(state)?.relay ?? null
 
 /** A box of the turn: the request's, read-only, or the answer's, by its label. */
 function relayBox(state: EditorState, query: ScenarioQuery): { readonly label: string; readonly value: string } | undefined {
@@ -244,8 +298,39 @@ function relayBox(state: EditorState, query: ScenarioQuery): { readonly label: s
   return [relay.request, relay.answer].find((box) => box.label === query.name)
 }
 
-/** What selecting `target` dispatches: a component or a column, or nothing, the report's own, for the title. */
-const selectOf = (target: Selection | null): EditorAction => (target === null ? { type: 'select', id: null } : { type: 'select', ...target })
+/** The box a change is described in, by its label, while the part is drawn (0095). */
+function describeBox(state: EditorState, query: ScenarioQuery): { readonly label: string; readonly value: string } | undefined {
+  const box = changeOf(state)?.description
+  return box !== undefined && query.role === 'textbox' && box.label === query.name ? box : undefined
+}
+
+/** Everything a described change says, as its group's text content holds it: its box's label, its buttons, its status, its turn, its lists and its rows. */
+function changeText(part: ChangeState): string {
+  const { review } = part
+  const rows =
+    review === null
+      ? []
+      : [
+          review.heading,
+          ...review.rows.flatMap((row) => [row.step, row.summary, ...row.changes.map((line) => line.text), ...row.warnings, review.accept, row.refused ?? '']),
+          review.acceptAll.label,
+          review.apply.label,
+          review.reviewAgain?.label,
+        ]
+  return [
+    part.description.label,
+    part.ask.label,
+    part.busy ? part.stop : undefined,
+    part.status,
+    ...(part.relay === null ? [] : [relayText(part.relay)]),
+    ...part.reaching,
+    ...rows,
+    ...part.notes,
+    part.discard?.label,
+  ]
+    .filter((said) => said !== undefined && said !== '')
+    .join(' ')
+}
 
 /** Every button the state shows, by name, and what activating it dispatches. */
 function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | undefined> {
@@ -284,6 +369,8 @@ function statusText(t: EditorText, state: EditorState, name: string): string | u
     return !shown(state, 'diagnostics') ? undefined : state.diagnostics.length === 0 ? name : `${name} ${state.diagnostics.length}`
   const part = partOf(state)
   if (part !== null && name === part.label) return part.status
+  const change = changeOf(state)
+  if (change !== null && name === change.label) return change.status
   const relay = relayOf(state)
   if (relay !== null && name === relay.heading) return relay.status
   return name === '' ? state.status.text : undefined
@@ -329,7 +416,7 @@ class Driver {
   get focused(): { readonly role: string; readonly name: string } | null {
     const slot = this.onPart
     if (slot !== null) {
-      const button = partButtons(this.state).find((candidate) => candidate.slot === slot)
+      const button = partButtons(this.state).find((candidate) => `${candidate.part} ${candidate.slot}` === slot)
       return button === undefined ? this.where : { role: 'button', name: button.name }
     }
     const on = this.onGroup
@@ -346,25 +433,38 @@ class Driver {
   /** The keyboard on the part's `button`. */
   private onPartButton(button: PartButton): void {
     this.focused = { role: 'button', name: button.name }
-    this.onPart = button.slot
+    this.onPart = `${button.part} ${button.slot}`
   }
 
-  /** The keyboard on the part's `button`, as a focus or a click puts it there: a row's toggle selects where its word stands first. */
+  /** The keyboard on the part's `button`, as a focus or a click puts it there: a row's toggle selects what its row is about first, where it says. */
   private focusPart(button: PartButton): void {
-    if (button.target !== undefined) this.dispatch(selectOf(button.target), button.name)
+    if (button.select !== undefined && button.select !== null) this.dispatch(button.select, button.name)
     this.onPartButton(button)
   }
 
   /**
    * Where the keyboard goes once the part's button it stood on is gone --
-   * pressed, or a run that ended taking Stop away: Apply, else Ask, else
-   * the language switch, else the first field; never the page (0086).
+   * pressed, or a run that ended taking Stop away. In a model's
+   * translation: Apply, else Ask, else the language switch, else the first
+   * field (0086). In a described change: Apply, else Ask where it asks,
+   * the description still there, else the box the change is described in
+   * (0095). Never the page.
    */
   private followPart(): void {
     const slot = this.onPart
     const buttons = partButtons(this.state)
-    if (slot === null || buttons.some((button) => button.slot === slot)) return
-    const next = buttons.find((button) => button.slot === 'apply') ?? buttons.find((button) => button.slot === 'ask')
+    if (slot === null || buttons.some((button) => `${button.part} ${button.slot}` === slot)) return
+    const part = slot.split(' ')[0]
+    const own = buttons.filter((button) => button.part === part)
+    const apply = own.find((button) => button.slot === 'apply')
+    if (part === 'change') {
+      if (apply !== undefined) return this.onPartButton(apply)
+      const ask = own.find((button) => button.slot === 'ask')
+      if (ask !== undefined && changeOf(this.state)?.ask.available === true) return this.onPartButton(ask)
+      this.focused = { role: 'textbox', name: changeOf(this.state)?.description.label ?? '' }
+      return
+    }
+    const next = apply ?? own.find((button) => button.slot === 'ask')
     if (next !== undefined) return this.onPartButton(next)
     if (this.state.languages.declared.length > 1) this.focused = { role: 'combobox', name: this.t('language.label') }
     else this.focusFirstField()
@@ -467,7 +567,7 @@ class Driver {
       this.focusPart(part)
       if (part.action !== undefined) return this.dispatch(part.action, part.name)
       // Ask takes time and is no action: the step waits for the model once it is pressed.
-      void this.editor.askTranslation()
+      void (part.part === 'change' ? this.editor.askChange() : this.editor.askTranslation())
       return undefined
     }
     const shown = buttons(this.t, this.state)
@@ -541,6 +641,9 @@ class Driver {
     // Copy, by which turn of how many it is and what to do with it.
     const relay = relayOf(this.state)
     if (query.role === 'button' && relay !== null && relay.copy.label === query.name) return `${relay.attempt} ${relay.guide}`
+    // A change's row's toggle, by why it was refused (0095).
+    const row = query.role === 'button' ? changeButtons(this.state).find((button) => button.name === query.name && button.refused !== undefined) : undefined
+    if (row !== undefined) return row.refused ?? ''
     if (query.role !== 'img') {
       const { error, note } = this.field(query)
       return [error, note].filter((said) => said !== undefined).join(' ')
@@ -557,6 +660,8 @@ class Driver {
     if (query.role === 'status') return statusText(this.t, this.state, query.name)
     const part = partOf(this.state)
     if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
+    const change = changeOf(this.state)
+    if (query.role === 'group' && change !== null && change.label === query.name) return changeText(change)
     const relay = relayOf(this.state)
     if (query.role === 'region' && relay !== null && relay.heading === query.name) return relayText(relay)
     const notes = this.notesOf(query)
@@ -564,10 +669,23 @@ class Driver {
     throw new Error(`no text read of the ${query.role} ${query.name}`)
   }
 
-  /** The notes beside a model's rows, a list named by the state, drawn while there are any: what its text holds, or undefined where it is not drawn. */
+  /**
+   * A list of a model's part, named by the state, drawn while it holds any
+   * sentence: the notes beside a translation's rows or a change's, or what
+   * a change never changes. What its text holds, or undefined where it is
+   * not drawn.
+   */
   private notesOf(query: ScenarioQuery): string | undefined {
+    if (query.role !== 'list') return undefined
     const part = partOf(this.state)
-    return query.role === 'list' && part !== null && part.notes.length > 0 && part.notesLabel === query.name ? part.notes.join(' ') : undefined
+    const change = changeOf(this.state)
+    const lists = [
+      { label: part?.notesLabel, items: part?.notes ?? [] },
+      { label: change?.notesLabel, items: change?.notes ?? [] },
+      { label: change?.reachingLabel, items: change?.reaching ?? [] },
+    ]
+    const found = lists.find((list) => list.items.length > 0 && list.label === query.name)
+    return found?.items.join(' ')
   }
 
   private field(query: ScenarioQuery) {
@@ -589,15 +707,22 @@ class Driver {
         return (
           (shown(state, 'outline') && state.outline.some((region) => region.label === query.name)) ||
           (shown(state, 'properties') && propertyGroups(state).some((group) => group.label === query.name)) ||
-          partOf(state)?.label === query.name
+          partOf(state)?.label === query.name ||
+          changeOf(state)?.label === query.name
         )
       case 'region':
-        return query.name === this.middle() || partOf(state)?.review?.heading === query.name || relayOf(state)?.heading === query.name
+        return (
+          query.name === this.middle() ||
+          partOf(state)?.review?.heading === query.name ||
+          changeOf(state)?.review?.heading === query.name ||
+          relayOf(state)?.heading === query.name
+        )
       case 'link':
         return relayOf(state)?.chat?.label === query.name
       case 'textbox':
         return (
           relayBox(state, query) !== undefined ||
+          describeBox(state, query) !== undefined ||
           (shown(state, 'properties') && state.properties.fields.some((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role))
         )
       case 'img':
@@ -675,6 +800,7 @@ class Driver {
         // The answer box hands the editor what was pasted into it, as it is typed; a field commits as it is left.
         const box = relayBox(this.state, step)
         if (box !== undefined && box === relayOf(this.state)?.answer) this.editor.dispatch({ type: 'editRelayAnswer', text: step.text })
+        else if (describeBox(this.state, step) !== undefined) this.editor.dispatch({ type: 'editChangeDescription', text: step.text })
         else this.editor.dispatch({ type: 'setProperty', key: this.field(step).key, value: step.text })
         return
       }
@@ -725,7 +851,7 @@ class Driver {
         return void expect(this.present(expectation)).toBe(true)
       case 'value': {
         if (this.switcher(expectation)) return void expect(this.state.languages.edited).toBe(expectation.value)
-        const box = relayBox(this.state, expectation)
+        const box = relayBox(this.state, expectation) ?? describeBox(this.state, expectation)
         if (box !== undefined) return void expect(box.value).toBe(expectation.value)
         return void expect(this.field(expectation).value).toBe(expectation.value)
       }

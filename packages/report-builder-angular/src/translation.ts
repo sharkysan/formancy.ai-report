@@ -49,7 +49,7 @@ import { ReportEditorRoot } from './root'
         <button type="button" (click)="act({ type: 'stopTranslation' })">{{ shown.stop }}</button>
       }
       <p role="status" data-report-part="translation-status" [attr.aria-label]="shown.label">{{ shown.status }}</p>
-      <section reportRelay></section>
+      <section [reportRelay]="shown.relay"></section>
       @if (shown.review; as review) {
         <section data-report-part="translation-review" [attr.aria-label]="review.heading">
           <span aria-hidden="true">{{ review.heading }}</span>

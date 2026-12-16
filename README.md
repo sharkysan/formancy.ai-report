@@ -94,7 +94,7 @@ from six countries are in [What the starters print](./docs/starters.md).
 > ([0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)),
 > and for the commands of a change a person describes in words, each
 > held in order and none that changes whom a payment reaches or a
-> signature is asked of, which no builder asks for yet
+> signature is asked of, which both builders ask for
 > ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
 > and asks a coding agent the same through report-mcp, whose answer it
 > reads by the same reader
