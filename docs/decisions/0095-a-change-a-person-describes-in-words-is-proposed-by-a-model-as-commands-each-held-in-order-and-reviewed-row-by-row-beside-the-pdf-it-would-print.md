@@ -1041,9 +1041,10 @@
     the part with the keyboard on Copy; the clipboard read back, the
     request box's text, the change's briefing first, holding the
     description, the title selected and the title's words, and none of
-    the values of the invoice's data or its QR-bill's terms, its account
-    among what is looked for; an answer pasted as a chat gives one,
-    whose `setPaymentAccount` is said among what a described change
+    the values of the invoice's data, its QR-bill's terms or the
+    defaults its parameters give, its account among what is looked for;
+    an answer pasted as a chat gives one, whose `setPaymentAccount` is
+    said among what a described change
     never changes and offered as no row; the title's row accepted and
     the other left out; *With the accepted changes* printed first, said
     as not applied, and *As it is* one press away, each Download PDF
@@ -1055,10 +1056,11 @@
     the PDF's pages brought into sight and then the review; every row
     then accepted and applied as one step, the box emptied, the switch
     gone, the title larger and the terms in bold; one undo taking both
-    back, nothing left to undo; whatever a failure left discarded or
-    undone; and nothing sent, no window opened, no WebSocket and no
-    connection hint. The parity gate, `gate-parity.mjs`, on every
-    starter in the first pass of each
+    back, nothing left to undo; whatever a failure left stopped,
+    discarded or undone, and the change's part idle, no Stop, no Discard
+    and no turn or review in it; and nothing sent, no window opened, no
+    WebSocket and no connection hint. The parity gate,
+    `gate-parity.mjs`, on every starter in the first pass of each
     layout, both builders' trees the same with a change of the text the
     walk placed described and its turn waiting, the answer pasted and
     held with what it never changes, its rows and its notes, the step
@@ -1078,14 +1080,29 @@
   the invoice at 1441 pixels. Each file was restored from a backup and
   compared byte for byte before the next. Every fault but one fails the
   gate. A fetch with a query passes it, because nothing is sent: the
-  Studio's policy, `connect-src 'none'`, refuses it in the page, so the
+  browser gate serves the Studio under the demo's headers,
+  `headersFor(served)` in `browser-test.mjs`, whose policy refuses every
+  connection, `connect-src 'none'`, which `scripts/demo.test.mjs`'s
+  "refuses every connection, form, frame, base, object and manifest"
+  fails without, so the page refuses the fetch before it is sent; the
   image and the window, which the policy lets through, are the faults
   that show the check sees what is sent. The Preview's two faults first
   failed in React alone. The gate's cleanup found the change's Discard
   by role, which a pane a narrow builder hides leaves out, so the
   change stayed held and Angular's run stopped where it began. The
-  cleanup now finds it hidden too and brings its part into sight,
-  reported as a check of its own, and both builders fail those faults.
+  cleanup now finds what the part holds hidden too and brings the part
+  into sight, reported as a check of its own, and both builders fail
+  those faults. The review of the pull request found that the cleanup
+  left a run still asking as it was, since a run asking offers no
+  Discard, and that its check passed all the same, the Preview printing
+  the report as it stands: a throw put in right after Ask, against the
+  cleanup as first committed, left Stop and the turn in the part in
+  both builders, and Angular's run then stopped on a busy editor. The
+  cleanup now presses Stop first and holds the part idle. Its first
+  run against that fault stopped React's run and not Angular's, which
+  draws Stop a frame after Ask, so the cleanup reads the part once two
+  frames have passed, as the parity walk reads a tree (`frames`, now
+  `gate-steps.mjs`'s).
 
     | Fault | Result | Fails in |
     | --- | --- | --- |
@@ -1102,6 +1119,9 @@
     | an image asked for with a query while a change is held | fails | both builders: the GET named |
     | a window opened while a change is held | fails | both builders: the window named |
     | Angular's notes named as what a described change never changes | fails | `gate-parity.mjs`: React's list of notes against Angular's second list of what never changes, with the answer held, a step refused and every step accepted |
+    | a throw right after Ask, against the cleanup as first committed | fails the change, and the cleanup's check passes | both builders: Stop and the turn left in the part, and Angular's next click waiting on a busy editor |
+    | a throw right after Ask | fails the change alone | both builders: the run stopped, the part idle |
+    | a throw right after Ask, the cleanup's Stop taken out | fails | both builders: the part not idle, Stop and a turn in it |
 
 ## Context
 
@@ -2325,11 +2345,12 @@ fourth and the fifth side by side once the third has merged.
      ([0022](0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md)),
      where the corpus's layout checks would call its words outside the
      printable area, and it is proved by the checks of its own.
-   - **No starter gives a parameter a default**, so the browser cannot
-     look for one in the request: report-ai's `src/change/request.test.ts`
-     holds a default withheld, and the gate looks for the invoice's data
-     and its QR-bill's terms, failing where its account is not among
-     what it looks for.
+   - **The request is held free of the invoice's defaults as it holds
+     them**: the gate looks for every default the invoice's parameters
+     give, read from the invoice when it runs, beside its data and its
+     QR-bill's terms, failing where its account is not among what it
+     looks for; report-ai's `src/change/request.test.ts` holds a default
+     withheld whatever a starter gives.
    - **The parity walk describes its change before it asks for the
      translation**, and applies it: an editor holds one run and one
      review, so a change held would leave the translation's Ask busy.

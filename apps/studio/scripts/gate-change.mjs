@@ -12,31 +12,32 @@
 // part with the keyboard on Copy; Copy pressed and the clipboard read
 // back, the request box's text, the change's briefing first, holding the
 // description, the title selected and the title's words, and none of the
-// values of the invoice's data or the terms of its QR-bill, its account
-// among them -- no starter gives a parameter a default, which report-ai's
-// own tests hold the request to withhold; an answer pasted as a chat
-// gives one, in a code block after a sentence, with a step that enlarges
-// the title's style, one that sets the payment terms in the report's
-// bold and a `setPaymentAccount`, the last said first among what a
-// described change never changes and offered as no row; the title's row
-// accepted, the other left out; the Preview then printing *With the
-// accepted changes*, said as not applied, and *As it is* one press away,
-// each Download PDF read back with PDF.js, its title and its terms at the
-// sizes the report shown gives them, the terms in the title's bold face
-// or another, and held by the corpus's `verify` to the document resolved
-// under Node of that report, above its slip, as the renderer's own tests
-// read a bill's pages; the switch holding both its
-// options inside its track, and the state measured with the review in
-// sight and the Preview in sight -- at every pass, so at 320 pixels too
-// -- as the journey measures its states; every row then accepted and
-// applied as one step, the box emptied and the switch gone, the Preview
-// printing the title larger and the terms in bold; and one undo taking
-// both back, nothing left to undo. From the first step to the last,
-// nothing sent: no request by the page, or by a window it opened, but to
-// `blob:` and `data:` addresses and GETs, without a query, of the files
-// the build wrote, no window opened, no WebSocket, and no connection
-// hint. Everything is undone, so the journey goes on from the invoice as
-// it was.
+// values of the invoice's data, the terms of its QR-bill, its account
+// among them, or any default its parameters give, as the invoice holds
+// them when the gate runs, report-ai's own tests holding a default
+// withheld; an answer pasted as a chat gives one, in a code block after a
+// sentence, with a step that enlarges the title's style, one that sets the
+// payment terms in the report's bold and a `setPaymentAccount`, the last
+// said first among what a described change never changes and offered as
+// no row; the title's row accepted, the other left out; the Preview then
+// printing *With the accepted changes*, said as not applied, and *As it
+// is* one press away, each Download PDF read back with PDF.js, its title
+// and its terms at the sizes the report shown gives them, the terms in
+// the title's bold face or another, and held by the corpus's `verify` to
+// the document resolved under Node of that report, above its slip, as the
+// renderer's own tests read a bill's pages; the switch holding both its
+// options inside its track, and the state measured with the PDF's pages
+// brought into sight and with the review in sight -- at every pass, so at
+// 320 pixels too -- as the journey measures its states; every row then
+// accepted and applied as one step, the box emptied and the switch gone,
+// the Preview printing the title larger and the terms in bold; and one
+// undo taking both back, nothing left to undo. From the first step to the
+// last, nothing sent: no request by the page, or by a window it opened,
+// but to `blob:` and `data:` addresses and GETs, without a query, of the
+// files the build wrote, no window opened, no WebSocket, and no
+// connection hint. Whatever a failure left is stopped, discarded or
+// undone, and the change's part held idle, so the journey goes on from
+// the invoice as it was.
 //
 // The clipboard is granted to the Studio's own origin alone, as a browser
 // grants it to the site a visitor is on. Found by role and accessible
@@ -56,7 +57,7 @@ import { reportWords, walkComponents } from '@formancy/report-spec'
 import { downloadAddress, offeredPdf } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
 import { connectionHints, describeFocus } from './gate-measure.mjs'
-import { editorOf, images, open, present, previewInView, previewOf, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
+import { editorOf, frames, images, open, present, previewInView, previewOf, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
 
 const INVOICE = STARTERS.find((starter) => starter.id === 'invoice')
 /** The invoice's title: its component, the words it prints, and its style's size. */
@@ -131,16 +132,18 @@ function textRuns(value, into = new Set()) {
 const ACCOUNT = INVOICE === undefined ? undefined : [...textRuns(INVOICE.report.paymentPart?.account)].join('')
 
 /**
- * The values a request must not carry: the invoice's data and the terms of
- * its QR-bill, its account among them, each long enough to be told from a
- * word, and none inside a word the invoice prints of its own outside the
- * bill -- its sender's line holds the creditor's name -- which the request
- * carries as that word, inside the description, or inside the briefing.
+ * The values a request must not carry: the invoice's data, the terms of its
+ * QR-bill, its account among them, and every default its parameters give,
+ * each long enough to be told from a word, and none inside a word the
+ * invoice prints of its own outside the bill -- its sender's line holds the
+ * creditor's name -- which the request carries as that word, inside the
+ * description, or inside the briefing.
  */
 function neverCarried() {
   const printed = reportWords(INVOICE.report).flatMap(({ path, text }) => (path.startsWith('/paymentPart') ? [] : [text]))
   const briefing = modelBriefing('change')
-  const values = [...stringsIn(INVOICE.data), ...textRuns(INVOICE.report.paymentPart)].map((text) => text.trim())
+  const defaults = (INVOICE.report.parameters ?? []).flatMap((parameter) => (typeof parameter.default === 'string' ? [parameter.default] : []))
+  const values = [...stringsIn(INVOICE.data), ...textRuns(INVOICE.report.paymentPart), ...defaults].map((text) => text.trim())
   return [...new Set(values)].filter(
     (text) => text.length >= 6 && !briefing.includes(text) && !DESCRIPTION.includes(text) && !printed.some((word) => word.includes(text)),
   )
@@ -291,6 +294,9 @@ export async function changeChecks(gate, page, framework, { measured }) {
   const preview = previewOf(page)
   const undo = editor.getByRole('toolbar', { name: said('toolbar.label'), exact: true }).getByRole('button', { name: said('action.undo'), exact: true })
   const part = editor.getByRole('group', { name: said('change.label'), exact: true })
+  // What the part holds, by role and name, found in a pane a narrow builder hides too.
+  const hiddenPart = editor.getByRole('group', { name: said('change.label'), exact: true, includeHidden: true })
+  const inPart = (role, name) => hiddenPart.getByRole(role, { ...(name === undefined ? {} : { name, exact: true }), includeHidden: true })
   const review = editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
   let applied = false
   try {
@@ -425,20 +431,31 @@ export async function changeChecks(gate, page, framework, { measured }) {
   } catch (error) {
     check(named('a described change carried by hand'), String(error?.message ?? error).split('\n')[0])
   } finally {
-    // Whatever was left, discarded or undone, so the journey goes on from the invoice as it was: a change still held
-    // is found in a pane a narrow builder hides too, and discarded from its part brought into sight.
-    const hidden = { exact: true, includeHidden: true }
-    const held = editor.getByRole('group', { name: said('change.label'), ...hidden }).getByRole('button', { name: said('change.discard'), ...hidden })
+    // Whatever was left stopped, discarded or undone, so the journey goes on from the invoice as it was: a run still
+    // asking stopped, then a change still held discarded, each found in a pane a narrow builder hides too and pressed
+    // in its part brought into sight, each read once the builder has drawn what came before; then the part idle,
+    // which the Preview printing says nothing of.
     const left = await outcome(
       (async () => {
-        if ((await held.count()) === 1)
-          await (await showing(editor, 'Properties', part.getByRole('button', { name: said('change.discard'), exact: true }))).click()
+        await frames(page)
+        for (const id of ['change.stop', 'change.discard']) {
+          if ((await inPart('button', said(id)).count()) === 0) continue
+          await (await showing(editor, 'Properties', part.getByRole('button', { name: said(id), exact: true }))).click()
+          await inPart('button', said(id)).waitFor({ state: 'detached', timeout: 15_000 })
+          await frames(page)
+        }
         if (applied && (await undo.getAttribute('aria-disabled')) !== 'true') await undo.click()
         await previewInView(page)
         await settled(page)
+        const still = [
+          ...((await inPart('button', said('change.stop')).count()) > 0 ? [`${said('change.stop')} offered`] : []),
+          ...((await inPart('button', said('change.discard')).count()) > 0 ? [`${said('change.discard')} offered`] : []),
+          ...((await inPart('region').count()) > 0 ? ['a turn to carry or a review in the part'] : []),
+        ]
+        if (still.length > 0) throw new Error(`the change's part is not idle: ${still.join(', ')}`)
       })(),
     )
-    check(named('whatever the change left discarded or undone, the Preview printing the invoice as it was'), left)
+    check(named('whatever the change left stopped, discarded or undone, its part idle and the Preview printing the invoice as it was'), left)
     for (const address of await connectionHints(page)) if (!address.startsWith(studio.href)) asked.push(`${address} (a hint)`)
     page.context().off('request', listen)
     page.context().off('page', opened)

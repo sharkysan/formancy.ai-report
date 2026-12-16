@@ -24,6 +24,13 @@ import { drawnPages } from './gate-page.mjs'
 /** How long a state may take to come: Playwright's default, which every wait of the gate runs under. */
 export const WITHIN = 30_000
 
+/**
+ * Two frames: what a stylesheet changed is laid out, and Chromium's tree
+ * follows it; and what an action left is drawn, which zoneless Angular
+ * draws a frame after it.
+ */
+export const frames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+
 /** The builder's own words, as its English editor says them: the gate finds what it draws by them. */
 export const said = editorText('en')
 

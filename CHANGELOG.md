@@ -75,10 +75,10 @@ applied change is never said to be not applied.
 The switch between the two, *As it is* and *With the accepted changes*,
 needs 287 pixels on one line, and its second option stood past its
 track wherever the Preview had less: 277 in a window 320 pixels wide,
-and 54 in the builder's middle at 769, both measured in Chromium. The
-Studio's choice of a few is now never narrower than its widest option,
-which a pane scrolls to where its line is narrower still, as to the
-Preview's other tools
+and 54 in the builder's middle at 769, both measured in Chromium on
+16 December 2026. The Studio's choice of a few is now never narrower
+than its widest option, which a pane scrolls to where its line is
+narrower still, as to the Preview's other tools
 ([0029](docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)),
 and its track gives each option a row of its own where the line is too
 short for both, the builder switch in the bar included; a track of one

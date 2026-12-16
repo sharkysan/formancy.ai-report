@@ -71,7 +71,7 @@ import { modelBriefing } from '@formancy/report-ai'
 import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
-import { builder, designViewOf, editorOf, open, said, showing } from './gate-steps.mjs'
+import { builder, designViewOf, editorOf, frames, open, said, showing } from './gate-steps.mjs'
 import { changeAnswer } from './gate-change.mjs'
 import { answerTo } from './gate-translate.mjs'
 
@@ -413,9 +413,6 @@ async function chromiumTree(cdp) {
 async function readings(page, cdp) {
   return { snapshot: pruned((await editorOf(page).ariaSnapshot()).split('\n'), HOST_VIEW), chromium: await chromiumTree(cdp) }
 }
-
-/** Two frames: what a stylesheet changed is laid out, and Chromium's tree follows it. */
-const frames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
 
 /**
  * Every text-transform on the page switched off, until the returned handle
