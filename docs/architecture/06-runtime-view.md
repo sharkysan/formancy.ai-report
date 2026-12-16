@@ -2138,8 +2138,8 @@ step costs its own row and the rows that stood on it. A step that would
 change whom a payment reaches or a signature is asked of is refused by
 report-core's `reachChanges`, compared with the report the proposal is
 held against, whatever the description or the template's words said.
-The editor model asks for one and holds its review (6.36), which no
-builder draws yet; the request travels by the route a translation's
+The editor model asks for one and holds its review (6.36), which both
+builders draw; the request travels by the route a translation's
 does (6.26), under the change's own briefing
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 
@@ -2208,5 +2208,11 @@ takes, a toggle and the switch rendering once they stop, as an edit
 does; with none accepted it prints the session's document and offers no
 switch, asked for at once when a change shown goes, applied, discarded
 or its last row left out. Its status names the render whose PDF the
-viewer has opened, never a newer one while PDF.js opens it. No builder draws the part yet
+viewer has opened, never a newer one while PDF.js opens it. Both
+builders draw the part at the top of the properties, above the
+translation's, its rows a list each saying its step, its summary, what it
+changes and its warnings, a refused toggle described by its sentence,
+which the editor's live region says too; the keyboard, once the button it
+stood on is gone, goes to Apply, an Ask that asks or the box, which Apply
+clears for the next change, never the page
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

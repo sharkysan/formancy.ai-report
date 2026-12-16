@@ -39,6 +39,8 @@ export type FocusAfter =
   | { readonly to: 'group'; readonly group: string; readonly button?: number }
   /** From a model's translation whose button the keyboard stood on is gone: the first of `TRANSLATION_FOCUS`, else the first field (0086). */
   | { readonly to: 'translation' }
+  /** From a described change whose button the keyboard stood on is gone: the first of `CHANGE_FOCUS` (0095). */
+  | { readonly to: 'change' }
 
 let roots = 0
 
@@ -74,6 +76,20 @@ const TRANSLATION_FOCUS: readonly string[] = [
   '[data-report-part="translation-ask"]',
   '[data-report-part="language"]',
   ...PANE_FOCUS.properties,
+]
+
+/**
+ * Where the keyboard goes from a described change once the button it
+ * stood on there is gone -- Apply done, Stop as its run ended, Review
+ * again, Discard -- the first of these that is drawn: the review's Apply,
+ * Ask where it asks -- after Stop or Discard, the description still there
+ * -- and the box the change is described in, which Apply clears for the
+ * next change (0095).
+ */
+const CHANGE_FOCUS: readonly string[] = [
+  '[data-report-part="change-apply"]',
+  '[data-report-part="change-ask"]:not([aria-disabled="true"])',
+  '[data-report-part="change-describe"]',
 ]
 
 /**
@@ -120,6 +136,8 @@ export class ReportEditorRoot {
   private lastInProperties = false
   /** Whether it stood in a model's translation, for a button taken from under it to hand the keyboard on (0086). */
   private lastInTranslation = false
+  /** Whether it stood in a described change, for a button taken from under it to hand the keyboard on (0095). */
+  private lastInChange = false
   /** What the middle pane showed at the last render: null before the first. */
   private view: 'design' | 'host' | null = null
 
@@ -240,6 +258,7 @@ export class ReportEditorRoot {
     this.lastFocused = event.target
     this.lastInProperties = event.target instanceof Element && event.target.closest('[data-report-part="properties"]') !== null
     this.lastInTranslation = event.target instanceof Element && event.target.closest('[data-report-part="translation"]') !== null
+    this.lastInChange = event.target instanceof Element && event.target.closest('[data-report-part="change"]') !== null
   }
 
   protected keydown(event: KeyboardEvent): void {
@@ -267,7 +286,9 @@ export class ReportEditorRoot {
    * image's Remove, the add undone or the remove redone: it goes to the
    * first field, as a Remove that worked sends it. And so does the button
    * it stood on in a model's translation, taken away by an action or by a
-   * run that ended: it goes to Apply, Ask or the language switch (0086).
+   * run that ended: it goes to Apply, Ask or the language switch (0086);
+   * and in a described change, to Apply, an Ask that asks or the box the
+   * change is described in (0095).
    */
   private dropped(): FocusAfter | null {
     const view = this.state().view
@@ -282,6 +303,7 @@ export class ReportEditorRoot {
     // next turn's Copy (0087).
     const state = this.state()
     if (this.lastInTranslation) return state.translation?.busy === true && !state.hidden.includes('properties') ? null : { to: 'translation' }
+    if (this.lastInChange) return state.change?.busy === true && !state.hidden.includes('properties') ? null : { to: 'change' }
     return this.lastInProperties ? { to: 'pane', panel: 'properties' } : null
   }
 
@@ -302,7 +324,15 @@ export class ReportEditorRoot {
           ? root.querySelector<HTMLElement>('[data-report-part="places"] button')
           : focus.to === 'group'
             ? this.inGroup(focus.group, focus.button)
-            : first(focus.to === 'pane' ? PANE_FOCUS[focus.panel] : focus.to === 'translation' ? TRANSLATION_FOCUS : SELECTION_FOCUS)
+            : first(
+                focus.to === 'pane'
+                  ? PANE_FOCUS[focus.panel]
+                  : focus.to === 'translation'
+                    ? TRANSLATION_FOCUS
+                    : focus.to === 'change'
+                      ? CHANGE_FOCUS
+                      : SELECTION_FOCUS,
+              )
     element?.focus()
   }
 

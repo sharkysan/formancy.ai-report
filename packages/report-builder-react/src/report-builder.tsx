@@ -29,12 +29,15 @@
  * file a person chooses goes to `editor.addImage`, which says what became
  * of it; nothing here reads it.
  *
- * Where the host gave the editor a model, a model's translation of the
- * language edited stands at the top of the properties pane (0086,
- * translation.tsx). The keyboard never drops from it to the page: once the
- * button it stood on there is gone -- Apply done, Stop as the run ends,
- * Review again, Discard -- it goes to the review's Apply, else Ask, else
- * the language switch, else the first field.
+ * Where the host gave the editor a model, a change a person describes in
+ * words stands at the top of the properties pane (0095, change.tsx), and a
+ * model's translation of the language edited under it (0086,
+ * translation.tsx). The keyboard never drops from either to the page: once
+ * the button it stood on there is gone -- Apply done, Stop as the run
+ * ends, Review again, Discard -- it goes, in the translation, to the
+ * review's Apply, else Ask, else the language switch, else the first
+ * field; in the change, to the review's Apply, else an Ask that asks, the
+ * description still there, else the box the change is described in.
  */
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
@@ -53,6 +56,7 @@ import type {
 } from '@formancy/report-builder-core'
 import type { ComponentKind } from '@formancy/report-spec'
 import { Canvas } from './canvas.js'
+import { Change } from './change.js'
 import { Diagnostics } from './diagnostics.js'
 import { ImageChooser } from './image-chooser.js'
 import { ImageLibrary } from './image-library.js'
@@ -88,9 +92,10 @@ export interface ReportBuilderProps {
  * outline row, the place dialog this builder has just opened, the element
  * that opened it, a pane, where a group's button says (`then`): a button
  * of the group with that key, or its first field; or, from a model's
- * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`.
+ * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`,
+ * and from a described change, the first of `CHANGE_FOCUS`.
  */
-type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | EditorPanel | NonNullable<PropertyAction['then']>
+type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | 'change' | EditorPanel | NonNullable<PropertyAction['then']>
 
 /**
  * Where the keyboard goes from a model's translation once the button it
@@ -99,6 +104,19 @@ type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | EditorPane
  * switch (0086).
  */
 const TRANSLATION_FOCUS = ['[data-report-part="translation-apply"]', '[data-report-part="translation-ask"]', '[data-report-part="language"]']
+
+/**
+ * Where the keyboard goes from a described change once the button it
+ * stood on there is gone, the first of these that is drawn: the review's
+ * Apply, Ask where it asks -- after Stop or Discard, the description still
+ * there -- and the box the change is described in, which Apply clears for
+ * the next change (0095).
+ */
+const CHANGE_FOCUS = [
+  '[data-report-part="change-apply"]',
+  '[data-report-part="change-ask"]:not([aria-disabled="true"])',
+  '[data-report-part="change-describe"]',
+]
 
 /**
  * The properties' first field: of their form, never a box of a model's
@@ -129,6 +147,8 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
   const lastInProperties = useRef(false)
   /** Whether it stood in a model's translation, for a button taken from under it to hand the keyboard on (0086). */
   const lastInTranslation = useRef(false)
+  /** Whether it stood in a described change, for a button taken from under it to hand the keyboard on (0095). */
+  const lastInChange = useRef(false)
   const sheet = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
   const problemList = useRef<HTMLUListElement>(null)
@@ -191,6 +211,11 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
           )
           return (next ?? fields.current?.querySelector<HTMLElement>(FIRST_FIELD))?.focus()
         }
+        case 'change':
+          return CHANGE_FOCUS.reduce<HTMLElement | null>(
+            (found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null,
+            null,
+          )?.focus()
         case 'diagnostics':
           // The list, not its first entry: what is said first is how many there are.
           return problemList.current?.focus()
@@ -241,6 +266,16 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     const dropped = document.activeElement === null || document.activeElement === document.body
     const waits = state.translation?.busy === true && !state.hidden.includes('properties')
     if (lastInTranslation.current && last instanceof Node && !last.isConnected && dropped && !waits) focus('translation')
+  }, [state, focus])
+
+  // So does a described change's: Apply done, Stop as its run ended, Review
+  // again, Discard -- to Apply, an Ask that asks or the box the change is
+  // described in (0095); and while its run still waits it waits too.
+  useLayoutEffect(() => {
+    const last = lastFocused.current
+    const dropped = document.activeElement === null || document.activeElement === document.body
+    const waits = state.change?.busy === true && !state.hidden.includes('properties')
+    if (lastInChange.current && last instanceof Node && !last.isConnected && dropped && !waits) focus('change')
   }, [state, focus])
 
   /**
@@ -350,6 +385,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         lastFocused.current = event.target
         lastInProperties.current = event.target.closest('[data-report-part="properties"]') !== null
         lastInTranslation.current = event.target.closest('[data-report-part="translation"]') !== null
+        lastInChange.current = event.target.closest('[data-report-part="change"]') !== null
       }}
     >
       {/* A bar across the panes: report-builder.css spans every root child that is no pane. */}
@@ -446,6 +482,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
                 {hide('properties', t('pane.properties'))}
               </header>
               <div ref={fields} className="wb-body" data-pane="properties">
+                {state.change === null ? null : <Change change={state.change} act={(action) => act(action)} ask={() => void editor.askChange()} />}
                 {state.translation === null ? null : (
                   <Translation state={state} translation={state.translation} act={(action) => act(action)} ask={() => void editor.askTranslation()} />
                 )}

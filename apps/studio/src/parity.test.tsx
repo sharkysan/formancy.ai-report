@@ -273,7 +273,10 @@ const select = (node: OutlineNode | null): EditorAction =>
  * a paste with no object and Use it anyway, its answer pasted and held
  * for review (0087), said under the report's own language, a row of it
  * accepted, Apply refused once the report moved, the answer reviewed again
- * and applied (0086); an image
+ * and applied (0086); a change described in words, its turn waiting to be
+ * carried, its answer pasted and held for review, what it never changes
+ * said, a step refused for the step it stands on, every step accepted, the
+ * review made stale by an edit, reviewed again and applied (0095); an image
  * being added, Add image… pressed while it is, and the image listed, then
  * removed; undo and redo; each pane; the
  * zoom; and the Preview shown in the middle again, a pane hidden and shown
@@ -486,6 +489,46 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
   await dispatch({ type: 'applyTranslation' }, 'the accepted word applied', () => editor.state().translation?.review == null && written() === row.text)
   await dispatch({ type: 'removeLanguage', locale: language }, 'the language removed')
   await dispatch(select(null), 'the report selected again')
+  // A change a person describes in words, above the translation (0095),
+  // carried by hand as the Studio carries every turn: the answer declares
+  // a style, gives the text the walk placed that style, which stands on the
+  // first, sets the account every payment code shares, which no described
+  // change may, and changes a component no report holds, which the
+  // proposal refuses into its notes.
+  const change = () => editor.state().change
+  await dispatch({ type: 'editChangeDescription', text: 'Set the text smaller.' }, 'a change described', () => change()?.ask.available === true)
+  let changing: Promise<unknown> = Promise.resolve()
+  act(() => void (changing = editor.askChange()))
+  await waitFor(() => expect(change()?.relay).not.toBeNull())
+  await same('a described change’s turn waiting to be carried')
+  const steps = [
+    { command: 'putStyle', args: ['walk-small', { size: 9 }] },
+    { command: 'updateComponent', args: [text.id, 'text', { style: 'walk-small' }] },
+    { command: 'setPaymentAccount', args: ['CH44 3199 9123 0008 8901 2'] },
+    { command: 'updateComponent', args: ['nowhere', 'text', { style: 'walk-small' }] },
+  ]
+  await dispatch({ type: 'editRelayAnswer', text: JSON.stringify({ steps }) }, 'a change’s answer pasted')
+  await act(async () => {
+    editor.dispatch({ type: 'answerRelay' })
+    await changing
+  })
+  const [, standing] = change()?.review?.rows ?? []
+  if (standing === undefined || change()?.reaching.length === 0 || change()?.notes.length === 0)
+    throw new Error('the change’s answer holds no step standing on another, or nothing never changed, or no note')
+  await same('a described change held for review')
+  await dispatch(
+    { type: 'acceptChange', key: standing.key, accepted: true },
+    'a step refused, the one it stands on left out',
+    () => change()?.review?.rows.some((row) => row.refused !== null) === true,
+  )
+  await dispatch({ type: 'acceptAllChanges' }, 'every step of the change accepted')
+  await dispatch({ type: 'setProperty', key: '/title', value: 'Moved' }, 'the change’s review made stale by an edit', () => change()?.review?.stale === true)
+  await dispatch({ type: 'reviewChangeAgain' }, 'the change reviewed again', () => change()?.review?.stale === false)
+  await dispatch(
+    { type: 'applyChange' },
+    'the accepted steps applied',
+    () => change()?.review == null && session.document().styles.some((style) => style.id === 'walk-small'),
+  )
   const file = { name: 'logo.png', size: SCENARIO_PNG.length, arrayBuffer: async () => Uint8Array.from(SCENARIO_PNG).buffer }
   let adding: Promise<unknown> = Promise.resolve()
   act(() => void (adding = editor.addImage(file)))
@@ -539,6 +582,11 @@ describe('the two builders, side by side over one editor', () => {
             'a model’s translation held for review',
             'Apply refused, the report having moved',
             'the accepted word applied',
+            'a described change’s turn waiting to be carried',
+            'a described change held for review',
+            'a step refused, the one it stands on left out',
+            'the change’s review made stale by an edit',
+            'the accepted steps applied',
             'an image being added',
             'the image removed',
             'zoomed in',

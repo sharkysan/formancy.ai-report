@@ -307,7 +307,10 @@ describe('the review', () => {
   // A row that stands on one not accepted would be refused in the batch,
   // or land on a report the person never reviewed it against: its toggle
   // is refused in report-core's sentence, which names what it lacks, and
-  // nothing else changes (0095's decision 6).
+  // nothing else changes (0095's decision 6). The editor's live region
+  // says it, as every refusal of the editor's is said: a toggle pressed
+  // that stays as it was, said nowhere live, leaves a person who hears the
+  // page with nothing.
   test('refuses the toggle of a row that cannot stand without one left out, in report-core’s sentence', async () => {
     const held = heldModel()
     const { editor } = editing(held.model)
@@ -315,6 +318,7 @@ describe('the review', () => {
     const before = change(editor).review?.after
     const reason = 'Step 2 cannot be accepted without a step it stands on: no component is "extra"'
     expect(editor.dispatch({ type: 'acceptChange', key: 's2', accepted: true })).toEqual({ ok: false, code: 'refused', message: reason })
+    expect(editor.state().status.text).toBe(reason)
     expect(row(editor, 's2')).toMatchObject({ accepted: false, refused: 'no component is "extra"' })
     expect(change(editor).review?.after).toBe(before)
     expect(editor.dispatch({ type: 'acceptChange', key: 's1', accepted: true })).toEqual({ ok: true })

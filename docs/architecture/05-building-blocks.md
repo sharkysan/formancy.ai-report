@@ -530,7 +530,8 @@ language edited lacks, and holds the answer for a person to review word by
 word and apply as one undo step ([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
 and for the commands of a change a person describes in words, holding
 the answer for a person to review step by step and apply what they
-accepted as one undo step, which no builder draws yet ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+accepted as one undo step, which both builders draw above the
+translation's part ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 
 | Module | Responsibility |
 |---|---|
@@ -566,8 +567,9 @@ dispatches actions and moves focus, which only a builder can know about.
 | Panes | `toolbar.tsx`, `outline.tsx`, `palette.tsx`, `canvas.tsx`, `properties.tsx`, `diagnostics.tsx`, `places.tsx` | `toolbar.ts`, `outline.ts`, `palette.ts`, `canvas.ts`, `properties.ts` and `property-row.ts`, a field drawn by itself or in a group (0039), `problems.ts`, `places.ts`, `status.ts` |
 | A pointer's drag | pointer events (`pointer-drag.ts`) | HTML drag and drop |
 | Images (0033) | `image-chooser.tsx`, Add image… and its hidden file input; `image-library.tsx`, the report's images under its properties | `image-chooser.ts`, a directive on the hidden input, which the palette's Add image… opens; `image-library.ts` |
-| A model's translation (0086) | `translation.tsx`, at the top of the properties; `report-builder.tsx` hands the keyboard on once its button went | `translation.ts`; `root.ts` hands the keyboard on once its button went |
-| A turn a person carries (0087) | `relay.tsx`, inside the part: the clipboard, the text selected where it refuses, Copy given the keyboard for a turn that arrives | `relay.ts`, the region itself drawn with the part, `hidden` while no turn waits; the same, both by `relayTurnArrived` |
+| A change described in words (0095) | `change.tsx`, at the top of the properties, above the translation's part: the box, the rows a list, a refused toggle described by why; `report-builder.tsx` hands the keyboard on once its button went | `change.ts`; `root.ts` hands the keyboard on once its button went |
+| A model's translation (0086) | `translation.tsx`, under a described change's part; `report-builder.tsx` hands the keyboard on once its button went | `translation.ts`; `root.ts` hands the keyboard on once its button went |
+| A turn a person carries (0087) | `relay.tsx`, inside the part whose run waits on it: the clipboard, the text selected where it refuses, Copy given the keyboard for a turn that arrives | `relay.ts`, handed its part's turn as `[reportRelay]`, the region itself drawn with the part, `hidden` while no turn waits; the same, both by `relayTurnArrived` |
 | Built by | tsdown | ng-packagr, finished by `scripts/finalize-angular-dist.mjs` |
 
 Neither ships a stylesheet. The drag is the one behaviour bound differently:

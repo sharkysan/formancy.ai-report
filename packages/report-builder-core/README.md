@@ -784,9 +784,9 @@ Given a model, the editor asks it for the commands of a change a person
 describes in words, through report-ai, and holds the answer for a person
 to review step by step and apply what they accepted as one undo step
 ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
-No builder draws it yet; the state below is what both are to draw, at
-the top of the properties pane, above a model's translation, decided
-here once.
+Both builders draw it at the top of the properties pane, above a
+model's translation, as "What a builder renders" sets out; the state
+below is what they draw, decided here once.
 
 - **Describe and Ask.** `change.description` is the box, its label and
   what is typed in it (`editChangeDescription`); `change.ask` is
@@ -842,7 +842,8 @@ here once.
   proposal was held against: a row taken back takes with it every
   accepted row that no longer stands, and the status says which; a row
   that cannot stand without one not accepted is refused its toggle, in
-  report-core's sentence. Apply applies exactly the rows the holder kept,
+  report-core's sentence, which the editor's live region says and the
+  row keeps as `refused`. Apply applies exactly the rows the holder kept,
   so no row that stood on one refused or left out lands.
 - **The status** is the part's own live region: a run waiting, an Apply
   refused, a run that ended without an answer, a report that moved since
@@ -858,8 +859,8 @@ here once.
 
 What it does not do: edit a proposed step in the review, where a person
 accepts it and corrects it in its field afterwards; foretell which rows
-a toggle would refuse before it is pressed; hold a change and a
-translation at once; and draw anything in either builder yet.
+a toggle would refuse before it is pressed; and hold a change and a
+translation at once.
 
 ## What a builder renders
 
@@ -1045,6 +1046,64 @@ so the choices are made here.
   region's band draws its own (`region-label`); `data-selected` and a badge
   as a box's, and a click selects the bill and moves focus to its outline
   row.
+- **A described change**, while `change` is not null and the properties
+  are shown (0095): a `group` named `change.label` (`aria-label`), with
+  `data-report-part="change"`, at the top of the properties pane's body,
+  before a model's translation and the form. In it, in order:
+  - the box: a `textarea` named by its `<label>`, `description.label`,
+    with `data-report-part="change-describe"`, showing
+    `description.value` and dispatching `editChangeDescription` as it is
+    typed into;
+  - Ask: a button showing `ask.label`, with
+    `data-report-part="change-ask"`, `aria-disabled` where it is not
+    `available` and still pressed through; it calls `askChange()`, no
+    action;
+  - Stop, while `busy`: a button showing `stop`, dispatching `stopChange`;
+  - the part's own live region: a `p` with `role="status"`, named
+    `change.label`, with `data-report-part="change-status"`, showing
+    `status`, drawn while it is empty;
+  - while `relay` is not null, the turn a person carries, drawn as a
+    translation's is, below;
+  - what a proposal never changes, while `reaching` holds a sentence: a
+    list named `reachingLabel` (`aria-label`), with
+    `data-report-part="change-reaching"`, a sentence an item, before the
+    review;
+  - the review, while `review` is not null: a `section` named
+    `review.heading` (`aria-label`), with
+    `data-report-part="change-review"`, its heading drawn in a `span`
+    hidden from the tree; an ordered list, a row an item: its `step`, its
+    `summary`, a list of its `changes` by their `text` and a list of its
+    `warnings`, each drawn while it holds something, a toggle button
+    showing `review.accept`, named `toggle` (`aria-label`),
+    `aria-pressed` as `accepted`, dispatching `acceptChange` with the
+    row's key and the other state, and, while `refused` is not null, a
+    paragraph showing it, with `data-report-part="change-refused"`, which
+    describes the toggle (`aria-describedby`). The focus moving to a
+    toggle dispatches the row's `select` where it is not null, and
+    nothing where it is, since what a row puts in is not in the report
+    yet; a click gives it the focus before it accepts, as a translation's
+    toggle. After the list, Accept all, Apply
+    (`data-report-part="change-apply"`) and, while it is not null, Review
+    again, each `aria-disabled` where it is not `available` and still
+    sent;
+  - the notes, while there are any: a list named `notesLabel`
+    (`aria-label`), with `data-report-part="change-notes"`, after the
+    review, a sentence an item;
+  - Discard, while `discard` is not null.
+
+  Where it differs from a translation's part: its rows are a list, not a
+  table, since a step has no column in common with another, only lines
+  of its own, and the list draws no number of its own, each row's step
+  naming it as every sentence about it does; a refused toggle is
+  described by why; a toggle's focus selects only what the state names;
+  and the part holds the box the change is described in. The keyboard
+  never drops from the part to the page: once the button it stood on
+  there is gone -- Apply done, Stop as its run ends, Review again,
+  Discard -- it goes to the first of the review's Apply, an Ask that is
+  available and the box. So after Apply, which clears the box, it is in
+  the box, for the next change; after Stop and Discard on Ask; after
+  Review again on Apply. While the run still waits and the part is drawn
+  it waits for what the run comes to, as a translation's part does.
 - **A model's translation**, while `translation` is not null and the
   properties are shown (0086): a `group` named `translation.label`
   (`aria-label`), with `data-report-part="translation"`, at the top of the
@@ -1128,7 +1187,8 @@ so the choices are made here.
 
 **A name the builder gives is in the editor's words**, as `aria-label`:
 the region, the toolbar, a region's group, the form, the problems' count
-and list, the place chooser, the canvas, and a model's translation, its
+and list, the place chooser, the canvas, a described change, its live
+region, its two lists and its review, and a model's translation, its
 live region and its review. Never `aria-labelledby` after
 text on the page: Chromium puts a stylesheet's `text-transform` into a name
 it takes from text, and `report-builder.css` draws a region's label in
@@ -1258,8 +1318,27 @@ bracket as itself -- Check this answer, the review, Apply and Undo; it
 waits after each step until no run waits, or one waits on a turn for the
 steps to carry. A runner makes their editor
 with the model `scenarioModel` gives the scenario, and after each step
-waits until no run waits, or one waits on a turn the model holds
-(`ScenarioScript.settled`).
+waits until no run of either kind waits, or one waits on a turn the
+model holds (`ScenarioScript.settled`).
+
+Those of `scenario-change.ts` are about a described change (0095), each
+with the scenario's `model`: a change described in the box and asked
+for, what it never changes said above the rows, a row's focus selecting
+the spacer it changes, three steps accepted, by Enter and by clicks,
+applied as one step, the editor saying so, the keyboard in the box,
+emptied for the next change, and undone; a step refused its toggle for
+the step it stands on, in report-core's sentence, said live and
+describing the toggle, a step left out taking the one on it, and the
+review discarded, the keyboard on Ask and the box keeping the words; a
+model that declines saying why, and a run asked again, stopped and
+asking nothing more; a review made stale by the person's own edit,
+Apply refused, and an undo making it current again; the turn carried by
+hand through a relay, the request read from its box holding what was
+selected; and a review held as the scenario ends, with what never
+changes, a step refused into the notes, a refused toggle, what French
+would lack, Review again and Discard, so that axe audits it in each
+language. The last opens the report `CHANGE_REPORT_ID` names, which a
+test finds it by.
 
 Two are about a report's several tables ([0062](../../docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md)), over an
 order's lines of their own: a second table inserted into the summary by
@@ -1309,8 +1388,8 @@ host's.
 
 It is one entry, the export's name, which imports its rules from
 `styles/` beside it, a file per reason to change -- the editor's frame, the
-outline, the design view, placing, the properties, a model's translation
-and the problems -- in
+outline, the design view, placing, the properties, a described change, a
+model's translation and the problems -- in
 the order they cascade in; the package publishes them. A bundler inlines
 them, as Vite, esbuild and the Angular CLI do; a page that links the entry
 as it stands asks the browser for each file beside it.

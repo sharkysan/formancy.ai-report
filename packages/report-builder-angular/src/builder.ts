@@ -22,8 +22,9 @@
  *   screen report-builder.css shows the one pane the state's `panel` names,
  *   so the column says it is whichever of the two is asked for, and each
  *   half carries its own name for the other to be hidden by. Where the
- *   editor was given a model, a model's translation stands at the top of
- *   the properties, above the form (`translation.ts`, 0086);
+ *   editor was given a model, a change a person describes in words stands
+ *   at the top of the properties (`change.ts`, 0095), and a model's
+ *   translation under it, above the form (`translation.ts`, 0086);
  * - a bar with the live region.
  *
  * Each side pane's header has a Hide, named after the pane, which gives the
@@ -41,6 +42,7 @@ import { ReportOutline } from './outline'
 import { ReportPalette } from './palette'
 import { ReportPlaces } from './places'
 import { ReportProblems } from './problems'
+import { ReportChange } from './change'
 import { ReportProperties } from './properties'
 import { ReportEditorRoot } from './root'
 import { ReportStatus } from './status'
@@ -53,6 +55,7 @@ import { ReportTranslation } from './translation'
   hostDirectives: [{ directive: ReportEditorRoot, inputs: ['reportEditor: editor'] }],
   imports: [
     ReportCanvas,
+    ReportChange,
     ReportHostOutlet,
     ReportOutline,
     ReportPalette,
@@ -116,6 +119,9 @@ import { ReportTranslation } from './translation'
             <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.properties') })" (click)="root.hidePane('properties')">{{ t()('action.hide') }}</button>
           </header>
           <div class="wb-body" data-pane="properties">
+            @if (state().change !== null) {
+              <div reportChange></div>
+            }
             @if (state().translation !== null) {
               <div reportTranslation></div>
             }

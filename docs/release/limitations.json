@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:5a2bcb9f78c2ffc6a135b0209b11b72cb94e9ac01093fa354728612f97fb6287",
+      "reviewed": "sha256:b278ab7bd7588c8b16342e6610cd40f5168ca650c3e895c8c284f9513c6e2d63",
       "limitations": [
         {
           "area": "editing",
@@ -4463,9 +4463,9 @@
           "says": "`reachChanges` compares the payment part by the report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
         },
         {
-          "area": "editing",
-          "says": "No builder draws a change described in words yet: report-builder-core's editor asks for one (`askChange`) and holds its review in the state's `change`, and the Studio's Preview prints the report the accepted rows leave, but neither builder draws the part, so a visitor to the Studio cannot ask for a change, and a host that wants it now draws the state itself.",
-          "heldBy": "apps/pages/src/limits.test.ts"
+          "area": "builders",
+          "says": "Both builders draw a described change at the top of the properties pane, above a model's translation and the form, and a person scrolls past its review to reach the fields of what is selected. A row's focus selects what it changes only where the report already holds it, so a step that puts a component in, a style or a total selects nothing, and what it puts in is seen in a host's preview of the report the accepted rows leave, as the Studio's Preview prints it, or once applied.",
+          "heldBy": "packages/report-builder-react/src/change.test.tsx"
         },
         {
           "area": "builders",

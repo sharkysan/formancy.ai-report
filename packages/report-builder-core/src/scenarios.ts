@@ -27,13 +27,15 @@
  * edited (`scenario-charts.ts`), a signing place added and edited
  * (`scenario-signing-places.ts`), a report's languages
  * (`scenario-languages.ts`), a run set below or above the line
- * (`scenario-baselines.ts`) and a model's translation reviewed word by
- * word (`scenario-translation.ts`).
+ * (`scenario-baselines.ts`), a model's translation reviewed word by
+ * word (`scenario-translation.ts`) and a change a person describes in
+ * words reviewed step by step (`scenario-change.ts`).
  */
 import { emptyReport } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { PROPERTY_ROLES } from './model-properties.js'
 import { baselineScenarios } from './scenario-baselines.js'
+import { changeScenarios } from './scenario-change.js'
 import { chartScenarios } from './scenario-charts.js'
 import { firstPageScenarios } from './scenario-first-page.js'
 import { hostViewScenarios } from './scenario-host-view.js'
@@ -317,6 +319,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...languageScenarios(locale),
     ...baselineScenarios(locale),
     ...translationScenarios(locale),
+    ...changeScenarios(locale),
   ]
 }
 

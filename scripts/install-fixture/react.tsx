@@ -36,6 +36,7 @@ import {
   HOST_VIEW,
   structureProblems,
 } from './structure.js'
+import { editorAskingChange, editorWithChange } from './structure-change.js'
 import { editorAsking, editorWithReview } from './structure-translation.js'
 
 /**
@@ -175,6 +176,29 @@ if (asked.children.length !== 1 || askedRoot === undefined || typeof askedRoot =
 wrong.push(...structureProblems(askedRoot, asking.state()).map((problem) => `with a model asked: ${problem}`))
 asking.dispose()
 
+// Drawn a ninth time with a described change held for review and made
+// stale (0095): the part above the translation's, what it never changes,
+// the review's region with a toggle a row, a refused one described by why,
+// Apply unavailable, Review again and the notes.
+const changing = await editorWithChange()
+const changed = readMarkup(render(<ReportBuilder editor={changing} />))
+const [changedRoot] = changed.children
+if (changed.children.length !== 1 || changedRoot === undefined || typeof changedRoot === 'string')
+  throw new Error('the markup with a described change held is not one editor root')
+wrong.push(...structureProblems(changedRoot, changing.state()).map((problem) => `with a described change held for review: ${problem}`))
+changing.dispose()
+
+// Drawn a tenth time with a described change asked and its turn waiting on
+// a person (0095, 0087): Ask unavailable, Stop, and the turn inside the
+// change's part.
+const askingChange = await editorAskingChange()
+const askedChange = readMarkup(render(<ReportBuilder editor={askingChange} />))
+const [askedChangeRoot] = askedChange.children
+if (askedChange.children.length !== 1 || askedChangeRoot === undefined || typeof askedChangeRoot === 'string')
+  throw new Error('the markup with a described change asked is not one editor root')
+wrong.push(...structureProblems(askedChangeRoot, askingChange.state()).map((problem) => `with a described change asked: ${problem}`))
+askingChange.dispose()
+
 // A host's own view of the state, through the hook the package exports.
 function Title({ editor: shown }: { readonly editor: ReportEditor }): ReactElement {
   return <h1>{useEditorState(shown).document.title}</h1>
@@ -187,5 +211,5 @@ editor.dispose()
 if (wrong.length > 0) throw new Error(`the React builder, drawn on the server by React's ${build} build:\n- ${wrong.join('\n- ')}`)
 
 console.log(
-  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state`,
+  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop, and with a described change held for review its part above the translation's, its live region, what it never changes, the review's region with a toggle a step, a refused one described by why, Apply, Review again and the notes, and with a change asked its Stop and its turn inside it; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state`,
 )

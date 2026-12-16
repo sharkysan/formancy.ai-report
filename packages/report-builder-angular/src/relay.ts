@@ -9,7 +9,9 @@
  * anyway once a paste held no object, and its own live region. The React
  * builder's relay.tsx draws the same.
  *
- * It draws the state's `relay` and decides nothing: what a turn shows,
+ * It draws the turn the part it stands in gives it -- a translation's, or
+ * a described change's (0095), whichever run waits on it -- as
+ * `[reportRelay]`, and decides nothing: what a turn shows,
  * when a paste counts and what is said are report-builder-core's and the
  * relay's (formancy.ai 0160). This is the markup, the clipboard, the focus
  * and the text selected. Copy writes the clipboard and tells the editor
@@ -26,7 +28,8 @@
  * the part's row, as React's builder draws nothing there. It sends nothing
  * anywhere.
  */
-import { afterEveryRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core'
+import { afterEveryRender, ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core'
+import type { OnInit } from '@angular/core'
 import { relayTurnArrived } from '@formancy/report-builder-core'
 import type { TranslationRelay } from '@formancy/report-builder-core'
 import { ReportEditorRoot } from './root'
@@ -87,20 +90,25 @@ async function written(text: string): Promise<boolean> {
     }
   `,
 })
-export class ReportRelay {
+export class ReportRelay implements OnInit {
   protected readonly root = inject(ReportEditorRoot)
-  /** The turn waiting, or null while none does. */
-  protected readonly relay = computed<TranslationRelay | null>(() => this.root.state().translation?.relay ?? null)
+  /** The turn waiting in the part that draws this, or null while none does. */
+  readonly relay = input.required<TranslationRelay | null>({ alias: 'reportRelay' })
   /** Unique on the page, so the ids tying a label or a description to its control are too. */
   protected readonly id = `${this.root.id}-relay-${String((relays += 1))}`
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
   /** The last turn the part drew: the one found waiting when it was drawn, then each that arrived, kept while another language hides it. */
-  private shownTurn: number | undefined = this.relay()?.turn
+  private shownTurn: number | undefined
   /** A copy the browser refused, whose text the box shows once the render it caused is done: selected then. */
   private selectAfter = false
 
   constructor() {
     afterEveryRender(() => this.follow())
+  }
+
+  /** The turn found waiting as the part is drawn, which is no news: its input is set by now, and was not as this was made. */
+  ngOnInit(): void {
+    this.shownTurn = this.relay()?.turn
   }
 
   /** After a render: Copy given the keyboard for a turn that arrived, and the request box's text selected after a refused copy. */

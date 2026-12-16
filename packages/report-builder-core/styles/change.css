@@ -1,0 +1,148 @@
+/*
+ * A change a person describes in words, reviewed step by step (0095): the
+ * part at the top of the properties pane, above a model's translation, the
+ * box the change is described in, its own live region, what a proposal
+ * never changes, the review's list of rows with a toggle each, its buttons
+ * and the notes under it. A turn a person carries stands inside it as in
+ * the translation's, dressed by translation.css. It changes when the
+ * review does. Imported by ../report-builder.css, whose header says what
+ * holds it.
+ */
+
+/* ---------------------------------------------------------- a described change */
+
+/* The part stands above what is selected's own fields, so that a row's
+   focus, which selects its subject, reflows nothing above it. Everything
+   in it but its buttons takes the part's width, so that it holds at the
+   narrowest pane; its live region is drawn while it is silent, empty and
+   with no height, so that it is in the tree before it speaks. */
+[data-report-part='change'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--wb-rule);
+}
+
+[data-report-part='change'] > label {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--wb-ink);
+}
+
+[data-report-part='change-describe'] {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--wb-rule);
+  border-radius: 3px;
+  font-family: var(--wb-sans);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--wb-ink);
+  background: var(--wb-surface);
+  resize: vertical;
+}
+
+[data-report-part='change-describe']:focus-visible {
+  outline: 2px solid var(--wb-signal);
+  outline-offset: 1px;
+}
+
+[data-report-part='change-status'] {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--wb-muted);
+}
+
+/* What a proposal never changes, and what the answer says outside its
+   rows: a sentence a line, the first in the colour the workbench gives
+   what asks for care. */
+:is([data-report-part='change-reaching'], [data-report-part='change-notes']) {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--wb-ink);
+}
+
+[data-report-part='change-reaching'] {
+  color: var(--wb-caution);
+}
+
+/* The review is a region named by its heading; the heading is drawn
+   hidden from the tree, which reads the region's own, as a group's is. */
+[data-report-part='change-review'] {
+  flex-basis: 100%;
+  min-width: 0;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--wb-rule);
+}
+
+[data-report-part='change-review'] > span {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wb-muted);
+}
+
+[data-report-part='change-review'] > button {
+  margin-block-start: 0.5rem;
+  margin-inline-end: 0.375rem;
+}
+
+/* The rows, in the answer's order, each its step, its summary, what it
+   changes and its new warnings, a line each, then its toggle and, once
+   refused, why. Its step names it, as every sentence about it does, so
+   the list draws no number of its own. */
+[data-report-part='change-review'] > ol {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+[data-report-part='change-review'] > ol > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-block: 0.375rem;
+  border-block-start: 1px solid var(--wb-rule);
+  overflow-wrap: anywhere;
+  color: var(--wb-ink);
+}
+
+[data-report-part='change-review'] > ol > li > span {
+  font-weight: 600;
+  color: var(--wb-muted);
+}
+
+[data-report-part='change-review'] > ol > li > :is(p, ul) {
+  margin: 0;
+}
+
+[data-report-part='change-review'] > ol > li > ul {
+  padding-inline-start: 1rem;
+}
+
+/* A row's toggle on is drawn by the rule that draws a run's pressed
+   Subscript, in properties.css. Why a toggle was refused, in the colour
+   the workbench gives what is wrong. */
+[data-report-part='change-refused'] {
+  color: var(--wb-invalid);
+}

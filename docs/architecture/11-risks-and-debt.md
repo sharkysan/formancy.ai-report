@@ -1062,8 +1062,8 @@ a payment's payload in a plain QR code; none does yet.
 
 `reachChanges` compares what a payment or a signature rests on where the
 format says so, and nothing else, so a model's proposed change, which
-report-ai holds and report-builder-core's review asks for, though no
-builder draws it yet, is held to that alone and
+report-ai holds, report-builder-core's review asks for and both
+builders draw, is held to that alone and
 leaves the rest to the person who reviews it (0095). Of a signing place, who is asked -- to sign or to
 date -- and on what condition is compared; which of a role's places is
 which is not, so a role's place to sign and its place to date may

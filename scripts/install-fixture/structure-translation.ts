@@ -220,9 +220,10 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
  * Everything about a turn a person carries in the part `part` that is not
  * as report-builder-core's README says (0087), `relay` the state's turn:
  * the markup a server wrote, read for its names, its descriptions by id,
- * its link and its live region.
+ * its link and its live region. A model's translation's part and a
+ * described change's (0095) each draw their own run's turn.
  */
-function relayProblems(
+export function relayProblems(
   part: MarkupElement,
   relay: TranslationRelay | null,
   parts: (part: ReportPart, within?: MarkupElement) => MarkupElement[],
