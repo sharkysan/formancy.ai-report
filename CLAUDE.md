@@ -1040,8 +1040,9 @@ before it:
    pako alone, depending on no package of this repository; no framework,
    no Node, no DOM, no network (0054).
 2. `report-core` -- pure document commands, atomic history, diagnostics.
-   Above it, `report-ai` -- a language's missing words asked of a model
-   and held as one batch of report-core's commands (0085), on report-core,
+   Above it, `report-ai` -- a language's missing words, and the commands
+   of a change a person describes in words, asked of a model and held as
+   one batch of report-core's commands (0085, 0095), on report-core,
    report-spec, `@formancy/spec` and `@noble/hashes`; its turn, in
    formancy's shapes, on `@formancy/spec` alone and no package of this
    repository (0083); no framework, no Node, no DOM, no network. The
