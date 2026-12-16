@@ -9,6 +9,21 @@
  * Beside the PDF of either, the viewer offers the Word file the same
  * render wrote, or says why the writer wrote none (0068).
  *
+ * While the editor holds a change a person described for review, with a
+ * row accepted, it prints the report those rows leave, said as not
+ * applied, and offers the report as it is beside it, one arrow away
+ * (0095): the choice is the person's while there is one to make, and a
+ * change offered again, once no row was accepted, prints first. A review
+ * held while the person edited the report is of the report the model
+ * answered, and the status says what it lacks.
+ *
+ * What the status and the list of what printing found say is of the
+ * render on the paper: the one whose PDF the viewer has opened, which its
+ * pages and every download hold, and not a newer one delivered while
+ * PDF.js opens it -- a change's pages are never called the report as it
+ * is, nor a final render's a preview. A render of a change is said as not
+ * applied only while its review is held.
+ *
  * It stands beside the builder, a region and a panel of its own, or in the
  * builder's middle, in the design view's place (0029): there the builder's
  * region is already named Preview, so the pane is not a second one, and it
@@ -20,6 +35,7 @@ import type { HostViewPlace } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
 import type { DataMode, ImageResolver } from '@formancy/report-runtime'
 import { PREVIEW_NAME } from '../layout.js'
+import { Segmented } from '../segmented.js'
 import type { Opened } from '../workspace.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems } from './problems.js'
@@ -28,24 +44,47 @@ import { usePreview } from './use-preview.js'
 import type { Shown } from './use-preview.js'
 import { count } from './view.js'
 
-/** What the status line says: what is shown, and whether a newer one is on its way. */
-function said(shown: Shown | null, rendering: boolean, problems: number): string {
-  const mode = shown?.mode === 'final' ? 'Final render' : 'Preview'
-  const now = rendering ? ' Rendering the latest edit…' : ''
-  if (shown === null) return rendering ? 'Rendering the preview…' : 'Nothing printed yet.'
-  switch (shown.outcome.kind) {
+/** The two reports a held change offers, the report as it is first, as before comes before after. */
+type Report = 'as-it-is' | 'changed'
+const REPORTS: ReadonlyArray<{ value: Report; label: string }> = [
+  { value: 'as-it-is', label: 'As it is' },
+  { value: 'changed', label: 'With the accepted changes' },
+]
+
+/** The render shown, named: its mode, and whether it is of a change held for review. */
+function rendered(shown: Pick<Shown, 'mode' | 'changed'>, final: string, preview: string): string {
+  return `${shown.mode === 'final' ? final : preview}${shown.changed ? ' with the accepted changes' : ''}`
+}
+
+/** How a render ended, and what it found. */
+function ended(outcome: Shown['outcome'], problems: number): string {
+  switch (outcome.kind) {
     case 'printed':
-      return `${mode}: printed${problems === 0 ? '' : `, with ${count(problems, 'warning', 'warnings')}`}.${now}`
+      return `printed${problems === 0 ? '' : `, with ${count(problems, 'warning', 'warnings')}`}`
     case 'refused':
-      return `${mode}: refused by the runtime, ${count(problems, 'problem', 'problems')}.${now}`
+      return `refused by the runtime, ${count(problems, 'problem', 'problems')}`
     case 'not-drawn':
-      return `${mode}: not drawn by the renderer.${now}`
+      return 'not drawn by the renderer'
   }
 }
 
+/**
+ * What the status line says: what is shown, and whether a newer one is on
+ * its way. `review`: the change held for review, if one is, which a render
+ * of it is not applied by, and which, `stale`, is of a report the person
+ * has edited since, which a render of it lacks.
+ */
+function said(shown: Shown | null, rendering: boolean, problems: number, review: { readonly stale: boolean } | null): string {
+  if (shown === null) return rendering ? 'Rendering the preview…' : 'Nothing printed yet.'
+  const render = `${rendered(shown, 'Final render', 'Preview')}${shown.changed && review !== null ? ', not applied' : ''}`
+  const lacks = shown.changed && review?.stale === true ? ' It lacks what was edited since the model answered.' : ''
+  const now = rendering ? ' Rendering the latest edit…' : ''
+  return `${render}: ${ended(shown.outcome, problems)}.${lacks}${now}`
+}
+
 /** The name of the list of what printing found: what a printed render lacks, or why one was not printed. */
-function listName(mode: DataMode, printed: boolean): string {
-  const render = mode === 'final' ? 'the final render' : 'the preview'
+function listName(shown: Pick<Shown, 'mode' | 'changed'>, printed: boolean): string {
+  const render = rendered(shown, 'the final render', 'the preview')
   return printed ? `What ${render} lacks` : `Why ${render} was not printed`
 }
 
@@ -85,11 +124,26 @@ export function PreviewPane({
   select: (target: ProblemTarget) => void
 }): ReactElement {
   const [mode, setMode] = useState<DataMode>('preview')
-  const { shown, rendering, fault } = usePreview(opened, images, mode)
-  const { outline } = useEditorState(opened.editor)
+  const [asIs, setAsIs] = useState(false)
+  const { outline, change } = useEditorState(opened.editor)
+  const review = change?.review ?? null
+  const after = review?.after ?? null
+  // A change offered again, once no row was accepted, shows first, whatever the person chose before it went.
+  const [offered, setOffered] = useState(after !== null)
+  if (offered !== (after !== null)) {
+    setOffered(after !== null)
+    if (after !== null) setAsIs(false)
+  }
+  const { shown, rendering, fault } = usePreview(opened, images, mode, after, asIs)
+  // The printed render whose PDF the viewer holds, as it says once PDF.js has opened it; none while no PDF is drawn.
+  const [onPaper, setOnPaper] = useState<Shown | null>(null)
+  const printed = shown?.outcome.kind === 'printed' ? shown : null
+  if (printed === null && onPaper !== null) setOnPaper(null)
+  const described = printed === null ? shown : (onPaper ?? printed)
   const heading = useId()
+  const reports = useId()
 
-  const outcome = shown?.outcome
+  const outcome = described?.outcome
   const problems =
     outcome === undefined
       ? []
@@ -109,8 +163,18 @@ export function PreviewPane({
           <input type="checkbox" checked={mode === 'final'} onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')} />
           Final
         </label>
+        {after === null ? null : (
+          <Segmented
+            legend="Report shown"
+            name={reports}
+            className="report-shown"
+            options={REPORTS}
+            value={asIs ? 'as-it-is' : 'changed'}
+            onChange={(report) => setAsIs(report === 'as-it-is')}
+          />
+        )}
         <p role="status" className="preview-status" data-outcome={outcome?.kind ?? 'none'}>
-          {said(shown, rendering, problems.length)}
+          {said(described, rendering || described !== shown, problems.length, review)}
         </p>
       </header>
       {fault === null ? null : (
@@ -121,9 +185,19 @@ export function PreviewPane({
       {/* Named apart from the builder's own "Problems", which are the
           editor's diagnostics: these are what printing found, named for
           the render that found them. */}
-      {problems.length === 0 ? null : <Problems problems={problems} label={listName(shown?.mode ?? mode, outcome?.kind === 'printed')} select={select} />}
-      {outcome?.kind === 'printed' ? (
-        <PdfView pdf={outcome.pdf} xml={outcome.xml} word={outcome.word} bill={outcome.bill} name={opened.starter.id} stale={rendering} />
+      {problems.length === 0 || described === null ? null : (
+        <Problems problems={problems} label={listName(described, outcome?.kind === 'printed')} select={select} />
+      )}
+      {printed?.outcome.kind === 'printed' ? (
+        <PdfView
+          pdf={printed.outcome.pdf}
+          xml={printed.outcome.xml}
+          word={printed.outcome.word}
+          bill={printed.outcome.bill}
+          name={opened.starter.id}
+          stale={rendering}
+          onLoaded={(pdf) => setOnPaper((was) => (printed.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
+        />
       ) : null}
     </Pane>
   )

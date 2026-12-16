@@ -831,7 +831,7 @@ here once.
   was refused, `stale`, and `after`, the report the accepted rows leave,
   held by `holdChange`, or null with none accepted: a host draws it as it
   draws the session's document, and says, while `stale` is true, that it
-  lacks what was edited since.
+  lacks what was edited since, as the Studio's Preview does.
 - **A stale review.** `stale` is true while the report differs from the
   one the model answered, by the session's hash against the proposal's:
   the rows and `after` are of that report, the status says so, Apply is

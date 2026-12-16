@@ -2199,8 +2199,14 @@ wanted again, and Apply applies the rows it kept, against the report the
 proposal was held against, so that no row that stood on one refused or
 left out lands. One run and one held review stand in an editor, whatever
 their kind, since applying one would make the other stale; a host draws
-the held review's `after` as it draws the session's document, which the
-Studio's Preview is to do (0095's fourth pull request), and says, while
-the review's `stale` is true, that it lacks what was edited since. No builder draws
-the part yet
+the held review's `after` as it draws the session's document, and says,
+while the review's `stale` is true, that it lacks what was edited since.
+The Studio's Preview does: while a row is accepted it prints `after`
+first, said as not applied, with the report as it is one press away,
+one render at a time through the scheduler and the pipeline every render
+takes, a toggle and the switch rendering once they stop, as an edit
+does; with none accepted it prints the session's document and offers no
+switch, asked for at once when a change shown goes, applied, discarded
+or its last row left out. Its status names the render whose PDF the
+viewer has opened, never a newer one while PDF.js opens it. No builder draws the part yet
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
