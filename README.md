@@ -80,7 +80,7 @@ writes
 Every starter's page, the invoice in four languages and the euro invoice
 from six countries are in [What the starters print](./docs/starters.md).
 
-> **Status, 12 December 2026:** 0.3.0, a developer preview, is published
+> **Status, 16 December 2026:** 0.3.0, a developer preview, is published
 > on npm, and [its release](https://github.com/sharkysan/formancy.ai-report/releases/tag/v0.3.0)
 > carries the report of the run that gated it.
 > What 0.3.0 holds and leaves out is
@@ -92,6 +92,10 @@ from six countries are in [What the starters print](./docs/starters.md).
 > which asks a model for the words a report's language lacks and holds
 > the answer to the format and the compiler as one batch of commands
 > ([0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)),
+> and for the commands of a change a person describes in words, each
+> held in order and none that changes whom a payment reaches or a
+> signature is asked of, which no builder asks for yet
+> ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
 > and asks a coding agent the same through report-mcp, whose answer it
 > reads by the same reader
 > ([0088](./docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)),

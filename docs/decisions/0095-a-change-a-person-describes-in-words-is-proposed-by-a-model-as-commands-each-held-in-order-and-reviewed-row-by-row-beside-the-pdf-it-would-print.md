@@ -9,9 +9,11 @@
   a language's missing words first (0085 to 0087), the MCP server beside
   them (0088, 0089), then this, then a problem explained with a fix in
   its place; and committed before it was built. It is built in the six
-  pull requests *The build* plans, one after another: the first,
-  report-core's `reachChanges`, is built, and the text below says what the
-  others are to build until each is. The owner's answer of 27 November
+  pull requests *The build* plans, one after another: the first two,
+  report-core's `reachChanges` and report-ai's change, are built, and the
+  text below says what the others are to build until each is; where
+  building the second showed the plan wrong, the text says what was
+  built, and *The build* lists each correction. The owner's answer of 27 November
   2026 that a QR-bill's message is never sent to a model stands, and this
   record does not reopen it. It adds a second kind to
   [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s
@@ -581,79 +583,181 @@
     | a parameter's run not read as its default | — | fails | not run |
     | a list of runs read by each expression alone | — | fails | not run |
 
-  Planned, for the pull requests after it:
+  Built in the second pull request, report-ai's change, the suites run
+  with `--maxWorkers=1`:
   - **What a change may hold.** report-ai's `src/change/commands.test.ts`:
-    every command the registry's batch takes is offered or refused with
-    its reason, by a table over `StepName` that does not compile without
-    one; no command of `PART_COMMANDS` is offered; `replaceDocument`, the
-    dataset, parameter, asset, language and translation commands are
-    refused, each with its group's reason.
-  - **What is asked.** `src/change/request.test.ts`, over every starter of
-    the corpus, each with a language added and the title selected: the
-    request holds the description as written, the selection's id, every
-    word report-spec's `reportWords` gives that stands outside the payment
-    part -- the template's own words, its letterhead and the seller's name
-    as the page prints it among them -- with every word in which
-    report-spec's `accountsIn` finds an account replaced by a fixed
-    marker, every component's, column's, style's and aggregate's id, and
-    each field and parameter by id, type and label; it holds none of the
-    starter's sample data's strings, no parameter's default, no asset's or
-    font's digest, no translation's word, nothing of the provenance, no
-    value of the payment part, none of the e-invoice block's terms but its
-    kind -- by the request's shape, and by each of the block's strings
-    that the template's words do not print as well -- no EPC QR code's
-    payment term, no QR code's content and no account its words print,
-    each as written and as JSON escapes it, by 0085's rule for a string
-    the request carries by design; a description blank, or past
-    `MAX_TEXT_LENGTH`, is refused before anything is asked.
-  - **The briefing.** `src/change/briefing.test.ts` pins its text beside
-    its digest; holds the commands it lists to `CHANGE_COMMANDS`, each
-    with its arguments in the words report-core's `describeCommands()`
-    gives them, and the format it states to `reportFacts()`; reads its
-    example answer with the reader into a proposal whose every row stands
-    on a starter, and its example decline as a decline; and holds
+    `CHANGE_COMMANDS` is a table over report-core's `CommandName`, so a
+    command the registry adds does not compile until it is offered or
+    refused with its group's reason; no command of `PART_COMMANDS` is
+    offered, nor `replaceDocument`; every dataset, field and parameter
+    command, `putParameter` among them, is refused as the data a host
+    hands over, whose reason says a parameter's default is never shown to
+    a model; the asset, language and translation commands each with
+    their group's reason, and `batch` as a step; a name that is no
+    command, `constructor` among them, is left to report-core's words;
+    and the commands a model is told of are `describeCommands()`'s, those
+    offered alone.
+  - **What is asked.** `src/change/withheld.test.ts`: an account is
+    withheld with the whole string that holds it; from every literal run
+    of a list that prints it together, the runs that read a value kept,
+    and from a literal run and an expression run whose literals print it
+    together; from an expression whose literals write it, in a run and
+    alone, an
+    escape's character among them; unread past a string's own bound, the
+    rest read on; and a request past `MAX_REQUEST_READINGS` refused with
+    the runs the table read, the costliest request the corpus makes
+    reading under a tenth of them. `src/change/request.test.ts`: over
+    every report the corpus holds, and over four starters with an
+    account put in every place a string stands -- a paragraph, two runs
+    with a field between, an expression's literals, a condition, a
+    field's label, a component's id, a QR code's content, a parameter's
+    default and a translation -- the request holds no account that
+    report-spec's `accountsIn` finds in the report, read through the
+    detector's own folding, and none at all; over every starter, a
+    language added, its first word translated and its first text
+    component selected, it holds the description as written, the
+    selection, every word report-spec's `reportWords` gives that it
+    shows, each as written or as the marker, every component's,
+    column's, style's and aggregate's id, and each field and parameter
+    by id, type and label; and none of the sample data's strings, no
+    default, digest, translation's word or provenance, nothing of the
+    payment part, and of the e-invoice's block, an EPC QR code's terms and
+    a QR code's content only what the layout the request carries holds as
+    well, each looked for as written and as JSON escapes it. A QR-bill
+    and an e-invoice are said by their presence, a code shown by what
+    places it; a selection the report does not hold is thrown; and a
+    description blank or past `MAX_TEXT_LENGTH`, and a request whose words
+    the detector cannot read within its bound, are refused before
+    anything is asked.
+  - **The briefing.** `src/change/briefing.test.ts` pins its prose and its
+    digest; holds the commands it lists to `describeCommands()` narrowed
+    to `CHANGE_COMMANDS` and the format it states to `reportFacts()`;
+    reads its example answer into a proposal whose every row stands on
+    the euro invoice, and its example decline as a decline; and holds
     `REQUEST_KINDS` to the translation and the change, read by the list.
   - **The reader.** `src/change/reader.test.ts` over the answers recorded
-    in `packages/report-ai/fixtures/answers/change/`: an answer in a fence
-    after a sentence, between other text and alone is read; no object, no
-    `steps`, `steps` that is no list or an empty one, more than
-    `MAX_CHANGE_STEPS` steps, and a decline with no reason are asked again
-    with that problem alone; three answers that are none give up; a
-    decline ends the run on its turn; a stop ends it at once.
-  - **The proposal.** `src/change/proposal.test.ts`: each step held in
-    order on the report the steps before it left; an unknown command and
-    arguments of the wrong shape refused in report-core's words; a step
-    that leaves a report the validator refuses refused with the
-    validator's sentence, and one that gives a diagnostic error the report
-    did not give before with report-core's; a step that writes a character
-    report-spec's `refusedCharacter` refuses into a word refused at its
-    entry; a step outside `CHANGE_COMMANDS` refused as not offered, and
-    one `reachChanges` names refused as reaching, said apart, a signing
-    place taken away by one step and put back under its id by another,
-    asking another role, among them; a later step
-    that stood on a refused one refused in its own words, the rest kept;
-    a new warning kept on its row; the words each declared language would
-    lack counted; the rows applied through a session against the
-    proposal's hash as one undo step, refused `stale-document` once the
-    report moved, and read again against the report as it stands with no
-    new turn; and, held again without a row a later one stood on, the
-    later one falling, said.
-  - **The bounds.** `src/change/bounds.test.ts`: the longest body a change
-    makes, measured on every report `report-size.test.ts` holds with a
+    in `packages/report-ai/fixtures/answers/change/`: an answer whole, in
+    a fence after a sentence and between other text is read, its steps
+    keyed in order and kept unread; prose, no `steps`, `steps` that is no
+    list or an empty one, more than `MAX_CHANGE_STEPS` steps, and a
+    decline with no reason are asked again with that problem alone; three
+    answers that are none give up; a decline ends the run on its turn; a
+    stop ends it at once; and a blank description asks nothing.
+  - **The proposal.** `src/change/proposal.test.ts`, on the euro invoice
+    and the recorded `refused.txt` and `reaching.txt`: each step held in
+    order on the report the steps before it left; a step refused alone,
+    where it is, in the words of the rule that refused it -- report-core's
+    for an unknown command, arguments of the wrong shape and an id it
+    does not find, the validator's sentence, the character a step writes
+    that the renderers do not print, written or by an escape, and
+    report-core's for a diagnostic error the report did not give -- and a
+    step of any shape refused without throwing; a command not offered and
+    one `reachChanges` names said apart, the reaching one named by its
+    part, its id or its role; a finding the report gave already not said
+    as new where a step moves its pointer, and one given a second time
+    counted as new; the flat handover's signing place taken
+    away and put back under its id for another role, each step refused
+    for what it is; a new warning kept on its row; the words each of the
+    invoice's languages would lack counted, and no step refused for them;
+    held again without a row a later one stood on, the later one refused
+    in its own words; the rows applied through a session as one undo step
+    against the proposal's hash, refused `stale-document` once the report
+    moved, and held again on the report as it stands with no new turn.
+  - **The bounds.** `src/change/bounds.test.ts`: five times the longest
+    body a change makes of any report the corpus holds, with a
     description at `MAX_TEXT_LENGTH` and the longest complaint after it,
-    under `MAX_MODEL_REQUEST_BYTES` by the factor the bound's comment then
-    states; a request one byte past it refused before anything is asked,
-    and one at it asked; `MAX_CHANGE_STEPS` beside the cost of holding a
-    step that chose it.
+    within `MAX_MODEL_REQUEST_BYTES`; the longest turn the one counted; a
+    request one byte past the bound refused before anything is asked, and
+    one at it asked; `MAX_CHANGE_STEPS` within `MAX_BATCH_COMMANDS`; and an
+    answer of `MAX_CHANGE_STEPS` steps held whole on the XRechnung sample,
+    every step a row.
   - **Through a host's server.** report-ai's `src/ask-through.test.ts`
-    sends a change briefed as report-ai briefs one, with its digest;
-    report-server's `src/model-route.test.ts` answers `GET /v1/model` with
-    a digest for each kind and asks the completer under the change's
-    briefing for a change.
+    sends a change briefed as report-ai briefs one, with its digest, and
+    refuses one briefed as a translation; report-server's
+    `src/model-route.test.ts` asks the completer under the change's
+    briefing, and answers a change sent with the translation's digest 409
+    `briefing-differs`; and its `src/audit.test.ts` records a change's
+    kind and its length and no word of the description or the layout.
   - **What leaves, said.** report-builder-core's `src/relay-turn.test.ts`
-    pins the change's sentence of what leaves, in every language, beside
-    the list of what it claims, each claim checked against the request a
-    run builds.
+    pins the change's sentence of what leaves in each editor language,
+    and checks each claim against the request a run of `askForChange`
+    builds through a relay: the description, the selection, the layout,
+    the fields', parameters' and images' names and types and the labels,
+    the languages and the parts' presence; each word that holds an
+    account a marker; and no data, default, translation's word, payment
+    part's value or code's content.
+  - **The start page.** `apps/pages/src/limits.test.ts` reads report-ai's
+    built `REQUEST_KINDS` as the translation and the change, and holds the
+    clause that says so in each language, the builders still asking for
+    nothing.
+  - **The packed packages.** The install gate's
+    `scripts/install-fixture/change.ts` in the `node` host: a scripted
+    server asked through `askThrough` for a change of the quotation, its
+    column selected; two steps held and the payment account's step
+    refused as not offered; the rows applied as one step, the title then
+    in 20 points, and the same batch refused stale after an edit.
+
+  Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
+  at the commit every suite passed whole: each fault below put in alone
+  and the suites that hold it run, report-ai's `src/change/` for each of
+  its own, with `src/ask-through.test.ts` for its table of briefings, and
+  report-builder-core's `src/relay-turn.test.ts`, report-server's
+  `src/model-route.test.ts` and report-spec's `src/account-text.test.ts`
+  for theirs. Every fault fails a suite but one: a step's reach compared
+  with the report the step found, which refuses exactly what the rule
+  refuses, as *The build* says. Three passed every suite when first put
+  in -- an expression run's literals left out of the joined runs, a
+  diagnostic told apart by its pointer, and diagnostics compared as a
+  set -- and each fails the case written for it since.
+
+    | Fault | Result | Fails in |
+    | --- | --- | --- |
+    | `setPaymentAccount` offered | fails | `src/change/briefing.test.ts`, `src/change/commands.test.ts`, `src/change/proposal.test.ts` |
+    | `putParameter` offered | fails | `src/change/briefing.test.ts`, `src/change/commands.test.ts`, `src/change/proposal.test.ts` |
+    | a batch offered as a step | fails | `src/change/briefing.test.ts`, `src/change/commands.test.ts`, `src/change/proposal.test.ts` |
+    | a command looked up by `in` | fails | `src/change/commands.test.ts`, `src/change/proposal.test.ts` |
+    | every code shown whole | fails | `src/change/request.test.ts` |
+    | a QR code's content shown | fails | `src/change/request.test.ts` |
+    | a parameter shown whole, its default among it | fails | `src/change/request.test.ts` |
+    | an asset shown whole, its digest among it | fails | `src/change/request.test.ts` |
+    | the translations shown whole | fails | `src/change/request.test.ts` |
+    | the payment part shown whole | fails | `src/change/request.test.ts` |
+    | the e-invoice's block shown whole | fails | `src/change/bounds.test.ts`, `src/change/request.test.ts` |
+    | a list of runs not read joined | fails | `src/change/request.test.ts`, `src/change/withheld.test.ts` |
+    | an expression run's literals left out of the joined runs | fails | `src/change/withheld.test.ts` |
+    | an expression's literals not read | fails | `src/change/withheld.test.ts` |
+    | a string read past `MAX_ACCOUNT_READINGS` | fails | `src/change/withheld.test.ts` |
+    | a request past `MAX_REQUEST_READINGS` asked | fails | `src/change/request.test.ts`, `src/change/withheld.test.ts` |
+    | a string read past its bound shown as written | fails | `src/change/withheld.test.ts` |
+    | a description past `MAX_TEXT_LENGTH` asked | fails | `src/change/request.test.ts` |
+    | a description of white space asked | fails | `src/change/reader.test.ts`, `src/change/request.test.ts` |
+    | the bytes of the first turn alone counted | fails | `src/change/bounds.test.ts` |
+    | a selection the report does not hold sent | fails | `src/change/request.test.ts` |
+    | no account withheld | fails | `src/change/request.test.ts` |
+    | more than `MAX_CHANGE_STEPS` steps read | fails | `src/change/reader.test.ts` |
+    | an empty list of steps read | fails | `src/change/reader.test.ts` |
+    | steps that are no list read | fails | `src/change/reader.test.ts` |
+    | a command not offered held | fails | `src/change/proposal.test.ts` |
+    | a step that reaches kept | fails | `src/change/proposal.test.ts` |
+    | a step's characters not held | fails | `src/change/proposal.test.ts` |
+    | a new error kept | fails | `src/change/proposal.test.ts` |
+    | a language's missing word refused | fails | `src/change/proposal.test.ts` |
+    | a new warning dropped | fails | `src/change/proposal.test.ts` |
+    | each step held on the report as it was, not as the steps before it left it | fails | `src/change/proposal.test.ts` |
+    | reach compared with the report the step found | passes | — |
+    | a diagnostic told apart by its pointer | fails | `src/change/proposal.test.ts` |
+    | diagnostics compared as a set, not counted | fails | `src/change/proposal.test.ts` |
+    | the rows' hash the report they leave | fails | `src/change/proposal.test.ts` |
+    | a step that is no object handed to report-core | fails | `src/change/proposal.test.ts` |
+    | an expression's escapes not read | fails | `src/change/proposal.test.ts` |
+    | the example a step the euro invoice refuses | fails | `src/change/briefing.test.ts` |
+    | a command not offered listed in the briefing | fails | `src/change/briefing.test.ts` |
+    | the change briefed as a translation | fails | report-ai's `src/ask-through.test.ts`, `src/change/bounds.test.ts`, `src/change/briefing.test.ts` |
+    | the change's turn said in the translation's sentence | fails | report-builder-core's `src/relay-turn.test.ts` |
+    | the server's briefings the translation's alone | fails | report-server's `src/model-route.test.ts` |
+    | a string's readings not counted | fails | report-spec's `src/account-text.test.ts` |
+
+  Planned, for the pull requests after it:
   - **The review, alone.** report-builder-core's `src/change-review.test.ts`
     against a scripted model: no model, nothing drawn; Ask unavailable
     while the description is blank; one run and one review in the editor,
@@ -681,13 +785,11 @@
     held review's `after` while the switch says so, and the report as it
     stands otherwise; the browser gate's `gate-change.mjs` carries a turn
     by hand in each builder and holds both renders on the paper.
-  - **The start page.** `apps/pages/src/limits.test.ts`, its AI absence
-    read again from report-ai's built `REQUEST_KINDS` and from what
-    report-builder-core calls of report-ai, and report-mcp's `PROMPTS`
-    still the two it names.
-  - **The packed packages.** The install gate's
-    `scripts/install-fixture/change.ts` in the `node` host and
-    `structure-change.ts` in each builder's.
+  - **The start page, narrowed.** `apps/pages/src/limits.test.ts`, its
+    AI absence read again from what report-builder-core calls of
+    report-ai, and report-mcp's `PROMPTS` still the two it names.
+  - **The builders, packed.** The install gate's `structure-change.ts` in
+    each builder's host.
 
 ## Context
 
@@ -772,17 +874,18 @@ written as the translation's is:
   blank or longer, refused before anything is asked.
 - **`selected`**: the selected component's id, or a table's and a
   column's, so that "this" in a description has a referent; absent where
-  nothing is selected or a part of the report's own level is.
+  nothing is selected or a part of the report's own level is. A
+  selection the report does not hold is the caller's mistake, thrown.
 - **`report`**: the report as the model sees it: its title, its own
   language, its page, its styles, its aggregates and its regions, every
   component and column whole, its words, its expressions and its
   conditions among them, but an EPC QR code, shown by the members that
   place it alone, and a QR code the same way, its content never sent;
-  every token in its words that passes report-spec's
-  `checkIbanCheckDigits` replaced by a fixed marker; each field of its
-  datasets by id, type, label, nullability and scale; each parameter by
-  id, type, label and whether it is required; each asset by id and media
-  type.
+  each field of its datasets, under the dataset's role, by id, type,
+  label, nullability and scale; each parameter by id, type, label and
+  whether it is required; each asset by id and media type; and every
+  string of all of these in which report-spec's detector finds an
+  account withheld whole behind a fixed marker, `ACCOUNT_MARKER`.
 - **`held`**: what the report carries that the model is not shown and must
   not change: whether it carries a payment part; the kind of its
   e-invoice, if any; and the languages its translations declare, by tag,
@@ -795,9 +898,21 @@ host's form or catalogue; any translation's words; the payment part, its
 message among it, as the owner decided on 27 November 2026; the e-invoice
 block's terms, all but its kind; an EPC QR code's payment terms, shown
 with only the members that place it; the content of every QR code, a
-link's among it, which a change may not touch; and every token of the
-words sent that passes the IBAN check digits, replaced by a fixed
-marker. The template's own words are sent as words: its letterhead, and
+link's among it, which a change may not touch; and every account in
+what is sent. Each string in which report-spec's detector finds one is
+withheld whole (`withheld.ts`): a string as it is, a list of runs as
+its literal runs and its expressions' literals print together, the runs
+that read a value kept, and an expression by what its literals write as
+well as by its source. Not a token cut out of its string, as the plan
+had it: the detector reads an account through spaces, look-alikes,
+escapes and runs, so no span of the string as written is the account,
+and a string it misreads, a sender's line with a VAT number read as
+one, is withheld too. Each string is read within report-spec's
+`MAX_ACCOUNT_READINGS`, by its `holdsAccountWithin`, and withheld unread
+past it; a request whose strings together would read past
+`MAX_REQUEST_READINGS`, twice that, is refused as `accounts-unread`
+before anything is asked, since what is left could be withheld only
+unread, every word of it. The template's own words are sent as words: its letterhead, and
 the seller's name as the page prints it, which the e-invoice's block
 also holds, among them. What an EPC QR code's terms are and what places
 it is one table over its keys in report-core (`reach.ts`), each held by
@@ -848,7 +963,9 @@ the table:
 ### The reader
 
 `checkChange(answer, request)`, on 0083's turn: an answer is an object
-whose `steps` is a list of at most `MAX_CHANGE_STEPS` entries. Asked again,
+whose `steps` is a list of at most `MAX_CHANGE_STEPS` entries, each kept
+unread under a key of its order, `s1`, `s2`, so that a refusal names its
+step. Asked again,
 with that problem alone, from a closed set of complaints worded from the
 request and never quoting the answer: no object; no `steps`, or one that is
 no list; an empty list, told to decline if it cannot make the change; more
@@ -869,10 +986,12 @@ it left:
 2. the command, through `describedCommand`, refused in report-core's words
    (`unknown-command`, `invalid-arguments`, `not-found`, …);
 3. the report it leaves validated, refused with the validator's sentence;
-4. `reachChanges(before, after)`, `before` the report the request was
-   made of and `after` the report the step leaves, so that a signing
-   place taken away by one step and put back under its id by another,
-   asking another role, is compared with the place it was. A component's
+4. `reachChanges(before, after)`, `before` the report the proposal is
+   held against, the report as it stands when it runs, which is the one
+   the request was made of until the report moves, and `after` the report
+   the step leaves, so that a signing place taken away by one step and
+   put back under its id by another, asking another role, is compared
+   with the place it was. A component's
    *effective condition* is what keeps it from printing: the page header
    on page 1 where page 1 has a header of its own (0060), the page footer
    on the last page where a QR-bill's slip stands there (0022), then the
@@ -1030,12 +1149,19 @@ it left:
      second place for a role already asked under the same condition, and
      a place moved, resized or captioned where its condition and its
      styling stay, change none of them;
-5. each word the step adds or changes held by report-spec's
-   `refusedCharacter`, the rule the renderers print by;
+5. each word and each expression that prints words that the report the
+   step leaves holds and the one it found did not, by its text, held by
+   the translation's `texts.ts`: report-spec's `refusedCharacter`, the
+   rule the renderers print by, written or, in an expression, by an
+   escape CEL decodes;
 6. `diagnoseByLanguage`: an error the report or a language did not give
    before, but a language's `word-missing`, refuses the step with
    report-core's sentence; a new warning is kept on its row; the words
-   each language lacks are counted.
+   each language lacks are counted. A diagnostic is told from one the
+   report gave by its language, its code, its component's and column's
+   ids and its sentence, never its pointer, which a step that inserts or
+   moves a component moves, and counted, so that a second of one is
+   new.
 
 A step that stands becomes a row, `{ key, step, before, after, warnings
 }`, and the next step runs on its `after`; a refused one is taken out and
@@ -1114,16 +1240,20 @@ one's. A host draws `after` as it draws the session's document.
 - **The request's body** is held to `MAX_MODEL_REQUEST_BYTES`, report-ai's
   one bound, as 0085's is: `{ kind, user, briefing }` as JSON, its user
   part the request and the longest complaint after it, refused past it
-  before anything is asked. No second number. What the corpus's largest
-  report makes, with a description at `MAX_TEXT_LENGTH`, is to be measured
-  in the build and stated in the bound's comment beside the translation's.
+  before anything is asked. No second number. The longest body a report
+  the corpus holds makes, with a description at `MAX_TEXT_LENGTH`, is the
+  XRechnung sample's, about a fifth of the bound, measured on 16 December
+  2026 and stated in the bound's comment beside the translation's.
 - **A description** is at most `MAX_TEXT_LENGTH` characters, report-spec's.
 - **Steps an answer holds**, `MAX_CHANGE_STEPS`, at most
-  `MAX_BATCH_COMMANDS`, since a proposal is one batch. Its value is the
-  build's to choose once what holding one step costs -- the command, the
-  validator and `diagnoseByLanguage` -- is measured on the corpus's largest
-  report and on the invoice in four languages, and both are written in its
-  comment; this record names none. 0085 measured holding a whole
+  `MAX_BATCH_COMMANDS`, since a proposal is one batch. The build chose
+  32 once what holding one step costs -- the command, the validator and
+  `diagnoseByLanguage` -- was measured: an answer of 32 steps, each
+  restyling a paragraph, held in a median of about six tenths of a second
+  on the corpus's largest report, the XRechnung sample, and of about half
+  a second on the invoice in four languages, two runs of seven each on 16
+  December 2026 on an Intel i9-10900K under Windows 11 and Node 24.21.0,
+  both written in its comment. 0085 measured holding a whole
   translation answer for the XRechnung sample at 90 and 97 ms, the medians
   of two runs of seven, which a step-by-step hold is expected to exceed.
 - **Turns, time and rate** are the run's and the route's as they stand:
@@ -1137,17 +1267,21 @@ A relay carries a change's turn as it carries a translation's (0087), drawn
 inside the change part. `LEAVES` in `relay-turn.ts`, a table over
 `REQUEST_KINDS`, does not compile until the change has its sentence, which
 says: the builder sends the request nowhere; besides what the model is
-told about the format and its commands, the request carries what you
-described, which component is selected, and the report's layout -- its
-page, its styles, every component and column with its words and its
-expressions, and its fields and parameters by name, type and label -- and
-the languages it is written in; none of its data, no parameter's default,
-no image, no font, nothing of its payment part, none of its e-invoice's
-terms, no EPC QR code's payment terms, no QR code's content and no account
-its words print; what you copy goes on your clipboard, and pasting
-it into a chat gives it to that service under your own account. It is
-pinned beside its claims, each checked against the request a run builds,
-in every language (formancy.ai 0167).
+told about the format and the commands it may use, the request carries
+the change you describe, in your words, anything you selected, the
+report's layout -- its components and columns with their words,
+expressions and conditions, its styles, page and totals, and its fields,
+parameters and images by name and type, with each field's and
+parameter's label -- and the languages it is written in, and whether it
+carries a payment part or an e-invoice, and of which kind; each of those
+words in which it finds a bank account is replaced by a marker; it
+carries none of the report's data, no parameter's default value, no word
+of its translations, and nothing its payment part, its e-invoice or a QR
+code holds; what you copy goes on your clipboard, and pasting it into a
+chat gives it to that service under your own account. It is pinned
+beside its claims, each checked against the request a run of
+report-ai's `askForChange` builds through a relay, in every language
+(formancy.ai 0167).
 
 ### The server, the Studio, the pages and report-mcp
 
@@ -1208,6 +1342,12 @@ prints outside the payment part -- a company's name and address written
 into a header among them -- its expressions and conditions, and the ids an
 author may have written in a language of their own, to whichever model the
 host chose or the chat a person pasted into; and the description itself.
+A string in which the detector finds an account is withheld whole, so
+the model sees neither a bank line nor a sender's line the detector
+misreads as one, and is told to leave the marker as it stands, which the
+reach rule holds it to; an account the detector does not find, one
+split between two components or computed by an expression among them,
+leaves with its words ([§11.2](../architecture/11-risks-and-debt.md)).
 **The template's words and the description steer the model**, and what it
 writes now is commands: a header that reads as an instruction can make a
 model remove a total or move a column it was not asked to. What can land is
@@ -1561,7 +1701,54 @@ fourth and the fifth side by side once the third has merged.
    in `fixtures/answers/change/`; the relay's sentence of what leaves,
    which the compiler asks for; the server's route test; the start page's
    absence reworded, which its guard asks for; and the install gate's
-   `change.ts`.
+   `change.ts`. Built. Building it corrected the plan, and the text
+   above says what was built:
+   - **An account is withheld with its whole string**, not as a token cut
+     out of it: the detector reads through spaces, look-alikes, escapes
+     and runs, so no span of the string as written is the account, and a
+     string it misreads is withheld too.
+   - **Two bounds on reading the request**, which the plan did not have:
+     `MAX_ACCOUNT_READINGS` a string, past which it is withheld unread,
+     through report-spec's new `holdsAccountWithin`, which says how many
+     runs a reading took; and `MAX_REQUEST_READINGS` a request, past which
+     it is refused as `accounts-unread`, so that a template written to
+     cost the detector seconds is refused rather than read for them.
+   - **`CHANGE_COMMANDS` is a table over every command report-core has**,
+     `batch` among them, refused as a group of its own, a batch inside a
+     batch being one edit that would pass for a step; `putParameter` is
+     the data's, its reason saying that a default is never shown to a
+     model.
+   - **A step's reach is compared with the report the proposal is held
+     against**, which is the report as it stands when the proposal runs
+     and not, as the plan said, the report the request was made of, which
+     `proposeChange` is never handed. Since every step kept before it
+     reached nothing, the comparison refuses exactly what a comparison
+     with the report the step found would, and the record's own example
+     cannot tell the two apart: taking a signing place away is itself a
+     reach, so the place put back under its id is refused as a duplicate.
+     The fault that compares with the step before is in the table above,
+     passing every suite, as it must.
+   - **A new diagnostic is told apart without its pointer**, and counted,
+     as step 6 says; the plan left its identity unsaid.
+   - **A word a step writes is held by the translation's `texts.ts`**,
+     an expression's escapes among it, rather than by `refusedCharacter`
+     alone.
+   - **What the request withholds by not showing it** is wider than the
+     words outside the payment part: the words of an EPC QR code's terms,
+     of a QR code's content and of the e-invoice's block are not shown
+     either, and the cases look for none of them.
+   - **The numbers the plan left to the build are measured**:
+     `MAX_CHANGE_STEPS`, the largest body and the readings, each dated
+     where it is stated.
+   - **The relay's sentence** says the images by name and type, which the
+     request carries, where the plan said no image, meaning no image's
+     bytes, and its claims are checked against a run of report-ai's own,
+     through a relay, no builder asking for a change until the third
+     pull request.
+   - **The trail of a change** is held by report-server's
+     `src/audit.test.ts`, which the plan did not name; and the install
+     gate's `structure-change.ts` is the fifth pull request's, beside the
+     part the builders draw.
 3. **report-builder-core's review**: the editor's run and review for a
    change, the model's wiring moved out of `editor.ts`, the rows'
    summaries and the words in the three catalogues.

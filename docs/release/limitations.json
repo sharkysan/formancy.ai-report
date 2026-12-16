@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:65b1426973cde7fdcc6d8109ee0da6ccafe50f204ff09c55d86314ba0d5df02b",
+      "reviewed": "sha256:c3f73d76eba4827667ea2f00c1cfdb68e4af9d3bf04874157303458e05e286a0",
       "limitations": [
         {
           "area": "editing",
@@ -4461,6 +4461,36 @@
         {
           "area": "editing",
           "says": "`reachChanges` compares the payment part by the report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
+        },
+        {
+          "area": "editing",
+          "says": "No builder asks a model for a change yet: report-ai's `askForChange`, `proposeChange` and `holdChange` are a host's to call, and the review that shows the rows and says first what a refused step would have reached is still to come.",
+          "heldBy": "apps/pages/src/limits.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's request withholds whole, behind a marker, every string in which report-spec's detector finds an account -- a text, a list of runs read as it prints, an expression by its literals, a field's label, an id -- so a model is not shown a bank line, nor a sender's line the detector misreads as one, and may change neither. An account the detector does not find is sent with its words: one split between two components or two texts, computed by an expression, or written in a way `reachChanges` does not find either.",
+          "heldBy": "packages/report-ai/src/change/request.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's request is refused as `accounts-unread` where its strings together would have the detector read more than `MAX_REQUEST_READINGS` runs by its table, and a string that alone would have it read more than `MAX_ACCOUNT_READINGS` is sent as the marker, unread; no report the corpus holds comes within a tenth of the first.",
+          "heldBy": "packages/report-ai/src/change/withheld.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change is the report's layout alone: no step that declares a dataset, a field or a parameter, adds an asset, changes a language, the payment part or the e-invoice, or replaces the document is offered, and each is refused with why. A description that needs data the report does not read is declined, and a person adds the field.",
+          "heldBy": "packages/report-ai/src/change/commands.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's answer holds at most `MAX_CHANGE_STEPS` steps; an answer of more is asked again, and a larger change is asked as two. Each step is held on the report the steps before it left, so a step that stood on a refused one is refused too, in its own words.",
+          "heldBy": "packages/report-ai/src/change/reader.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's step is held to the format, the compiler, the characters a report prints and `reachChanges`, and kept with any new warning: a step that stands can still be the wrong change, which only a person's review tells.",
+          "heldBy": "packages/report-ai/src/change/proposal.test.ts"
         }
       ]
     }
