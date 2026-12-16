@@ -72,6 +72,22 @@ function apart(drawn: readonly Drawn[]): Box[] {
   return moved
 }
 
+/**
+ * What a person calls `location`, its list holding `siblings` -- without
+ * what moves, for a move -- and each component named by `label`: after
+ * the one before it, else before the one after it, else inside its
+ * container or region. The place chooser's name, and a proposed change's
+ * row's (0095), so that the two never name one place two ways.
+ */
+export function placeLabel(location: Location, siblings: readonly string[], label: (id: string) => string, t: EditorText): string {
+  const parent = location.parent === undefined ? regionLabel(location.region, t) : label(location.parent)
+  const where = location.column === undefined ? parent : t('target.column', { name: parent, n: location.column + 1 })
+  const afterId = siblings[location.index - 1]
+  const beforeId = siblings[location.index]
+  if (afterId !== undefined) return t('target.after', { where, name: label(afterId) })
+  return beforeId !== undefined ? t('target.before', { where, name: label(beforeId) }) : t('target.inside', { where })
+}
+
 /** Every place `subject` may go, named, with its indicator on the canvas. */
 export function dropTargets(report: ReportDefinition, subject: Component | string, inputs: TargetInputs, t: EditorText): DropTarget[] {
   const moving = typeof subject === 'string' ? subject : undefined
@@ -91,21 +107,13 @@ export function dropTargets(report: ReportDefinition, subject: Component | strin
   )
   return places.map((location, index) => {
     const siblings = lists[index] ?? []
-    const parent = location.parent === undefined ? regionLabel(location.region, t) : label(location.parent)
-    const where = location.column === undefined ? parent : t('target.column', { name: parent, n: location.column + 1 })
     const afterId = siblings[location.index - 1]
     const beforeId = siblings[location.index]
     const pt = drawn[index] as Box
-    const named =
-      afterId !== undefined
-        ? t('target.after', { where, name: label(afterId) })
-        : beforeId !== undefined
-          ? t('target.before', { where, name: label(beforeId) })
-          : t('target.inside', { where })
     return {
       index,
       location,
-      label: named,
+      label: placeLabel(location, siblings, label, t),
       ...(afterId === undefined ? {} : { afterId }),
       ...(beforeId === undefined ? {} : { beforeId }),
       pt,

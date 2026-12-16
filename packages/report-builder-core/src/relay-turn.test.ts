@@ -213,13 +213,24 @@ function changeClaimsReport(): ReportDefinition {
   }
 }
 
-/** The request a change's run hands a relay, for `report`, as the model reads its user part. */
+/**
+ * The request an editor's change hands a relay, for `report`, with
+ * `selected` selected, as the model reads its user part: the turn the
+ * change's part shows a person to carry.
+ */
 async function changeAsked(report: ReportDefinition, description: string, selected?: ChangeSelection) {
   const relay = createRelay<RequestKind>()
-  void askForChange(relay.ask, report, description, selected)
-  await vi.waitFor(() => expect(relay.waiting()).toBeDefined())
+  const editor = createReportEditor(sessionOver(report), { model: { relay } })
+  if (selected !== undefined) {
+    const column = selected.column === undefined ? {} : { column: selected.column }
+    expect(editor.dispatch({ type: 'select', id: selected.component, ...column })).toEqual({ ok: true })
+  }
+  expect(editor.dispatch({ type: 'editChangeDescription', text: description })).toEqual({ ok: true })
+  void editor.askChange()
+  await vi.waitFor(() => expect(editor.state().change?.relay).not.toBeNull())
   const prompt = relay.waiting()?.prompt
   if (prompt === undefined) throw new Error('the relay holds no turn')
+  expect(editor.state().change?.relay?.request.value).toBe(relay.waiting()?.message)
   return {
     prompt,
     user: JSON.parse(prompt.user) as {
@@ -234,10 +245,9 @@ async function changeAsked(report: ReportDefinition, description: string, select
 /**
  * What the relay's sentence for a change says, in each language: pinned
  * beside the claims below, so that a sentence reworded in any language
- * fails here, and the claims are read again against the new words. No
- * builder asks for a change yet (0095's third pull request); the request
- * is the one report-ai's run hands a relay, which is what a builder's
- * relay will show.
+ * fails here, and the claims are read again against the new words. The
+ * request is the one an editor's change hands the relay, which is what
+ * the change's part shows a person to carry.
  */
 const PINNED_CHANGE: { readonly [L in EditorLocale]: string } = {
   en: 'The builder sends the request nowhere. Besides what the model is told about the format and the commands it may use, the request carries the change you describe, in your words; anything you selected; the report’s layout: its components and columns with their words, expressions and conditions, its styles, page and totals, and its fields, parameters and images by name and type, with each field’s and parameter’s label; and the languages it is written in, and whether it carries a payment part or an e-invoice, and of which kind. Each of those words in which it finds a bank account is replaced by a marker. It carries none of the report’s data, no parameter’s default value, no word of its translations, and nothing its payment part, its e-invoice or a QR code holds. What you copy goes on your clipboard, and pasting it into a chat gives it to that service under your own account.',

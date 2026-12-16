@@ -3,8 +3,10 @@
  * translates, grouped by where the words appear, and so the list of
  * messages, `MessageId`, that every catalogue has. text.ts says what the
  * catalogue is for. What the editor says about a chart is text-chart-en.ts's,
- * and about a model text-model-en.ts's, spread in last.
+ * about a model text-model-en.ts's, and about a change described in words
+ * text-change-en.ts's, spread in last.
  */
+import { CHANGE_EN } from './text-change-en.js'
 import { CHART_EN } from './text-chart-en.js'
 import { MODEL_EN } from './text-model-en.js'
 
@@ -506,6 +508,7 @@ export const EN = {
   'status.notOptionalRun': '{name} is part of the text: it is edited in its field, never added or removed.',
   ...CHART_EN,
   ...MODEL_EN,
+  ...CHANGE_EN,
 } as const
 
 export type MessageId = keyof typeof EN
@@ -515,6 +518,9 @@ export type Catalogue = { readonly [Id in MessageId]: string }
 
 /** One language's words about a model: a message for every one text-model-en.ts has, and no other. */
 export type ModelCatalogue = { readonly [Id in keyof typeof MODEL_EN]: string }
+
+/** One language's words about a change described in words: a message for every one text-change-en.ts has, and no other. */
+export type ChangeCatalogue = { readonly [Id in keyof typeof CHANGE_EN]: string }
 
 /** One language's words about a chart: a message for every one text-chart-en.ts has, and no other. */
 export type ChartCatalogue = { readonly [Id in keyof typeof CHART_EN]: string }

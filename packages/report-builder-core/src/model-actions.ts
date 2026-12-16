@@ -99,6 +99,24 @@ export type EditorAction =
   | { readonly type: 'discardTranslation' }
   | { readonly type: 'reviewTranslationAgain' }
   /**
+   * A change a person describes in words (0095): what is typed in its
+   * box; Stop the run waiting, which ends as stopped; accept a row by its
+   * key, or take it back, or accept every row, each held again by
+   * report-ai's holder, a row that cannot stand without one left out
+   * refused and one left out taking with it what stood on it; apply what
+   * the holder kept as one undo step, against the proposal's hash; discard
+   * what is held, a run waiting forgotten and its later answer never held;
+   * and review the held answer again against the report as it stands. A
+   * run is asked by `askChange`, which takes time and is no action.
+   */
+  | { readonly type: 'editChangeDescription'; readonly text: string }
+  | { readonly type: 'stopChange' }
+  | { readonly type: 'acceptChange'; readonly key: string; readonly accepted: boolean }
+  | { readonly type: 'acceptAllChanges' }
+  | { readonly type: 'applyChange' }
+  | { readonly type: 'discardChange' }
+  | { readonly type: 'reviewChangeAgain' }
+  /**
    * A model's turn a person carries through a relay (0087), each refused
    * where no turn waits under the language edited: what was typed or
    * pasted into the answer box, held for the turn waiting; the answer
@@ -147,7 +165,11 @@ export const EDITOR_REFUSAL_CODES = [
   'at-edge',
   /** A value the property cannot take, refused before the report was touched: a number that is not one. */
   'invalid-value',
-  /** report-core refused the edit; `refusal` is its reason, the validator's errors included. */
+  /**
+   * report-core refused the edit; `refusal` is its reason, the validator's
+   * errors included. Also a model's change's row accepted that cannot
+   * stand without one left out, in report-core's sentence (0095).
+   */
   'refused',
   /** A drag action while nothing is being dragged. */
   'not-dragging',
@@ -161,14 +183,16 @@ export const EDITOR_REFUSAL_CODES = [
    * store to keep it or no room in the report for it; Remove, for an
    * image something draws; a part the report has already, added, and an
    * e-invoice, which is edited and never made from nothing (0044); a
-   * group's Add or Remove with nothing to do; and a model's translation
+   * group's Add or Remove with nothing to do; a model's translation
    * asked of no model, in the report's own language, in one that lacks
-   * nothing, or acted on where it is not held (0086).
+   * nothing, or acted on where it is not held (0086); and a change asked
+   * of no model or with no description, or acted on where none is held
+   * (0095).
    */
   'unavailable',
   /** Undo or redo with no step to take. */
   'no-history',
-  /** An image to add while another is being added; a model's translation asked while one waits or is held for review. */
+  /** An image to add while another is being added; a model's translation or change asked while a run of either waits or a review of either is held (0086, 0095). */
   'busy',
   /** A file that is not an image the report prints, or past a limit, or of a kind the host does not keep: the report unchanged. */
   'not-an-image',

@@ -31,7 +31,8 @@ import type { EditorLocale, EditorText, MessageId } from './text.js'
  * id in the label would make a sentence per image ever added. A step said
  * in one sentence of its own -- a QR-bill added or removed, its debtor
  * added or removed -- names its message. A model's translation applied
- * names its language and how many words it wrote (0086).
+ * names its language and how many words it wrote (0086), and a change
+ * described in words how many of its steps landed (0095).
  */
 export type Step =
   | { readonly do: 'insert' | 'delete' | 'move' | 'duplicate' | 'indent' | 'outdent'; readonly kind: PartKind }
@@ -40,14 +41,16 @@ export type Step =
   | { readonly do: 'removeImage' }
   | { readonly do: 'said'; readonly id: MessageId }
   | { readonly do: 'translate'; readonly locale: string; readonly count: number }
+  | { readonly do: 'describe'; readonly count: number }
 
 /** The language of the label the session keeps. */
 const KEPT = { t: editorText('en'), locale: 'en' } as const
 
 /**
  * Every label this package wrote, and the step it stands for. It holds one
- * entry per distinct sentence -- a verb and a kind, a property's words, or
- * a translation's language and count, which a batch bounds -- so it is
+ * entry per distinct sentence -- a verb and a kind, a property's words, a
+ * translation's language and count, or a change's count, which a batch
+ * bounds -- so it is
  * bounded by the catalogue and the languages translated into, not by how
  * many edits were made.
  */
@@ -59,6 +62,7 @@ function said(step: Step, t: EditorText, locale: EditorLocale): string {
   if (step.do === 'addImage' || step.do === 'removeImage') return t(`history.${step.do}`)
   if (step.do === 'said') return t(step.id)
   if (step.do === 'translate') return t('history.translate', { language: languageName(step.locale, locale), count: step.count })
+  if (step.do === 'describe') return t('history.describe', { count: step.count })
   return t(`history.${step.do}` as MessageId, { kind: kindLabel(step.kind, t) })
 }
 

@@ -17,6 +17,7 @@ import type { Component, ComponentKind, RegionName } from '@formancy/report-spec
 import type { ImageLibrary } from './image-store.js'
 import type { Box, Canvas, PageGeometry } from './model-canvas.js'
 import type { PropertyPanel } from './model-properties.js'
+import type { ChangeState } from './model-change.js'
 import type { TranslationState } from './model-translation.js'
 import type { EditorLocale } from './text.js'
 
@@ -312,4 +313,11 @@ export interface EditorState {
    * without one, and a builder then draws nothing of it.
    */
   readonly translation: TranslationState | null
+  /**
+   * A change a person describes in words, for an editor given a model
+   * (0095): the box, what asks, the run, what a proposal never changes,
+   * the review and its sentences; null without one, and a builder then
+   * draws nothing of it.
+   */
+  readonly change: ChangeState | null
 }

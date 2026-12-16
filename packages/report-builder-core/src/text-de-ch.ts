@@ -3,6 +3,7 @@
  * (text-en.ts). Switzerland writes ss, never a sharp s.
  */
 import type { Catalogue } from './text-en.js'
+import { CHANGE_DE_CH } from './text-change-de-ch.js'
 import { CHART_DE_CH } from './text-chart-de-ch.js'
 import { MODEL_DE_CH } from './text-model-de-ch.js'
 
@@ -462,4 +463,5 @@ export const DE_CH: Catalogue = {
   'status.notOptionalRun': '{name} gehört zum Text: Er wird in seinem Feld bearbeitet, nie hinzugefügt oder entfernt.',
   ...CHART_DE_CH,
   ...MODEL_DE_CH,
+  ...CHANGE_DE_CH,
 }

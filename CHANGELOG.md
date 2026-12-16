@@ -10,6 +10,41 @@ later.
 
 ## Unreleased
 
+**`@formancy/report-builder-core` asks a model for a change a person
+describes in words and holds its answer for review step by step, though
+no builder draws it yet** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+An editor given a model holds a description, `editChangeDescription`,
+and `editor.askChange()` asks report-ai's `askForChange` with it and what
+is selected. The state's new `change` says first every step that would
+change whom a payment reaches or a signature is asked of, or the QR-bill,
+the e-invoice or the account they share, and where a person changes it;
+then a row for each step that stands, none accepted to begin with, its
+summary naming its subject as the outline does and a place as the place
+chooser does, and each property it changes before and after as its
+field shows it. Accepting a row, leaving one out, *Accept all* and
+*Review again* hold the rows wanted again with report-ai's
+`holdChange`, and what it keeps is what is accepted, what `after` shows
+and what *Apply* applies, as one undo step against the proposal's hash,
+so that a row that stood on one refused or left out never lands: a row
+that cannot stand alone is refused its toggle in report-core's words,
+and one left out takes with it what stood on it, said. While the person
+edits the report the review says it is stale, by the session's hash
+against the proposal's, Apply unavailable and *Review again* offered,
+and an undo back to the report the model answered makes it current
+again, so that a Preview of `after` is never taken for the report with
+the edit. A field that shows the same on both sides of a step says
+nothing for it: what changed is said by the field that shows it, or by
+its key, and page 1's own header by the components it holds, so that a
+header replaced is never said as unchanged. One run and one
+held review stand in an editor, a translation's or a change's, since
+applying one would make the other stale, so each kind's Ask is busy
+while the other waits or is held. The model's wiring left `editor.ts`,
+which would otherwise have passed 600 lines, for `model-wiring.ts`, and
+the package exports `EditorModel` from there as before. The
+words are in the three catalogues. Neither builder draws the part, the
+Studio's Preview does not show the accepted rows yet, and the start
+page still says no builder asks for a change.
+
 **`@formancy/report-ai` asks a model for the commands of a change a person
 describes in words, and holds each step it answers in order before anyone
 sees it** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
@@ -54,9 +89,9 @@ change's own briefing, which Report's server now serves beside the
 translation's; a host whose server pins the briefing by its digest adds
 the change's. The relay's sentence of what leaves with a change's turn is
 written in three languages, beside the claims a test checks against the
-request. No builder asks for a change yet: the review, the Preview of the
-accepted rows and the builders' part are still to come, and the start
-page says so.
+request. No builder asks for a change yet: the review is
+report-builder-core's, above, and the Preview of the accepted rows and
+the builders' part are still to come, and the start page says so.
 
 **`@formancy/report-core` says whether an edit changes whom a payment
 reaches or of whom a signature is asked**

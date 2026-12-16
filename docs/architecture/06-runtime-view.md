@@ -2138,6 +2138,69 @@ step costs its own row and the rows that stood on it. A step that would
 change whom a payment reaches or a signature is asked of is refused by
 report-core's `reachChanges`, compared with the report the proposal is
 held against, whatever the description or the template's words said.
-No builder asks for a change yet; the request travels by the route a
-translation's does (6.26), under the change's own briefing
+The editor model asks for one and holds its review (6.36), which no
+builder draws yet; the request travels by the route a translation's
+does (6.26), under the change's own briefing
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+
+## 6.36 A change described in words reviewed, from Ask to one undo step
+
+```
+a description typed (editChangeDescription), held by the editor; the
+editor was given a model, { ask } or a relay
+   │
+   ▼
+editor.askChange()                                   report-builder-core's change-review.ts
+   ├─ no model, a blank description ──▶ unavailable; nobody asked
+   ├─ a change or a translation waits, or a review of either is held
+   │  ──▶ busy (model-wiring.ts lends each kind the other's refusal)
+   ▼
+a stop of its own (state 'asking'); a relay's turn drawn inside the part
+   ├─ Stop ──▶ the turn told; the run ends stopped
+   ├─ Discard ──▶ the run forgotten, the turn told; its answer lands nowhere
+   ▼
+askForChange(ask, the report, the description, the selection when Ask was
+   │        pressed; a part of the report's own level sent as nothing)  (6.35)
+   ├─ ended without an answer ──▶ said as its ending; Ask offered again
+   ├─ another run is in flight now ──▶ lands nowhere: not-answered
+   ▼
+proposeChange(the report as it stands, answer) ──▶ rows, refused
+   │  a step refused as reaching, or one of the payment part's, the
+   │  e-invoice's or their account's commands ──▶ said first, above the rows
+   │  any other refused ──▶ said under the rows, in report-core's English
+   ├─ no row ──▶ its status and its notes; Ask offered again
+   ▼
+the review: a row a step, none accepted, each said by change-rows.ts
+   │  acceptChange, acceptAllChanges ──▶ holdChange(the proposal's report,
+   │                                     the rows wanted): its rows are
+   │                                     what is accepted, and `after`
+   ├─ a row that cannot stand without one left out ──▶ refused, in
+   │                                                   report-core's words
+   ├─ a row left out ──▶ every accepted row that stood on it left out, said
+   ├─ the report edited since ──▶ stale (the session's hash against the
+   │                              proposal's): said, Apply unavailable,
+   │                              Review again offered; an undo back to
+   │                              it, or the edit undone, makes it current
+   ▼
+applyChange ──▶ session.apply(batch of the rows the holder kept,
+   │              { expectedHash: the proposal's, label: "Change the
+   │                report as described: 2" })
+   ├─ the report moved ──▶ stale-document; nothing changes; Review again
+   │                       proposes the held answer against the report as it
+   │                       stands, no new turn, what was accepted held again
+   ▼
+one undo step (6.1); the review and the description go; the live region
+says how many steps landed and what each language now lacks
+```
+
+What lands is decided once, for both builders, by report-ai's holder and
+never beside it: a toggle, Accept all and Review again each hold the rows
+wanted again, and Apply applies the rows it kept, against the report the
+proposal was held against, so that no row that stood on one refused or
+left out lands. One run and one held review stand in an editor, whatever
+their kind, since applying one would make the other stale; a host draws
+the held review's `after` as it draws the session's document, which the
+Studio's Preview is to do (0095's fourth pull request), and says, while
+the review's `stale` is true, that it lacks what was edited since. No builder draws
+the part yet
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

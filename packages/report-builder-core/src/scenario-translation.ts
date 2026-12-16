@@ -32,7 +32,7 @@ import { scenarioReport } from './scenario-report.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { editorText } from './text.js'
 import type { EditorLocale } from './text.js'
-import type { EditorModel } from './translation-review.js'
+import type { EditorModel } from './model-wiring.js'
 
 /** The language every scenario here asks a model for. */
 const FRENCH = 'fr-CH'

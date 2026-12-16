@@ -3,6 +3,7 @@
  * (text-en.ts). Swiss French puts a no-break space before a colon.
  */
 import type { Catalogue } from './text-en.js'
+import { CHANGE_FR_CH } from './text-change-fr-ch.js'
 import { CHART_FR_CH } from './text-chart-fr-ch.js'
 import { MODEL_FR_CH } from './text-model-fr-ch.js'
 
@@ -460,4 +461,5 @@ export const FR_CH: Catalogue = {
   'status.notOptionalRun': `{name} fait partie du texte${NB}: il se modifie dans son champ, sans ajout ni retrait.`,
   ...CHART_FR_CH,
   ...MODEL_FR_CH,
+  ...CHANGE_FR_CH,
 }

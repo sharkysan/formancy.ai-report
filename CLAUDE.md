@@ -153,7 +153,7 @@ alone, are another set, or whose place is styled or filled under
 otherwise, the page
 regions read by report-spec's `REGION_LEFT_OFF`, which the renderer
 draws them by, for the model's proposed change, which report-ai's
-`proposeChange` refuses and 0095's review is to say first, held by
+`proposeChange` refuses and report-builder-core's review says first, held by
 `reach.test.ts` and over
 every report the corpus holds, and against what the runtime prints, by
 report-corpus's `reach.test.ts`
@@ -916,8 +916,9 @@ holds each in order on the report the steps kept before it left, refused
 alone where it is not offered, refused by its command or the validator,
 named by `reachChanges` against the report it is held against, written
 in a character `texts.ts` refuses, or giving a new error, and gives one
-batch against the report's hash; no builder asks for one yet, and the
-recorded answers are `fixtures/answers/change/`
+batch against the report's hash; report-builder-core's editor asks for
+one, which no builder draws yet, and the recorded answers are
+`fixtures/answers/change/`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,
@@ -953,6 +954,25 @@ anyway, and `copyRelay` are actions; both builders draw it inside the
 part (`relay.tsx`, `relay.ts`), Copy writing the clipboard and a turn
 arriving taking the keyboard to it
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+report-builder-core holds a change's answer for review too, which no
+builder draws yet: `editor.askChange()`, no action, runs `askForChange`
+with the description the editor holds, `editChangeDescription`, and
+what is selected; the state's `change` says first each step refused as
+reaching, or of the payment part's, the e-invoice's or their account's
+commands (`change-words.ts`), then a row for each step that stands,
+none accepted, its summary by a table over report-ai's offered commands
+naming its subject by its outline label and a place by `targets.ts`'s
+`placeLabel`, and each property it changes by its field or its key
+(`change-rows.ts`); `acceptChange`, `acceptAllChanges` and
+`reviewChangeAgain` hold the rows wanted again by report-ai's
+`holdChange`, whose rows are what is accepted, `after` and what
+`applyChange` applies -- one `batch` against the proposal's hash,
+labelled with the count -- a row that cannot stand refused its toggle
+in report-core's words; `discardChange` and `stopChange` are actions;
+one run and one held review stand in an editor, whatever their kind,
+`model-wiring.ts` lending each kind the other's refusal and holding the
+model's check and the relay; and every word is in `text-change-*.ts`
+(`change-review.ts`, 0095).
 Beside them, `@formancy/report-corpus` is test support and is never published:
 the adversarial report fixtures, the starter reports, the reader and
 checks that prove a rendered PDF against them, a rasteriser for page images,
@@ -1025,7 +1045,9 @@ words in the builders to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
 packages beside report-ai that take it, the first calling its
-translation's run, its proposal and a stop, 0086, and for the shared
+translation's run, its proposal and a stop, 0086, and a change's run,
+its proposal and its holder, neither builder naming `askChange`, 0095,
+and for the shared
 scenario that carries a turn by hand a relay and the request it shows,
 `createRelay` and `translationRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
@@ -1052,7 +1074,8 @@ before it:
    state, the images a person adds, a report's QR-bill and e-invoice edited
    as parts of its own level, a chart's properties, its series and its
    colours (0093), a model's translation reviewed on report-ai's
-   run and proposal (0086); then `report-builder-react` and
+   run and proposal (0086), and a change described in words on its run,
+   proposal and holder (0095); then `report-builder-react` and
    `report-builder-angular`, native, never depending on each other.
 4. `report-runtime` -- typed datasets, expressions, grouping, exact aggregates,
    a renderer-neutral output.
