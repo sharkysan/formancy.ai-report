@@ -572,11 +572,13 @@ describe('the journey', () => {
 describe('a described change, in the Studio', () => {
   // A change's part holds a box, its turn, what it never changes, a review
   // whose rows are lists, toggles, a refusal describing one, and live
-  // regions: a box left unnamed, a list named like another, a refusal no
-  // toggle is described by, or a part drawn outside every landmark is one
-  // a screen reader cannot work through. The turn waiting, the review held
-  // in each builder, and a step refused in the second, for the step it
-  // stands on, each state audited as the journey's are (0095).
+  // regions: a box left unnamed, a list named like another, or a part
+  // drawn outside every landmark is one a screen reader cannot work
+  // through. The turn waiting, the review held in each builder, and a step
+  // refused in the second, for the step it stands on, each state audited
+  // as the journey's are (0095). That the refusal describes its toggle is
+  // the scenarios' `described` step's: axe files a description that leads
+  // nowhere as incomplete, and nothing here reads one.
   test('carried by hand and held for review, a step refused, passes axe and names every control, in both builders', async () => {
     const served = new DOMParser().parseFromString(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8'), 'text/html')
     document.documentElement.lang = served.documentElement.lang

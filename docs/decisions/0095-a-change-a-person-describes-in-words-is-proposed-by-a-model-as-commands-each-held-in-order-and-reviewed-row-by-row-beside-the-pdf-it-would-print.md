@@ -971,9 +971,14 @@
     report-builder-core calls of report-ai, `changeRequest` among it,
     and finds `askTranslation` and `askChange` called in each builder's
     code, its comments taken out, so that "No problem explained with a
-    fix in its place", and
-    its second sentence, that both builders ask for both, fail together
-    when either stops being true.
+    fix in its place" fails there when report-ai asks for another kind,
+    and its second sentence, that both builders ask for both, when a
+    builder's code no longer calls either. It reads calls, not what a
+    builder draws: Angular's parts call Ask in files of their own, which
+    a builder that drew no part would keep, so that each builder draws
+    both parts is held by the builders' own suites, their
+    `scenarios.test` and their parts' tests, and Angular's
+    `parts.test.ts`.
   - **The builders, packed.** The install gate's
     `scripts/install-fixture/structure-change.ts`, from each builder's
     host: a change's review held, made stale and a toggle refused, and a
@@ -988,13 +993,18 @@
   that every scenario ran, so its result is read from its failed cases --
   and the Studio's suites against the builder rebuilt with the fault in
   it, each file restored from a backup and compared byte for byte before
-  the next. Every fault but one fails a suite. A builder that drew no
-  change passed the start page's guard when first put in: it found
-  `askChange` in a comment that says what Ask calls, and reads each
-  builder's calls with its comments taken out since. A refused toggle
-  described by an id nothing holds passes the journey, axe taking a
-  description that leads nowhere; the scenarios' `described` step holds
-  it, which the faults that drop the description fail.
+  the next. Every fault but one fails a suite. React drawing no change
+  passed the start page's guard when first put in: it found `askChange`
+  in a comment that says what Ask calls, and reads each builder's calls
+  with its comments taken out since, which React's fault fails, its call
+  made where it draws the part. Angular drawing no change passes that
+  guard still, put in again after the review read it: `change.ts` calls
+  Ask in a file the builder no longer draws, as `translation.ts` would
+  for the translation, and the builder's own suites fail it. A refused
+  toggle described by an id nothing holds passes the journey, axe filing
+  a description that leads nowhere as incomplete; the scenarios'
+  `described` step holds it, which the faults that drop the description
+  fail.
 
     | Fault | Result | Fails in |
     | --- | --- | --- |
@@ -1010,7 +1020,7 @@
     | React's box not held by the editor | fails | `src/change.test.tsx` |
     | React's keyboard on an Ask that asks nothing after Apply | fails | `src/scenarios.test.tsx` |
     | React's keyboard dropped once a button of the change went | fails | `src/scenarios.test.tsx` |
-    | Angular drawing no change | fails | `src/change.test.ts`, `src/parts.test.ts`, `src/scenarios.test.ts` |
+    | Angular drawing no change, `ReportChange` no longer imported and `change.ts` kept | fails | `src/change.test.ts`, `src/parts.test.ts`, `src/scenarios.test.ts`; `apps/pages/src/limits.test.ts` passes |
     | Angular's Ask asking the editor nothing | fails | `src/change.test.ts`, `apps/pages/src/limits.test.ts` |
     | Angular's change turn not handed to its relay | fails | `src/change.test.ts`, `src/scenarios.test.ts` |
     | Angular's refused toggle not described by why | fails | `src/scenarios.test.ts` |
@@ -2214,7 +2224,10 @@ fourth and the fifth side by side once the third has merged.
      both `askTranslation` and `askChange` called in each builder's
      code, its comments taken out, where it found `askChange` named in
      neither: a name read with the comments, as first written, passed a
-     builder that drew no change.
+     builder whose code no longer called it. It reads calls alone: that
+     each builder draws both parts is held by its own suites, since
+     Angular's parts call Ask in files a builder that drew neither would
+     keep.
    - **The install gate's `structure-change.ts` shares the relay's
      check** with `structure-translation.ts`, which exports
      `relayProblems`, each part's turn checked inside that part.

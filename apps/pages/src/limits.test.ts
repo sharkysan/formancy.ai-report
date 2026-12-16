@@ -253,8 +253,12 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // request each shows from the translation's and the change's, which ask
   // nothing at all. Each builder's code calls the editor's
   // `askTranslation` and `askChange`, the one way each is asked, read with
-  // its comments taken out: a builder that stopped asking for either
-  // fails here, whatever its comments still say. Report's server,
+  // its comments taken out: a builder whose code no longer calls either
+  // fails here, whatever its comments still say. A call is all this reads.
+  // Angular's parts call Ask in files of their own, which a builder that
+  // no longer drew them would keep, so that each builder draws both parts
+  // is held by its own suites, its scenarios and its parts' tests, and
+  // Angular's parts.test, not here. Report's server,
   // report-server (0084), takes the briefings it asks its embedder's model
   // under, by REQUEST_KINDS' kinds, and the bound its body is held to,
   // never a run. report-mcp (0088) takes the translation's request, its
