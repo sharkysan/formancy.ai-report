@@ -1,0 +1,334 @@
+{
+  "steps": [
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": false
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "keepWithNext": true
+        }
+      ]
+    }
+  ]
+}

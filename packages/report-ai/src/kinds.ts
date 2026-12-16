@@ -1,5 +1,6 @@
 import { assetDigest } from '@formancy/report-spec'
 import { utf8ToBytes } from '@noble/hashes/utils.js'
+import { changeBriefing } from './change/briefing.js'
 import { translationBriefing } from './translation/briefing.js'
 
 /**
@@ -14,9 +15,11 @@ import { translationBriefing } from './translation/briefing.js'
  * person sees it are decided together. `translation` is a language's
  * missing words
  * ([0085](../../../docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)),
- * and nothing else is asked: no change described in words, which the start
- * page says and `apps/pages/src/limits.test.ts` holds by this list's built
- * value.
+ * and `change` the commands a change a person describes in words would
+ * take
+ * ([0095](../../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+ * which no builder asks yet: the start page says so, and
+ * `apps/pages/src/limits.test.ts` holds it by this list's built value.
  *
  * **For a host whose server asks the model**, with the key kept there: the
  * server answers Report's requests and is not a way to ask the operator's
@@ -26,13 +29,14 @@ import { translationBriefing } from './translation/briefing.js'
  * briefing a server holds cannot drift from the one the run sends without
  * `briefingDigest` saying so.
  */
-export const REQUEST_KINDS = ['translation'] as const satisfies readonly string[]
+export const REQUEST_KINDS = ['translation', 'change'] as const satisfies readonly string[]
 
 /** A request Report makes of a model, one of `REQUEST_KINDS`. */
 export type RequestKind = (typeof REQUEST_KINDS)[number]
 
 const BRIEFINGS: { readonly [K in RequestKind]: () => string } = {
   translation: translationBriefing,
+  change: changeBriefing,
 }
 
 /**

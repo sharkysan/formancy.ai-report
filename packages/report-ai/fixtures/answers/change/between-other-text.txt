@@ -1,0 +1,35 @@
+The title gets a larger style: {
+ "steps": [
+  {
+   "command": "putStyle",
+   "args": [
+    "title",
+    {
+     "size": 20,
+     "bold": true
+    }
+   ]
+  },
+  {
+   "command": "updateComponent",
+   "args": [
+    "bank-heading",
+    "text",
+    {
+     "style": "grand"
+    }
+   ]
+  },
+  {
+   "command": "updateComponent",
+   "args": [
+    "paid-iban",
+    "text",
+    {
+     "style": "grand"
+    }
+   ]
+  }
+ ]
+}
+The bank details are set in the bold style the report already has.

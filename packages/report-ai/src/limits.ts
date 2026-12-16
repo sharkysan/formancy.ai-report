@@ -30,6 +30,15 @@ import type { ModelRequest } from './ask-through.js'
  * `MAX_TEXT_LENGTH` characters, and an id 64, which three places of a word
  * quote. It is the bound a draft's body is held to, `MAX_REPORT_BYTES`,
  * too. `translation/bounds.test.ts` holds it to both measures.
+ *
+ * A change's request is held to it too, with no second number (0095).
+ * The largest body a change makes of a report the corpus holds, with a
+ * description of `MAX_TEXT_LENGTH` characters and the longest complaint
+ * after it, is the XRechnung sample's, 50,212 bytes, a fifth of the
+ * bound, measured on 2026-12-16 on the same machine and Node:
+ * `change/bounds.test.ts` holds the corpus's to that fifth. A report as
+ * large as the bound can make a request past it, since the request is
+ * JSON escaped inside JSON, and is refused, not asked in parts.
  */
 export const MAX_MODEL_REQUEST_BYTES = 262_144
 
@@ -37,3 +46,25 @@ export const MAX_MODEL_REQUEST_BYTES = 262_144
 export function requestBytes({ kind, user, briefing }: ModelRequest): number {
   return utf8ToBytes(JSON.stringify({ kind, user, briefing })).byteLength
 }
+
+/**
+ * The most steps a model's change may hold
+ * ([0095](../../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)):
+ * an answer of more is asked again before any step is held, and a
+ * proposal is one batch, far inside `MAX_BATCH_COMMANDS`.
+ *
+ * Each step is held on its own: its command, the validator and
+ * report-core's diagnosis of every language the report declares
+ * (`proposal.ts`). Holding 32 steps, each restyling a paragraph in turn,
+ * took a median of 596 and 609 ms in two runs of seven on the corpus's
+ * largest report, the XRechnung sample, about 19 ms a step, and 482 and
+ * 491 ms on the invoice in four languages, about 15 ms a step, measured on
+ * 2026-12-16 on an Intel i9-10900K under Windows 11 and Node 24.21.0. So a
+ * whole answer at the bound is held in well under a second at the
+ * corpus's largest, the time a person waits after the model's own; 32
+ * steps make the examples 0095 names -- a column added and the widths
+ * beside it, a heading restyled, a block moved -- several times over, and
+ * a change past them is better asked as two. `change/bounds.test.ts`
+ * holds a whole answer at the bound on that report, every step a row.
+ */
+export const MAX_CHANGE_STEPS = 32

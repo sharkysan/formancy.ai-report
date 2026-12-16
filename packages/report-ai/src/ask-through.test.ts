@@ -62,6 +62,22 @@ describe("what leaves for a host's server", () => {
     expect(sent).toEqual([{ kind: 'translation', user: 'the request', briefing: briefingDigest('translation') }])
   })
 
+  // A change is asked through the same route under its own briefing
+  // (0095): one sent with the translation's digest would be answered
+  // under the translation's words, and one briefed with the translation's
+  // refused here, before a server sees either.
+  test("sends a change by its kind and its own briefing's digest, and refuses one briefed as a translation", async () => {
+    const { complete, sent } = recording(() => Promise.resolve({ text: 'answered' }))
+    const asked = askThrough(complete)
+    const change = { kind: 'change', system: modelBriefing('change'), user: 'the request', attempt: 1, limit: 3 } as const
+    expect(await asked(change, idle)).toBe('answered')
+    await expect(asked({ ...change, system: modelBriefing('translation') }, idle)).rejects.toThrow(
+      /^this prompt is not briefed as report-ai briefs a change request/,
+    )
+    expect(sent).toEqual([{ kind: 'change', user: 'the request', briefing: briefingDigest('change') }])
+    expect(briefingDigest('change')).not.toBe(briefingDigest('translation'))
+  })
+
   // A prompt briefed otherwise -- built by hand, or by another version of
   // the page -- would be answered under the server's briefing and read by
   // a reader written for another: refused before anything is sent.

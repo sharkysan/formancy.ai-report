@@ -1,0 +1,95 @@
+{
+  "steps": [
+    "make the title bold",
+    {
+      "command": "frobnicate",
+      "args": []
+    },
+    {
+      "command": "setTitle",
+      "args": [
+        42
+      ]
+    },
+    {
+      "command": "removeComponent",
+      "args": [
+        "nowhere"
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "title",
+        "text",
+        {
+          "style": "huge"
+        }
+      ]
+    },
+    {
+      "command": "setTitle",
+      "args": [
+        "חשבונית"
+      ]
+    },
+    {
+      "command": "insertComponent",
+      "args": [
+        {
+          "region": "summary",
+          "index": 0
+        },
+        {
+          "id": "due-note",
+          "kind": "text",
+          "content": [
+            {
+              "kind": "expression",
+              "expression": {
+                "cel": "header.payableBy"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "putParameter",
+      "args": [
+        "discount",
+        {
+          "type": "decimal",
+          "label": "Skonto",
+          "required": false
+        }
+      ]
+    },
+    {
+      "command": "batch",
+      "args": [
+        []
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "due-note",
+        "text",
+        {
+          "style": "heading"
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "bank-heading",
+        "text",
+        {
+          "style": "grand"
+        }
+      ]
+    }
+  ]
+}

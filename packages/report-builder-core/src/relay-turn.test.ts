@@ -10,19 +10,19 @@
  * refused; the chat the host names; and the turn drawn only under its
  * run's language. The relay is report-ai's, the one the Studio gives.
  */
-import { createRelay, translateMissing } from '@formancy/report-ai'
-import type { AskModel, AskOptions, RequestKind } from '@formancy/report-ai'
+import { askForChange, createRelay, translateMissing } from '@formancy/report-ai'
+import type { AskModel, AskOptions, ChangeSelection, RequestKind } from '@formancy/report-ai'
 import { inPaymentPart, missingWords } from '@formancy/report-core'
-import { reportWords } from '@formancy/report-spec'
+import { accountsIn, accountText, reportWords } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, expectTypeOf, test, vi } from 'vitest'
 import { createReportEditor } from './editor.js'
-import { relayTurnArrived } from './relay-turn.js'
+import { relayLeaves, relayTurnArrived } from './relay-turn.js'
 import type { ReportEditor } from './editor.js'
 import { languageName } from './languages.js'
 import type { TranslationRelay } from './model-translation.js'
 import { invoicedScenarioReport } from './scenario-e-invoice.js'
-import { EDITOR_LOCALES } from './text.js'
+import { EDITOR_LOCALES, editorText } from './text.js'
 import type { EditorLocale } from './text.js'
 import { billedReport, editorOver, sessionOver, stringsIn } from './test-support.js'
 
@@ -186,6 +186,130 @@ describe('what the relay says leaves with a translation', () => {
       const { editor } = relayed(claimsReport(), { locale })
       await asked(editor)
       expect(shown(editor).leaves).toBe(PINNED[locale].replaceAll('{language}', languageName(FRENCH, locale)))
+    })
+  }
+})
+
+/** An account whose check digits pass, written as a person writes one. */
+const ACCOUNT = 'CH93 0076 2011 6238 5295 7'
+
+/**
+ * The claims report with what a change's request is told of and what it
+ * never is besides: a paragraph that prints an account, shown only when a
+ * field says so, and a QR code whose content is a value a payment reads.
+ */
+function changeClaimsReport(): ReportDefinition {
+  const report = claimsReport()
+  return {
+    ...report,
+    regions: {
+      ...report.regions,
+      body: [
+        ...report.regions.body,
+        { id: 'bank', kind: 'text', visibleWhen: { cel: 'header.customer != ""' }, content: [{ kind: 'text', text: `IBAN ${ACCOUNT}` }] },
+        { id: 'pay-code', kind: 'qrCode', size: 60, errorCorrection: 'M', content: [{ kind: 'text', text: 'Zahlbar an Filiale Hinterhof' }] },
+      ],
+    },
+  }
+}
+
+/** The request a change's run hands a relay, for `report`, as the model reads its user part. */
+async function changeAsked(report: ReportDefinition, description: string, selected?: ChangeSelection) {
+  const relay = createRelay<RequestKind>()
+  void askForChange(relay.ask, report, description, selected)
+  await vi.waitFor(() => expect(relay.waiting()).toBeDefined())
+  const prompt = relay.waiting()?.prompt
+  if (prompt === undefined) throw new Error('the relay holds no turn')
+  return {
+    prompt,
+    user: JSON.parse(prompt.user) as {
+      readonly change: string
+      readonly selected?: ChangeSelection
+      readonly report: Record<string, unknown>
+      readonly held: Record<string, unknown>
+    },
+  }
+}
+
+/**
+ * What the relay's sentence for a change says, in each language: pinned
+ * beside the claims below, so that a sentence reworded in any language
+ * fails here, and the claims are read again against the new words. No
+ * builder asks for a change yet (0095's third pull request); the request
+ * is the one report-ai's run hands a relay, which is what a builder's
+ * relay will show.
+ */
+const PINNED_CHANGE: { readonly [L in EditorLocale]: string } = {
+  en: 'The builder sends the request nowhere. Besides what the model is told about the format and the commands it may use, the request carries the change you describe, in your words; anything you selected; the report’s layout: its components and columns with their words, expressions and conditions, its styles, page and totals, and its fields, parameters and images by name and type, with each field’s and parameter’s label; and the languages it is written in, and whether it carries a payment part or an e-invoice, and of which kind. Each of those words in which it finds a bank account is replaced by a marker. It carries none of the report’s data, no parameter’s default value, no word of its translations, and nothing its payment part, its e-invoice or a QR code holds. What you copy goes on your clipboard, and pasting it into a chat gives it to that service under your own account.',
+  'de-CH':
+    'Der Builder sendet die Anfrage nirgendwohin. Ausser dem, was dem Modell über das Format und die Befehle gesagt wird, die es verwenden darf, enthält die Anfrage die Änderung, die Sie beschreiben, in Ihren Worten; was Sie ausgewählt haben, falls etwas; den Aufbau des Berichts: seine Komponenten und Spalten mit ihren Wörtern, Ausdrücken und Bedingungen, seine Stile, Seite und Summen, und seine Felder, Parameter und Bilder mit Name und Typ, jedes Feld und jeder Parameter mit seiner Bezeichnung; und die Sprachen, in denen er geschrieben ist, und ob er einen Zahlteil oder eine E-Rechnung enthält, und welcher Art. Jedes dieser Wörter, in dem sie ein Bankkonto findet, wird durch eine Markierung ersetzt. Sie enthält keine Daten des Berichts, keinen Standardwert eines Parameters, kein Wort seiner Übersetzungen und nichts von dem, was sein Zahlteil, seine E-Rechnung oder ein QR-Code enthält. Was Sie kopieren, landet in Ihrer Zwischenablage; fügen Sie es in einen Chat ein, geben Sie es diesem Dienst unter Ihrem eigenen Konto.',
+  'fr-CH':
+    'Le builder n’envoie la demande nulle part. Outre ce que le modèle apprend du format et des commandes qu’il peut utiliser, la demande contient la modification que vous décrivez, dans vos mots ; ce que vous avez sélectionné, le cas échéant ; la mise en page du rapport : ses composants et ses colonnes avec leurs mots, leurs expressions et leurs conditions, ses styles, sa page et ses totaux, et ses champs, ses paramètres et ses images par nom et type, avec le libellé de chaque champ et de chaque paramètre ; et les langues dans lesquelles il est écrit, et s’il contient une section paiement ou une facture électronique, et de quel type. Chacun de ces mots dans lequel elle trouve un compte bancaire est remplacé par une marque. Elle ne contient aucune donnée du rapport, aucune valeur par défaut d’un paramètre, aucun mot de ses traductions, et rien de ce que contiennent sa section paiement, sa facture électronique ou un QR code. Ce que vous copiez va dans votre presse-papiers ; le coller dans une conversation le confie à ce service, sous votre propre compte.',
+}
+
+describe('what the relay says leaves with a change', () => {
+  // A sentence about what leaves the page that is wrong in either
+  // direction is one a person decides by (formancy.ai 0167): the change in
+  // the person's words, what they selected, and the report's layout --
+  // its components with their words, expressions and conditions, its
+  // styles, page and totals, its fields, parameters and images by name and
+  // type, a field's and a parameter's label -- its languages and whether
+  // it carries a payment part or an e-invoice, with each word that holds
+  // an account a marker, the briefing first, telling the format and the
+  // commands.
+  test('carries the change in your words, what you selected, the layout, the languages and the parts’ presence, each word that holds an account a marker', async () => {
+    const report = changeClaimsReport()
+    const { prompt, user } = await changeAsked(report, 'Make the note bold.', { component: 'greeting' })
+    expect(prompt.system).toContain('The commands you may use')
+    expect([user.change, user.selected]).toEqual(['Make the note bold.', { component: 'greeting' }])
+    const layout = JSON.stringify(user.report)
+    for (const id of ['greeting', 'bank', 'pay-code', ...report.styles.map(({ id }) => id), ...report.aggregates.map(({ id }) => id)])
+      expect(layout, id).toContain(JSON.stringify(id))
+    expect(layout).toContain(JSON.stringify('"Dear " + header.customer'))
+    expect(layout).toContain(JSON.stringify('header.customer != ""'))
+    expect(user.report).toMatchObject({ page: report.page, styles: report.styles, aggregates: report.aggregates })
+    expect(user.report.parameters).toEqual(report.parameters.map(({ id, type, label, required }) => ({ id, type, label, required })))
+    expect(user.report.assets).toEqual(report.assets.map(({ id, mediaType }) => ({ id, mediaType })))
+    expect(report.assets.length).toBeGreaterThan(0)
+    expect(user.held).toEqual({ paymentPart: true, eInvoice: null, languages: [FRENCH] })
+    expect(layout).toContain('[account withheld]')
+    expect(accountText(prompt.user)).not.toContain(accountsIn(ACCOUNT)[0])
+  })
+
+  // "None of the report's data": the run is handed the report, the words
+  // and the selection and nothing else, so no value a render binds reaches
+  // it by type. "No parameter's default value, no word of its
+  // translations": neither is in the request.
+  test('carries none of the report’s data, no parameter’s default and no word of its translations', async () => {
+    expectTypeOf(askForChange).parameter(1).toEqualTypeOf<ReportDefinition>()
+    expectTypeOf(askForChange).parameter(2).toEqualTypeOf<string>()
+    expectTypeOf(askForChange).parameter(3).toEqualTypeOf<ChangeSelection | undefined>()
+    expectTypeOf<Parameters<typeof askForChange>['length']>().toEqualTypeOf<3 | 4 | 5>()
+    const { prompt } = await changeAsked(changeClaimsReport(), 'Make the note bold.')
+    const told = stringsIn(JSON.parse(prompt.user))
+    for (const never of ['Filiale Unverwechselbar', 'Remarque']) expect(told.has(never), never).toBe(false)
+    expect(prompt.user).not.toContain('Filiale Unverwechselbar')
+  })
+
+  // "Nothing its payment part, its e-invoice or a QR code holds": no text
+  // the bill, the invoice or a code's content holds is told, but where
+  // the report prints it as a word of its own outside them.
+  test('carries nothing its payment part, its e-invoice or a QR code holds', async () => {
+    for (const report of [changeClaimsReport(), invoicedScenarioReport()]) {
+      const { prompt } = await changeAsked(report, 'Make the note bold.')
+      const told = stringsIn(JSON.parse(prompt.user))
+      const printed = new Set(reportWords(report).flatMap(({ path, text }) => (inPaymentPart(path) || path.startsWith('/eInvoice/') ? [] : [text])))
+      const codes = report.regions.body.flatMap((component) => (component.kind === 'qrCode' ? [component.content] : []))
+      const held = [...textRuns(report.paymentPart), ...textRuns(report.eInvoice), ...textRuns(codes)].filter((text) => !printed.has(text))
+      expect(held.length, report.id).toBeGreaterThan(0)
+      for (const text of held) expect(told.has(text), `${report.id}: ${text}`).toBe(false)
+    }
+    expect(textRuns(changeClaimsReport().regions.body.filter(({ kind }) => kind === 'qrCode'))).toContain('Zahlbar an Filiale Hinterhof')
+  })
+
+  for (const locale of EDITOR_LOCALES) {
+    test(`is pinned in ${locale}, beside the claims above`, () => {
+      expect(relayLeaves('change', editorText(locale), languageName(FRENCH, locale))).toBe(PINNED_CHANGE[locale])
     })
   }
 })
