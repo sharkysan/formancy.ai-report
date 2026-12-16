@@ -39,6 +39,7 @@ import type {
   Selection,
 } from './model.js'
 import type { Box, Canvas, CanvasPaymentPart } from './model-canvas.js'
+import type { ChangeState } from './model-change.js'
 import type { TranslationState } from './model-translation.js'
 import { REPORT_LEVEL_PARTS } from './model.js'
 import { buildOutline, outlineOrder, outlineParts, selectionKey } from './outline.js'
@@ -48,6 +49,7 @@ import type { FieldError } from './properties.js'
 import { selected } from './selection.js'
 import type { EditorLocale, EditorText } from './text.js'
 import { formatZoom } from './text.js'
+import type { HeldChange } from './change-review.js'
 import type { HeldRelay } from './relay-turn.js'
 import type { HeldTranslation } from './translation-review.js'
 
@@ -71,6 +73,10 @@ export interface Local {
   readonly translation: HeldTranslation | null
   /** The turn a relay holds for a person to carry, and what was pasted for it, for an editor whose model is a relay (0087). */
   readonly relay: HeldRelay | null
+  /** What a person typed to describe a change, for a model to propose (0095). */
+  readonly description: string
+  /** A model's change: its run, or its answer held for review (0095). */
+  readonly change: HeldChange | null
 }
 
 /** What the document and the language edited decide. */
@@ -319,7 +325,7 @@ function dragOf(
   return { drag: { subject, via, over, title, ...(found.length === 0 ? { nowhere: t('places.none', { name }) } : {}) }, dropTargets: found }
 }
 
-/** The whole state, frozen, from the document's derivations, the session's history and the editor's own, and a model's translation as translation-review.ts says it. */
+/** The whole state, frozen, from the document's derivations, the session's history and the editor's own, and a model's translation and change as model-wiring.ts says them. */
 export function buildState(
   derived: Derived,
   session: SessionView,
@@ -328,7 +334,7 @@ export function buildState(
   t: EditorText,
   targets: () => readonly DropTarget[],
   images: Images,
-  translation: TranslationState | null,
+  models: { readonly translation: TranslationState | null; readonly change: ChangeState | null },
 ): EditorState {
   const { report, labels, problems, severities, overflowing } = derived
   const inputs = { labels, selection: local.selection, problems, severities, overflowing }
@@ -375,6 +381,7 @@ export function buildState(
     hostView: local.host,
     view: viewOf(local.host),
     status: local.status,
-    translation,
+    translation: models.translation,
+    change: models.change,
   })
 }

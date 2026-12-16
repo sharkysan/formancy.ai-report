@@ -12,10 +12,11 @@
  * report or walk it. Its views -- the panes, the host's view and the zoom
  * -- are `views.ts`'s, its drag `dragging.ts`'s, its images `images.ts`'s,
  * what adds or removes a part or a group `part-actions.ts`'s, what sets
- * a run below or above the line `baselines.ts`'s and a model's
- * translation `translation-review.ts`'s, a turn a person carries through a
- * relay among it `relay-turn.ts`'s: each is lent what it needs of the
- * editor, and every action of each runs through the one `dispatch` here.
+ * a run below or above the line `baselines.ts`'s, and a model's
+ * `model-wiring.ts`'s -- its translation `translation-review.ts`'s, a
+ * change described in words `change-review.ts`'s, and a turn a person
+ * carries through a relay `relay-turn.ts`'s: each is lent what it needs of
+ * the editor, and every action of each runs through the one `dispatch` here.
  *
  * `state()` is the same frozen object until something changes, which is
  * what React's `useSyncExternalStore` and an Angular signal compare by. An
@@ -50,8 +51,8 @@ import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import { editorText } from './text.js'
 import type { EditorLocale } from './text.js'
-import { modelOf, translationActions } from './translation-review.js'
-import type { EditorModel } from './translation-review.js'
+import { modelActions } from './model-wiring.js'
+import type { EditorModel } from './model-wiring.js'
 import { translationWords } from './translation-words.js'
 import { hostViewOf, viewActions } from './views.js'
 import type { HostViewOptions } from './views.js'
@@ -67,9 +68,11 @@ export interface ReportEditorOptions {
   readonly images?: ImageStore
   /**
    * A model the editor may ask for the words a language lacks, its answer
-   * reviewed word by word (0086): the host's `ask`, or a relay a person
-   * carries, with the chat the host names (0087). Without it the state's
-   * `translation` is null, and the builders draw nothing of it.
+   * reviewed word by word (0086), and for a change a person describes in
+   * words, its answer reviewed step by step (0095): the host's `ask`, or a
+   * relay a person carries, with the chat the host names (0087). Without
+   * it the state's `translation` and `change` are null, and the builders
+   * draw nothing of them.
    */
   readonly model?: EditorModel
 }
@@ -105,6 +108,13 @@ export interface ReportEditor {
    * once the run is done. Stop, and the rest, are actions.
    */
   askTranslation(): Promise<EditorOutcome>
+  /**
+   * Asks the editor's model for the change the description held describes,
+   * with what is selected, and holds its answer for review, or says why not
+   * (0095). Resolves once the run ends, as `askTranslation` does; Stop, and
+   * the rest, are actions.
+   */
+  askChange(): Promise<EditorOutcome>
   /** Unsubscribes from the session and forgets every listener and a model's run waiting; every action after it is refused. */
   dispose(): void
 }
@@ -117,8 +127,12 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   const start = options.zoom
   const host = hostViewOf(options.hostView)
   const images = imagesOf(options.images, locale, t)
-  const model = modelOf(options.model)
-  const words = translationWords(t, locale)
+  // Checked before the editor subscribes to anything: a host's mistake in its model throws here.
+  const models = modelActions(
+    options.model,
+    { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed },
+    translationWords(t, locale),
+  )
   let local: Local = {
     selection: null,
     zoom: start === undefined || !Number.isFinite(start) ? 1 : clampZoom(start),
@@ -133,6 +147,8 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     language: null,
     translation: null,
     relay: null,
+    description: '',
+    change: null,
   }
   let derived: Derived | undefined
   let cached: EditorState | undefined
@@ -226,7 +242,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     const declared = (tag: string | null): boolean => report.translations?.some((translation) => translation.locale === tag) === true
     const language = declared(local.language) ? local.language : null
     const held = local.translation
-    const translation = translating.followed(held, declared)
+    const translation = models.followed(held, declared)
     local = {
       ...local,
       language,
@@ -241,7 +257,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     // change, both together where both throw.
     const thrown: unknown[] = []
     try {
-      if (translation !== held) translating.removed()
+      if (translation !== held) models.removed()
     } catch (error) {
       thrown.push(error)
     }
@@ -460,11 +476,6 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   const imaging = imageActions(images, { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed })
   const parts = partActions({ current, local: () => local, refuse, applyEdit }, t, locale)
   const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, t, locale)
-  const translating = translationActions(
-    model,
-    { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed },
-    words,
-  )
 
   const handlers: Handlers = {
     select: (action) =>
@@ -517,15 +528,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     setLanguage: (action) => languages.setLanguage(action.locale),
     removeLanguage: (action) => languages.removeLanguage(action.locale),
     setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, locale, action.key, action.baseline, action.selected),
-    stopTranslation: () => translating.stop(),
-    acceptTranslation: (action) => translating.accept(action.key, action.accepted),
-    acceptAllTranslations: () => translating.acceptAll(),
-    applyTranslation: () => translating.apply(),
-    discardTranslation: () => translating.discard(),
-    reviewTranslationAgain: () => translating.reviewAgain(),
-    editRelayAnswer: (action) => translating.relay.edit(action.text),
-    answerRelay: (action) => translating.relay.answer(action.anyway === true),
-    copyRelay: (action) => translating.relay.copied(action.text, action.copied),
+    ...models.handlers,
   }
 
   return {
@@ -538,8 +541,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
           undoLabel: shownLabel(session.undoLabel(), t, locale),
           redoLabel: shownLabel(session.redoLabel(), t, locale),
         }
-        const translation = translating.view(now, local.translation, local.relay)
-        cached = buildState(now, { revision: session.revision(), history }, local, locale, t, dragging.targets, images, translation)
+        cached = buildState(now, { revision: session.revision(), history }, local, locale, t, dragging.targets, images, models.view(now))
       }
       return cached
     },
@@ -561,13 +563,14 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
       return outcome as EditorOutcome
     },
     addImage: (file) => imaging.addImage(file),
-    askTranslation: () => translating.ask(),
+    askTranslation: () => models.askTranslation(),
+    askChange: () => models.askChange(),
     dispose() {
       if (disposed) return
       disposed = true
       unsubscribe()
       listeners.clear()
-      translating.dispose()
+      models.dispose()
     },
   }
 }

@@ -800,8 +800,8 @@ are not compared
 ([§11.2](11-risks-and-debt.md)). A model's proposed change refuses every
 step it names, compared with the report the proposal is held against,
 the steps kept before it applied (report-ai's `change/proposal.ts`), and
-the review the pull requests after the second are to build is to say
-those steps first; a person's own edit is never refused by it. The same
+report-builder-core's review says those steps first, above the rows
+(`change-words.ts`); a person's own edit is never refused by it. The same
 detector keeps the accounts out of what a model is asked: every string
 of a change's request in which it finds one is withheld whole, read
 within `MAX_ACCOUNT_READINGS` by report-spec's `holdsAccountWithin` and

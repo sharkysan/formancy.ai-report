@@ -80,7 +80,9 @@ hidden panes it is the editor's: no edit, undo or other editor touches it
 
 **A host's model.** A host that lets a person ask a model for the words a
 language lacks gives the editor its model, and the state's `translation`
-then holds the run and its review (*A model's translation*, below). The
+then holds the run and its review (*A model's translation*, below); the
+same model is asked for a change a person describes in words, which the
+state's `change` holds (*A described change*, below). The
 host installs `@formancy/report-ai` beside the builder for `askThrough`:
 report-builder-core depends on it, and a package's own dependency is no
 import a host may rely on:
@@ -439,6 +441,11 @@ const editor = createReportEditor(opening.session, {
   waits, the turn a person carries while it waits on a relay, the part's
   one status sentence, the review and the notes under it (*A model's
   translation*, below).
+- **`change`**: a change a person describes in words, for an editor given
+  a model, and null without one: the description, its Ask, whether a run
+  waits, the turn a person carries while it waits on a relay, the part's
+  one status sentence, what a proposal never changes, the review and the
+  notes under it (*A described change*, below).
 
 ## Actions
 
@@ -483,7 +490,13 @@ session's do.
 | `acceptTranslation(key, accepted)`, `acceptAllTranslations` | Accepts a row of the review held under the language edited by its key, or takes it back, or accepts every row; a toggle sent where it is already changes nothing and tells no listener. Refused (`not-found`) for a key that names no row, and (`unavailable`) with no review held there. |
 | `applyTranslation` | Applies the rows accepted as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Translate words into French (Switzerland): 3". Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, once the report moved since the model answered, the review kept with Review again beside it. |
 | `discardTranslation` | Forgets what is held under the language edited, a run waiting among it, its model told and its answer, when it comes, held for nobody; and, from any language, dismisses the sentence a language's removal left. Refused (`unavailable`) with nothing held there, and under another language than a run waiting or a review held, in the sentence the state says there. |
-| `editRelayAnswer(text)` | Holds what is in the answer box of the turn a relay holds, for that turn alone; an edit takes back Use it anyway. Refused (`unavailable`) with no turn waiting under the language edited, and under another language in the sentence the state says there (0087). |
+| `editChangeDescription(text)` | Holds what is typed in the box a change is described in, the editor's own, so that a builder drawn again shows it (0095). The same text again changes nothing and tells no listener. |
+| `stopChange` | Stops the model's run for a change: it ends as stopped, its model told. Refused (`unavailable`) with none waiting. |
+| `acceptChange(key, accepted)`, `acceptAllChanges` | Accepts a row of the change's review by its key, or takes it back, or accepts every row, each holding the rows wanted again by report-ai's `holdChange`, whose rows are what is accepted: a row taken back takes with it every accepted row that stood on it, and the status says which. Refused (`refused`), nothing changed, for a row that cannot stand without one not accepted, in report-core's sentence, which the row then carries; (`not-found`) for a key that names no row; and (`unavailable`) with no review held. |
+| `applyChange` | Applies the rows the holder kept as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Change the report as described: 2", and clears the description. Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, once the report moved since the model answered, the review kept with Review again beside it. |
+| `discardChange` | Forgets what is held, a run waiting among it, its model told and its answer, when it comes, held for nobody; the description stays. Refused (`unavailable`) with nothing held. |
+| `reviewChangeAgain` | Reads the held answer again against the report as it stands, with no new turn, what was accepted held again. Refused (`unavailable`) with no answer held. |
+| `editRelayAnswer(text)` | Holds what is in the answer box of the turn a relay holds, for that turn alone; an edit takes back Use it anyway. Refused (`unavailable`) with no turn waiting for a change or under the language edited, and under another language in the sentence the state says there (0087). |
 | `answerRelay(anyway?)` | Hands the answer box to the run, Check this answer, which the relay pre-checks by the run's own reader: with no JSON object in it, refused (`no-object`), the turn still waiting and Use it anyway offered, which `anyway` is, the answer then sent as it is. Refused (`unavailable`) with nothing pasted, and for `anyway` before a paste with no object. |
 | `copyRelay(text, copied)` | Says what Copy wrote and whether the browser let it, which only the builder that wrote the clipboard knows: "Copied." or, refused, the text shown in the request box for the person to copy by hand. A text no turn waiting copies -- a clipboard that answered after its turn went -- changes nothing and is said nowhere (`not-found`). |
 | `reviewTranslationAgain` | Reads the held answer again against the report as it stands, with no new turn: what a person wrote meanwhile left out, and each row that stays kept as accepted as it was. Refused (`unavailable`) with no answer held there, and under another language than a review held, in the sentence the state says there. |
@@ -492,10 +505,10 @@ session's do.
 `editor.addImage(file)` is no action: reading a file and a host keeping it
 take time, and `dispatch` is synchronous (0008). It resolves with an
 outcome as `dispatch` returns one, and rejects only with what a listener
-threw, once the add is done. `editor.askTranslation()` is none for the
-same reason: it resolves once the model's run ends, done where an answer
-is held for review and `not-answered` where the run ended without one or
-was discarded first.
+threw, once the add is done. `editor.askTranslation()` and
+`editor.askChange()` are none for the same reason: each resolves once
+the model's run ends, done where an answer is held for review and
+`not-answered` where the run ended without one or was discarded first.
 
 Every pointer gesture has a keyboard path (formancy.ai 0046). `actionForKey`
 gives the keys:
@@ -761,7 +774,79 @@ when a paste counts, which is the relay's, by the run's own reader:
 What the editor's listeners throw as a turn arrives, which no action
 calls, is thrown by `askTranslation` once its run ends, never into the
 relay. A stop, a discard and a language removed take the turn with the
-run.
+run. A change's turn is the same, `change.relay`, while a change's run
+waits, whatever the language edited, and its `leaves` says what leaves
+with a change's request.
+
+## A described change
+
+Given a model, the editor asks it for the commands of a change a person
+describes in words, through report-ai, and holds the answer for a person
+to review step by step and apply what they accepted as one undo step
+([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+No builder draws it yet; the state below is what both are to draw, at
+the top of the properties pane, above a model's translation, decided
+here once.
+
+- **Describe and Ask.** `change.description` is the box, its label and
+  what is typed in it (`editChangeDescription`); `change.ask` is
+  unavailable while it is blank, and while a change or a translation
+  waits or is held, since applying one would make the other stale: one
+  run and one held review in an editor, whatever their kind, each
+  kind's Ask refused as `busy` while the other's run waits or its review
+  is held. `askChange()` asks once, with the description and what is
+  selected -- a component, or a table and its column; a part of the
+  report's own level is no referent and is not sent -- and a refused row
+  is said, never asked again: a further change is a new description over
+  the report as it stands.
+- **The run** is the editor's, with a stop of its own, and only the run
+  in flight lands, as a translation's; while it waits, `busy` is true and
+  a builder draws Stop beside the status, and `relay` is the turn a
+  person carries where the model is a relay.
+- **What a proposal never changes**, `reaching`, said first, above the
+  rows, under `reachingLabel`: a sentence for each step that would change
+  whom a payment reaches or a signature is asked of, or the QR-bill, the
+  e-invoice or the account they share, naming what by its outline label,
+  and that a person changes it in its own fields. None of those is ever
+  a row.
+- **The review**, once an answer holds a step that stands: `heading`;
+  each row's `key`, `step` ("Step 3"), `summary`, the catalogue's
+  sentence for its command, naming its subject by its outline label and
+  a place as the place chooser names it ("Insert Text: Body, before
+  Introduction"); `changes`, each property it changes on its subject,
+  before and after, by its field's label as the field shows it ("Height
+  (mm): 4.23 → 8.47"), or by its key where no field shows it; `warnings`,
+  report-core's new ones; `select`, the action its focus sends to show its
+  subject, null for one the row or a row before it puts in and for a
+  style or a total; `accepted`, for `aria-pressed`; `toggle`, its
+  accessible name ("Accept Step 3: Change Spacer"); and `refused`, the
+  sentence a refused toggle left on it. No row is accepted to begin with.
+  Then `accept`, the toggle's one word, `acceptAll`, `apply`, counting
+  what is accepted, `reviewAgain` once Apply was refused, and `after`,
+  the report the accepted rows leave, held by `holdChange`, or null with
+  none accepted: a host draws it as it draws the session's document.
+- **What is accepted is what report-ai's holder keeps.** A toggle, Accept
+  all and Review again hold the rows wanted again, against the report the
+  proposal was held against: a row taken back takes with it every
+  accepted row that no longer stands, and the status says which; a row
+  that cannot stand without one not accepted is refused its toggle, in
+  report-core's sentence. Apply applies exactly the rows the holder kept,
+  so no row that stood on one refused or left out lands.
+- **The status** is the part's own live region: a run waiting, an Apply
+  refused, a run that ended without an answer, then how many steps are
+  ready and which a toggle left out. **The notes**, under the rows: each
+  step refused for another reason, with its sentence, report-core's and
+  report-ai's English in every editor language; and, where a row stands,
+  what each declared language would lack with the accepted rows applied,
+  counted as the language switch counts it.
+- **Apply** is one step of report-core's `batch`, against the proposal's
+  hash; applied, the editor's live region says how many steps landed and
+  what each language now lacks, and the description is cleared.
+
+What it does not do: edit a proposed step in the review, where a person
+accepts it and corrects it in its field afterwards; foretell which rows
+a toggle would refuse before it is pressed; hold a change and a
+translation at once; and draw anything in either builder yet.
 
 ## What a builder renders
 
@@ -1246,9 +1331,10 @@ language is refused for (0063).
 
 Every label a builder shows is in the catalogue, in English, Swiss German
 and Swiss French, a file for each (`src/text-en.ts`, `src/text-de-ch.ts`,
-`src/text-fr-ch.ts`), what the editor says of a model in a file of its own
-for each (`src/text-model-*.ts`), spread into it, that `src/text.ts` puts
-together:
+`src/text-fr-ch.ts`), what the editor says of a model's translation and
+of a described change each in a file of its own for each
+(`src/text-model-*.ts`, `src/text-change-*.ts`), spread into it, that
+`src/text.ts` puts together:
 `editorText(locale)` fills one, and `formatZoom` writes a
 percentage as the language does, by Intl, as the share a QR code's level
 restores is written. A test fails when the three languages differ in their

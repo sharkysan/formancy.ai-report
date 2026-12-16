@@ -39,11 +39,13 @@ export type { PropertyAction, PropertyField, PropertyGroup, PropertyKind, Proper
 export type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'
 
 // A model the editor may ask for the words a language lacks, and its answer as the state shows it for review (0086);
-// a relay among them, whose turn a person carries to the chat the host names, if any (0087).
-export type { EditorModel } from './translation-review.js'
+// a relay among them, whose turn a person carries to the chat the host names, if any (0087);
+// and a change a person describes in words, its answer reviewed step by step (0095).
+export type { EditorModel } from './model-wiring.js'
 export { relayTurnArrived } from './relay-turn.js'
 export type { RelayChat } from './relay-turn.js'
 export type { RelayCopy, TranslationButton, TranslationRelay, TranslationReview, TranslationReviewRow, TranslationState } from './model-translation.js'
+export type { ChangeLine, ChangeReview, ChangeReviewRow, ChangeState } from './model-change.js'
 
 export { clampZoom, MAX_ZOOM, MIN_ZOOM, PX_PER_PT, zoomedIn, zoomedOut, ZOOM_STEPS } from './geometry.js'
 export { targetBeside, targetNear } from './targets.js'

@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:c8003fb2dddc9eb184fd993bc60c00e1c10f9c50587fd4b4d92db38d31bde7bf",
+      "reviewed": "sha256:614fc1d2c66cc8853c198c75cf0e5c52d3c8086ad411df242aa0401d4616c920",
       "limitations": [
         {
           "area": "editing",
@@ -4464,8 +4464,23 @@
         },
         {
           "area": "editing",
-          "says": "No builder asks a model for a change yet: report-ai's `askForChange`, `proposeChange` and `holdChange` are a host's to call, and the review that shows the rows and says first what a refused step would have reached is still to come.",
+          "says": "No builder draws a change described in words yet: report-builder-core's editor asks for one (`askChange`) and holds its review in the state's `change`, but neither builder draws the part and the Studio's Preview does not show the report the accepted rows leave, so a host that wants it now draws the state itself.",
           "heldBy": "apps/pages/src/limits.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An editor holds one model's run and one held review at a time, whatever their kind: while a change described in words waits or is held, a translation is not asked, and the other way round, until it is applied, discarded or stopped.",
+          "heldBy": "packages/report-builder-core/src/change-review.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's row that cannot stand without one not accepted is refused when its toggle is pressed, in report-core's English, not marked beforehand: a person learns which rows stand on others by pressing them, and a row taken back takes with it every accepted row that stood on it.",
+          "heldBy": "packages/report-builder-core/src/change-review.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A change's row says each property it changes by the field the properties show it in, and one no field shows -- a style's, among them -- by its key as the report writes it, `size: 8 → 9`, not in words; a step refused for another reason than what it reaches is said under the rows in report-core's or report-ai's English in every editor language.",
+          "heldBy": "packages/report-builder-core/src/change-rows.test.ts"
         },
         {
           "area": "editing",

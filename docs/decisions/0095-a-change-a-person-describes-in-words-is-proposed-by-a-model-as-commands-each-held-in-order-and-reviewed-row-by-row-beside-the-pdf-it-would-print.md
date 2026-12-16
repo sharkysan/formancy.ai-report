@@ -9,11 +9,12 @@
   a language's missing words first (0085 to 0087), the MCP server beside
   them (0088, 0089), then this, then a problem explained with a fix in
   its place; and committed before it was built. It is built in the six
-  pull requests *The build* plans, one after another: the first two,
-  report-core's `reachChanges` and report-ai's change, are built, and the
-  text below says what the others are to build until each is; where
-  building the second showed the plan wrong, the text says what was
-  built, and *The build* lists each correction. The owner's answer of 27 November
+  pull requests *The build* plans, one after another: the first three,
+  report-core's `reachChanges`, report-ai's change and
+  report-builder-core's review, are built, and the text below says what
+  the others are to build until each is; where building one showed the
+  plan wrong, the text says what was built, and *The build* lists each
+  correction. The owner's answer of 27 November
   2026 that a QR-bill's message is never sent to a model stands, and this
   record does not reopen it. It adds a second kind to
   [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)'s
@@ -690,8 +691,9 @@
     kind and its length and no word of the description or the layout.
   - **What leaves, said.** report-builder-core's `src/relay-turn.test.ts`
     pins the change's sentence of what leaves in each editor language,
-    and checks each claim against the request a run of `askForChange`
-    builds through a relay: the description, the selection, the layout,
+    and checks each claim against the request an editor's change hands
+    a relay, the turn its part shows, since the third pull request, and a
+    run of `askForChange` through a relay before it: the description, the selection, the layout,
     the fields', parameters' and images' names and types and the labels,
     the languages and the parts' presence; each word that holds an
     account a marker; and no data, default, translation's word, payment
@@ -770,25 +772,89 @@
     | the server's briefings the translation's alone | fails | report-server's `src/model-route.test.ts` |
     | a string's readings not counted | fails | report-spec's `src/account-text.test.ts` |
 
-  Planned, for the pull requests after it:
   - **The review, alone.** report-builder-core's `src/change-review.test.ts`
-    against a scripted model: no model, nothing drawn; Ask unavailable
-    while the description is blank; one run and one review in the editor,
-    whatever their kind, the translation's Ask said busy while a change
-    waits or is held, and the change's while a translation does; rows
-    accepted one at a time and all, a row that stands on one left out left
-    out with it and said, and a row that cannot stand without one left out
-    refused its toggle in report-core's words; what reaches a payment or a
-    signer said first, above the rows; Apply one undo step of the accepted
-    rows against the proposal's hash, labelled with their count; Apply
-    refused once the report moved and Review again; Discard, Stop, a
-    decline, a request too large and a model not reached, each said as
-    itself; the state's `after` the report the accepted rows leave, and
-    null with none accepted. `src/change-rows.test.ts`: each row's summary
-    in each catalogue, by a table over `CHANGE_COMMANDS` that does not
-    compile without one; its subject by its outline label; each property
-    it changes before and after, by its field's label where the builder
-    has one. `src/text.test.ts` every word in the three catalogues.
+    against a scripted model: no model, nothing drawn and every action
+    refused; the description held and Ask unavailable while it is blank;
+    one request, with the description and the selection, a column as its
+    table and itself and a part of the report's own level as nothing;
+    Stop, a description too long and a decline, each said as itself; one
+    run and one review in the editor, whatever their kind, the
+    translation's Ask said busy while a change waits or is held, and the
+    change's while a translation does; rows none accepted to begin with,
+    each saying what it changes, its focus selecting its subject as the
+    report holds it; a row accepted and the state's `after` the report the
+    accepted rows leave, null with none accepted; a row that cannot stand
+    without one left out refused its toggle in report-core's words, and a
+    row left out taking with it what stood on it, said; Apply one undo
+    step of the rows report-ai's holder kept, against the proposal's
+    hash, labelled with their count, saying what each language lacks as
+    the language switch counts it, and the description cleared; Apply
+    refused once the report moved, and Review again, with no new turn,
+    keeping what was accepted; Discard forgetting a run waiting; what
+    reaches a payment or a signer said first and never a row, the shared
+    account's step among it; a step refused for another reason said under
+    the rows in report-core's English, with nothing of what a language
+    would lack; and the change's turn carried by a relay inside its own
+    part. `src/change-rows.test.ts`: an insert's and a move's place as the
+    place chooser names the same place; a column and its table by their
+    outline labels and a position from one; a report's own property by
+    its field, an option by its label; a style's by its key, a switch as
+    yes or no, and nothing for a style put in whole; a row in the
+    editor's language; and every ending a run has, each said as itself.
+    Each summary is the catalogue's, by a table over report-ai's offered
+    commands that does not compile without one, and `src/text.test.ts`
+    holds every word in the three catalogues.
+  - **The start page, read again.** `apps/pages/src/limits.test.ts` reads
+    the change's run, its proposal and its holder among what
+    report-builder-core calls of report-ai, and finds `askChange` named
+    in neither builder's source.
+
+  Watched failing on 16 December 2026, under Node 24.21 on Windows 11,
+  at the commit every suite passed whole: each fault below put in alone,
+  report-builder-core's `src/change-review.test.ts`,
+  `src/change-rows.test.ts`, `src/relay-turn.test.ts` and
+  `src/translation-review.test.ts` run for each in the package, and
+  `apps/pages/src/limits.test.ts` for the builders'. Every fault but one
+  fails a suite, and no translation test fails for any. A move's place
+  named with the component among its neighbours passed when first put
+  in, the case reading places in other lists alone, and fails the case
+  widened since to every place in the list the spacer stands in. Accept
+  all taking the proposal's rows whole passes, and no case can fail it,
+  as *The build* says.
+
+    | Fault | Result | Fails in |
+    | --- | --- | --- |
+    | a row accepted without being held again by report-ai's holder | fails | `src/change-review.test.ts` |
+    | a toggle that cannot stand accepted without a word | fails | `src/change-review.test.ts` |
+    | the accepted rows a toggle left out not said | fails | `src/change-review.test.ts` |
+    | a refused toggle still said once what is accepted changed | fails | `src/change-review.test.ts` |
+    | every row applied, not the rows the holder kept | fails | `src/change-review.test.ts` |
+    | Apply against no hash | fails | `src/change-review.test.ts` |
+    | the undo step labelled with every row of the answer | fails | `src/change-review.test.ts` |
+    | the undo step not said in the change's words | fails | `src/change-review.test.ts` |
+    | the description kept once applied | fails | `src/change-review.test.ts` |
+    | Review again leaving out what was accepted | fails | `src/change-review.test.ts` |
+    | Review again clearing the refusal, the answer not proposed against the report as it stands | fails | `src/change-review.test.ts` |
+    | Discard leaving the run in flight | fails | `src/change-review.test.ts` |
+    | a run no longer in flight landing | fails | `src/change-review.test.ts` |
+    | Stop not telling the run | fails | `src/change-review.test.ts` |
+    | a part of the report's own level sent as what "this" is | fails | `src/change-review.test.ts` |
+    | a change's Ask blind to a translation waiting or held | fails | `src/change-review.test.ts` |
+    | a translation's Ask blind to a change waiting or held | fails | `src/change-review.test.ts` |
+    | what a language lacks said of the report as it stands, not with the accepted rows | fails | `src/change-review.test.ts` |
+    | a step on the shared account not said first | fails | `src/change-review.test.ts` |
+    | a row selecting a component the report does not hold yet | fails | `src/change-review.test.ts` |
+    | an insert's place named among the siblings it leaves | fails | `src/change-rows.test.ts` |
+    | a move's place named with the component among its siblings | fails | `src/change-rows.test.ts` |
+    | a switch no field shows written as JSON | fails | `src/change-rows.test.ts` |
+    | a property a field shows said by its key | fails | `src/change-review.test.ts`, `src/change-rows.test.ts` |
+    | an option said by its value, not as its field shows it | fails | `src/change-review.test.ts`, `src/change-rows.test.ts` |
+    | the change's turn not shown in its part | fails | `src/change-review.test.ts`, `src/relay-turn.test.ts` |
+    | a pasted answer refused while a change waits | fails | `src/change-review.test.ts` |
+    | a builder that asks for a change | fails | `apps/pages/src/limits.test.ts` |
+    | Accept all taking the proposal's rows whole, not held again | passes | — |
+
+  Planned, for the pull requests after it:
   - **The builders' half.** `src/scenario-change.ts`'s scenarios, run by
     the core against the model in three languages and by both builders
     with axe over the end of each; each builder's `change.test`; the
@@ -1222,40 +1288,54 @@ part, so that a row's focus selecting its subject reflows nothing above it.
   editor, whatever their kind**: while a change or a translation waits or
   is held, the other's Ask is said busy.
 - **What reaches, first.** Before the rows, a sentence each for every step
-  refused as reaching: what the model proposed to change -- the QR-bill,
-  the e-invoice, an EPC QR code, a QR code or a component whose words
-  hold an account, by its outline label, a signing place's signer, or a
-  role, by its key -- that a proposal never changes it, and where a
-  person changes it in its fields.
+  refused as reaching, and for every step of the QR-bill's, the
+  e-invoice's or their shared account's commands, refused as not offered:
+  what the model proposed to change -- the QR-bill, the e-invoice, the
+  account they and the payment codes share, an EPC QR code, a QR code or
+  a component whose words hold an account, by its outline label, a
+  signing place's signer, or a role, by its key -- that a proposal never
+  changes it, and where a person changes it in its fields. A place handed
+  to another signer names both roles, the one it leaves and the one it
+  joins.
 - **The rows**, in the answer's order, each a toggle, none accepted to
   begin with, as the translation's: its **summary**, the catalogue's
   sentence for its command, by a table over `CHANGE_COMMANDS` that does
   not compile without one, naming its subject by its outline label or the
   place the place chooser names; **what changes**, each property the step
   changes on its subject before and after, by its field's label where the
-  builder has a field for it and its key where not, a length as the field
-  shows one; its new warnings; and the subject its focus selects, none
-  where the subject is one a row before it inserts.
+  builder has a field for it, as the field shows it -- a length in its
+  unit, an option by its label -- and by its key as the report writes it
+  where not, a switch as yes or no and a text quoted; its new warnings;
+  and the subject its focus selects, none where the subject is one the
+  row or a row before it inserts, or a style or a total, which no pane
+  selects.
 - **Rows that stand on others.** Accepting and leaving out hold the
   accepted rows again with `holdChange`: a row left out leaves out with it
   every accepted row that no longer stands, and the status says which; a
-  row that cannot stand without one left out is refused its toggle, in
-  report-core's sentence, which names what it lacks.
+  row that cannot stand without one left out is refused its toggle when
+  it is pressed, in report-core's sentence, which names what it lacks,
+  and the row carries that sentence until what is accepted changes.
 - **Outside the rows**, under them: each step refused for another reason,
   with its sentence, report-core's English in every editor language as in
-  0086; and what each declared language would lack once applied.
+  0086; and, where a row stands, what each declared language would lack
+  with the accepted rows applied.
 - **Apply** is one `batch` of the accepted rows' steps against the
   proposal's `expectedHash`, labelled *Change the report as described: 3*
   in each editor's words. Refused as stale, nothing changes and *Review
   again* reads the held answer against the report as it stands; applied,
   the live region says how many rows landed and what each language now
-  lacks, beside the translation's Ask. *Accept all*, *Discard* and *Stop*
-  are 0086's.
+  lacks, beside the translation's Ask, and the description is cleared;
+  discarded, stopped or refused, it stays for another try. *Accept all*,
+  *Discard* and *Stop* are 0086's.
 - **Decided once**: the run, the rows, their acceptance, the sentences and
   the actions are report-builder-core's (`change-review.ts`,
-  `change-rows.ts`, `model-change.ts`, the words in `text-change-*.ts`);
-  `editor.ts`, 573 lines on 13 December 2026, gives the model's wiring a
-  module of its own rather than pass 600. The builders draw the state and
+  `change-rows.ts`, `change-words.ts`, `model-change.ts`, the words in
+  `text-change-*.ts`); `editor.ts`, 573 lines on 13 December 2026, gives
+  the model's wiring a module of its own, `model-wiring.ts`, rather than
+  pass 600: the model a host gave, checked once, each kind's run lent the
+  other's refusal, and the relay's turn, followed for whichever run waits
+  on it. An insert's or a move's place is named by the place chooser's
+  own rule, `targets.ts`'s `placeLabel`. The builders draw the state and
   move the focus.
 
 ### The PDF before and after
@@ -1313,8 +1393,8 @@ carries none of the report's data, no parameter's default value, no word
 of its translations, and nothing its payment part, its e-invoice or a QR
 code holds; what you copy goes on your clipboard, and pasting it into a
 chat gives it to that service under your own account. It is pinned
-beside its claims, each checked against the request a run of
-report-ai's `askForChange` builds through a relay, in every language
+beside its claims, each checked against the request an editor's change
+hands the relay, the turn the change's part shows, in every language
 (formancy.ai 0167).
 
 ### The server, the Studio, the pages and report-mcp
@@ -1802,7 +1882,45 @@ fourth and the fifth side by side once the third has merged.
      part the builders draw.
 3. **report-builder-core's review**: the editor's run and review for a
    change, the model's wiring moved out of `editor.ts`, the rows'
-   summaries and the words in the three catalogues.
+   summaries and the words in the three catalogues. Built. Building it
+   corrected the plan, and the text above says what was built:
+   - **A step of the payment part's, the e-invoice's or their account's
+     commands is said first**, with the steps refused as reaching:
+     report-ai refuses it as not offered, its group `parts`, not as
+     reaching, and said under the rows it would have read as a mistake
+     of the model's rather than as what a described change never does.
+   - **A row that cannot stand is refused when its toggle is pressed**,
+     not foretold for every row: telling it beforehand holds the accepted
+     rows again once a row, for every toggle; the row carries report-core's
+     sentence once refused, until what is accepted changes.
+   - **Accept all is held again by `holdChange`** like any toggle, though
+     every row of a proposal stood on the rows before it against the
+     report it was held against, so the holder keeps them all: no case
+     can tell it from taking the proposal's rows whole, and that fault,
+     in the table above, passes every suite.
+   - **The description is cleared once applied**, and stays when the
+     change is discarded, stopped or refused, which the plan left
+     unsaid.
+   - **What a language would lack is said where a row stands**: with no
+     row to accept, the plan's note would say what the report as it
+     stands lacks, under a heading of what the accepted rows leave.
+   - **A property no field shows** is said by its key as the report
+     writes it, a switch as yes or no and a text quoted; the plan said
+     its key alone.
+   - **The relay moved with the model's wiring**: `model-wiring.ts` holds
+     the model's check, `EditorModel` among it, and the relay's actions,
+     which `translation-review.ts` held; `scenario-translation.ts`
+     imports `EditorModel` from there, which is its one line changed, and
+     no translation test changed.
+   - **The relay's claims for a change are checked against the request
+     an editor's change hands it**, the turn the part shows, now that one
+     asks; `relay-turn.test.ts`'s helper is the one case changed of the
+     relay's.
+   - **The start page's guard** reads the change's run, proposal and
+     holder among what report-builder-core calls of report-ai, and holds
+     that neither builder's source names `askChange`, the one way a
+     change is asked, so that it fails when the fifth pull request draws
+     the part and narrows the sentence; the plan read only the first.
 4. **The Studio's Preview**: *With the accepted changes* and *As it is*,
    in jsdom through the editor.
 5. **Both builders**: the part drawn in each, `scenario-change.ts` run by

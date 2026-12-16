@@ -83,6 +83,15 @@ function valuesFrom(directory: string, specifier: string): readonly string[] {
   return [...names].sort()
 }
 
+/** Each source file of packages/`directory`, tests aside, that names `identifier`. */
+function naming(directory: string, identifier: string): readonly string[] {
+  const source = join(repo, 'packages', directory, 'src')
+  const named = new RegExp(String.raw`\b${identifier}\b`)
+  return readdirSync(source, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => /\.tsx?$/.test(file) && !/\.(?:test|spec)\.tsx?$/.test(file) && named.test(readFileSync(join(source, file), 'utf8')),
+  )
+}
+
 /** What installing `name` installs: what its manifest declares, and what each package of packages/ among them declares in turn. */
 function installs(name: string): ReadonlySet<string> {
   const found = new Set<string>()
@@ -222,11 +231,16 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // "No changes described in words in the builders" is true while neither
   // builder asks a model for anything but a language's missing words.
   // Three published packages take report-ai. The builders' editor model,
-  // report-builder-core (0086), calls the translation's run and proposal
-  // and a stop, never the turn itself, `askChecked`, with which it could ask
-  // a kind of its own; and, for the shared scenario that carries a turn by
-  // hand (0087), makes a relay, which asks nothing of its own, and reads
-  // the request it shows from the translation's, which asks nothing at all. Report's server, report-server (0084), takes the
+  // report-builder-core, calls the translation's run and proposal and a
+  // stop (0086), and the change's run, its proposal and its holder (0095),
+  // never the turn itself, `askChecked`, with which it could ask a kind of
+  // its own; and, for the shared scenario that carries a turn by hand
+  // (0087), makes a relay, which asks nothing of its own, and reads the
+  // request it shows from the translation's, which asks nothing at all.
+  // The editor model's change is a run no builder starts until it calls
+  // the editor's `askChange`, the one way a change is asked, which neither
+  // builder's source names: a builder that does fails here, when 0095's
+  // fifth pull request narrows the sentence. Report's server, report-server (0084), takes the
   // briefings it asks its embedder's model under, by REQUEST_KINDS' kinds,
   // and the bound its body is held to, never a run. report-mcp (0088)
   // takes the translation's request, its bound on places, its briefing's
@@ -236,10 +250,8 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // change a person describes, which no builder asks for yet: its
   // REQUEST_KINDS, read from its built dist, is the translation and the
   // change (0085, 0095), so a kind added, another package taking
-  // report-ai, or another of its values called -- the builders' editor
-  // model calling the change's run among them, when 0095's builders
-  // narrow the sentence -- fails here until the sentence is read again
-  // (0083 held the list empty). The sentence's last
+  // report-ai, or another of its values called fails here until the
+  // sentence is read again (0083 held the list empty). The sentence's last
   // clause says what is outside the builders: report-mcp's prompts, which
   // an agent's own model reads (0088), to write a template from a
   // description and to translate one, the latter through the request
@@ -256,12 +268,16 @@ describe('what the start page says Formancy Report does not do yet', () => {
       '@formancy/report-server',
     ])
     expect(valuesFrom('report-builder-core', '@formancy/report-ai')).toEqual([
+      'askForChange',
       'createRelay',
       'createStop',
+      'holdChange',
+      'proposeChange',
       'proposeTranslation',
       'translateMissing',
       'translationRequest',
     ])
+    expect([...naming('report-builder-react', 'askChange'), ...naming('report-builder-angular', 'askChange')]).toEqual([])
     expect(valuesFrom('report-mcp', '@formancy/report-ai')).toEqual([
       'MAX_PLACES',
       'briefingDigest',
