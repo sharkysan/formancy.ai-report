@@ -1132,11 +1132,19 @@ what one shows.
 
 What a change's request withholds rests on the same detector: a string in
 which it finds an account is replaced whole by a marker, and one in which
-it finds none is sent as written. So an account it does not find leaves
-with the words that hold it -- split between two components or two
-texts, or written in any way this section says it is not found -- and a
-string it misreads, a sender's line with a VAT number, is withheld as
-well, so the model does not see words it may not change anyway. Every
+it finds none is sent as written, but for what report-core's own
+`printedText`, the rule `reachChanges` reads a component's texts by,
+leaves unread: an expression that computes, or that chooses among
+literals that hold a digit, and every run of a list that prints one,
+withheld unread wherever it stands, an aggregate's among them, so that
+much of what an invoice computes -- a total's VAT, an aggregate that
+multiplies by a rate -- is a marker to the model too. So an account it does not find leaves with
+the words that hold it -- split between two components or two texts,
+parted by a condition's literals, which print nothing and are read as
+they are written, or written in any way this section says it is not
+found -- and a string it misreads, a sender's line with a VAT number, is
+withheld as well, so the model does not see words it may not change
+anyway. Every
 string a request carries is read,
 a field's label and a component's id among them; a parameter's default,
 the data and a translation are not carried at all.

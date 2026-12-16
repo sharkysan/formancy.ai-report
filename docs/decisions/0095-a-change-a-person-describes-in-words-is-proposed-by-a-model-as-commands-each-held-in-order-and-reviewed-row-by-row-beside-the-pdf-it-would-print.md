@@ -603,7 +603,12 @@
     and from a literal run and an expression run whose literals print it
     together; from an expression whose literals write it, in a run and
     alone, an
-    escape's character among them; unread past a string's own bound, the
+    escape's character among them; unread from an expression that
+    chooses its literals around a digit or computes what it prints, in a
+    run and alone, and from a literal run beside an expression run that
+    computes; not from a chosen expression whose literals hold no digit,
+    nor from a condition, both shown as written; unread past a string's
+    own bound, the
     rest read on; and a request past `MAX_REQUEST_READINGS` refused with
     the runs the table read, the costliest request the corpus makes
     reading under a tenth of them. `src/change/request.test.ts`: over
@@ -617,7 +622,9 @@
     language added, its first word translated and its first text
     component selected, it holds the description as written, the
     selection, every word report-spec's `reportWords` gives that it
-    shows, each as written or as the marker, every component's,
+    shows, each as written or as the marker, the marker where a word
+    holds an account or stands in a list of runs report-core's
+    `printedText` reads unread, every component's,
     column's, style's and aggregate's id, and each field and parameter
     by id, type and label; and none of the sample data's strings, no
     default, digest, translation's word or provenance, nothing of the
@@ -657,7 +664,10 @@
     as new where a step moves its pointer, and one given a second time
     counted as new; the flat handover's signing place taken
     away and put back under its id for another role, each step refused
-    for what it is; a new warning kept on its row; the words each of the
+    for what it is; a step refused that reaches against the report held
+    and not against the report the step before left, a text that prints
+    a long default taken away and another put in; a new warning kept on
+    its row; the words each of the
     invoice's languages would lack counted, and no step refused for them;
     held again without a row a later one stood on, the later one refused
     in its own words; the rows applied through a session as one undo step
@@ -703,12 +713,12 @@
   its own, with `src/ask-through.test.ts` for its table of briefings, and
   report-builder-core's `src/relay-turn.test.ts`, report-server's
   `src/model-route.test.ts` and report-spec's `src/account-text.test.ts`
-  for theirs. Every fault fails a suite but one: a step's reach compared
-  with the report the step found, which refuses exactly what the rule
-  refuses, as *The build* says. Three passed every suite when first put
-  in -- an expression run's literals left out of the joined runs, a
-  diagnostic told apart by its pointer, and diagnostics compared as a
-  set -- and each fails the case written for it since.
+  for theirs. Every fault fails a suite. Four passed every suite when
+  first put in -- an expression run's literals left out of the joined
+  runs, a diagnostic told apart by its pointer, diagnostics compared as
+  a set, and a step's reach compared with the report the step found,
+  which *The build* says more of -- and each fails the case written for
+  it since.
 
     | Fault | Result | Fails in |
     | --- | --- | --- |
@@ -726,6 +736,9 @@
     | a list of runs not read joined | fails | `src/change/request.test.ts`, `src/change/withheld.test.ts` |
     | an expression run's literals left out of the joined runs | fails | `src/change/withheld.test.ts` |
     | an expression's literals not read | fails | `src/change/withheld.test.ts` |
+    | an expression read by its literals alone, not as it prints | fails | `src/change/withheld.test.ts` |
+    | a list of runs read without how its expression runs print | fails | `src/change/withheld.test.ts` |
+    | a condition read as it would print | fails | `src/change/withheld.test.ts` |
     | a string read past `MAX_ACCOUNT_READINGS` | fails | `src/change/withheld.test.ts` |
     | a request past `MAX_REQUEST_READINGS` asked | fails | `src/change/request.test.ts`, `src/change/withheld.test.ts` |
     | a string read past its bound shown as written | fails | `src/change/withheld.test.ts` |
@@ -744,7 +757,7 @@
     | a language's missing word refused | fails | `src/change/proposal.test.ts` |
     | a new warning dropped | fails | `src/change/proposal.test.ts` |
     | each step held on the report as it was, not as the steps before it left it | fails | `src/change/proposal.test.ts` |
-    | reach compared with the report the step found | passes | — |
+    | reach compared with the report the step found | fails | `src/change/proposal.test.ts` |
     | a diagnostic told apart by its pointer | fails | `src/change/proposal.test.ts` |
     | diagnostics compared as a set, not counted | fails | `src/change/proposal.test.ts` |
     | the rows' hash the report they leave | fails | `src/change/proposal.test.ts` |
@@ -903,7 +916,18 @@ what is sent. Each string in which report-spec's detector finds one is
 withheld whole (`withheld.ts`): a string as it is, a list of runs as
 its literal runs and its expressions' literals print together, the runs
 that read a value kept, and an expression by what its literals write as
-well as by its source. Not a token cut out of its string, as the plan
+well as by its source. What prints otherwise than its literals read is
+withheld unread, every run of its list with it, by report-core's own
+rule, `printedText`, which its reach reads a component by: an
+expression that computes -- a call but `string()`, a string with a
+prefix -- and one that chooses among its literals where they hold a
+digit, which may print an account they part -- a conditional between a
+literal that begins one and another, `+` giving it its last digit -- or
+one no escape of them writes, a bytes literal's UTF-8 a full-width
+digit; but not a condition, by `CONDITION_MEMBERS`, which prints
+nothing and is read by its literals. So what a request shows and what a
+step may change are read by one rule, which report-core exports for it.
+Not a token cut out of its string, as the plan
 had it: the detector reads an account through spaces, look-alikes,
 escapes and runs, so no span of the string as written is the account,
 and a string it misreads, a sender's line with a VAT number read as
@@ -989,9 +1013,19 @@ it left:
 4. `reachChanges(before, after)`, `before` the report the proposal is
    held against, the report as it stands when it runs, which is the one
    the request was made of until the report moves, and `after` the report
-   the step leaves, so that a signing place taken away by one step and
-   put back under its id by another, asking another role, is compared
-   with the place it was. A component's
+   the step leaves, every step kept before it among the difference: the
+   rows are one change of the report a person reviews them against, and
+   none of it may reach. Compared with the report the step before left
+   instead, a step is refused alike wherever report-core's comparison
+   adds up -- two comparisons that find nothing to one that finds
+   nothing -- as it does unless the budget of parameters' defaults it
+   spends over both reports it reads, `MAX_DEFAULT_CHARACTERS`, runs out
+   in the comparison with the report held and not in the one with the
+   step before: a text that prints a long
+   default many times taken away, and another put in, reach nothing
+   each against the report before it, and together put in a text the
+   comparison with the report held takes for one that may print an
+   account, which `proposal.test.ts` holds. A component's
    *effective condition* is what keeps it from printing: the page header
    on page 1 where page 1 has a header of its own (0060), the page footer
    on the last page where a QR-bill's slip stands there (0022), then the
@@ -1345,8 +1379,16 @@ host chose or the chat a person pasted into; and the description itself.
 A string in which the detector finds an account is withheld whole, so
 the model sees neither a bank line nor a sender's line the detector
 misreads as one, and is told to leave the marker as it stands, which the
-reach rule holds it to; an account the detector does not find, one
-split between two components or computed by an expression among them,
+reach rule holds it to. An expression that may print an account its
+literals do not show -- one that computes, or that chooses among
+literals that hold a digit -- is withheld unread with every run beside
+it, by the rule the reach reads a component by, so the model is not
+shown much of what an invoice computes -- a total's VAT, an aggregate
+that multiplies by a rate, a group's heading that counts its items, and
+the words a text prints beside one -- and a person who asks for a
+change of one is answered by a model that cannot read it. An account
+the detector does not find, one split between two components or two texts of one, or parted
+by a condition's literals, which prints nothing and is read by them,
 leaves with its words ([§11.2](../architecture/11-risks-and-debt.md)).
 **The template's words and the description steer the model**, and what it
 writes now is commands: a header that reads as an instruction can make a
@@ -1721,13 +1763,22 @@ fourth and the fifth side by side once the third has merged.
    - **A step's reach is compared with the report the proposal is held
      against**, which is the report as it stands when the proposal runs
      and not, as the plan said, the report the request was made of, which
-     `proposeChange` is never handed. Since every step kept before it
-     reached nothing, the comparison refuses exactly what a comparison
-     with the report the step found would, and the record's own example
-     cannot tell the two apart: taking a signing place away is itself a
-     reach, so the place put back under its id is refused as a duplicate.
-     The fault that compares with the step before is in the table above,
-     passing every suite, as it must.
+     `proposeChange` is never handed. The example first given for it, a
+     signing place taken away by one step and put back under its id by
+     another, could not tell it from a comparison with the report the
+     step found: taking the place away is itself a reach, so the place
+     put back is refused as a duplicate either way, and the fault that
+     compares with the step before passed every suite. The two refuse
+     alike wherever report-core's comparison adds up, and part where its
+     one budget of defaults runs out against the report held and not
+     against the step before, as step 4 says; the case written for that
+     fails the fault since.
+   - **What prints otherwise than its literals read is withheld
+     unread**, by report-core's `printedText` and `CONDITION_MEMBERS`,
+     exported for it, which the plan did not say: read by its literals
+     alone, an expression that chooses or computes left an account it
+     prints in the source a model reads, where the reach rule already
+     read the component that prints it as one that holds an account.
    - **A new diagnostic is told apart without its pointer**, and counted,
      as step 6 says; the plan left its identity unsaid.
    - **A word a step writes is held by the translation's `texts.ts`**,

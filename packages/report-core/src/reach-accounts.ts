@@ -239,8 +239,13 @@ const UNREAD = 'unread'
 /** A digit, once a text is read as an account is (`accountText`): every account holds one past its country code. */
 const DIGIT = /[0-9]/
 
-/** The members whose expression is a condition, a component's, a column's, a table's rows' or a style rule's, which prints nothing. */
-const CONDITIONS: ReadonlySet<string> = new Set(['visibleWhen', 'rowsWhen', 'when'])
+/**
+ * The members whose expression is a condition, a component's, a column's,
+ * a table's rows' or a style rule's, which prints nothing, and is read as
+ * its literals joined rather than by `printedText`. Exported with it for
+ * report-ai's `withheld.ts`, which reads a model's request by this rule.
+ */
+export const CONDITION_MEMBERS: ReadonlySet<string> = new Set(['visibleWhen', 'rowsWhen', 'when'])
 
 /** How `reader` reads `cel`, asked once of each expression. */
 function readingOf(reader: Reader, cel: string): ExpressionReading {
@@ -345,7 +350,7 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
     if (Array.isArray(value)) lookPrinting((printing) => runsText(value, printing, reader))
     const { cel } = record
     if (typeof cel === 'string') {
-      const printed = !CONDITIONS.has(name)
+      const printed = !CONDITION_MEMBERS.has(name)
       lookPrinting((printing) => {
         const text = expressionText(cel, printing, reader)
         return printed ? printedText(text, [readingOf(reader, cel).printing]) : text
@@ -400,8 +405,11 @@ function runsText(runs: readonly unknown[], printing: Printing, reader: Reader):
  * chooses may complete an account with, or part one by. Every account
  * holds a digit (`account-text.ts`), and such an expression prints none
  * its literals, the defaults it prints and the data it reads do not.
+ * Exported for report-ai's `withheld.ts`, which withholds from a model's
+ * request every text this leaves unread, so that what a request shows and
+ * what a step may change are read by one rule.
  */
-function printedText(text: string | undefined, printings: readonly CelPrinting[]): string | undefined {
+export function printedText(text: string | undefined, printings: readonly CelPrinting[]): string | undefined {
   if (text === undefined || printings.includes('computed')) return undefined
   return printings.includes('chosen') && DIGIT.test(accountText(text)) ? undefined : text
 }

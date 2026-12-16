@@ -806,7 +806,10 @@ detector keeps the accounts out of what a model is asked: every string
 of a change's request in which it finds one is withheld whole, read
 within `MAX_ACCOUNT_READINGS` by report-spec's `holdsAccountWithin` and
 withheld unread past it, and a request past `MAX_REQUEST_READINGS`
-refused (`change/withheld.ts`)
+refused; and an expression that computes, or chooses among literals
+that hold a digit, is withheld unread by report-core's `printedText`,
+the rule the reach reads a component's texts by, exported for it
+(`change/withheld.ts`)
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 
 ## 8.12 Who is asking, and what they may do

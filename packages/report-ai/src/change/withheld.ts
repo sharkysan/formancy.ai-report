@@ -1,4 +1,6 @@
-import { celLiteralText, holdsAccountWithin, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
+import { CONDITION_MEMBERS, printedText } from '@formancy/report-core'
+import { celLiteralText, celPrinting, holdsAccountWithin, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
+import type { CelPrinting } from '@formancy/report-spec'
 
 /**
  * Every account the words a model is shown hold, withheld behind a marker
@@ -15,9 +17,23 @@ import { celLiteralText, holdsAccountWithin, MAX_ACCOUNT_READINGS } from '@forma
  * runs' literals joined, as they print together, every string that
  * reading joined withheld where it finds one; and an expression by its
  * literals, as `celLiteralText` decodes them, as well as by its source.
+ *
+ * **What prints otherwise than its literals read is withheld unread**, by
+ * report-core's own rule, `printedText`, which its reach rule reads a
+ * component by, so that what a request shows and what a step may change
+ * cannot part: a list of runs, or an expression but a condition
+ * (`CONDITION_MEMBERS`), that prints an expression that computes -- a
+ * call but `string()`, a string with a prefix -- or one that chooses
+ * among its literals, a conditional or an operator, where its literals
+ * read hold a digit. Such an expression may print an account its
+ * literals part, as a conditional between a literal that begins one and
+ * another does where `+` gives it its last digit, or one no escape of
+ * them writes, as a bytes literal does. A chosen expression whose
+ * literals hold no digit, and a condition, which prints nothing, are
+ * read as their literals.
+ *
  * What the detector does not find, its "Not found", is not withheld: an
- * account assembled by an expression from what it computes, or split
- * between two components.
+ * account split between two components, or between two texts of one.
  *
  * **Bounded, failing closed.** The detector reads a run by its table of
  * remainders where a character of it may be read two ways, which costs a
@@ -83,6 +99,17 @@ function ownText(run: unknown): string {
   return isRecord(expression) && typeof expression.cel === 'string' ? celLiteralText(expression.cel) : ''
 }
 
+/** How an expression run of a list of runs prints, as report-spec's `celPrinting` reads it; none for any other run. */
+function runPrinting(run: unknown): readonly CelPrinting[] {
+  const expression = isRecord(run) && run.kind === 'expression' ? run.expression : undefined
+  return isRecord(expression) && typeof expression.cel === 'string' ? [celPrinting(expression.cel)] : []
+}
+
+/** Whether `text`, read as it prints by report-core's `printedText`, holds an account: unread, undefined, it does. */
+function printedHolds(reader: Reader, text: string | undefined): boolean {
+  return text === undefined || holds(reader, text)
+}
+
 /** `run` with the string it prints of its own withheld. */
 function runWithheld(run: unknown): unknown {
   if (!isRecord(run)) return run
@@ -91,16 +118,19 @@ function runWithheld(run: unknown): unknown {
   return isRecord(expression) && typeof expression.cel === 'string' ? { ...run, expression: { ...expression, cel: ACCOUNT_MARKER } } : run
 }
 
-/** `value` copied, each string, list of runs and expression that holds an account withheld. */
-function withheldIn(value: unknown, reader: Reader): unknown {
+/** `value`, the member `name` of what holds it, copied, each string, list of runs and expression that holds an account withheld. */
+function withheldIn(value: unknown, reader: Reader, name = ''): unknown {
   if (typeof value === 'string') return holds(reader, value) ? ACCOUNT_MARKER : value
   if (Array.isArray(value)) {
     const each = value.map((item: unknown) => withheldIn(item, reader))
-    return holds(reader, value.map(ownText).join('')) ? each.map(runWithheld) : each
+    return printedHolds(reader, printedText(value.map(ownText).join(''), value.flatMap(runPrinting))) ? each.map(runWithheld) : each
   }
   if (!isRecord(value)) return value
-  const copy = Object.fromEntries(Object.entries(value).map(([member, item]) => [member, withheldIn(item, reader)]))
-  return typeof value.cel === 'string' && holds(reader, celLiteralText(value.cel)) ? { ...copy, cel: ACCOUNT_MARKER } : copy
+  const copy = Object.fromEntries(Object.entries(value).map(([member, item]) => [member, withheldIn(item, reader, member)]))
+  if (typeof value.cel !== 'string') return copy
+  const literals = celLiteralText(value.cel)
+  const read = CONDITION_MEMBERS.has(name) ? literals : printedText(literals, [celPrinting(value.cel)])
+  return printedHolds(reader, read) ? { ...copy, cel: ACCOUNT_MARKER } : copy
 }
 
 /** How withholding a request's accounts ended: the value with each withheld, or a request that could not be read within its budget; either way, the runs the table read. */

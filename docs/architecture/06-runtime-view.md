@@ -2091,7 +2091,8 @@ changeRequest(report, description, selected)        change/request.ts
    ▼
 withheld: every string in which report-spec's detector finds an account
    │  withheld whole behind ACCOUNT_MARKER; a list of runs read as it
-   │  prints, an expression by its literals (withheld.ts)
+   │  prints, an expression by its literals (withheld.ts); what prints
+   │  otherwise, unread by report-core's printedText, withheld unread
    ├─ a string past MAX_ACCOUNT_READINGS ──▶ withheld unread
    ├─ the request past MAX_REQUEST_READINGS ──▶ accounts-unread; not asked
    ├─ its longest body past MAX_MODEL_REQUEST_BYTES ──▶ request-too-large
@@ -2129,7 +2130,8 @@ one undo step, validated once at its end (6.1)
 
 A model asked for a change sees the report's layout and none of its data,
 defaults, translations, payment part, e-invoice terms or codes' content,
-and every string in which an account is found is withheld whole; what it
+and every string in which an account is found, or that prints what an
+expression may make one of, is withheld whole; what it
 answers reaches a session only as commands the session applies, each of
 which stood, in order, on the report the ones before it left. One bad
 step costs its own row and the rows that stood on it. A step that would

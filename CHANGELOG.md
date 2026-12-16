@@ -25,7 +25,13 @@ the e-invoice's terms or what a QR code holds. Every string in which
 report-spec's detector finds an account is withheld whole behind a
 marker, `ACCOUNT_MARKER`, because the detector reads an account through
 spaces, look-alikes and runs and so finds no span of the string that is
-the account alone; a sender's line it misreads is withheld too. Each
+the account alone; a sender's line it misreads is withheld too, and so,
+unread, is an expression that computes or that chooses among literals
+that hold a digit, with every run beside it, by report-core's own
+`printedText`, now exported with `CONDITION_MEMBERS`, so that what a
+request shows and what a step may change are read by one rule; a model
+is shown a marker for much of what an invoice computes, a total's VAT
+among it. Each
 string is read within report-spec's `MAX_ACCOUNT_READINGS`, through its
 new `holdsAccountWithin`, and a request whose strings would have the
 detector read past `MAX_REQUEST_READINGS` is refused as `accounts-unread`
@@ -38,7 +44,9 @@ command is not offered -- no dataset, field, parameter, asset, language,
 payment part, e-invoice, whole document or nested batch, each with why,
 `CHANGE_COMMANDS` saying which -- where its command or the validator
 refuses it, where report-core's `reachChanges` says it changes whom a
-payment reaches or a signature is asked of, where it writes a character
+payment reaches or a signature is asked of, compared with the report
+the proposal is held against rather than step by step, since its
+comparisons need not add up, where it writes a character
 no report prints, and where it gives an error the report did not; the
 rows are one batch against the report's hash, applied as one undo step.
 The request is asked through the route a translation is, under the

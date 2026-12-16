@@ -20,11 +20,15 @@ import type { ChangeAnswer, ChangeStep } from './reader.js'
  * 2. refused by its command, in report-core's words;
  * 3. one that leaves a report the validator refuses, in its sentence;
  * 4. one that, with every step kept before it, reaches a payment or a
- *    signature, by report-core's `reachChanges`, the report it is held
- *    against compared with the report the step leaves -- cumulative, so
- *    that a signing place taken away by one step and put back under its
- *    id by another, asking another role, is compared with the place it
- *    was -- named by its part, its id or its role and never by a value;
+ *    signature, by report-core's `reachChanges`, named by its part, its
+ *    id or its role and never by a value: the report it is held against
+ *    compared with the report the step leaves, since the rows are one
+ *    change of that report and none of it may reach. Compared with the
+ *    report the step before left, a step is refused alike wherever
+ *    report-core's comparison adds up, two that find nothing to one
+ *    that finds nothing; they part where the one budget of parameters'
+ *    defaults it spends over both reports runs out against the report
+ *    held and not against the step before;
  * 5. one that writes a word, or an expression that prints words, in a
  *    character a report does not print, by `texts.ts`, the rule the
  *    translation's entries are held by;

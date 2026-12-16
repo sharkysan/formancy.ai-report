@@ -1,14 +1,14 @@
 import { STARTERS } from '@formancy/report-corpus'
 import type { Starter } from '@formancy/report-corpus'
-import { EPC_MEMBERS, translateWord } from '@formancy/report-core'
-import { accountsIn, accountText, holdsAccount, MAX_TEXT_LENGTH, reportWords, walkComponents } from '@formancy/report-spec'
+import { EPC_MEMBERS, printedText, translateWord } from '@formancy/report-core'
+import { accountsIn, accountText, celPrinting, holdsAccount, MAX_TEXT_LENGTH, reportWords, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { holds, stringsIn, withLanguage } from '../translation/test-support.js'
 import { changeBriefing } from './briefing.js'
 import { changeRequest } from './request.js'
 import type { ChangeRequest, ChangeSelection } from './request.js'
-import { accountsOf, CORPUS, corpus, IBANS, withAccounts } from './test-support.js'
+import { accountsOf, CORPUS, corpus, IBANS, textsOf, withAccounts } from './test-support.js'
 import { MAX_REQUEST_READINGS } from './withheld.js'
 
 /**
@@ -194,6 +194,25 @@ function variantOf(starter: Starter): Variant {
 
 const VARIANTS = STARTERS.map(variantOf)
 
+/**
+ * Whether the word at `path` stands in a list of runs that prints an
+ * expression report-core's `printedText` reads unread -- one that
+ * computes, or that chooses among its literals where they hold a digit
+ * -- which the request withholds whole, every run of it.
+ */
+function inUnreadRuns(report: ReportDefinition, path: string): boolean {
+  const list = path
+    .split('/')
+    .slice(1, -2)
+    .reduce<unknown>((value, key) => (typeof value === 'object' && value !== null ? (value as Readonly<Record<string, unknown>>)[key] : undefined), report)
+  if (!Array.isArray(list)) return false
+  const printings = list.flatMap((run: unknown) => {
+    const cel = (run as { readonly expression?: { readonly cel?: unknown } }).expression?.cel
+    return typeof cel === 'string' ? [celPrinting(cel)] : []
+  })
+  return printedText(textsOf(list)[0], printings) === undefined
+}
+
 /** Whether `path` stands where a request shows nothing: the payment part, the e-invoice, or a code's terms or content. */
 function unshown(report: ReportDefinition, path: string): boolean {
   if (path.startsWith('/paymentPart/') || path.startsWith('/eInvoice/')) return true
@@ -244,16 +263,17 @@ describe('what a request holds of every starter, a language added and a paragrap
   // A model asked to change a layout must see it: each word the page
   // prints outside what a person alone may change, each id a step names,
   // and each field and parameter a step may read. A word withheld for the
-  // account it holds is shown as the marker in its place.
+  // account it holds, or for an expression beside it that may print one
+  // unread, is shown as the marker in its place.
   test.each(VARIANTS)('holds its words, its ids and its contracts: $starter.id', ({ report, selected }) => {
     const request = requested(report, DESCRIPTION, selected)
     const user = userOf(request)
     expect([user.change, user.selected]).toEqual([DESCRIPTION, selected])
     const words = reportWords(report).filter(({ path }) => !unshown(report, path))
     expect(words.length).toBeGreaterThan(0)
-    const withheld = words.filter(({ text }) => holdsAccount(text))
-    expect(words.filter(({ text }) => !holdsAccount(text) && !holds(request.user, text))).toEqual([])
-    expect(request.user.includes('[account withheld]')).toBe(withheld.length > 0)
+    const withheld = words.filter(({ text, path }) => holdsAccount(text) || inUnreadRuns(report, path))
+    expect(words.filter((word) => !withheld.includes(word) && !holds(request.user, word.text))).toEqual([])
+    expect(withheld.filter(() => !request.user.includes('[account withheld]'))).toEqual([])
     const ids = [
       ...walkComponents(report).flatMap(({ component }) => [component.id, ...(component.kind === 'table' ? component.columns.map(({ id }) => id) : [])]),
       ...report.styles.map(({ id }) => id),

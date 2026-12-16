@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { INVOICE_LANGUAGES } from '@formancy/report-corpus'
-import { diagnoseByLanguage, openReportSession, tryEdit } from '@formancy/report-core'
+import { diagnoseByLanguage, openReportSession, reachChanges, tryEdit } from '@formancy/report-core'
 import type { CommandDescriptor, ReportSession, StepDescriptor } from '@formancy/report-core'
 import { reportHash, walkComponents } from '@formancy/report-spec'
-import type { ReportDefinition } from '@formancy/report-spec'
+import type { ReportDefinition, TextComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { checkable } from '../translation/test-support.js'
 import { holdChange, proposeChange } from './proposal.js'
@@ -201,6 +201,36 @@ describe('a change that reaches a payment or a signature', () => {
     ])
     expect(proposal.after).toBe(handover)
   })
+
+  // Two comparisons that find nothing need not add up to one that finds
+  // nothing: report-core's spends one budget of parameters' defaults over
+  // both reports it reads. A text that prints a long default many times,
+  // taken away, and another put in reach nothing each against the report
+  // before it; the report the proposal is held against and the two
+  // together read past the budget, and take the text put in for one that
+  // may print an account. Compared with the step before, the rows would
+  // leave a report that, against the one held, reaches what no row named.
+  // About a second (16 December 2026, Intel i9-10900K, Node 24.21.0),
+  // more under coverage, so the case is given thirty.
+  test('is refused where a step reaches against the report held and not against the report the step before left', () => {
+    const long = applied(report, { command: 'putParameter', args: ['long', { type: 'string', label: 'Long', required: false, default: 'x'.repeat(200) }] })
+    const reads = Array.from({ length: 85 }, () => 'params.long').join('+')
+    const printing = (id: string): TextComponent => ({
+      id,
+      kind: 'text',
+      content: Array.from({ length: 16 }, () => ({ kind: 'expression', expression: { cel: reads } })),
+    })
+    const held = applied(long, { command: 'insertComponent', args: [{ region: 'body', index: 0 }, printing('printed')] })
+    const removed = { command: 'removeComponent', args: ['printed'] } as const
+    const inserted = { command: 'insertComponent', args: [{ region: 'body', index: 0 }, printing('reprinted')] } as const
+    const [taken, put] = [applied(held, removed), applied(held, removed, inserted)]
+    expect([reachChanges(held, taken), reachChanges(taken, put)]).toEqual([[], []])
+    const reach = [{ reaches: 'printedAccount', id: 'reprinted', change: 'inserted' }]
+    expect(reachChanges(held, put)).toEqual(reach)
+    const proposal = holdChange(held, keyed(removed, inserted))
+    expect(proposal.rows.map(({ key }) => key)).toEqual(['s1'])
+    expect(proposal.refused.map((refusal) => [refusal.key, refusal.reason === 'reaching' ? refusal.reaches : refusal.reason])).toEqual([['s2', reach]])
+  }, 30_000)
 })
 
 describe('what a proposal says beside its rows', () => {

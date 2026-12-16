@@ -1,4 +1,4 @@
-import { accountsIn, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
+import { accountsIn, celLiteralText, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { heldParts, shownReport } from './shown.js'
 import { CORPUS, IBANS } from './test-support.js'
@@ -67,6 +67,59 @@ describe('an account a request would show', () => {
     expect(shown([{ kind: 'expression', expression: { cel: joined } }])).toEqual([{ kind: 'expression', expression: { cel: ACCOUNT_MARKER } }])
     const escaped = `"GB29 NWBK 6016 1331 9268 1\\x39"`
     expect(shown({ visibleWhen: { cel: `header.number != ${escaped}` } })).toEqual({ visibleWhen: { cel: ACCOUNT_MARKER } })
+  })
+
+  // An expression that chooses among its literals prints some and not
+  // others, so an account its literals part prints whole -- a branch
+  // that begins it, then the digit `+` gives it -- and one that computes
+  // prints what no escape of its literals writes: a bytes literal prints
+  // its UTF-8, here a full-width 7. The detector finds neither in the
+  // literals, and report-core's reach rule reads both as holding an
+  // account, unread: shown, a model would read the account back from
+  // the source, though no step could change it.
+  test('is withheld, unread, from an expression that chooses its literals around a digit or computes what it prints', () => {
+    const begun = IBANS.paragraph.slice(0, -1)
+    const chosen = `(header.paid ? "${begun}" : "Ref ") + "${IBANS.paragraph.slice(-1)}"`
+    const computed = `string(b"${begun}\\xef\\xbc\\x97")`
+    for (const cel of [chosen, computed]) {
+      expect(accountsIn(celLiteralText(cel))).toEqual([])
+      expect(shown([{ kind: 'expression', expression: { cel } }])).toEqual([{ kind: 'expression', expression: { cel: ACCOUNT_MARKER } }])
+      expect(shown({ of: { kind: 'expression', expression: { cel } } })).toEqual({ of: { kind: 'expression', expression: { cel: ACCOUNT_MARKER } } })
+    }
+  })
+
+  // A literal run prints beside an expression run, so what the
+  // expression computes may end an account the run begins: the run is
+  // withheld with it, as report-core reads the list, and the model is
+  // shown no account short of its last digit.
+  test('is withheld from a literal run beside an expression run that computes what it prints', () => {
+    const runs = [
+      { kind: 'text', text: IBANS.paragraph.slice(0, -1) },
+      { kind: 'expression', expression: { cel: 'string(b"\\xef\\xbc\\x97")' } },
+    ]
+    expect(shown(runs)).toEqual([
+      { kind: 'text', text: ACCOUNT_MARKER },
+      { kind: 'expression', expression: { cel: ACCOUNT_MARKER } },
+    ])
+  })
+
+  // The rule withholds what may print an account, not every expression
+  // that is no join: a conditional between words prints no digit its
+  // literals lack, and a condition prints nothing, whatever digits it
+  // compares with. Withheld, a model would be shown markers where the
+  // page prints words and a layout it could not read.
+  test('is not looked for in a chosen expression whose literals hold no digit, nor in a condition, both shown as written', () => {
+    const words = [
+      { kind: 'text', text: 'Status: ' },
+      { kind: 'expression', expression: { cel: 'header.paid ? "bezahlt" : "offen"' } },
+    ]
+    expect(shown(words)).toEqual(words)
+    const conditions = {
+      visibleWhen: { cel: 'header.total > 1000' },
+      rowsWhen: { cel: 'row.quantity >= 10' },
+      styleWhen: [{ when: { cel: 'row.vat == 81' }, style: 'bold' }],
+    }
+    expect(shown(conditions)).toEqual(conditions)
   })
 
   // A string the detector's table would read past its own bound may hide

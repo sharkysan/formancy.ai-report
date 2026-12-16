@@ -906,7 +906,8 @@ report's layout (`shown.ts`), a code by what places it and the payment
 part, the e-invoice's kind and the languages by their presence, never
 data, a default, a digest, a translation's word or a payment term, every
 string report-spec's detector finds an account in withheld whole behind
-`ACCOUNT_MARKER`, each within `MAX_ACCOUNT_READINGS` by
+`ACCOUNT_MARKER`, and what report-core's `printedText` reads unread
+withheld unread, each within `MAX_ACCOUNT_READINGS` by
 `holdsAccountWithin` and a request past `MAX_REQUEST_READINGS` refused
 (`withheld.ts`); `changeBriefing` lists `describeCommands()` narrowed to
 `CHANGE_COMMANDS`, a table over every command, and `reportFacts()`;

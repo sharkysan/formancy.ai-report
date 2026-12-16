@@ -137,9 +137,13 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   token at. Each string is read within report-spec's
   `MAX_ACCOUNT_READINGS`, and past it withheld unread; a request whose
   strings together are past `MAX_REQUEST_READINGS` is refused as
-  `accounts-unread`. An account assembled by an expression from what it
-  computes, or split between two components, is not found, as report-spec
-  says of its detector.
+  `accounts-unread`. What prints otherwise than its literals read -- an
+  expression that computes, or that chooses among literals that hold a
+  digit, and every run of a list that prints one -- is withheld unread
+  by report-core's `printedText`, the rule its reach reads a component
+  by; a condition, which prints nothing, is read by its literals. An
+  account split between two components, or two texts of one, is not
+  found, as report-spec says of its detector.
 - **The answer is `{ steps: [ { command, args } ] }`**, at most
   `MAX_CHANGE_STEPS` steps. Asked again, with that problem alone, are an
   answer that holds no object, no list of steps, an empty one, one too

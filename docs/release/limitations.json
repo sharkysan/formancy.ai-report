@@ -4398,7 +4398,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:c3f73d76eba4827667ea2f00c1cfdb68e4af9d3bf04874157303458e05e286a0",
+      "reviewed": "sha256:c8003fb2dddc9eb184fd993bc60c00e1c10f9c50587fd4b4d92db38d31bde7bf",
       "limitations": [
         {
           "area": "editing",
@@ -4469,7 +4469,7 @@
         },
         {
           "area": "editing",
-          "says": "A change's request withholds whole, behind a marker, every string in which report-spec's detector finds an account -- a text, a list of runs read as it prints, an expression by its literals, a field's label, an id -- so a model is not shown a bank line, nor a sender's line the detector misreads as one, and may change neither. An account the detector does not find is sent with its words: one split between two components or two texts, computed by an expression, or written in a way `reachChanges` does not find either.",
+          "says": "A change's request withholds whole, behind a marker, every string in which report-spec's detector finds an account -- a text, a list of runs read as it prints, an expression by its literals, a field's label, an id -- so a model is not shown a bank line, nor a sender's line the detector misreads as one, and may change neither; and, by report-core's own `printedText`, every expression that computes or chooses among literals that hold a digit, and every run of a list that prints one, unread, so a model is shown a marker for much of what an invoice computes, a total's VAT among it. An account the detector does not find is sent with its words: one split between two components or two texts, parted by a condition's literals, or written in a way `reachChanges` does not find either.",
           "heldBy": "packages/report-ai/src/change/request.test.ts"
         },
         {
