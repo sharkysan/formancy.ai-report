@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { accountsIn, accountText, holdsAccount, LOOK_ALIKES, MAX_ACCOUNT_READINGS, readAccountText } from './account-text.js'
+import { accountsIn, accountText, holdsAccount, holdsAccountWithin, LOOK_ALIKES, MAX_ACCOUNT_READINGS, readAccountText } from './account-text.js'
 import { PRINTED_BLOCKS, refusedCharacter } from './font-scripts.js'
 import { MARKED_LATIN } from './latin-marked.js'
 
@@ -221,6 +221,29 @@ describe('whether a text holds an account', () => {
     expect(holdsAccount(runs(1.2))).toBe(true)
     expect(accountsIn(`${runs(1.2)} ${SPACED}`)).toEqual([ACCOUNT])
   }, 30_000)
+
+  // A caller that asks of many texts -- report-ai withholding every
+  // account from a model's request (0095) -- bounds them together: asked
+  // within a budget, the question says how many runs the table read, and
+  // past the budget it stops and answers yes, as `holdsAccount` does past
+  // its own, so that a caller that spends one budget on every text never
+  // takes a text it stopped reading for one that holds none. It stops
+  // at the end of a start, which reads a run for each country its first
+  // two characters may name, at most four, so it reads at most four past
+  // the budget. Small budgets, so that the case is fast.
+  test('within a budget, says how many runs the table read, and is yes once it reads past the budget', () => {
+    const runs = '11O1'.repeat(50)
+    const read = holdsAccountWithin(runs, MAX_ACCOUNT_READINGS)
+    expect(read.holds).toBe(false)
+    expect(read.readings).toBeGreaterThan(10)
+    const past = holdsAccountWithin(runs, 10)
+    expect(past.holds).toBe(true)
+    expect(past.readings).toBeGreaterThan(10)
+    expect(past.readings).toBeLessThanOrEqual(14)
+    expect(holdsAccountWithin(runs, read.readings)).toEqual(read)
+    expect(holdsAccountWithin('Rechnung 2026-0042 vom 12.03.2026', 0)).toEqual({ holds: false, readings: 0 })
+    expect(holdsAccountWithin(`Zahlbar auf ${SPACED}`, MAX_ACCOUNT_READINGS).holds).toBe(true)
+  })
 })
 
 describe('the text an account is looked for in', () => {

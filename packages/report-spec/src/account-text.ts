@@ -499,10 +499,11 @@ function accountAt({ all, digits, ambiguous }: Characters, at: number, tables: T
 /**
  * The accounts `text` holds, as `charactersOf` reads it and `accountAt`
  * reads a run of it: one for every start that begins one, in the order
- * they start, the first alone where `first` is set; and whether
- * `cheapest` read more than `budget` runs, where the search stops.
+ * they start, the first alone where `first` is set; whether `cheapest`
+ * read more than `budget` runs, where the search stops; and how many it
+ * read.
  */
-function search(text: string, first: boolean, budget: number): { readonly found: readonly string[]; readonly over: boolean } {
+function search(text: string, first: boolean, budget: number): { readonly found: readonly string[]; readonly over: boolean; readonly readings: number } {
   const characters = charactersOf(text)
   const tables: Tables = { before: new Int32Array(97), after: new Int32Array(97), back: new Uint16Array(0), readings: 0 }
   const found: string[] = []
@@ -510,9 +511,9 @@ function search(text: string, first: boolean, budget: number): { readonly found:
     const account = accountAt(characters, at, tables)
     if (account !== undefined) found.push(account)
     if (first && found.length > 0) break
-    if (tables.readings > budget) return { found, over: true }
+    if (tables.readings > budget) return { found, over: true, readings: tables.readings }
   }
-  return { found, over: false }
+  return { found, over: false, readings: tables.readings }
 }
 
 /**
@@ -544,6 +545,20 @@ export const MAX_ACCOUNT_READINGS = 25_000
  * by a table do not.
  */
 export function holdsAccount(text: string): boolean {
-  const { found, over } = search(text, true, MAX_ACCOUNT_READINGS)
-  return over || found.length > 0
+  return holdsAccountWithin(text, MAX_ACCOUNT_READINGS).holds
+}
+
+/**
+ * Whether `text` holds an account, as `holdsAccount` asks, reading at
+ * most `budget` runs by `cheapest`, and how many it read: past the
+ * budget it stops and answers yes, failing closed, at the end of the
+ * start it was reading, which reads at most four runs, one for each
+ * country its first two characters may name. For a caller that
+ * asks of many texts and bounds them together, as report-ai does when it
+ * withholds every account a report's words hold from a model's request
+ * (0095): it spends one budget on every text and gives each what is left.
+ */
+export function holdsAccountWithin(text: string, budget: number): { readonly holds: boolean; readonly readings: number } {
+  const { found, over, readings } = search(text, true, budget)
+  return { holds: over || found.length > 0, readings }
 }
