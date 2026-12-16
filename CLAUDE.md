@@ -920,6 +920,22 @@ batch against the report's hash; report-builder-core's editor asks for
 one, which both builders draw, and the recorded answers are
 `fixtures/answers/change/`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`fixRequest` asks that change to fix a problem report-core diagnoses
+(`change/fix.ts`): offered by `FIX_CODES`, a table over every
+`DiagnosticCode`, each group not offered with its reason in
+`NOT_FIXABLE`, and refused, by `fixRefusal`, where the problem names a
+language, where report-core's sentence, the compiler's hint or its
+component's or column's id holds an account, each read alone, where the
+change request is refused, and where the request shows the value at its
+pointer otherwise than the report holds it; its description
+`fixDescription`'s -- report-core's sentence, the hint and the
+problem's place -- and its component and column selected; and
+`fixVerdict` diagnoses the report the rows leave, fixed where it gives
+fewer of the problem's code about its subject and nothing new by
+`proposal.ts`'s `newDiagnostics`, shared within the package, a
+language's missing or unused word allowed and listed; no builder asks
+for one yet
+([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,
 `translation.ts`), held to each other by `scenario-translation.ts`'s

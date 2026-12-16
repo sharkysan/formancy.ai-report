@@ -42,3 +42,10 @@ export { askForChange, checkChange } from './change/reader.js'
 export type { ChangeAnswer, ChangeResult, ChangeStep } from './change/reader.js'
 export { holdChange, proposeChange } from './change/proposal.js'
 export type { ChangeProposal, ChangeRefusalReason, ChangeRow, LanguageLack, RefusedStep, StepRefusal } from './change/proposal.js'
+
+// A problem report-core finds, fixed by a model as such a change: offered by
+// its code and where the request shows its place as the report holds it,
+// asked with report-core's own sentence, and judged by diagnosing the report
+// its rows leave (0097).
+export { FIX_CODES, fixDescription, fixRefusal, fixRequest, fixVerdict, NOT_FIXABLE } from './change/fix.js'
+export type { FixRefusal, FixRequesting, FixVerdict, NotFixable } from './change/fix.js'

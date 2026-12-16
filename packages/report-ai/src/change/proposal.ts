@@ -117,8 +117,13 @@ const allOf = (diagnosis: DiagnosisByLanguage): readonly Diagnostic[] => [
   ...diagnosis.languages.flatMap(({ diagnostics }) => diagnostics),
 ]
 
-/** What `next` gives that `previous` did not, each counted: a diagnostic given once more than before is new. */
-function newDiagnostics(previous: DiagnosisByLanguage, next: DiagnosisByLanguage): readonly Diagnostic[] {
+/**
+ * What `next` gives that `previous` did not, each counted: a diagnostic
+ * given once more than before is new. Shared with `fix.ts`, whose verdict
+ * says what a fix gives by the identity a step is held by, and exported
+ * within the package alone.
+ */
+export function newDiagnostics(previous: DiagnosisByLanguage, next: DiagnosisByLanguage): readonly Diagnostic[] {
   const counts = new Map<string, number>()
   for (const each of allOf(previous)) counts.set(identity(each), (counts.get(identity(each)) ?? 0) + 1)
   return allOf(next).filter((each) => {
