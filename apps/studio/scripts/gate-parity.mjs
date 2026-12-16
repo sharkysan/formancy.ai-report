@@ -49,6 +49,17 @@
 // there in both -- a paste with no object and Use it anyway, and the
 // review the answer pasted brings.
 //
+// Since a person may describe a change in words (0095), the walk first
+// describes one of the text it placed and compares the turn waiting
+// inside the change's part, the answer pasted -- a style declared, the
+// text given it, the account set and a component the report does not
+// hold -- held for review with what a described change never changes,
+// its rows and its notes, the step that stands on the first accepted
+// alone and refused its toggle, every step accepted, and the steps
+// applied. The Preview's switch between the report as it is and with the
+// accepted changes is the Studio's, in its one Preview, which neither
+// reading holds.
+//
 // Run in the first pass of each layout report-builder.css draws the builder
 // in (gate-page.mjs's `passes()`): one pane at a time, where a step shows
 // the pane it needs from the toolbar as a person would, and every pane side
@@ -56,10 +67,12 @@
 // browser added to scripts/browsers.mjs brings this half of the parity
 // checks to write for it.
 
+import { modelBriefing } from '@formancy/report-ai'
 import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
 import { builder, designViewOf, editorOf, open, said, showing } from './gate-steps.mjs'
+import { changeAnswer } from './gate-change.mjs'
 import { answerTo } from './gate-translate.mjs'
 
 const FRAMEWORKS = ['React', 'Angular']
@@ -69,6 +82,37 @@ const SETTLE = 5_000
 
 const tools = (editor) => editor.getByRole('toolbar', { name: 'Report tools', exact: true })
 const treeOf = (editor) => editor.getByRole('tree', { name: 'Outline', exact: true })
+const changePart = (editor) => editor.getByRole('group', { name: said('change.label'), exact: true })
+
+/** What the walk describes of the text it placed. */
+const DESCRIBED = 'Make this text smaller.'
+/** A style no starter declares, which the answer's first step declares and its second stands on. */
+const SMALL = 'walk-small'
+/** An account no step of a described change may set: SIX's other example, a valid IBAN that is not the bills'. */
+const ELSEWHERE = 'CH93 0076 2011 6238 5295 7'
+
+/**
+ * The steps the walk answers `request` with, the request box's text: a
+ * style declared, the text selected -- the one the walk placed, by the id
+ * the request names -- given it, which stands on the first, the account
+ * set, which a described change never does, and a component the report
+ * does not hold, refused among the notes. Two rows in every starter.
+ */
+function walkSteps(request) {
+  const selected = JSON.parse(request.slice(modelBriefing('change').length + 2)).selected?.component
+  return [
+    { command: 'putStyle', args: [SMALL, { size: 9 }] },
+    { command: 'updateComponent', args: [selected, 'text', { style: SMALL }] },
+    { command: 'setPaymentAccount', args: [ELSEWHERE] },
+    { command: 'updateComponent', args: ['nowhere', 'text', { style: SMALL }] },
+  ]
+}
+
+/** The toggle of the review's `n`th step, whatever its summary: the catalogue's sentence up to the summary. */
+function toggleOf(n) {
+  const start = said('change.acceptOne', { step: said('change.step', { n }), summary: '' })
+  return new RegExp(`^${start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+}
 
 /**
  * The states, in the order each builder is walked through them, each with
@@ -246,6 +290,55 @@ const STATES = [
         .getByRole('status')
         .filter({ hasText: /^VAT category 1: rate in per cent: / })
         .waitFor()
+    },
+  },
+  {
+    // The placed text selected again and a change of it described, before the translation's: an editor holds one model's run and one review at a time.
+    state: 'a change of the placed text described, its turn waiting to be carried inside the change’s part',
+    step: async ({ editor, placed }) => {
+      await (await showing(editor, 'Outline', treeOf(editor))).getByRole('treeitem', { name: placed, exact: true }).click()
+      await treeOf(editor).getByRole('treeitem', { name: placed, exact: true, selected: true }).waitFor()
+      const part = changePart(editor)
+      await (await showing(editor, 'Properties', part.getByRole('textbox', { name: said('change.describe'), exact: true }))).fill(DESCRIBED)
+      await part.getByRole('button', { name: said('change.ask'), exact: true }).click()
+      await part.getByRole('region', { name: said('relay.title'), exact: true }).waitFor()
+    },
+  },
+  {
+    state: 'the change’s answer pasted and checked, held for review: what it never changes, its rows and its notes',
+    step: async ({ editor }) => {
+      const relay = changePart(editor).getByRole('region', { name: said('relay.title'), exact: true })
+      const request = await relay.getByRole('textbox', { name: said('relay.request'), exact: true }).inputValue()
+      await relay.getByRole('textbox', { name: said('relay.answer'), exact: true }).fill(changeAnswer(walkSteps(request)))
+      await relay.getByRole('button', { name: said('relay.check'), exact: true }).click()
+      await editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true }).waitFor()
+    },
+  },
+  {
+    state: 'the step that stands on another accepted alone, refused its toggle in report-core’s sentence',
+    step: async ({ editor }) => {
+      const review = editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
+      await (await showing(editor, 'Properties', review.getByRole('button', { name: toggleOf(2) }))).click()
+      await editor
+        .getByRole('status')
+        .filter({ hasText: said('change.cannotStand', { step: said('change.step', { n: 2 }), reason: '' }).trimEnd() })
+        .waitFor()
+    },
+  },
+  {
+    state: 'every step of the change accepted',
+    step: async ({ editor }) => {
+      const review = editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
+      await review.getByRole('button', { name: said('change.acceptAll'), exact: true }).click()
+      await review.getByRole('button', { name: toggleOf(2), pressed: true }).waitFor()
+    },
+  },
+  {
+    state: 'the accepted steps applied, the review gone',
+    step: async ({ editor }) => {
+      const review = editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
+      await review.getByRole('button', { name: said('change.apply', { count: 2 }), exact: true }).click()
+      await review.waitFor({ state: 'detached' })
     },
   },
   {

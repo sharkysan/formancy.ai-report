@@ -84,13 +84,15 @@
 /* One choice of a few: a single track with the options flush inside it, the
    checked one filled. Native radios laid over each option, so arrows move
    the choice and the group is one Tab stop. formancy.ai-data's host page's
-   control. */
+   control. Never narrower than its widest option, which its track holds:
+   where its line is narrower still, the choice stands past it, and a pane
+   scrolls to it as to the Preview's other tools (0029). */
 .choice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  min-width: 0;
+  min-width: min-content;
   margin: 0;
   padding: 0;
   border: 0;
@@ -101,17 +103,28 @@
   padding: 0;
 }
 
+/* Where its line is too short for its options, the track takes the line
+   and each option a row of its own, filling it, rather than one standing
+   past the track. Measured in Chromium on 16 December 2026, the Preview's
+   switch, As it is and With the accepted changes, needs 287px: it had 277
+   at 320px, and at 769px, in the builder's middle (0029), 54 (0095). The
+   track's corners are its options' rounded out by what stands between
+   them, half the height of one row, so a track of one row is the pill it
+   was. */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   max-width: 100%;
   padding: 3px;
   border: 1px solid var(--edge-strong);
-  border-radius: 999px;
+  border-radius: 1.25rem;
 }
 
 .segment {
   position: relative;
   display: inline-flex;
+  flex-grow: 1;
+  justify-content: center;
   align-items: center;
   min-height: calc(2.5rem - 8px);
   padding: 0 calc(0.875rem + 2px);
