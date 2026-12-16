@@ -126,6 +126,13 @@ export { isFieldKey } from '@formancy/report-spec'
 export { checkQrBillAmount, MAX_QR_BILL_ADDITIONAL_INFORMATION, QR_BILL_CURRENCIES, QR_BILL_SIZE, QR_BILL_TOP, qrBillPageBreak } from '@formancy/report-spec'
 export type { QrBillPageBreak } from '@formancy/report-spec'
 /**
+ * The page each page region is left off, and what of a report leaves it
+ * off there, handed on so that the renderer draws the regions by the rule
+ * report-core reads a component's pages by (0060, 0022, 0095).
+ */
+export { REGION_LEFT_OFF } from '@formancy/report-spec'
+export type { LeftOffBy, LeftOffPage } from '@formancy/report-spec'
+/**
  * What report-spec decides of how an EPC QR code is printed, handed on as
  * the QR-bill's decisions are: the most bytes and the largest version the
  * EPC allows, the modules a symbol of a version has, the side of a module in a square, and

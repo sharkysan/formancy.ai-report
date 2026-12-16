@@ -10,6 +10,106 @@ later.
 
 ## Unreleased
 
+**`@formancy/report-core` says whether an edit changes whom a payment
+reaches or of whom a signature is asked**
+([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`reachChanges(before, after)` compares the report an edit found with the
+report it left and names, by its part, its id or its role and never by a
+value, the payment part or the e-invoice's block where either changed at
+all; an EPC QR code put in, duplicated or taken away, one whose payment
+terms changed, or one that now prints, or not, on another condition --
+its own, a container's, or the page header or footer that leaves it off
+page 1 or the last page; and every QR code put in, taken away, given
+other content or another condition, a link's among them, since
+report-spec does not refuse a payment's payload in a plain QR code and
+no list of what a scanner pays from is complete. It names the e-invoice
+for another value or another order of the lines it is read from -- a
+column's value, the table's group or sort, or the locale its text is
+sorted in -- and for a total its page prints otherwise, again, nowhere
+or on another condition; a payment where an aggregate it reads, to the
+end of the chain, or a parameter they read, is declared otherwise, since
+the runtime prints a parameter's default where your application
+supplies none; and, in every report, a
+component whose words hold an account, in the report's own language or
+any it declares, put in, taken away, given any other words or put on
+another condition, since two texts that exchange their accounts or their
+conditions, or "CHF" and "EUR" exchanged beside two accounts, print the
+same accounts and send a payer to another one. Whether a text holds an
+account is found leniently, as a person copying it reads it: an
+account spelled by an expression's literals or escapes, written against
+the word before it, separated by any spaces, hyphens or dots, written
+with Greek or Cyrillic letters that look like Latin ones or with Latin
+letters a stroke sets apart, a slashed zero among them, or with a 0 for
+an O, an O for a 0 or an l for an I where what stands beside it, or a
+digit written among the look-alikes, calls for one, is found, a
+character that prints nothing, or a space narrower than a space, inside
+a group read past, and a component that merely looks like it holds one
+-- a sender's line, a street, a town and a VAT number such as
+DE123456789 run together, may be read as one -- is held too, as is one
+that reads a parameter whose default holds an account, and one whose
+words hold an account where a parameter prints its default or nothing,
+as the runtime prints it where your application supplies none or an
+empty value, each read of it where the expression's parser places it;
+one that prints an expression that chooses among its literals -- a
+conditional, a list, a number -- is held wherever its words hold a
+digit, since one branch may print what its literals joined part, and
+one that prints what a call but `string()` computes is held unread, a
+table's rounded VAT row among them, so its words are a person's to
+change, and so is one that prints a string with a prefix, `r` or `b`,
+which CEL prints otherwise than its escapes read; one that prints a
+parameter of another type than a string that has a default -- a date,
+a number or a boolean, which the runtime prints as its format and the
+locale write it, not as the default is written -- is held wherever its
+words hold a digit;
+one that reads the parameters by a key from its data, or whole, is held
+wherever any parameter has a default, and one that would print
+defaults past four times the size a report may be, every reading of
+the two reports compared together, is held unread, since
+a default read many times makes a text far longer than the report; it is reached, too, where an
+aggregate or a parameter its words read is declared otherwise. And it
+names a signing place that asks another role, and a role, by its key,
+asked or asked to sign on another set of conditions -- a condition put
+on its place, the place moved into a section that prints on one, its
+mark changed to a date, a role asked for the first time or no longer --
+or whose place is styled otherwise, or filled under by its section,
+since a place's rule printed white, or black on black, asks no one. `EPC_MEMBERS` says which of an EPC QR code's members are
+its payment terms, the ones its payload encodes, and which only place
+it. `@formancy/report-spec` exports `checkIbanCheckDigits`, the IBAN
+check digits the QR-bill and the EPC QR code are held to, and
+`accountsIn`, the lenient reading that finds every account a text holds
+by them, and `holdsAccount`, whether a text holds one, which answers yes
+past `MAX_ACCOUNT_READINGS` runs read by its table of remainders, since a
+text written to have nearly every run read so took seconds at a
+report's size bound, with
+`ibanLength`, the length of each country's IBANs, `celLiteralText`, what
+an expression's literals print, `celPrinting`, whether it prints them
+joined, chooses among them or computes, and `escapedPoints`, an expression's
+escapes, which `@formancy/report-ai` now reads from there; and
+`REGION_LEFT_OFF` and `pageLeftOff`, the page the page header and the
+page footer are left off, which `@formancy/report-runtime` hands on and
+the renderer now draws the regions by, so that report-core reads a
+component's pages by the renderer's own rule. It is the first part of changes described in words, which the
+owner accepted on 13 December 2026: a model's proposed change will
+refuse every step this names and say those steps first, the rule
+decided once, here, for every reader of a proposal. Nothing calls it
+yet, and nothing your application or an agent sends changes. What it
+does not name, and so what a reviewer of such a change still has to
+look at: which of a role's places is which, a place to date put in or
+taken away beside a signature that prints on the same condition, and
+every caption, one naming a person among them; an account read from a
+field or from a parameter's value your application supplies, or
+computed by an expression; words that point a
+payer at an account from a component of their own, an account split
+between two components, and one an image prints; a component that holds
+an account restyled so that it cannot be read, and a total an
+e-invoice's page prints restyled so; an amount printed outside an
+e-invoice that no payment reads; an image or an SVG that depicts a
+code; a code moved, resized or styled where it prints as it did, and a
+place moved or resized; a column's format, header and width, which
+change no line; and a field's contract a payment reads, which no change
+may edit. A parameter is compared whole, so one a payment reads is
+reached where only its label changes.
+
 **The server's image runs Node 26.15.0 on Alpine 3.25, where it ran
 26.12.1 on Alpine 3.24.** Node has published two security releases of
 26 since 26.12.1, 26.13.1 on 2026-11-10 and 26.15.0 on 2026-12-07, by

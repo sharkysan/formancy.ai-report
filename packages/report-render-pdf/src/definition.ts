@@ -1,5 +1,5 @@
 import type { Content, DynamicContent, TDocumentDefinitions } from 'pdfmake/interfaces.js'
-import { QR_BILL_TOP, RenderRefusal, type Block, type ResolvedDocument, type Table } from '@formancy/report-runtime'
+import { QR_BILL_TOP, REGION_LEFT_OFF, RenderRefusal, type Block, type LeftOffBy, type ResolvedDocument, type Table } from '@formancy/report-runtime'
 import type { CheckedBill } from './bill.js'
 import { newBuild, type Build, type Fields, type TablePlan } from './build.js'
 import type { Checked, Page } from './check.js'
@@ -156,8 +156,17 @@ export function layoutDefinition(
   const pageFooter = region(document.pageFooter, [margins.left, REGION_GAP, margins.right, 0])
   const own = document.firstPageHeader
   const firstPage = own === undefined ? undefined : region(own, [margins.left, margins.top, margins.right, 0])
+  // What of the report leaves a page region off a page, by report-spec's rule, which report-core reads a component's pages by (0095).
+  const carried: { readonly [B in LeftOffBy]: boolean } = { firstPageHeader: own !== undefined, paymentPart: bill !== undefined }
+  /** Whether the page region `name` is left off page `pageNumber` of `pageCount`. */
+  const leftOff = (name: keyof typeof REGION_LEFT_OFF, pageNumber: number, pageCount: number): boolean => {
+    const { page, by } = REGION_LEFT_OFF[name]
+    return carried[by] && pageNumber === (page === 'first' ? 1 : pageCount)
+  }
   const header: DynamicContent | undefined =
-    pageHeader === undefined ? undefined : (pageNumber, pageCount) => (own !== undefined && pageNumber === 1 ? null : pageHeader({ pageNumber, pageCount }))
+    pageHeader === undefined
+      ? undefined
+      : (pageNumber, pageCount) => (leftOff('pageHeader', pageNumber, pageCount) ? null : pageHeader({ pageNumber, pageCount }))
   const footer: DynamicContent | undefined = pageFooter === undefined ? undefined : (pageNumber, pageCount) => pageFooter({ pageNumber, pageCount })
   // Once now, so that their images are in the dictionary before pdfmake reads it.
   pageHeader?.({ pageNumber: 1, pageCount: 1 })
@@ -166,7 +175,9 @@ export function layoutDefinition(
   // pdfmake lays the footer out from the body's foot, so the slip's parts are placed from there.
   const slip = bill === undefined ? undefined : (): Content => ({ stack: slipContent(bill, QR_BILL_TOP, bodyBottom, page.paperWidth) })
   const last: DynamicContent | undefined =
-    slip === undefined ? footer : (pageNumber, pageCount, size) => (pageNumber === pageCount ? slip() : footer?.(pageNumber, pageCount, size))
+    slip === undefined
+      ? footer
+      : (pageNumber, pageCount, size) => (leftOff('pageFooter', pageNumber, pageCount) ? slip() : footer?.(pageNumber, pageCount, size))
   const reserved = bill === undefined ? [] : [{ stack: [], margin: [0, slipReservation(page, regions), 0, 0] } satisfies Content]
   // Page 1's body moved to start below the header page 1 prints, where that is not the page header (0060).
   const shifted = firstShift === 0 ? [] : [{ stack: [], margin: [0, firstShift, 0, 0] } satisfies Content]

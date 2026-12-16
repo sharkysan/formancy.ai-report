@@ -96,8 +96,8 @@ export { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, CHART_S
 export type { ChartCategory, ChartComponent, ChartKind, ChartOrder, ChartSeries } from './chart.js'
 export { SORT_DIRECTIONS } from './table.js'
 export type { SortDirection, SortKey, TableColumn, TableComponent, TableFooterCell, TableFooterRow, TableGroup } from './table.js'
-export { OPTIONAL_REGIONS, PROVENANCE_KINDS, REGION_NAMES } from './definition.js'
-export type { OptionalRegionName, Provenance, ProvenanceKind, RegionName, Regions, ReportDefinition } from './definition.js'
+export { OPTIONAL_REGIONS, pageLeftOff, PROVENANCE_KINDS, REGION_LEFT_OFF, REGION_NAMES } from './definition.js'
+export type { LeftOffBy, LeftOffPage, OptionalRegionName, Provenance, ProvenanceKind, RegionName, Regions, ReportDefinition } from './definition.js'
 
 export { PAYMENT_PART_KINDS, QR_BILL_CURRENCIES, QR_BILL_LANGUAGES } from './payment-part.js'
 export type { PaymentPart, PaymentPartKind, QrBillAddress, QrBillCurrency, QrBillLanguage, SwissQrBill } from './payment-part.js'
@@ -120,7 +120,12 @@ export {
 } from './qr-bill.js'
 export type { QrBillAccount, QrBillCheck, QrBillPageBreak, QrBillPairingBreak, QrBillReference, QrBillReferenceType, QrBillTextRule } from './qr-bill.js'
 
+export { checkIbanCheckDigits } from './payment-reference.js'
 export type { PaymentCheck } from './payment-reference.js'
+export { accountsIn, accountText, holdsAccount, LOOK_ALIKES, MAX_ACCOUNT_READINGS } from './account-text.js'
+export { IBAN_LENGTHS_ELSEWHERE, ibanLength } from './iban-lengths.js'
+export { celLiteralText, celPrinting, escapedPoints } from './cel-literals.js'
+export type { CelPrinting } from './cel-literals.js'
 
 export { EPC_CAPTIONS } from './epc-qr-code.js'
 export type { EpcCaption, EpcQrCodeComponent } from './epc-qr-code.js'

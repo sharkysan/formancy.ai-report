@@ -1031,12 +1031,152 @@ A person changes a QR-bill's IBAN in either builder, and a proposal could
 name the same command. SIX's rules refuse an IBAN of another country, the
 wrong length or the wrong check digits, and the warning names SIX's example
 accounts, but a valid account of someone else's, typed or pasted, is taken
-and printed: nothing confirms a changed account, and the review of a
-proposal that would show such a change above every other is not built. Who
+and printed: nothing confirms a changed account. report-core's
+`reachChanges` names such a change wherever an edit makes it, for a
+model's proposed change to refuse and to say first; that proposal and its
+review are planned, not built, and a person's own edit is never refused by
+it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
 may edit whom a bill pays is the host's ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), §8.11).
 An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well
 ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
+
+### A plain QR code may carry a payment held to no payment's rules
+
+A QR code prints what its content says, and report-spec does not refuse
+a payment's payload there: content that opens with `BCD` is an EPC QR
+code a banking app pays from, and with `SPC` a Swiss QR code, held to
+neither the EPC's rules (0025) nor SIX's (0022) and warned of by no
+diagnostic, and other schemes pay from other tags or none, a bank's
+payment link among them. No list of them is complete, so report-core's
+`reachChanges` treats every QR code as a payment: a model's proposed
+change, planned and not built, is to put none in, take none away, change
+none's content and move none where it prints otherwise, a link's among
+them, and is to send no QR code's content; a person's own edit can do
+each
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+A later record may make a payment code come only from the components
+that hold it to their rules, the QR-bill and the EPC QR code, and refuse
+a payment's payload in a plain QR code; none does yet.
+
+### What a model's change is not held to
+
+`reachChanges` compares what a payment or a signature rests on where the
+format says so, and nothing else, so a model's proposed change, planned
+and not built, is held to that alone and leaves the rest to the person
+who reviews it (0095). Of a signing place, who is asked -- to sign or to
+date -- and on what condition is compared; which of a role's places is
+which is not, so a role's place to sign and its place to date may
+exchange their marks, and no caption is, so one may name a person
+otherwise. Of the words, a component that holds an account is held
+whole, in every report: put in, taken away, given other words in any
+language or another condition, it is reached, which account it prints
+never compared. Whether it holds one is a lenient reading, report-spec's
+`holdsAccount`, which finds an account as a person copying it would and
+some runs of letters and digits that are none, so a model may change no
+words of such a component, a translation of an invoice's bank line
+among them; a sender's line, a street, a town and a VAT number such as
+DE123456789 run together, may be read as an account and held so. What
+it does not find is not held: an account read from a field, or from a
+parameter's value a host supplies, which the format does not mark as
+one, or computed by an expression; one written with no digit past its
+country code, with a letter for a digit or a digit for a letter that
+nothing beside it or in its run calls for, a visible separator inside
+a group, a middle dot or a space as wide as a space, among what parts
+it from what would call for it, with a Latin letter for a digit other
+than O, I and L or with a vertical bar for a 1; one split between two components or two of a
+component's texts; one an image prints; and the words that point a payer at an
+account from a component of their own, "pay into the account below",
+which a change may reword to point at another. A component's style is
+free, so a restyle that prints an account, or a total an e-invoice's
+page prints, white on white is not compared. Look-alikes are read by a
+table: those Roboto, Liberation Sans, Serif and Mono draw with a Latin
+letter's outline are held to it by a test, the Latin letters a stroke, a
+bar, a slash or a hook sets apart are read from Unicode 15.1.0's names,
+and a host's face may draw others alike. A space is read as none where
+each of Roboto's faces draws it narrower than its own, held to their
+advance widths by a test, and so are the narrow no-break and the medium
+mathematical space, which Roboto does not draw; a host's face may draw
+another space narrower, or one of these as wide. A parameter a text
+prints is read as its default and as the empty value a host may supply,
+where the compiler's parser places each read of it; a read that names
+no one parameter, by a key its data gives or the parameters whole, or
+one the parser's splice does not place, makes its text hold an account
+wherever any parameter has a default, whatever it holds; and a text
+that prints a parameter of another type than a string that has a
+default -- a date, a number or a boolean, which the runtime prints as
+its format and the render's locale write it, and an expression
+computes with -- holds an account wherever it holds a digit, so a line
+that prints one is a person's to change. An expression's literals stand for what it prints
+only where report-spec's `celPrinting` says it prints them joined: a
+text that prints an expression that chooses among them holds an
+account wherever it holds a digit, and one that prints what a call but
+`string()` computes, or a string with a prefix, which CEL prints
+otherwise than its escapes read, holds one, unread, so a table that prints a VAT
+row's rounded amount, or a grouped table whose heading compares a count
+with 1, is a person's to change where it holds no account -- sixteen
+components of the corpus's report definitions, measured on 14 December
+2026. A cell that prints a number and nothing beside it holds no
+account, which the compiler's type of its expression could tell, and
+nothing reads it yet. A page region is read by the
+pages report-spec's rule leaves it off, never by the pages a report
+runs to: a component that holds an account in the page footer of a
+report paid by a QR-bill prints on no page of a report of one page, and
+prints once a change elsewhere adds a page, with no change to it
+named. An amount printed outside an
+e-invoice that no payment reads is the page's, a quotation's total among
+them. A field's contract a payment reads is the host's and is not
+compared; a parameter a payment or such a component reads is compared
+whole, so its label changed alone is reached too. And an image asset, a
+header's image field or an SVG could depict a code, and nothing compares
+what one shows.
+
+Reading a text for an account costs time with the text, and with how
+many of its runs the detector reads by its table of remainders, a run
+that holds a character it may read two ways. On an Intel Core i9-10900K
+under Windows 11 and Node 24.21.0, on 14 December 2026, `accountsIn`
+read a text of 260,000 characters, about a report's size bound, in about
+a fifth of a second where none of its runs held such a character, `DE89 `
+repeated; in up to two seconds where a text was written so that nearly
+every start began such a run and none passed, `11O1` or nineteen 1s and
+an L repeated; and in under four where every one passed, `I1L1`
+repeated, a quarter of a million accounts. The longest text of the corpus's starters and
+fixtures, a paragraph of 49,170 characters, took under a tenth of a
+second, its table reading 2,408 runs. `holdsAccount`, the question
+`reachChanges` asks, stops at the first account and, past
+`MAX_ACCOUNT_READINGS` runs read by the table, answers yes, so it took
+under a third of a second over any of those texts; a text so
+written is taken for one that holds an account, whatever it holds, and
+its component's words are a person's to change. `accountsIn`, which a
+reader that hides the accounts a text holds will take whole, has no
+bound, and such a text costs it seconds.
+
+A text that prints a parameter is read with each default where the
+parser places its read, so a default read many times makes a text far
+longer than the report: one expression `MAX_EXPRESSION_LENGTH` allows
+may read a default of two hundred characters, the most a default holds,
+over a hundred times. A comparison writes at most
+`MAX_DEFAULT_CHARACTERS`, four times `MAX_REPORT_BYTES`, of defaults
+into the texts of both reports, every reading -- with nothing, with
+the defaults before and with those after -- together, and a text that
+would write more is taken for one that holds an account, unread; each
+text is asked once a comparison, however many languages or readings
+print it. One budget for the comparison, rather than one for each
+reading, bounds what a pair of reports costs however many readings
+print their defaults, and holds a text one reading could write alone
+once the readings before it have spent it. No starter or fixture of
+the corpus declares a default, so none spends any of it, measured on
+14 December 2026. On the same machine and day, `reachChanges` took
+about one and a half seconds over a report at its size bound of
+twenty-six texts of ten thousand characters, `11O1` repeated, compared
+with itself, in one language, two or three alike; and about three and
+a quarter over a report of thirty-one texts, each another, each
+reading a default of two hundred characters, `11O1` repeated, 84
+times, so that one reading spends nearly all the budget, whether
+compared with itself or with a report that prints each of those texts
+otherwise and gives the default another such value, where a budget
+for each reading took about thirteen. With `DE89 ` repeated, the same
+two comparisons took under half a second.
 
 ### An EPC QR code rests on a table, and on readings of the EPC
 
@@ -1173,8 +1313,11 @@ From the README and the open release gates, and nothing more: the
 server's publication, jobs and artifacts, and its image published, on the
 server that answers who is asking (0046) and keeps a template's draft and
 its images today; fonts kept beside the images, a retention of a draft's
-older revisions, and a Save in both builders (0049); reviewed AI changes,
-whose groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md));
+older revisions, and a Save in both builders (0049); changes described in
+words, proposed by a model as commands and reviewed row by row, whose
+groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md))
+and whose first part, report-core's `reachChanges`, is built
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
 a published PDF viewer; a consistent read from Formancy Data, which
 waits for Data's snapshot export; and, for the MCP server, a render
 check's PDF returned as a resource

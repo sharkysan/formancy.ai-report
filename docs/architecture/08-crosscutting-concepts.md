@@ -714,6 +714,95 @@ editor confirms no changed account, warns of SIX's examples alone -- its
 example accounts, and the creditor, the debtor and the QR reference a builder
 puts in -- and leaves who may change whom a bill pays to the host ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md)).
 
+What an edit changes of whom a payment reaches, or of whom a signature is
+asked, is decided once, by comparing the report it found with the report
+it left: report-core's `reachChanges`, by value throughout, since an edit
+hands back the validator's copy. A component's effective condition is
+what keeps it from printing: the page header on page 1 where page 1 has
+a header of its own, the page footer on the last page where a QR-bill's
+slip stands there -- report-spec's `REGION_LEFT_OFF`, which the runtime
+hands the renderer and the renderer draws the regions by, so the two
+cannot part -- then the condition of each container that holds it and
+its own; nothing else leaves a component out (`reach-held.ts`). It
+names the payment part and the e-invoice's block, each compared whole;
+the e-invoice for another value a column its lines are read from prints
+them by, another order of its lines -- its table's group, its sort, or
+the locale its text is sorted in -- and another total its page prints,
+by what the compiler says reads `invoice`, `vatBasis` or `vatAmount`,
+printed otherwise, again, nowhere or under another condition, though a
+column's format, header and width change no line; an EPC QR code put
+in, duplicated or taken away, or one whose payment terms, the members
+its payload encodes, which `EPC_MEMBERS` names by their type,
+report-spec's `EpcPayloadFields`, or whose effective condition changed;
+every QR code put in, taken away, given other content or another
+effective condition, since report-spec does not refuse a payment's
+payload in one and no list of what a scanner pays from is complete
+([§11.2](11-risks-and-debt.md)); and, in every report, a component whose
+words hold an account, put in, taken away, given any other string but
+its style's, in its own words or in a language it declares, written by
+report-spec's `writtenIn` as `reportIn` writes it, or given another
+effective condition, since which account a payer is shown cannot be
+compared: two texts that exchange their words or their conditions print
+the same accounts (`reach-accounts.ts`). Whether a component holds one
+is report-spec's lenient `holdsAccount` over each string it holds, a
+list of runs with its literal runs and its expressions' literals joined,
+and each expression's literals, its conditions' among them, read by
+`celLiteralText`, a text whose expression chooses among its literals
+held wherever it holds a digit and one whose expression computes, by a
+call but `string()` or a string with a prefix, held unread, as
+report-spec's `celPrinting` says, a condition read joined, each
+parameter it prints read as nothing and as its default in the report
+before and in the report after, a default of another type than a
+string read as a choice, where the
+parser places each read, a read it cannot place held wherever any
+parameter has a default and a text past `MAX_DEFAULT_CHARACTERS` held
+unread,
+a component it holds read on its own, known by its
+identity and never by its members' shape: each look-alike of a Latin
+letter or a digit read as that (`LOOK_ALIKES`, the Latin letters a
+stroke or a hook sets apart among them), decomposed without its marks,
+its format characters, which print nothing a reader sees, and the
+spaces narrower than a space, which a reader sees as none, and in
+capitals, read so that a second reading changes nothing, with all
+but letters and digits dropped, then every run of a country's IBAN
+length, `ibanLength`, holding a digit past its country code, whose check
+digits pass by `checkIbanCheckDigits`, the rule the QR-bill and the EPC
+QR code are held to, each 0 and O, 1, I and L read as the other where
+what stands beside it, or a digit written in its run, calls for one,
+the question answered yes past `MAX_ACCOUNT_READINGS` runs read by its
+table, so that it stays bounded; and a component that reads a
+parameter whose default holds an account holds one, since the runtime
+prints the default where the host supplies none. Such a component is
+reached, too, where what its words read -- an aggregate or a parameter
+a ternary or a table's condition reads, a parameter it prints -- is
+declared otherwise. A payment is reached through what it reads as
+well: an aggregate any of those reads, to the end of the chain, or a
+parameter they read, declared otherwise, and every payment that asks for
+the e-invoice's totals wherever the e-invoice is reached
+(`reach-reads.ts`). Of a signature, it names a signing place that asks
+another role, which a host maps to a person (0071), and a role whose
+places' effective conditions, or whose signing places' alone, are
+another set, a role the report asks for the first time or no longer
+asks among them, and a role whose place is styled otherwise -- its
+style, its style rules, a container's laid under it, or a style any of
+them names declared otherwise -- since the renderer draws a place's
+rule in its style's colour. It names each by its part, its id or its
+role and never quotes a value, and names nothing for a code moved,
+resized or restyled where it prints as it did, a component that holds
+an account moved, resized or restyled, or for a place to date put in
+beside a signature that prints on the same condition, a place
+duplicated, or one taken away while its role stays asked as it was.
+Which of a role's places is which, a caption, words that point at an
+account from a component of their own, an account split between
+components or printed by an image, a restyle that hides an account or
+a total, an amount no payment reads and a picture that depicts a code
+are not compared
+([§11.2](11-risks-and-debt.md)). A model's proposed change, which the
+pull requests after the first are to build, is to refuse every step it
+names and say those steps first; a person's own edit is never refused by
+it
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+
 ## 8.12 Who is asking, and what they may do
 
 The server's one answer to both questions

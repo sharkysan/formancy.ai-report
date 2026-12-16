@@ -120,7 +120,43 @@ and hashes it
 session with undo, says where a component may go, and compiles every
 expression for the diagnostics and the runtime
 ([0008](docs/decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md),
-[0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)).
+[0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)),
+and says what an edit changes of whom a payment reaches or of whom a
+signature is asked: `reach.ts`'s `reachChanges`, by value, each
+component placed by its effective condition, the page region that
+leaves it off page 1 or the last page and every `visibleWhen` from its
+outermost container to its own (`reach-held.ts`), names the payment
+part and the e-invoice's block, each compared whole, an EPC QR code put
+in, duplicated or taken away, or whose terms -- the members its payload
+encodes, report-spec's `EpcPayloadFields`, which `EPC_MEMBERS` names by
+their type -- or effective condition changed, every QR code put in,
+taken away, given other content or another effective condition, the
+e-invoice where the values or the order its lines are read in, or the
+totals its page prints, change, a payment whose aggregate, to the end
+of the chain, or a parameter they read, whose default the runtime
+prints where the host supplies none, is declared otherwise
+(`reach-reads.ts`), in every report a component whose words hold an
+account, or that reads a parameter whose default holds one, in its own
+language or any it declares, put in, taken away, given other words,
+words reading an aggregate or a parameter declared otherwise or another
+effective condition, an account found leniently by report-spec's
+`holdsAccount`, a parameter's default and nothing read where the
+parser places each read, a read it cannot place and a text past
+`MAX_DEFAULT_CHARACTERS` held, a text that prints an expression that
+chooses held where it holds a digit and one that computes held, as
+report-spec's `celPrinting` says, the question
+answered yes past `MAX_ACCOUNT_READINGS` (`account-text.ts`,
+`latin-marked.ts`, `iban-lengths.ts`, `cel-literals.ts`,
+`reach-accounts.ts`), a signing place that asks another role, and a
+role whose places' effective conditions, or whose signing places'
+alone, are another set, or whose place is styled or filled under
+otherwise, the page
+regions read by report-spec's `REGION_LEFT_OFF`, which the renderer
+draws them by, for the model's proposed change
+0095 plans to refuse and say first, held by `reach.test.ts` and over
+every report the corpus holds, and against what the runtime prints, by
+report-corpus's `reach.test.ts`
+([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 `@formancy/report-runtime` resolves a report against its data into the
 renderer-neutral document, exactly, or refuses it
 ([0010](docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)),

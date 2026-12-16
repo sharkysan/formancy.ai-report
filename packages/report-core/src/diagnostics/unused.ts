@@ -11,7 +11,7 @@
  */
 import { FONT_FACE_KEYS, isFontMediaType } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
-import { AGGREGATE_NAMES, expressionReads, READ_AS, readsMember as read } from '../expressions/reads.js'
+import { AGGREGATE_NAMES, expressionReads, PARAMETER_NAMES, READ_AS, readsMember as read } from '../expressions/reads.js'
 import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic, DiagnosticCode } from './codes.js'
@@ -54,7 +54,7 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
   })
   check(
     report.parameters,
-    (id) => parameters.has(id) || read(reads, ['params'], id),
+    (id) => parameters.has(id) || read(reads, PARAMETER_NAMES, id),
     'unused-parameter',
     '/parameters',
     (id) => `parameter ${id} is neither printed nor read, and the person rendering would be asked for it for nothing`,

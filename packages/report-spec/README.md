@@ -303,6 +303,96 @@ What they do not check:
   write alone;
 - that a bank's app accepts the code, which nothing here can show.
 
+## An account in a report's words
+
+An invoice prints the account it is paid into beside its codes, as a line
+of text. `accountsIn(text)` finds every account a text holds the way a
+person copying it reads it (0095). `accountText(text)` reads each
+character that looks like a Latin letter or a digit as it
+(`LOOK_ALIKES`: the Greek, Cyrillic and Latin letters a face draws or a
+reader takes as one, and every Latin letter a stroke, a bar, a slash or a
+hook sets apart, an eth among them, `MARKED_LATIN`, derived from
+Unicode's names), drops every space narrower than a space -- a
+six-per-em, a thin and a hair space, which each of Roboto's faces draws
+narrower than its own, and a narrow no-break and a medium mathematical
+space -- which a reader sees as none, takes the compatibility
+decomposition (NFKD) and drops its marks and every format character, a
+zero-width space or a soft hyphen, which print nothing a reader sees,
+reads the
+look-alikes again, writes the text in capitals and reads them once more,
+so that an accented look-alike, or a small letter whose capital is one, is
+read as the look-alike, and a second reading changes nothing; and drops
+everything but A to Z and 0 to 9. Then every run that begins with a
+country code the IBAN Registry names, as long as that country's IBANs
+(`ibanLength`, SEPA's lengths from `sepa.ts` and the rest's in
+`IBAN_LENGTHS_ELSEWHERE`), that holds a digit past its country code, and
+whose check digits pass is an account, its characters read where 0 and O,
+or 1, I and L, look alike: the country code as letters, the check digits
+as digits, and each character after them as itself or as the one it looks
+like where what stands beside it in its group calls for one -- a letter as
+a digit beside a digit, or in a run of look-alikes a digit is written
+in, a digit as a letter beside a letter, and I and L as each other
+beside a letter -- the cheapest reading that passes found in one pass
+over the run, and a run none of whose characters may be read two ways
+read as written. `holdsAccount(text)` is whether a text holds one: it
+stops at the first, and answers yes once its table of remainders has
+read more runs than `MAX_ACCOUNT_READINGS`, so that a text written to
+have nearly every run read so costs it a fraction of a second, where
+`accountsIn` takes seconds over it and gives every account all the same.
+`celLiteralText(cel)` is what an expression's literals print, its escapes
+decoded by `escapedPoints`, the one reading of a CEL escape, which
+report-ai holds a model's text by too (0085). `celPrinting(cel)` says,
+by the same lexer, whether it prints them `'joined'`, `'chosen'` -- a
+conditional, a list or a map, a number, a constant or an operator but
+`+` may print one branch without the other, or a literal in another
+form -- or `'computed'`, by any call but `string()`, or by a string
+with a prefix, `r` or `b`, which CEL prints otherwise than its escapes
+read, either of which may print any character; report-core takes a text that prints a choice and holds
+a digit, and one that prints anything computed, for one that may hold
+an account.
+
+```ts
+import { accountsIn, celLiteralText, celPrinting, holdsAccount } from '@formancy/report-spec'
+
+accountsIn('IBANDE89 3704.0044‑0532 0130 00') // ['DE89370400440532013000']
+accountsIn('DЕ89 3704 0044 0532 0130 00') // a Cyrillic E: ['DE89370400440532013000']
+accountsIn('GB29 NWвK 6016 1331 9268 19') // a small Cyrillic ve, whose capital is a B: ['GB29NWBK60161331926819']
+accountsIn('NL44 RAB0 0123 4567 89') // a 0 for the O of the bank's code: ['NL44RABO0123456789']
+accountsIn('NL20 INGBOOO1 2345 67') // O for 0 in a run a 1 is written in: ['NL20INGB0001234567']
+accountsIn('NL44 RAB\u200a0 0123 4567 89') // a hair space, read as none: ['NL44RABO0123456789']
+accountsIn('CH93 ØØ76 2Ø11 6238 5295 7') // slashed zeros: ['CH9300762011623852957']
+holdsAccount('Rechnung 2026-0042 vom 12.03.2026') // false
+celLiteralText('"\\x44E89 3704" + row.name + " 0044"') // 'DE89 3704 0044'
+celPrinting('"Ref. " + string(row.number)') // 'joined'
+celPrinting('(header.paid ? "CH93 0076 2011 6238 5295 " : "Ref ") + "7"') // 'chosen'
+celPrinting('"CH93 0076 2011 6238 5295 X".substring(0, 25) + "7"') // 'computed'
+```
+
+report-core takes a component whose words hold one for a component that
+may tell a payer where to pay, so a run of a text's letters and digits
+that passes its check digits by chance costs a person a question -- a
+sender's line, a street, a town and a VAT number such as DE123456789 run
+together, may be read as one. It reads past what separates an account's
+groups and the look-alikes it is written with, and no further: it reads
+a character as another only where what stands beside it in its group,
+or a digit written in its run, calls for one, and takes no run without
+a digit, since every
+reading more passes a run of words by chance as often; what that leaves
+unfound is listed. Not found: an account that is no IBAN, of a country
+the registry does not name or at a length it does not give; one written
+with no digit past its country code; one written with a letter for a
+digit, or a digit for a letter, that nothing beside it or in its run
+calls for -- an O for a 0 within a word, a 0 for an O among digits -- a
+visible separator inside a group, a middle dot, a hyphen or a space as
+wide as a space, among what parts it from what
+would call for it; one written with a Latin letter for a digit other
+than O, I and L, or with a vertical bar for a 1, which separates in real
+text; one an expression computes, or reads from a field or from a
+parameter's value a host supplies -- report-core reads each read of a
+parameter as its default and as nothing, where its parser places it;
+and one split between two of a component's texts,
+between two components, or printed by an image.
+
 ## An e-invoice
 
 A report may carry one e-invoice, `eInvoice`: an EN 16931 invoice, which the
@@ -1039,7 +1129,12 @@ holds, each with its components, and the walk visits those alone. What
 stands in it is what the page header holds -- no table, chart, page break
 or keep-together block -- but no page number or count, refused as
 `misplaced-page-counter`: page 1's number and count print in the page
-footer.
+footer. `REGION_LEFT_OFF` is the page each page region is left off and
+what leaves it off there -- the page header page 1, where page 1 has a
+header of its own, and the page footer the last page, where a QR-bill's
+slip stands in its place -- and `pageLeftOff(report, region)` that page
+in a report, or none: one rule, which the renderer draws the regions by
+and report-core reads a component's pages by (0095).
 
 `REPORT_SPEC_VERSION` is `0`, the draft: nothing written under it is promised
 to be read by a later release. Nor by an earlier one: a kind the draft gains

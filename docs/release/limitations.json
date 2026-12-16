@@ -4396,6 +4396,73 @@
           "heldBy": "packages/report-builder-core/src/css.test.ts"
         }
       ]
+    },
+    "0095": {
+      "reviewed": "sha256:65b1426973cde7fdcc6d8109ee0da6ccafe50f204ff09c55d86314ba0d5df02b",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "`reachChanges` knows a signing place by its id in the two reports it is given: a place one edit takes away and another puts back under its id, asking another role the report already asks, is named only where the report before the first edit is what the second is compared with.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares, of a signing place, only who is asked -- to sign or to date -- and on what condition: not which of a role's places is which, so a role's place to sign and its place to date may exchange their marks, nor a place to date put in or taken away beside a signature that prints on the same condition, and no caption, so one may name a person otherwise.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` names every QR code put in, taken away, given other content or another condition, a link's among them: a model's change can neither add nor edit any QR code, and a person makes such a change themselves.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` names every component whose words hold an account, in any report and in its own language or any it declares, put in, taken away, given any other words or put on another condition, and never compares which account it prints: a model's change may not reword, translate, show or hide an invoice's bank line, and a language a person adds or takes away names each such component. Whether a text holds an account is report-spec's lenient `holdsAccount`, so a component whose letters and digits pass an IBAN's check digits by chance is held as well: a sender's line, a street, a town and a VAT number such as DE123456789 run together, may be read as an account, and a model is then refused any edit to it. A component that reads a parameter whose default holds an account is held too, and so is one whose words hold an account where each parameter it prints prints its default, or nothing, where the parser places each read; one that reads the parameters by a key its data gives, whole or in a way the parser does not place is held wherever any parameter has a default, and one whose texts would write defaults past `MAX_DEFAULT_CHARACTERS`, which every reading of the two reports a comparison reads spends together, is held unread. A text that prints an expression that chooses among its literals -- a conditional, a list, a number, an operator but `+` -- is held wherever its words hold a digit, and one that prints what a call but `string()` computes is held unread, so a table that prints a rounded VAT row, or a grouped table whose heading compares a count with 1, is a person's to change. A text that prints a string with a prefix, `r` or `b`, which CEL prints otherwise than its escapes read, is held unread, and one that prints a parameter of another type than a string that has a default -- a date, a number or a boolean, which the runtime prints as its format and the render's locale write it -- wherever it holds a digit. A text that has the detector read more runs by its table of remainders than `MAX_ACCOUNT_READINGS` is held as one that holds an account, whatever it holds.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` does not find an account read from a field, or from a parameter's value a host supplies, which the format does not mark as an account, computed by an expression from such values alone, written with no digit past its country code, with a letter for a digit or a digit for a letter that nothing beside it or in its run calls for, a visible separator inside a group, a middle dot or a space as wide as a space, among what parts it from what would call for it, with a Latin letter for a digit other than O, I and L or with a vertical bar for a 1, of a country or a length the IBAN Registry does not give, split between two components or two of a component's texts, or printed by an image; and it does not hold the words that point a payer at an account from a component of their own, \"pay into the account below\", which a change may reword to point at another.",
+          "heldBy": "packages/report-spec/src/account-text.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` leaves a component's style free, so a component that holds an account, or a total an e-invoice's page prints, restyled so that it cannot be read, white on white, is not named; a signing place restyled names its role.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An account written with letters of another script is found by a table of look-alikes: those Roboto, Liberation Sans, Serif and Mono draw with a Latin letter's or a digit's outline are held to it by a test, and every Latin letter a stroke, a bar, a slash or a hook sets apart is in it, read from Unicode 15.1.0's names; a host's face may draw others alike that are not in it, and a letter Unicode added since is not. A space is read as none where each of Roboto's faces draws it narrower than its own, held to their advance widths by the same test, and so are the narrow no-break and the medium mathematical space, which Roboto does not draw; a host's face may draw another space narrower, which parts an account's group, or one of these as wide.",
+          "heldBy": "packages/report-corpus/src/look-alikes.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The IBAN lengths of the countries outside SEPA are a table written on 13 December 2026 from an example account of each, not from the registry's own file, Honduras's held by none: a country the registry adds, or a length it changes, reaches an installation only through a release, and an account of such a country is not found until then.",
+          "heldBy": "packages/report-spec/src/iban-lengths.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares no amount printed outside an e-invoice that no payment reads, and no picture: an image asset, a header's image field or an SVG may depict a code, and nothing compares what it shows."
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` names nothing for a code moved, resized or styled where it prints as it did, a place or a component that holds an account moved or resized, nor for a column's format, header or width, which change no line of an e-invoice; it names another order of the lines, a table's group or sort or the report's locale, as the e-invoice changed.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares the aggregates and the parameters a payment reads and the columns the e-invoice's lines are read from, but not a field's contract a payment reads: an edit to it names nothing. A parameter is compared whole, as `putParameter` puts it, so one that a payment, or a component that holds an account, reads is reached where only its label changes, and a model is refused that edit."
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` reads a page region by the pages report-spec's rule leaves it off, not by the pages a report runs to: a component that holds an account in the page footer of a report paid by a QR-bill, which the slip leaves off the last page, prints on no page while the report runs to one, and prints once a change elsewhere, a page break or a longer table, adds a page, with no change to it named.",
+          "heldBy": "packages/report-core/src/reach.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "`reachChanges` compares the payment part by the report's own members and none of a language's words: a QR-bill's message is named where it changes, as part of the payment part, and its translation in a language the report declares is not."
+        }
+      ]
     }
   }
 }

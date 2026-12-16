@@ -635,6 +635,10 @@ slip is handed on as report-spec's own objects: `QR_BILL_SIZE` and
 `QrBillPageBreak`, the page it is printed on; `QR_BILL_CURRENCIES`;
 `checkQrBillAmount`, the amounts a bill pays; and
 `MAX_QR_BILL_ADDITIONAL_INFORMATION`, the longest value SIX allows. So is
+`REGION_LEFT_OFF`, with its types `LeftOffPage` and `LeftOffBy`, the page
+each page region is left off and what of a report leaves it off there,
+which the renderer draws the regions by and report-core reads a
+component's pages by (0095). So is
 what report-spec decides of how an EPC QR code is printed:
 `EPC_MAX_BYTES` and `EPC_MAX_VERSION`, the most bytes and the largest
 version the EPC allows; `qrSymbolModules`
