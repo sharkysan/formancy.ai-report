@@ -1,0 +1,1 @@
+I would make the title larger by giving it a bigger style, and set the bank details in bold.

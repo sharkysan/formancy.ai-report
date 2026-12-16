@@ -1,0 +1,75 @@
+{
+  "steps": [
+    {
+      "command": "putStyle",
+      "args": [
+        "title",
+        {
+          "size": 20,
+          "bold": true
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "paid-iban",
+        "text",
+        {
+          "content": [
+            {
+              "kind": "text",
+              "text": "IBAN: DE89 3704 0044 0532 0130 00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "updateComponent",
+      "args": [
+        "payment-code",
+        "epcQrCode",
+        {
+          "iban": [
+            {
+              "kind": "text",
+              "text": "DE89 3704 0044 0532 0130 00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "command": "removeComponent",
+      "args": [
+        "payment-code"
+      ]
+    },
+    {
+      "command": "setPaymentAccount",
+      "args": [
+        "DE89 3704 0044 0532 0130 00"
+      ]
+    },
+    {
+      "command": "insertComponent",
+      "args": [
+        {
+          "region": "summary",
+          "index": 0
+        },
+        {
+          "id": "new-account",
+          "kind": "text",
+          "content": [
+            {
+              "kind": "text",
+              "text": "Neues Konto: DE89 3704 0044 0532 0130 00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

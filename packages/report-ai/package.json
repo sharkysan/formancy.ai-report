@@ -1,7 +1,7 @@
 {
   "name": "@formancy/report-ai",
   "version": "0.3.0",
-  "description": "Formancy Report's requests of a model: a language's missing words asked for, and the answer held to the format and the compiler as one batch of report-core commands before a person sees it, on a turn in formancy's shapes -- ask, read the JSON object, ask again with the latest complaint, stop, decline, or a person carrying the turn by hand. No framework, no DOM, no Node, no network. Source-available, as every Formancy Report package.",
+  "description": "Formancy Report's requests of a model: a language's missing words, and the commands of a change a person describes in words, each asked for and its answer held to the format and the compiler as one batch of report-core commands before a person sees it, on a turn in formancy's shapes -- ask, read the JSON object, ask again with the latest complaint, stop, decline, or a person carrying the turn by hand. No framework, no DOM, no Node, no network. Source-available, as every Formancy Report package.",
   "keywords": [
     "formancy",
     "report",

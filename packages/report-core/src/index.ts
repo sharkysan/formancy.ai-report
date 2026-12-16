@@ -58,6 +58,7 @@ export { ARGUMENTS, batch, COMMANDS, describeCommands, describedCommand, MAX_BAT
 export type { CommandDescriptor, CommandFacts, CommandName, StepDescriptor, StepName } from './commands/registry.js'
 export { EPC_MEMBERS, reachChanges } from './reach.js'
 export type { EpcTerm, Reach } from './reach.js'
+export { CONDITION_MEMBERS, printedText } from './reach-accounts.js'
 export { reportFacts } from './facts.js'
 export type { ReportFacts } from './facts.js'
 

@@ -68,7 +68,7 @@ export interface HeldRelay {
 }
 
 /** Each kind's sentence about what leaves with it: a kind added to `REQUEST_KINDS` does not compile until it has one. */
-const LEAVES: { readonly [K in RequestKind]: MessageId } = { translation: 'relay.leaves.translation' }
+const LEAVES: { readonly [K in RequestKind]: MessageId } = { translation: 'relay.leaves.translation', change: 'relay.leaves.change' }
 
 const SAID: { readonly [S in NonNullable<HeldRelay['said']>]: MessageId } = {
   copied: 'relay.copied',

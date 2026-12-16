@@ -1,0 +1,1 @@
+{"declined": "Die Rechnung liest keinen Steuersatz pro Position, also kann ich keine Spalte dafür einfügen."}

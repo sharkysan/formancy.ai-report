@@ -248,7 +248,7 @@ describe('a request to the model', () => {
     method: 'POST' as const,
     url: '/v1/model/complete',
     headers: { authorization: 'Bearer good', 'content-type': 'application/json' },
-    payload: JSON.stringify({ kind, user, briefing: briefingDigest('translation'), system: 'a system part the page wrote' }),
+    payload: JSON.stringify({ kind, user, briefing: briefingDigest(kind === 'change' ? 'change' : 'translation'), system: 'a system part the page wrote' }),
   })
 
   // The operator pays for every request, and the trail is where they see
@@ -278,6 +278,21 @@ describe('a request to the model', () => {
     ])
     const written = `${JSON.stringify(events)}${lines.join('')}`
     for (const part of ['Rechnung', 'w1', 'Facture', 'model’s own', 'a system part', briefingDigest('translation')]) expect(written, part).not.toContain(part)
+  })
+
+  // A change's request holds a person's own description and the report's
+  // layout (0095): the trail says it was a change, how long and how it
+  // ended, and holds no word of either, as for a translation.
+  test('is one event for a change, its kind named, holding no word of the description or the layout', async () => {
+    const lines: string[] = []
+    const audited = await server({ model: model(answering('{"steps":[]}')), logger: { stream: { write: (line) => void lines.push(line) } } })
+    const user = '{"change":"Setze den Titel grösser.","report":{"title":"Rechnung"}}'
+    await audited.inject(ask(user, 'change'))
+    expect(events.map((event) => [event.status, event.outcome, event.model])).toEqual([
+      [200, 'ok', { kind: 'change', characters: user.length, outcome: 'answered' }],
+    ])
+    const written = `${JSON.stringify(events)}${lines.join('')}`
+    for (const part of ['Titel', 'grösser', 'Rechnung', 'steps', briefingDigest('change')]) expect(written, part).not.toContain(part)
   })
 
   // A provider's words about an error can name the operator's account, so

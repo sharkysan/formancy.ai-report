@@ -232,21 +232,23 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // takes the translation's request, its bound on places, its briefing's
   // digest, and its reader and proposal, which an agent's own model
   // answers outside the builders, and never a run either. And report-ai
-  // asks a model for a language's missing words and nothing else: its
-  // REQUEST_KINDS, read from its built dist, is the translation alone
-  // (0085), and holds no request for a change a person describes -- an
-  // `edit`, or any kind added after it -- so a kind added, another package
-  // taking report-ai, or another of its values called fails here until the
-  // sentence is read again (0083 held the list empty). The sentence's last
+  // asks a model for a language's missing words and for the commands of a
+  // change a person describes, which no builder asks for yet: its
+  // REQUEST_KINDS, read from its built dist, is the translation and the
+  // change (0085, 0095), so a kind added, another package taking
+  // report-ai, or another of its values called -- the builders' editor
+  // model calling the change's run among them, when 0095's builders
+  // narrow the sentence -- fails here until the sentence is read again
+  // (0083 held the list empty). The sentence's last
   // clause says what is outside the builders: report-mcp's prompts, which
   // an agent's own model reads (0088), to write a template from a
   // description and to translate one, the latter through the request
   // report-ai makes. They are read from its built dist too, so a prompt
   // added fails here until the sentence is read again. A package that
   // asked a model through code of its own is review's.
-  test("says no change is described in words in the builders while their editor model takes report-ai's translation alone, the server its briefings and report-mcp its request and reader, report-ai asks for missing words alone, and report-mcp offers the prompts the sentence names", () => {
+  test("says no change is described in words in the builders while their editor model takes report-ai's translation alone, the server its briefings and report-mcp its request and reader, report-ai asks for missing words and a described change's commands alone, and report-mcp offers the prompts the sentence names", () => {
     expect(inputs.packages).toEqual(expect.arrayContaining(['@formancy/report-ai', '@formancy/report-mcp']))
-    expect(REQUEST_KINDS).toEqual(['translation'])
+    expect(REQUEST_KINDS).toEqual(['translation', 'change'])
     expect(Object.keys(PROMPTS).sort()).toEqual(['translate_a_report', 'write_a_report'])
     expect(inputs.packages.filter((name) => name !== '@formancy/report-ai' && Object.hasOwn(declared(name), '@formancy/report-ai'))).toEqual([
       '@formancy/report-builder-core',

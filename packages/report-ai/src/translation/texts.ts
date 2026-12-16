@@ -64,14 +64,23 @@ function edges(text: string): readonly [string, string] {
   return [text.slice(0, text.length - text.trimStart().length), text.slice(text.trimEnd().length)]
 }
 
+/**
+ * Why `text` -- a word, or where `expression` is set an expression's
+ * source -- holds a character a report does not print, as written or by
+ * an escape, or undefined where it holds none: the rule a translation's
+ * entries are held by, and a change's every word (0095).
+ */
+export function characterRefusal(text: string, expression: boolean): TextRefusal | undefined {
+  const held = unprinted(text)
+  if (held !== undefined) return { reason: 'character', message: `it holds ${codeOf(held.point)}, ${WHY[held.why]}` }
+  const escaped = expression ? unprintedEscape(text) : undefined
+  return escaped === undefined ? undefined : { reason: 'character', message: `it writes ${codeOf(escaped.point)} by an escape, ${WHY[escaped.why]}` }
+}
+
 /** Why `entry`'s text is no row, before the format and the compiler read it, or undefined where nothing here keeps it from being one. */
 export function textRefusal(entry: WrittenEntry): TextRefusal | undefined {
-  const held = unprinted(entry.text)
-  if (held !== undefined) return { reason: 'character', message: `it holds ${codeOf(held.point)}, ${WHY[held.why]}` }
-  if (entry.kind === 'expression') {
-    const escaped = unprintedEscape(entry.text)
-    return escaped === undefined ? undefined : { reason: 'character', message: `it writes ${codeOf(escaped.point)} by an escape, ${WHY[escaped.why]}` }
-  }
+  const refused = characterRefusal(entry.text, entry.kind === 'expression')
+  if (refused !== undefined || entry.kind === 'expression') return refused
   const [begins, ends] = edges(entry.text)
   const [sourceBegins, sourceEnds] = edges(entry.source)
   if (begins === sourceBegins && ends === sourceEnds) return undefined

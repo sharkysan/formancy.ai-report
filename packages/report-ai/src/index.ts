@@ -12,7 +12,7 @@ export type { Relay, RelayAnswer, RelayTurn } from './turn/relay.js'
 // own `complete` (0085).
 export { briefingDigest, isRequestKind, modelBriefing, REQUEST_KINDS } from './kinds.js'
 export type { RequestKind } from './kinds.js'
-export { MAX_MODEL_REQUEST_BYTES, requestBytes } from './limits.js'
+export { MAX_CHANGE_STEPS, MAX_MODEL_REQUEST_BYTES, requestBytes } from './limits.js'
 export { askThrough } from './ask-through.js'
 export type { Complete, ModelCompletion, ModelRequest } from './ask-through.js'
 
@@ -26,3 +26,19 @@ export { checkTranslation, translateMissing } from './translation/reader.js'
 export type { NotAsked, TranslationAnswer, TranslationResult, WrittenEntry } from './translation/reader.js'
 export { proposeTranslation } from './translation/proposal.js'
 export type { DroppedEntry, DropReason, RefusalReason, RefusedEntry, TranslationProposal, TranslationRow } from './translation/proposal.js'
+
+// A change a person describes in words: asked for as report-core commands
+// over the report's layout, every account its words hold withheld, and each
+// step held in order -- offered, its command, the validator, whom it
+// reaches, its characters, its diagnostics -- and refused alone (0095).
+export { CHANGE_COMMANDS, NOT_OFFERED } from './change/commands.js'
+export type { NotOffered, OfferedCommand } from './change/commands.js'
+export { ACCOUNT_MARKER, MAX_REQUEST_READINGS } from './change/withheld.js'
+export { changeRequest } from './change/request.js'
+export type { ChangeRefusal, ChangeRequest, ChangeRequesting, ChangeSelection } from './change/request.js'
+export { CHANGE_COMPLAINTS, changeBriefing } from './change/briefing.js'
+export type { ChangeProblem, ChangeProblemKind } from './change/briefing.js'
+export { askForChange, checkChange } from './change/reader.js'
+export type { ChangeAnswer, ChangeResult, ChangeStep } from './change/reader.js'
+export { holdChange, proposeChange } from './change/proposal.js'
+export type { ChangeProposal, ChangeRefusalReason, ChangeRow, LanguageLack, RefusedStep, StepRefusal } from './change/proposal.js'

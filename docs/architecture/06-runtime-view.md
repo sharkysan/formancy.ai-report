@@ -2072,3 +2072,72 @@ to the document the runtime resolves under Node and the note in Download
 Word's place to the Word writer's refusal
 (`apps/studio/scripts/gate-signing-place.mjs`,
 [0094](../decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+
+## 6.35 A change described in words, from the request to one undo step
+
+```
+a host's session, a report, a person's description and what is selected
+   │
+   ▼
+askForChange(ask, report, description, selected)     report-ai's change/reader.ts
+   │
+   ▼
+changeRequest(report, description, selected)        change/request.ts
+   ├─ a blank description, or one past MAX_TEXT_LENGTH ──▶ not asked
+   ├─ a selection the report does not hold ──▶ thrown: the caller's mistake
+   │  shownReport: the layout, a code by what places it, each field,
+   │  parameter and asset by its name and type; heldParts: a payment part,
+   │  an e-invoice's kind and the languages, by their presence (shown.ts)
+   ▼
+withheld: every string in which report-spec's detector finds an account
+   │  withheld whole behind ACCOUNT_MARKER; a list of runs read as it
+   │  prints, an expression by its literals (withheld.ts); what prints
+   │  otherwise, unread by report-core's printedText, withheld unread
+   ├─ a string past MAX_ACCOUNT_READINGS ──▶ withheld unread
+   ├─ the request past MAX_REQUEST_READINGS ──▶ accounts-unread; not asked
+   ├─ its longest body past MAX_MODEL_REQUEST_BYTES ──▶ request-too-large
+   ▼
+askChecked: the change briefing and the request ──▶ the host's AskModel, or
+   │                                                askThrough(complete): { kind,
+   │                                                user, briefing's digest }
+   ├─ no object, no steps or no list, an empty list, more than
+   │  MAX_CHANGE_STEPS, a decline with no reason ──▶ asked again, the problem
+   │                                                alone, three turns at most
+   ├─ a decline, a stop, an unreachable or a busy model ──▶ the run ends so
+   ▼
+checkChange: each step kept unread, keyed s1, s2 … in order
+   ▼
+proposeChange(the report as it stands, answer)       change/proposal.ts
+   │  each step on the report the steps kept before it left:
+   ├─ not in CHANGE_COMMANDS's offered ──▶ not-offered, its group's reason
+   ├─ refused by its command (tryEdit) ──▶ report-core's words
+   ├─ a report the validator refuses ──▶ the validator's sentence
+   ├─ reachChanges(the report held against, the report it leaves) names
+   │  a payment or a signer ──▶ reaching, named, never quoted
+   ├─ a word or an expression written in a character no report prints
+   │  ──▶ texts.ts's sentence
+   ├─ an error diagnoseByLanguage did not give before, but a language's
+   │  word-missing ──▶ report-core's sentence
+   ▼  a refused step taken out; one that stood on it refused in its own words
+{ expectedHash, rows, refused, after, languages }
+   ▼
+session.apply({ batch: the rows' steps }, { expectedHash, label })
+   ├─ the report moved since ──▶ stale-document; nothing changes; the same
+   │                             answer held again on the report as it stands
+   ▼
+one undo step, validated once at its end (6.1)
+```
+
+A model asked for a change sees the report's layout and none of its data,
+defaults, translations, payment part, e-invoice terms or codes' content,
+and every string in which an account is found, or that prints what an
+expression may make one of, is withheld whole; what it
+answers reaches a session only as commands the session applies, each of
+which stood, in order, on the report the ones before it left. One bad
+step costs its own row and the rows that stood on it. A step that would
+change whom a payment reaches or a signature is asked of is refused by
+report-core's `reachChanges`, compared with the report the proposal is
+held against, whatever the description or the template's words said.
+No builder asks for a change yet; the request travels by the route a
+translation's does (6.26), under the change's own briefing
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

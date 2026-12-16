@@ -1,14 +1,19 @@
 # @formancy/report-ai
 
 Formancy Report's requests of a model, and the turn they run on. A model
-is asked for one thing: **the words a report's language lacks**, and its
+is asked for two things. **The words a report's language lacks**, whose
 answer becomes one batch of report-core commands, every entry of which the
 format and the compiler have accepted before a person sees it
-([0085](../../docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
+([0085](../../docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)):
 report-builder-core holds it for a person to review word by word and
 apply as one undo step
 ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
-which both builders draw. The turn underneath -- ask, read the JSON object
+which both builders draw. And **the commands of a change a person
+describes in words**, each held in order to the registry, the validator
+and the compiler, none that changes whom a payment reaches or a signature
+is asked of
+([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+which no builder asks for yet. The turn underneath -- ask, read the JSON object
 the answer holds, ask again with the latest complaint, let a person stop
 the run, let the model decline, and let a person carry the turn by hand --
 is formancy's own, which `@formancy/builder-core` does not export and types
@@ -92,6 +97,76 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
 
 The install gate runs the example's lines from the packed package
 (`scripts/install-fixture/translation.ts`).
+
+## Ask for a change described in words
+
+The same host, the same server and the same route, under a briefing of
+the change's own: the person's words, what they selected, and the report
+as the model may change it.
+
+```ts
+import { askForChange, askThrough, proposeChange } from '@formancy/report-ai'
+import type { ChangeProposal, ChangeResult } from '@formancy/report-ai'
+
+const ask = askThrough(myServer)
+const run: ChangeResult = await askForChange(ask, session.document(), 'Make the title larger and the amounts wider.', {
+  component: 'positions',
+  column: 'amount',
+})
+if (!run.ok) throw new Error(`the run ended ${run.ended}`)
+const proposal: ChangeProposal = proposeChange(session.document(), run.answer)
+const batch = { command: 'batch', args: [proposal.rows.map((row) => row.step)] } as const
+const applied = session.apply(batch, { expectedHash: proposal.expectedHash, label: 'Change the report as described' })
+```
+
+- **What is asked is the report's layout.** `changeRequest` takes the
+  report, the description and what is selected, and nothing else: its
+  title, its language, its page, styles, aggregates and every component
+  and column whole, but an EPC QR code and a QR code, each shown by what
+  places it alone; each field and parameter by id, type and label, each
+  asset by id and media type; and, by their presence alone, the payment
+  part, the e-invoice's kind and the languages it declares. No data, no
+  parameter's default, no digest, no translation's word, no payment
+  term. A description that is blank or longer than `MAX_TEXT_LENGTH` is
+  refused before anything is asked.
+- **Every string in which report-spec's detector finds an account is
+  withheld whole**, replaced by `ACCOUNT_MARKER`: a string as it is, a
+  list of runs as its literal runs and its expressions' literals print
+  together, and an expression by its literals. The detector reads through
+  spaces and look-alikes, so the string as written has no place to cut a
+  token at. Each string is read within report-spec's
+  `MAX_ACCOUNT_READINGS`, and past it withheld unread; a request whose
+  strings together are past `MAX_REQUEST_READINGS` is refused as
+  `accounts-unread`. What prints otherwise than its literals read -- an
+  expression that computes, or that chooses among literals that hold a
+  digit, and every run of a list that prints one -- is withheld unread
+  by report-core's `printedText`, the rule its reach reads a component
+  by; a condition, which prints nothing, is read by its literals. An
+  account split between two components, or two texts of one, is not
+  found, as report-spec says of its detector.
+- **The answer is `{ steps: [ { command, args } ] }`**, at most
+  `MAX_CHANGE_STEPS` steps. Asked again, with that problem alone, are an
+  answer that holds no object, no list of steps, an empty one, one too
+  long, and a decline with no reason; what a step holds is the proposal's
+  to hold.
+- **`proposeChange` holds each step in order** on the report the steps
+  kept before it left, and refuses one alone, where it is: a command
+  `CHANGE_COMMANDS` does not offer, with its group's reason -- the data a
+  host hands over, assets, the payment part's and the e-invoice's
+  commands, the languages, a whole document and a batch inside the
+  batch; one its command refuses, in report-core's words; one that leaves
+  a report the validator refuses, in its sentence; one that, with every
+  step kept before it, changes whom a payment reaches or a signature is
+  asked of, by report-core's `reachChanges`; one that writes a character
+  a report does not print, by the translation's rule; and one that gives
+  an error the report did not, but a declared language's missing word,
+  which is counted in `languages`. A new warning is kept on its row. A
+  step that stood on a refused one is refused in its own words. The
+  `rows` are one batch against `expectedHash`; held again by
+  `holdChange` without a row, a row that stood on it falls, said.
+
+The install gate runs a change from the packed package
+(`scripts/install-fixture/change.ts`).
 
 ## Ask a model
 

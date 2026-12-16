@@ -152,8 +152,9 @@ role whose places' effective conditions, or whose signing places'
 alone, are another set, or whose place is styled or filled under
 otherwise, the page
 regions read by report-spec's `REGION_LEFT_OFF`, which the renderer
-draws them by, for the model's proposed change
-0095 plans to refuse and say first, held by `reach.test.ts` and over
+draws them by, for the model's proposed change, which report-ai's
+`proposeChange` refuses and 0095's review is to say first, held by
+`reach.test.ts` and over
 every report the corpus holds, and against what the runtime prints, by
 report-corpus's `reach.test.ts`
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
@@ -872,7 +873,7 @@ generic over the kind: `askChecked`, `readAnswer`, `createStop`,
 on `@formancy/spec` alone, for `DECLINE_KEY`, with no framework, DOM,
 Node or network
 ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)).
-Its `REQUEST_KINDS` is the translation alone: `translationRequest` asks
+Its `REQUEST_KINDS` is the translation and the change: `translationRequest` asks
 for exactly what report-core's `languageDiagnostics` names `word-missing`,
 read back to each source through report-spec's walk, under keys of its own
 (`w1`, `e1`), with three places a word (`places.ts`), an expression's type
@@ -899,6 +900,25 @@ prompt leaves the same words to a person; and report-mcp's
 request and read its answer by this reader (0088). The recorded answers
 are `fixtures/answers/`
 ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
+`askForChange` asks for the commands of a change a person describes in
+words: `changeRequest` sends the description, the selection and the
+report's layout (`shown.ts`), a code by what places it and the payment
+part, the e-invoice's kind and the languages by their presence, never
+data, a default, a digest, a translation's word or a payment term, every
+string report-spec's detector finds an account in withheld whole behind
+`ACCOUNT_MARKER`, and what report-core's `printedText` reads unread
+withheld unread, each within `MAX_ACCOUNT_READINGS` by
+`holdsAccountWithin` and a request past `MAX_REQUEST_READINGS` refused
+(`withheld.ts`); `changeBriefing` lists `describeCommands()` narrowed to
+`CHANGE_COMMANDS`, a table over every command, and `reportFacts()`;
+`checkChange` reads at most `MAX_CHANGE_STEPS` steps; and `proposeChange`
+holds each in order on the report the steps kept before it left, refused
+alone where it is not offered, refused by its command or the validator,
+named by `reachChanges` against the report it is held against, written
+in a character `texts.ts` refuses, or giving a new error, and gives one
+batch against the report's hash; no builder asks for one yet, and the
+recorded answers are `fixtures/answers/change/`
+([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,
 `translation.ts`), held to each other by `scenario-translation.ts`'s
@@ -1002,7 +1022,7 @@ but one detail table and one level of grouping, which review holds, is
 held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `dist`,
 devDependencies no page imports (the absence of changes described in
 words in the builders to report-ai's `REQUEST_KINDS` being the
-translation alone and report-mcp's `PROMPTS` the two the sentence names,
+translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
 packages beside report-ai that take it, the first calling its
 translation's run, its proposal and a stop, 0086, and for the shared
@@ -1021,8 +1041,9 @@ before it:
    pako alone, depending on no package of this repository; no framework,
    no Node, no DOM, no network (0054).
 2. `report-core` -- pure document commands, atomic history, diagnostics.
-   Above it, `report-ai` -- a language's missing words asked of a model
-   and held as one batch of report-core's commands (0085), on report-core,
+   Above it, `report-ai` -- a language's missing words, and the commands
+   of a change a person describes in words, asked of a model and held as
+   one batch of report-core's commands (0085, 0095), on report-core,
    report-spec, `@formancy/spec` and `@noble/hashes`; its turn, in
    formancy's shapes, on `@formancy/spec` alone and no package of this
    repository (0083); no framework, no Node, no DOM, no network. The

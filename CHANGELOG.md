@@ -10,6 +10,54 @@ later.
 
 ## Unreleased
 
+**`@formancy/report-ai` asks a model for the commands of a change a person
+describes in words, and holds each step it answers in order before anyone
+sees it** ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+`REQUEST_KINDS` is now the translation and the change. `askForChange(ask,
+report, description, selected?)` sends the person's words, what they
+selected, and the report's layout -- its components and columns with
+their words, expressions and conditions, its styles, page and
+aggregates, each field and parameter by id, type and label and each
+image by id and type -- and, by their presence alone, a payment part,
+an e-invoice's kind and the languages it declares; never its data, a
+parameter's default, a digest, a translation's word, the payment part,
+the e-invoice's terms or what a QR code holds. Every string in which
+report-spec's detector finds an account is withheld whole behind a
+marker, `ACCOUNT_MARKER`, because the detector reads an account through
+spaces, look-alikes and runs and so finds no span of the string that is
+the account alone; a sender's line it misreads is withheld too, and so,
+unread, is an expression that computes or that chooses among literals
+that hold a digit, with every run beside it, by report-core's own
+`printedText`, now exported with `CONDITION_MEMBERS`, so that what a
+request shows and what a step may change are read by one rule; a model
+is shown a marker for much of what an invoice computes, a total's VAT
+among it. Each
+string is read within report-spec's `MAX_ACCOUNT_READINGS`, through its
+new `holdsAccountWithin`, and a request whose strings would have the
+detector read past `MAX_REQUEST_READINGS` is refused as `accounts-unread`
+before anything is asked, so that a template written to cost the
+detector seconds costs a refusal instead. The answer is at most
+`MAX_CHANGE_STEPS` steps, as many as were measured to be held in well
+under a second on the corpus's largest report. `proposeChange` holds each step
+on the report the steps before it left and refuses it alone where its
+command is not offered -- no dataset, field, parameter, asset, language,
+payment part, e-invoice, whole document or nested batch, each with why,
+`CHANGE_COMMANDS` saying which -- where its command or the validator
+refuses it, where report-core's `reachChanges` says it changes whom a
+payment reaches or a signature is asked of, compared with the report
+the proposal is held against rather than step by step, since its
+comparisons need not add up, where it writes a character
+no report prints, and where it gives an error the report did not; the
+rows are one batch against the report's hash, applied as one undo step.
+The request is asked through the route a translation is, under the
+change's own briefing, which Report's server now serves beside the
+translation's; a host whose server pins the briefing by its digest adds
+the change's. The relay's sentence of what leaves with a change's turn is
+written in three languages, beside the claims a test checks against the
+request. No builder asks for a change yet: the review, the Preview of the
+accepted rows and the builders' part are still to come, and the start
+page says so.
+
 **`@formancy/report-core` says whether an edit changes whom a payment
 reaches or of whom a signature is asked**
 ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).

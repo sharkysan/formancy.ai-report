@@ -1033,9 +1033,9 @@ wrong length or the wrong check digits, and the warning names SIX's example
 accounts, but a valid account of someone else's, typed or pasted, is taken
 and printed: nothing confirms a changed account. report-core's
 `reachChanges` names such a change wherever an edit makes it, for a
-model's proposed change to refuse and to say first; that proposal and its
-review are planned, not built, and a person's own edit is never refused by
-it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
+model's proposed change to refuse and to say first; report-ai's proposal
+refuses it, its review is planned, not built, and a person's own edit is
+never refused by it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
 may edit whom a bill pays is the host's ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), §8.11).
 An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well
@@ -1050,10 +1050,9 @@ neither the EPC's rules (0025) nor SIX's (0022) and warned of by no
 diagnostic, and other schemes pay from other tags or none, a bank's
 payment link among them. No list of them is complete, so report-core's
 `reachChanges` treats every QR code as a payment: a model's proposed
-change, planned and not built, is to put none in, take none away, change
-none's content and move none where it prints otherwise, a link's among
-them, and is to send no QR code's content; a person's own edit can do
-each
+change puts none in, takes none away, changes none's content and moves
+none where it prints otherwise, a link's among them, and its request
+sends no QR code's content; a person's own edit can do each
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 A later record may make a payment code come only from the components
 that hold it to their rules, the QR-bill and the EPC QR code, and refuse
@@ -1062,9 +1061,9 @@ a payment's payload in a plain QR code; none does yet.
 ### What a model's change is not held to
 
 `reachChanges` compares what a payment or a signature rests on where the
-format says so, and nothing else, so a model's proposed change, planned
-and not built, is held to that alone and leaves the rest to the person
-who reviews it (0095). Of a signing place, who is asked -- to sign or to
+format says so, and nothing else, so a model's proposed change, which
+report-ai holds and no builder asks for yet, is held to that alone and
+leaves the rest to the person who reviews it (0095). Of a signing place, who is asked -- to sign or to
 date -- and on what condition is compared; which of a role's places is
 which is not, so a role's place to sign and its place to date may
 exchange their marks, and no caption is, so one may name a person
@@ -1131,6 +1130,25 @@ whole, so its label changed alone is reached too. And an image asset, a
 header's image field or an SVG could depict a code, and nothing compares
 what one shows.
 
+What a change's request withholds rests on the same detector: a string in
+which it finds an account is replaced whole by a marker, and one in which
+it finds none is sent as written, but for what report-core's own
+`printedText`, the rule `reachChanges` reads a component's texts by,
+leaves unread: an expression that computes, or that chooses among
+literals that hold a digit, and every run of a list that prints one,
+withheld unread wherever it stands, an aggregate's among them, so that
+much of what an invoice computes -- a total's VAT, an aggregate that
+multiplies by a rate -- is a marker to the model too. So an account it does not find leaves with
+the words that hold it -- split between two components or two texts,
+parted by a condition's literals, which print nothing and are read as
+they are written, or written in any way this section says it is not
+found -- and a string it misreads, a sender's line with a VAT number, is
+withheld as well, so the model does not see words it may not change
+anyway. Every
+string a request carries is read,
+a field's label and a component's id among them; a parameter's default,
+the data and a translation are not carried at all.
+
 Reading a text for an account costs time with the text, and with how
 many of its runs the detector reads by its table of remainders, a run
 that holds a character it may read two ways. On an Intel Core i9-10900K
@@ -1147,9 +1165,19 @@ second, its table reading 2,408 runs. `holdsAccount`, the question
 `MAX_ACCOUNT_READINGS` runs read by the table, answers yes, so it took
 under a third of a second over any of those texts; a text so
 written is taken for one that holds an account, whatever it holds, and
-its component's words are a person's to change. `accountsIn`, which a
-reader that hides the accounts a text holds will take whole, has no
-bound, and such a text costs it seconds.
+its component's words are a person's to change. `accountsIn` has no
+bound, and such a text costs it seconds. A change's request, which
+withholds every string that holds an account rather than each account,
+asks report-spec's `holdsAccountWithin`, the same question within a
+budget that answers how many runs it read: a string within
+`MAX_ACCOUNT_READINGS`, withheld unread past it, and every string of a
+request within `MAX_REQUEST_READINGS`, twice that, past which the
+request is refused as `accounts-unread`, since what is left could be
+sent only as markers. A reading by the table took about six millionths
+of a second, so a request at its bound is read in about a third of a
+second, measured on 16 December 2026 on the same machine, and the
+costliest request the corpus makes reads under a tenth of the bound's
+runs, which `withheld.test.ts` holds.
 
 A text that prints a parameter is read with each default where the
 parser places its read, so a default read many times makes a text far
@@ -1317,7 +1345,8 @@ its images today; fonts kept beside the images, a retention of a draft's
 older revisions, and a Save in both builders (0049); changes described in
 words, proposed by a model as commands and reviewed row by row, whose
 groundwork is commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md))
-and whose first part, report-core's `reachChanges`, is built
+and whose first two parts, report-core's `reachChanges` and report-ai's
+request, reader and proposal, are built
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
 a published PDF viewer; a consistent read from Formancy Data, which
 waits for Data's snapshot export; and, for the MCP server, a render

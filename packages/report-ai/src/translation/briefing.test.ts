@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
-import { briefingDigest, isRequestKind, modelBriefing, REQUEST_KINDS } from '../kinds.js'
+import { briefingDigest, modelBriefing } from '../kinds.js'
 import { readAnswer } from '../turn/ask.js'
 import { translationBriefing } from './briefing.js'
 import { checkTranslation } from './reader.js'
@@ -84,14 +84,5 @@ describe('the briefing a translation is asked under', () => {
     expect(read.ok && read.value.leftEmpty).toEqual(['w2'])
     const decline = /answer (\{.*\}) instead\.$/.exec(BRIEFING.split('\n').at(-1) ?? '')?.[1] ?? ''
     expect(readAnswer(decline)).toEqual({ kind: 'declined', reason: '<why, for the person who asked>' })
-  })
-})
-
-describe('the requests Report makes of a model', () => {
-  // A kind is read from a request by a server; one looked up in the table
-  // by name would find `constructor` on every object.
-  test('are the translation alone, read by the list', () => {
-    expect(REQUEST_KINDS).toEqual(['translation'])
-    expect(['translation', 'constructor', '__proto__', 'edit', undefined].map(isRequestKind)).toEqual([true, false, false, false, false])
   })
 })

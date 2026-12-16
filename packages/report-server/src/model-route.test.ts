@@ -132,6 +132,23 @@ describe('what is asked', () => {
     expect(asked).toEqual([{ system: modelBriefing('translation'), user: '{"into":"fr-CH","words":[]}' }])
   })
 
+  // A change is asked through the same route under its own briefing
+  // (0095), with no route added: asked under the translation's, a model
+  // would answer words where steps were read, and a change sent with the
+  // translation's digest is a page that briefed it so, refused 409 like
+  // any other.
+  test('asks a change under report-ai’s change briefing, and refuses one sent with the translation’s digest 409', async () => {
+    const { completer, asked } = recording(async () => ({ ok: true, text: '{"steps":[]}' }))
+    const app = await withModel(completer)
+    const change = body({ kind: 'change', user: '{"change":"Make the title larger."}', briefing: briefingDigest('change') })
+    const answer = await app.inject(complete('author-1', change))
+    expect([answer.statusCode, answer.json()]).toEqual([200, { text: '{"steps":[]}' }])
+    expect(asked).toEqual([{ system: modelBriefing('change'), user: '{"change":"Make the title larger."}' }])
+    const crossed = await app.inject(complete('author-1', body({ kind: 'change', briefing: briefingDigest('translation') })))
+    expect([crossed.statusCode, crossed.json()]).toEqual([409, REFUSALS['briefing-differs']])
+    expect(asked).toHaveLength(1)
+  })
+
   // A kind report-ai does not ask has no briefing here; `constructor` is
   // on every object, and looked up by `in` would be Object's own function.
   test('refuses a kind report-ai does not ask, constructor among them, 400 before anything is asked', async () => {
