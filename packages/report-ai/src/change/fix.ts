@@ -220,6 +220,18 @@ function again(problem: Diagnostic, before: ReportDefinition, after: ReportDefin
   return (each) => identity(each) === known
 }
 
+/**
+ * `problem`, a diagnostic of `before`, as `after` gives it, found again
+ * as the verdict finds it, or undefined where `after` gives it no more:
+ * the problem a fix was asked of, followed while the report moves under
+ * it -- edited, undone or redone before its answer is read -- so that the
+ * verdict is asked of the report as it stands, and of the problem's
+ * pointer there.
+ */
+export function fixProblemIn(before: ReportDefinition, after: ReportDefinition, problem: Diagnostic): Diagnostic | undefined {
+  return diagnoseByLanguage(after).diagnostics.find(again(problem, before, after))
+}
+
 /** A language's missing or unused word: what a fix of a word leaves a translated report, which a change writes no word of. */
 const lacking = ({ code, language }: Diagnostic): boolean => language !== undefined && (code === 'word-missing' || code === 'unused-translation')
 

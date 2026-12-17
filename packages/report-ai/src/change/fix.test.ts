@@ -5,7 +5,7 @@ import { holdsAccount, MAX_TEXT_LENGTH, walkComponents } from '@formancy/report-
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { withLanguage } from '../translation/test-support.js'
-import { FIX_CODES, fixDescription, fixRefusal, fixRequest, fixVerdict, NOT_FIXABLE } from './fix.js'
+import { FIX_CODES, fixDescription, fixProblemIn, fixRefusal, fixRequest, fixVerdict, NOT_FIXABLE } from './fix.js'
 import { holdChange, newDiagnostics } from './proposal.js'
 import { changeRequest } from './request.js'
 import { applied, CORPUS, corpus, IBANS, withAccounts } from './test-support.js'
@@ -535,5 +535,43 @@ describe('the verdict on the rows of a fix', () => {
         languages: [],
       })
     })
+  })
+})
+
+describe('a problem followed while the report moves under its fix', () => {
+  const sum = (cel: string) => ({ fn: 'sum', of: { kind: 'expression', expression: { cel } } }) as const
+  const spare = { command: 'putAggregate', args: ['spare', sum('row.amount')] } as const
+  const broke = { command: 'putAggregate', args: ['quantities', sum('row.quantity +')] } as const
+  const asked = (report: ReportDefinition): Diagnostic =>
+    diagnoseByLanguage(report).diagnostics.find(({ code, componentId }) => code === 'expression-syntax' && componentId === undefined) as Diagnostic
+
+  // A builder holds the problem a fix was asked of while a person edits,
+  // undoes or redoes, and asks the verdict of the report as it stands:
+  // held at its old pointer, an aggregate's problem would be looked for
+  // where another aggregate stands now, and the review would say it is
+  // gone while it stays broken.
+  test("finds an aggregate's problem at its pointer in the report as it stands", () => {
+    const before = applied(quotation, spare, broke)
+    const moved = applied(before, { command: 'removeAggregate', args: ['spare'] })
+    const found = fixProblemIn(before, moved, asked(before))
+    expect([found, found?.path === asked(before).path]).toEqual([asked(moved), false])
+  })
+
+  // A component's problem is its identity, the sentence among it, wherever
+  // the component stands: moved, it is the same problem at another path.
+  test('finds a component’s problem by its sentence where the component moved', () => {
+    const place = placesOf(quotation).find(({ id }) => id === 'contact') as Place
+    const { report, problem } = broken(quotation, writing(quotation, place, `${place.cel} &&`))
+    const moved = applied(report, { command: 'moveComponent', args: ['contact', { region: 'summary', index: 0 }] })
+    const found = fixProblemIn(report, moved, problem)
+    expect([found?.message, found?.componentId, found?.path === problem.path]).toEqual([problem.message, 'contact', false])
+  })
+
+  // A problem the report gives no more -- mended by hand while the model
+  // answered -- is nowhere: a review of a fix of it would judge rows
+  // against a problem that is not there.
+  test('finds nothing where the report as it stands gives the problem no more', () => {
+    const before = applied(quotation, broke)
+    expect(fixProblemIn(before, applied(before, { command: 'putAggregate', args: ['quantities', sum('row.quantity')] }), asked(before))).toBeUndefined()
   })
 })

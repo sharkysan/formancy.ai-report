@@ -66,7 +66,7 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   told by: no condition, no parameter's value, no dataset's label, no QR
   code's content, no e-invoice.
 - **The answer is `{ into, words: { key: text }, expressions: { key:
-  source } }`**, read back by key to the source the request held. Asked
+source } }`**, read back by key to the source the request held. Asked
   again, with that problem alone, are an answer that holds no object, one
   for another language or that names none, a member that is no object of
   strings, and a decline with no reason. A key nobody asked is dropped and
@@ -227,8 +227,13 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   report-core gives every expression of a component one subject, so the
   sentence tells the problem from another of its code there; where one
   subject gives the same sentence twice, a fix of one is still there. A
-  fix may remove what the problem was in, and is then fixed. No builder
-  asks for a fix yet.
+  fix may remove what the problem was in, and is then fixed.
+- **`fixProblemIn` follows the problem** into a report that moved under
+  it -- edited, undone or redone while the model answered -- found again
+  as the verdict finds it, at its pointer there, or undefined where the
+  report gives it no more: what a builder holds a fix by, so that the
+  verdict is asked of the report as it stands. Both builders offer Fix
+  beside a problem in their Problems list, through report-builder-core.
 
 The install gate runs a fix from the packed package
 (`scripts/install-fixture/fix.ts`).

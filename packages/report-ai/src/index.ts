@@ -47,5 +47,5 @@ export type { ChangeProposal, ChangeRefusalReason, ChangeRow, LanguageLack, Refu
 // its code and where the request shows its place as the report holds it,
 // asked with report-core's own sentence, and judged by diagnosing the report
 // its rows leave (0097).
-export { FIX_CODES, fixDescription, fixRefusal, fixRequest, fixVerdict, NOT_FIXABLE } from './change/fix.js'
+export { FIX_CODES, fixDescription, fixProblemIn, fixRefusal, fixRequest, fixVerdict, NOT_FIXABLE } from './change/fix.js'
 export type { FixRefusal, FixRequesting, FixVerdict, NotFixable } from './change/fix.js'

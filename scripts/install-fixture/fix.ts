@@ -10,12 +10,13 @@
  * request, and answers the condition written again -- and the answer
  * proposed against the session's report, judged fixed by fixVerdict, and
  * its row applied as one step against its hash: the quotation then gives
- * no error, and one undo brings the problem back. consume.ts runs it and
- * prints what it returns.
+ * no error, and one undo brings the problem back, which fixProblemIn,
+ * the problem followed into the report as it stands, finds there and not
+ * in the fixed one. consume.ts runs it and prints what it returns.
  */
 import { diagnoseByLanguage, openReportSession } from '@formancy/report-core'
 import type { Diagnostic } from '@formancy/report-core'
-import { askForChange, askThrough, fixRequest, fixVerdict, proposeChange } from '@formancy/report-ai'
+import { askForChange, askThrough, fixProblemIn, fixRequest, fixVerdict, proposeChange } from '@formancy/report-ai'
 import type { ChangeProposal, ChangeResult, FixRequesting, FixVerdict } from '@formancy/report-ai'
 import { briefingDigest } from '@formancy/report-ai'
 import type { Complete } from '@formancy/report-ai'
@@ -47,6 +48,7 @@ export async function fixedByModel(): Promise<string> {
   if (!typed.ok) throw new Error(`the typo was refused: ${typed.message}`)
   const problem = problemIn(diagnoseByLanguage(session.document()).diagnostics)
   if (problem === undefined) throw new Error('the typo made no problem')
+  const broken = session.document()
 
   const made: FixRequesting = fixRequest(session.document(), problem)
   if (!made.ok) throw new Error(`no fix is offered: ${made.refusal.reason}`)
@@ -64,8 +66,10 @@ export async function fixedByModel(): Promise<string> {
   if (!made.request.description.includes(problem.message)) throw new Error("the description holds no report-core's sentence")
   const errors = diagnoseByLanguage(session.document()).diagnostics.filter(({ severity }) => severity === 'error')
   if (errors.length > 0) throw new Error(`the fixed quotation gives ${String(errors.length)} errors`)
+  if (fixProblemIn(broken, session.document(), problem) !== undefined) throw new Error('the problem was followed into the fixed quotation')
   session.undo()
   if (problemIn(diagnoseByLanguage(session.document()).diagnostics) === undefined) throw new Error('one undo did not bring the problem back')
+  if (fixProblemIn(broken, session.document(), problem)?.message !== problem.message) throw new Error('the problem was not followed back after the undo')
 
-  return `report-ai offered a fix of the quotation's condition left unfinished, asked a scripted server through askThrough with report-core's sentence and the problem's component selected, held the answer's row, judged it to fix the problem and give nothing new, and applied it as one step against the report's hash, the quotation then giving no error and one undo bringing the problem back`
+  return `report-ai offered a fix of the quotation's condition left unfinished, asked a scripted server through askThrough with report-core's sentence and the problem's component selected, held the answer's row, judged it to fix the problem and give nothing new, and applied it as one step against the report's hash, the quotation then giving no error and one undo bringing the problem back, found again by fixProblemIn`
 }
