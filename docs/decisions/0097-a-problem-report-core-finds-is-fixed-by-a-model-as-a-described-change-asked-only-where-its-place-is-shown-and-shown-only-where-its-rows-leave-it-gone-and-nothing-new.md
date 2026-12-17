@@ -390,6 +390,16 @@ as they are. The fix is a description, a table, a rule and a verdict over
   holds, and undo does not bring it back.
 - **One answer per Ask.** An answer that does not fix lands nothing, and
   the turn is not told why, so asking again is a new turn.
+- **Ask after a fix asks a change.** Where a fix lands no row, or ends
+  "The problem is gone already", its description stays in the box and
+  the change's Ask is available: Ask sends those words as a described
+  change, whose rows are shown with no verdict on the problem. Fix asks
+  again as a fix; Ask asks the box's words as a described change.
+- **A problem whose sentence changed reads as gone.** A fix ends "The
+  problem is gone already" wherever the problem's identity changes, so
+  a typo edited by hand into another error, with another sentence, reads
+  as gone: that is the identity rule's, by which the verdict tells one
+  problem from another. The new error is still listed in Problems.
 - **One sentence twice in one subject.** Where a component, or a
   column, gives the problem's sentence twice -- its condition and a run
   each left unfinished, which the parser says alike -- a fix of the one
@@ -600,7 +610,7 @@ the file put back before the next; each builder's after its package was
 built again where the suite reads it built:
 
 | Fault | Suite | Cases that failed |
-|---|---|---|
+| --- | --- | --- |
 | `fixProblemIn` looking for the problem in the moved report by the moved report's own pointers | report-ai's `fix.test.ts` | an aggregate's problem found at its pointer in the report as it stands |
 | `fixProblemIn` giving back the problem as asked | report-ai's `fix.test.ts` | an aggregate's problem at its pointer; a component's problem by its sentence where the component moved |
 | `fixOffers` asking `fixRefusal` again for every state | report-builder-core's `change-fix.test.ts` | report-ai asked once a report |
@@ -617,6 +627,12 @@ built again where the suite reads it built:
 | Apply labelled as a described change's | report-builder-core's `change-fix.test.ts` | rows that fix it applied as one step labelled for a fix |
 | The Fix named as the problem's own button, in React | the install gate's `structure-fix.ts`, run against the React builder's source from a test written for it and deleted | a Fix offered, and a Fix unavailable while one is asked |
 | The start page's guard as the first pull request left it | the pages' `limits.test.ts` | the absence of AI held to the packages that take report-ai, report-builder-core's values of it now holding a fix's |
+| Fix available while a review of either kind is held, only a waiting run making it unavailable | report-builder-core's `change-fix.test.ts` | unavailable while a run waits or a review is held, of either kind |
+| The answer judged against the report the fix was asked of, not the report as it stands | report-builder-core's `change-fix.test.ts` | the problem followed, a problem of its own made by hand while the model answered |
+| `fixOffers()` made again in every state | report-builder-core's `change-fix.test.ts` | report-ai asked once a report, counted through an editor |
+| The change's Ask asking again as the fix the box was written for | report-builder-core's `change-fix.test.ts` | the description left in the box asked as a described change |
+| The problem followed by its code and its component, not its identity | report-builder-core's `change-fix.test.ts` | an error edited into another sentence ending the fix as gone |
+| report-ai in report-signing's manifest, then report-builder-core in the runtime's | the pages' `limits.test.ts` | the absence of AI, naming the package that installs report-ai |
 
 ## The build
 

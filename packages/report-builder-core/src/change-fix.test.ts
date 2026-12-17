@@ -4,16 +4,18 @@
  * ([0097](../../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)):
  * which problems the state offers Fix, named by their entry, how often
  * report-ai is asked which, and when it is unavailable; `askFix` writing
- * report-ai's description into the box in place of the words typed, which
- * no undo brings back, selecting the problem's subject, showing the
- * properties and asking the change with what the request selects, or
- * refusing; an answer whose rows
- * together fix the problem reviewed with the status saying what the rows
- * accepted leave, and applied as one undo step labelled for a fix; one
- * whose rows do not, said with no row; and the problem followed while
- * the report moves under the fix, the review ended where it is gone. The
- * model is a script that answers when the test says so, and report-ai's
- * `fixRefusal` is passed through a mock that counts its calls.
+ * report-ai's description into the box in place of the words typed,
+ * which no undo brings back, selecting the problem's subject, showing
+ * the properties and asking the change with what the request selects,
+ * or refusing; an answer whose rows together fix the problem reviewed
+ * with the status saying what the rows accepted leave, and applied as
+ * one undo step labelled for a fix; one whose rows do not, said with no
+ * row, the description left in the box asked by Ask as a described
+ * change; and the problem followed while the report moves under the fix,
+ * the review ended where it is gone, an error edited into another
+ * sentence among it. The model is a script that answers when the test
+ * says so, and report-ai's `fixRefusal` is passed through a mock that
+ * counts its calls.
  */
 import { fixDescription, fixRefusal } from '@formancy/report-ai'
 import type { AskModel, ModelPrompt, RequestKind } from '@formancy/report-ai'
@@ -344,6 +346,39 @@ describe('askFix', () => {
     })
     expect(typoEntry(editor).fix?.available).toBe(true)
     expect(held.turns).toHaveLength(1)
+  })
+
+  // After a fix that lands no row, its description stays in the box and
+  // the change's Ask is offered: Ask sends those words as a described
+  // change, whose rows show with no verdict on the problem, where Fix asks
+  // again as a fix (the cost 0097 lists). An Ask that judged them would be
+  // a second Fix the person never pressed.
+  test('asks the description left in the box as a described change, its rows with no verdict, where Fix asks it as a fix', async () => {
+    const held = heldModel()
+    const { editor } = editing(held.model)
+    await fixed(editor, held, answerOf(RESTYLE))
+    expect(change(editor)).toMatchObject({ review: null, ask: { available: true } })
+    const description = change(editor).description.value
+    const asked = editor.askChange()
+    ;(held.turns[1] as Turn).answer(answerOf(RESTYLE))
+    expect(await asked).toEqual({ ok: true })
+    expect(JSON.parse(held.turns[1]?.prompt.user ?? '{}')).toMatchObject({ change: description })
+    expect(change(editor).status).toBe('Steps ready to review: 1. Nothing has been applied.')
+    expect(change(editor).review?.apply.label).toBe('Apply the accepted steps: 0')
+  })
+
+  // A problem is told from another by its identity, its sentence among
+  // it, so a typo edited by hand into another error while the model
+  // answers is a problem gone and another come (the cost 0097 lists): the
+  // fix ends, and the new error stays listed.
+  test('ends the fix as gone where the problem is edited into another error with another sentence, the new one still listed', async () => {
+    const held = heldModel()
+    const { editor } = editing(held.model)
+    const run = editor.askFix(typoEntry(editor).key)
+    expect(editor.dispatch({ type: 'setProperty', key: '/visibleWhen', value: 'params.dr' })).toEqual({ ok: true })
+    ;(held.turns[0] as Turn).answer(answerOf(MEND))
+    expect(await run).toEqual({ ok: false, code: 'not-answered', message: 'The problem is gone already, and nothing of the model’s fix has been applied.' })
+    expect(typoEntry(editor)).toMatchObject({ code: 'expression-unknown-name', fix: { available: true } })
   })
 
   // A mend that trades the problem for another is no fix either: said,

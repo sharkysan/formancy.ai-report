@@ -909,6 +909,11 @@ renders" sets out; the rest is the change's part.
   model proposed" with the count, and the live region says the fix was
   applied. **Review again** reads the answer against the report as it
   stands and ends the fix where the problem is gone.
+- **Fix and Ask.** Where a fix lands no row, or ends "The problem is
+  gone already", its description stays in the box and the change's Ask
+  is available: Ask sends those words as a described change, whose rows
+  are shown with no verdict on the problem. Fix asks again as a fix;
+  Ask asks the box's words as a described change.
 
 What it does not do: offer Fix in a problem's field, in the server or in
 report-mcp; ask again where an answer does not fix the problem; and fix

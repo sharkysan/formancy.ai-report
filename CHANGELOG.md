@@ -18,9 +18,12 @@ report-ai could say whether a model's change fixed a problem, and no
 builder asked it: a person who saw a problem in the Problems list had to
 describe it again in words of their own. For an editor your application
 gives a model, `@formancy/report-builder-core` now gives a problem
-report-ai offers a fix for a Fix, named for the problem ("Ask a model to
-fix: Error: Introduction") and unavailable while a run waits or a
-review is held; `editor.askFix(key)` writes report-ai's description of
+report-ai offers a fix for a Fix, `DiagnosticEntry.fix`, a
+`DiagnosticFix` or null, named for the problem ("Ask a model to fix:
+Error: Introduction") and unavailable while a run waits or a review is
+held, which both builders draw as the `diagnostic-fix` part, and the
+scenarios' report with a problem to fix is named by `FIX_REPORT_ID`;
+`editor.askFix(key)` writes report-ai's description of
 the problem into the change's box, in place of what was typed, selects
 what it is about, and asks it as a described change. Steps that
 together leave the problem there, or give another, land no row and say

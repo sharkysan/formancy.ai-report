@@ -1218,7 +1218,8 @@ likely in a computing expression, is the least often fixable; relaxing
 that is a decision about what leaves, not 0097's. On an e-invoice Fix is
 offered and mostly refused after the model answered: in the two
 e-invoice starters, 40 of 46 places a typo could break cannot be fixed
-by a model, a turn spent each time, the review saying first that the
+by a model, counted on 16 December 2026 on main at 0f15bc0, a turn
+spent each time, the review saying first that the
 change would reach the e-invoice. One answer is asked for each press,
 and an answer that does not fix lands nothing and is not told why, so
 asking again is a new turn. Where a component gives the problem's

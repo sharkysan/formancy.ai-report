@@ -103,7 +103,7 @@ export const CHANGE_DE_CH: ChangeCatalogue = {
   'change.forgotten': 'Der Lauf wurde verworfen, bevor das Modell antwortete, und nichts von seiner Antwort wird gehalten.',
 
   'fix.ask': 'Beheben',
-  'fix.askOne': 'Ein Modell beheben lassen: {problem}',
+  'fix.askOne': 'Von einem Modell beheben lassen: {problem}',
   'fix.apply': 'Die Korrektur übernehmen: {count}',
   'history.fix': 'Ein Problem beheben, wie ein Modell vorschlug: {count}',
   'fix.status.asking': 'Ein Modell wird gebeten, das Problem zu beheben, und seine Antwort geprüft.',

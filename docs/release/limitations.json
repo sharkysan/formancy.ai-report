@@ -4559,7 +4559,7 @@
       ]
     },
     "0097": {
-      "reviewed": "sha256:67afcb037b031826540466be5645245a10f84a61a8c3cfa0d07974015006425c",
+      "reviewed": "sha256:0ff07346a14c45363c430c88cb5f718770f2f894688f0445824c19b4ace25326",
       "limitations": [
         {
           "area": "editing",
@@ -4599,6 +4599,16 @@
         {
           "area": "builders",
           "says": "One answer is asked for each press of Fix: an answer whose steps together leave the problem there, or give another, lands no row and asks nothing again, so asking again is a new turn.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "After a fix that lands no row, or one that ends because the problem is gone already, the fix's description stays in the box and the change's Ask is available: Ask sends those words as a described change, whose steps are shown with no verdict on the problem. Fix asks again as a fix.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A fix ends as \"The problem is gone already\" wherever the problem's identity changes, so a mistake edited by hand into another error, with another sentence, while the model answers reads as gone; the new error is still listed in Problems.",
           "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
         },
         {
