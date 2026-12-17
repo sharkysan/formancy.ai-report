@@ -50,7 +50,7 @@ export const LIMITS_COPY: Readonly<Record<Language, LimitsCopy>> = {
       viewer:
         'Kein veröffentlichter PDF-Viewer: Der Viewer, in dem das Studio seine Vorschau zeichnet, steckt in keinem Paket, das Formancy Report veröffentlicht; Ihre Anwendung zeigt ein PDF in einem eigenen Viewer.',
       jobs: 'Keine Render-Jobs: Formancy Report erzeugt kein PDF für Ihre Anwendung auf einem eigenen Server; Ihre Anwendung ruft für jedes PDF den Renderer auf, auf Ihrem Server oder im Browser.',
-      ai: 'Keine Erklärung eines Problems mit einer Korrektur an seiner Stelle: Keine KI erklärt ein Problem eines Berichts oder schlägt dort, wo es steht, eine Korrektur vor. Im Quellcode auf GitHub, noch in keinem Release, fragen beide Builder über report-ai eine KI nach den Wörtern, die einer Sprache eines Berichts fehlen, und nach den Befehlen für eine Änderung, die eine Person in Worten beschreibt, jeder Befehl geprüft, bevor eine Person ihn durchsieht; ein Coding-Agent, den Sie mitbringen, arbeitet über report-mcp an einer Vorlage, ausserhalb der Builder.',
+      ai: 'Keine KI beim Drucken: Keine KI schreibt, liest oder prüft, was ein PDF oder eine Word-Datei druckt. Im Quellcode auf GitHub, noch in keinem Release, fragen beide Builder über report-ai eine KI nach den Wörtern, die einer Sprache eines Berichts fehlen, nach den Befehlen für eine Änderung, die eine Person in Worten beschreibt, und nach denen, die ein Problem beheben, das der Builder gefunden hat, jeder Befehl geprüft, bevor eine Person ihn durchsieht; ein Coding-Agent, den Sie mitbringen, arbeitet über report-mcp an einer Vorlage, ausserhalb der Builder.',
     },
     roadmap: 'Die Roadmap lesen (Englisch)',
   },
@@ -70,7 +70,7 @@ export const LIMITS_COPY: Readonly<Record<Language, LimitsCopy>> = {
       viewer:
         "Pas de visualiseur PDF publié : celui dans lequel le Studio dessine son aperçu ne fait partie d'aucun paquet que Formancy Report publie ; votre application affiche un PDF dans son propre visualiseur.",
       jobs: 'Pas de tâches de rendu : Formancy Report ne génère aucun PDF pour votre application sur un serveur qui lui soit propre ; votre application appelle le moteur de rendu pour chaque PDF, sur votre serveur ou dans le navigateur.',
-      ai: "Pas de problème expliqué avec une correction à sa place : aucune IA n'explique un problème d'un rapport ni ne propose de correction là où il se trouve. Dans le code source sur GitHub, mais encore dans aucune version publiée, les deux builders interrogent une IA via report-ai sur les mots qui manquent à une langue d'un rapport et sur les commandes d'une modification qu'une personne décrit en mots, chaque commande vérifiée avant qu'une personne ne la relise ; un agent de codage que vous apportez travaille sur un modèle via report-mcp, hors des builders.",
+      ai: "Pas d'IA à l'impression : aucune IA n'écrit, ne lit ni ne vérifie ce qu'imprime un PDF ou un fichier Word. Dans le code source sur GitHub, mais encore dans aucune version publiée, les deux builders interrogent une IA via report-ai sur les mots qui manquent à une langue d'un rapport, sur les commandes d'une modification qu'une personne décrit en mots et sur celles qui corrigent un problème que le builder a trouvé, chaque commande vérifiée avant qu'une personne ne la relise ; un agent de codage que vous apportez travaille sur un modèle via report-mcp, hors des builders.",
     },
     roadmap: 'Lire la feuille de route (en anglais)',
   },
@@ -90,7 +90,7 @@ export const LIMITS_COPY: Readonly<Record<Language, LimitsCopy>> = {
       viewer:
         'Nessun visualizzatore PDF pubblicato: quello in cui lo Studio disegna la sua anteprima non fa parte di alcun pacchetto che Formancy Report pubblica; la vostra applicazione mostra un PDF in un visualizzatore proprio.',
       jobs: 'Nessun job di rendering: Formancy Report non genera alcun PDF per la vostra applicazione su un server proprio; la vostra applicazione chiama il renderer per ogni PDF, sul vostro server o nel browser.',
-      ai: "Nessun problema spiegato con una correzione al suo posto: nessuna IA spiega un problema di un report né propone una correzione là dove si trova. Nel codice sorgente su GitHub, e non ancora in alcuna versione, entrambi i builder chiedono a un'IA, tramite report-ai, le parole che mancano a una lingua di un report e i comandi di una modifica che una persona descrive a parole, ciascun comando verificato prima che una persona lo esamini; un agente di programmazione che portate voi lavora su un modello tramite report-mcp, fuori dai builder.",
+      ai: "Nessuna IA in stampa: nessuna IA scrive, legge o verifica ciò che stampa un PDF o un file Word. Nel codice sorgente su GitHub, e non ancora in alcuna versione, entrambi i builder chiedono a un'IA, tramite report-ai, le parole che mancano a una lingua di un report, i comandi di una modifica che una persona descrive a parole e quelli che correggono un problema trovato dal builder, ciascun comando verificato prima che una persona lo esamini; un agente di programmazione che portate voi lavora su un modello tramite report-mcp, fuori dai builder.",
     },
     roadmap: 'Leggere la roadmap (in inglese)',
   },
@@ -109,7 +109,7 @@ export const LIMITS_COPY: Readonly<Record<Language, LimitsCopy>> = {
       viewer:
         'No published PDF viewer: the one the Studio draws its preview in is in no package Formancy Report publishes, and your application shows a PDF in a viewer of its own.',
       jobs: 'No render jobs: Formancy Report prints no PDF for your application on a server of its own; your application calls the renderer for each PDF, on your server or in the browser.',
-      ai: "No problem explained with a fix in its place: no AI explains one of a report's problems or proposes a fix where it stands. In the source on GitHub, and in no release yet, both builders ask an AI, through report-ai, for the words a report's language lacks and for the commands of a change a person describes in words, each command checked before a person reviews it; a coding agent you bring works on a template through report-mcp, outside the builders.",
+      ai: "No AI at print time: no AI writes, reads or checks what a PDF or a Word file prints. In the source on GitHub, and in no release yet, both builders ask an AI, through report-ai, for the words a report's language lacks, for the commands of a change a person describes in words, and for those that fix a problem the builder found, each command checked before a person reviews it; a coding agent you bring works on a template through report-mcp, outside the builders.",
     },
     roadmap: 'Read the roadmap',
   },
