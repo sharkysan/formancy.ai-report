@@ -223,8 +223,11 @@ describe('the texts of an EPC QR code', () => {
   // A value read from data only adds characters to the runs written
   // beside it, so a free text whose literal runs alone pass its length can
   // never be encoded, and is refused where it is written, by the EPC's
-  // rule and its count. Literal runs that are blank say nothing: the data
-  // may leave an optional text blank, its element unused.
+  // rule and its count. An optional text's literal runs that are blank say
+  // nothing: the data may leave it blank, its element unused. A name's are
+  // counted, blanks and all, as the EPC trims nothing: one past its length
+  // in blanks is refused once the data fills it, and as empty where the
+  // data leaves it blank.
   test("are refused where a text's literal runs alone already pass its length", () => {
     const reading = (text: string): unknown[] => [{ kind: 'text', text }, ...customer]
     const free = { '/reference': undefined }
@@ -235,6 +238,7 @@ describe('the texts of an EPC QR code', () => {
       'the text holds 141 characters in its literal runs alone, and a value read from data only adds to them; the EPC allows at most 140',
     )
     expect(refusals(code({ ...free, '/text': reading(' '.repeat(141)) }))).toEqual([])
+    expect(refusals(code({ '/beneficiary': reading(' '.repeat(71)) }))).toEqual([`invalid-epc-qr-code ${CODE}/beneficiary`])
     expect(refusals(code({ '/beneficiary': reading('x'.repeat(71)), '/information': reading('i'.repeat(71)) })).sort()).toEqual([
       `invalid-epc-qr-code ${CODE}/beneficiary`,
       `invalid-epc-qr-code ${CODE}/information`,

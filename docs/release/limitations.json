@@ -645,7 +645,7 @@
       ]
     },
     "0025": {
-      "reviewed": "sha256:d745787898d5a9cdce2cefaeb7a2bf3bd43fd4e2bb8ad8cce19c310669baa7bf",
+      "reviewed": "sha256:2cab60c24ac3f98a0949b338683179a3944f607ce605304d10dea930741985a1",
       "limitations": [
         {
           "area": "format",
@@ -4524,7 +4524,7 @@
       ]
     },
     "0096": {
-      "reviewed": "sha256:8c71d93661899d860b0029b4ac9868c8cc25b67b5bd6f29a1eddf48447a9978a",
+      "reviewed": "sha256:f3f322901d96a5bed1f7c32aa6a625ebcca0be06630cd529f5d7fb5c4d711e00",
       "limitations": [
         {
           "area": "runtime",
@@ -4545,6 +4545,11 @@
           "area": "format",
           "says": "A report whose QR-bill or EPC QR code text already passes its length in its literal runs alone, which no render could print, was valid before 0096 and is refused now: a session does not open it and Report's server does not save it until those words are shortened.",
           "heldBy": "packages/report-spec/src/validate-epc-qr-code.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A template whose written QR-bill text begins or ends with a byte-order mark, U+3000, a line tabulation, a form feed, U+2028, U+2029, U+202F, U+205F, U+1680 or U+2000 to U+200A, which the validator trimmed before 0096, was valid and is refused now, by the character's position: a session does not open it and Report's server does not save it until the character is taken out.",
+          "heldBy": "packages/report-spec/src/validate-payment-part.test.ts"
         },
         {
           "area": "format",

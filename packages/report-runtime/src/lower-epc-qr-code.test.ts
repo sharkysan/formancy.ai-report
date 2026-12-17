@@ -470,18 +470,21 @@ describe('a free text of the code that reads data, before its data and after', (
   // The validator refuses a free text whose literal runs alone pass its
   // length; the runtime refuses the text the data resolved. The same text,
   // written as literal runs beside a value that prints nothing, and read
-  // whole from data, is judged alike by both: literal runs that are blank
-  // say nothing to the validator, and a text the data gives blank is
-  // unused to the runtime. Had the two counted apart, one would refuse a
-  // code the other prints, and nobody would find out. The runtime
-  // validates a report before it resolves it, so it is handed the text
-  // read whole, which the validator cannot see into.
+  // whole from data, is judged alike by both: an optional text's literal
+  // runs that are blank say nothing to the validator, and one the data
+  // gives blank is unused to the runtime; a name's blanks are counted by
+  // the one, and a blank name refused as empty by the other. Had the two
+  // counted apart, one would refuse a code the other prints, and nobody
+  // would find out. The runtime validates a report before it resolves it,
+  // so it is handed the text read whole, which the validator cannot see
+  // into.
   test('is refused by the validator on its literal runs where the runtime refuses the text they print', () => {
     const cases: readonly (readonly [string, Written])[] = [
       ['a text at its length', { text: runs('t'.repeat(140), header('text')) }],
       ['a text past it', { text: runs('t'.repeat(140), header('text'), ' ') }],
       ['a text of blanks past it', { text: runs(' '.repeat(141), header('text')) }],
       ['a name past its length', { beneficiary: runs(header('invoiceNo'), 'M'.repeat(71)) }],
+      ['a name of blanks past its length', { beneficiary: runs(' '.repeat(71), header('invoiceNo')) }],
       ['information at its length', { information: runs('i'.repeat(35), header('information'), 'i'.repeat(35)) }],
       ['information past it, in characters', { information: runs('😀'.repeat(71), header('information')) }],
     ]
@@ -489,6 +492,7 @@ describe('a free text of the code that reads data, before its data and after', (
     expect(refused.filter(({ paths }) => paths.length > 0).map(({ name }) => name)).toEqual([
       'a text past it',
       'a name past its length',
+      'a name of blanks past its length',
       'information past it, in characters',
     ])
     for (const { name, texts, paths } of refused) {

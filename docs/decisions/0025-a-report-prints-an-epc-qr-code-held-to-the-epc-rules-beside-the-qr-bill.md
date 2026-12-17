@@ -21,8 +21,8 @@
   and extended by
   [0096](0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md),
   under which a free text that reads data is refused where it is written
-  once its literal runs alone pass its length, literal runs that are blank
-  holding nothing
+  once its literal runs alone pass its length, an optional text's literal
+  runs that are blank holding nothing
 - **Date:** 2026-10-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**

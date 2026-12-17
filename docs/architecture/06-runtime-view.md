@@ -433,7 +433,7 @@ an epcQrCode where a QR code may stand, an IBAN written in it
    ▼
 validateReport: the EPC's rules over each literal text ─▶ invalid-epc-qr-code, on the field
    │            and their lengths over a free text's literal runs where
-   │            it reads data, unless they are blank (0096);
+   │            it reads data, unless blank in an optional text (0096);
    │            the same for a reference and a text both; a BIC the IBAN does
    │            not go with, or none where one is needed; literal texts
    │            already past the EPC's bytes; a captioned square no version

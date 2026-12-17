@@ -22,8 +22,9 @@
     tabulation, a form feed, U+0085, U+1680, U+2000, U+200A, U+2028,
     U+2029, U+202F, U+205F, U+3000 and U+FEFF at either edge refused,
     each named by its position; of every UTF-16 unit standing before a
-    text, those five dropped and no other; `checkQrBillTextAtLeast`
-    refusing literal runs past their field's length, counted without the
+    text, and of every one standing after it, those five dropped and no
+    other; `checkQrBillTextAtLeast` refusing literal runs past their
+    field's length, counted without the
     blanks around them, and holding their length alone, billing
     information without its `//` and a country of one letter taken; each
     text it is shown measured as `checkQrBillText` measures it, taken by
@@ -32,23 +33,28 @@
     sentence of their own. `epc-payload.test.ts`: `checkEpcTextAtLeast`
     for the name, the text and the information, at each length and one
     past it, in characters, and literal runs of blanks past it holding
-    nothing.
+    nothing in the text and the information and counted in the name.
   - **The validator.** `validate-payment-part.test.ts`: a literal message
     begun with a tab and ended by a line's ending, and a street begun
-    with a tab, taken, and a byte-order mark or U+3000 at a text's end
-    refused; a message of a literal run and the customer's name taken at
-    140 characters and refused at 141, in SIX's words and the count,
+    with a tab, taken; each white space `trim()` dropped but the five --
+    U+FEFF, U+3000, a line tabulation, a form feed, U+2028, U+2029,
+    U+202F, U+205F, U+1680, U+2000 and U+200A -- refused at either end of
+    a street, and a line's ending inside it; a message of a literal run
+    and the customer's name taken at 140 characters and refused at 141, in SIX's words and the count,
     never the text; its literal runs counted without the blanks around
     the whole, wherever the runs stand; the creditor's name, the debtor's
     town and billing information that read data refused past their
-    lengths, and billing information without its `//` taken; a message
+    lengths, and billing information without its `//` taken, whether its
+    value comes first and may yet give it or its literal runs come first
+    and no value can; a message whose literal runs hold a character SIX
+    does not allow taken, the render's to refuse; a message
     that reads data refused with the fixture's billing information of 50
     characters past the 140 they share, and either may be the one that
     reads data; and the message's French word refused at its
     translation's entry past the same bound.
     `validate-epc-qr-code.test.ts`: a text, a name and information that
-    read data refused past their lengths, and a text whose literal runs
-    are blanks taken.
+    read data refused past their lengths, a name of blanks past its
+    length refused, and a text whose literal runs are blanks taken.
   - **One rule, before the data and after.**
     `packages/report-runtime/src/lower-payment-part.test.ts`: ten texts
     of literal runs and a value -- a message at 140 characters and one
@@ -65,9 +71,10 @@
     ending inside it, refused by its position; and a message read from
     data ended by a line's ending written into the code as SIX's
     example 2 holds it and printed as its text.
-    `lower-epc-qr-code.test.ts`: the same of six free texts, among them
-    a text whose literal runs are blanks, which the runtime leaves
-    unused.
+    `lower-epc-qr-code.test.ts`: the same of seven free texts, among
+    them a text whose literal runs are blanks, which the runtime leaves
+    unused, and a name of blanks past its length, which the validator
+    refuses by its count and the runtime as empty.
   - **In the builders.** `packages/report-builder-core/src/payment-part.test.ts`:
     a bill whose message is a literal run and the customer's name, the
     run typed to 141 characters refused on its own field in the
@@ -91,7 +98,12 @@
     tab and a line's ending taken by the validator, refused -- and the
     runtime's case of white space and its comparison; against `trim()`'s
     set, three, the list held whole seeing 25 units dropped by that
-    engine, and the byte-order mark and U+3000 taken.
+    engine, and the byte-order mark and U+3000 taken. Later that day,
+    against the floor holding the name's blank runs to nothing, as it
+    first did, the two EPC cases of report-spec and the runtime's
+    comparison; and against `held()` without its loop from a text's
+    end, the list held whole from after it, which saw nothing dropped
+    there.
   - **The format's worst message.** `packages/report-mcp/src/translation.test.ts`
     proves every missing_words answer fits a client's stdio line on
     the worst payment part the format admits, which was literal runs of
@@ -194,9 +206,11 @@ field's length on those alone no data can make a code of the text:
   their literal runs alone.
 - **An EPC QR code's free texts**, the name, the text and the
   information, by `epc-payload.ts`'s `checkEpcTextAtLeast`, counted in
-  characters as `checkEpcText` counts the whole; literal runs that are
-  blank hold nothing at least, since a value that leaves them blank
-  leaves an optional text's element unused.
+  characters as `checkEpcText` counts the whole; an optional text's
+  literal runs that are blank hold nothing at least, since a value that
+  leaves them blank leaves its element unused, and the name's are
+  counted, blanks and all, since a name the data leaves blank is
+  refused as empty and one it fills holds every one of them.
 
 Its length is all that is held: a value may yet begin billing
 information with its `//` or make a country's two letters, and the
@@ -226,16 +240,16 @@ code's.
 
 ## Consequences
 
-**What it buys.** A template whose text can never print is refused when
-it is saved, on the field that breaks the rule, in the rule's words and
-its count, where before every render of it was refused and the editor
-said nothing. The editor's refusal is the runtime's own measure: the
-same text, written as literal runs beside a value that prints nothing
-or read whole from data, is taken or refused alike, so the two cannot
-part without a test failing. Which characters a QR-bill drops no longer
-depends on the engine that ran the rule; a value a form or a
-spreadsheet ends with a tab or a line's ending prints as it did, and no
-other character SIX does not allow is dropped unseen.
+**What it buys.** A template whose text's literal runs alone already
+pass its length is refused when it is saved, on the field that breaks
+the rule, in the rule's words and its count, where before every render
+of it was refused and the editor said nothing. The editor's refusal is
+the runtime's own measure: the same text, written as literal runs beside
+a value that prints nothing or read whole from data, is taken or refused
+alike, so the two cannot part without a test failing. Which characters a
+QR-bill drops no longer depends on the engine that ran the rule; a value
+a form or a spreadsheet ends with a tab or a line's ending prints as it
+did, and no other character SIX does not allow is dropped unseen.
 
 **What it costs.**
 
@@ -247,6 +261,14 @@ other character SIX does not allow is dropped unseen.
   position, in a preview as in a final render, since a bill SIX refuses
   is refused in either. A host whose system leaves such characters on
   its values cleans them before it hands them over.
+- **A template with other white space around a written text is
+  refused.** Before this record the validator trimmed a literal text of
+  the bill as the runtime trimmed a value, so a template whose written
+  text began or ended with U+FEFF, U+3000, a line tabulation, a form
+  feed, U+2028, U+2029, U+202F, U+205F, U+1680 or U+2000 to U+200A was
+  valid. It is refused now, on its field, by the character's position:
+  a session does not open it, and Report's server does not save it,
+  until the character is taken out.
 - **A form's line's ending is still refused in an EPC QR code.** A value
   of an EPC QR code's text that ends with a line's ending or a tab is
   refused at the render, as it was before this record: the EPC trims
@@ -323,4 +345,9 @@ dialog.
    U+3000 …). Old reports keep printing; the engine dependence is gone."
    Not (d), the engine's set, and not (e), SIX's two blanks alone. The
    EPC QR code keeps its rule, which trims nothing: the two standards do
-   not agree there.
+   not agree there. "Old reports keep printing" holds for a tab and a
+   line's ending, which a value or a template's written text may carry
+   at its ends; it does not hold for the other characters `trim()`
+   dropped, which the validator now refuses in a template's written
+   text as the render refuses them in a value, under the same answer's
+   "refuse anything else".

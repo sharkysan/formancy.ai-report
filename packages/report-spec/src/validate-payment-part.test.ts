@@ -207,15 +207,19 @@ describe('a literal text on the bill', () => {
   // Text pasted from a form's field of several lines or a spreadsheet's
   // cell keeps the tab or the line's ending at its ends, which prints as
   // nothing there: it is dropped, as the runtime drops it from a value,
-  // so the editor takes what a render prints. Any other white space
-  // there, and a line's ending inside a text, are refused as characters
-  // SIX does not allow.
+  // so the editor takes what a render prints. Any other white space at
+  // either end -- each that `trim()` dropped before 0096, so a template
+  // that held one was valid and is refused now -- and a line's ending
+  // inside a text are refused as characters SIX does not allow.
   test('takes a text begun with a tab or ended by a line break, as the code holds it without them', () => {
     expect(refusals(bill({ '/message': literal('\tOrder of 15.10.2020\r\n'), '/creditor/street': literal('\tMusterstrasse\n') }))).toEqual([])
-    expect(refusals(bill({ '/message': literal('Order 4711\ufeff'), '/creditor/street': literal('\u3000Musterstrasse') })).sort()).toEqual([
-      `invalid-qr-bill ${PART}/creditor/street`,
-      `invalid-qr-bill ${PART}/message`,
-    ])
+    const street = [`invalid-qr-bill ${PART}/creditor/street`]
+    for (const blank of ['\ufeff', '\u3000', '\v', '\f', '\u2028', '\u2029', '\u202f', '\u205f', '\u1680', '\u2000', '\u200a']) {
+      const named = `U+${(blank.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, '0')}`
+      expect(refusals(bill({ '/creditor/street': literal(`${blank}Musterstrasse`) })), named).toEqual(street)
+      expect(refusals(bill({ '/creditor/street': literal(`Musterstrasse${blank}`) })), named).toEqual(street)
+    }
+    expect(refusals(bill({ '/creditor/street': literal('Muster\nstrasse') }))).toEqual(street)
   })
 
   // The message says what the rule is and which field broke it, and never
@@ -311,7 +315,7 @@ describe('a text on the bill that reads data', () => {
     )
     // Counted as the code holds them: without the blanks around the text, wherever its runs stand.
     expect(refusals(bill({ ...alone, '/message': [{ kind: 'text', text: '  ' }, customer, { kind: 'text', text: `${'a'.repeat(140)}\u00a0 ` }] }))).toEqual([])
-    // Every text of the bill whose rule is a length; the billing information's // is the data's to give.
+    // Every text of the bill whose rule is a length, and its length alone.
     const parts = bill({
       '/creditor/name': [customer, { kind: 'text', text: 'x'.repeat(71) }],
       '/debtor/town': reading('Seldwyla'.repeat(5)),
@@ -322,7 +326,12 @@ describe('a text on the bill that reads data', () => {
       `invalid-qr-bill ${PART}/creditor/name`,
       `invalid-qr-bill ${PART}/debtor/town`,
     ])
+    // Billing information whose value comes first may yet begin with its //; one whose literal runs
+    // come first and do not begin with it can never print, and is still the render's to refuse.
+    expect(refusals(bill({ '/billingInformation': [customer, { kind: 'text', text: '/10/10201409' }] }))).toEqual([])
     expect(refusals(bill({ '/billingInformation': reading('/10/10201409') }))).toEqual([])
+    // So is a character SIX does not allow in a text's literal runs, which no value can mend either.
+    expect(refusals(bill({ '/message': reading('Grüsse aus Ωmega, ') }))).toEqual([])
   })
 
   // The message and the billing information share their 140 characters

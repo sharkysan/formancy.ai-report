@@ -295,8 +295,9 @@ No text is blank: `checkEpcField` refuses a blank name or IBAN as needed,
 and a blank optional text as the text left out, by `EPC_TEXT_FIELDS`, the
 one table of the code's texts the validator and the runtime read. A name,
 a text or information that reads data is refused where it is written once
-its literal runs alone pass its length, unless they are blank, which a
-value may leave unused.
+its literal runs alone pass its length, unless they are blank in a text
+or the information, which a value may leave unused; a name's blanks are
+counted, as the EPC trims nothing.
 With the caption, `epcModule` and `epcCaptionBreak` hold the modules to
 15 to 20 mil and the symbol to at least the caption's length, 51.36 pt in
 Liberation Sans at 7 pt, since the caption stands beside it: the validator

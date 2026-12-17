@@ -24,9 +24,10 @@ its length can never print, and it is now refused on its field, in the
 rule's words and its count. That holds for every QR-bill text whose
 rule is a length -- each part of an address, the message, the billing
 information and the 140 the last two share -- and for an EPC QR code's
-name, text and information, whose written words that are blank hold
-nothing, since a value may leave such a text unused. What a value adds
-is still the render's to refuse. A report saved before whose words
+name, text and information, the text's and the information's written
+words that are blank holding nothing, since a value may leave either
+unused, and the name's counted, since the EPC trims nothing. What a
+value adds is still the render's to refuse. A report saved before whose words
 already passed the length, which no render could print, is refused
 now: a session does not open it, and Report's server does not save it,
 until they are shortened. `EPC_TEXT_FIELDS` gives the name, the text
@@ -44,9 +45,14 @@ space, a line tabulation, a form feed or other white space before or
 after it is refused by the render, naming the character's position,
 where it printed with that character dropped; your application cleans
 such values before it hands them over. SIX allows none of them in a
-bill. An EPC QR code's text is not trimmed, as before: the EPC makes a
-line's ending the separator of its elements, so a value that ends with
-one is still refused there.
+bill. The validator trimmed a text written in the report as the
+runtime trimmed a value, so a template whose written text of the bill
+begins or ends with one of them was valid; it is refused now, on its
+field, by the character's position, so a session does not open it and
+Report's server does not save it until the character is taken out. An
+EPC QR code's text is not trimmed, as before: the EPC makes a line's
+ending the separator of its elements, so a value that ends with one is
+still refused there.
 
 **A person describes a change to a report in words, a model proposes it
 as report-core commands, and either builder shows each step for review

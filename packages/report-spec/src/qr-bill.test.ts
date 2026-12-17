@@ -233,16 +233,20 @@ describe('a text on the bill', () => {
   })
 
   // The list is held whole, so that no character joins it or leaves it
-  // unseen: of every UTF-16 unit standing before a text, exactly those
-  // five are dropped, and every other is kept as its first character or
-  // refused by its position.
+  // unseen: of every UTF-16 unit standing before a text, and of every one
+  // standing after it, exactly those five are dropped, and every other is
+  // kept as its first or its last character or refused by its position.
   test('drops those five around a text and no other character', () => {
-    const dropped: number[] = []
-    for (let unit = 0; unit <= 0xffff; unit += 1) {
-      const outcome = checkQrBillText(`${String.fromCharCode(unit)}a`, QR_BILL_MESSAGE_RULE)
-      if (outcome.ok && outcome.value === 'a') dropped.push(unit)
+    const dropped = (placed: (unit: string) => string): number[] => {
+      const units: number[] = []
+      for (let unit = 0; unit <= 0xffff; unit += 1) {
+        const outcome = checkQrBillText(placed(String.fromCharCode(unit)), QR_BILL_MESSAGE_RULE)
+        if (outcome.ok && outcome.value === 'a') units.push(unit)
+      }
+      return units
     }
-    expect(dropped).toEqual([0x09, 0x0a, 0x0d, 0x20, 0xa0])
+    expect(dropped((unit) => `${unit}a`)).toEqual([0x09, 0x0a, 0x0d, 0x20, 0xa0])
+    expect(dropped((unit) => `a${unit}`)).toEqual([0x09, 0x0a, 0x0d, 0x20, 0xa0])
   })
 
   // A text that reads data holds at least what its literal runs write
