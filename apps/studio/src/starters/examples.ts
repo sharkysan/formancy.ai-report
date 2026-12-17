@@ -10,10 +10,12 @@
  * can propose of the report's layout, and none asks for one that changes
  * whom a payment reaches, an e-invoice's terms or who is asked to sign,
  * which a described change never offers as a row (report-core's reach
- * rule): an example is there to show the feature working. That an
- * example is asked as written of its report and holds no account is
- * report-ai's to say, in `examples.test.ts`; what its words ask for is
- * review's.
+ * rule), nor for a font family the starter's report maps no font for,
+ * which report-ai holds as a row and the renderer refuses to print: an
+ * example is there to show the feature working. That an example is asked
+ * as written of its report and holds no account is report-ai's to say,
+ * in `examples.test.ts`, which also refuses a family named by its token;
+ * what else its words ask for is review's.
  *
  * Every starter the picker lists has an entry, an empty list a starter
  * decided to have none, and `changeExamples` refuses one that has no
@@ -27,7 +29,7 @@ import type { EditorAction } from '@formancy/report-builder-core'
 /** Each starter's example changes, by its id, in the order the bar offers them. */
 export const CHANGE_EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   // The first is the browser gate's, whose answer makes the title larger and sets the terms in the report's bold.
-  invoice: ['Make the title larger and the payment terms bold', 'Make the logo smaller', 'Print the table in a serif font'],
+  invoice: ['Make the title larger and the payment terms bold', 'Make the logo smaller', 'Make the table’s text smaller'],
   'service-inspection': ['Centre the title', 'Make the photo smaller', 'Make the notes text larger'],
   quotation: ['Make the title larger', 'Make the logo smaller', 'Put the closing terms in italics'],
   'grouped-equipment': ['Make the site headings larger', 'Sort each site’s items by value', 'Centre the title'],

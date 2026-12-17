@@ -106,12 +106,16 @@ properties, where the box stands, are shown -- a phone's one pane among
 them -- and the keyboard goes to the box once it is in sight; nothing is
 asked until the visitor presses *Ask a model* and carries the turn
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+A press replaces whatever the visitor had typed in the box.
 Each is written for what its starter prints -- its title, its tables,
 its texts, its pictures -- and asks for nothing a described change never
 offers, whom a payment reaches, an e-invoice's terms or who is asked to
-sign, which review holds; that report-ai asks each as written of its
-starter's report and that none holds an account is the Studio's
-`examples.test.ts`'s, by report-ai's own request. The examples are held
+sign, which review holds, nor for a font family the starter maps no
+font for, which report-ai would hold as a row and the renderer refuse
+to print; that report-ai asks each as written of its starter's report,
+that none holds an account and that none names such a family by its
+token is the Studio's `examples.test.ts`'s, the first two by
+report-ai's own request. The examples are held
 in one place, `starters/examples.ts`, keyed by starter, and a starter
 the corpus adds fails the Studio's suite until it is given examples, or
 none, and is refused where the bar asks for them.

@@ -1,5 +1,6 @@
 import { changeRequest } from '@formancy/report-ai'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
+import { FONT_FAMILIES } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { decodeStarters, encodeStarters } from './codec.js'
 import { CHANGE_EXAMPLES, changeExamples, exampleActions } from './examples.js'
@@ -8,8 +9,9 @@ import { studioStarters } from './starters.js'
 /**
  * The example changes the Studio's bar offers for each starter, held to
  * the picker's starters and to report-ai's own request: what the feature
- * asks a model is the judge of an example, never a reading of its words
- * here.
+ * asks a model is the judge of an example, and its words are read here
+ * for one thing alone, a font family the renderer would refuse at print,
+ * which report-ai holds a step to no font map for.
  */
 
 const listed = studioStarters(decodeStarters(encodeStarters(STARTERS, STARTER_IMAGES)).starters)
@@ -35,6 +37,21 @@ describe("the Studio's example changes", () => {
   // alike would be two buttons a person cannot tell apart.
   test('are distinct within each starter', () => {
     for (const starter of listed) expect(new Set(changeExamples(starter.id)).size, starter.id).toBe(changeExamples(starter.id).length)
+  })
+
+  // A family other than sans prints only where the report maps it to a
+  // host's font, and the Studio's starters map none: a model asked for
+  // one sets it, report-ai holds the step as a row, and the renderer
+  // refuses the change's Preview, so the example ends in a refusal. Read
+  // from the words, by report-spec's own tokens, so a face named by its
+  // own name passes here and review holds it.
+  test('ask for no font family their starter does not print', () => {
+    for (const starter of listed) {
+      const printed = new Set(['sans', ...Object.keys(starter.report.fonts ?? {})])
+      for (const family of FONT_FAMILIES.filter((token) => !printed.has(token)))
+        for (const example of changeExamples(starter.id))
+          expect(example, `${starter.id} asks for ${family}`).not.toMatch(new RegExp(String.raw`\b${family}`, 'i'))
+    }
   })
 
   // Pressed, an example writes its words into the change's box through
