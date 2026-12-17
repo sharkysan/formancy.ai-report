@@ -66,7 +66,7 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   told by: no condition, no parameter's value, no dataset's label, no QR
   code's content, no e-invoice.
 - **The answer is `{ into, words: { key: text }, expressions: { key:
-source } }`**, read back by key to the source the request held. Asked
+  source } }`**, read back by key to the source the request held. Asked
   again, with that problem alone, are an answer that holds no object, one
   for another language or that names none, a member that is no object of
   strings, and a decline with no reason. A key nobody asked is dropped and

@@ -71,7 +71,7 @@ unmounts it, and the editor's `showHostView` mounts it again.
 
 **Images a person adds need nothing of the builder.** A host that keeps
 them gives the editor its store (`createReportEditor`'s `images`,
-report-builder-core's _Images a person adds_), and the builder draws Add
+report-builder-core's *Images a person adds*), and the builder draws Add
 image… last in the palette, with a hidden file input beside it, and the
 report's images, each with its Remove, under the report's own properties
 ([0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)). Add image… sends `chooseImage` and opens the platform's chooser
@@ -140,7 +140,7 @@ change; `change.tsx` draws what report-builder-core decides.
 
 **A problem's Fix** ([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)), where the host gives the editor a
 model: after a problem's own button in the problems' list, a button
-showing _Fix_, named for the problem ("Ask a model to fix: Error:
+showing *Fix*, named for the problem ("Ask a model to fix: Error:
 Introduction") and described by its sentence, `aria-disabled` while a
 model's run waits or its review is held. It calls `editor.askFix(key)`,
 which asks the fix as a described change; once a run started the
@@ -210,8 +210,8 @@ and go without losing anything, and two builders can share one session:
 
 ## What it renders
 
-Exactly the structure `report-builder-core`'s README sets out under _What a
-builder renders_, which the Angular builder renders too: a region named
+Exactly the structure `report-builder-core`'s README sets out under *What a
+builder renders*, which the Angular builder renders too: a region named
 "Report editor" with a bar above the panes (the title, the switch between
 the report's languages where it is written in more than one, and the
 toolbar, with its four pane buttons), the outline pane with the place dialog
@@ -224,24 +224,24 @@ with the live region.
 Every pointer action has a keyboard path (formancy.ai 0046), and the
 keyboard path came first.
 
-| Where                     | Keys                         | Does                                                                                                                                                                                  |
-| ------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The outline               | ↑ ↓, Home, End               | Selects the previous, next, first or last row. Focus follows.                                                                                                                         |
-| The outline               | ← →                          | Selects what holds the row, or the first thing it holds.                                                                                                                              |
-| The outline               | Alt+↑, Alt+↓                 | Moves the selection up or down its list.                                                                                                                                              |
-| The outline               | Alt+→, Alt+←                 | Moves it into the container before it, or out of its own.                                                                                                                             |
-| The outline               | Delete, Backspace            | Deletes it. Focus goes to the next row, else the one before, else the tree.                                                                                                           |
-| The outline               | Ctrl+D (⌘D)                  | Duplicates it, and selects the copy.                                                                                                                                                  |
-| Anywhere but a text field | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | Undoes, redoes. In the outline, focus goes to the selected row, else to the tree itself, never to a row nothing selected.                                                             |
-| Anywhere but a text field | Ctrl and +, −, 0             | Zooms in, out, to actual size.                                                                                                                                                        |
-| The toolbar               | ← →, Home, End               | Moves between tools. The toolbar is one tab stop. → is "next" in a left-to-right page and "previous" under `dir="rtl"`; with Ctrl, Alt or ⌘ held the arrow is the browser's.          |
-| A palette entry, Move to… | Enter, Space                 | Opens the place dialog. Focus goes to its first place.                                                                                                                                |
-| Add image…                | Enter, Space                 | Opens the platform's file chooser. Focus stays on the button while the image is added and after.                                                                                      |
-| The place dialog          | Enter on a place             | Inserts or moves there. Focus goes to the row.                                                                                                                                        |
-| The place dialog          | Escape, Cancel               | Closes it. Focus goes back to what opened it; for a dialog another builder over the same editor opened, to the palette entry of what is placed, else the selected row, else the tree. |
-| A single-line field       | Enter                        | Commits the value, and stays in the field.                                                                                                                                            |
-| A text field              | Escape                       | Gives back what the report holds.                                                                                                                                                     |
-| The host's view           | Any                          | The host's, and a portal's the host opens from it. The builder passes none of them on, so Ctrl+Z there undoes nothing of the report.                                                  |
+| Where | Keys | Does |
+| --- | --- | --- |
+| The outline | ↑ ↓, Home, End | Selects the previous, next, first or last row. Focus follows. |
+| The outline | ← → | Selects what holds the row, or the first thing it holds. |
+| The outline | Alt+↑, Alt+↓ | Moves the selection up or down its list. |
+| The outline | Alt+→, Alt+← | Moves it into the container before it, or out of its own. |
+| The outline | Delete, Backspace | Deletes it. Focus goes to the next row, else the one before, else the tree. |
+| The outline | Ctrl+D (⌘D) | Duplicates it, and selects the copy. |
+| Anywhere but a text field | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | Undoes, redoes. In the outline, focus goes to the selected row, else to the tree itself, never to a row nothing selected. |
+| Anywhere but a text field | Ctrl and +, −, 0 | Zooms in, out, to actual size. |
+| The toolbar | ← →, Home, End | Moves between tools. The toolbar is one tab stop. → is "next" in a left-to-right page and "previous" under `dir="rtl"`; with Ctrl, Alt or ⌘ held the arrow is the browser's. |
+| A palette entry, Move to… | Enter, Space | Opens the place dialog. Focus goes to its first place. |
+| Add image… | Enter, Space | Opens the platform's file chooser. Focus stays on the button while the image is added and after. |
+| The place dialog | Enter on a place | Inserts or moves there. Focus goes to the row. |
+| The place dialog | Escape, Cancel | Closes it. Focus goes back to what opened it; for a dialog another builder over the same editor opened, to the palette entry of what is placed, else the selected row, else the tree. |
+| A single-line field | Enter | Commits the value, and stays in the field. |
+| A text field | Escape | Gives back what the report holds. |
+| The host's view | Any | The host's, and a portal's the host opens from it. The builder passes none of them on, so Ctrl+Z there undoes nothing of the report. |
 
 The keys in the outline and the editor's shortcuts are `actionForKey`'s,
 decided in `report-builder-core` for both builders. A text field, a
@@ -403,7 +403,7 @@ new child, the sheet's border, and a modified arrow taken by the toolbar.
   change event fires, so the field says "This cannot be empty." rather than
   "Enter a number.", and an optional one is emptied: the rows a group
   header is kept with, emptied, are 1 again, the member's absence (0059).
-- Everything `report-builder-core` lists under _What it does not do_
+- Everything `report-builder-core` lists under *What it does not do*
   holds here too: the canvas is not the PDF, some properties have no
   editor yet, and two problems about the report as a whole share a name.
 

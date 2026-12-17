@@ -53,7 +53,7 @@ that lands it.
 8. **Watermarks and backgrounds**: text or an image under every page or a
    range of pages, a letterhead or a "Draft".
 9. **A table of contents and bookmarks**: a contents page whose page
-   numbers are the PDF's, and the same outline as the PDF's bookmarks.
+    numbers are the PDF's, and the same outline as the PDF's bookmarks.
 10. **Positioned elements in the page header and footer**, which the
     format's plan already names
     ([0007](decisions/0007-a-report-definition-is-its-own-versioned-document.md)),

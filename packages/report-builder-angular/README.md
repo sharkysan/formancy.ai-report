@@ -57,8 +57,8 @@ builder's suite and report-builder-core's model test.
 
 ## What it renders
 
-Exactly the structure report-builder-core's README sets out under _What a
-builder renders_, which the React builder renders too: a region named
+Exactly the structure report-builder-core's README sets out under *What a
+builder renders*, which the React builder renders too: a region named
 "Report editor" with a bar above the panes (the title, the switch between
 the report's languages where it is written in more than one, and the
 toolbar, with its four pane buttons), the outline pane with the place chooser floating
@@ -95,7 +95,6 @@ What is Angular's own:
   stamps it with `@angular/core` alone, since `NgTemplateOutlet` is
   `@angular/common`'s, which is not this package's peer. A key pressed in
   it is the host's.
-
 - **Images a person adds** need nothing of the host but the editor's
   store (`createReportEditor`'s `images`, [0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)): the palette draws Add
   image… last, and beside it the hidden file input, an `<input>` the
@@ -162,7 +161,7 @@ What is Angular's own:
   the next change (`ReportEditorRoot`'s `change` focus).
 - **A problem's Fix** ([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)), where the host gives the editor a
   model: after a problem's own button in `ReportProblems`, a button
-  showing _Fix_, named for the problem ("Ask a model to fix: Error:
+  showing *Fix*, named for the problem ("Ask a model to fix: Error:
   Introduction") and described by its sentence, `aria-disabled` while a
   model's run waits or its review is held. It calls the root's `askFix`,
   which calls `editor.askFix(key)` and, once a run started, puts the
