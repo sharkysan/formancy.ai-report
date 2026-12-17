@@ -811,6 +811,19 @@ that hold a digit, is withheld unread by report-core's `printedText`,
 the rule the reach reads a component's texts by, exported for it
 (`change/withheld.ts`)
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+A model's fix of a problem report-core finds is that change, and leaves
+nothing a change of the same report would not, but the problem's own
+words: report-ai's `change/fix.ts` offers one only where the request
+shows the value at the problem's pointer as the report holds it, so a
+payment term, a code's content, a withheld string and an expression that
+computes are never named to a model by a fix; and only where report-core's
+sentence, the compiler's hint and the component's and column's ids each
+hold no account, read alone by the same detector, since the description
+is sent as written. Read whole, the detector found an account across a
+pointer and the words beside it in descriptions nobody wrote; an account
+split between those strings is not found, as 0095 says of two strings
+of one report
+([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 
 ## 8.12 Who is asking, and what they may do
 

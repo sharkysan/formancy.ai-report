@@ -10,6 +10,34 @@ later.
 
 ## Unreleased
 
+**report-ai offers a model's fix of a problem report-core finds, by
+rule, and says whether the answer fixed it by report-core diagnosing
+again; no builder asks for one yet** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+A model asked to fix a problem answers with a change, and nothing said
+whether that change fixed it or broke something else. `fixRequest` asks
+for one only where the problem's code is one a layout command mends --
+an expression the compiler refuses, a cycle among aggregates, a total
+rounded twice, a rounding with no places, a total over every row -- and
+where a change's request shows the problem's place as the report holds
+it, so a payment term, a code's content, a withheld account and an
+expression that computes are never asked of a model. It is 0095's
+change, its description report-core's own sentence, the compiler's hint
+and the problem's place, written by `fixDescription`, and the problem's
+component and column selected: the change's briefing, its digest and
+the server's route are unchanged, and a host's server takes a fix as a
+change. `fixVerdict` says whether the report an answer's rows leave is
+fixed -- the problem given no more, found again by its sentence in its
+component and column, or at its aggregate, by id, where it has none,
+and nothing new, a language's missing or unused word allowed and
+listed -- or the problem is still there, or what it gives instead. Where one component
+gives the same sentence twice, a fix of one is said to leave the problem
+there, since nothing tells the two apart. A fix is
+explained by report-core's sentence alone and never by a model's words,
+on the owner's answer of 16 December 2026. The install gate fixes the
+quotation's broken condition through the packed package. report-ai's
+README now says that both builders draw a described change, which it
+still called unasked.
+
 **A QR-bill's message that reads data is refused where it is written
 once the words beside the value already pass SIX's length**
 ([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).

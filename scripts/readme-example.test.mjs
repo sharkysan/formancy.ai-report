@@ -263,6 +263,26 @@ describe(`the model turn's README, "Ask for a change described in words"`, () =>
   })
 })
 
+describe(`the model turn's README, "Fix a problem the designer found"`, () => {
+  // The same rule for a fix (0097): every line of the example is a line
+  // the install gate runs from the packed report-ai in the Node host
+  // (scripts/install-fixture/fix.ts), so an example that drifted from what
+  // the package exports, or from how a fix is judged before its rows are
+  // applied, would otherwise compile nowhere.
+  test('is code the install gate runs, line for line', () => {
+    const readme = readFileSync(join(root, 'packages/report-ai/README.md'), 'utf8').replaceAll('\r\n', '\n')
+    const lines = exampleLines(readme, 'Fix a problem the designer found')
+    const consumer = new Set(
+      readFileSync(join(root, 'scripts/install-fixture/fix.ts'), 'utf8')
+        .replaceAll('\r\n', '\n')
+        .split('\n')
+        .map((line) => line.trim()),
+    )
+    expect(lines?.length).toBeGreaterThan(5)
+    expect(lines?.filter((line) => !consumer.has(line))).toEqual([])
+  })
+})
+
 describe(`the model turn's README, "Translate a language's missing words"`, () => {
   // A reader copies it into a host whose server asks its model (0085), so
   // every line of it is a line the install gate runs, from the packed

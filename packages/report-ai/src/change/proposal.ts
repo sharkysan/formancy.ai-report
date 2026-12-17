@@ -107,8 +107,13 @@ function reachSaid(reach: Reach): string {
   }
 }
 
-/** A diagnostic's identity, where it stands by what it is about rather than by its pointer, which a step that inserts or moves a component moves. */
-const identity = ({ language, code, componentId, columnId, message }: Diagnostic): string =>
+/**
+ * A diagnostic's identity, where it stands by what it is about rather than
+ * by its pointer, which a step that inserts or moves a component moves.
+ * Shared with `fix.ts`, whose verdict finds a problem again by it, and
+ * exported within the package alone.
+ */
+export const identity = ({ language, code, componentId, columnId, message }: Diagnostic): string =>
   JSON.stringify([language ?? null, code, componentId ?? null, columnId ?? null, message])
 
 /** Every diagnostic `diagnosis` gives, the report's own and each language's. */
@@ -117,8 +122,13 @@ const allOf = (diagnosis: DiagnosisByLanguage): readonly Diagnostic[] => [
   ...diagnosis.languages.flatMap(({ diagnostics }) => diagnostics),
 ]
 
-/** What `next` gives that `previous` did not, each counted: a diagnostic given once more than before is new. */
-function newDiagnostics(previous: DiagnosisByLanguage, next: DiagnosisByLanguage): readonly Diagnostic[] {
+/**
+ * What `next` gives that `previous` did not, each counted: a diagnostic
+ * given once more than before is new. Shared with `fix.ts`, whose verdict
+ * says what a fix gives by the identity a step is held by, and exported
+ * within the package alone.
+ */
+export function newDiagnostics(previous: DiagnosisByLanguage, next: DiagnosisByLanguage): readonly Diagnostic[] {
   const counts = new Map<string, number>()
   for (const each of allOf(previous)) counts.set(identity(each), (counts.get(identity(each)) ?? 0) + 1)
   return allOf(next).filter((each) => {

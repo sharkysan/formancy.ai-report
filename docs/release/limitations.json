@@ -4557,6 +4557,45 @@
           "heldBy": "packages/report-spec/src/qr-bill.test.ts"
         }
       ]
+    },
+    "0097": {
+      "reviewed": "sha256:17eee848b252f94337eb9f2b0b025a785922ba9167935cde6857e256aa95379e",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A model's fix is offered only where a change's request shows the problem's place as the report holds it: a problem in an expression that computes -- every aggregate's in the corpus, every VAT line's -- in a payment term, in a code's content or in a string withheld for an account is never offered one.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "On an e-invoice, a fix of a condition or an expression run the page's totals stand in is offered, and refused once the model has answered, as reaching the e-invoice.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A fix's description is report-core's English sentence, the compiler's hint and the problem's place, whatever language the editor speaks, and no model's words explain a fix.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An account the detector would find only across a problem's own strings -- its sentence, its hint, its component's and column's ids -- and its pointer and the words between them is not looked for: each string is read alone, and the description is sent as written.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "Where one component or column gives a problem's sentence twice, a fix that mends the one asked about is still there while the other stands, and lands no row: nothing a diagnostic carries tells the two apart.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        },
+        {
+          "area": "server",
+          "says": "A host's server cannot tell a fix from a change: both are asked as the `change` kind under one briefing and digest, so a limit of its own for fixes cannot be set.",
+          "heldBy": "packages/report-ai/src/change/briefing.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "No builder offers a model's fix yet: report-ai holds the rule, the description and the verdict, and no Problems list draws a Fix."
+        }
+      ]
     }
   }
 }

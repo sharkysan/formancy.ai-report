@@ -13,6 +13,11 @@ describes in words**, each held in order to the registry, the validator
 and the compiler, none that changes whom a payment reaches or a signature
 is asked of
 ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+which report-builder-core holds for a person to review row by row and
+both builders draw. Such a change is also **the fix of a problem
+report-core finds**, asked with report-core's own sentence and judged by
+report-core diagnosing again
+([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)),
 which no builder asks for yet. The turn underneath -- ask, read the JSON object
 the answer holds, ask again with the latest complaint, let a person stop
 the run, let the model decline, and let a person carry the turn by hand --
@@ -167,6 +172,66 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
 
 The install gate runs a change from the packed package
 (`scripts/install-fixture/change.ts`).
+
+## Fix a problem the designer found
+
+A problem report-core diagnoses is fixed as such a change: its
+description is report-core's own sentence and where the problem stands,
+and what it selects is the problem's component and column
+([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+
+```ts
+import { askForChange, askThrough, fixRequest, fixVerdict, proposeChange } from '@formancy/report-ai'
+import type { ChangeProposal, ChangeResult, FixRequesting, FixVerdict } from '@formancy/report-ai'
+
+const made: FixRequesting = fixRequest(session.document(), problem)
+if (!made.ok) throw new Error(`no fix is offered: ${made.refusal.reason}`)
+const ask = askThrough(myServer)
+const run: ChangeResult = await askForChange(ask, session.document(), made.request.description, made.request.selected)
+if (!run.ok) throw new Error(`the run ended ${run.ended}`)
+const proposal: ChangeProposal = proposeChange(session.document(), run.answer)
+const verdict: FixVerdict = fixVerdict(session.document(), proposal.after, problem)
+if (!verdict.fixed) throw new Error(`the answer does not fix the problem: ${verdict.why}`)
+const batch = { command: 'batch', args: [proposal.rows.map((row) => row.step)] } as const
+const applied = session.apply(batch, { expectedHash: proposal.expectedHash, label: 'Fix the problem' })
+```
+
+- **A fix is offered by its code and its place.** `FIX_CODES` decides
+  every code report-core has: an expression the compiler refuses, a cycle
+  among aggregates, a total rounded twice, a rounding with no places and
+  a total over every row are offered; an e-invoice's, the QR-bill's, a
+  language's, an asset's, the data's and a person's choice -- a style or
+  an aggregate unused, a text or a body empty -- are not, each group with
+  its reason in `NOT_FIXABLE`. An offered problem is refused, by
+  `fixRefusal`, where it names a language; where report-core's sentence,
+  the compiler's hint or its component's or column's id holds an account,
+  each read alone as the request reads each of its strings, since the
+  description is sent as written; where the change request is refused;
+  and where the value at its pointer in the request's `report` is not the
+  value the report holds there, which is what keeps the payment part, the
+  e-invoice's terms, a code's content, a string withheld for an account
+  and an expression that computes from a fix.
+- **The description is report-core's**, in model-facing English:
+  `fixDescription` writes what to do, the sentence, the compiler's hint
+  where it gives one, and where -- the pointer, the component and column,
+  and the expression's characters. Asked under the change's briefing,
+  through the change's route, a fix is a change to the host's server; no
+  model's words explain it.
+- **`fixVerdict` diagnoses the report the rows leave**: fixed where it
+  gives the problem no more -- none of the identity `proposeChange` holds
+  a step by, its code, its component and column and its sentence, or
+  none of its code at its aggregate, by id, where it has no component,
+  since the rows may move an aggregate among the rest -- and nothing new
+  by that identity, but a language's missing or unused word, which it
+  lists; otherwise still there, or the diagnostic it gives.
+  report-core gives every expression of a component one subject, so the
+  sentence tells the problem from another of its code there; where one
+  subject gives the same sentence twice, a fix of one is still there. A
+  fix may remove what the problem was in, and is then fixed. No builder
+  asks for a fix yet.
+
+The install gate runs a fix from the packed package
+(`scripts/install-fixture/fix.ts`).
 
 ## Ask a model
 

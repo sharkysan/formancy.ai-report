@@ -387,6 +387,22 @@ nowhere.
 | What both draw of a held change's review, made stale and a toggle refused, and of a change's turn waiting, on a server, as report-builder-core's README sets it out | The install gate's `scripts/install-fixture/structure-change.ts`, from `react.tsx` and `angular.ts` |
 | The packed package | The install gate's `scripts/install-fixture/change.ts`: a change of the quotation asked of a scripted server through `askThrough`, its column selected, two steps held and the payment account's refused as not offered, applied as one step and refused stale after an edit, from the packed report-ai |
 
+**A problem fixed by a model.** A problem report-core finds is offered a
+fix by its code and where a change's request shows its place as the
+report holds it, asked as 0095's change with report-core's sentence as
+the description, and its rows judged by report-core diagnosing the report
+they leave
+([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+report-ai holds the rule, the description and the verdict; no builder
+asks for a fix yet. No model answers in CI: the corpus's own places,
+each broken by a typo, are mended by the step that restores them.
+
+| Where | What holds it |
+|---|---|
+| Every code report-core has decided, by a table that does not compile without one, each group's codes; no problem a report the corpus holds carries offered a fix; over every report the corpus holds, each condition and expression run broken by a typo, offered exactly where a walk of the change's request finds the broken expression as written, and each offered mend a row the verdict calls fixed or refused as reaching the e-invoice of a report that carries one; a QR-bill's amount, a code's content, a computing aggregate and a withheld condition not shown; a component's id, a column's, report-core's sentence quoting an aggregate's and a compiler hint faked to hold one each refused where it holds an account, each of the problem's own strings read alone where the description read whole finds one; a language's problem and a code not offered refused by their group, a description past `MAX_TEXT_LENGTH` as the change refuses one | `report-ai/src/change/fix.test.ts` |
+| The description pinned with a hint, a component, a column and its characters, and with no component at an expression's end; the selection the problem's; the verdict fixed, still there, giving another error or a new warning, a language's missing word and a translation left unused allowed and said, a problem found again by its sentence where a run beside it in its component is broken otherwise, still there where its component gives its sentence twice and one is mended, fixed where the rows remove what it was in, and a problem about no component found again by its pointer, an aggregate's at its aggregate by id wherever the rows move it and nowhere once they remove it | `report-ai/src/change/fix.test.ts` |
+| The packed package | The install gate's `scripts/install-fixture/fix.ts`: the quotation's condition left unfinished, offered a fix, asked of a scripted server through `askThrough` with report-core's sentence and the component selected, judged fixed, applied as one step and undone back to the problem, from the packed report-ai; the package README's example is its lines (`scripts/readme-example.test.mjs`) |
+
 **A model's translation, reviewed in the editor.** report-builder-core
 holds the run for the language it was asked for, the rows a person
 accepts and the one undo step that applies them, so that both builders
