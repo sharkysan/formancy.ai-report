@@ -514,7 +514,7 @@
       ]
     },
     "0022": {
-      "reviewed": "sha256:0e068f6eec9be33707a31e789cc714d8268f6af3e85b7ab8b77c5d5691f909b5",
+      "reviewed": "sha256:89f8c6d35bed9fc4cefda0548cc046b47961374b1e6e829dbe00d5cef1cf189e",
       "limitations": [
         {
           "area": "format",
@@ -4524,12 +4524,17 @@
       ]
     },
     "0096": {
-      "reviewed": "sha256:4608484b8ec8a2d50d61d2ea43b16dcd827ee1da4411ef968f5c84afefc93b67",
+      "reviewed": "sha256:8c71d93661899d860b0029b4ac9868c8cc25b67b5bd6f29a1eddf48447a9978a",
       "limitations": [
         {
           "area": "runtime",
-          "says": "A QR-bill's text read from data with a tab, a line ending, a byte-order mark or any white space but a space and a no-break space at either edge is refused by the render, naming the character's position, where before 0096 that character was dropped unseen; a host whose values carry such characters cleans them before it hands them over.",
+          "says": "A QR-bill's text read from data that begins or ends with a byte-order mark, an ideographic space, a line tabulation, a form feed or any white space but a space, a no-break space, a tab, a carriage return and a line feed is refused by the render, naming the character's position, where before 0096 the engine's trim() dropped it unseen; a host whose values carry such characters cleans them before it hands them over.",
           "heldBy": "packages/report-runtime/src/lower-payment-part.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "An EPC QR code's text read from data that ends with a line ending or a tab, as a form's field of several lines may end it, is refused by the render, as it was before 0096: the EPC trims nothing, and a line ending separates its elements, so only a QR-bill's text drops them.",
+          "heldBy": "packages/report-spec/src/epc-payload.test.ts"
         },
         {
           "area": "editing",
@@ -4543,7 +4548,7 @@
         },
         {
           "area": "format",
-          "says": "The spaces and no-break spaces around a QR-bill's literal text are dropped from its code and its slip and bounded only as any run's text is, by MAX_TEXT_LENGTH, so a text may hold blanks a builder's field shows and no code prints.",
+          "says": "The spaces, no-break spaces, tabs and line endings around a QR-bill's literal text are dropped from its code and its slip and bounded only as any run's text is, by MAX_TEXT_LENGTH, so a text may hold blanks a builder's field shows and no code prints.",
           "heldBy": "packages/report-spec/src/qr-bill.test.ts"
         }
       ]

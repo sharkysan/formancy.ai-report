@@ -32,16 +32,21 @@ now: a session does not open it, and Report's server does not save it,
 until they are shortened. `EPC_TEXT_FIELDS` gives the name, the text
 and the information that rule beside their `check`, as `atLeast`.
 
-Around a QR-bill's text, the validator and the runtime drop a space and
-a no-break space, the blanks SIX allows, and nothing else, where they
-dropped what the engine's `trim()` calls white space. What you notice:
-a value read from data with a tab, a line ending or a byte-order mark
-before or after it is refused by the render, naming the character's
-position, where it printed with that character dropped; your
-application cleans such values before it hands them over. Which
-characters were dropped depended on the Unicode version of the engine
-that ran the rule, the editor's or the render's, and SIX allows none of
-them in a bill.
+Around a QR-bill's text, the validator and the runtime drop a space, a
+no-break space, a tab, a carriage return and a line feed, by one list
+that is the same in a browser and in Node, and nothing else, where they
+dropped what the engine's `trim()` calls white space, which followed the
+Unicode version of the engine that ran the rule, the editor's or the
+render's. A value a form's field of several lines or a spreadsheet's
+cell ends with a line's ending or a tab prints as it did. What you
+notice: a value read from data with a byte-order mark, an ideographic
+space, a line tabulation, a form feed or other white space before or
+after it is refused by the render, naming the character's position,
+where it printed with that character dropped; your application cleans
+such values before it hands them over. SIX allows none of them in a
+bill. An EPC QR code's text is not trimmed, as before: the EPC makes a
+line's ending the separator of its elements, so a value that ends with
+one is still refused there.
 
 **A person describes a change to a report in words, a model proposes it
 as report-core commands, and either builder shows each step for review

@@ -257,19 +257,28 @@ function allowed(codePoint: number): boolean {
 }
 
 /**
- * Whether a character is a blank SIX never sends around a text: "it is
- * not permitted to fill in the elements with blanks" (IG 4.1.3), and a
- * blank in its words is a space (IG 3.5.3, "a blank (space)"). Of the
- * characters it allows, a space and a no-break space print as nothing,
- * and those two are the blanks. `trim()`'s are the engine's, every white
- * space of the Unicode version it implements -- a tab, a line break,
- * U+3000, U+FEFF among them, none of which SIX allows -- so the editor's
- * engine and the render's could drop different ones, unseen; named here,
- * every other one is refused by its position, as any character SIX does
- * not allow.
+ * Whether a character is a blank the bill drops around a text, by one list
+ * that is the same in every engine. SIX does not permit filling an element
+ * with blanks (IG 4.1.3), and a blank in its words is a space (IG 3.5.3, "a
+ * blank (space)"), so what stands around a text is not in the code:
+ *
+ * - U+0020, the space, and U+00A0, the no-break space: of the characters
+ *   SIX allows (IG 4.1.1), the two that print as nothing.
+ * - U+0009, the tab, and U+000D and U+000A, a line's ending: what a form's
+ *   text field of several lines and a spreadsheet's cell leave at a
+ *   value's ends, which printed before 0096 and print as nothing there.
+ *   SIX allows none of them, so inside a text each is refused by its
+ *   position, as before.
+ *
+ * Any other character around a text -- a line tabulation, a form feed,
+ * U+FEFF, U+3000, U+2028 -- is refused by its position, as any character
+ * SIX does not allow. `trim()` drops what its engine calls white space, by
+ * the Unicode version it implements, so the editor's engine and the
+ * render's could drop different characters, unseen (0096, decided by the
+ * owner on 17 December 2026).
  */
 function blank(unit: number): boolean {
-  return unit === 0x20 || unit === 0xa0
+  return unit === 0x20 || unit === 0xa0 || unit === 0x09 || unit === 0x0d || unit === 0x0a
 }
 
 /** A text of the bill as the code holds it, without the blanks around it, and how many UTF-16 units stood before it. */

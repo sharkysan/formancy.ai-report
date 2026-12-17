@@ -204,6 +204,20 @@ describe('a literal text on the bill', () => {
     ).toEqual([])
   })
 
+  // Text pasted from a form's field of several lines or a spreadsheet's
+  // cell keeps the tab or the line's ending at its ends, which prints as
+  // nothing there: it is dropped, as the runtime drops it from a value,
+  // so the editor takes what a render prints. Any other white space
+  // there, and a line's ending inside a text, are refused as characters
+  // SIX does not allow.
+  test('takes a text begun with a tab or ended by a line break, as the code holds it without them', () => {
+    expect(refusals(bill({ '/message': literal('\tOrder of 15.10.2020\r\n'), '/creditor/street': literal('\tMusterstrasse\n') }))).toEqual([])
+    expect(refusals(bill({ '/message': literal('Order 4711\ufeff'), '/creditor/street': literal('\u3000Musterstrasse') })).sort()).toEqual([
+      `invalid-qr-bill ${PART}/creditor/street`,
+      `invalid-qr-bill ${PART}/message`,
+    ])
+  })
+
   // The message says what the rule is and which field broke it, and never
   // quotes the text: an IBAN, a name or a town may be a person's.
   test('is refused naming the field and the rule, never the text', () => {

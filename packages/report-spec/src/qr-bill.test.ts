@@ -206,24 +206,43 @@ describe('a text on the bill', () => {
   })
 
   // SIX forbids filling an element with blanks (IG 4.1.3), and a blank in
-  // its words is a space (IG 3.5.3, "a blank (space)"): of the characters
-  // it allows (IG 4.1.1), a space and a no-break space print as nothing.
-  // Those two are dropped around a text, and its length is counted without
-  // them, as the code holds it. Nothing else is dropped: `trim()` would
-  // drop the engine's every white space besides -- a tab, a line break,
-  // U+3000, U+FEFF -- none of which SIX allows, from what a person wrote
-  // or the data gave, unseen, and by the Unicode version of whichever
-  // engine ran it, the editor's or the render's.
-  test('drops a space and a no-break space around it, and refuses any other white space there by its position', () => {
+  // its words is a space (IG 3.5.3, "a blank (space)"). Around a text, one
+  // list is dropped, the same in every engine: a space and a no-break
+  // space, the two characters SIX allows (IG 4.1.1) that print as nothing,
+  // and a tab, a carriage return and a line feed, which a form's text field
+  // and a spreadsheet's cell leave at a value's ends; its length is counted
+  // without them, as the code holds it. Nothing else is dropped: `trim()`
+  // would drop the engine's every white space besides -- U+3000, U+FEFF,
+  // U+2028 -- by the Unicode version of whichever engine ran it, the
+  // editor's or the render's, and so characters SIX does not allow,
+  // unseen. Inside a text, a tab or a line's ending is refused, as before.
+  test('drops a space, a no-break space, a tab and a line’s ending around it, and refuses any other white space there by its position', () => {
     expect(accepted(checkQrBillText('\u00a0 Rue du Lac \u00a0', QR_BILL_ADDRESS_RULES.street))).toBe('Rue du Lac')
-    expect(accepted(checkQrBillText(`  ${'a'.repeat(140)}\u00a0 `, QR_BILL_MESSAGE_RULE))).toBe('a'.repeat(140))
-    expect(broken(checkQrBillText('\u00a0'.repeat(3), QR_BILL_ADDRESS_RULES.town))).toBe('is empty, and a QR-bill needs it')
+    expect(accepted(checkQrBillText('\tRue du Lac\r\n', QR_BILL_ADDRESS_RULES.street))).toBe('Rue du Lac')
+    expect(accepted(checkQrBillText(`\n\t ${'a'.repeat(140)}\u00a0\r\n`, QR_BILL_MESSAGE_RULE))).toBe('a'.repeat(140))
+    expect(broken(checkQrBillText('\u00a0\t\r\n', QR_BILL_ADDRESS_RULES.town))).toBe('is empty, and a QR-bill needs it')
     const outside = 'is not written in the characters SIX allows (IG 4.1.1): character'
-    for (const blank of ['\t', '\n', '\v', '\f', '\r', '\u1680', '\u2000', '\u200a', '\u2028', '\u2029', '\u202f', '\u205f', '\u3000', '\ufeff']) {
+    expect(broken(checkQrBillText('Rue du\tLac', QR_BILL_ADDRESS_RULES.street))).toBe(`${outside} 7 is outside them`)
+    expect(broken(checkQrBillText('Rue du Lac\r\n2', QR_BILL_ADDRESS_RULES.street))).toBe(`${outside} 11 is outside them`)
+    expect(broken(checkQrBillText('\t\u3000Rue du Lac', QR_BILL_ADDRESS_RULES.street))).toBe(`${outside} 2 is outside them`)
+    for (const blank of ['\v', '\f', '\u0085', '\u1680', '\u2000', '\u200a', '\u2028', '\u2029', '\u202f', '\u205f', '\u3000', '\ufeff']) {
       const named = `U+${(blank.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, '0')}`
       expect(broken(checkQrBillText(`${blank}Rue du Lac`, QR_BILL_ADDRESS_RULES.street)), named).toBe(`${outside} 1 is outside them`)
       expect(broken(checkQrBillText(` Rue du Lac${blank}`, QR_BILL_ADDRESS_RULES.street)), named).toBe(`${outside} 12 is outside them`)
     }
+  })
+
+  // The list is held whole, so that no character joins it or leaves it
+  // unseen: of every UTF-16 unit standing before a text, exactly those
+  // five are dropped, and every other is kept as its first character or
+  // refused by its position.
+  test('drops those five around a text and no other character', () => {
+    const dropped: number[] = []
+    for (let unit = 0; unit <= 0xffff; unit += 1) {
+      const outcome = checkQrBillText(`${String.fromCharCode(unit)}a`, QR_BILL_MESSAGE_RULE)
+      if (outcome.ok && outcome.value === 'a') dropped.push(unit)
+    }
+    expect(dropped).toEqual([0x09, 0x0a, 0x0d, 0x20, 0xa0])
   })
 
   // A text that reads data holds at least what its literal runs write
@@ -244,6 +263,7 @@ describe('a text on the bill', () => {
     expect(accepted(checkQrBillTextAtLeast('/10/10201409', QR_BILL_BILLING_RULE))).toBe('/10/10201409')
     expect(accepted(checkQrBillTextAtLeast('C', QR_BILL_ADDRESS_RULES.country))).toBe('C')
     expect(accepted(checkQrBillTextAtLeast('  ', QR_BILL_ADDRESS_RULES.name))).toBe('')
+    expect(accepted(checkQrBillTextAtLeast(`\t${'a'.repeat(140)}\r\n`, QR_BILL_MESSAGE_RULE))).toBe('a'.repeat(140))
   })
 
   // The text a literal's runs make and the same runs beside a value that
@@ -251,7 +271,15 @@ describe('a text on the bill', () => {
   // alike: were they counted apart, adding a run that reads data would
   // let a text through that the validator refused, or refuse one it took.
   test('is measured at least as it is measured whole', () => {
-    const texts = ['a'.repeat(140), `  ${'a'.repeat(140)}  `, `\u00a0${'a'.repeat(140)}`, 'a'.repeat(141), ` ${'a'.repeat(70)} ${'b'.repeat(70)} `, '']
+    const texts = [
+      'a'.repeat(140),
+      `  ${'a'.repeat(140)}  `,
+      `\u00a0${'a'.repeat(140)}`,
+      `\t${'a'.repeat(140)}\r\n`,
+      'a'.repeat(141),
+      ` ${'a'.repeat(70)} ${'b'.repeat(70)} `,
+      '',
+    ]
     for (const text of texts) {
       const whole = checkQrBillText(text, QR_BILL_MESSAGE_RULE)
       const least = checkQrBillTextAtLeast(text, QR_BILL_MESSAGE_RULE)

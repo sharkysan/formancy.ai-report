@@ -566,21 +566,30 @@ describe('a bill read from data', () => {
     ])
   })
 
-  // SIX never sends blanks around a value (IG 4.1.3), and its blanks are a
-  // space and a no-break space. A line ending, a tab or a byte-order mark
-  // that a system leaves on a value is a character SIX does not allow: it
-  // is refused by its position, as the validator refuses it in a literal,
-  // never dropped from the bill unseen.
-  test('drops only a space and a no-break space around a value, and refuses other white space there by its position', () => {
+  // SIX never sends blanks around a value (IG 4.1.3). One list is dropped
+  // there, the same in every engine: a space, a no-break space, a tab, a
+  // carriage return and a line feed, the last three what a form's text
+  // field of several lines and a spreadsheet's cell leave at a value's
+  // ends, which print as nothing there. Any other white space a system
+  // leaves on a value -- a byte-order mark, an ideographic space -- is a
+  // character SIX does not allow: it is refused by its position, as the
+  // validator refuses it in a literal, never dropped from the bill unseen;
+  // and so is a line's ending inside a value.
+  test('drops a space, a no-break space, a tab and a line’s ending around a value, and refuses other white space there by its position', () => {
     const said = (town: string): readonly string[] => {
       const outcome = resolveReport(invoice(FROM_DATA), data({ ...EXAMPLE_2, town }), FINAL)
       return outcome.ok ? [] : outcome.errors.map(({ message }) => message)
     }
     const outside = "the debtor's town is not written in the characters SIX allows (IG 4.1.1): character"
-    expect(said('Seldwyla\r\n')).toEqual([`${outside} 9 is outside them`])
-    expect(said('\tSeldwyla')).toEqual([`${outside} 1 is outside them`])
     expect(said(' \ufeffSeldwyla')).toEqual([`${outside} 2 is outside them`])
-    expect(bill(invoice(FROM_DATA), data({ ...EXAMPLE_2, town: '\u00a0Seldwyla ' })).debtor).toEqual(['Simon Muster', 'Musterstrasse 1', '8000 Seldwyla'])
+    expect(said('Seldwyla\u3000')).toEqual([`${outside} 9 is outside them`])
+    expect(said('Seldwyla\r\nNord')).toEqual([`${outside} 9 is outside them`])
+    for (const town of ['\u00a0Seldwyla ', 'Seldwyla\r\n', '\tSeldwyla', ' Seldwyla\n'])
+      expect(bill(invoice(FROM_DATA), data({ ...EXAMPLE_2, town })).debtor, JSON.stringify(town)).toEqual(['Simon Muster', 'Musterstrasse 1', '8000 Seldwyla'])
+    // A message from a form's field of several lines, its last line ended: the code and the slip hold its text.
+    const part = bill(invoice(FROM_DATA), data({ ...EXAMPLE_2, message: 'Order from 15.10.2020\r\n' }))
+    expect(part.payload.split('\n')).toEqual(EXAMPLES[1]?.lines)
+    expect(part.additionalInformation[0]).toBe('Order from 15.10.2020')
   })
 })
 
@@ -637,6 +646,8 @@ describe('a text of the bill that reads data, before its data and after', () => 
       ['a message past it', { message: runs('a'.repeat(141), message) }],
       ['a message past it, its value inside', { message: runs('a'.repeat(70), message, ' ', 'b'.repeat(70)) }],
       ['a message at its length in blanks', { message: runs(' '.repeat(200), message, `${'a'.repeat(140)}\u00a0 `) }],
+      ['a message at its length, begun with a tab', { message: runs(`\t${'a'.repeat(140)}`, message) }],
+      ['a message at its length, ended by a line break', { message: runs(message, `${'a'.repeat(140)}\r\n`) }],
       ['a message and billing information past what they share', { message: runs(message, 'a'.repeat(91)), billing: text(EXAMPLE_2.billing) }],
       ['a message and billing information within it', { message: runs(message, 'a'.repeat(90)), billing: text(EXAMPLE_2.billing) }],
       ["a debtor's name past its length", { name: runs('x'.repeat(71), header('name')) }],

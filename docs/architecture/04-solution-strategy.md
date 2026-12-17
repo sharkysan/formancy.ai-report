@@ -62,8 +62,9 @@ would anybody find out?" ([`CLAUDE.md`](../../CLAUDE.md)). So:
   to a text that reads data, the validator applies the length its literal
   runs alone already hold, which no value can shorten
   (`checkQrBillTextAtLeast`, `checkEpcTextAtLeast`), measured as the whole
-  text is, a QR-bill's without the space and the no-break space SIX allows
-  around it and nothing else
+  text is, a QR-bill's without the five characters one list drops around
+  it in every engine -- a space, a no-break space, a tab, a carriage return
+  and a line feed -- and nothing else
   ([0096](../decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md));
   they live in the format package because it is the one both can call. What
   the two codes share is written once, in `payment-reference.ts`: an IBAN's

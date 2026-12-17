@@ -415,8 +415,10 @@ editor and a render cannot read SIX differently. A preview whose bill
 breaks a rule is refused too, because a code that scans as a bill no bank
 pays has no drawing worth showing
 ([0022](../decisions/0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md)).
-Around a text, both drop a space and a no-break space, SIX's blanks, and
-nothing else. A text that reads data is held where it is written to the
+Around a text, both drop a space, a no-break space, a tab, a carriage
+return and a line feed, by one list in every engine, and nothing else: a
+form's field that ends its value with a line's ending prints, and a
+byte-order mark there is refused by its position. A text that reads data is held where it is written to the
 length its literal runs alone already hold, by `checkQrBillTextAtLeast`,
 which measures them as `checkQrBillText` measures a whole text, so a
 template no data could print is refused when it is saved, on its field;

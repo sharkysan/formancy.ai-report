@@ -223,9 +223,11 @@ QR-bill, version 2.3, and version 2.4's QR-IBAN and QR reference for CHF
 only. The validator applies them to a text no data can change, and to a
 text that reads data the length its literal runs already hold, measured
 as the whole text is; the runtime applies the same functions to what the
-data resolves a text to. Around a text, a space and a no-break space, SIX's
-blanks, are dropped, and any other white space there is refused by its
-position. A rule broken is said without the value. `qrBillPageBreak` is the page's rule:
+data resolves a text to. Around a text, a space, a no-break space, a tab,
+a carriage return and a line feed are dropped, by one list in every
+engine -- the two blanks SIX allows, and what a form's field or a
+spreadsheet's cell leaves at a value's ends -- and any other white space
+there is refused by its position. A rule broken is said without the value. `qrBillPageBreak` is the page's rule:
 the validator passes the page alone, and the renderer, which reaches it
 through the runtime, adds the page header's height and the instruction to
 separate above the slip, so a header that reaches into the slip is
