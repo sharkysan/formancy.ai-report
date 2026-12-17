@@ -289,13 +289,10 @@ describe('a problem a typo makes', () => {
     expect(fixRefusal(invoice, problem)).toEqual({ reason: 'not-offered', group: 'payment' })
   })
 
-  // A description past a report's longest literal is refused as the
-  // change refuses a person's: no report-core sentence is that long
-  // today, and the bound holds the one that would be.
   // The hint is sent as written, and every hint @formancy/expressions
   // 0.13.0 and report-core give is a fixed sentence or quotes the
   // expression, which the place rule holds: a hint a later release words
-  // otherwise, naming what the expression does not hold, would leave
+  // otherwise, naming an account the expression does not hold, would go
   // unread were the hint not read alone. Faked, as no hint holds one today.
   test('whose compiler hint holds an account is not offered a fix', () => {
     const { report, problem } = broken(quotation, writing(quotation, placesOf(quotation)[0] as Place, 'header.contact != null &&'))
@@ -303,6 +300,9 @@ describe('a problem a typo makes', () => {
     expect(fixRefusal(report, { ...problem, hint: `IBAN ${IBANS.paragraph}` })).toEqual({ reason: 'account' })
   })
 
+  // A description past a report's longest literal is refused as the
+  // change refuses a person's: no report-core sentence is that long
+  // today, and the bound holds the one that would be.
   test('whose description is past MAX_TEXT_LENGTH is refused as the change refuses it', () => {
     const { report, problem } = broken(quotation, writing(quotation, placesOf(quotation)[0] as Place, 'header.contact != null &&'))
     const long = { ...problem, message: 'x'.repeat(MAX_TEXT_LENGTH) }
