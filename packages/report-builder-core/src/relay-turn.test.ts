@@ -10,9 +10,9 @@
  * refused; the chat the host names; and the turn drawn only under its
  * run's language. The relay is report-ai's, the one the Studio gives.
  */
-import { askForChange, createRelay, translateMissing } from '@formancy/report-ai'
+import { askForChange, createRelay, fixDescription, translateMissing } from '@formancy/report-ai'
 import type { AskModel, AskOptions, ChangeSelection, RequestKind } from '@formancy/report-ai'
-import { inPaymentPart, missingWords } from '@formancy/report-core'
+import { diagnose, inPaymentPart, missingWords } from '@formancy/report-core'
 import { accountsIn, accountText, reportWords } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, expectTypeOf, test, vi } from 'vitest'
@@ -250,11 +250,11 @@ async function changeAsked(report: ReportDefinition, description: string, select
  * the change's part shows a person to carry.
  */
 const PINNED_CHANGE: { readonly [L in EditorLocale]: string } = {
-  en: 'The builder sends the request nowhere. Besides what the model is told about the format and the commands it may use, the request carries the change you describe, in your words; anything you selected; the report’s layout: its components and columns with their words, expressions and conditions, its styles, page and totals, and its fields, parameters and images by name and type, with each field’s and parameter’s label; and the languages it is written in, and whether it carries a payment part or an e-invoice, and of which kind. Each of those words in which it finds a bank account is replaced by a marker. It carries none of the report’s data, no parameter’s default value, no word of its translations, and nothing its payment part, its e-invoice or a QR code holds. What you copy goes on your clipboard, and pasting it into a chat gives it to that service under your own account.',
+  en: 'The builder sends the request nowhere. Besides what the model is told about the format and the commands it may use, the request carries the change you describe, in your words, or, for a problem you ask a model to fix, the problem as the builder says it and where it stands, as the box shows them; anything you selected; the report’s layout: its components and columns with their words, expressions and conditions, its styles, page and totals, and its fields, parameters and images by name and type, with each field’s and parameter’s label; and the languages it is written in, and whether it carries a payment part or an e-invoice, and of which kind. Each of those words in which it finds a bank account is replaced by a marker. It carries none of the report’s data, no parameter’s default value, no word of its translations, and nothing its payment part, its e-invoice or a QR code holds. What you copy goes on your clipboard, and pasting it into a chat gives it to that service under your own account.',
   'de-CH':
-    'Der Builder sendet die Anfrage nirgendwohin. Ausser dem, was dem Modell über das Format und die Befehle gesagt wird, die es verwenden darf, enthält die Anfrage die Änderung, die Sie beschreiben, in Ihren Worten; was Sie ausgewählt haben, falls etwas; den Aufbau des Berichts: seine Komponenten und Spalten mit ihren Wörtern, Ausdrücken und Bedingungen, seine Stile, Seite und Summen, und seine Felder, Parameter und Bilder mit Name und Typ, jedes Feld und jeder Parameter mit seiner Bezeichnung; und die Sprachen, in denen er geschrieben ist, und ob er einen Zahlteil oder eine E-Rechnung enthält, und welcher Art. Jedes dieser Wörter, in dem sie ein Bankkonto findet, wird durch eine Markierung ersetzt. Sie enthält keine Daten des Berichts, keinen Standardwert eines Parameters, kein Wort seiner Übersetzungen und nichts von dem, was sein Zahlteil, seine E-Rechnung oder ein QR-Code enthält. Was Sie kopieren, landet in Ihrer Zwischenablage; fügen Sie es in einen Chat ein, geben Sie es diesem Dienst unter Ihrem eigenen Konto.',
+    'Der Builder sendet die Anfrage nirgendwohin. Ausser dem, was dem Modell über das Format und die Befehle gesagt wird, die es verwenden darf, enthält die Anfrage die Änderung, die Sie beschreiben, in Ihren Worten, oder, für ein Problem, das Sie ein Modell beheben lassen, das Problem, wie der Builder es sagt, und wo es steht, wie das Feld beides zeigt; was Sie ausgewählt haben, falls etwas; den Aufbau des Berichts: seine Komponenten und Spalten mit ihren Wörtern, Ausdrücken und Bedingungen, seine Stile, Seite und Summen, und seine Felder, Parameter und Bilder mit Name und Typ, jedes Feld und jeder Parameter mit seiner Bezeichnung; und die Sprachen, in denen er geschrieben ist, und ob er einen Zahlteil oder eine E-Rechnung enthält, und welcher Art. Jedes dieser Wörter, in dem sie ein Bankkonto findet, wird durch eine Markierung ersetzt. Sie enthält keine Daten des Berichts, keinen Standardwert eines Parameters, kein Wort seiner Übersetzungen und nichts von dem, was sein Zahlteil, seine E-Rechnung oder ein QR-Code enthält. Was Sie kopieren, landet in Ihrer Zwischenablage; fügen Sie es in einen Chat ein, geben Sie es diesem Dienst unter Ihrem eigenen Konto.',
   'fr-CH':
-    'Le builder n’envoie la demande nulle part. Outre ce que le modèle apprend du format et des commandes qu’il peut utiliser, la demande contient la modification que vous décrivez, dans vos mots ; ce que vous avez sélectionné, le cas échéant ; la mise en page du rapport : ses composants et ses colonnes avec leurs mots, leurs expressions et leurs conditions, ses styles, sa page et ses totaux, et ses champs, ses paramètres et ses images par nom et type, avec le libellé de chaque champ et de chaque paramètre ; et les langues dans lesquelles il est écrit, et s’il contient une section paiement ou une facture électronique, et de quel type. Chacun de ces mots dans lequel elle trouve un compte bancaire est remplacé par une marque. Elle ne contient aucune donnée du rapport, aucune valeur par défaut d’un paramètre, aucun mot de ses traductions, et rien de ce que contiennent sa section paiement, sa facture électronique ou un QR code. Ce que vous copiez va dans votre presse-papiers ; le coller dans une conversation le confie à ce service, sous votre propre compte.',
+    'Le builder n’envoie la demande nulle part. Outre ce que le modèle apprend du format et des commandes qu’il peut utiliser, la demande contient la modification que vous décrivez, dans vos mots, ou, pour un problème que vous faites corriger par un modèle, le problème tel que le builder le formule et l’endroit où il se trouve, tels que la zone les affiche ; ce que vous avez sélectionné, le cas échéant ; la mise en page du rapport : ses composants et ses colonnes avec leurs mots, leurs expressions et leurs conditions, ses styles, sa page et ses totaux, et ses champs, ses paramètres et ses images par nom et type, avec le libellé de chaque champ et de chaque paramètre ; et les langues dans lesquelles il est écrit, et s’il contient une section paiement ou une facture électronique, et de quel type. Chacun de ces mots dans lequel elle trouve un compte bancaire est remplacé par une marque. Elle ne contient aucune donnée du rapport, aucune valeur par défaut d’un paramètre, aucun mot de ses traductions, et rien de ce que contiennent sa section paiement, sa facture électronique ou un QR code. Ce que vous copiez va dans votre presse-papiers ; le coller dans une conversation le confie à ce service, sous votre propre compte.',
 }
 
 describe('what the relay says leaves with a change', () => {
@@ -315,6 +315,39 @@ describe('what the relay says leaves with a change', () => {
       for (const text of held) expect(told.has(text), `${report.id}: ${text}`).toBe(false)
     }
     expect(textRuns(changeClaimsReport().regions.body.filter(({ kind }) => kind === 'qrCode'))).toContain('Zahlbar an Filiale Hinterhof')
+  })
+
+  // "Or, for a problem you ask a model to fix, the problem as the builder
+  // says it and where it stands, as the box shows them" (0097): a fix's
+  // request is the change's, its words the box's -- report-ai's
+  // description of the problem -- and what it selects the problem's
+  // subject; the rest of the claims hold of it as of any change, its
+  // data, its defaults and its translations told nothing of.
+  test('carries, for a fix, the problem as the builder says it and where it stands, as the box shows them', async () => {
+    const claims = changeClaimsReport()
+    const report = {
+      ...claims,
+      regions: {
+        ...claims.regions,
+        body: claims.regions.body.map((component) =>
+          component.id === 'greeting' ? { ...component, visibleWhen: { cel: 'params.branch != "" &&' } } : component,
+        ),
+      },
+    }
+    const problem = diagnose(report).find(({ componentId }) => componentId === 'greeting')
+    if (problem === undefined) throw new Error('the condition gave no problem')
+    const relay = createRelay<RequestKind>()
+    const editor = createReportEditor(sessionOver(report), { model: { relay } })
+    const entry = editor.state().diagnostics.find(({ message, target }) => message === problem.message && target !== null && 'id' in target)
+    void editor.askFix(entry?.key ?? '')
+    await vi.waitFor(() => expect(editor.state().change?.relay).not.toBeNull())
+    const prompt = relay.waiting()?.prompt
+    const user = JSON.parse(prompt?.user ?? '{}') as { readonly change?: string; readonly selected?: ChangeSelection }
+    expect([user.change, user.selected]).toEqual([fixDescription(problem), { component: 'greeting' }])
+    expect(editor.state().change?.description.value).toBe(user.change)
+    const told = stringsIn(JSON.parse(prompt?.user ?? '{}'))
+    for (const never of ['Filiale Unverwechselbar', 'Remarque']) expect(told.has(never), never).toBe(false)
+    expect(accountText(prompt?.user ?? '')).not.toContain(accountsIn(ACCOUNT)[0])
   })
 
   for (const locale of EDITOR_LOCALES) {

@@ -36,7 +36,10 @@
  * subject where it has one and which is described by why it was refused,
  * Accept all, Apply and Review again -- and Discard; the keyboard going,
  * once the button it stood on there is gone, to Apply, else an Ask that
- * asks, else the box. After each step the driver waits for the scenario's
+ * asks, else the box. Beside each problem report-ai offers a fix for, its
+ * Fix (0097), described by the problem's sentence, which calls `askFix`
+ * and leaves the keyboard on the change's Ask once a run started, on Fix
+ * where it was refused. After each step the driver waits for the scenario's
  * model, as a framework's runner does (0086). Where the model is a relay,
  * its turn inside the part whose run waits on it: a
  * region named by its heading, the request box, Copy -- pressed, the
@@ -59,7 +62,7 @@ import { describe, expect, test } from 'vitest'
 import { createReportEditor } from './editor.js'
 import type { ReportEditor } from './editor.js'
 import { actionForKey } from './keys.js'
-import type { EditorState, HideablePanel, OutlineNode, Selection } from './model.js'
+import type { DiagnosticEntry, EditorState, HideablePanel, OutlineNode, Selection } from './model.js'
 import type { ChangeState } from './model-change.js'
 import type { TranslationRelay, TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
@@ -209,6 +212,9 @@ function changeButtons(state: EditorState): PartButton[] {
   if (part.discard !== null) found.push({ part: 'change', slot: 'discard', name: part.discard.label, action: { type: 'discardChange' } })
   return found
 }
+
+/** The problems that have a Fix, while the problems pane shows them (0097). */
+const fixesOf = (state: EditorState): DiagnosticEntry[] => (shown(state, 'diagnostics') ? state.diagnostics.filter((entry) => entry.fix !== null) : [])
 
 /** What selecting `target` dispatches: a component or a column, or nothing, the report's own, for the title. */
 const selectOf = (target: Selection | null): EditorAction => (target === null ? { type: 'select', id: null } : { type: 'select', ...target })
@@ -570,6 +576,8 @@ class Driver {
       void (part.part === 'change' ? this.editor.askChange() : this.editor.askTranslation())
       return undefined
     }
+    const fixing = fixesOf(this.state).find((entry) => entry.fix?.label === query.name)
+    if (fixing !== undefined) return void this.fix(fixing)
     const shown = buttons(this.t, this.state)
     if (!shown.has(query.name))
       throw new Error(`no button ${query.name} among ${[...shown.keys(), ...partButtons(this.state).map((button) => button.name)].join(' | ')}`)
@@ -591,6 +599,21 @@ class Driver {
     else if (fromGroup !== undefined) this.afterGroupButton(fromGroup, outcome)
     else this.focused = { role: 'button', name: query.name }
     return outcome
+  }
+
+  /**
+   * A problem's Fix pressed (0097): `askFix`, which takes time and is no
+   * action. A run started takes the keyboard where 0095's Ask leaves it,
+   * on Ask, in the part the Fix showed, a turn arriving taking it on to
+   * Copy; a Fix refused leaves it on the Fix, the live region saying why.
+   */
+  private fix(entry: DiagnosticEntry): void {
+    const waited = this.state.change?.busy === true
+    void this.editor.askFix(entry.key)
+    const after = this.editor.state()
+    const ask = partButtons(after).find((button) => button.part === 'change' && button.slot === 'ask')
+    if (!waited && after.change?.busy === true && ask !== undefined) this.onPartButton(ask)
+    else this.focused = { role: 'button', name: entry.fix?.label ?? '' }
   }
 
   /**
@@ -644,6 +667,9 @@ class Driver {
     // A change's row's toggle, by why it was refused (0095).
     const row = query.role === 'button' ? changeButtons(this.state).find((button) => button.name === query.name && button.refused !== undefined) : undefined
     if (row !== undefined) return row.refused ?? ''
+    // A problem's Fix, by the problem's sentence, as its entry's own button is (0097).
+    const fixing = query.role === 'button' ? fixesOf(this.state).find((entry) => entry.fix?.label === query.name) : undefined
+    if (fixing !== undefined) return fixing.message
     if (query.role !== 'img') {
       const { error, note } = this.field(query)
       return [error, note].filter((said) => said !== undefined).join(' ')
@@ -733,6 +759,7 @@ class Driver {
         return (
           (buttons(this.t, state).has(query.name) && (query.pressed === undefined || pressedOf(state, query.name) === query.pressed)) ||
           partButtons(state).some((button) => button.name === query.name && (query.pressed === undefined || button.pressed === query.pressed)) ||
+          (query.pressed === undefined && fixesOf(state).some((entry) => entry.fix?.label === query.name)) ||
           this.hostControl(query.name)
         )
       case 'status':

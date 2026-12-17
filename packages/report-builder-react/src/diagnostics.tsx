@@ -5,6 +5,13 @@
  * one about the report as a whole selects nothing, which shows the report's
  * own properties.
  *
+ * Beside a problem a model may be asked to fix, its Fix (0097): a button
+ * showing the state's word, named for the problem as its entry is ("Ask a
+ * model to fix: Error: Introduction"), so that two Fixes are told apart
+ * and a voice that says what it reads presses it, described by the same
+ * sentence, and `aria-disabled` while a model's run waits or its review is
+ * held, still pressed through, so the editor says why.
+ *
  * Each entry is keyed by what it is (`DiagnosticEntry.key`), never by its
  * place in the list: a problem listed before the one the keyboard is on
  * leaves that one's button, and the keyboard, where they were.
@@ -18,9 +25,10 @@ export interface DiagnosticsProps {
   readonly ids: string
   readonly list: Ref<HTMLUListElement>
   readonly follow: (entry: DiagnosticEntry) => void
+  readonly fix: (entry: DiagnosticEntry) => void
 }
 
-export function Diagnostics({ state, t, ids, list, follow }: DiagnosticsProps): ReactElement {
+export function Diagnostics({ state, t, ids, list, follow, fix }: DiagnosticsProps): ReactElement {
   return (
     <>
       {/* Not a tab stop: the problems pane's button moves focus here, to say
@@ -33,6 +41,18 @@ export function Diagnostics({ state, t, ids, list, follow }: DiagnosticsProps): 
               <button type="button" aria-describedby={message} onClick={() => follow(entry)}>
                 {entry.label}
               </button>
+              {entry.fix === null ? null : (
+                <button
+                  type="button"
+                  data-report-part="diagnostic-fix"
+                  aria-label={entry.fix.label}
+                  aria-describedby={message}
+                  aria-disabled={entry.fix.available ? undefined : true}
+                  onClick={() => fix(entry)}
+                >
+                  {entry.fix.text}
+                </button>
+              )}
               <div id={message}>{entry.message}</div>
             </li>
           )

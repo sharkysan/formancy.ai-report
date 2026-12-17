@@ -49,6 +49,7 @@ import type { FieldError } from './properties.js'
 import { selected } from './selection.js'
 import type { EditorLocale, EditorText } from './text.js'
 import { formatZoom } from './text.js'
+import type { FixOffers } from './change-fix.js'
 import type { HeldChange } from './change-review.js'
 import type { HeldRelay } from './relay-turn.js'
 import type { HeldTranslation } from './translation-review.js'
@@ -111,7 +112,7 @@ function partOf(diagnostic: Diagnostic): ReportLevelPart | undefined {
 }
 
 /** What a diagnostic is about, to select: a component, a column, a part of the report's own level, or the report. */
-function targetOf(diagnostic: Diagnostic): Selection | null {
+export function targetOf(diagnostic: Diagnostic): Selection | null {
   const { componentId, columnId } = diagnostic
   const part = partOf(diagnostic)
   if (part !== undefined) return { part }
@@ -243,24 +244,30 @@ export function diagnosticKeys(diagnostics: readonly Diagnostic[]): string[] {
   })
 }
 
-/** The problems, each linked to what it is about, and one about a language a translation declares named by it (0063). */
-function diagnosticEntries(derived: Derived, t: EditorText, locale: EditorLocale): DiagnosticEntry[] {
+/**
+ * The problems, each linked to what it is about, one about a language a
+ * translation declares named by it (0063), and each `fixes` offers a fix
+ * given its Fix, named by the entry's own name (0097).
+ */
+function diagnosticEntries(derived: Derived, t: EditorText, locale: EditorLocale, fixes: FixOffers | null): DiagnosticEntry[] {
   const keys = diagnosticKeys(derived.diagnostics)
   return derived.diagnostics.map((diagnostic, at) => {
     const target = targetOf(diagnostic)
     const where = target === null ? t('problem.report') : (derived.labels.get(selectionKey(target)) ?? selectionKey(target))
     const severity = t(`severity.${diagnostic.severity}`)
     const { language } = diagnostic
+    const label =
+      language === undefined ? t('problem.item', { severity, where }) : t('problem.itemIn', { severity, where, language: languageName(language, locale) })
     return {
       key: keys[at] as string,
       severity: diagnostic.severity,
       code: diagnostic.code,
       message: diagnostic.message,
       where,
-      label:
-        language === undefined ? t('problem.item', { severity, where }) : t('problem.itemIn', { severity, where, language: languageName(language, locale) }),
+      label,
       target,
       ...(language === undefined ? {} : { language }),
+      fix: fixes?.offered[at] === true ? { text: t('fix.ask'), label: t('fix.askOne', { problem: label }), available: fixes.available } : null,
     }
   })
 }
@@ -325,7 +332,7 @@ function dragOf(
   return { drag: { subject, via, over, title, ...(found.length === 0 ? { nowhere: t('places.none', { name }) } : {}) }, dropTargets: found }
 }
 
-/** The whole state, frozen, from the document's derivations, the session's history and the editor's own, and a model's translation and change as model-wiring.ts says them. */
+/** The whole state, frozen, from the document's derivations, the session's history and the editor's own, and a model's translation, change and fixes as model-wiring.ts says them. */
 export function buildState(
   derived: Derived,
   session: SessionView,
@@ -334,7 +341,7 @@ export function buildState(
   t: EditorText,
   targets: () => readonly DropTarget[],
   images: Images,
-  models: { readonly translation: TranslationState | null; readonly change: ChangeState | null },
+  models: { readonly translation: TranslationState | null; readonly change: ChangeState | null; readonly fixes: FixOffers | null },
 ): EditorState {
   const { report, labels, problems, severities, overflowing } = derived
   const inputs = { labels, selection: local.selection, problems, severities, overflowing }
@@ -371,7 +378,7 @@ export function buildState(
       t,
     ),
     canvas: canvasOf(derived, local, t),
-    diagnostics: diagnosticEntries(derived, t, locale),
+    diagnostics: diagnosticEntries(derived, t, locale, models.fixes),
     history: session.history,
     drag: placing.drag,
     dropTargets: placing.dropTargets,

@@ -74,7 +74,7 @@ export const REPORT_PARTS = [
   'change',
   /** The box the change is described in, which the keyboard goes to once a review it stood in is applied. */
   'change-describe',
-  /** Ask, which the keyboard goes to once a run or a review it stood in ends with the description still there. */
+  /** Ask, which the keyboard goes to once a run or a review it stood in ends with the description still there, and once a problem's Fix asked (0097). */
   'change-ask',
   /** The part's own live region, named by the part's label. */
   'change-status',
@@ -121,6 +121,8 @@ export const REPORT_PARTS = [
   'relay-status',
   'diagnostics',
   'diagnostic',
+  /** A problem's Fix, beside it, named for it, asking a model to fix it as a described change (0097). */
+  'diagnostic-fix',
   /** The live region that says what an action did. */
   'status',
   /** The button in a side pane's header that hides that pane. */

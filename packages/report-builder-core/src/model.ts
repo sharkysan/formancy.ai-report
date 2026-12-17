@@ -142,6 +142,24 @@ export interface DiagnosticEntry {
   readonly target: Selection | null
   /** The language it is about, where it names one a translation declares: a render in that language alone is refused for it (0063). */
   readonly language?: string
+  /**
+   * Fix, beside the entry's own button: a model asked to fix the problem
+   * as a described change (0097), through `ReportEditor.askFix` with the
+   * entry's key. Null where the editor has no model, and where report-ai
+   * offers the problem no fix -- its code, its language, an account in
+   * its own words, or its place not shown as the report holds it.
+   */
+  readonly fix: DiagnosticFix | null
+}
+
+/** A problem's Fix, as a builder draws it. */
+export interface DiagnosticFix {
+  /** The word the button shows, which `label` holds (WCAG 2.5.3). */
+  readonly text: string
+  /** Its accessible name, naming the problem as the entry does: "Ask a model to fix: Error: Title". */
+  readonly label: string
+  /** False while a model's run waits or its review is held, of either kind: a builder marks it unavailable and still asks, so that the editor says why. */
+  readonly available: boolean
 }
 
 export interface HistoryState {

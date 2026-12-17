@@ -1,8 +1,9 @@
 /**
  * The editor's model, wired once for every kind of request it asks
- * (0086, 0087, 0095): the model a host gave, checked as the editor is
- * made; a model's translation of the language edited and a change a
- * person describes in words, each lent the other's refusal, so that an
+ * (0086, 0087, 0095, 0097): the model a host gave, checked as the editor
+ * is made; a model's translation of the language edited and a change a
+ * person describes in words, a problem's fix among them, each lent the
+ * other's refusal, so that an
  * editor holds one run and one held review, whatever their kind (0095's
  * decision 7); a relay's turn, followed for whichever run waits on it; and
  * the actions, the views and the two runs the editor hands on. Apart from
@@ -14,7 +15,10 @@
  */
 import type { AskModel, Relay, RequestKind } from '@formancy/report-ai'
 import type { Command, CommandOutcome, Refusal } from '@formancy/report-core'
+import { fixOffers } from './change-fix.js'
+import type { FixOffers } from './change-fix.js'
 import { changeActions } from './change-review.js'
+import type { Selection } from './model.js'
 import type { EditorAction, EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import type { ChangeState } from './model-change.js'
 import type { TranslationState } from './model-translation.js'
@@ -82,6 +86,8 @@ export interface EditorLent {
   act<T>(run: () => T, errors: unknown[]): T | undefined
   raise(errors: readonly unknown[]): void
   disposed(): boolean
+  /** Selects `selection` and shows the properties, where a model's parts stand: what a problem's Fix does before it asks (0097). */
+  show(selection: Selection | null): void
 }
 
 /** What each kind's actions are lent: the editor's, the other kind's refusal, and where its run keeps what a turn's arrival throws. */
@@ -140,6 +146,8 @@ export function modelActions(given: EditorModel | undefined, editor: EditorLent,
     lent(() => translating.busy()),
     words,
   )
+  /** Which problems are offered Fix, asked once a report (0097). */
+  const offers = fixOffers()
   /** A relay's turns, followed for the run waiting: the change's, or the translation's under the language edited (0087). */
   const relaying = relayActions(
     model?.relay === undefined ? undefined : { relay: model.relay },
@@ -180,12 +188,19 @@ export function modelActions(given: EditorModel | undefined, editor: EditorLent,
     handlers,
     askTranslation: () => translating.ask(),
     askChange: () => changing.ask(),
+    askFix: (key: string) => changing.fix(key),
 
-    /** What the state shows of each kind, the turn a person carries in the part whose run waits on it. */
-    view(derived: Derived): { readonly translation: TranslationState | null; readonly change: ChangeState | null } {
+    /**
+     * What the state shows of each kind, the turn a person carries in the
+     * part whose run waits on it, and which problems are offered Fix --
+     * none without a model -- available while neither kind's run waits or
+     * review is held.
+     */
+    view(derived: Derived): { readonly translation: TranslationState | null; readonly change: ChangeState | null; readonly fixes: FixOffers | null } {
       const { translation, relay } = editor.local()
       const turn = relay === null || !changing.asking() ? null : relayView(relay, model?.chat, derived.edited.name, words.t)
-      return { translation: translating.view(derived, translation, relay), change: changing.view(derived, turn) }
+      const fixes = model === undefined ? null : { offered: offers(derived), available: changing.busy() === undefined && translating.busy() === undefined }
+      return { translation: translating.view(derived, translation, relay), change: changing.view(derived, turn), fixes }
     },
 
     /** What a translation held comes to once the session changed (`translationActions`' `followed`). */
