@@ -16,9 +16,10 @@
  */
 import { diagnoseByLanguage, openReportSession } from '@formancy/report-core'
 import type { Diagnostic } from '@formancy/report-core'
-import { askForChange, askThrough, fixProblemIn, fixRequest, fixVerdict, proposeChange } from '@formancy/report-ai'
+import { askForChange, askThrough, fixRequest, fixVerdict, proposeChange } from '@formancy/report-ai'
 import type { ChangeProposal, ChangeResult, FixRequesting, FixVerdict } from '@formancy/report-ai'
 import { briefingDigest } from '@formancy/report-ai'
+import { fixProblemIn } from '@formancy/report-ai'
 import type { Complete } from '@formancy/report-ai'
 import { quotation } from './quotation.js'
 
