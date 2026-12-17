@@ -26,9 +26,12 @@ and the problem's place, written by `fixDescription`, and the problem's
 component and column selected: the change's briefing, its digest and
 the server's route are unchanged, and a host's server takes a fix as a
 change. `fixVerdict` says whether the report an answer's rows leave is
-fixed -- fewer diagnostics of the problem's code about its subject and
-nothing new, a language's missing or unused word allowed and listed --
-or the problem is still there, or what it gives instead. A fix is
+fixed -- the problem given no more, found again by its sentence in its
+component and column, or by its pointer where it has none, and nothing
+new, a language's missing or unused word allowed and listed -- or the
+problem is still there, or what it gives instead. Where one component
+gives the same sentence twice, a fix of one is said to leave the problem
+there, since nothing tells the two apart. A fix is
 explained by report-core's sentence alone and never by a model's words,
 on the owner's answer of 16 December 2026. The install gate fixes the
 quotation's broken condition through the packed package. report-ai's

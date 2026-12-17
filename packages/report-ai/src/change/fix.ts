@@ -2,7 +2,7 @@ import { diagnoseByLanguage } from '@formancy/report-core'
 import type { Diagnostic, DiagnosticCode } from '@formancy/report-core'
 import { holdsAccount } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
-import { newDiagnostics } from './proposal.js'
+import { identity, newDiagnostics } from './proposal.js'
 import { changeRequest } from './request.js'
 import type { ChangeRefusal, ChangeRequest, ChangeSelection } from './request.js'
 
@@ -32,10 +32,15 @@ import type { ChangeRefusal, ChangeRequest, ChangeSelection } from './request.js
  * compared as JSON: a value it showed otherwise reads as not shown.
  *
  * **Judged by diagnosing again.** `fixVerdict` holds the rows' report to
- * fewer diagnostics of the problem's code about its subject than the
- * report gave, and to nothing new by the identity 0095 holds a step by,
- * but a language's missing or unused word, which the change offers no
- * command to write and which is said.
+ * give the problem no more -- none of the identity 0095 holds a step by,
+ * its code, its component and column and its sentence, or, about no
+ * component, none of its code at its pointer -- and to nothing new by
+ * that identity, but a language's missing or unused word, which the
+ * change offers no command to write and which is said. Report-core gives
+ * every expression of a component, and of a column, one subject, so a
+ * count of the problem's code there would read a mend of another
+ * expression as its fix; and where one subject gives the same sentence
+ * twice, nothing tells the two apart, so a fix of one is still there.
  */
 
 /** Why a problem is not offered a fix: the group its code belongs to, each with one reason. */
@@ -179,30 +184,31 @@ export type FixVerdict =
   | { readonly fixed: false; readonly why: 'still-there' }
   | { readonly fixed: false; readonly why: 'gives-another'; readonly diagnostic: Diagnostic }
 
-/** Whether `each` is of `problem`'s code and about its subject: its component and column, or, about none, its pointer. */
-const about =
-  (problem: Diagnostic) =>
-  (each: Diagnostic): boolean =>
-    each.code === problem.code &&
-    (problem.componentId === undefined
-      ? each.componentId === undefined && each.path === problem.path
-      : each.componentId === problem.componentId && each.columnId === problem.columnId)
+/**
+ * Whether `each` is `problem` again: of its identity, the one 0095 holds
+ * a step by, its sentence among it; or, about no component, where every
+ * aggregate's problem would be one identity, of its code at its pointer.
+ */
+function again(problem: Diagnostic): (each: Diagnostic) => boolean {
+  if (problem.componentId === undefined) return (each) => each.componentId === undefined && each.code === problem.code && each.path === problem.path
+  const known = identity(problem)
+  return (each) => identity(each) === known
+}
 
 /** A language's missing or unused word: what a fix of a word leaves a translated report, which a change writes no word of. */
 const lacking = ({ code, language }: Diagnostic): boolean => language !== undefined && (code === 'word-missing' || code === 'unused-translation')
 
 /**
  * Whether `after`, the report a fix's rows leave, fixed `problem`, a
- * diagnostic of `before`: fixed where it gives fewer diagnostics of the
- * problem's code about its subject than `before` and nothing new, by the
- * identity 0095 holds a step by, but a language's missing or unused
- * word, which are said; else still there, or another it gives.
+ * diagnostic of `before`: fixed where it gives the problem no more and
+ * nothing new, by the identity 0095 holds a step by, but a language's
+ * missing or unused word, which are said; else still there, or another
+ * it gives.
  */
 export function fixVerdict(before: ReportDefinition, after: ReportDefinition, problem: Diagnostic): FixVerdict {
   const was = diagnoseByLanguage(before)
   const is = diagnoseByLanguage(after)
-  const subject = about(problem)
-  if (is.diagnostics.filter(subject).length >= was.diagnostics.filter(subject).length) return { fixed: false, why: 'still-there' }
+  if (is.diagnostics.some(again(problem))) return { fixed: false, why: 'still-there' }
   const given = newDiagnostics(was, is)
   const another = given.find((each) => !lacking(each))
   return another === undefined ? { fixed: true, languages: given } : { fixed: false, why: 'gives-another', diagnostic: another }

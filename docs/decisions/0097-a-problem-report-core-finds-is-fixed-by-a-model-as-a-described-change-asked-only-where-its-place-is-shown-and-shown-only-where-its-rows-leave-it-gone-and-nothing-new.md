@@ -41,13 +41,16 @@
       shows the broken expression as written, found by a walk of the
       request of its own, and each offered mend standing as a row the
       verdict calls fixed or refused as reaching, as report-core's reach
-      rule says, each outcome met at least once;
+      rule says, each outcome met at least once, and every mend refused
+      refused as reaching the e-invoice of a report that carries one;
     - a QR-bill's amount, a QR code's content, an aggregate that
       computes and a condition whose literals hold an account each
       refused as not shown;
-    - a component whose id holds an account refused; the problem's own
-      strings read alone, the description read whole finding an account
-      across its pointer in a starter;
+    - a component whose id holds an account refused, a column whose id
+      does, and a rounding's problem whose sentence quotes an aggregate's
+      id that does, each the one string of the problem's that holds it;
+      the problem's own strings read alone, the description read whole
+      finding an account across its pointer in a starter;
     - a problem naming a language refused, and a code not offered refused
       by its group;
     - the description past `MAX_TEXT_LENGTH` refused as the change
@@ -62,8 +65,15 @@
     - one that leaves it, still there;
     - one that gives another error and one a new warning, each not fixed
       with the diagnostic;
-    - a language's `word-missing` given by a fix allowed and said;
-    - a problem about no component counted by its pointer.
+    - a language's `word-missing` and `unused-translation` given by a fix
+      allowed and said;
+    - a component's condition found again by its sentence where a run of
+      the same component is broken otherwise and only the run is mended;
+    - still there where the component gives the problem's sentence twice
+      and the one asked about is mended;
+    - fixed where the rows remove the component or the aggregate the
+      problem was in;
+    - a problem about no component found again by its pointer.
   - **The install gate**, built: `scripts/install-fixture/fix.ts`, the
     packed report-ai fixing the quotation's broken condition through a
     scripted server, its row applied as one step, and one undo bringing
@@ -201,7 +211,12 @@ diagnostic)`, in this order, where:
   written. Read whole, the detector found an account across a pointer
   and the words beside it in 11 of the 127 descriptions of the loop
   above, which nobody wrote: one of them is the service inspection's
-  defects, which a test holds;
+  defects, which a test holds. Report-core's sentence is read because it
+  may name what its pointer does not hold: a rounding's problem stands at
+  the rounding and quotes the aggregate's id. The hint is read as
+  written too, though no case reaches it: every hint report-core and the
+  compiler give is a fixed sentence or quotes the expression, which the
+  place rule below already holds;
 - the report's change request is refused, its refusal carried: a
   description past `MAX_TEXT_LENGTH`, a request past its bound, or one
   whose accounts could not be read within theirs;
@@ -236,13 +251,27 @@ that description and the problem's component, and column, as
 `fixVerdict(before, after, diagnostic)` diagnoses both reports again. A
 fix is **fixed** where both hold:
 
-- the report gives fewer diagnostics of the problem's code about its
-  subject than it did: its component and column, or its pointer where it
-  has none;
-- it gives nothing new by 0095's identity, counted, which `proposal.ts`'s
-  `newDiagnostics` holds and `fix.ts` shares within the package, but a
-  language's `word-missing` and `unused-translation`, which the verdict
-  lists, as 0095 says what each language lacks.
+- the report gives none of the problem: none of 0095's identity of it,
+  its code, its component and column and report-core's sentence, which
+  `proposal.ts`'s `identity` is and `fix.ts` shares within the package;
+  or, where it has no component, none of its code at its pointer, since
+  every aggregate's syntax error is one identity. Report-core gives every
+  expression of a component, and of a column, one subject -- a
+  component's condition and each of its runs, a table's condition, its
+  sort, its group and its total rows, a chart's series -- so a count of
+  the problem's code there would read the mend of another expression as
+  the fix of this one. Found by its sentence, a problem is told from
+  another of its code in its subject wherever the two are said
+  otherwise; where they are said alike, nothing tells them apart, and the
+  verdict says still there while either stands;
+- it gives nothing new by that identity, counted, which `newDiagnostics`
+  holds and `fix.ts` shares too, but a language's `word-missing` and
+  `unused-translation`, which the verdict lists, as 0095 says what each
+  language lacks.
+
+A fix has no scope (recommendation 6), so rows that remove the component
+or the aggregate the problem was in leave nothing to give it, and are
+fixed; the review shows the person that row.
 
 Otherwise it says **still there**, or **gives another**, with the
 diagnostic. An answer whose rows together are not fixed is to land no
@@ -308,20 +337,28 @@ as they are. The fix is a description, a table, a rule and a verdict over
   - No pre-check by report-core's own rule predicts it: one tried
     predicted every condition and none of the runs, because a broken
     expression has no reads to compare.
-- **An account split between the problem's own strings is not found.**
-  Each is read alone, as the request reads its strings, so an account
-  whose first half is in a component's id and the rest in report-core's
-  sentence leaves with the description, as 0095 says of two strings of
-  one report.
+- **An account found only across the problem's own strings is not
+  looked for.** Each is read alone, as the request reads its strings,
+  and the description is sent as written: an account the detector would
+  find only across a component's id, report-core's sentence, the pointer
+  and the words between them leaves with it, as 0095 says of two strings
+  of one report.
 - **English in every editor.** The description is report-core's English,
   and a model's decline of it is English in every editor.
 - **The box is overwritten.** Fix replaces what the change part's box
   holds, and undo does not bring it back.
 - **One answer per Ask.** An answer that does not fix lands nothing, and
   the turn is not told why, so asking again is a new turn.
-- **"Fewer" is not "none".** Where an expression gives two diagnostics
-  of one code, a fix of either is fixed while the other stands, and the
-  Problems list still shows it.
+- **One sentence twice in one subject.** Where a component, or a
+  column, gives the problem's sentence twice -- its condition and a run
+  each left unfinished, which the parser says alike -- a fix of the one
+  asked about is still there while the other stands, and lands no row,
+  though it mended what it was asked to: the verdict fails closed, since
+  nothing a diagnostic carries tells the two apart.
+- **A fix may remove what is broken.** Rows that remove the component
+  or the aggregate the problem was in are fixed, as recommendation 6
+  allows; the review shows the removal as its row, and it is the person
+  who accepts it or not.
 - **The demo needs a mistake.** No starter carries a fixable problem, so
   the Studio shows Fix only once a visitor breaks something, and the
   browser gate breaks the invoice first.
@@ -355,14 +392,27 @@ as they are. The fix is a description, a table, a rule and a verdict over
   - Rejected with recommendation 6.
 - **An answer that does not fix shown as a change**, said so.
   - It breaks "a row in a fix's review is part of a fix". Rejected.
+- **A problem counted in its subject, fixed where fewer are left.** As
+  first built, the verdict counted the problem's code in its component
+  and column and called a fix fixed where the count fell. Report-core
+  gives every expression of a component one subject, so a mend of a run
+  read as the fix of the component's condition while the condition stood
+  broken. Rejected at the first pull request's review for its identity,
+  its sentence among it, and none left.
 - **The description read whole for an account.** Measured, it refused 11
   of 127 problems for an account nobody wrote, found across a pointer
   and the words beside it. Rejected for each string of the problem's own
   read alone.
 - **A pre-check for the e-invoice**, the place taken out and held to
   `reachChanges`.
-  - On the corpus it predicted all 26 conditions and none of the 28
-    runs. Rejected.
+  - Measured on 16 December 2026 on `main` at `0f15bc0` over the 13
+    starters' 59 places of *Context*, each broken and mended as there:
+    each place was also taken out -- the condition removed, the run left
+    out of its text -- and that report held to `reachChanges` alone
+    against the broken one. Taking it out reached where the mend reached
+    for all 26 conditions, 12 reaching and 14 not, and for none of the 28
+    runs whose mend reaches: taking out a broken run reached nothing.
+    Rejected.
   - A rule of its own over the e-invoice's totals would be a second reach
     rule.
 - **Fix every problem at once.** Later, once one problem's fix is
@@ -408,33 +458,67 @@ that refused 11 of the loop's 127 offered problems for an account the
 detector found across a pointer and the words beside it, so each string
 of the problem's own is read alone, as *Which problems* says.
 
+An independent review of the first pull request, on 17 December 2026,
+found one rule wrong and the evidence of others thin, and each was put
+right before it merged:
+
+- **The verdict.** As first built, it counted the problem's code in its
+  component and column and called a fix fixed where the count fell, and
+  report-core gives every expression of a component one subject: a mend
+  of a run beside the broken condition read as the condition's fix. It
+  now finds the problem by 0095's identity, its sentence among it, and is
+  fixed only where none is left, as *What a fix is* says; the cost it
+  leaves, one sentence twice in one subject, is said under
+  *Consequences*.
+- **Each string's account read** is held by a case of its own: a
+  column's id, and report-core's sentence quoting an aggregate's id at a
+  rounding, beside the component's id. The hint's read is kept and no
+  case reaches it, as *Which problems* says.
+- **A removal is fixed**, and said; a translation a fix leaves unused is
+  allowed and held by a case; the e-invoice's cost is held by the corpus
+  loop, every mend refused there refused as reaching the e-invoice.
+- **The pre-check's figure** names its set, its method and its date.
+
 ### Watched failing
 
-On 16 December 2026, under Node 24.21.0 on Windows 11 on an Intel
-i9-10900K, each fault below was put into `change/fix.ts` alone, report-ai's
-`src/change/fix.test.ts` run with `--maxWorkers=1`, and the file put back
-and compared byte for byte before the next. Every fault failed at least
-one case; the cases it failed:
+On 17 December 2026, under Node 24.21.0 on Windows 11 on an Intel
+i9-10900K, after the review, report-ai's `src/change/fix.test.ts` was
+run with `--maxWorkers=1` against `change/fix.ts` as the first commit
+built it, then against each fault below put into the file alone, the
+file put back and compared byte for byte before the next. Every fault
+but the hint's account read failed at least one case; the cases each
+failed:
 
 | Fault | Cases that failed |
 | --- | --- |
+| The verdict and the rule as the first commit built them, the new cases run against them | the problem found again by its sentence; still there where its subject gives its sentence twice |
 | `example-payment-part` offered | the codes decided code by code; none of an e-invoice's, the QR-bill's or a language's offered; a code not offered refused by its group |
 | The place's comparison taken out | the corpus's typos offered exactly where shown; the QR-bill's amount; a code's content, a computing aggregate and a withheld condition |
 | A problem naming a language not refused | a problem that names a language |
-| The problem's own strings not read for an account | a component whose id holds an account |
+| None of the problem's own strings read for an account | a component's id, a column's id and a sentence quoting an account |
 | The description read whole for an account | the corpus's typos offered exactly where shown; a code's content, a computing aggregate and a withheld condition; each string read alone; the description pinned with its hint, its component and its column |
-| The verdict counting the code over the whole report, not its subject | a problem about no component counted by its pointer |
+| The problem found again by its code in its component and column, not its identity | the problem found again by its sentence |
 | The verdict blind to what is new | another error or a new warning said |
-| The verdict refusing a language's missing word | a language's missing word allowed and said |
-| The verdict fixed where the count did not fall | still there; a problem about no component counted by its pointer |
+| The verdict refusing a language's word | a language's missing word allowed and said; a translation left unused allowed and said |
+| The verdict fixed where fewer of the problem are left, not none | still there where its subject gives its sentence twice |
 | The problem's component and column not selected | the description pinned with its hint, its component and its column |
 | The compiler's hint left out of the description | the description pinned with its hint, its component and its column |
+| Report-core's sentence not read for an account | a sentence quoting an account |
+| The compiler's hint not read for an account | none: no hint report-core or the compiler gives quotes more than its expression, which the place rule holds, so no case reaches it |
+| The component's id not read for an account | a component's id |
+| The column's id not read for an account | a column's id |
+| A language's unused translation refused | a translation left unused allowed and said |
+| A problem about no component found again by its code alone, not its pointer | a problem about no component found again by its pointer |
+
+The first commit's faults were watched failing on 16 December 2026 in
+the same way; the two of its verdict are replaced above, since the
+verdict they put faults into is no longer the one built.
 
 ## The build
 
 1. **report-ai's fix**, built: `change/fix.ts`, its table,
    `fixRefusal`, `fixDescription`, `fixRequest` and `fixVerdict`,
-   exported from the package; `proposal.ts`'s `newDiagnostics` shared
+   exported from the package; `proposal.ts`'s `identity` and `newDiagnostics` shared
    within it; their tests over the corpus; the install gate's `fix.ts`
    and the README's example of its lines; this record and its entries.
 2. **The builders**, to be built:

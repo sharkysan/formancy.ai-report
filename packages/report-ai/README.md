@@ -218,11 +218,16 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   through the change's route, a fix is a change to the host's server; no
   model's words explain it.
 - **`fixVerdict` diagnoses the report the rows leave**: fixed where it
-  gives fewer diagnostics of the problem's code about its subject -- its
-  component and column, or its pointer where it has none -- and nothing
-  new by the identity `proposeChange` holds a step by, but a language's
-  missing or unused word, which it lists; otherwise still there, or the
-  diagnostic it gives. No builder asks for a fix yet.
+  gives the problem no more -- none of the identity `proposeChange` holds
+  a step by, its code, its component and column and its sentence, or
+  none of its code at its pointer where it has no component -- and
+  nothing new by that identity, but a language's missing or unused word,
+  which it lists; otherwise still there, or the diagnostic it gives.
+  report-core gives every expression of a component one subject, so the
+  sentence tells the problem from another of its code there; where one
+  subject gives the same sentence twice, a fix of one is still there. A
+  fix may remove what the problem was in, and is then fixed. No builder
+  asks for a fix yet.
 
 The install gate runs a fix from the packed package
 (`scripts/install-fixture/fix.ts`).

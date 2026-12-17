@@ -107,8 +107,13 @@ function reachSaid(reach: Reach): string {
   }
 }
 
-/** A diagnostic's identity, where it stands by what it is about rather than by its pointer, which a step that inserts or moves a component moves. */
-const identity = ({ language, code, componentId, columnId, message }: Diagnostic): string =>
+/**
+ * A diagnostic's identity, where it stands by what it is about rather than
+ * by its pointer, which a step that inserts or moves a component moves.
+ * Shared with `fix.ts`, whose verdict finds a problem again by it, and
+ * exported within the package alone.
+ */
+export const identity = ({ language, code, componentId, columnId, message }: Diagnostic): string =>
   JSON.stringify([language ?? null, code, componentId ?? null, columnId ?? null, message])
 
 /** Every diagnostic `diagnosis` gives, the report's own and each language's. */

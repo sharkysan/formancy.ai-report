@@ -138,43 +138,55 @@ describe('a problem a typo makes', () => {
   // withheld account, a computing expression, a payment term -- and one
   // refused where the request shows it would hide a fix that stands. Each
   // offered mend, the typo undone, stands as a row that fixes the
-  // problem, or is refused as reaching, as report-core's rule says.
-  test('is offered a fix exactly where the request shows its place as the report holds it, and its mend stands or reaches', { timeout: 300_000 }, () => {
-    const seen = { notShown: 0, row: 0, reaching: 0 }
-    for (const [id, report] of CORPUS) {
-      for (const place of placesOf(report)) {
-        const typo = place.run === undefined ? `${place.cel} &&` : `${place.cel} +`
-        // The typo's own problem: on an e-invoice's page, a total it leaves unprinted is another, the e-invoice's.
-        const before = applied(report, writing(report, place, typo))
-        const made = problemsMade(report, before).filter(({ code, componentId }) => code === 'expression-syntax' && componentId === place.id)
-        expect(made, `${id} ${place.id}`).toHaveLength(1)
-        const problem = made[0] as Diagnostic
-        const refusal = fixRefusal(before, problem)
-        expect(refusal === undefined, `${id} ${place.id}`).toBe(shownAsWritten(before, typo))
-        if (refusal !== undefined) {
-          expect(refusal, `${id} ${place.id}`).toEqual({ reason: 'not-shown' })
-          seen.notShown += 1
-          continue
-        }
-        const mend = holdChange(before, [{ key: 's1', step: writing(before, place, place.cel) }])
-        if (mend.rows.length === 1) {
-          expect(fixVerdict(before, mend.after, problem), `${id} ${place.id}`).toEqual({ fixed: true, languages: [] })
-          seen.row += 1
-        } else {
-          expect(
-            mend.refused.map(({ reason }) => reason),
-            `${id} ${place.id}`,
-          ).toEqual(['reaching'])
-          seen.reaching += 1
+  // problem, or is refused as reaching, as report-core's rule says: on an
+  // e-invoice, which 0097 offers a fix on and says the model's answer is
+  // then refused, the e-invoice.
+  test(
+    'is offered a fix exactly where the request shows its place as the report holds it, and its mend stands or reaches the e-invoice',
+    { timeout: 300_000 },
+    () => {
+      const seen = { notShown: 0, row: 0, reaching: 0 }
+      for (const [id, report] of CORPUS) {
+        for (const place of placesOf(report)) {
+          const typo = place.run === undefined ? `${place.cel} &&` : `${place.cel} +`
+          // The typo's own problem: on an e-invoice's page, a total it leaves unprinted is another, the e-invoice's.
+          const before = applied(report, writing(report, place, typo))
+          const made = problemsMade(report, before).filter(({ code, componentId }) => code === 'expression-syntax' && componentId === place.id)
+          expect(made, `${id} ${place.id}`).toHaveLength(1)
+          const problem = made[0] as Diagnostic
+          const refusal = fixRefusal(before, problem)
+          expect(refusal === undefined, `${id} ${place.id}`).toBe(shownAsWritten(before, typo))
+          if (refusal !== undefined) {
+            expect(refusal, `${id} ${place.id}`).toEqual({ reason: 'not-shown' })
+            seen.notShown += 1
+            continue
+          }
+          const mend = holdChange(before, [{ key: 's1', step: writing(before, place, place.cel) }])
+          if (mend.rows.length === 1) {
+            expect(fixVerdict(before, mend.after, problem), `${id} ${place.id}`).toEqual({ fixed: true, languages: [] })
+            seen.row += 1
+          } else {
+            // Offered, and refused once answered as reaching the e-invoice of a report that carries one: what 0097 says it costs.
+            const [refused] = mend.refused
+            expect(
+              [
+                mend.refused.length,
+                refused?.reason === 'reaching' && refused.reaches.some(({ reaches }) => reaches === 'eInvoice'),
+                before.eInvoice !== undefined,
+              ],
+              `${id} ${place.id}`,
+            ).toEqual([1, true, true])
+            seen.reaching += 1
+          }
         }
       }
-    }
-    // Each outcome met at least once, so that none of the three is held by a loop that never reached it.
-    expect(
-      Object.values(seen).every((count) => count > 0),
-      JSON.stringify(seen),
-    ).toBe(true)
-  })
+      // Each outcome met at least once, so that none of the three is held by a loop that never reached it.
+      expect(
+        Object.values(seen).every((count) => count > 0),
+        JSON.stringify(seen),
+      ).toBe(true)
+    },
+  )
 
   // A QR-bill's amount is a payment term, which no request shows: a fix
   // of it would ask a model to write what it never read.
@@ -217,6 +229,32 @@ describe('a problem a typo makes', () => {
       args: [IBANS.identifier, 'spacer', { visibleWhen: { cel: 'header.contact != null &&' } }],
     })
     expect(shownAsWritten(report, 'header.contact != null &&')).toBe(true)
+    expect(fixRefusal(report, problem)).toEqual({ reason: 'account' })
+  })
+
+  // A rounding's problem stands at the rounding, which holds no id, and
+  // report-core's sentence quotes the aggregate's: an id that holds an
+  // account would leave in the sentence, which nothing else reads.
+  test('whose sentence quotes an account is not offered a fix', () => {
+    const rounding = { scale: 0, mode: 'half-even', increment: '5' } as const
+    const { report, problem } = broken(quotation, { command: 'putAggregate', args: [IBANS.identifier, { fn: 'count', rounding }] })
+    expect([problem.code, problem.componentId, problem.path.endsWith('/rounding'), holdsAccount(problem.message)]).toEqual([
+      'rounding-not-decimal',
+      undefined,
+      true,
+      true,
+    ])
+    expect(fixRefusal(report, problem)).toEqual({ reason: 'account' })
+  })
+
+  // A column's id is named in the description beside its component's: a
+  // column whose id holds an account would carry it to the model, its
+  // condition shown as written and the sentence quoting none.
+  test('about a column whose id holds an account is not offered a fix', () => {
+    const cel = 'header.contact != null &&'
+    const column = { id: IBANS.identifier, header: 'Konto', width: 20, align: 'left', value: { kind: 'text', text: '-' }, visibleWhen: { cel } } as const
+    const { report, problem } = broken(quotation, { command: 'insertColumn', args: ['positions', 0, column] })
+    expect([problem.columnId, holdsAccount(problem.message), shownAsWritten(report, cel)]).toEqual([IBANS.identifier, false, true])
     expect(fixRefusal(report, problem)).toEqual({ reason: 'account' })
   })
 
@@ -315,6 +353,7 @@ describe('what a model is asked of a problem', () => {
 describe('the verdict on the rows of a fix', () => {
   const place = placesOf(quotation).find(({ id }) => id === 'contact') as Place
   const { report, problem } = broken(quotation, writing(quotation, place, `${place.cel} &&`))
+  const sum = (cel: string) => ({ fn: 'sum', of: { kind: 'expression', expression: { cel } } }) as const
 
   // The promise of a fix's review: a row a person sees leaves the problem
   // gone, by report-core diagnosing again, and nothing else said.
@@ -327,6 +366,59 @@ describe('the verdict on the rows of a fix', () => {
   // did not.
   test('says still there where the problem is not gone', () => {
     expect(fixVerdict(report, applied(report, { command: 'setTitle', args: ['Offerte 2026'] }), problem)).toEqual({ fixed: false, why: 'still-there' })
+  })
+
+  /** The contact's condition, still broken, beside a run of its own written `cel`: two problems of one subject. */
+  function withRun(cel: string): StepDescriptor {
+    const contact = componentOf(report, 'contact')
+    if (contact.kind !== 'text') throw new Error('the contact is no text')
+    return { command: 'updateComponent', args: ['contact', 'text', { content: [...contact.content, { kind: 'expression', expression: { cel } }] }] }
+  }
+
+  // Report-core gives every expression of a component one subject: the
+  // condition asked about and a run beside it broken in another way are
+  // one code in one component, and counted so, a mend of the run would
+  // read as the condition's fix, and the review would say it is gone.
+  test('finds the problem again by its sentence, never by its code in its subject alone', () => {
+    const two = applied(report, withRun('header.number )'))
+    const both = diagnoseByLanguage(two).diagnostics.filter(({ componentId }) => componentId === 'contact')
+    expect([both.map(({ code }) => code), new Set(both.map(({ message }) => message)).size]).toEqual([['expression-syntax', 'expression-syntax'], 2])
+    const asked = both.find(({ path }) => path.endsWith('/visibleWhen/cel')) as Diagnostic
+    expect(fixVerdict(two, applied(two, withRun('header.number')), asked)).toEqual({ fixed: false, why: 'still-there' })
+    expect(fixVerdict(two, applied(two, writing(two, place, place.cel)), asked)).toEqual({ fixed: true, languages: [] })
+  })
+
+  // What 0097 says a fix costs: two expressions of one subject that give
+  // one sentence are told apart by nothing a diagnostic carries, so a mend
+  // of the one asked about is still there while the other stands -- a
+  // fix refused, never one claimed.
+  test('says still there where its subject gives its sentence twice and one is mended', () => {
+    const two = applied(report, withRun('header.number +'))
+    const both = diagnoseByLanguage(two).diagnostics.filter(({ componentId }) => componentId === 'contact')
+    expect([both.length, new Set(both.map(({ code, message }) => `${code} ${message}`)).size]).toEqual([2, 1])
+    expect(fixVerdict(two, applied(two, writing(two, place, place.cel)), problem)).toEqual({ fixed: false, why: 'still-there' })
+  })
+
+  // Recommendation 6 sets a fix no scope: removing what the problem was in
+  // leaves nothing to give it, and is fixed, the review showing the person
+  // that row -- pinned so that a verdict that refused it is a decision.
+  test('says fixed where the rows remove what the problem was in', () => {
+    const spacer = broken(quotation, {
+      command: 'insertComponent',
+      args: [
+        { region: 'body', index: 0 },
+        { id: 'gap', kind: 'spacer', height: 4, visibleWhen: { cel: 'header.contact != null &&' } },
+      ],
+    })
+    expect(fixVerdict(spacer.report, applied(spacer.report, { command: 'removeComponent', args: ['gap'] }), spacer.problem)).toEqual({
+      fixed: true,
+      languages: [],
+    })
+    const aggregate = broken(quotation, { command: 'putAggregate', args: ['quantities', sum('row.quantity +')] })
+    expect(fixVerdict(aggregate.report, applied(aggregate.report, { command: 'removeAggregate', args: ['quantities'] }), aggregate.problem)).toEqual({
+      fixed: true,
+      languages: [],
+    })
   })
 
   // A mend that trades one error for another, or leaves a style unused,
@@ -360,11 +452,28 @@ describe('the verdict on the rows of a fix', () => {
     expect(verdict.fixed && verdict.languages.map(({ code, language }) => [code, language])).toEqual([['word-missing', locale]])
   })
 
-  // A problem about no component is counted by its pointer: counted by
-  // its component, every aggregate's problem would be one subject, and a
+  // A fix that takes a translated word out of the report leaves the
+  // language's translation unused, which the change offers no command to
+  // remove: allowed, and said, or no fix that rewrites a translated text
+  // could stand.
+  test("allows a language's word left unused, and says it", () => {
+    const { report: declared, locale } = withLanguage(quotation)
+    const translated = applied(declared, { command: 'translateWord', args: [locale, 'z. Hd. ', 'à l’att. '] })
+    const typo = broken(translated, writing(translated, place, `${place.cel} &&`))
+    const contact = componentOf(typo.report, 'contact')
+    if (contact.kind !== 'text') throw new Error('the contact is no text')
+    const mended = applied(typo.report, {
+      command: 'updateComponent',
+      args: ['contact', 'text', { visibleWhen: { ...contact.visibleWhen, cel: place.cel }, content: contact.content.filter(({ kind }) => kind !== 'text') }],
+    })
+    const verdict = fixVerdict(typo.report, mended, typo.problem)
+    expect(verdict.fixed && verdict.languages.map(({ code, language }) => [code, language])).toEqual([['unused-translation', locale]])
+  })
+
+  // A problem about no component is found again by its pointer: found by
+  // its identity, every aggregate's syntax error would be one, and a
   // mend of one would read as a fix of another.
-  test('counts a problem about no component by its pointer', () => {
-    const sum = (cel: string) => ({ fn: 'sum', of: { kind: 'expression', expression: { cel } } }) as const
+  test('finds a problem about no component again by its pointer', () => {
     const two = applied(
       quotation,
       { command: 'putAggregate', args: ['p', sum('row.quantity +')] },
