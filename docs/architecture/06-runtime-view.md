@@ -388,6 +388,8 @@ the definition's payment part, an IBAN written in it
    │
    ▼
 validateReport: SIX's rules over every literal text ──▶ invalid-qr-bill, on the field
+   │            and their lengths over a text's literal runs
+   │            where it reads data, which no value shortens;
    │            a page not A4 in portrait, or a top margin past
    │            the slip's top ─────────────────────────────▶ payment-part-page
    ▼
@@ -413,6 +415,15 @@ editor and a render cannot read SIX differently. A preview whose bill
 breaks a rule is refused too, because a code that scans as a bill no bank
 pays has no drawing worth showing
 ([0022](../decisions/0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md)).
+Around a text, both drop a space, a no-break space, a tab, a carriage
+return and a line feed, by one list in every engine, and nothing else: a
+form's field that ends its value with a line's ending prints, and a
+byte-order mark there is refused by its position. A text that reads data is held where it is written to the
+length its literal runs alone already hold, by `checkQrBillTextAtLeast`,
+which measures them as `checkQrBillText` measures a whole text, so a
+template no data could print is refused when it is saved, on its field;
+what a value adds is the render's to refuse
+([0096](../decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).
 
 ## 6.7 An EPC QR code, from a field to the payload
 
@@ -421,6 +432,8 @@ an epcQrCode where a QR code may stand, an IBAN written in it
    │
    ▼
 validateReport: the EPC's rules over each literal text ─▶ invalid-epc-qr-code, on the field
+   │            and their lengths over a free text's literal runs where
+   │            it reads data, unless blank in an optional text (0096);
    │            the same for a reference and a text both; a BIC the IBAN does
    │            not go with, or none where one is needed; literal texts
    │            already past the EPC's bytes; a captioned square no version

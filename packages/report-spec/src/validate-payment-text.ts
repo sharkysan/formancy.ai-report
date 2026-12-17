@@ -8,7 +8,11 @@
  *
  * A text of literal runs prints the same in every render, so its code's
  * rule is applied to it here; any other is checked by the runtime with the
- * same rule, once the data has resolved it.
+ * same rule, once the data has resolved it. Of that other, what its
+ * literal runs write alone is known, and a value only adds to it: where
+ * a code's rule says what such a text holds at least, it is held to that
+ * here, so that a text no data could make printable is refused where it
+ * is written and not by every render after.
  */
 import { readArray } from './check.js'
 import type { ReportErrorCode } from './errors.js'
@@ -34,6 +38,11 @@ export function literal(runs: readonly Inline[]): string | undefined {
   return text
 }
 
+/** The text `runs` print at least: their literal runs alone, every run that reads a value printing nothing, as a value read from data only adds to them. */
+export function literalAlone(runs: readonly Inline[]): string {
+  return runs.flatMap((run) => (run.kind === 'text' ? [run.text] : [])).join('')
+}
+
 /**
  * A string where a code expects runs, a run or an address, refused as the
  * wrong type without the quote the shared readers give a string they find:
@@ -52,16 +61,25 @@ function readRuns(c: Ctx, value: unknown, path: string, scope: PaymentScope): re
   return items === undefined || strings.length > 0 ? undefined : readInlines(c, items, path, scope, 1)
 }
 
-/** A text of a code: its runs, and what its rule made of them when they are literal and it accepted them. */
+/** A text of a code: its runs, and what its rules made of them. */
 export interface PaymentText<T> {
   readonly runs: readonly Inline[] | undefined
+  /** What `check` made of the runs, when every one is literal and it accepted them. */
   readonly checked: T | undefined
+  /**
+   * What the code holds of the text at least: `checked` when every run is
+   * literal; when a run reads data, what `atLeast` made of the literal
+   * runs alone, if it was given and accepted them; undefined otherwise.
+   */
+  readonly least: T | undefined
 }
 
 /**
  * The runs at `path`, one at least, and the rule `check` applied to them
- * when they are literal, refused as `code`, `what` breaking it. Absent,
- * nothing is said: whether it may be is the shape's question.
+ * when they are literal, or `atLeast` to their literal runs alone
+ * (`literalAlone`) when one reads data, refused as `code`, `what`
+ * breaking it. Absent, nothing is said: whether it may be is the shape's
+ * question.
  */
 export function readPaymentText<T>(
   c: Ctx,
@@ -71,11 +89,15 @@ export function readPaymentText<T>(
   code: ReportErrorCode,
   what: string,
   check: (text: string) => PaymentCheck<T>,
+  atLeast?: (literal: string) => PaymentCheck<T>,
 ): PaymentText<T> {
   const runs = readRuns(c, value, path, scope)
-  const text = runs && literal(runs)
-  if (text === undefined) return { runs, checked: undefined }
-  const outcome = check(text)
-  if (!outcome.ok) c.f.report(path, code, `${what} ${outcome.rule}`)
-  return { runs, checked: outcome.ok ? outcome.value : undefined }
+  if (runs === undefined) return { runs, checked: undefined, least: undefined }
+  const text = literal(runs)
+  const outcome = text === undefined ? atLeast?.(literalAlone(runs)) : check(text)
+  if (outcome?.ok !== true) {
+    if (outcome !== undefined) c.f.report(path, code, `${what} ${outcome.rule}`)
+    return { runs, checked: undefined, least: undefined }
+  }
+  return { runs, checked: text === undefined ? undefined : outcome.value, least: outcome.value }
 }

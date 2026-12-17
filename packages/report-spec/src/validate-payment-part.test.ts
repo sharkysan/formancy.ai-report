@@ -204,6 +204,24 @@ describe('a literal text on the bill', () => {
     ).toEqual([])
   })
 
+  // Text pasted from a form's field of several lines or a spreadsheet's
+  // cell keeps the tab or the line's ending at its ends, which prints as
+  // nothing there: it is dropped, as the runtime drops it from a value,
+  // so the editor takes what a render prints. Any other white space at
+  // either end -- each that `trim()` dropped before 0096, so a template
+  // that held one was valid and is refused now -- and a line's ending
+  // inside a text are refused as characters SIX does not allow.
+  test('takes a text begun with a tab or ended by a line break, as the code holds it without them', () => {
+    expect(refusals(bill({ '/message': literal('\tOrder of 15.10.2020\r\n'), '/creditor/street': literal('\tMusterstrasse\n') }))).toEqual([])
+    const street = [`invalid-qr-bill ${PART}/creditor/street`]
+    for (const blank of ['\ufeff', '\u3000', '\v', '\f', '\u2028', '\u2029', '\u202f', '\u205f', '\u1680', '\u2000', '\u200a']) {
+      const named = `U+${(blank.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, '0')}`
+      expect(refusals(bill({ '/creditor/street': literal(`${blank}Musterstrasse`) })), named).toEqual(street)
+      expect(refusals(bill({ '/creditor/street': literal(`Musterstrasse${blank}`) })), named).toEqual(street)
+    }
+    expect(refusals(bill({ '/creditor/street': literal('Muster\nstrasse') }))).toEqual(street)
+  })
+
   // The message says what the rule is and which field broke it, and never
   // quotes the text: an IBAN, a name or a town may be a person's.
   test('is refused naming the field and the rule, never the text', () => {
@@ -259,8 +277,8 @@ describe('a literal text on the bill', () => {
   // What a field, a parameter or an expression prints is not known until
   // a render, and is the runtime's to check with the same rules: refused
   // here, a template that reads its debtor from the data could not be
-  // written.
-  test('is the only text checked: one read from the data is left to the render', () => {
+  // written. Only what its literal runs already break is said here, below.
+  test('is the only text checked whole: one read from the data is left to the render', () => {
     const customer = [{ kind: 'field', field: { dataset: 'header', field: 'customer' } }]
     expect(refusals(bill({ '/account': customer, '/reference': customer, '/creditor/country': customer, '/message': customer }))).toEqual([])
     expect(
@@ -273,6 +291,73 @@ describe('a literal text on the bill', () => {
         }),
       ),
     ).toEqual([])
+  })
+})
+
+describe('a text on the bill that reads data', () => {
+  const customer = { kind: 'field', field: { dataset: 'header', field: 'customer' } }
+  /** Runs of `text` and the customer's name after it. */
+  const reading = (text: string): unknown[] => [{ kind: 'text', text }, customer]
+
+  // A value read from data only adds to the runs written beside it, so a
+  // text whose literal runs alone pass its field's length can never print:
+  // every render would refuse it, and saved, the template could not be
+  // used at all. It is refused where it is written, in the words of SIX's
+  // rule and its count, never the text. A text within its length on its
+  // literal runs is the render's to judge whole.
+  test("is refused where its literal runs alone already pass its field's length", () => {
+    const alone = { '/billingInformation': undefined }
+    expect(refusals(bill({ ...alone, '/message': reading('a'.repeat(140)) }))).toEqual([])
+    const long = bill({ ...alone, '/message': reading('a'.repeat(141)) })
+    expect(refusals(long)).toEqual([`invalid-qr-bill ${PART}/message`])
+    expect(messages(long)[`${PART}/message`]).toBe(
+      'the message holds 141 characters in its literal runs alone, and a value read from data only adds to them; SIX allows at most 140',
+    )
+    // Counted as the code holds them: without the blanks around the text, wherever its runs stand.
+    expect(refusals(bill({ ...alone, '/message': [{ kind: 'text', text: '  ' }, customer, { kind: 'text', text: `${'a'.repeat(140)}\u00a0 ` }] }))).toEqual([])
+    // Every text of the bill whose rule is a length, and its length alone.
+    const parts = bill({
+      '/creditor/name': [customer, { kind: 'text', text: 'x'.repeat(71) }],
+      '/debtor/town': reading('Seldwyla'.repeat(5)),
+      '/billingInformation': reading(`/10/${'1'.repeat(137)}`),
+    })
+    expect(refusals(parts).sort()).toEqual([
+      `invalid-qr-bill ${PART}/billingInformation`,
+      `invalid-qr-bill ${PART}/creditor/name`,
+      `invalid-qr-bill ${PART}/debtor/town`,
+    ])
+    // Billing information whose value comes first may yet begin with its //; one whose literal runs
+    // come first and do not begin with it can never print, and is still the render's to refuse.
+    expect(refusals(bill({ '/billingInformation': [customer, { kind: 'text', text: '/10/10201409' }] }))).toEqual([])
+    expect(refusals(bill({ '/billingInformation': reading('/10/10201409') }))).toEqual([])
+    // So is a character SIX does not allow in a text's literal runs, which no value can mend either.
+    expect(refusals(bill({ '/message': reading('Grüsse aus Ωmega, ') }))).toEqual([])
+  })
+
+  // The message and the billing information share their 140 characters
+  // (IG Table 8, AddInf), and what their literal runs hold together alone
+  // is held to them as each one's is to its own: the fixture's message
+  // reads the order's date, and its billing information is 50 characters.
+  test('is held with the other text to the 140 characters they share, on what their literal runs hold together', () => {
+    expect(refusals(bill({ '/message': reading('a'.repeat(90)) }))).toEqual([])
+    const long = bill({ '/message': reading('a'.repeat(91)) })
+    expect(refusals(long)).toEqual([`invalid-qr-bill ${PART}/message`])
+    expect(messages(long)[`${PART}/message`]).toBe(
+      'the message and the billing information hold 141 characters together in their literal runs alone, and a value read from data only adds to them; SIX allows at most 140',
+    )
+    // Either may be the one that reads data.
+    const billing = bill({ '/message': literal('a'.repeat(83)), '/billingInformation': reading(`//S1/10/${'1'.repeat(50)}`) })
+    expect(refusals(billing)).toEqual([`invalid-qr-bill ${PART}/message`])
+  })
+
+  // A translated message is the report written in that language and read
+  // again (0063), so its literal runs are held there as the report's own:
+  // the fixture's message is "Order from " and the order's date, and its
+  // billing information 50 characters.
+  test("is held in each language the report declares, at the translation's entry", () => {
+    const french = (text: string): unknown => [{ locale: 'fr-CH', words: [{ word: 'Order from ', text }], expressions: [] }]
+    expect(refusals(edited((r) => setAt(r, '/translations', french('c'.repeat(90)))))).toEqual([])
+    expect(refusals(edited((r) => setAt(r, '/translations', french('c'.repeat(91)))))).toEqual(['invalid-qr-bill /translations/0/words/0/text'])
   })
 })
 
