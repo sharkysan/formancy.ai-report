@@ -1,4 +1,4 @@
-import { emptyReport } from '@formancy/report-spec'
+import { emptyReport, validateReport } from '@formancy/report-spec'
 import type { FieldRef, Inline, QrBillAddress, ReportDefinition, SwissQrBill } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { ReportData } from './data.js'
@@ -564,6 +564,117 @@ describe('a bill read from data', () => {
     expect(outcome.ok ? [] : outcome.errors.map(({ message }) => message)).toEqual([
       "the debtor's town is not written in the characters SIX allows (IG 4.1.1): character 11 is outside them",
     ])
+  })
+
+  // SIX never sends blanks around a value (IG 4.1.3). One list is dropped
+  // there, the same in every engine: a space, a no-break space, a tab, a
+  // carriage return and a line feed, the last three what a form's text
+  // field of several lines and a spreadsheet's cell leave at a value's
+  // ends, which print as nothing there. Any other white space a system
+  // leaves on a value -- a byte-order mark, an ideographic space -- is a
+  // character SIX does not allow: it is refused by its position, as the
+  // validator refuses it in a literal, never dropped from the bill unseen;
+  // and so is a line's ending inside a value.
+  test('drops a space, a no-break space, a tab and a line’s ending around a value, and refuses other white space there by its position', () => {
+    const said = (town: string): readonly string[] => {
+      const outcome = resolveReport(invoice(FROM_DATA), data({ ...EXAMPLE_2, town }), FINAL)
+      return outcome.ok ? [] : outcome.errors.map(({ message }) => message)
+    }
+    const outside = "the debtor's town is not written in the characters SIX allows (IG 4.1.1): character"
+    expect(said(' \ufeffSeldwyla')).toEqual([`${outside} 2 is outside them`])
+    expect(said('Seldwyla\u3000')).toEqual([`${outside} 9 is outside them`])
+    expect(said('Seldwyla\r\nNord')).toEqual([`${outside} 9 is outside them`])
+    for (const town of ['\u00a0Seldwyla ', 'Seldwyla\r\n', '\tSeldwyla', ' Seldwyla\n'])
+      expect(bill(invoice(FROM_DATA), data({ ...EXAMPLE_2, town })).debtor, JSON.stringify(town)).toEqual(['Simon Muster', 'Musterstrasse 1', '8000 Seldwyla'])
+    // A message from a form's field of several lines, its last line ended: the code and the slip hold its text.
+    const part = bill(invoice(FROM_DATA), data({ ...EXAMPLE_2, message: 'Order from 15.10.2020\r\n' }))
+    expect(part.payload.split('\n')).toEqual(EXAMPLES[1]?.lines)
+    expect(part.additionalInformation[0]).toBe('Order from 15.10.2020')
+  })
+})
+
+describe('a text of the bill that reads data, before its data and after', () => {
+  const PART = '/paymentPart'
+  const runs = (...parts: readonly (string | FieldRef)[]): readonly Inline[] =>
+    parts.map((part) => (typeof part === 'string' ? { kind: 'text', text: part } : { kind: 'field', field: part }))
+  /** The text `written` prints with every value it reads empty: its literal runs, as written. */
+  const printedEmpty = (written: readonly Inline[]): string => written.map((run) => (run.kind === 'text' ? run.text : '')).join('')
+  /** Example 2's bill read from data, but for its debtor, whose every part is written in the report. */
+  const BASE: SwissQrBill = { ...FROM_DATA, debtor: SIMON }
+
+  /** The texts a case writes, each of runs that read data; a text it leaves out is read from data, empty. */
+  interface Written {
+    readonly message?: readonly Inline[]
+    readonly billing?: readonly Inline[]
+    readonly name?: readonly Inline[]
+  }
+  /** `BASE` holding the case's texts as written. */
+  const asWritten = (texts: Written): ReportDefinition =>
+    invoice({
+      ...BASE,
+      message: texts.message ?? read('message'),
+      billingInformation: texts.billing ?? read('billing'),
+      debtor: { ...SIMON, name: texts.name ?? SIMON.name },
+    })
+  /** `BASE` reading each of the case's texts whole from data, as its runs print it with every value empty. */
+  const readWhole = (texts: Written): readonly [ReportDefinition, ReportData] => [
+    invoice({ ...BASE, debtor: { ...SIMON, name: texts.name === undefined ? SIMON.name : read('name') } }),
+    data({ ...EXAMPLE_2, message: printedEmpty(texts.message ?? []), billing: printedEmpty(texts.billing ?? []), name: printedEmpty(texts.name ?? []) }),
+  ]
+  /** The validator's refusals of the payment part, as code and path. */
+  const validated = (report: ReportDefinition): readonly string[] => {
+    const outcome = validateReport(report)
+    return outcome.valid ? [] : outcome.errors.filter(({ path }) => path.startsWith(PART)).map(({ code, path }) => `${code} ${path}`)
+  }
+  /** The runtime's refusals of `report` with `values`, as code and path: the validator's first, at the stage `report`, then its own. */
+  const resolvedWith = (report: ReportDefinition, values: ReportData): readonly string[] =>
+    refusals(report, values).map((refusal) => refusal.replace(/^\w+ /, ''))
+
+  // The validator refuses a text whose literal runs alone pass SIX's
+  // length; the runtime refuses the text the data resolved. The same text,
+  // written as literal runs beside a value that prints nothing, and read
+  // whole from data, is judged alike by both: had the validator measured
+  // otherwise than the runtime encodes -- counting the blanks around a
+  // text, or dropping others -- it would refuse a bill that prints, or
+  // save one no render can print, and nobody would find out. The runtime
+  // validates a report before it resolves it, so it is handed the text
+  // read whole, which the validator cannot see into.
+  test('is refused by the validator on its literal runs where the runtime refuses the text they print', () => {
+    const message = header('message')
+    const cases: readonly (readonly [string, Written])[] = [
+      ['a message at its length', { message: runs('a'.repeat(140), message) }],
+      ['a message past it', { message: runs('a'.repeat(141), message) }],
+      ['a message past it, its value inside', { message: runs('a'.repeat(70), message, ' ', 'b'.repeat(70)) }],
+      ['a message at its length in blanks', { message: runs(' '.repeat(200), message, `${'a'.repeat(140)}\u00a0 `) }],
+      ['a message at its length, begun with a tab', { message: runs(`\t${'a'.repeat(140)}`, message) }],
+      ['a message at its length, ended by a line break', { message: runs(message, `${'a'.repeat(140)}\r\n`) }],
+      ['a message and billing information past what they share', { message: runs(message, 'a'.repeat(91)), billing: text(EXAMPLE_2.billing) }],
+      ['a message and billing information within it', { message: runs(message, 'a'.repeat(90)), billing: text(EXAMPLE_2.billing) }],
+      ["a debtor's name past its length", { name: runs('x'.repeat(71), header('name')) }],
+      ["a debtor's name at it", { name: runs(header('name'), ` ${'x'.repeat(70)}`) }],
+    ]
+    const refused = cases.map(([name, texts]) => ({ name, texts, paths: validated(asWritten(texts)) }))
+    expect(refused.filter(({ paths }) => paths.length > 0).map(({ name }) => name)).toEqual([
+      'a message past it',
+      'a message past it, its value inside',
+      'a message and billing information past what they share',
+      "a debtor's name past its length",
+    ])
+    for (const { name, texts, paths } of refused) {
+      const [report, values] = readWhole(texts)
+      expect(validated(report), name).toEqual([])
+      expect(resolvedWith(report, values), name).toEqual(paths)
+    }
+  })
+
+  // What the data adds is the render's to refuse: the validator's bound is
+  // the least the text holds, never the most, so a bill it saves may still
+  // be refused by the value a render reads.
+  test('is refused by the render where its value takes it past the length the validator held its literal runs to', () => {
+    const report = asWritten({ message: runs('a'.repeat(140), header('message')) })
+    expect(validated(report)).toEqual([])
+    expect(resolvedWith(report, data({ ...EXAMPLE_2, message: '', billing: '' }))).toEqual([])
+    expect(resolvedWith(report, data({ ...EXAMPLE_2, message: 'b', billing: '' }))).toEqual([`invalid-qr-bill ${PART}/message`])
   })
 })
 

@@ -10,6 +10,50 @@ later.
 
 ## Unreleased
 
+**A QR-bill's message that reads data is refused where it is written
+once the words beside the value already pass SIX's length**
+([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).
+`@formancy/report-spec`'s validator held a payment code's text to its
+rules only when every run of it was written in the report, and left a
+text that reads a field, a parameter or an expression to the render. So
+a message of 141 characters and the customer's name was saved, and
+every render of it refused: SIX allows the message and the billing
+information 140 characters together. A value only adds characters to
+the words written beside it, so a text whose written words alone pass
+its length can never print, and it is now refused on its field, in the
+rule's words and its count. That holds for every QR-bill text whose
+rule is a length -- each part of an address, the message, the billing
+information and the 140 the last two share -- and for an EPC QR code's
+name, text and information, the text's and the information's written
+words that are blank holding nothing, since a value may leave either
+unused, and the name's counted, since the EPC trims nothing. What a
+value adds is still the render's to refuse. A report saved before whose words
+already passed the length, which no render could print, is refused
+now: a session does not open it, and Report's server does not save it,
+until they are shortened. `EPC_TEXT_FIELDS` gives the name, the text
+and the information that rule beside their `check`, as `atLeast`.
+
+Around a QR-bill's text, the validator and the runtime drop a space, a
+no-break space, a tab, a carriage return and a line feed, by one list
+that is the same in a browser and in Node, and nothing else, where they
+dropped what the engine's `trim()` calls white space, which followed the
+Unicode version of the engine that ran the rule, the editor's or the
+render's. A value a form's field of several lines or a spreadsheet's
+cell ends with a line's ending or a tab prints as it did. What you
+notice: a value read from data with a byte-order mark, an ideographic
+space, a line tabulation, a form feed or other white space before or
+after it is refused by the render, naming the character's position,
+where it printed with that character dropped; your application cleans
+such values before it hands them over. SIX allows none of them in a
+bill. The validator trimmed a text written in the report as the
+runtime trimmed a value, so a template whose written text of the bill
+begins or ends with one of them was valid; it is refused now, on its
+field, by the character's position, so a session does not open it and
+Report's server does not save it until the character is taken out. An
+EPC QR code's text is not trimmed, as before: the EPC makes a line's
+ending the separator of its elements, so a value that ends with one is
+still refused there.
+
 **A person describes a change to a report in words, a model proposes it
 as report-core commands, and either builder shows each step for review
 beside the PDF it would print, before the steps the person accepted land
