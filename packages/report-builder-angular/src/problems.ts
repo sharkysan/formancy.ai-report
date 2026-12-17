@@ -39,9 +39,7 @@ import { ReportEditorRoot } from './root'
               [attr.aria-describedby]="message($index)"
               [attr.aria-disabled]="fix.available ? null : 'true'"
               (click)="root.askFix(entry)"
-            >
-              {{ fix.text }}
-            </button>
+            >{{ fix.text }}</button>
           }
           <div [id]="message($index)">{{ entry.message }}</div>
         </li>
