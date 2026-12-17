@@ -413,6 +413,17 @@ describe('gates.yml', () => {
     }
   })
 
+  // The type-aware rules hold every program in one process, whose live heap
+  // reached 3,939 MB on 17 December 2026, at Node's default limit, and two
+  // runs stopped out of heap: a lint step given its default again fails
+  // pull requests that broke no rule, so it keeps the heap its comment
+  // measured.
+  test('verify gives the linter the heap it was measured to need', () => {
+    const lint = gates.jobs.verify.steps.find((step) => step.run === 'pnpm lint')
+    const heap = /--max-old-space-size=(\d+)/.exec(lint?.env?.NODE_OPTIONS ?? '')
+    expect(Number(heap?.[1] ?? 0), lint?.env?.NODE_OPTIONS).toBeGreaterThanOrEqual(6144)
+  })
+
   // The browser job's results are the files the Studio's gate, its
   // pictures' check and the pages' gate write, so all three run before the
   // collect step; the pictures and the pages' gate run when the one before
