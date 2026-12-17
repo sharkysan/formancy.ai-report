@@ -8,7 +8,8 @@
  * render, so `qr-bill.ts`'s rules are applied to it here, where it is
  * written, as `validate-payment-text.ts` reads every payment code's texts;
  * any other is checked by the runtime with the same rules, once the data
- * has resolved it.
+ * has resolved it, and held here only to the length its literal runs
+ * already hold, which no value can shorten.
  */
 import { kindOf, oneOf, optional, readObject, shape, strictKeys } from './check.js'
 import type { PageSettings } from './page.js'
@@ -20,6 +21,7 @@ import {
   checkQrBillAdditionalInformation,
   checkQrBillReference,
   checkQrBillText,
+  checkQrBillTextAtLeast,
   QR_BILL_ADDRESS_RULES,
   QR_BILL_BILLING_RULE,
   QR_BILL_MESSAGE_RULE,
@@ -44,8 +46,27 @@ const SCOPE: PaymentScope = { region: 'paymentPart', reads: 'report', encoded: '
 const PAGE_FIELDS: { readonly [F in QrBillPageBreak['field']]: string } = { page: '/page', topMargin: '/page/margins/top' }
 
 /** A text of the bill, read as every payment code's is, and refused as `invalid-qr-bill` when SIX's rule refuses it. */
-function readText<T>(c: Ctx, value: unknown, path: string, what: string, check: (text: string) => QrBillCheck<T>): PaymentText<T> {
-  return readPaymentText(c, value, path, SCOPE, 'invalid-qr-bill', what, check)
+function readText<T>(
+  c: Ctx,
+  value: unknown,
+  path: string,
+  what: string,
+  check: (text: string) => QrBillCheck<T>,
+  atLeast?: (literal: string) => QrBillCheck<T>,
+): PaymentText<T> {
+  return readPaymentText(c, value, path, SCOPE, 'invalid-qr-bill', what, check, atLeast)
+}
+
+/** A text of the bill held to `rule`: whole where its runs are literal, and by the length its literal runs hold alone where one reads data. */
+function readRuledText(c: Ctx, value: unknown, path: string, what: string, rule: QrBillTextRule): PaymentText<string> {
+  return readText(
+    c,
+    value,
+    path,
+    what,
+    (text) => checkQrBillText(text, rule),
+    (literal) => checkQrBillTextAtLeast(literal, rule),
+  )
 }
 
 type AddressPart = keyof QrBillAddress
@@ -61,7 +82,7 @@ function readAddress(c: Ctx, value: unknown, path: string, party: 'creditor' | '
   const address: Partial<Record<AddressPart, readonly Inline[]>> = {}
   let whole = true
   for (const [part, rule] of ADDRESS_PARTS) {
-    const { runs } = readText(c, o[part], at(path, part), `the ${party}'s ${rule.said}`, (text) => checkQrBillText(text, rule))
+    const { runs } = readRuledText(c, o[part], at(path, part), `the ${party}'s ${rule.said}`, rule)
     if (runs !== undefined) address[part] = runs
     else if (o[part] !== undefined || rule.required) whole = false
   }
@@ -85,12 +106,12 @@ function readSwissQrBill(c: Ctx, o: Record<string, unknown>, path: string, page:
   const amount = readExpression(c.f, o.amount, at(path, 'amount'))
   const debtor = readAddress(c, o.debtor, at(path, 'debtor'), 'debtor')
   const reference = readText(c, o.reference, at(path, 'reference'), 'the reference', checkQrBillReference)
-  const message = readText(c, o.message, at(path, 'message'), 'the message', (text) => checkQrBillText(text, QR_BILL_MESSAGE_RULE))
-  const billing = readText(c, o.billingInformation, at(path, 'billingInformation'), 'the billing information', (text) =>
-    checkQrBillText(text, QR_BILL_BILLING_RULE),
-  )
-  if (message.checked !== undefined && billing.checked !== undefined) {
-    const together = checkQrBillAdditionalInformation(message.checked, billing.checked)
+  const message = readRuledText(c, o.message, at(path, 'message'), 'the message', QR_BILL_MESSAGE_RULE)
+  const billing = readRuledText(c, o.billingInformation, at(path, 'billingInformation'), 'the billing information', QR_BILL_BILLING_RULE)
+  if (message.least !== undefined && billing.least !== undefined) {
+    // Known whole where both are literal; where either reads data, what their literal runs hold alone.
+    const atLeast = message.checked === undefined || billing.checked === undefined
+    const together = checkQrBillAdditionalInformation(message.least, billing.least, { atLeast })
     if (together !== undefined) c.f.report(at(path, 'message'), 'invalid-qr-bill', together)
   }
   if (currency !== undefined) {

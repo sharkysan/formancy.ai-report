@@ -169,9 +169,11 @@ refuses what it cannot draw whole
 ([0005](docs/decisions/0005-pdfmake-renders-reports-behind-one-adapter.md),
 [0011](docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).
 A report's Swiss QR-bill runs through all four: SIX's rules are
-report-spec's `qr-bill.ts`, which the validator applies to literals and the
-runtime to data; the core compiles its amount; and the renderer draws the
-slip in the Liberation Sans it ships in its `fonts` directory
+report-spec's `qr-bill.ts`, which the validator applies to literals, and to
+a text that reads data the length its literal runs already hold
+([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)),
+and the runtime to data; the core compiles its amount; and the renderer
+draws the slip in the Liberation Sans it ships in its `fonts` directory
 ([0022](docs/decisions/0022-a-report-carries-one-swiss-qr-bill-at-the-foot-of-its-last-page.md)).
 Both builders select the bill, from its outline row or its band, and edit
 it field by field through report-core's `putPaymentPart`,

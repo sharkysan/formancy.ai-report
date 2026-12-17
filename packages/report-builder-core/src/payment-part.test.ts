@@ -392,6 +392,32 @@ describe('the payment part’s properties', () => {
     expect(session.document()).toBe(before)
   })
 
+  // A message that reads the customer's name is edited run by run. Its
+  // literal run typed past SIX's 140 characters can never print, whatever
+  // the name: report-spec refuses it where it is written, its refusal
+  // standing on the message, and the field typed in says it in the
+  // validator's words, the bill as it was.
+  test('refuse a message whose words alone pass SIX’s length, on the run typed in, in the validator’s words, the bill unchanged', () => {
+    const report = billedReport()
+    const message: readonly Inline[] = [
+      { kind: 'text', text: 'Order of ' },
+      { kind: 'field', field: { dataset: 'header', field: 'customer' } },
+    ]
+    const { editor, session } = editorOver({ ...report, paymentPart: { ...billOf(report), message } })
+    ok(editor.dispatch({ type: 'select', part: 'paymentPart' }))
+    const before = session.document()
+    const outcome = editor.dispatch({ type: 'setProperty', key: '/message/0/text', value: 'a'.repeat(141) })
+    expect(outcome).toMatchObject({ ok: false, code: 'refused' })
+    const typed = editor.state().properties.fields.find((each) => each.key === '/message/0/text')
+    expect(typed).toMatchObject({
+      value: 'a'.repeat(141),
+      error: 'the message holds 141 characters in its literal runs alone, and a value read from data only adds to them; SIX allows at most 140',
+    })
+    expect(session.document()).toBe(before)
+    ok(editor.dispatch({ type: 'setProperty', key: '/message/0/text', value: 'a'.repeat(140) }))
+    expect(billOf(session.document()).message?.[0]).toEqual({ kind: 'text', text: 'a'.repeat(140) })
+  })
+
   // A bill printed with an e-invoice pays the e-invoice's account (BT-84),
   // so its IBAN changed alone would name two accounts for one invoice,
   // which the validator refuses: the IBAN typed into the bill is the

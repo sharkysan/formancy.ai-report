@@ -8,6 +8,7 @@ import {
   checkEpcPurpose,
   checkEpcReference,
   checkEpcText,
+  checkEpcTextAtLeast,
   EPC_BENEFICIARY_RULE,
   EPC_INFORMATION_RULE,
   EPC_MAX_BYTES,
@@ -301,6 +302,32 @@ describe('a text the code holds', () => {
   test('refuses half of a character', () => {
     expect(broken(checkEpcText('Max \ud83d', EPC_TEXT_RULE))).toBe('holds half of a character at character 5, which UTF-8 cannot write')
     expect(broken(checkEpcText('\ude00 Max', EPC_TEXT_RULE))).toBe('holds half of a character at character 1, which UTF-8 cannot write')
+  })
+
+  // A text that reads data holds at least what its literal runs write
+  // alone: the EPC trims nothing, so a value only adds characters. Past
+  // its field's length on those alone, no data can make a code of it, and
+  // it is refused where it is written. An optional text's literal runs
+  // that are blank hold nothing at least: a value that leaves them blank
+  // leaves its element unused, which no length binds (`epcBlank`). A
+  // required text's are counted, blanks and all: a name the data leaves
+  // blank is refused as empty, and one it fills holds every one of them.
+  test('is refused on its literal runs alone where they already pass its length, unless they are blank in an optional text', () => {
+    const texts = [
+      [EPC_BENEFICIARY_RULE, false],
+      [EPC_TEXT_RULE, true],
+      [EPC_INFORMATION_RULE, true],
+    ] as const
+    for (const [rule, optional] of texts) {
+      const past = `holds ${rule.max + 1} characters in its literal runs alone, and a value read from data only adds to them; the EPC allows at most ${rule.max}`
+      expect(accepted(checkEpcTextAtLeast('a'.repeat(rule.max), rule, optional))).toBe('a'.repeat(rule.max))
+      expect(broken(checkEpcTextAtLeast('a'.repeat(rule.max + 1), rule, optional))).toBe(past)
+      // Counted in characters, as the whole text is.
+      expect(accepted(checkEpcTextAtLeast('😀'.repeat(rule.max), rule, optional))).toHaveLength(rule.max * 2)
+      const blanks = checkEpcTextAtLeast(' '.repeat(rule.max + 1), rule, optional)
+      if (optional) expect(accepted(blanks)).toBe('')
+      else expect(broken(blanks)).toBe(past)
+    }
   })
 })
 

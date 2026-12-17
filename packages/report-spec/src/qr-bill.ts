@@ -6,7 +6,9 @@
  *
  * One set of rules, read twice. The validator applies them to a text no
  * data can change -- a field of literal runs -- so that the editor refuses
- * a mistyped IBAN where it is written; the runtime applies them to every
+ * a mistyped IBAN where it is written, and to a text that reads data the
+ * length its literal runs already hold, which no value can shorten
+ * (`checkQrBillTextAtLeast`); the runtime applies them to every
  * text once the data has resolved it. Two copies could disagree about
  * which bills are valid, and nobody would find out until a bank refused
  * one. An IBAN's check digits and a creditor reference are every payment
@@ -255,18 +257,51 @@ function allowed(codePoint: number): boolean {
 }
 
 /**
- * A text of the bill, without the blanks around it, which SIX never sends
- * (IG 4.1.3), checked against `rule` and the characters SIX allows. The
+ * Whether a character is a blank the bill drops around a text, by one list
+ * that is the same in every engine. SIX does not permit filling an element
+ * with blanks (IG 4.1.3), and a blank in its words is a space (IG 3.5.3, "a
+ * blank (space)"), so what stands around a text is not in the code:
+ *
+ * - U+0020, the space, and U+00A0, the no-break space: of the characters
+ *   SIX allows (IG 4.1.1), the two that print as nothing.
+ * - U+0009, the tab, and U+000D and U+000A, a line's ending: what a form's
+ *   text field of several lines and a spreadsheet's cell leave at a
+ *   value's ends, which printed before 0096 and print as nothing there.
+ *   SIX allows none of them, so inside a text each is refused by its
+ *   position, as before.
+ *
+ * Any other character around a text -- a line tabulation, a form feed,
+ * U+FEFF, U+3000, U+2028 -- is refused by its position, as any character
+ * SIX does not allow. `trim()` drops what its engine calls white space, by
+ * the Unicode version it implements, so the editor's engine and the
+ * render's could drop different characters, unseen (0096, decided by the
+ * owner on 17 December 2026).
+ */
+function blank(unit: number): boolean {
+  return unit === 0x20 || unit === 0xa0 || unit === 0x09 || unit === 0x0d || unit === 0x0a
+}
+
+/** A text of the bill as the code holds it, without the blanks around it, and how many UTF-16 units stood before it. */
+function held(text: string): { readonly value: string; readonly before: number } {
+  let start = 0
+  let end = text.length
+  while (start < end && blank(text.charCodeAt(start))) start += 1
+  while (end > start && blank(text.charCodeAt(end - 1))) end -= 1
+  return { value: text.slice(start, end), before: start }
+}
+
+/**
+ * A text of the bill as the code holds it, without the blanks around it
+ * (`blank`), checked against `rule` and the characters SIX allows. The
  * first character outside them is named by its position in the text as
  * written, counted in characters from 1, and never quoted.
  */
 export function checkQrBillText(text: string, rule: QrBillTextRule): QrBillCheck<string> {
-  const value = text.trim()
+  const { value, before } = held(text)
   const outside = [...value].findIndex((character) => !allowed(character.codePointAt(0) as number))
   if (outside !== -1) {
-    // Every blank trimmed is one UTF-16 unit, so the units before the text are as many characters.
-    const position = text.length - text.trimStart().length + outside + 1
-    return no(`is not written in the characters SIX allows (IG 4.1.1): character ${position} is outside them`)
+    // Every blank is one UTF-16 unit, so the units before the text are as many characters.
+    return no(`is not written in the characters SIX allows (IG 4.1.1): character ${before + outside + 1} is outside them`)
   }
   if (value === '') return rule.required ? no('is empty, and a QR-bill needs it') : ok(value)
   if (rule.syntax !== undefined && !rule.syntax.pattern.test(value)) return no(rule.syntax.rule)
@@ -274,11 +309,42 @@ export function checkQrBillText(text: string, rule: QrBillTextRule): QrBillCheck
   return ok(value)
 }
 
-/** The rule the message and the billing information break together, each already checked on its own, or undefined. */
-export function checkQrBillAdditionalInformation(message: string, billingInformation: string): string | undefined {
+/**
+ * What a text of the bill whose runs read data holds at least: `literal`,
+ * the text its literal runs write with every other run printing nothing,
+ * as the code would hold it, measured as `checkQrBillText` measures a
+ * whole text. A value only adds to it -- a character put anywhere never
+ * makes a text shorter once its blanks are dropped -- so a text whose
+ * literal runs alone pass `rule`'s length is refused where it is written,
+ * as no data could make a bill of it. Its length is all that is held: a
+ * value may yet begin billing information with `//`, or make a country's
+ * two letters, and the whole text is the render's to check.
+ */
+export function checkQrBillTextAtLeast(literal: string, rule: QrBillTextRule): QrBillCheck<string> {
+  const { value } = held(literal)
+  if (value.length > rule.max) {
+    return no(`holds ${value.length} characters in its literal runs alone, and a value read from data only adds to them; SIX allows at most ${rule.max}`)
+  }
+  return ok(value)
+}
+
+/**
+ * The rule the message and the billing information break together, each
+ * already checked on its own, or undefined. `atLeast` where either reads
+ * data: each is then what `checkQrBillTextAtLeast` made of its literal
+ * runs, or what `checkQrBillText` made of a text of literal runs alone.
+ */
+export function checkQrBillAdditionalInformation(
+  message: string,
+  billingInformation: string,
+  known: { readonly atLeast: boolean } = { atLeast: false },
+): string | undefined {
   const length = message.length + billingInformation.length
   if (length <= MAX_QR_BILL_ADDITIONAL_INFORMATION) return undefined
-  return `the message and the billing information are ${length} characters long together; SIX allows at most ${MAX_QR_BILL_ADDITIONAL_INFORMATION}`
+  const said = known.atLeast
+    ? `the message and the billing information hold ${length} characters together in their literal runs alone, and a value read from data only adds to them`
+    : `the message and the billing information are ${length} characters long together`
+  return `${said}; SIX allows at most ${MAX_QR_BILL_ADDITIONAL_INFORMATION}`
 }
 
 /** A rule an account, a reference and a currency break together, and the field it is reported on. */

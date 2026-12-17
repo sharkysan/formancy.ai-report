@@ -17,7 +17,12 @@
   [0074](0074-a-qr-code-and-an-epc-qr-code-are-written-into-a-word-file-and-what-refuses-a-code-stands-below-both-engines.md),
   under which the symbol and every refusal of it are report-runtime's
   `epcSymbol`, which the Word writer asks too, and a Word file holds the
-  code as a picture, Austria's frame as a table around it and the caption
+  code as a picture, Austria's frame as a table around it and the caption;
+  and extended by
+  [0096](0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md),
+  under which a free text that reads data is refused where it is written
+  once its literal runs alone pass its length, an optional text's literal
+  runs that are blank holding nothing
 - **Date:** 2026-10-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**
