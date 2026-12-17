@@ -126,9 +126,12 @@
       held by the corpus's `verify`, while *As it is* is refused;
     - the problem gone, undone, and nothing sent.
   - **The start page**, read again: "No AI at print time", held by
-    `apps/pages/src/limits.test.ts` to the packages that take report-ai,
-    none of them one that prints, report-builder-core's values of it, a
-    fix's among them, and each builder calling `askFix`.
+    `apps/pages/src/limits.test.ts` to the runtime, either renderer and
+    report-signing installing no report-ai, to the packages that take it,
+    none of them one an application prints with, report-mcp drawing a
+    PDF for its render check, at design time, for an agent,
+    report-builder-core's values of it, a fix's among them, and each
+    builder calling `askFix`.
 
 ## Context
 
@@ -545,8 +548,11 @@ design did not settle were settled:
 - **The start page's sentence** says "no AI writes, reads or checks what
   a PDF or a Word file prints". report-mcp's render check hands a coding
   agent the lines a PDF it drew prints, at design time, which review
-  holds against the heading's "at print time"; the guard holds that no
-  package that prints a report takes report-ai.
+  holds against the heading's "at print time": report-mcp takes
+  report-ai and draws a PDF with the renderer, for an agent, and is no
+  package an application prints with. The guard holds that none of
+  those -- the runtime, either renderer, report-signing -- installs
+  report-ai.
 
 ### Watched failing
 

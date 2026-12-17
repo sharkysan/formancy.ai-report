@@ -237,12 +237,16 @@ describe('what the start page says Formancy Report does not do yet', () => {
     expect(inputs.packages.filter((name) => /viewer/.test(name))).toEqual([])
   })
 
-  // "No AI at print time" is true while no package that prints a report
-  // -- the runtime, either renderer, report-signing -- takes report-ai: the
-  // published packages beside it that take it are three, none of them one
-  // of those, so a printer that took it fails here until the sentence is
-  // read again (0097 replaced "No problem explained with a fix in its
-  // place" with it). Its second sentence says what both builders ask for:
+  // "No AI at print time" is true while no package an application prints
+  // a report with -- the runtime, either renderer, report-signing --
+  // installs report-ai, itself or through a package of packages/: one
+  // that did fails here, naming it, until the sentence is read again (0097
+  // replaced "No problem explained with a fix in its place" with it). The
+  // published packages beside report-ai that take it are three, and none
+  // is one an application prints with; report-mcp draws a PDF with the
+  // renderer for its render check, at design time, for an agent (0089),
+  // which review holds against "at print time". Its second sentence says
+  // what both builders ask for:
   // report-ai's REQUEST_KINDS, read from its built dist, is the
   // translation and the change (0085, 0095), a fix being a change (0097),
   // so a kind added fails here until the sentence is read again (0083 held
@@ -276,8 +280,12 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // report-ai makes. They are read from its built dist too, so a prompt
   // added fails here until the sentence is read again. A package that
   // asked a model through code of its own is review's.
-  test("says no AI is at print time while no package that prints takes report-ai, which asks for missing words and a described change's commands alone, both builders ask for both and for a fix through their editor model, the server takes its briefings and report-mcp its request and reader, and report-mcp offers the prompts the sentence names", () => {
+  test("says no AI is at print time while no package an application prints with installs report-ai, which asks for missing words and a described change's commands alone, both builders ask for both and for a fix through their editor model, the server takes its briefings and report-mcp its request and reader, and report-mcp offers the prompts the sentence names", () => {
     expect(inputs.packages).toEqual(expect.arrayContaining(['@formancy/report-ai', '@formancy/report-mcp']))
+    for (const printer of ['@formancy/report-runtime', '@formancy/report-render-pdf', '@formancy/report-render-docx', '@formancy/report-signing']) {
+      expect(inputs.packages).toContain(printer)
+      expect(installs(printer).has('@formancy/report-ai'), `${printer} installs report-ai`).toBe(false)
+    }
     expect(REQUEST_KINDS).toEqual(['translation', 'change'])
     expect(Object.keys(PROMPTS).sort()).toEqual(['translate_a_report', 'write_a_report'])
     expect(inputs.packages.filter((name) => name !== '@formancy/report-ai' && Object.hasOwn(declared(name), '@formancy/report-ai'))).toEqual([

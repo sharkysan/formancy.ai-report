@@ -36,7 +36,10 @@ e-invoice's or a language's problems, nor in a field, the server or
 report-mcp. The relay's sentence of what leaves with a change's request
 names a fix's problem and where it stands. The start page's "No problem
 explained with a fix in its place" is "No AI at print time" in all four
-languages: no package that prints a report takes report-ai.
+languages: no package an application prints a report with -- the
+runtime, either renderer, report-signing -- installs report-ai, while
+report-mcp, which takes it, draws a PDF for its render check, at design
+time, for an agent.
 
 **report-ai offers a model's fix of a problem report-core finds, by
 rule, and says whether the answer fixed it by report-core diagnosing

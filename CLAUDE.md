@@ -1082,8 +1082,10 @@ devDependencies no page imports (the absence of AI at print time, 0097,
 to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
-packages beside report-ai that take it, none of them one that prints,
-the first calling its
+packages beside report-ai that take it, none of them one an application
+prints with, while report-mcp draws a PDF for its render check, at
+design time, for an agent, and the runtime, either renderer and
+report-signing installing none of it, the first calling its
 translation's run, its proposal and a stop, 0086, and a change's run,
 its proposal and its holder, each builder calling `askTranslation` and
 `askChange`, 0095, and a fix's rule, request, description, verdict and
