@@ -292,6 +292,17 @@ describe('a problem a typo makes', () => {
   // A description past a report's longest literal is refused as the
   // change refuses a person's: no report-core sentence is that long
   // today, and the bound holds the one that would be.
+  // The hint is sent as written, and every hint @formancy/expressions
+  // 0.13.0 and report-core give is a fixed sentence or quotes the
+  // expression, which the place rule holds: a hint a later release words
+  // otherwise, naming what the expression does not hold, would leave
+  // unread were the hint not read alone. Faked, as no hint holds one today.
+  test('whose compiler hint holds an account is not offered a fix', () => {
+    const { report, problem } = broken(quotation, writing(quotation, placesOf(quotation)[0] as Place, 'header.contact != null &&'))
+    expect(fixRefusal(report, problem)).toBeUndefined()
+    expect(fixRefusal(report, { ...problem, hint: `IBAN ${IBANS.paragraph}` })).toEqual({ reason: 'account' })
+  })
+
   test('whose description is past MAX_TEXT_LENGTH is refused as the change refuses it', () => {
     const { report, problem } = broken(quotation, writing(quotation, placesOf(quotation)[0] as Place, 'header.contact != null &&'))
     const long = { ...problem, message: 'x'.repeat(MAX_TEXT_LENGTH) }
@@ -486,5 +497,43 @@ describe('the verdict on the rows of a fix', () => {
       { fixed: false, why: 'still-there' },
       { fixed: true, languages: [] },
     ])
+  })
+
+  // An aggregate's pointer counts its place among the aggregates, which a
+  // removal before it, or a removal and a put of it again, moves: found
+  // there, the broken aggregate would be looked for where another now
+  // stands, and the review would say it is gone while it stays broken.
+  describe("finds an aggregate's problem again by its aggregate's id", () => {
+    const spare = { command: 'putAggregate', args: ['spare', sum('row.amount')] } as const
+    const broke = { command: 'putAggregate', args: ['quantities', sum('row.quantity +')] } as const
+    const asked = (report: ReportDefinition): Diagnostic =>
+      diagnoseByLanguage(report).diagnostics.find(({ code, componentId }) => code === 'expression-syntax' && componentId === undefined) as Diagnostic
+
+    test('where the rows remove an aggregate before it', () => {
+      const before = applied(quotation, spare, broke)
+      expect(fixVerdict(before, applied(before, { command: 'removeAggregate', args: ['spare'] }), asked(before))).toEqual({
+        fixed: false,
+        why: 'still-there',
+      })
+    })
+
+    test('where the rows remove it and put it again, unchanged, after the rest', () => {
+      const before = applied(quotation, broke, spare)
+      expect(fixVerdict(before, applied(before, { command: 'removeAggregate', args: ['quantities'] }, broke), asked(before))).toEqual({
+        fixed: false,
+        why: 'still-there',
+      })
+    })
+
+    // Removed, it is gone, as 0097 says of a removal: another aggregate
+    // broken the same way, moved into its place, is that one's problem,
+    // which the report gave before, and not this one's.
+    test('and nowhere once the rows remove it, whatever moves into its place', () => {
+      const before = applied(quotation, broke, { command: 'putAggregate', args: ['amounts', sum('row.amount +')] })
+      expect(fixVerdict(before, applied(before, { command: 'removeAggregate', args: ['quantities'] }), asked(before))).toEqual({
+        fixed: true,
+        languages: [],
+      })
+    })
   })
 })

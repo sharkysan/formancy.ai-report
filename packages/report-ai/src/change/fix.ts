@@ -34,7 +34,8 @@ import type { ChangeRefusal, ChangeRequest, ChangeSelection } from './request.js
  * **Judged by diagnosing again.** `fixVerdict` holds the rows' report to
  * give the problem no more -- none of the identity 0095 holds a step by,
  * its code, its component and column and its sentence, or, about no
- * component, none of its code at its pointer -- and to nothing new by
+ * component, none of its code at its aggregate, found by id, since the
+ * rows may move it among the aggregates -- and to nothing new by
  * that identity, but a language's missing or unused word, which the
  * change offers no command to write and which is said. Report-core gives
  * every expression of a component, and of a column, one subject, so a
@@ -184,13 +185,37 @@ export type FixVerdict =
   | { readonly fixed: false; readonly why: 'still-there' }
   | { readonly fixed: false; readonly why: 'gives-another'; readonly diagnostic: Diagnostic }
 
+/** An aggregate's pointer: its place among the report's aggregates, and the rest of the pointer inside it. */
+const AGGREGATE_POINTER = /^\/aggregates\/(0|[1-9][0-9]*)(\/.*)?$/
+
 /**
- * Whether `each` is `problem` again: of its identity, the one 0095 holds
- * a step by, its sentence among it; or, about no component, where every
- * aggregate's problem would be one identity, of its code at its pointer.
+ * Where `pointer`, of `before`, points in `after`: an aggregate's place
+ * is its aggregate's, by its id, which a removal before it or a removal
+ * and a put of it again moves; undefined where `after` holds that
+ * aggregate no more. Every other pointer a problem about no component
+ * has -- the payment part's, the e-invoice's -- is into no list a step
+ * reorders by id, and stands.
  */
-function again(problem: Diagnostic): (each: Diagnostic) => boolean {
-  if (problem.componentId === undefined) return (each) => each.componentId === undefined && each.code === problem.code && each.path === problem.path
+function pointerIn(pointer: string, before: ReportDefinition, after: ReportDefinition): string | undefined {
+  const at = AGGREGATE_POINTER.exec(pointer)
+  const id = at === null ? undefined : before.aggregates[Number(at[1])]?.id
+  if (at === null || id === undefined) return pointer
+  const index = after.aggregates.findIndex((aggregate) => aggregate.id === id)
+  return index < 0 ? undefined : `/aggregates/${String(index)}${at[2] ?? ''}`
+}
+
+/**
+ * Whether `each`, a diagnostic of `after`, is `problem`, of `before`,
+ * again: of its identity, the one 0095 holds a step by, its sentence
+ * among it; or, about no component, where every aggregate's problem
+ * would be one identity, of its code where its pointer points in
+ * `after` -- at its aggregate, by id, and nowhere once that is gone.
+ */
+function again(problem: Diagnostic, before: ReportDefinition, after: ReportDefinition): (each: Diagnostic) => boolean {
+  if (problem.componentId === undefined) {
+    const pointer = pointerIn(problem.path, before, after)
+    return (each) => pointer !== undefined && each.componentId === undefined && each.code === problem.code && each.path === pointer
+  }
   const known = identity(problem)
   return (each) => identity(each) === known
 }
@@ -208,7 +233,7 @@ const lacking = ({ code, language }: Diagnostic): boolean => language !== undefi
 export function fixVerdict(before: ReportDefinition, after: ReportDefinition, problem: Diagnostic): FixVerdict {
   const was = diagnoseByLanguage(before)
   const is = diagnoseByLanguage(after)
-  if (is.diagnostics.some(again(problem))) return { fixed: false, why: 'still-there' }
+  if (is.diagnostics.some(again(problem, before, after))) return { fixed: false, why: 'still-there' }
   const given = newDiagnostics(was, is)
   const another = given.find((each) => !lacking(each))
   return another === undefined ? { fixed: true, languages: given } : { fixed: false, why: 'gives-another', diagnostic: another }

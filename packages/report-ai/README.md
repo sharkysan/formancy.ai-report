@@ -220,9 +220,10 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
 - **`fixVerdict` diagnoses the report the rows leave**: fixed where it
   gives the problem no more -- none of the identity `proposeChange` holds
   a step by, its code, its component and column and its sentence, or
-  none of its code at its pointer where it has no component -- and
-  nothing new by that identity, but a language's missing or unused word,
-  which it lists; otherwise still there, or the diagnostic it gives.
+  none of its code at its aggregate, by id, where it has no component,
+  since the rows may move an aggregate among the rest -- and nothing new
+  by that identity, but a language's missing or unused word, which it
+  lists; otherwise still there, or the diagnostic it gives.
   report-core gives every expression of a component one subject, so the
   sentence tells the problem from another of its code there; where one
   subject gives the same sentence twice, a fix of one is still there. A

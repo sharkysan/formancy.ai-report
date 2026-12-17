@@ -932,9 +932,10 @@ pointer otherwise than the report holds it; its description
 problem's place -- and its component and column selected; and
 `fixVerdict` diagnoses the report the rows leave, fixed where it gives
 none of the problem by `proposal.ts`'s `identity`, its sentence among
-it, or, about no component, none of its code at its pointer, and nothing
-new by `newDiagnostics`, both shared within the package, a language's
-missing or unused word allowed and listed; no builder asks for one yet
+it, or, about no component, none of its code at its aggregate, by id,
+and nothing new by `newDiagnostics`, both shared within the package, a
+language's missing or unused word allowed and listed; no builder asks
+for one yet
 ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,

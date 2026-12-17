@@ -48,7 +48,8 @@
       refused as not shown;
     - a component whose id holds an account refused, a column whose id
       does, and a rounding's problem whose sentence quotes an aggregate's
-      id that does, each the one string of the problem's that holds it;
+      id that does, and a hint faked to hold one, each the one string of
+      the problem's that holds it;
       the problem's own strings read alone, the description read whole
       finding an account across its pointer in a starter;
     - a problem naming a language refused, and a code not offered refused
@@ -73,7 +74,11 @@
       and the one asked about is mended;
     - fixed where the rows remove the component or the aggregate the
       problem was in;
-    - a problem about no component found again by its pointer.
+    - a problem about no component found again by its pointer, and an
+      aggregate's at its aggregate, by id, where the rows remove an
+      aggregate before it or remove it and put it again after the
+      rest, and nowhere once they remove it, whatever moves into its
+      place.
   - **The install gate**, built: `scripts/install-fixture/fix.ts`, the
     packed report-ai fixing the quotation's broken condition through a
     scripted server, its row applied as one step, and one undo bringing
@@ -214,9 +219,11 @@ diagnostic)`, in this order, where:
   defects, which a test holds. Report-core's sentence is read because it
   may name what its pointer does not hold: a rounding's problem stands at
   the rounding and quotes the aggregate's id. The hint is read as
-  written too, though no case reaches it: every hint report-core and the
-  compiler give is a fixed sentence or quotes the expression, which the
-  place rule below already holds;
+  written too. Every hint report-core and `@formancy/expressions` 0.13.0
+  give is a fixed sentence or quotes the expression, which the place
+  rule below already holds, so no hint holds an account today; the read
+  is for a release that words one otherwise, which no bump of formancy
+  would check, and a case holds it with a hint faked to hold one;
 - the report's change request is refused, its refusal carried: a
   description past `MAX_TEXT_LENGTH`, a request past its bound, or one
   whose accounts could not be read within theirs;
@@ -254,8 +261,11 @@ fix is **fixed** where both hold:
 - the report gives none of the problem: none of 0095's identity of it,
   its code, its component and column and report-core's sentence, which
   `proposal.ts`'s `identity` is and `fix.ts` shares within the package;
-  or, where it has no component, none of its code at its pointer, since
-  every aggregate's syntax error is one identity. Report-core gives every
+  or, where it has no component, none of its code at its aggregate,
+  found by id, since every aggregate's syntax error is one identity and
+  its pointer counts its place among the aggregates, which a removal
+  before it, or a removal and a put of it again, moves; an aggregate
+  the rows remove gives it nowhere. Report-core gives every
   expression of a component, and of a column, one subject -- a
   component's condition and each of its runs, a table's condition, its
   sort, its group and its total rows, a chart's series -- so a count of
@@ -472,46 +482,58 @@ right before it merged:
   *Consequences*.
 - **Each string's account read** is held by a case of its own: a
   column's id, and report-core's sentence quoting an aggregate's id at a
-  rounding, beside the component's id. The hint's read is kept and no
-  case reaches it, as *Which problems* says.
+  rounding, beside the component's id. The hint's read, which no hint
+  reaches today, is held by a case whose hint is faked to hold an
+  account, as *Which problems* says.
 - **A removal is fixed**, and said; a translation a fix leaves unused is
   allowed and held by a case; the e-invoice's cost is held by the corpus
   loop, every mend refused there refused as reaching the e-invoice.
 - **The pre-check's figure** names its set, its method and its date.
+- **An aggregate's problem**, found where the verdict was first built
+  by its pointer, which counts its place among the aggregates: rows
+  that removed an aggregate before it, or removed it and put it again
+  after the rest, left it broken at another place, and the verdict
+  said fixed. It is found at its aggregate, by id, and nowhere once its
+  aggregate is removed, as *What a fix is* says. A second review, the
+  same day, found it.
 
 ### Watched failing
 
 On 17 December 2026, under Node 24.21.0 on Windows 11 on an Intel
-i9-10900K, after the review, report-ai's `src/change/fix.test.ts` was
-run with `--maxWorkers=1` against `change/fix.ts` as the first commit
-built it, then against each fault below put into the file alone, the
-file put back and compared byte for byte before the next. Every fault
-but the hint's account read failed at least one case; the cases each
-failed:
+i9-10900K, after the second review, report-ai's `src/change/fix.test.ts`
+was run with `--maxWorkers=1` against `change/fix.ts` as the review's
+first correction built it, then against each fault below put into the
+file alone, the file put back and compared byte for byte before the
+next. Every fault failed at least one case; the cases each failed:
 
 | Fault | Cases that failed |
 | --- | --- |
-| The verdict and the rule as the first commit built them, the new cases run against them | the problem found again by its sentence; still there where its subject gives its sentence twice |
+| The verdict as the review's first correction built it, the new cases run against it | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it |
 | `example-payment-part` offered | the codes decided code by code; none of an e-invoice's, the QR-bill's or a language's offered; a code not offered refused by its group |
 | The place's comparison taken out | the corpus's typos offered exactly where shown; the QR-bill's amount; a code's content, a computing aggregate and a withheld condition |
 | A problem naming a language not refused | a problem that names a language |
-| None of the problem's own strings read for an account | a component's id, a column's id and a sentence quoting an account |
+| None of the problem's own strings read for an account | a component's id, a column's id, a sentence quoting an account and a hint holding one |
 | The description read whole for an account | the corpus's typos offered exactly where shown; a code's content, a computing aggregate and a withheld condition; each string read alone; the description pinned with its hint, its component and its column |
 | The problem found again by its code in its component and column, not its identity | the problem found again by its sentence |
 | The verdict blind to what is new | another error or a new warning said |
 | The verdict refusing a language's word | a language's missing word allowed and said; a translation left unused allowed and said |
-| The verdict fixed where fewer of the problem are left, not none | still there where its subject gives its sentence twice |
+| The verdict fixed where fewer of the problem are left, not none | still there where its subject gives its sentence twice; fixed where the rows remove what the problem was in; nowhere once the rows remove its aggregate |
 | The problem's component and column not selected | the description pinned with its hint, its component and its column |
 | The compiler's hint left out of the description | the description pinned with its hint, its component and its column |
 | Report-core's sentence not read for an account | a sentence quoting an account |
-| The compiler's hint not read for an account | none: no hint report-core or the compiler gives quotes more than its expression, which the place rule holds, so no case reaches it |
+| The compiler's hint not read for an account | a hint holding an account |
 | The component's id not read for an account | a component's id |
 | The column's id not read for an account | a column's id |
 | A language's unused translation refused | a translation left unused allowed and said |
-| A problem about no component found again by its code alone, not its pointer | a problem about no component found again by its pointer |
+| A problem about no component found again by its code alone, not where it points | a problem about no component found again by its pointer |
+| An aggregate's pointer not followed to its aggregate by id | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it |
+| A removed aggregate looked for at its old place | nowhere once the rows remove its aggregate |
 
-The first commit's faults were watched failing on 16 December 2026 in
-the same way; the two of its verdict are replaced above, since the
+The first correction's verdict failed the third aggregate case too: it
+found the removed aggregate's problem where another broken one had
+moved into its place, and said still there. The faults of the first
+commit and of the first correction were watched failing the same way
+on 16 and 17 December 2026; the table above replaces theirs, since the
 verdict they put faults into is no longer the one built.
 
 ## The build
