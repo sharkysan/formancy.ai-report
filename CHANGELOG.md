@@ -151,7 +151,10 @@ made the bar 133.5 pixels high where a window of 1366 by 657 leaves it
 the three starters whose line of what they show takes two lines,
 measured in Chromium on 17 December 2026; behind the button the bar is
 as high as before. Escape closes the list and puts the keyboard back on
-the button, and a press or the keyboard elsewhere closes it.
+the button, and a press elsewhere, or the keyboard arriving elsewhere,
+closes it; the keyboard leaving for nothing does not, which is what
+Safari, and Firefox on macOS, do as a button is pressed, so that a list
+closed then would be gone before the press landed.
 Pressed, an example's words are written into that box by the editor's
 own `editChangeDescription`, so either builder shows them, the
 properties, where the box stands, are shown -- a phone's one pane among

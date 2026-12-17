@@ -885,11 +885,11 @@ describe('the Studio', () => {
   // open and which element it is; Escape, on the button or inside the list,
   // closes it and leaves the keyboard on the button; and a press elsewhere,
   // which a browser that focuses no pressed button says by no move of the
-  // keyboard, or the keyboard leaving, closes it where it stands. A list
-  // that stayed open would cover the builder's toolbar a person went back
-  // to, and one Escape left open would trap the keyboard in the bar. axe
-  // over the page with it open.
-  test('opens the example changes from one button, and closes them on Escape, a press elsewhere or the keyboard leaving', async () => {
+  // keyboard, or the keyboard arriving elsewhere, closes it where it
+  // stands. A list that stayed open would cover the builder's toolbar a
+  // person went back to, and one Escape left open would trap the keyboard
+  // in the bar. axe over the page with it open.
+  test('opens the example changes from one button, and closes them on Escape, a press elsewhere or the keyboard arriving elsewhere', async () => {
     const { user } = mount()
     await screen.findByText('Preview: printed.')
     expect(examplesOpen()).toBe(false)
@@ -923,6 +923,45 @@ describe('the Studio', () => {
     await user.keyboard('{Enter}')
     await user.tab({ shift: true })
     expect(examplesOpen()).toBe(false)
+  })
+
+  // Safari, and Firefox on macOS, focus no button a person presses, and a
+  // press on one clears the focus where it stood: the keyboard leaves the
+  // toggle for nothing between the press and the click. A list that closed
+  // as the keyboard left would be gone before the click landed, and the
+  // example pressed would write nothing. Made here as such a browser makes
+  // it: the press, the toggle's focus cleared, then the click.
+  test('writes an example pressed where the press clears the keyboard from the toggle before the click', async () => {
+    const { user } = mount()
+    await screen.findByText('Preview: printed.')
+    const [example] = changeExamples('invoice')
+    if (example === undefined) throw new Error('the invoice offers no example change')
+    act(() => examplesButton().focus())
+    await user.keyboard('{Enter}')
+    const pressed = within(screen.getByRole('group', { name: 'Example changes' })).getByRole('button', { name: example })
+    fireEvent.pointerDown(pressed)
+    fireEvent.mouseDown(pressed)
+    act(() => examplesButton().blur())
+    fireEvent.click(pressed)
+    await waitFor(() => expect(document.activeElement).toBe(describing()))
+    expect(describing().value).toBe(example)
+    expect(examplesOpen()).toBe(false)
+  })
+
+  // An example pressed closes the list itself, at once, and does not wait
+  // for the keyboard to reach the box a frame later: a list left open till
+  // then stands over the builder while the box is drawn, and stays open
+  // wherever the box is never reached.
+  test('closes the example changes as one is pressed, before the keyboard moves', async () => {
+    const { user } = mount()
+    await screen.findByText('Preview: printed.')
+    const [example] = changeExamples('invoice')
+    if (example === undefined) throw new Error('the invoice offers no example change')
+    fireEvent.click(within(await examples(user)).getByRole('button', { name: example }))
+    expect(examplesOpen()).toBe(false)
+    expect(document.activeElement).toBe(examplesButton())
+    await waitFor(() => expect(document.activeElement).toBe(describing()))
+    expect(describing().value).toBe(example)
   })
 
   // A starter decided to have no example changes is offered none: a button

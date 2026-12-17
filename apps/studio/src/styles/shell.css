@@ -33,7 +33,8 @@
 }
 
 .studio-bar {
-  /* What the list of example changes stands under, above the builder. */
+  /* What the list of example changes stands under, above the builder, and
+     under the skip link (room.css). */
   position: relative;
   z-index: 1;
   display: flex;
@@ -65,10 +66,12 @@
 /* The starter's example changes (0095): one button on the controls' line,
    and its list, open, under the bar and over the builder, across the bar's
    width at every width, so it adds no line to a bar that a laptop's window
-   leaves 120 pixels above the builder's floor (1366 by 657, measured in
+   leaves 120.5 pixels above the builder's floor (1366 by 657, measured in
    Chromium on 17 December 2026: a line of the examples' own made it 133.5
    and scrolled the page). Each example is a pill that wraps its words
-   rather than stand past the window, down to 320 pixels. */
+   rather than stand past the window, down to 320 pixels, on a ground that
+   hides the builder under it: the browser gate's change journey holds the
+   list, open, at every width it measures (gate-change.mjs). */
 .examples-list {
   position: absolute;
   top: calc(100% + 0.375rem);

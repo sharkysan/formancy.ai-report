@@ -948,8 +948,10 @@ empty list a starter decided to have none and one with no entry refused,
 behind one button, `change-examples.tsx`, whose list stands under the
 bar and over the builder, so that it adds no line to a bar a laptop's
 window has no room for, and closes on Escape, the keyboard back on the
-button, and on a press or the keyboard elsewhere; pressing one closes
-the list, dispatches the actions `exampleActions` gives, its words
+button, and on a press or the keyboard arriving elsewhere, never on the
+keyboard leaving for nothing, which Safari and Firefox on macOS do as a
+button is pressed; pressing one closes the list at once, dispatches the
+actions `exampleActions` gives, its words
 into the change's box by the editor's own `editChangeDescription` and the
 properties shown, and puts the keyboard on the box, by the builders'
 `change-describe` hook, once it holds the words and is in sight; nothing
