@@ -936,8 +936,18 @@ problem's place -- and its component and column selected; and
 none of the problem by `proposal.ts`'s `identity`, its sentence among
 it, or, about no component, none of its code at its aggregate, by id,
 and nothing new by `newDiagnostics`, both shared within the package, a
-language's missing or unused word allowed and listed; no builder asks
-for one yet
+language's missing or unused word allowed and listed; and
+`fixProblemIn` finds the problem again by that rule in a report that
+moved. report-builder-core offers it as Fix beside a problem report-ai
+offers a fix for, `fixRefusal` asked once a report (`change-fix.ts`),
+named for its problem and unavailable while a run or a review is held:
+`editor.askFix(key)` writes the description into the change's box,
+selects the problem's subject and asks the change, the problem followed
+into the report as it stands; rows that together do not fix it land no
+row, said; the status says what the rows accepted leave; and Apply is
+one `batch` labelled for a fix. Both builders draw the Fix after the
+problem's button (`diagnostics.tsx`, `problems.ts`), held to each other
+by `scenario-fix.ts`'s scenarios
 ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,
@@ -1068,14 +1078,16 @@ status, which stops the build once the changelog names a later release;
 every card names the tests it rests on; every absence on the start page
 but one detail table and one level of grouping, which review holds, is
 held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `dist`,
-devDependencies no page imports (the absence of a problem explained
-with a fix in its place to report-ai's `REQUEST_KINDS` being the
+devDependencies no page imports (the absence of AI at print time, 0097,
+to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
-packages beside report-ai that take it, the first calling its
+packages beside report-ai that take it, none of them one that prints,
+the first calling its
 translation's run, its proposal and a stop, 0086, and a change's run,
 its proposal and its holder, each builder calling `askTranslation` and
-`askChange`, 0095, and for the shared
+`askChange`, 0095, and a fix's rule, request, description, verdict and
+the problem followed, each builder calling `askFix`, 0097, and for the shared
 scenarios that carry a turn by hand a relay and the request each shows,
 `createRelay`, `translationRequest` and `changeRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
@@ -1153,8 +1165,8 @@ A change is not done until the documents that describe it say so. Update them
 in the same pull request as the code, not in a follow-up:
 
 - **`README.md`** when behaviour, a package or a command changes — including
-  the *Status* paragraph, which describes one point in time and no other.
-- **`CHANGELOG.md`** — a line under *Unreleased* for anything a user or
+  the _Status_ paragraph, which describes one point in time and no other.
+- **`CHANGELOG.md`** — a line under _Unreleased_ for anything a user or
   integrator would notice, with the reason attached, not only the what. A bump
   of an upstream `@formancy/*` version is always noticed.
 - **Decision records** (`docs/decisions/`) — a new record for every decision
@@ -1449,7 +1461,7 @@ What holds this section:
   carried by hand, the request read back from the clipboard holding none
   of the values of its data or its QR-bill, its account among them, the
   answer pasted, the step that sets the account offered as no row, a row
-  accepted, the Preview's *With the accepted changes* and *As it is* each
+  accepted, the Preview's _With the accepted changes_ and _As it is_ each
   held by the corpus's `verify` to the document resolved under Node, the
   switch's options inside its track at every pass, every row accepted,
   applied as one step and undone in one, nothing sent and no window
@@ -1631,12 +1643,12 @@ exactly what CI does:
   measure first, then the product pages' browser gate, `test:browser` for
   `@formancy/report-pages`, even when the steps before it failed (0053).
   Locally, `pnpm build`, `pnpm --filter
-  @formancy/report-studio exec playwright install chromium` once, then
+@formancy/report-studio exec playwright install chromium` once, then
   `pnpm --filter @formancy/report-studio test:browser` and `test:pictures`,
   and `pnpm --filter @formancy/report-pages test:browser`, which needs the
   Studio's install but not its build.
   A change to what a picture shows is retaken with `node
-  scripts/pictures.mjs`, never by hand.
+scripts/pictures.mjs`, never by hand.
 - **`install`** runs `pnpm test:e2e:install`.
 - **`container`** runs `node scripts/container.mjs`: the server's image
   built from the checkout on the runner's Docker and run -- unconfigured it
@@ -1723,6 +1735,7 @@ exactly what CI does:
   run in.
 
 `scripts/workflows.test.mjs` holds the workflows to their shape:
+
 - every third-party action is pinned to a commit;
 - no `${{ }}` appears inside a script;
 - a release restores no cache;
@@ -1742,6 +1755,7 @@ exactly what CI does:
 Locally, run the same commands for what you changed.
 
 `pnpm test:repo` also fails until these are done:
+
 - After `LICENSE.md` changes, run `node scripts/licence-status.mjs --write`.
 - After a package is added, run `node scripts/codecov-config.mjs --write`, and
   add the package to the `test` job's matrix.
@@ -1764,6 +1778,7 @@ Locally, run the same commands for what you changed.
   drawn by hand below every package that depends on it (0079).
 
 `test:e2e:install` is the only gate that looks at the packages from outside:
+
 - it packs them;
 - installs the tarballs into plain npm projects, one per kind of host, each
   holding only what that host has, and each builder at the newest and the
@@ -1807,7 +1822,7 @@ Locally, run the same commands for what you changed.
   client bundled for a browser;
 - compiles and runs `docs/getting-started.md` (0015): every block of code in
   the guide names its host in its fence (`ts guide=node`, `tsx guide=react
-  file=main.tsx`), and the gate writes the blocks into that host's project
+file=main.tsx`), and the gate writes the blocks into that host's project
   -- `node`, the `react-app` hosts, `angular` -- type-checks them, runs the
   Node program against the output the guide shows, draws the pages on a
   server and bundles them for a browser. `scripts/getting-started.test.mjs`

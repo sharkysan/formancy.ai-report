@@ -1,10 +1,10 @@
 # 0097 — A problem report-core finds is fixed by a model as a described change, asked only where its place is shown and shown only where its rows leave it gone and nothing new
 
 - **Status:** accepted, on the owner's answers of 16 December 2026 under
-  *Decided at the build*, with the build to come: three pull requests,
-  of which the first, report-ai's rule, description and verdict, is
-  built, and the builders' and the browser gate's are not; the text
-  says what each is to build until it is. Drafted as 0096, and numbered
+  _Decided at the build_, with the build to come: three pull requests,
+  of which the first, report-ai's rule, description and verdict, and the
+  second, the builders' Fix, are built, and the browser gate's is not;
+  the text says what it is to build until it is. Drafted as 0096, and numbered
   0097 once the fix of a QR-bill's message bound, on a branch of its own
   to merge first, took 0096. It is the fourth of the model
   features in the order the owner chose on 27 November 2026: a
@@ -27,8 +27,9 @@
 - **Date:** 2026-12-16
 - **Deciders:** Daniel Bacher
 - **Verified by:** each case is written before the pull request that
-  builds what it holds, and watched failing; the first pull request's
-  are built, and *Watched failing* below says how each was seen to fail.
+  builds what it holds, and watched failing; the first and second pull
+  requests' are built, and _Watched failing_ below says how each was
+  seen to fail.
   - **Which problems are offered**, built: report-ai's
     `src/change/fix.test.ts`:
     - `FIX_CODES` typed over every `DiagnosticCode`, so a code
@@ -82,34 +83,52 @@
   - **The install gate**, built: `scripts/install-fixture/fix.ts`, the
     packed report-ai fixing the quotation's broken condition through a
     scripted server, its row applied as one step, and one undo bringing
-    the problem back; the package README's example is its lines
+    the problem back, and `fixProblemIn` finding it gone after the edit
+    and back after the undo; the package README's example is its lines
     (`scripts/readme-example.test.mjs`).
-  - **The builders**, to be built: report-builder-core's
-    `scenario-fix.ts` among `BUILDER_SCENARIOS`, run by the core against
-    the model alone and by each builder with axe, in three languages:
-    - a condition typed broken, and its problem listed with Fix;
-    - Fix asking the change with the problem's sentence;
+  - **The problem followed**, built: report-ai's `fix.test.ts`, an
+    aggregate's problem at its pointer in the report as it stands, a
+    component's by its sentence where the component moved, and nothing
+    where the problem is gone.
+  - **The builders**, built: report-builder-core's `scenario-fix.ts`
+    among `BUILDER_SCENARIOS`, run by the core against the model alone
+    and by each builder with axe, in three languages:
+    - a condition typed broken, and its problem listed with Fix, a
+      warning report-ai offers none for listed without;
+    - Fix asking the change with the problem's sentence in the box, its
+      subject selected and the keyboard on Ask;
     - the mend's row accepted and applied as one step, the problem gone,
       and one undo bringing it back;
     - an answer that does not fix, said, with no row;
-    - the invoice's `example-payment-part` with no Fix;
-    - Fix unavailable while a translation waits.
+    - a QR-bill's `example-payment-part` with no Fix;
+    - Fix refused while a translation waits, the keyboard kept on it;
+    - a fix's turn carried by hand, Fix taking the keyboard to Copy.
+    - report-builder-core's `change-fix.test.ts`: which problems are
+      offered Fix and when it is unavailable, `fixRefusal` asked once a
+      report, `askFix` and its refusals, the status as rows are accepted,
+      Apply's undo label, no row where the rows do not fix the problem,
+      and the problem followed while the report moves.
     - The relay's what-leaves sentence is pinned beside its claims, each
       checked against a fix's request (`relay-turn.test.ts`).
+    - The install gate's `structure-fix.ts` holds what both builders draw
+      of a Fix, offered and asked, to the core's README.
     - The two builders' trees are held to each other with a fixable
-      problem listed and its run waiting: `apps/studio/src/parity.test.tsx`
-      and the browser gate's `gate-parity.mjs`.
+      problem listed and its run waiting, then stopped:
+      `apps/studio/src/parity.test.tsx`, and the browser gate's
+      `gate-parity.mjs` in the third pull request; the Studio's
+      `journey.test.tsx` audits the Fix and its turn with axe.
   - **The browser gate**, to be built: `apps/studio/scripts/gate-fix.mjs`,
     in each builder on the invoice:
     - a condition typed broken, Fix pressed and the turn carried by hand;
     - the clipboard holding report-core's sentence and none of the
       invoice's data or its QR-bill;
-    - the mend applied, *With the accepted changes* printing the report
-      held by the corpus's `verify`, while *As it is* is refused;
+    - the mend applied, _With the accepted changes_ printing the report
+      held by the corpus's `verify`, while _As it is_ is refused;
     - the problem gone, undone, and nothing sent.
-  - **The start page**, to be read again: `apps/pages/src/limits.test.ts`,
-    which fails once report-builder-core takes the fix's values, until
-    its sentence is read again.
+  - **The start page**, read again: "No AI at print time", held by
+    `apps/pages/src/limits.test.ts` to the packages that take report-ai,
+    none of them one that prints, report-builder-core's values of it, a
+    fix's among them, and each builder calling `askFix`.
 
 ## Context
 
@@ -290,21 +309,30 @@ refused.
 
 ### The builders
 
-To be built in the second pull request. A `DiagnosticEntry` carries
-`fix`: *Ask a model to fix: Error: Title* in each editor's words, or
-`null` where no model is given or `fixRefusal` refuses. It is
-unavailable while a run waits or a review is held, of either kind.
+Built in the second pull request. A `DiagnosticEntry` carries `fix`: the
+word _Fix_ its button shows, its name, _Ask a model to fix: Error:
+Title_ in each editor's words, and whether it is available; or `null`
+where no model is given or `fixRefusal` refuses. `fixRefusal` is asked
+of each problem once a report, not once a state. It is unavailable
+while a run waits or a review is held, of either kind.
 
 `editor.askFix(key)`:
 
 1. asks the refusal again;
-2. writes the description into the change part's box;
-3. selects the problem's subject;
+2. writes the description into the change part's box, in place of what
+   was typed;
+3. selects the problem's subject, and shows the properties, where the
+   part stands;
 4. runs the change, held with the problem.
 
 0095's review draws the answer, its status saying whether the accepted
 rows leave the problem gone. Apply is one batch, one undo step, labelled
-as a fix.
+as a fix. The problem is followed into the report as it stands by
+report-ai's `fixProblemIn`, the verdict's own rule, wherever the report
+moved while the model answered or under the review; where it is gone,
+the fix ends and says so. Both builders draw the Fix after the
+problem's own button, and a run started takes the keyboard where 0095's
+Ask leaves it: on Ask, then Copy as a turn arrives.
 
 ### What does not change
 
@@ -314,8 +342,8 @@ as a fix.
 - The Studio, but for its gate.
 - report-core.
 
-The relay's what-leaves sentence for `change` is to add the problem's
-sentence.
+The relay's what-leaves sentence for `change` adds the problem's
+sentence and where it stands, as the box shows them.
 
 ## Consequences
 
@@ -325,7 +353,7 @@ use. It is held by every rule 0095 holds a change to, and shown only
 where report-core, diagnosing again, says the problem is gone and
 nothing new came. What it would change is said row by row, beside the
 PDF it would print. The report as it stands is refused by the runtime, so
-*As it is* says so where *With the accepted changes* prints. Nothing new
+_As it is_ says so where _With the accepted changes_ prints. Nothing new
 leaves, no kind is added, and the server, its digest and report-mcp stay
 as they are. The fix is a description, a table, a rule and a verdict over
 0095's machinery.
@@ -416,7 +444,7 @@ as they are. The fix is a description, a table, a rule and a verdict over
 - **A pre-check for the e-invoice**, the place taken out and held to
   `reachChanges`.
   - Measured on 16 December 2026 on `main` at `0f15bc0` over the 13
-    starters' 59 places of *Context*, each broken and mended as there:
+    starters' 59 places of _Context_, each broken and mended as there:
     each place was also taken out -- the condition removed, the run left
     out of its text -- and that report held to `reachChanges` alone
     against the broken one. Taking it out reached where the mend reached
@@ -466,7 +494,7 @@ At the first pull request's build, one rule was found to differ from the
 design: the design read the description whole for an account. Measured,
 that refused 11 of the loop's 127 offered problems for an account the
 detector found across a pointer and the words beside it, so each string
-of the problem's own is read alone, as *Which problems* says.
+of the problem's own is read alone, as _Which problems_ says.
 
 An independent review of the first pull request, on 17 December 2026,
 found one rule wrong and the evidence of others thin, and each was put
@@ -477,14 +505,14 @@ right before it merged:
   report-core gives every expression of a component one subject: a mend
   of a run beside the broken condition read as the condition's fix. It
   now finds the problem by 0095's identity, its sentence among it, and is
-  fixed only where none is left, as *What a fix is* says; the cost it
+  fixed only where none is left, as _What a fix is_ says; the cost it
   leaves, one sentence twice in one subject, is said under
-  *Consequences*.
+  _Consequences_.
 - **Each string's account read** is held by a case of its own: a
   column's id, and report-core's sentence quoting an aggregate's id at a
   rounding, beside the component's id. The hint's read, which no hint
   reaches today, is held by a case whose hint is faked to hold an
-  account, as *Which problems* says.
+  account, as _Which problems_ says.
 - **A removal is fixed**, and said; a translation a fix leaves unused is
   allowed and held by a case; the e-invoice's cost is held by the corpus
   loop, every mend refused there refused as reaching the e-invoice.
@@ -494,8 +522,31 @@ right before it merged:
   that removed an aggregate before it, or removed it and put it again
   after the rest, left it broken at another place, and the verdict
   said fixed. It is found at its aggregate, by id, and nowhere once its
-  aggregate is removed, as *What a fix is* says. A second review, the
+  aggregate is removed, as _What a fix is_ says. A second review, the
   same day, found it.
+
+At the second pull request's build, on 17 December 2026, four things the
+design did not settle were settled:
+
+- **The problem followed.** The design held the problem at the report
+  it was asked of. A report edited, undone or redone while the model
+  answers, or under the review, moves it: an aggregate's pointer counts
+  its place. report-ai exports `fixProblemIn`, its verdict's rule for
+  finding the problem again, so that the builder asks the verdict of the
+  report as it stands and ends the fix where the problem is gone,
+  rather than state that rule a second time. The rule and the briefing
+  are unchanged.
+- **The undo label** is _Fix a problem as a model proposed: 2_, by the
+  count, not the problem's words: every label the history says is the
+  catalogue's, bounded, and a problem's sentence quotes the report.
+- **The box** shows the description in place of what was typed: the
+  relay's sentence says what leaves "as the box shows them", and a
+  person reads what the model is asked before it answers.
+- **The start page's sentence** says "no AI writes, reads or checks what
+  a PDF or a Word file prints". report-mcp's render check hands a coding
+  agent the lines a PDF it drew prints, at design time, which review
+  holds against the heading's "at print time"; the guard holds that no
+  package that prints a report takes report-ai.
 
 ### Watched failing
 
@@ -506,28 +557,28 @@ first correction built it, then against each fault below put into the
 file alone, the file put back and compared byte for byte before the
 next. Every fault failed at least one case; the cases each failed:
 
-| Fault | Cases that failed |
-| --- | --- |
-| The verdict as the review's first correction built it, the new cases run against it | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it |
-| `example-payment-part` offered | the codes decided code by code; none of an e-invoice's, the QR-bill's or a language's offered; a code not offered refused by its group |
-| The place's comparison taken out | the corpus's typos offered exactly where shown; the QR-bill's amount; a code's content, a computing aggregate and a withheld condition |
-| A problem naming a language not refused | a problem that names a language |
-| None of the problem's own strings read for an account | a component's id, a column's id, a sentence quoting an account and a hint holding one |
-| The description read whole for an account | the corpus's typos offered exactly where shown; a code's content, a computing aggregate and a withheld condition; each string read alone; the description pinned with its hint, its component and its column |
-| The problem found again by its code in its component and column, not its identity | the problem found again by its sentence |
-| The verdict blind to what is new | another error or a new warning said |
-| The verdict refusing a language's word | a language's missing word allowed and said; a translation left unused allowed and said |
-| The verdict fixed where fewer of the problem are left, not none | still there where its subject gives its sentence twice; fixed where the rows remove what the problem was in; nowhere once the rows remove its aggregate |
-| The problem's component and column not selected | the description pinned with its hint, its component and its column |
-| The compiler's hint left out of the description | the description pinned with its hint, its component and its column |
-| Report-core's sentence not read for an account | a sentence quoting an account |
-| The compiler's hint not read for an account | a hint holding an account |
-| The component's id not read for an account | a component's id |
-| The column's id not read for an account | a column's id |
-| A language's unused translation refused | a translation left unused allowed and said |
-| A problem about no component found again by its code alone, not where it points | a problem about no component found again by its pointer |
-| An aggregate's pointer not followed to its aggregate by id | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it |
-| A removed aggregate looked for at its old place | nowhere once the rows remove its aggregate |
+| Fault                                                                               | Cases that failed                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The verdict as the review's first correction built it, the new cases run against it | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it                                                            |
+| `example-payment-part` offered                                                      | the codes decided code by code; none of an e-invoice's, the QR-bill's or a language's offered; a code not offered refused by its group                                                                       |
+| The place's comparison taken out                                                    | the corpus's typos offered exactly where shown; the QR-bill's amount; a code's content, a computing aggregate and a withheld condition                                                                       |
+| A problem naming a language not refused                                             | a problem that names a language                                                                                                                                                                              |
+| None of the problem's own strings read for an account                               | a component's id, a column's id, a sentence quoting an account and a hint holding one                                                                                                                        |
+| The description read whole for an account                                           | the corpus's typos offered exactly where shown; a code's content, a computing aggregate and a withheld condition; each string read alone; the description pinned with its hint, its component and its column |
+| The problem found again by its code in its component and column, not its identity   | the problem found again by its sentence                                                                                                                                                                      |
+| The verdict blind to what is new                                                    | another error or a new warning said                                                                                                                                                                          |
+| The verdict refusing a language's word                                              | a language's missing word allowed and said; a translation left unused allowed and said                                                                                                                       |
+| The verdict fixed where fewer of the problem are left, not none                     | still there where its subject gives its sentence twice; fixed where the rows remove what the problem was in; nowhere once the rows remove its aggregate                                                      |
+| The problem's component and column not selected                                     | the description pinned with its hint, its component and its column                                                                                                                                           |
+| The compiler's hint left out of the description                                     | the description pinned with its hint, its component and its column                                                                                                                                           |
+| Report-core's sentence not read for an account                                      | a sentence quoting an account                                                                                                                                                                                |
+| The compiler's hint not read for an account                                         | a hint holding an account                                                                                                                                                                                    |
+| The component's id not read for an account                                          | a component's id                                                                                                                                                                                             |
+| The column's id not read for an account                                             | a column's id                                                                                                                                                                                                |
+| A language's unused translation refused                                             | a translation left unused allowed and said                                                                                                                                                                   |
+| A problem about no component found again by its code alone, not where it points     | a problem about no component found again by its pointer                                                                                                                                                      |
+| An aggregate's pointer not followed to its aggregate by id                          | an aggregate's problem found where the rows remove an aggregate before it, where they remove it and put it again, and nowhere once they remove it                                                            |
+| A removed aggregate looked for at its old place                                     | nowhere once the rows remove its aggregate                                                                                                                                                                   |
 
 The first correction's verdict failed the third aggregate case too: it
 found the removed aggregate's problem where another broken one had
@@ -536,6 +587,26 @@ commit and of the first correction were watched failing the same way
 on 16 and 17 December 2026; the table above replaces theirs, since the
 verdict they put faults into is no longer the one built.
 
+On 17 December 2026, under Node 24.21.0 on Windows 11 on an Intel
+i9-10900K, the second pull request's cases were run with
+`--maxWorkers=1` against each fault below, put into the file alone and
+the file put back before the next; each builder's after its package was
+built again where the suite reads it built:
+
+| Fault                                                                                         | Suite                                      | Cases that failed                                                                                      |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `fixProblemIn` looking for the problem in the moved report by the moved report's own pointers | report-ai's `fix.test.ts`                  | an aggregate's problem found at its pointer in the report as it stands                                 |
+| `fixProblemIn` giving back the problem as asked                                               | report-ai's `fix.test.ts`                  | an aggregate's problem at its pointer; a component's problem by its sentence where the component moved |
+| `fixOffers` asking `fixRefusal` again for every state                                         | report-builder-core's `change-fix.test.ts` | report-ai asked once a report                                                                          |
+| A fix's rows kept where together they do not fix it                                           | report-builder-core's `change-fix.test.ts` | no row where the problem is left there; no row where another is given                                  |
+| The problem not followed into the report as it stands                                         | report-builder-core's `change-fix.test.ts` | the problem followed, and the fix ended where it is gone                                               |
+| The status silent while no row is accepted                                                    | report-builder-core's `change-fix.test.ts` | the status as rows are accepted; the problem followed                                                  |
+| The properties not shown by `askFix`                                                          | report-builder-core's `change-fix.test.ts` | the description, the selection and the properties                                                      |
+| The Fix not taking the keyboard to the change's Ask, in React                                 | report-builder-react's scenarios           | the condition typed broken, fixed and undone, in three languages                                       |
+| The same, in Angular                                                                          | report-builder-angular's scenarios         | the condition typed broken, fixed and undone, in three languages                                       |
+| The Fix named as the problem's own button, in React                                           | the Studio's `journey.test.tsx`            | a problem's Fix in the Studio                                                                          |
+| `diagnostic-fix` listed and drawn by no state the parts test draws                            | report-builder-angular's `parts.test.ts`   | every part listed, and no other                                                                        |
+
 ## The build
 
 1. **report-ai's fix**, built: `change/fix.ts`, its table,
@@ -543,12 +614,16 @@ verdict they put faults into is no longer the one built.
    exported from the package; `proposal.ts`'s `identity` and `newDiagnostics` shared
    within it; their tests over the corpus; the install gate's `fix.ts`
    and the README's example of its lines; this record and its entries.
-2. **The builders**, to be built:
+2. **The builders**, built:
+   - in report-ai: `fixProblemIn`, and the install gate's `fix.ts`
+     following the problem through an edit and its undo;
    - in report-builder-core: the entry's Fix, `askFix`, the run held with
-     the problem, the verdict and the status, the words in
-     `text-change-*.ts`, the relay's sentence, and `scenario-fix.ts`;
-   - both builders drawing Fix;
-   - parity in jsdom;
+     the problem (`change-fix.ts`), the verdict and the status, the words
+     in `text-change-*.ts`, the relay's sentence, `scenario-fix.ts` and
+     the README's structure;
+   - both builders drawing Fix, and the install gate's `structure-fix.ts`
+     holding what both draw to that README;
+   - parity in jsdom, and the journey's audit of a Fix;
    - the start page's absence reworded in four languages.
 3. **The browser gate**, to be built: `gate-fix.mjs` and the parity state
    in Chromium; this record's Status marked built.
