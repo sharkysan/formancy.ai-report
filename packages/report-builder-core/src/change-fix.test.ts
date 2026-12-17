@@ -2,17 +2,20 @@
  * A problem's fix, asked of a model as a described change and reviewed in
  * the editor, against the model alone
  * ([0097](../../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)):
- * which problems the state offers Fix, named by their entry, and when it
- * is unavailable; `askFix` writing report-ai's description into the box,
- * selecting the problem's subject, showing the properties and asking the
- * change with what the request selects, or refusing; an answer whose rows
+ * which problems the state offers Fix, named by their entry, how often
+ * report-ai is asked which, and when it is unavailable; `askFix` writing
+ * report-ai's description into the box in place of the words typed, which
+ * no undo brings back, selecting the problem's subject, showing the
+ * properties and asking the change with what the request selects, or
+ * refusing; an answer whose rows
  * together fix the problem reviewed with the status saying what the rows
  * accepted leave, and applied as one undo step labelled for a fix; one
  * whose rows do not, said with no row; and the problem followed while
  * the report moves under the fix, the review ended where it is gone. The
- * model is a script that answers when the test says so.
+ * model is a script that answers when the test says so, and report-ai's
+ * `fixRefusal` is passed through a mock that counts its calls.
  */
-import { fixDescription } from '@formancy/report-ai'
+import { fixDescription, fixRefusal } from '@formancy/report-ai'
 import type { AskModel, ModelPrompt, RequestKind } from '@formancy/report-ai'
 import { diagnose } from '@formancy/report-core'
 import type { Diagnostic } from '@formancy/report-core'
@@ -27,6 +30,13 @@ import type { ChangeState } from './model-change.js'
 import { scenarioReport } from './scenario-report.js'
 import { billedReport, sessionOver } from './test-support.js'
 import { EDITOR_LOCALES } from './text.js'
+
+// report-ai's rule, passed through and counted: how often the editor asks
+// it is what one case holds.
+vi.mock('@formancy/report-ai', async (original) => {
+  const actual = await original<typeof import('@formancy/report-ai')>()
+  return { ...actual, fixRefusal: vi.fn(actual.fixRefusal) }
+})
 
 /** One turn the model was asked, and how to answer it. */
 interface Turn {
@@ -82,6 +92,20 @@ const problemIn = (report: ReportDefinition): Diagnostic | undefined =>
   diagnose(report).find(({ code, componentId }) => code === 'expression-unknown-name' && componentId === 'intro')
 const conditionOf = (report: ReportDefinition): unknown =>
   (componentAt(report, 'intro')?.component as { readonly visibleWhen?: { readonly cel?: unknown } }).visibleWhen?.cel
+
+/** A translation's answer to `prompt`: every word asked written behind "fr", every expression as its source. */
+function inFrench(prompt: ModelPrompt<RequestKind>): string {
+  const asked = JSON.parse(prompt.user) as {
+    readonly into: string
+    readonly words: readonly { readonly key: string; readonly source: string }[]
+    readonly expressions: readonly { readonly key: string; readonly source: string }[]
+  }
+  return JSON.stringify({
+    into: asked.into,
+    words: Object.fromEntries(asked.words.map(({ key, source }) => [key, `fr ${source}`])),
+    expressions: Object.fromEntries(asked.expressions.map(({ key, source }) => [key, source])),
+  })
+}
 
 /** Fixes the typo's problem, and answers its turn with `answer`. */
 async function fixed(editor: ReportEditor, held: ReturnType<typeof heldModel>, answer: string) {
@@ -144,15 +168,49 @@ describe('a problem’s Fix, in the state', () => {
     expect(typoEntry(editor).fix?.available).toBe(false)
     expect(editor.dispatch({ type: 'stopChange' })).toEqual({ ok: true })
     await vi.waitFor(() => expect(typoEntry(editor).fix?.available).toBe(true))
-    expect(editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })).toEqual({ ok: true })
-    void editor.askTranslation()
+    // A change's review held.
+    const answered = editor.askChange()
+    ;(held.turns[1] as Turn).answer(answerOf(RESTYLE))
+    expect(await answered).toEqual({ ok: true })
+    expect(change(editor).review).not.toBeNull()
     expect(typoEntry(editor).fix?.available).toBe(false)
+    expect(editor.dispatch({ type: 'discardChange' })).toEqual({ ok: true })
+    expect(typoEntry(editor).fix?.available).toBe(true)
+    // A translation waiting, then its review held.
+    expect(editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })).toEqual({ ok: true })
+    const translated = editor.askTranslation()
+    expect(typoEntry(editor).fix?.available).toBe(false)
+    const turn = held.turns[2] as Turn
+    turn.answer(inFrench(turn.prompt))
+    expect(await translated).toEqual({ ok: true })
+    expect(editor.state().translation?.review).not.toBeNull()
+    expect(typoEntry(editor).fix?.available).toBe(false)
+    expect(editor.dispatch({ type: 'discardTranslation' })).toEqual({ ok: true })
+    expect(typoEntry(editor).fix?.available).toBe(true)
   })
 
   // report-ai's request is the change's, built whole for each problem
   // asked (0097 measured about 4.3 ms a problem): asked once a state, every
-  // keystroke in the box would build it again for every problem listed.
+  // keystroke in the box, and every language switched to, would build it
+  // again for every problem listed. Counted through the editor, and asked
+  // again only once the report changed.
   test('asks report-ai which problems are offered once a report, whatever the state or the language', () => {
+    const asked = vi.mocked(fixRefusal)
+    const { editor } = editing(heldModel().model, { ...draft(), translations: [{ locale: 'fr-CH', words: [], expressions: [] }] })
+    asked.mockClear()
+    expect(typoEntry(editor).fix?.available).toBe(true)
+    const once = asked.mock.calls.length
+    expect(once).toBeGreaterThan(0)
+    expect(editor.dispatch({ type: 'editChangeDescription', text: 'M' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'editChangeDescription', text: 'Ma' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })).toEqual({ ok: true })
+    expect(typoEntry(editor).fix?.available).toBe(true)
+    expect(asked.mock.calls.length).toBe(once)
+    expect(editor.dispatch({ type: 'select', id: 'intro' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'setProperty', key: '/visibleWhen', value: 'params.dra' })).toEqual({ ok: true })
+    expect(typoEntry(editor).fix?.available).toBe(true)
+    expect(asked.mock.calls.length).toBe(2 * once)
+
     const offers = fixOffers()
     const report = draft()
     const diagnostics = diagnose(report)
@@ -188,6 +246,34 @@ describe('askFix', () => {
     expect(held.turns.map(({ prompt }) => [prompt.kind, JSON.parse(prompt.user) as unknown])).toMatchObject([
       ['change', { change: fixDescription(problem), selected: { component: 'intro' } }],
     ])
+  })
+
+  // The description takes the place of what a person typed, and the box
+  // is no edit of the report: no undo -- of an edit made before the fix,
+  // or of the fix applied, whose Apply empties the box as a change's
+  // does -- brings the words back (the limitation 0097 lists).
+  test('replaces the words typed in the box, which no undo brings back', async () => {
+    const held = heldModel()
+    const { session, editor } = editing(held.model)
+    expect(editor.dispatch({ type: 'select', id: 'intro' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'moveDown' })).toEqual({ ok: true })
+    const description = fixDescription(problemIn(session.document()) as Diagnostic)
+    expect(editor.dispatch({ type: 'editChangeDescription', text: 'Make the note bold.' })).toEqual({ ok: true })
+    const stopped = editor.askFix(typoEntry(editor).key)
+    expect(editor.dispatch({ type: 'stopChange' })).toEqual({ ok: true })
+    expect(await stopped).toMatchObject({ ok: false, code: 'not-answered' })
+    expect(editor.dispatch({ type: 'undo' })).toEqual({ ok: true })
+    expect(change(editor).description.value).toBe(description)
+    expect(editor.dispatch({ type: 'editChangeDescription', text: 'Make the note bold.' })).toEqual({ ok: true })
+    const run = editor.askFix(typoEntry(editor).key)
+    await vi.waitFor(() => expect(held.turns).toHaveLength(2))
+    ;(held.turns[1] as Turn).answer(answerOf(MEND))
+    expect(await run).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'acceptAllChanges' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'applyChange' })).toEqual({ ok: true })
+    expect(change(editor).description.value).toBe('')
+    expect(editor.dispatch({ type: 'undo' })).toEqual({ ok: true })
+    expect(change(editor).description.value).toBe('')
   })
 
   // A Fix refused changes nothing a person typed or chose, and says why
@@ -282,10 +368,16 @@ describe('askFix', () => {
     const run = editor.askFix(typoEntry(editor).key)
     expect(editor.dispatch({ type: 'select', id: 'intro' })).toEqual({ ok: true })
     expect(editor.dispatch({ type: 'moveDown' })).toEqual({ ok: true })
+    // A problem of its own made by hand while the model answers: judged
+    // against the report the fix was asked of, the mend would give it.
+    expect(editor.dispatch({ type: 'select', id: 'findings' })).toEqual({ ok: true })
+    expect(editor.dispatch({ type: 'setProperty', key: '/visibleWhen', value: 'params.nope' })).toEqual({ ok: true })
     ;(held.turns[0] as Turn).answer(answerOf(MEND))
     expect(await run).toEqual({ ok: true })
     expect(change(editor).status).toBe('Steps ready to review: 1. Nothing has been applied. With every step accepted, the problem is gone.')
+    expect(change(editor).review?.rows).toHaveLength(1)
     // Mended by hand under the review: stale, and Review again ends it.
+    expect(editor.dispatch({ type: 'select', id: 'intro' })).toEqual({ ok: true })
     expect(editor.dispatch({ type: 'setProperty', key: '/visibleWhen', value: CONDITION })).toEqual({ ok: true })
     expect(editor.dispatch({ type: 'reviewChangeAgain' })).toEqual({ ok: true })
     expect([change(editor).review, change(editor).status, editor.state().status.text]).toEqual([
