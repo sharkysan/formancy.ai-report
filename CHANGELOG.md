@@ -96,6 +96,30 @@ both builders' trees with a change's turn waiting, its review held, a
 step refused for the one it stands on, every step accepted and the
 steps applied, on every starter.
 
+The Studio's bar offers a few example changes for each starter, which
+a visitor presses rather than types.
+The box a change is described in met every visitor empty, with nothing
+to show what a description looks like or what the feature is for.
+Pressed, an example's words are written into that box by the editor's
+own `editChangeDescription`, so either builder shows them, the
+properties, where the box stands, are shown -- a phone's one pane among
+them -- and the keyboard goes to the box once it is in sight; nothing is
+asked until the visitor presses *Ask a model* and carries the turn
+([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+Each is written for what its starter prints -- its title, its tables,
+its texts, its pictures -- and asks for nothing a described change never
+offers, whom a payment reaches, an e-invoice's terms or who is asked to
+sign, which review holds; that report-ai asks each as written of its
+starter's report and that none holds an account is the Studio's
+`examples.test.ts`'s, by report-ai's own request. The examples are held
+in one place, `starters/examples.ts`, keyed by starter, and a starter
+the corpus adds fails the Studio's suite until it is given examples, or
+none, and is refused where the bar asks for them.
+The browser gate's `gate-change.mjs` now presses the invoice's first
+example rather than typing its words, and holds them in the box with the
+keyboard on it at every width the journey takes, 320 pixels among them.
+No package changes.
+
 `@formancy/report-builder-core` asks the model and holds the answer for
 review step by step.
 An editor given a model holds a description, `editChangeDescription`,

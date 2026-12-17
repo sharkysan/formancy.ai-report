@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { PreviewOutcome, PreviewRequest } from './preview/pipeline.js'
 import { decodeStarters, encodeStarters } from './starters/codec.js'
+import { changeExamples } from './starters/examples.js'
 import { studioImages } from './images/image-store.js'
 import { studioStarters } from './starters/starters.js'
 import { Studio } from './studio.js'
@@ -112,6 +113,14 @@ vi.mock('@formancy/report-core', async (importOriginal) => {
   }
 })
 
+/** A starter's example changes as a test decides them, else as the Studio holds them (0095). */
+const decided = vi.hoisted(() => new Map<string, readonly string[]>())
+
+vi.mock('./starters/examples.js', async (importOriginal) => {
+  const examples = await importOriginal<typeof import('./starters/examples.js')>()
+  return { ...examples, changeExamples: (id: string): readonly string[] => decided.get(id) ?? examples.changeExamples(id) }
+})
+
 vi.mock('./preview/pdf-document.js', () => ({
   loadPdf: () => ({
     promise: Promise.resolve({
@@ -138,6 +147,7 @@ afterEach(() => {
   seen.requests.length = 0
   seen.outcomes.length = 0
   seen.languages.length = 0
+  decided.clear()
 })
 
 type User = ReturnType<typeof userEvent.setup>
@@ -202,6 +212,30 @@ function frenchBut(report: ReportDefinition, missing: string): ReportDefinition 
  * `<report-builder>`, which React's never renders.
  */
 const drawnBy = (): Framework => (document.querySelector('report-builder') === null ? 'React' : 'Angular')
+
+/**
+ * On a phone the builder shows one pane at a time, and jsdom lays nothing
+ * out, so it cannot tell that report-builder.css's narrow layout hides
+ * every pane but the one the editor's root names: `checkVisibility`
+ * answers here as that layout does, until the function returned is
+ * called.
+ */
+function narrowLayout(): () => void {
+  Object.defineProperty(Element.prototype, 'checkVisibility', {
+    configurable: true,
+    value(this: Element): boolean {
+      const pane = this.closest('[data-pane]')
+      const root = this.closest('[data-report-part="editor"]')
+      return pane === null || root === null || pane.getAttribute('data-pane') === root.getAttribute('data-panel')
+    },
+  })
+  return () => Reflect.deleteProperty(Element.prototype, 'checkVisibility')
+}
+
+/** The bar's example changes for the starter shown (0095). */
+const examples = (): HTMLElement => screen.getByRole('group', { name: 'Example changes' })
+/** The box a change is described in, in the builder shown. */
+const describing = (): HTMLTextAreaElement => within(editor()).getByRole<HTMLTextAreaElement>('textbox', { name: t('change.describe') })
 
 /**
  * Switches the builder by the framework radio, and waits until that
@@ -740,19 +774,10 @@ describe('the Studio', () => {
   // On a phone the builder shows one pane at a time, and the Preview, shown
   // in the middle, is out of sight while another pane is chosen. The bar's
   // Preview then brings it into sight rather than hiding what nobody sees,
-  // and only a press with the Preview in sight hides it. jsdom lays nothing
-  // out, so it cannot tell that report-builder.css's narrow layout hides
-  // every pane but the one the editor's root names: `checkVisibility`,
-  // which the bar asks, answers here as that layout does.
+  // and only a press with the Preview in sight hides it. `checkVisibility`,
+  // which the bar asks, answers as the narrow layout does (`narrowLayout`).
   test('brings a Preview shown out of sight into view from the bar, rather than hiding it', async () => {
-    Object.defineProperty(Element.prototype, 'checkVisibility', {
-      configurable: true,
-      value(this: Element): boolean {
-        const pane = this.closest('[data-pane]')
-        const root = this.closest('[data-report-part="editor"]')
-        return pane === null || root === null || pane.getAttribute('data-pane') === root.getAttribute('data-panel')
-      },
-    })
+    const restore = narrowLayout()
     try {
       setWidth(390)
       const { user } = mount()
@@ -769,8 +794,87 @@ describe('the Studio', () => {
       expect(toggle(false)).toBe(bar)
       expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
     } finally {
-      Reflect.deleteProperty(Element.prototype, 'checkVisibility')
+      restore()
     }
+  })
+
+  // An example change pressed in the bar writes its words into the box a
+  // change is described in, through the editor's own action, so whichever
+  // builder is shown draws them, and puts the keyboard on the box; it asks
+  // nothing, which Ask, pressed by the visitor, does (0087, 0095). In
+  // React, then in Angular over the same editor, the first example's words
+  // still there and the second's written over them. A press that wrote
+  // one builder's box and not the other's, left the keyboard in the bar,
+  // or asked a model fails here.
+  test('writes an example change into the change’s box from the bar, in React and in Angular, the keyboard on the box and nothing asked', async () => {
+    const { workspace: opened, user } = mount()
+    await screen.findByText('Preview: printed.')
+    const { editor: model } = opened.open('invoice')
+    const [first, second] = changeExamples('invoice')
+    if (first === undefined || second === undefined) throw new Error('the invoice offers fewer than two example changes')
+    const asked = (): boolean => model.state().change?.busy !== false || within(editor()).queryByRole('region', { name: t('relay.title') }) !== null
+    await user.click(within(examples()).getByRole('button', { name: first }))
+    await waitFor(() => expect(document.activeElement).toBe(describing()))
+    expect(describing().value).toBe(first)
+    expect(asked()).toBe(false)
+
+    await show(user, 'Angular')
+    expect(describing().value).toBe(first)
+    await user.click(within(examples()).getByRole('button', { name: second }))
+    await waitFor(() => expect(document.activeElement).toBe(describing()))
+    expect(describing().value).toBe(second)
+    expect(model.state().change?.description.value).toBe(second)
+    expect(asked()).toBe(false)
+    expect(await violations()).toEqual([])
+  })
+
+  // On a phone the Studio opens on the Preview's pane, and the box a change
+  // is described in stands in the properties' (0029, 0095): an example
+  // pressed there brings the properties into sight, and the keyboard goes
+  // to the box once it is -- pressed again from the outline, with its words
+  // in the box already, too. A press that left another pane shown, or that
+  // took the words already there for the box drawn, would put the keyboard
+  // on a box nobody sees, which a browser refuses, leaving it in the bar.
+  // jsdom focuses it all the same, so what is in sight is read as the
+  // keyboard arrives. `checkVisibility` answers as the narrow layout does
+  // (`narrowLayout`).
+  test('brings the change’s box into sight on a phone before the keyboard goes there', async () => {
+    const restore = narrowLayout()
+    const inSight: boolean[] = []
+    const arriving = (event: FocusEvent): void => {
+      if (event.target === describing()) inSight.push(describing().checkVisibility())
+    }
+    document.addEventListener('focusin', arriving)
+    try {
+      setWidth(390)
+      const { user } = mount()
+      await screen.findByText('Preview: printed.')
+      const [example] = changeExamples('invoice')
+      if (example === undefined) throw new Error('the invoice offers no example change')
+      expect(describing().checkVisibility()).toBe(false)
+      await user.click(within(examples()).getByRole('button', { name: example }))
+      await waitFor(() => expect(document.activeElement).toBe(describing()))
+      expect(describing().value).toBe(example)
+      await user.click(paneButton('Outline'))
+      expect(describing().checkVisibility()).toBe(false)
+      await user.click(within(examples()).getByRole('button', { name: example }))
+      await waitFor(() => expect(document.activeElement).toBe(describing()))
+      expect(inSight).toEqual([true, true])
+    } finally {
+      document.removeEventListener('focusin', arriving)
+      restore()
+    }
+  })
+
+  // A starter decided to have no example changes is offered none: an empty
+  // group, its heading over nothing, would be a stop for a screen reader
+  // and a line of the bar that says nothing.
+  test('offers no example changes for a starter decided to have none', async () => {
+    decided.set('invoice', [])
+    mount()
+    await screen.findByText('Preview: printed.')
+    expect(screen.queryByRole('group', { name: 'Example changes' })).toBeNull()
+    expect(screen.queryByText('Example changes')).toBeNull()
   })
 
   // The first Tab says where the keyboard can go: past the bar, into the

@@ -7,11 +7,14 @@
 // their own.
 //
 // On the invoice, in the builder `framework` names, at every pass of the
-// journey: the title selected from its outline row and a change described
-// in the change part's box; a model asked, the turn arriving inside the
+// journey: the title selected from its outline row and the invoice's
+// example change pressed in the bar, its words written into the change
+// part's box, the properties shown and the keyboard on the box, which
+// jsdom, laying nothing out, cannot show of a phone's one pane; a model
+// asked, the turn arriving inside the
 // part with the keyboard on Copy; Copy pressed and the clipboard read
 // back, the request box's text, the change's briefing first, holding the
-// description, the title selected and the title's words, and none of the
+// example's words, the title selected and the title's words, and none of the
 // values of the invoice's data, the terms of its QR-bill, its account
 // among them, or any default its parameters give, as the invoice holds
 // them when the gate runs, report-ai's own tests holding a default
@@ -43,7 +46,8 @@
 // grants it to the site a visitor is on. Found by role and accessible
 // name, but for the clipboard, read by the page's own `readText`, the
 // downloads' addresses and the paper's busy state, which the gate reads
-// as the page draws them, whether the toolbar's Undo is unavailable,
+// as the page draws them, the change's box's text and whether it has the
+// keyboard, whether the toolbar's Undo is unavailable,
 // `aria-disabled`, and the boxes of the switch and its options, which
 // Playwright measures of the elements found by role and name; and the PDF's
 // pages, found by role and name, are scrolled into sight by the DOM's
@@ -54,6 +58,7 @@ import { openReportSession } from '@formancy/report-core'
 import { expectation, readPdf, STARTERS, verify } from '@formancy/report-corpus'
 import { QR_BILL_TOP, resolveReport } from '@formancy/report-runtime'
 import { reportWords, walkComponents } from '@formancy/report-spec'
+import { changeExamples } from '../src/starters/examples.ts'
 import { downloadAddress, offeredPdf } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
 import { connectionHints, describeFocus } from './gate-measure.mjs'
@@ -72,8 +77,8 @@ const TERMS_WORD = TERMS?.kind === 'text' && TERMS.content[0]?.kind === 'text' ?
 const BOLD = 'grand'
 const GRAND = INVOICE?.report.styles.find((style) => style.id === BOLD)?.size
 
-/** What the person types, in their own words. */
-const DESCRIPTION = 'Make the title larger and set the payment terms in bold.'
+/** What the person describes: the invoice's example change the bar offers first, pressed, which the answer below carries out. */
+const DESCRIPTION = 'Make the title larger and the payment terms bold'
 /** An account no step of a described change may set: SIX's other example, a valid IBAN that is not the bill's. */
 const ELSEWHERE = 'CH93 0076 2011 6238 5295 7'
 /** The answer's steps: the title's style enlarged, the terms in the report's bold, and the account the bill pays. */
@@ -243,6 +248,30 @@ async function nextPdf(page, before, says) {
   return offeredPdf(page, preview, { besides: before })
 }
 
+/** The change's box as the page holds it: its text, and whether the keyboard is on it. */
+const readBox = (box) => ({ value: box.value, focused: box === document.activeElement })
+
+/**
+ * Null once `box`, found by role and name and so only while its pane is
+ * shown, holds `words` with the keyboard on it, or, past WITHIN, what it
+ * holds and where the keyboard is, or that it is out of sight: the Studio
+ * puts the keyboard there once the builder has drawn the words and the box
+ * is in sight.
+ */
+async function describedThere(page, box, words) {
+  const read = () => box.evaluate(readBox, undefined, { timeout: 1_000 }).catch(() => null)
+  const there = (now) => now !== null && now.value === words && now.focused
+  const deadline = Date.now() + WITHIN
+  let now = await read()
+  while (!there(now) && Date.now() < deadline) {
+    await page.waitForTimeout(100)
+    now = await read()
+  }
+  if (there(now)) return null
+  if (now === null) return `the box is out of sight, and the keyboard is on ${await describeFocus(page)}`
+  return `the box holds ${JSON.stringify(now.value)}, and the keyboard is ${now.focused ? 'on it' : `on ${await describeFocus(page)}`}`
+}
+
 /** Null once `promise` settles, or the first line of why it failed. */
 const outcome = (promise) =>
   promise.then(
@@ -301,10 +330,20 @@ export async function changeChecks(gate, page, framework, { measured }) {
   let applied = false
   try {
     const asItIs = await downloadAddress(preview)
-    // The title selected, so "the title" in the description has a referent; then the change described in the part's box.
+    // The title selected, so "the title" in the description has a referent; then the example change pressed in the bar,
+    // which the Studio writes into the part's box, showing the properties a phone's builder hides and putting the keyboard there.
     await selectRow(editor, WORDS)
-    const box = await showing(editor, 'Properties', part.getByRole('textbox', { name: said('change.describe'), exact: true }))
-    await box.fill(DESCRIPTION)
+    const examples = changeExamples('invoice')
+    check(
+      named('the bar offers the invoice’s example change the answer carries out'),
+      examples.includes(DESCRIPTION) ? null : `it offers ${JSON.stringify(examples)}`,
+    )
+    await page.getByRole('group', { name: 'Example changes', exact: true }).getByRole('button', { name: DESCRIPTION, exact: true }).click()
+    const box = part.getByRole('textbox', { name: said('change.describe'), exact: true })
+    check(
+      named('the example pressed writes its words into the change’s box, in sight, and puts the keyboard there'),
+      await describedThere(page, box, DESCRIPTION),
+    )
     await part.getByRole('button', { name: said('change.ask'), exact: true }).click()
     const relay = part.getByRole('region', { name: said('relay.title'), exact: true })
     check(named('a model asked for the change described, its turn drawn inside the change’s part'), await present(relay, 'turn to carry'))
@@ -336,7 +375,7 @@ export async function changeChecks(gate, page, framework, { measured }) {
       }
     })()
     check(
-      named('the request holds the description as typed, the title selected and the title’s words'),
+      named('the request holds the example’s words as pressed, the title selected and the title’s words'),
       asking?.change === DESCRIPTION && asking?.selected?.component === TITLE.id && copied.includes(JSON.stringify(WORDS))
         ? null
         : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(WORDS)) ? 'with' : 'without'} the title's words`,

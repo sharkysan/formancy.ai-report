@@ -10,6 +10,7 @@ import axe from 'axe-core'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { PreviewOutcome, PreviewRequest } from './preview/pipeline.js'
 import { decodeStarters, encodeStarters } from './starters/codec.js'
+import { changeExamples } from './starters/examples.js'
 import { studioImages } from './images/image-store.js'
 import { studioStarters } from './starters/starters.js'
 import { Studio } from './studio.js'
@@ -19,7 +20,8 @@ import type { Workspace } from './workspace.js'
 
 /**
  * The Studio's journey as one person walks it, in jsdom: every starter the
- * picker offers, each in both builders and in both modes, then an edit the
+ * picker offers, each in both builders and in both modes, the bar offering
+ * its own example changes (0095), then an edit the
  * renderer refuses, followed to the component it names; the invoice's
  * QR-bill selected by its band and an IBAN its rules refuse typed into it,
  * in both builders, and a bill added to the blank report (0039); the
@@ -248,6 +250,19 @@ function previewStatus(id: string): string {
 }
 
 /**
+ * The bar offers the starter `id`'s own example changes, in their order, a
+ * button each named by its words, and no group where it has none (0095):
+ * the examples of the starter before, or of any other, would describe a
+ * change of a report that is not the one shown.
+ */
+function offersItsExamples(id: string): void {
+  const group = screen.queryByRole('group', { name: 'Example changes' })
+  const examples = changeExamples(id)
+  if (group === null) expect(examples, `${id}: the bar offers no example changes`).toEqual([])
+  else expect(within(group).getAllByRole('button'), id).toEqual(examples.map((words) => within(group).getByRole('button', { name: words })))
+}
+
+/**
  * Rules about the page as a whole, which `violations()` -- axe over the
  * body -- never reaches: the document's language and title, a way past
  * the bar, everything inside a landmark, each landmark told apart, one
@@ -327,6 +342,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
     const previewed = previewStatus(id)
     await user.selectOptions(picker, option)
     await printed(id, 'preview', previewed)
+    offersItsExamples(id)
     await record(`${name}, preview, in ${framework}`)
     framework = framework === 'React' ? 'Angular' : 'React'
     await show(user, framework)
