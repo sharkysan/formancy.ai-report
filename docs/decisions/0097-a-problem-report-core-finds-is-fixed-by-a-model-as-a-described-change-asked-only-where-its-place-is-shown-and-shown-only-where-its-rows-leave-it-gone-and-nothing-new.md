@@ -606,6 +606,11 @@ built again where the suite reads it built:
 | The same, in Angular | report-builder-angular's scenarios | the condition typed broken, fixed and undone, in three languages |
 | The Fix named as the problem's own button, in React | the Studio's `journey.test.tsx` | a problem's Fix in the Studio |
 | `diagnostic-fix` listed and drawn by no state the parts test draws | report-builder-angular's `parts.test.ts` | every part listed, and no other |
+| `askFix` not writing the description into the box | report-builder-core's `change-fix.test.ts`, `relay-turn.test.ts` and its scenarios against the model alone | every case that asks a fix and has it answered, in each suite and, for the scenarios, each language; the relay's sentence checked against a fix's request |
+| Every problem offered Fix | report-builder-core's `change-fix.test.ts` and its scenarios against the model alone | no Fix beside a problem report-ai offers none for; report-ai asked once a report; the condition typed broken, its warning listed without Fix, and the QR-bill that pays SIX's example account, in three languages |
+| Apply labelled as a described change's | report-builder-core's `change-fix.test.ts` | rows that fix it applied as one step labelled for a fix |
+| The Fix named as the problem's own button, in React | the install gate's `structure-fix.ts`, run against the React builder's source from a test written for it and deleted | a Fix offered, and a Fix unavailable while one is asked |
+| The start page's guard as the first pull request left it | the pages' `limits.test.ts` | the absence of AI held to the packages that take report-ai, report-builder-core's values of it now holding a fix's |
 
 ## The build
 
