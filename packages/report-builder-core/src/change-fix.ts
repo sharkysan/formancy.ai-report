@@ -53,7 +53,7 @@ export interface FixOffers {
  * problem -- and kept while the report is the same, whatever language is
  * edited, since no problem offered names one.
  */
-export function fixOffers(): (derived: Derived) => readonly boolean[] {
+export function fixOffers(): (derived: Pick<Derived, 'report' | 'diagnostics'>) => readonly boolean[] {
   let last: { readonly report: ReportDefinition; readonly offered: readonly boolean[] } | undefined
   return ({ report, diagnostics }) => {
     if (last?.report !== report) last = { report, offered: diagnostics.map((problem) => fixRefusal(report, problem) === undefined) }

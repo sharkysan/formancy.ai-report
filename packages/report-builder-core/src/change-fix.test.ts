@@ -25,7 +25,6 @@ import type { ReportEditor } from './editor.js'
 import type { DiagnosticEntry } from './model.js'
 import type { ChangeState } from './model-change.js'
 import { scenarioReport } from './scenario-report.js'
-import type { Derived } from './state.js'
 import { billedReport, sessionOver } from './test-support.js'
 import { EDITOR_LOCALES } from './text.js'
 
@@ -157,11 +156,11 @@ describe('a problem’s Fix, in the state', () => {
     const offers = fixOffers()
     const report = draft()
     const diagnostics = diagnose(report)
-    const first = offers({ report, diagnostics } as Derived)
-    expect(offers({ report, diagnostics } as Derived)).toBe(first)
+    const first = offers({ report, diagnostics })
+    expect(offers({ report, diagnostics })).toBe(first)
     expect(first).toEqual([true, false])
     const other = draft(CONDITION)
-    expect(offers({ report: other, diagnostics: diagnose(other) } as Derived)).toEqual([])
+    expect(offers({ report: other, diagnostics: diagnose(other) })).toEqual([])
   })
 })
 
