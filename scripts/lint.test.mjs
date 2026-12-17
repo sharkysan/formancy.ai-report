@@ -298,7 +298,10 @@ describe('the formatter', () => {
   // on the files it still names. So both scripts hand Prettier the shared
   // list, and the check, as the script runs it, is run on a misformatted
   // file of every extension git holds, outside the repository, where a run
-  // that is killed leaves nothing behind, and must name each.
+  // that is killed leaves nothing behind, and must name each. On a machine
+  // under load the run took 7.4, 7.6 and 9.1 seconds (16 and 17 December
+  // 2026, a Windows workstation with other builds running), past vitest's
+  // five, and passed alone straight after, so it is given thirty.
   test('the format scripts check a misformatted file of every extension git holds', async () => {
     for (const name of ['format', 'format:check']) expect(scripts[name], name).toContain(`'${FILES}'`)
     const extensions = [...new Set((await trackedSources()).map(({ file }) => extname(file)))]
@@ -315,5 +318,5 @@ describe('the formatter', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
-  })
+  }, 30_000)
 })
