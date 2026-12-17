@@ -8,9 +8,10 @@
 //
 // On the invoice, in the builder `framework` names, at every pass of the
 // journey: the title selected from its outline row and the invoice's
-// example change pressed in the bar, its words written into the change
-// part's box, the properties shown and the keyboard on the box, which
-// jsdom, laying nothing out, cannot show of a phone's one pane; a model
+// example change pressed in the list the bar's Example changes opens, its
+// words written into the change part's box, the list closed, the
+// properties shown and the keyboard on the box, which jsdom, laying
+// nothing out, cannot show of a phone's one pane; a model
 // asked, the turn arriving inside the
 // part with the keyboard on Copy; Copy pressed and the clipboard read
 // back, the request box's text, the change's briefing first, holding the
@@ -330,19 +331,28 @@ export async function changeChecks(gate, page, framework, { measured }) {
   let applied = false
   try {
     const asItIs = await downloadAddress(preview)
-    // The title selected, so "the title" in the description has a referent; then the example change pressed in the bar,
-    // which the Studio writes into the part's box, showing the properties a phone's builder hides and putting the keyboard there.
+    // The title selected, so "the title" in the description has a referent; then the example change pressed in the list the
+    // bar's button opens, which the Studio writes into the part's box, showing the properties a phone's builder hides and
+    // putting the keyboard there.
     await selectRow(editor, WORDS)
     const examples = changeExamples('invoice')
     check(
       named('the bar offers the invoice’s example change the answer carries out'),
       examples.includes(DESCRIPTION) ? null : `it offers ${JSON.stringify(examples)}`,
     )
+    const opens = page.getByRole('button', { name: 'Example changes', exact: true })
+    await opens.click()
     await page.getByRole('group', { name: 'Example changes', exact: true }).getByRole('button', { name: DESCRIPTION, exact: true }).click()
     const box = part.getByRole('textbox', { name: said('change.describe'), exact: true })
     check(
       named('the example pressed writes its words into the change’s box, in sight, and puts the keyboard there'),
       await describedThere(page, box, DESCRIPTION),
+    )
+    check(
+      named('and closes the list of example changes, which would otherwise stand over the builder'),
+      (await opens.getAttribute('aria-expanded')) === 'false' && (await page.getByRole('group', { name: 'Example changes', exact: true }).count()) === 0
+        ? null
+        : 'the list is still open',
     )
     await part.getByRole('button', { name: said('change.ask'), exact: true }).click()
     const relay = part.getByRole('region', { name: said('relay.title'), exact: true })

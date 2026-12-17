@@ -944,8 +944,12 @@ without that starter is refused rather than opened on another
 ([0082](../decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).
 Beside the picker the bar offers the shown starter's example changes,
 held in one place, `starters/examples.ts`, keyed by the starter's id, an
-empty list a starter decided to have none and one with no entry refused;
-pressing one dispatches the actions `exampleActions` gives, its words
+empty list a starter decided to have none and one with no entry refused,
+behind one button, `change-examples.tsx`, whose list stands under the
+bar and over the builder, so that it adds no line to a bar a laptop's
+window has no room for, and closes on Escape, the keyboard back on the
+button, and on a press or the keyboard elsewhere; pressing one closes
+the list, dispatches the actions `exampleActions` gives, its words
 into the change's box by the editor's own `editChangeDescription` and the
 properties shown, and puts the keyboard on the box, by the builders'
 `change-describe` hook, once it holds the words and is in sight; nothing

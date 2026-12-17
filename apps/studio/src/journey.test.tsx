@@ -20,8 +20,8 @@ import type { Workspace } from './workspace.js'
 
 /**
  * The Studio's journey as one person walks it, in jsdom: every starter the
- * picker offers, each in both builders and in both modes, the bar offering
- * its own example changes (0095), then an edit the
+ * picker offers, each in both builders and in both modes, its first state
+ * with its own example changes open from the bar (0095), then an edit the
  * renderer refuses, followed to the component it names; the invoice's
  * QR-bill selected by its band and an IBAN its rules refuse typed into it,
  * in both builders, and a bill added to the blank report (0039); the
@@ -250,16 +250,26 @@ function previewStatus(id: string): string {
 }
 
 /**
- * The bar offers the starter `id`'s own example changes, in their order, a
- * button each named by its words, and no group where it has none (0095):
- * the examples of the starter before, or of any other, would describe a
- * change of a report that is not the one shown.
+ * The bar's button opens the starter `id`'s own example changes, in their
+ * order, a button each named by its words, and there is no button where it
+ * has none (0095): the examples of the starter before, or of any other,
+ * would describe a change of a report that is not the one shown. `then`
+ * runs with the list open, so the state it records is audited with it, and
+ * Escape closes it after.
  */
-function offersItsExamples(id: string): void {
-  const group = screen.queryByRole('group', { name: 'Example changes' })
+async function offeringItsExamples(user: User, id: string, then: () => Promise<void>): Promise<void> {
+  const button = screen.queryByRole('button', { name: 'Example changes' })
   const examples = changeExamples(id)
-  if (group === null) expect(examples, `${id}: the bar offers no example changes`).toEqual([])
-  else expect(within(group).getAllByRole('button'), id).toEqual(examples.map((words) => within(group).getByRole('button', { name: words })))
+  if (button === null) {
+    expect(examples, `${id}: the bar offers no example changes`).toEqual([])
+    return then()
+  }
+  await user.click(button)
+  const group = screen.getByRole('group', { name: 'Example changes' })
+  expect(within(group).getAllByRole('button'), id).toEqual(examples.map((words) => within(group).getByRole('button', { name: words })))
+  await then()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('group', { name: 'Example changes' }), `${id}: Escape closes the example changes`).toBeNull()
 }
 
 /**
@@ -342,8 +352,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
     const previewed = previewStatus(id)
     await user.selectOptions(picker, option)
     await printed(id, 'preview', previewed)
-    offersItsExamples(id)
-    await record(`${name}, preview, in ${framework}`)
+    await offeringItsExamples(user, id, () => record(`${name}, preview, in ${framework}`))
     framework = framework === 'React' ? 'Angular' : 'React'
     await show(user, framework)
     await printed(id, 'preview', previewed)

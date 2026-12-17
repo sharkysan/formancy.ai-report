@@ -114,8 +114,9 @@
 //     WebSocket and no connection hint (gate-translate.mjs, 0087);
 //   - in each builder, a change described in words on the invoice and its
 //     turn carried by hand: the invoice's example change pressed in the
-//     bar, its words in the change's box, in sight, with the keyboard on
-//     it; the request read back from the clipboard,
+//     list the bar's Example changes opens, its words in the change's box,
+//     in sight, with the keyboard on it, and the list closed; the request
+//     read back from the clipboard,
 //     holding the description and the title's words and none of the
 //     values of the invoice's data or its QR-bill, its account among
 //     them; an answer pasted whose step that sets the account is said

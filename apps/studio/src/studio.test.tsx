@@ -232,8 +232,19 @@ function narrowLayout(): () => void {
   return () => Reflect.deleteProperty(Element.prototype, 'checkVisibility')
 }
 
-/** The bar's example changes for the starter shown (0095). */
-const examples = (): HTMLElement => screen.getByRole('group', { name: 'Example changes' })
+/** The bar's button that opens the starter's example changes (0095). */
+const examplesButton = (): HTMLElement => screen.getByRole('button', { name: 'Example changes' })
+/** The starter's example changes, their list opened from the bar's button. */
+async function examples(user: User): Promise<HTMLElement> {
+  await user.click(examplesButton())
+  return screen.getByRole('group', { name: 'Example changes' })
+}
+/** Whether the list of example changes is open, as its button says and as the page holds it. */
+const examplesOpen = (): boolean => {
+  const said = examplesButton().getAttribute('aria-expanded') === 'true'
+  if (said !== (screen.queryByRole('group', { name: 'Example changes' }) !== null)) throw new Error('the button says the list is otherwise than it is')
+  return said
+}
 /** The box a change is described in, in the builder shown. */
 const describing = (): HTMLTextAreaElement => within(editor()).getByRole<HTMLTextAreaElement>('textbox', { name: t('change.describe') })
 
@@ -798,14 +809,15 @@ describe('the Studio', () => {
     }
   })
 
-  // An example change pressed in the bar writes its words into the box a
-  // change is described in, through the editor's own action, so whichever
-  // builder is shown draws them, and puts the keyboard on the box; it asks
-  // nothing, which Ask, pressed by the visitor, does (0087, 0095). In
-  // React, then in Angular over the same editor, the first example's words
-  // still there and the second's written over them. A press that wrote
-  // one builder's box and not the other's, left the keyboard in the bar,
-  // or asked a model fails here.
+  // An example change pressed in the bar's list writes its words into the
+  // box a change is described in, through the editor's own action, so
+  // whichever builder is shown draws them, closes the list and puts the
+  // keyboard on the box; it asks nothing, which Ask, pressed by the
+  // visitor, does (0087, 0095). In React, then in Angular over the same
+  // editor, the first example's words still there and the second's written
+  // over them. A press that wrote one builder's box and not the other's,
+  // left the list over the builder or the keyboard in the bar, or asked a
+  // model fails here.
   test('writes an example change into the change’s box from the bar, in React and in Angular, the keyboard on the box and nothing asked', async () => {
     const { workspace: opened, user } = mount()
     await screen.findByText('Preview: printed.')
@@ -813,16 +825,18 @@ describe('the Studio', () => {
     const [first, second] = changeExamples('invoice')
     if (first === undefined || second === undefined) throw new Error('the invoice offers fewer than two example changes')
     const asked = (): boolean => model.state().change?.busy !== false || within(editor()).queryByRole('region', { name: t('relay.title') }) !== null
-    await user.click(within(examples()).getByRole('button', { name: first }))
+    await user.click(within(await examples(user)).getByRole('button', { name: first }))
     await waitFor(() => expect(document.activeElement).toBe(describing()))
     expect(describing().value).toBe(first)
+    expect(examplesOpen()).toBe(false)
     expect(asked()).toBe(false)
 
     await show(user, 'Angular')
     expect(describing().value).toBe(first)
-    await user.click(within(examples()).getByRole('button', { name: second }))
+    await user.click(within(await examples(user)).getByRole('button', { name: second }))
     await waitFor(() => expect(document.activeElement).toBe(describing()))
     expect(describing().value).toBe(second)
+    expect(examplesOpen()).toBe(false)
     expect(model.state().change?.description.value).toBe(second)
     expect(asked()).toBe(false)
     expect(await violations()).toEqual([])
@@ -852,12 +866,12 @@ describe('the Studio', () => {
       const [example] = changeExamples('invoice')
       if (example === undefined) throw new Error('the invoice offers no example change')
       expect(describing().checkVisibility()).toBe(false)
-      await user.click(within(examples()).getByRole('button', { name: example }))
+      await user.click(within(await examples(user)).getByRole('button', { name: example }))
       await waitFor(() => expect(document.activeElement).toBe(describing()))
       expect(describing().value).toBe(example)
       await user.click(paneButton('Outline'))
       expect(describing().checkVisibility()).toBe(false)
-      await user.click(within(examples()).getByRole('button', { name: example }))
+      await user.click(within(await examples(user)).getByRole('button', { name: example }))
       await waitFor(() => expect(document.activeElement).toBe(describing()))
       expect(inSight).toEqual([true, true])
     } finally {
@@ -866,14 +880,59 @@ describe('the Studio', () => {
     }
   })
 
-  // A starter decided to have no example changes is offered none: an empty
-  // group, its heading over nothing, would be a stop for a screen reader
-  // and a line of the bar that says nothing.
+  // The examples stand behind one button, their list over the builder, so
+  // they add no line to the bar (0095): the button says whether the list is
+  // open and which element it is; Escape, on the button or inside the list,
+  // closes it and leaves the keyboard on the button; and a press elsewhere,
+  // which a browser that focuses no pressed button says by no move of the
+  // keyboard, or the keyboard leaving, closes it where it stands. A list
+  // that stayed open would cover the builder's toolbar a person went back
+  // to, and one Escape left open would trap the keyboard in the bar. axe
+  // over the page with it open.
+  test('opens the example changes from one button, and closes them on Escape, a press elsewhere or the keyboard leaving', async () => {
+    const { user } = mount()
+    await screen.findByText('Preview: printed.')
+    expect(examplesOpen()).toBe(false)
+    const list = await examples(user)
+    expect(examplesOpen()).toBe(true)
+    expect(examplesButton().getAttribute('aria-controls')).toBe(list.id)
+    expect(
+      within(list)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(changeExamples('invoice'))
+    expect(await violations()).toEqual([])
+
+    await user.keyboard('{Escape}')
+    expect(examplesOpen()).toBe(false)
+    expect(document.activeElement).toBe(examplesButton())
+
+    await user.keyboard('{Enter}')
+    expect(examplesOpen()).toBe(true)
+    await user.tab()
+    expect(document.activeElement).toBe(within(screen.getByRole('group', { name: 'Example changes' })).getAllByRole('button')[0])
+    await user.keyboard('{Escape}')
+    expect(examplesOpen()).toBe(false)
+    expect(document.activeElement).toBe(examplesButton())
+
+    await user.keyboard('{Enter}')
+    fireEvent.pointerDown(screen.getByRole('heading', { name: 'Formancy Report Studio' }))
+    expect(examplesOpen()).toBe(false)
+    expect(document.activeElement).toBe(examplesButton())
+
+    await user.keyboard('{Enter}')
+    await user.tab({ shift: true })
+    expect(examplesOpen()).toBe(false)
+  })
+
+  // A starter decided to have no example changes is offered none: a button
+  // that opens an empty list would be a stop for a screen reader that says
+  // nothing.
   test('offers no example changes for a starter decided to have none', async () => {
     decided.set('invoice', [])
     mount()
     await screen.findByText('Preview: printed.')
-    expect(screen.queryByRole('group', { name: 'Example changes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Example changes' })).toBeNull()
     expect(screen.queryByText('Example changes')).toBeNull()
   })
 

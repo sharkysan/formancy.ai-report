@@ -47,8 +47,7 @@
   }
 
   .starter,
-  .framework,
-  .examples {
+  .framework {
     flex-basis: 100%;
   }
 

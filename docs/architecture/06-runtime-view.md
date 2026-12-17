@@ -2230,7 +2230,8 @@ which the editor's live region says too; the keyboard, once the button it
 stood on is gone, goes to Apply, an Ask that asks or the box, which Apply
 clears for the next change, never the page
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
-The Studio's bar offers each starter's example changes: one pressed is
+The Studio's bar offers each starter's example changes behind one
+button, their list over the builder: one pressed closes the list and is
 written into the box by the same action typing is, the properties shown,
 and the keyboard goes to the box once a builder has drawn it there;
 Ask is still the visitor's.

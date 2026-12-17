@@ -2,8 +2,9 @@
  * The Studio: formancy.ai's room, with a report builder in it.
  *
  * One shell (formancy.ai 0106): a bar with the wordmark, the starter picker,
- * the framework switch, the Preview's toggle and the starter's example
- * changes (`starters/examples.ts`); under it the builder --
+ * the framework switch, the Preview's toggle and the button that opens the
+ * starter's example changes (`change-examples.tsx`, `starters/examples.ts`);
+ * under it the builder --
  * the workbench's three panes, whose side panes each hide from their own
  * header -- and the Preview, the real PDF on white paper. The picker opens a
  * starter's session, kept while the page lives (`workspace.ts`); the switch
@@ -31,6 +32,7 @@ import type { Framework } from './builder/builder-pane.js'
 import { focusWhenDrawn } from './focus.js'
 import { PreviewPane } from './preview/preview-pane.js'
 import type { ProblemTarget } from './preview/problems.js'
+import { ChangeExamples } from './change-examples.js'
 import { Segmented } from './segmented.js'
 import type { StudioStarter } from './starters/codec.js'
 import { changeExamples, exampleActions } from './starters/examples.js'
@@ -119,7 +121,6 @@ export function Studio({ starters, workspace, images }: { starters: readonly Stu
     <PreviewPane key={starterId} id={PREVIEW} place={place} opened={opened} images={images} select={select} />
   )
   const proves = `${starterId}-proves`
-  const examples = changeExamples(starterId)
   return (
     <div className="studio">
       <a className="skip" href="#studio-main">
@@ -143,18 +144,7 @@ export function Studio({ starters, workspace, images }: { starters: readonly Stu
         <button type="button" className="tool" aria-pressed={shown} aria-controls={shown ? PREVIEW : undefined} onClick={toggle}>
           Preview
         </button>
-        {examples.length === 0 ? null : (
-          <div role="group" aria-labelledby="studio-examples" className="examples">
-            <span id="studio-examples" className="eyebrow">
-              Example changes
-            </span>
-            {examples.map((words) => (
-              <button key={words} type="button" className="tool example" onClick={() => describe(words)}>
-                {words}
-              </button>
-            ))}
-          </div>
-        )}
+        <ChangeExamples key={starterId} examples={changeExamples(starterId)} describe={describe} />
         <p id={proves} className="proves">
           Shows {opened.starter.proves}.
         </p>

@@ -144,6 +144,14 @@ The Studio's bar offers a few example changes for each starter, which
 a visitor presses rather than types.
 The box a change is described in met every visitor empty, with nothing
 to show what a description looks like or what the feature is for.
+They stand behind one button, *Example changes*, whose list opens under
+the bar and over the builder: drawn as a line of the bar's own, they
+made the bar 133.5 pixels high where a window of 1366 by 657 leaves it
+120.5 above the builder's floor, and the page scrolled 13 pixels, 32 on
+the three starters whose line of what they show takes two lines,
+measured in Chromium on 17 December 2026; behind the button the bar is
+as high as before. Escape closes the list and puts the keyboard back on
+the button, and a press or the keyboard elsewhere closes it.
 Pressed, an example's words are written into that box by the editor's
 own `editChangeDescription`, so either builder shows them, the
 properties, where the box stands, are shown -- a phone's one pane among
@@ -163,9 +171,10 @@ report-ai's own request. The examples are held
 in one place, `starters/examples.ts`, keyed by starter, and a starter
 the corpus adds fails the Studio's suite until it is given examples, or
 none, and is refused where the bar asks for them.
-The browser gate's `gate-change.mjs` now presses the invoice's first
-example rather than typing its words, and holds them in the box with the
-keyboard on it at every width the journey takes, 320 pixels among them.
+The browser gate's `gate-change.mjs` now opens the list and presses the
+invoice's first example rather than typing its words, and holds them in
+the box with the keyboard on it and the list closed at every width the
+journey takes, 320 pixels among them.
 No package changes.
 
 `@formancy/report-builder-core` asks the model and holds the answer for
