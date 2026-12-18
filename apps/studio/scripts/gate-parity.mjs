@@ -71,8 +71,8 @@ import { modelBriefing } from '@formancy/report-ai'
 import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
+import { changeAnswer } from './gate-carry.mjs'
 import { builder, designViewOf, editorOf, frames, open, said, showing } from './gate-steps.mjs'
-import { changeAnswer } from './gate-change.mjs'
 import { answerTo } from './gate-translate.mjs'
 
 const FRAMEWORKS = ['React', 'Angular']
