@@ -92,7 +92,12 @@ jobs:
       # Prettier's format, which the check only reads and never writes
       # (0050). The rules and the style are @formancy/code-style, which
       # formancy.ai publishes for all four repositories and this one pins.
+      # The type-aware rules hold every program in one process: on 17
+      # December 2026 two runs of this step, for #143 and #144, stopped out
+      # of heap at Node's default, the live heap 3,939 MB after a full
+      # collection, so the step has six gigabytes of the runner's sixteen.
       - run: pnpm lint
+        env: { NODE_OPTIONS: --max-old-space-size=6144 }
       - run: pnpm format:check
 
       # Packaging correctness (publint + attw) is a release gate, not a nicety:
