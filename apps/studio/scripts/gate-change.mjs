@@ -7,11 +7,16 @@
 // their own.
 //
 // On the invoice, in the builder `framework` names, at every pass of the
-// journey: the title selected from its outline row and a change described
-// in the change part's box; a model asked, the turn arriving inside the
-// part with the keyboard on Copy; Copy pressed and the clipboard read
+// journey: the title selected from its outline row and the invoice's
+// example change pressed in the list the bar's Example changes opens --
+// the list, open, putting nothing past either edge of the window, on an
+// opaque ground, and axe finding nothing in it -- its words written into
+// the change part's box, the list closed, the properties shown and the
+// keyboard on the box, which jsdom, laying nothing out, cannot show of a
+// phone's one pane; a model asked, the turn arriving inside the part
+// with the keyboard on Copy; Copy pressed and the clipboard read
 // back, the request box's text, the change's briefing first, holding the
-// description, the title selected and the title's words, and none of the
+// example's words, the title selected and the title's words, and none of the
 // values of the invoice's data, the terms of its QR-bill, its account
 // among them, or any default its parameters give, as the invoice holds
 // them when the gate runs, report-ai's own tests holding a default
@@ -43,9 +48,13 @@
 // grants it to the site a visitor is on. Found by role and accessible
 // name, but for the clipboard, read by the page's own `readText`, the
 // downloads' addresses and the paper's busy state, which the gate reads
-// as the page draws them, whether the toolbar's Undo is unavailable,
-// `aria-disabled`, and the boxes of the switch and its options, which
-// Playwright measures of the elements found by role and name; and the PDF's
+// as the page draws them, the change's box's text and whether it has the
+// keyboard, whether the toolbar's Undo is unavailable,
+// `aria-disabled`, the boxes of the switch and its options, which
+// Playwright measures of the elements found by role and name, and, with
+// the list of example changes open, every element's painted box, which
+// `measureWidth` reads as the journey's measure does, the list's ground,
+// and the main element hidden while axe reads the list; and the PDF's
 // pages, found by role and name, are scrolled into sight by the DOM's
 // `scrollIntoView`, which the accessibility tree has no action for.
 
@@ -54,9 +63,10 @@ import { openReportSession } from '@formancy/report-core'
 import { expectation, readPdf, STARTERS, verify } from '@formancy/report-corpus'
 import { QR_BILL_TOP, resolveReport } from '@formancy/report-runtime'
 import { reportWords, walkComponents } from '@formancy/report-spec'
+import { changeExamples } from '../src/starters/examples.ts'
 import { downloadAddress, offeredPdf } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
-import { connectionHints, describeFocus } from './gate-measure.mjs'
+import { audit, connectionHints, describeFocus, measureWidth } from './gate-measure.mjs'
 import { editorOf, frames, images, open, present, previewInView, previewOf, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
 
 const INVOICE = STARTERS.find((starter) => starter.id === 'invoice')
@@ -72,8 +82,8 @@ const TERMS_WORD = TERMS?.kind === 'text' && TERMS.content[0]?.kind === 'text' ?
 const BOLD = 'grand'
 const GRAND = INVOICE?.report.styles.find((style) => style.id === BOLD)?.size
 
-/** What the person types, in their own words. */
-const DESCRIPTION = 'Make the title larger and set the payment terms in bold.'
+/** What the person describes: the invoice's example change the bar offers first, pressed, which the answer below carries out. */
+const DESCRIPTION = 'Make the title larger and the payment terms bold'
 /** An account no step of a described change may set: SIX's other example, a valid IBAN that is not the bill's. */
 const ELSEWHERE = 'CH93 0076 2011 6238 5295 7'
 /** The answer's steps: the title's style enlarged, the terms in the report's bold, and the account the bill pays. */
@@ -156,6 +166,68 @@ function neverCarried() {
  */
 export function changeAnswer(steps) {
   return `Here is the change:\n\n\`\`\`json\n${JSON.stringify({ steps })}\n\`\`\``
+}
+
+/**
+ * What the bar's list of example changes, `list`, open over the builder,
+ * fails to hold: anything past either edge of the window, each example's
+ * words wrapped inside it; a ground of its own that the builder under it
+ * shows through, the list or the bar drawn less than opaque, or anything
+ * standing over an example's middle, which hiding main would otherwise
+ * mask; and what axe finds in it, its contrast and its targets
+ * measured. Each null, or what is wrong. Its ground opaque, axe is asked
+ * with the builder out of sight, `visibility: hidden` on the page's main
+ * element, which nothing under the list can change: axe compares what
+ * stands under each line of a text, and leaves undecided an example
+ * wrapped over two parts of the builder (axe-core 4.14.0's
+ * `elmPartiallyObscuring`, the invoice's first at 320 and 360 pixels in
+ * Chromium on 17 December 2026). Exported so that a measurement by hand
+ * runs the gate's own.
+ */
+export async function openListProblems(page, list) {
+  const { overflow, past } = await measureWidth(page)
+  const ground = await list.evaluate((element) => getComputedStyle(element).backgroundColor)
+  // What hiding main would mask: a list or a bar drawn less than opaque, and anything of the page standing over an example's middle.
+  const { faint, covered } = await list.evaluate((element) => {
+    const faint = []
+    for (let at = element; at !== null; at = at.parentElement) if (getComputedStyle(at).opacity !== '1') faint.push(at.tagName.toLowerCase())
+    const covered = [...element.querySelectorAll('button')]
+      .filter((button) => {
+        const box = button.getBoundingClientRect()
+        return !button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      })
+      .map((button) => button.textContent)
+    return { faint, covered }
+  })
+  // Held by its handle: hidden, it leaves the accessibility tree, where its role would find it again.
+  const main = await page.getByRole('main').elementHandle()
+  await main.evaluate((element) => {
+    element.style.visibility = 'hidden'
+  })
+  const found = await audit(page, list).finally(() =>
+    main.evaluate((element) => {
+      element.style.visibility = ''
+    }),
+  )
+  await main.dispose()
+  return {
+    width: overflow <= 0 && past.length === 0 ? null : `${String(overflow)}px of sideways scroll; ${past.join('; ')}`,
+    // Chromium writes a colour less than opaque as rgba() or with its alpha after a slash, `transparent` as rgba() too.
+    ground:
+      [
+        ground.startsWith('rgba(') || ground.includes('/') ? `its ground is ${ground}` : '',
+        faint.length > 0 ? `drawn less than opaque: ${faint.join(', ')}` : '',
+        covered.length > 0 ? `something stands over the middle of ${covered.join(', ')}` : '',
+      ]
+        .filter(Boolean)
+        .join('; ') || null,
+    axe:
+      found.violations.length > 0
+        ? found.violations.join('; ')
+        : found.measured.length === 2 && found.undecided.length === 0
+          ? null
+          : `measured ${found.measured.join(', ') || 'nothing'}; undecided: ${found.undecided.join('; ') || 'none'}`,
+  }
 }
 
 /** The invoice with `steps` applied under Node, through report-core's session, as the review holds them. */
@@ -243,6 +315,30 @@ async function nextPdf(page, before, says) {
   return offeredPdf(page, preview, { besides: before })
 }
 
+/** The change's box as the page holds it: its text, and whether the keyboard is on it. */
+const readBox = (box) => ({ value: box.value, focused: box === document.activeElement })
+
+/**
+ * Null once `box`, found by role and name and so only while its pane is
+ * shown, holds `words` with the keyboard on it, or, past WITHIN, what it
+ * holds and where the keyboard is, or that it is out of sight: the Studio
+ * puts the keyboard there once the builder has drawn the words and the box
+ * is in sight.
+ */
+async function describedThere(page, box, words) {
+  const read = () => box.evaluate(readBox, undefined, { timeout: 1_000 }).catch(() => null)
+  const there = (now) => now !== null && now.value === words && now.focused
+  const deadline = Date.now() + WITHIN
+  let now = await read()
+  while (!there(now) && Date.now() < deadline) {
+    await page.waitForTimeout(100)
+    now = await read()
+  }
+  if (there(now)) return null
+  if (now === null) return `the box is out of sight, and the keyboard is on ${await describeFocus(page)}`
+  return `the box holds ${JSON.stringify(now.value)}, and the keyboard is ${now.focused ? 'on it' : `on ${await describeFocus(page)}`}`
+}
+
 /** Null once `promise` settles, or the first line of why it failed. */
 const outcome = (promise) =>
   promise.then(
@@ -301,10 +397,37 @@ export async function changeChecks(gate, page, framework, { measured }) {
   let applied = false
   try {
     const asItIs = await downloadAddress(preview)
-    // The title selected, so "the title" in the description has a referent; then the change described in the part's box.
+    // The title selected, so "the title" in the description has a referent; then the example change pressed in the list the
+    // bar's button opens, which the Studio writes into the part's box, showing the properties a phone's builder hides and
+    // putting the keyboard there.
     await selectRow(editor, WORDS)
-    const box = await showing(editor, 'Properties', part.getByRole('textbox', { name: said('change.describe'), exact: true }))
-    await box.fill(DESCRIPTION)
+    const examples = changeExamples('invoice')
+    check(
+      named('the bar offers the invoice’s example change the answer carries out'),
+      examples.includes(DESCRIPTION) ? null : `it offers ${JSON.stringify(examples)}`,
+    )
+    const opens = page.getByRole('button', { name: 'Example changes', exact: true })
+    await opens.click()
+    // The list open over the builder, at every pass, so at 320 pixels too. Not the journey's measure of a state, which
+    // would hold every text of the builder under the list to a contrast axe cannot decide there.
+    const list = page.getByRole('group', { name: 'Example changes', exact: true })
+    await list.waitFor({ timeout: 5_000 })
+    const open = await openListProblems(page, list)
+    check(named('the list of example changes, open, puts nothing past either edge of the window'), open.width)
+    check(named('and stands on a ground of its own, on top, which nothing of the builder under it shows through or covers'), open.ground)
+    check(named('and axe finds nothing in it, its contrast and its targets measured'), open.axe)
+    await list.getByRole('button', { name: DESCRIPTION, exact: true }).click()
+    const box = part.getByRole('textbox', { name: said('change.describe'), exact: true })
+    check(
+      named('the example pressed writes its words into the change’s box, in sight, and puts the keyboard there'),
+      await describedThere(page, box, DESCRIPTION),
+    )
+    check(
+      named('and closes the list of example changes, which would otherwise stand over the builder'),
+      (await opens.getAttribute('aria-expanded')) === 'false' && (await page.getByRole('group', { name: 'Example changes', exact: true }).count()) === 0
+        ? null
+        : 'the list is still open',
+    )
     await part.getByRole('button', { name: said('change.ask'), exact: true }).click()
     const relay = part.getByRole('region', { name: said('relay.title'), exact: true })
     check(named('a model asked for the change described, its turn drawn inside the change’s part'), await present(relay, 'turn to carry'))
@@ -336,7 +459,7 @@ export async function changeChecks(gate, page, framework, { measured }) {
       }
     })()
     check(
-      named('the request holds the description as typed, the title selected and the title’s words'),
+      named('the request holds the example’s words as pressed, the title selected and the title’s words'),
       asking?.change === DESCRIPTION && asking?.selected?.component === TITLE.id && copied.includes(JSON.stringify(WORDS))
         ? null
         : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(WORDS)) ? 'with' : 'without'} the title's words`,

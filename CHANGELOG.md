@@ -204,6 +204,46 @@ both builders' trees with a change's turn waiting, its review held, a
 step refused for the one it stands on, every step accepted and the
 steps applied, on every starter.
 
+The Studio's bar offers a few example changes for each starter, which
+a visitor presses rather than types.
+The box a change is described in met every visitor empty, with nothing
+to show what a description looks like or what the feature is for.
+They stand behind one button, *Example changes*, whose list opens under
+the bar and over the builder: drawn as a line of the bar's own, they
+made the bar 133.5 pixels high where a window of 1366 by 657 leaves it
+120.5 above the builder's floor, and the page scrolled 13 pixels, 32 on
+the three starters whose line of what they show takes two lines,
+measured in Chromium on 17 December 2026; behind the button the bar is
+as high as before. Escape closes the list and puts the keyboard back on
+the button, and a press elsewhere, or the keyboard arriving elsewhere,
+closes it; the keyboard leaving for nothing does not, which is what
+Safari, and Firefox on macOS, do as a button is pressed, so that a list
+closed then would be gone before the press landed.
+Pressed, an example's words are written into that box by the editor's
+own `editChangeDescription`, so either builder shows them, the
+properties, where the box stands, are shown -- a phone's one pane among
+them -- and the keyboard goes to the box once it is in sight; nothing is
+asked until the visitor presses *Ask a model* and carries the turn
+([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+A press replaces whatever the visitor had typed in the box.
+Each is written for what its starter prints -- its title, its tables,
+its texts, its pictures -- and asks for nothing a described change never
+offers, whom a payment reaches, an e-invoice's terms or who is asked to
+sign, which review holds, nor for a font family the starter maps no
+font for, which report-ai would hold as a row and the renderer refuse
+to print; that report-ai asks each as written of its starter's report,
+that none holds an account and that none names such a family by its
+token is the Studio's `examples.test.ts`'s, the first two by
+report-ai's own request. The examples are held
+in one place, `starters/examples.ts`, keyed by starter, and a starter
+the corpus adds fails the Studio's suite until it is given examples, or
+none, and is refused where the bar asks for them.
+The browser gate's `gate-change.mjs` now opens the list and presses the
+invoice's first example rather than typing its words, and holds them in
+the box with the keyboard on it and the list closed at every width the
+journey takes, 320 pixels among them.
+No package changes.
+
 `@formancy/report-builder-core` asks the model and holds the answer for
 review step by step.
 An editor given a model holds a description, `editChangeDescription`,

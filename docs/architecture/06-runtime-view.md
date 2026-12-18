@@ -2159,8 +2159,9 @@ does (6.26), under the change's own briefing
 ## 6.36 A change described in words reviewed, from Ask to one undo step
 
 ```
-a description typed (editChangeDescription), held by the editor; the
-editor was given a model, { ask } or a relay
+a description typed, or an example the Studio's bar offers pressed
+(editChangeDescription), held by the editor; the editor was given a
+model, { ask } or a relay
    │
    ▼
 editor.askChange()                                   report-builder-core's change-review.ts
@@ -2229,6 +2230,11 @@ which the editor's live region says too; the keyboard, once the button it
 stood on is gone, goes to Apply, an Ask that asks or the box, which Apply
 clears for the next change, never the page
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+The Studio's bar offers each starter's example changes behind one
+button, their list over the builder: one pressed closes the list and is
+written into the box by the same action typing is, the properties shown,
+and the keyboard goes to the box once a builder has drawn it there;
+Ask is still the visitor's.
 
 ## 6.37 A problem's fix, from Fix to one undo step
 

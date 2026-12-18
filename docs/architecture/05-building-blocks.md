@@ -947,6 +947,21 @@ and lists first the starter the Studio opens on, the invoice, which
 the corpus's order, which stays plan 7's, and Blank last; a corpus
 without that starter is refused rather than opened on another
 ([0082](../decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).
+Beside the picker the bar offers the shown starter's example changes,
+held in one place, `starters/examples.ts`, keyed by the starter's id, an
+empty list a starter decided to have none and one with no entry refused,
+behind one button, `change-examples.tsx`, whose list stands under the
+bar and over the builder, so that it adds no line to a bar a laptop's
+window has no room for, and closes on Escape, the keyboard back on the
+button, and on a press or the keyboard arriving elsewhere, never on the
+keyboard leaving for nothing, which Safari and Firefox on macOS do as a
+button is pressed; pressing one closes the list at once, dispatches the
+actions `exampleActions` gives, its words
+into the change's box by the editor's own `editChangeDescription` and the
+properties shown, and puts the keyboard on the box, by the builders'
+`change-describe` hook, once it holds the words and is in sight; nothing
+is asked, which Ask does
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 The viewer, `preview/pdf-view.tsx`, opens at fit width at the top of the
 first page; the first PDF of a report that carries a QR-bill, which the
 pipeline says by its `bill`, it opens with the slip in view, at fit width
