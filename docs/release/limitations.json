@@ -4559,7 +4559,7 @@
       ]
     },
     "0097": {
-      "reviewed": "sha256:17eee848b252f94337eb9f2b0b025a785922ba9167935cde6857e256aa95379e",
+      "reviewed": "sha256:ac30da3b3b409247bff6934e899e8e92a0736cd649a97ec7a6d28b68867d7389",
       "limitations": [
         {
           "area": "editing",
@@ -4593,7 +4593,32 @@
         },
         {
           "area": "builders",
-          "says": "No builder offers a model's fix yet: report-ai holds the rule, the description and the verdict, and no Problems list draws a Fix."
+          "says": "Fix replaces what the described change's box held with the problem's description, and an undo does not bring the person's words back.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "One answer is asked for each press of Fix: an answer whose steps together leave the problem there, or give another, lands no row and asks nothing again, so asking again is a new turn.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "After a fix that lands no row, or one that ends because the problem is gone already, the fix's description stays in the box and the change's Ask is available: Ask sends those words as a described change, whose steps are shown with no verdict on the problem. Fix asks again as a fix.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A fix ends as \"The problem is gone already\" wherever the problem's identity changes, so a mistake edited by hand into another error, with another sentence, while the model answers reads as gone; the new error is still listed in Problems.",
+          "heldBy": "packages/report-builder-core/src/change-fix.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Fix is drawn in the builders' Problems list alone: not beside a field's note, and neither the server nor report-mcp offers a fix of its own."
+        },
+        {
+          "area": "builders",
+          "says": "No starter carries a problem a model may fix, so the Studio shows Fix only once a visitor breaks something.",
+          "heldBy": "packages/report-ai/src/change/fix.test.ts"
         }
       ]
     }

@@ -936,8 +936,18 @@ problem's place -- and its component and column selected; and
 none of the problem by `proposal.ts`'s `identity`, its sentence among
 it, or, about no component, none of its code at its aggregate, by id,
 and nothing new by `newDiagnostics`, both shared within the package, a
-language's missing or unused word allowed and listed; no builder asks
-for one yet
+language's missing or unused word allowed and listed; and
+`fixProblemIn` finds the problem again by that rule in a report that
+moved. report-builder-core offers it as Fix beside a problem report-ai
+offers a fix for, `fixRefusal` asked once a report (`change-fix.ts`),
+named for its problem and unavailable while a run or a review is held:
+`editor.askFix(key)` writes the description into the change's box,
+selects the problem's subject and asks the change, the problem followed
+into the report as it stands; rows that together do not fix it land no
+row, said; the status says what the rows accepted leave; and Apply is
+one `batch` labelled for a fix. Both builders draw the Fix after the
+problem's button (`diagnostics.tsx`, `problems.ts`), held to each other
+by `scenario-fix.ts`'s scenarios
 ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 report-builder-core holds that proposal for a person's review, which
 both builders draw at the top of their properties (`translation.tsx`,
@@ -1068,18 +1078,22 @@ status, which stops the build once the changelog names a later release;
 every card names the tests it rests on; every absence on the start page
 but one detail table and one level of grouping, which review holds, is
 held by `limits.test.ts` to report-spec's, report-ai's and report-mcp's built `dist`,
-devDependencies no page imports (the absence of a problem explained
-with a fix in its place to report-ai's `REQUEST_KINDS` being the
+devDependencies no page imports (the absence of AI at print time, 0097,
+to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
 packages beside report-ai that take it, the first calling its
 translation's run, its proposal and a stop, 0086, and a change's run,
 its proposal and its holder, each builder calling `askTranslation` and
-`askChange`, 0095, and for the shared
+`askChange`, 0095, and a fix's rule, request, description, verdict and
+the problem followed, each builder calling `askFix`, 0097, and for the shared
 scenarios that carry a turn by hand a relay and the request each shows,
 `createRelay`, `translationRequest` and `changeRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
-places, its briefing's digest, its reader and its proposal alone, 0088),
+places, its briefing's digest, its reader and its proposal alone, 0088;
+none of the three one an application prints with, report-mcp drawing a
+PDF for its render check at design time, for an agent, and the runtime,
+either renderer and report-signing installing none of it),
 and to the published packages' manifests
 ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md));
 and `src/groups.ts` is the list of pages. That is all the product code there is. The package path the plan proposes, each package depending only on those

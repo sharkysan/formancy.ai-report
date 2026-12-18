@@ -15,6 +15,7 @@ import {
   createReportEditor,
   EDITOR_PANELS,
   editorText,
+  FIX_REPORT_ID,
   REPORT_ATTRIBUTES,
   REPORT_PARTS,
   scenarioModel,
@@ -188,6 +189,23 @@ async function changeHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+/**
+ * The hooks of the builder given a model, over the report of the shared
+ * scenario that carries a fix's turn by hand, its introduction's condition
+ * broken: a problem's Fix, which only an editor given a model draws beside
+ * a problem a model may be asked to fix (0097).
+ */
+async function fixHooks(): Promise<Set<string | null>> {
+  TestBed.resetTestingModule()
+  const scenario = BUILDER_SCENARIOS.find((candidate) => candidate.model !== undefined && 'relay' in candidate.model && candidate.report().id === FIX_REPORT_ID)
+  const script = scenario === undefined ? undefined : scenarioModel(scenario)
+  if (scenario === undefined || script === undefined) throw new Error('no scenario has a problem to fix through a relay')
+  const mounted = await mountBuilder(createReportEditor(sessionOver(scenario.report()), { model: script.model }))
+  await mounted.settle()
+  const root = mounted.fixture.nativeElement as HTMLElement
+  return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
+}
+
 /** The data attributes of the root of a builder whose outline the person hid. */
 async function hiddenRoot(): Promise<string[]> {
   TestBed.resetTestingModule()
@@ -227,6 +245,9 @@ describe('the stylesheet’s hooks', () => {
     // What never changes, a change's review, a refused toggle and the notes are drawn only while a change's review is held (0095).
     expect(rendered.has('change-review')).toBe(false)
     for (const part of await changeHooks()) rendered.add(part)
+    // A problem's Fix is drawn only beside a problem a model may be asked to fix (0097).
+    expect(rendered.has('diagnostic-fix')).toBe(false)
+    for (const part of await fixHooks()) rendered.add(part)
     expect(rendered).toEqual(new Set(REPORT_PARTS))
   })
 

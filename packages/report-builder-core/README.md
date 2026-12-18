@@ -82,7 +82,8 @@ hidden panes it is the editor's: no edit, undo or other editor touches it
 language lacks gives the editor its model, and the state's `translation`
 then holds the run and its review (*A model's translation*, below); the
 same model is asked for a change a person describes in words, which the
-state's `change` holds (*A described change*, below). The
+state's `change` holds (*A described change*, below), and for the fix of
+a problem the state lists, beside it (*A problem's fix*, below). The
 host installs `@formancy/report-ai` beside the builder for `askThrough`:
 report-builder-core depends on it, and a package's own dependency is no
 import a host may rely on:
@@ -406,7 +407,9 @@ const editor = createReportEditor(opening.session, {
   where it points, as every problem. A bill that holds SIX's examples
   -- an example account, or the creditor, the debtor or the QR reference
   the editor puts in -- is warned of once, there and on no field, until
-  each is replaced (`example-payment-part`).
+  each is replaced (`example-payment-part`). An entry's `fix` is its Fix,
+  for an editor given a model, beside a problem report-ai offers a fix
+  for, and null otherwise (*A problem's fix*, below).
 - **`history`**: whether undo and redo can run, and what they would take
   back.
 - **`drag`** and **`dropTargets`**: while something is being placed, the
@@ -506,7 +509,9 @@ session's do.
 take time, and `dispatch` is synchronous (0008). It resolves with an
 outcome as `dispatch` returns one, and rejects only with what a listener
 threw, once the add is done. `editor.askTranslation()` and
-`editor.askChange()` are none for the same reason: each resolves once
+`editor.askChange()` are none for the same reason, and so is
+`editor.askFix(key)`, which asks for the fix of the problem whose entry's
+`key` it is given: each resolves once
 the model's run ends, done where an answer is held for review and
 `not-answered` where the run ended without one or was discarded first.
 
@@ -862,6 +867,58 @@ accepts it and corrects it in its field afterwards; foretell which rows
 a toggle would refuse before it is pressed; and hold a change and a
 translation at once.
 
+## A problem's fix
+
+Given a model, the editor offers a Fix beside a problem report-ai offers
+a fix for, and asks it as a described change, whose part holds the run
+and the review
+([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+Both builders draw the Fix in the problems' list, as "What a builder
+renders" sets out; the rest is the change's part.
+
+- **Which problems.** An entry's `fix` is not null where report-ai's
+  `fixRefusal` says nothing of its problem: an error or a warning of the
+  report's own whose place `changeRequest` shows -- never the data's, the
+  QR-bill's or the e-invoice's, nor a language's, which a translation
+  fills. `fixRefusal` is asked of each problem once a report
+  (`change-fix.ts`'s `fixOffers`), not once a state, since it builds the
+  request whole. `fix.text` is the word the button shows, "Fix";
+  `fix.label` its name, the entry's label after "Ask a model to fix: ",
+  so that two Fixes are told apart and the word shown is in the name; and
+  `fix.available` is false while a run of either kind waits or a review
+  is held, as the change's Ask.
+- **`askFix(key)`** writes report-ai's `fixDescription` of the problem
+  into the change's box, in place of what was typed, selects what the
+  problem is about, shows the properties, where the part stands, and asks
+  the change once, with what that request selects, the run holding the
+  problem. It is refused as the change's Ask is, without a model, while
+  a run waits or a review is held, and for a key no entry has or a
+  problem report-ai offers no fix for, saying so in the live region and
+  changing nothing.
+- **The answer** is held as a change's, against the report as it stands:
+  the problem followed into it by report-ai's `fixProblemIn` where it
+  moved while the model answered, and the answer ended, "The problem is
+  gone already", where it is gone. report-ai's `fixVerdict` judges every
+  row that stands: rows that together leave the problem there, or give
+  another, land no row, the status saying why and what reaches still
+  said first; rows that fix it are reviewed as a change's, none accepted,
+  and the status says, as rows are accepted, whether those accepted leave
+  the problem gone, still there, or another in its place. One answer is
+  asked for each Ask, and none again by itself.
+- **Apply** is one `batch`, as a change's, labelled "Fix a problem as a
+  model proposed" with the count, and the live region says the fix was
+  applied. **Review again** reads the answer against the report as it
+  stands and ends the fix where the problem is gone.
+- **Fix and Ask.** Where a fix lands no row, or ends "The problem is
+  gone already", its description stays in the box and the change's Ask
+  is available: Ask sends those words as a described change, whose rows
+  are shown with no verdict on the problem. Fix asks again as a fix;
+  Ask asks the box's words as a described change.
+
+What it does not do: offer Fix in a problem's field, in the server or in
+report-mcp; ask again where an answer does not fix the problem; and fix
+the payment part's, the e-invoice's or a language's problems.
+
 ## What a builder renders
 
 Both builders render the same accessible structure. The scenarios find
@@ -1030,6 +1087,14 @@ so the choices are made here.
   the count is announced; then a list named `pane.problems`, with one
   button per diagnostic named by its label and described by its message.
   Activating one selects what it is about and focuses that outline row.
+  After it, while the entry's `fix` is not null, its Fix (0097): a button
+  showing `fix.text`, named `fix.label` (`aria-label`), with
+  `data-report-part="diagnostic-fix"`, described by the same message,
+  `aria-disabled` where it is not `available` and still pressed through;
+  it calls `askFix(key)`, no action. Where a run started, the keyboard
+  goes to Copy where a turn is drawn, else to the change's Ask, which a
+  turn arriving takes it on from to Copy, as 0095's Ask leaves it; a Fix
+  refused keeps the keyboard, the live region saying why.
   Each entry is keyed by its `key`, so a problem listed before the one the
   keyboard is on leaves the keyboard on the problem it was on.
 - **The canvas:** a region named `canvas.label`, one tab stop so a
@@ -1339,6 +1404,21 @@ changes, a step refused into the notes, a refused toggle, what French
 would lack, Review again and Discard, so that axe audits it in each
 language. The last opens the report `CHANGE_REPORT_ID` names, which a
 test finds it by.
+
+Those of `scenario-fix.ts` are about a problem's fix (0097), each with
+the scenario's `model`: a condition typed broken, listed with Fix, a
+parameter no longer read listed without one, Fix pressed with another
+component selected, the box holding report-ai's description, the
+introduction selected and the keyboard on Ask, the status saying every
+step leaves the problem gone and then the accepted one, applied as one
+step, the Fix gone, the editor saying so, and undone, the Fix back; an
+answer that leaves the problem there said, with no row; a QR-bill that
+pays SIX's example account listed with no Fix; Fix pressed while a
+translation waits refused in the translation's sentence, the keyboard
+on the Fix and the box empty; and the fix's turn carried by hand, Fix
+taking the keyboard to Copy and the request holding the problem's
+sentence. Those that open the scenario's report open the one
+`FIX_REPORT_ID` names, which a test finds them by.
 
 Two are about a report's several tables ([0062](../../docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md)), over an
 order's lines of their own: a second table inserted into the summary by

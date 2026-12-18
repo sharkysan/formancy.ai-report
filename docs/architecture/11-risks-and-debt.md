@@ -1207,6 +1207,27 @@ otherwise and gives the default another such value, where a budget
 for each reading took about thirteen. With `DE89 ` repeated, the same
 two comparisons took under half a second.
 
+### What a model's fix does not reach
+
+A problem's fix is a described change, so it leaves what a change
+leaves and is held to what a change is held to, and no more
+([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)). An expression that computes is withheld from a change's
+request, so a problem in one -- every aggregate's in the corpus, every
+VAT line -- is offered no Fix, and `expression-inexact`, the problem most
+likely in a computing expression, is the least often fixable; relaxing
+that is a decision about what leaves, not 0097's. On an e-invoice Fix is
+offered and mostly refused after the model answered: in the two
+e-invoice starters, 40 of 46 places a typo could break cannot be fixed
+by a model, counted on 16 December 2026 on main at 0f15bc0, a turn
+spent each time, the review saying first that the
+change would reach the e-invoice. One answer is asked for each press,
+and an answer that does not fix lands nothing and is not told why, so
+asking again is a new turn. Where a component gives the problem's
+sentence twice, a fix of the one asked about lands no row while the
+other stands. The description is report-core's English in every editor,
+and Fix replaces what the change's box held, which an undo does not
+bring back.
+
 ### An EPC QR code rests on a table, and on readings of the EPC
 
 Which countries the code pays to, and each one's IBAN length, is a table
@@ -1343,12 +1364,7 @@ From the README and the open release gates, and nothing more: the
 server's publication, jobs and artifacts, and its image published, on the
 server that answers who is asking (0046) and keeps a template's draft and
 its images today; fonts kept beside the images, a retention of a draft's
-older revisions, and a Save in both builders (0049); a problem explained
-by a model with an expression that compiles in its place, a kind of
-request beside the translation and the change described in words, which
-is built and reviewed row by row beside the PDF it would print, on
-commands as data ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md),
-[0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md));
+older revisions, and a Save in both builders (0049);
 a published PDF viewer; a consistent read from Formancy Data, which
 waits for Data's snapshot export; and, for the MCP server, a render
 check's PDF returned as a resource

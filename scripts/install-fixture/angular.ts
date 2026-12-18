@@ -43,6 +43,7 @@ import {
   structureProblems,
 } from './structure.js'
 import { editorAskingChange, editorWithChange } from './structure-change.js'
+import { editorAskingFix, editorWithFix } from './structure-fix.js'
 import { editorAsking, editorWithReview } from './structure-translation.js'
 
 /** What could be wrong, collected, so one run names every difference rather than the first. */
@@ -132,6 +133,9 @@ const asking: ReportEditor = await editorAsking()
 const changing: ReportEditor = await editorWithChange()
 /** And a tenth, a described change asked and its turn waiting on a person: Stop and the turn drawn in its part (0095, 0087). */
 const askingChange: ReportEditor = await editorAskingChange()
+/** And an eleventh, a problem offered Fix beside one offered none, and a twelfth, that Fix asked through a relay (0097). */
+const fixing: ReportEditor = editorWithFix()
+const askingFix: ReportEditor = await editorAskingFix()
 
 /**
  * A host's component, as a host writes it. ngc compiles its template with
@@ -201,6 +205,18 @@ class Changing {
 @Component({ selector: 'app-root', imports: [ReportBuilder], template: '<report-builder [editor]="editor" />' })
 class AskingChange {
   protected readonly editor: ReportEditor = askingChange
+}
+
+/** A host's component whose editor lists a problem offered Fix: the builder draws the Fix beside it (0097). */
+@Component({ selector: 'app-root', imports: [ReportBuilder], template: '<report-builder [editor]="editor" />' })
+class Fixing {
+  protected readonly editor: ReportEditor = fixing
+}
+
+/** A host's component whose editor's model is being asked for a fix through a relay: the builder draws every Fix unavailable (0097). */
+@Component({ selector: 'app-root', imports: [ReportBuilder], template: '<report-builder [editor]="editor" />' })
+class AskingFix {
+  protected readonly editor: ReportEditor = askingFix
 }
 
 /**
@@ -273,6 +289,11 @@ changing.dispose()
 // Drawn a tenth time with a described change asked through a relay (0095, 0087): Ask unavailable, Stop, and the turn inside the change's part.
 wrong.push(...structureProblems(await serverDraw(AskingChange), askingChange.state()).map((problem) => `with a described change asked: ${problem}`))
 askingChange.dispose()
+// Drawn an eleventh time with a problem offered Fix beside one offered none, and a twelfth with that Fix asked through a relay (0097).
+wrong.push(...structureProblems(await serverDraw(Fixing), fixing.state()).map((problem) => `with a problem offered Fix: ${problem}`))
+fixing.dispose()
+wrong.push(...structureProblems(await serverDraw(AskingFix), askingFix.state()).map((problem) => `with a fix asked: ${problem}`))
+askingFix.dispose()
 
 // Drawing changed nothing. The editor's state reached the root through
 // [editor] -- an input the root requires, so a page drawn without it fails
@@ -291,5 +312,5 @@ editor.dispose()
 if (wrong.length > 0) throw new Error(`the Angular builder, compiled ahead of time and drawn on the server:\n- ${wrong.join('\n- ')}`)
 
 console.log(
-  `ok: Angular ${VERSION.full} drew the packed builder on the server, compiled ahead of time and linked without the JIT compiler, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view its template stamped into the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop, and with a described change held for review its part above the translation's, its live region, what it never changes, the review's region with a toggle a step, a refused one described by why, Apply, Review again and the notes, and with a change asked its Stop and its turn inside it; every data-report-part one REPORT_PARTS names; nothing said by Angular's development mode and nothing changed; one listener while the page was alive and none once it was destroyed; ${String(components.size)} standalone components with a factory, ReportEditorRoot a directive, and each of the ${String(parts.length)} parts an attribute on an element`,
+  `ok: Angular ${VERSION.full} drew the packed builder on the server, compiled ahead of time and linked without the JIT compiler, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view its template stamped into the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop, and with a described change held for review its part above the translation's, its live region, what it never changes, the review's region with a toggle a step, a refused one described by why, Apply, Review again and the notes, and with a change asked its Stop and its turn inside it, and with a problem offered Fix its Fix named for it, unavailable while the fix is asked; every data-report-part one REPORT_PARTS names; nothing said by Angular's development mode and nothing changed; one listener while the page was alive and none once it was destroyed; ${String(components.size)} standalone components with a factory, ReportEditorRoot a directive, and each of the ${String(parts.length)} parts an attribute on an element`,
 )

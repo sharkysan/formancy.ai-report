@@ -10,9 +10,45 @@ later.
 
 ## Unreleased
 
+**Both builders offer Fix beside a problem a model may be asked to fix,
+and show its steps only where together they leave the problem gone and
+nothing new; the start page's absence of AI now reads "No AI at print
+time"** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+report-ai could say whether a model's change fixed a problem, and no
+builder asked it: a person who saw a problem in the Problems list had to
+describe it again in words of their own. For an editor your application
+gives a model, `@formancy/report-builder-core` now gives a problem
+report-ai offers a fix for a Fix, `DiagnosticEntry.fix`, a
+`DiagnosticFix` or null, named for the problem ("Ask a model to fix:
+Error: Introduction") and unavailable while a run waits or a review is
+held, which both builders draw as the `diagnostic-fix` part, and the
+scenarios' report with a problem to fix is named by `FIX_REPORT_ID`;
+`editor.askFix(key)` writes report-ai's description of
+the problem into the change's box, in place of what was typed, selects
+what it is about, and asks it as a described change. Steps that
+together leave the problem there, or give another, land no row and say
+why; steps that fix it are reviewed as a change's, the status saying,
+as rows are accepted, whether those accepted leave it gone, and applied
+as one undo step, "Fix a problem as a model proposed". One answer is
+asked for each press, and none again by itself. The problem is followed
+into the report as it stands by report-ai's new `fixProblemIn` where the
+report moved while the model answered, and the fix ends where it is
+gone. Both builders draw the Fix after the problem in their Problems
+list; nothing is offered for the data's, the QR-bill's, the
+e-invoice's or a language's problems, nor in a field, the server or
+report-mcp. The relay's sentence of what leaves with a change's request
+names a fix's problem and where it stands. The start page's "No problem
+explained with a fix in its place" is "No AI at print time: when your
+application prints a PDF or a Word file, no AI writes, reads or checks
+what it prints", in all four languages, as the owner chose on 18
+December 2026: no package an application prints a report with -- the
+runtime, either renderer, report-signing -- installs report-ai, while
+report-mcp, which takes it, draws a PDF for its render check, at design
+time, for an agent.
+
 **report-ai offers a model's fix of a problem report-core finds, by
 rule, and says whether the answer fixed it by report-core diagnosing
-again; no builder asks for one yet** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+again** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 A model asked to fix a problem answers with a change, and nothing said
 whether that change fixed it or broke something else. `fixRequest` asks
 for one only where the problem's code is one a layout command mends --

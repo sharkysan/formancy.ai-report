@@ -138,6 +138,15 @@ button the keyboard stood on there is gone, the keyboard goes to Apply,
 else an Ask that asks, else the box, which Apply clears for the next
 change; `change.tsx` draws what report-builder-core decides.
 
+**A problem's Fix** ([0097](../../docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)), where the host gives the editor a
+model: after a problem's own button in the problems' list, a button
+showing *Fix*, named for the problem ("Ask a model to fix: Error:
+Introduction") and described by its sentence, `aria-disabled` while a
+model's run waits or its review is held. It calls `editor.askFix(key)`,
+which asks the fix as a described change; once a run started the
+keyboard goes to the change's Ask, then to Copy as a turn arrives, and a
+Fix refused keeps it. `diagnostics.tsx` draws it.
+
 **A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
 where the host gives the editor a model (`createReportEditor`'s `model`):
 at the top of the properties pane, above what is selected's own fields,
@@ -335,6 +344,10 @@ jsdom with Testing Library and user-event:
   typed into, Ask unavailable while it is blank; a relay's turn drawn
   inside the change's part; and nothing drawn without a model. The
   scenarios walk the review with a scripted model (0095).
+- **A problem's Fix**: the scenarios hold it beside a problem a model may
+  fix and nowhere else, its name and its description, the keyboard on
+  Ask once it asked and on Copy where a turn arrives, and the fix applied
+  and undone, with a scripted model (0097).
 - **A turn carried by hand**: `relay.test.tsx` holds every name the turn
   gives to the catalogue's words in each language, the chat's link and
   its `target` and `rel`; presses every Copy, the first turn's and a

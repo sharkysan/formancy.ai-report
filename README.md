@@ -80,7 +80,7 @@ writes
 Every starter's page, the invoice in four languages and the euro invoice
 from six countries are in [What the starters print](./docs/starters.md).
 
-> **Status, 16 December 2026:** 0.3.0, a developer preview, is published
+> **Status, 17 December 2026:** 0.3.0, a developer preview, is published
 > on npm, and [its release](https://github.com/sharkysan/formancy.ai-report/releases/tag/v0.3.0)
 > carries the report of the run that gated it.
 > What 0.3.0 holds and leaves out is
@@ -99,6 +99,10 @@ from six countries are in [What the starters print](./docs/starters.md).
 > Studio's Preview prints the report those steps would leave beside the
 > report as it is
 > ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+> and for the fix of a problem the builders list, as such a change,
+> which both builders offer as Fix beside the problem and show only
+> where its steps together leave the problem gone and nothing new
+> ([0097](./docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)),
 > and asks a coding agent the same through report-mcp, whose answer it
 > reads by the same reader
 > ([0088](./docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)),
@@ -184,7 +188,11 @@ is what a host's model's answer gets
 So is a change described in words, carried the same way, whose accepted
 steps the Preview prints before they are applied, with the report as it
 is one press away
-([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
+([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+and so is a problem's fix: no starter carries a problem a model may fix,
+so a visitor who breaks a condition finds Fix beside its problem, and
+carries its turn the same way
+([0097](./docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 The bar's *Example changes* opens a few example changes for each
 starter: pressing one writes its words into the box a change is
 described in, in either builder, and puts the keyboard there; nothing is

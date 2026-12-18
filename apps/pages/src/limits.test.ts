@@ -237,28 +237,36 @@ describe('what the start page says Formancy Report does not do yet', () => {
     expect(inputs.packages.filter((name) => /viewer/.test(name))).toEqual([])
   })
 
-  // "No problem explained with a fix in its place" is true while report-ai
-  // asks a model for a language's missing words and for the commands of a
-  // change a person describes, and for nothing else: its REQUEST_KINDS,
-  // read from its built dist, is the translation and the change (0085,
-  // 0095), so a kind added -- one that explains a problem -- fails here
-  // until the sentence is read again (0083 held the list empty). Its
-  // second sentence says both builders ask for both. Three published
-  // packages take report-ai. The builders' editor model,
-  // report-builder-core, calls the translation's run and proposal and a
-  // stop (0086), and the change's run, its proposal and its holder (0095),
-  // never the turn itself, `askChecked`, with which it could ask a kind of
-  // its own; and, for the shared scenarios that carry a turn by hand
-  // (0087), makes a relay, which asks nothing of its own, and reads the
-  // request each shows from the translation's and the change's, which ask
-  // nothing at all. Each builder's code calls the editor's
-  // `askTranslation` and `askChange`, the one way each is asked, read with
-  // its comments taken out: a builder whose code no longer calls either
-  // fails here, whatever its comments still say. A call is all this reads.
-  // Angular's parts call Ask in files of their own, which a builder that
-  // no longer drew them would keep, so that each builder draws both parts
-  // is held by its own suites, its scenarios and its parts' tests, and
-  // Angular's parts.test, not here. Report's server,
+  // "No AI at print time" is true while no package an application prints
+  // a report with -- the runtime, either renderer, report-signing --
+  // installs report-ai, itself or through a package of packages/: one
+  // that did fails here, naming it, until the sentence is read again (0097
+  // replaced "No problem explained with a fix in its place" with it). The
+  // published packages beside report-ai that take it are three, and none
+  // is one an application prints with; report-mcp draws a PDF with the
+  // renderer for its render check, at design time, for an agent (0089),
+  // which review holds against "at print time". Its second sentence says
+  // what both builders ask for:
+  // report-ai's REQUEST_KINDS, read from its built dist, is the
+  // translation and the change (0085, 0095), a fix being a change (0097),
+  // so a kind added fails here until the sentence is read again (0083 held
+  // the list empty). The builders' editor model, report-builder-core,
+  // calls the translation's run and proposal and a stop (0086), the
+  // change's run, its proposal and its holder (0095), and a fix's rule,
+  // request, verdict and the problem followed into a report that moved
+  // (0097), its description read by the scenarios alone, never the turn itself, `askChecked`, with which it could ask a
+  // kind of its own; and, for the shared scenarios that carry a turn by
+  // hand (0087), makes a relay, which asks nothing of its own, and reads
+  // the request each shows from the translation's and the change's, a
+  // fix's description among it, which ask nothing at all. Each builder's
+  // code calls the editor's `askTranslation`, `askChange` and `askFix`,
+  // the one way each is asked, read with its comments taken out: a builder
+  // whose code no longer calls one fails here, whatever its comments still
+  // say. A call is all this reads. Angular's parts call Ask in files of
+  // their own, which a builder that no longer drew them would keep, so
+  // that each builder draws both parts and the Fix is held by its own
+  // suites, its scenarios and its parts' tests, and Angular's parts.test,
+  // not here. Report's server,
   // report-server (0084), takes the briefings it asks its embedder's model
   // under, by REQUEST_KINDS' kinds, and the bound its body is held to,
   // never a run. report-mcp (0088) takes the translation's request, its
@@ -272,8 +280,12 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // report-ai makes. They are read from its built dist too, so a prompt
   // added fails here until the sentence is read again. A package that
   // asked a model through code of its own is review's.
-  test("says no problem is explained with a fix in its place while report-ai asks for missing words and a described change's commands alone, both builders ask for both through their editor model, the server takes its briefings and report-mcp its request and reader, and report-mcp offers the prompts the sentence names", () => {
+  test("says no AI is at print time while no package an application prints with installs report-ai, which asks for missing words and a described change's commands alone, both builders ask for both and for a fix through their editor model, the server takes its briefings and report-mcp its request and reader, and report-mcp offers the prompts the sentence names", () => {
     expect(inputs.packages).toEqual(expect.arrayContaining(['@formancy/report-ai', '@formancy/report-mcp']))
+    for (const printer of ['@formancy/report-runtime', '@formancy/report-render-pdf', '@formancy/report-render-docx', '@formancy/report-signing']) {
+      expect(inputs.packages).toContain(printer)
+      expect(installs(printer).has('@formancy/report-ai'), `${printer} installs report-ai`).toBe(false)
+    }
     expect(REQUEST_KINDS).toEqual(['translation', 'change'])
     expect(Object.keys(PROMPTS).sort()).toEqual(['translate_a_report', 'write_a_report'])
     expect(inputs.packages.filter((name) => name !== '@formancy/report-ai' && Object.hasOwn(declared(name), '@formancy/report-ai'))).toEqual([
@@ -286,6 +298,11 @@ describe('what the start page says Formancy Report does not do yet', () => {
       'changeRequest',
       'createRelay',
       'createStop',
+      'fixDescription',
+      'fixProblemIn',
+      'fixRefusal',
+      'fixRequest',
+      'fixVerdict',
       'holdChange',
       'proposeChange',
       'proposeTranslation',
@@ -293,7 +310,7 @@ describe('what the start page says Formancy Report does not do yet', () => {
       'translationRequest',
     ])
     for (const builder of ['report-builder-react', 'report-builder-angular'])
-      for (const ask of ['askTranslation', 'askChange']) expect(calling(builder, ask), `${builder} calls ${ask}`).not.toEqual([])
+      for (const ask of ['askTranslation', 'askChange', 'askFix']) expect(calling(builder, ask), `${builder} calls ${ask}`).not.toEqual([])
     expect(valuesFrom('report-mcp', '@formancy/report-ai')).toEqual([
       'MAX_PLACES',
       'briefingDigest',

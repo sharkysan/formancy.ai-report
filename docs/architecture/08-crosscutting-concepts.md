@@ -822,7 +822,12 @@ hold no account, read alone by the same detector, since the description
 is sent as written. Read whole, the detector found an account across a
 pointer and the words beside it in descriptions nobody wrote; an account
 split between those strings is not found, as 0095 says of two strings
-of one report
+of one report. Both builders offer the fix beside the problem and put
+report-ai's description of it in the change's box, so the box shows
+every word of the problem that leaves. With a host's model those words
+leave on the press of Fix; only with a relay does a person read them
+before anything leaves, carrying the turn by hand, as the relay's
+sentence of what leaves says
 ([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 
 ## 8.12 Who is asking, and what they may do

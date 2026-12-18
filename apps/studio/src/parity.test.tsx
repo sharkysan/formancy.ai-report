@@ -258,7 +258,8 @@ const select = (node: OutlineNode | null): EditorAction =>
  * given its place back; the place chooser for every kind the palette
  * offers, each kind that has a place then placed there; every row
  * selected; a move's chooser; a condition naming no parameter, with its
- * problem; a chart's series added to, a pie refused on its Kind, and its
+ * problem, asked to be fixed, its turn waiting to be carried and every
+ * Fix unavailable, then stopped (0097); a chart's series added to, a pie refused on its Kind, and its
  * colours chosen, given back and undone (0093); the signing place the
  * palette placed, a role refused on its field, Date chosen and bringing
  * its word, a side under the least refused, and the mark undone (0094);
@@ -356,6 +357,21 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   const condition = editor.state().properties.fields.find((field) => field.kind === 'expression')
   if (condition === undefined) throw new Error('a text has no condition field')
   await dispatch({ type: 'setProperty', key: condition.key, value: 'params.missing' }, 'a condition naming no parameter')
+  // A problem's Fix (0097): the condition's problem, offered one, asked
+  // as a described change, whose turn waits to be carried while every Fix
+  // is unavailable, and the run stopped, the condition left as it is.
+  const broken = editor.state().diagnostics.find(({ fix, target }) => fix !== null && target !== null && 'id' in target && target.id === text.id)
+  if (broken === undefined) throw new Error('the condition’s problem is offered no Fix')
+  let fixing: Promise<unknown> = Promise.resolve()
+  act(() => void (fixing = editor.askFix(broken.key)))
+  await waitFor(() => expect(editor.state().change?.relay).not.toBeNull())
+  if (editor.state().diagnostics.some(({ fix }) => fix?.available === true)) throw new Error('a Fix is available while the fix’s run waits')
+  await same('a problem asked to be fixed, its turn waiting')
+  await act(async () => {
+    editor.dispatch({ type: 'stopChange' })
+    await fixing
+  })
+  await same('the fix stopped')
   // A chart's lists (0093), where the report holds one -- a report with
   // no detail rows has nothing to chart, and the palette places none: the
   // first chart's series added to and its colours chosen, a list of groups
@@ -587,6 +603,8 @@ describe('the two builders, side by side over one editor', () => {
           expect.arrayContaining([
             'opened, the Preview in the design view’s place',
             'a condition naming no parameter',
+            'a problem asked to be fixed, its turn waiting',
+            'the fix stopped',
             'page 1 given a header of its own',
             'a text in page 1’s own header',
             'page 1 given the page header back',

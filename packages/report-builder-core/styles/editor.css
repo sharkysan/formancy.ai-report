@@ -115,18 +115,21 @@
 /* A tool, a palette entry, an image's Remove, a group's button or a
    button of a model's translation or a described change with nothing to
    act on -- a VAT category's move past the list's end (0044), Apply with
-   nothing accepted (0086, 0095) -- is aria-disabled, not disabled: it keeps focus, and pressing
+   nothing accepted (0086, 0095) -- and a problem's Fix while a model's
+   run waits or its review is held (0097), is aria-disabled, not disabled: it keeps focus, and pressing
    it says why, drawn as the workbench draws a disabled button, hovered or
    not. */
 :is([data-report-part='toolbar'], [data-report-part='property']) button[aria-disabled='true'],
 [data-report-part='property-group'] > button[aria-disabled='true'],
 [data-report-part='translation'] button[aria-disabled='true'],
 [data-report-part='change'] button[aria-disabled='true'],
+[data-report-part='diagnostic-fix'][aria-disabled='true'],
 [data-report-part='palette-item'][aria-disabled='true'],
 :is([data-report-part='toolbar'], [data-report-part='property']) button[aria-disabled='true']:hover,
 [data-report-part='property-group'] > button[aria-disabled='true']:hover,
 [data-report-part='translation'] button[aria-disabled='true']:hover,
 [data-report-part='change'] button[aria-disabled='true']:hover,
+[data-report-part='diagnostic-fix'][aria-disabled='true']:hover,
 [data-report-part='palette-item'][aria-disabled='true']:hover {
   border-color: var(--wb-rule);
   color: var(--wb-muted);

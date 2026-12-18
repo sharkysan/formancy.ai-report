@@ -155,12 +155,13 @@ that lands it.
    ([0085](decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md),
    [0086](decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md),
    [0087](decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md),
-   [0095](decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)):
-   a problem explained with an expression that compiles in its place, a
-   kind of request beside those two, which a person sees what it would
-   change of and applies in one undo step, or none
-   ([0008](decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md));
-   and, for the MCP server, which already reads and saves a draft as the
+   [0095](decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+   and a problem the builders list, fixed by a model as such a change,
+   asked from Fix beside it and shown only where its steps leave the
+   problem gone and nothing new, explained by report-core's sentence
+   alone
+   ([0097](decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)):
+   for the MCP server, which already reads and saves a draft as the
    person whose token it holds
    ([0088](decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)),
    a render check's PDF returned to the agent as a resource, which

@@ -2235,3 +2235,61 @@ button, their list over the builder: one pressed closes the list and is
 written into the box by the same action typing is, the properties shown,
 and the keyboard goes to the box once a builder has drawn it there;
 Ask is still the visitor's.
+
+## 6.37 A problem's fix, from Fix to one undo step
+
+```
+report-core diagnoses the report; the editor was given a model
+   │
+   ▼
+fixOffers (change-fix.ts): report-ai's fixRefusal asked of each problem
+   │  once a report, never once a state
+   ├─ the data's, the QR-bill's, the e-invoice's or a language's problem,
+   │  or one whose place the change's request does not show ──▶ no Fix
+   ▼
+the entry's Fix, "Ask a model to fix: Error: Introduction",
+   │  unavailable while a run of either kind waits or a review is held
+   ▼
+editor.askFix(key)                                  change-review.ts
+   ├─ no model, a run or a review held, a key no entry has, a problem
+   │  refused by fixRequest ──▶ refused, said; nothing changes
+   ▼
+fixDescription(problem) written into the change's box, in place of what
+   │  was typed; the problem's subject selected; the properties shown
+   ▼
+askForChange(the description, what fixRequest selects)            (6.35)
+   │  the run held with the problem and the report it was asked of
+   ▼
+fixIn: the problem found again in the report as it stands, by
+   │  report-ai's fixProblemIn, the verdict's own rule
+   ├─ gone ──▶ "The problem is gone already"; nothing lands
+   ▼
+proposeChange (6.36), then fixVerdict(report, every row's `after`, problem)
+   ├─ still there, or another problem ──▶ no row: why said, what reaches
+   │                                      and what was refused still said
+   ▼
+the review as a change's; the status, as rows are accepted:
+   │  fixVerdict(report, the accepted rows' `after`, problem) ──▶ gone,
+   │  still there, or gone with another in its place
+   ├─ Review again where the problem is gone ──▶ the fix ends, said
+   ▼
+applyChange ──▶ session.apply(batch, { label: "Fix a problem as a model
+   │              proposed: 1" })
+   ▼
+one undo step (6.1); the problem leaves the list, and its Fix with it
+```
+
+A fix is a described change and nothing else: the change's request, its
+briefing, its route and its review, the description report-ai's words of
+the problem rather than a person's. The verdict is report-ai's, asked
+twice: of every row that stands, to decide whether the answer is offered
+at all, and of the rows accepted, for what the status says, so that a
+person who accepts part of a fix reads whether that part is enough. The
+problem is held with the report it was asked of and followed into the
+report as it stands by the verdict's own rule, so that a report edited,
+undone or redone while the model answers, or under the review, is judged
+where the problem now points. One answer is asked for each press: an
+answer that does not fix lands no row and asks nothing again. Both
+builders draw the Fix after the problem's own button, and a run started
+takes the keyboard to the change's Ask, then to Copy as a turn arrives
+([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).

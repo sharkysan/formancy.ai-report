@@ -113,4 +113,22 @@ export const CHANGE_EN = {
   'change.appliedLacksNothing': '{language} lacks no word.',
   'change.discarded': 'Discarded the model’s change. Nothing has been applied.',
   'change.forgotten': 'The run was discarded before the model answered, and nothing it answers is held.',
+
+  // A problem's fix (0097): asked beside the problem as a described
+  // change, its review saying whether the accepted steps leave it gone.
+  // The button shows the first word, which its name holds (WCAG 2.5.3).
+  'fix.ask': 'Fix',
+  'fix.askOne': 'Ask a model to fix: {problem}',
+  'fix.apply': 'Apply the fix: {count}',
+  'history.fix': 'Fix a problem as a model proposed: {count}',
+  'fix.status.asking': 'Asking a model to fix the problem, and checking its answer.',
+  'fix.status.every': 'With every step accepted, the problem is gone.',
+  'fix.status.gone': 'With the accepted steps, the problem is gone.',
+  'fix.status.there': 'With the accepted steps, the problem is still there.',
+  'fix.status.another': 'With the accepted steps, the problem is gone, and the report gives another: {problem}',
+  'fix.status.notFixed': 'Nothing has been applied. The model’s steps, taken together, leave the problem there, so none is offered.',
+  'fix.status.notFixedAnother': 'Nothing has been applied. The model’s steps, taken together, would give another problem, so none is offered: {problem}',
+  'fix.unavailable': 'No model can be asked to fix this problem.',
+  'fix.gone': 'The problem is gone already, and nothing of the model’s fix has been applied.',
+  'fix.applied': 'Applied the fix, steps: {count}.',
 } as const

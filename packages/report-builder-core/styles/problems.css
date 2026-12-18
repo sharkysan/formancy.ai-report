@@ -1,5 +1,6 @@
 /*
- * The problems: the list of diagnostics and the sentence that says there
+ * The problems: the list of diagnostics, a problem's Fix beside it where
+ * a model may be asked to fix it (0097), and the sentence that says there
  * are none. It changes when the problems pane does. Imported by
  * ../report-builder.css, whose header says what holds it.
  */
@@ -31,7 +32,8 @@
   color: var(--wb-muted);
 }
 
-[data-report-part='diagnostic'] > button {
+/* The problem itself: its words, bold, a link to what it is about rather than a button's box. */
+[data-report-part='diagnostic'] > button:not([data-report-part='diagnostic-fix']) {
   padding: 0;
   border: none;
   font-weight: 600;
@@ -39,4 +41,10 @@
   color: var(--wb-ink);
   background: none;
   cursor: pointer;
+}
+
+/* A problem's Fix: the workbench's button, small, after the problem's words on their line (0097). */
+[data-report-part='diagnostic-fix'] {
+  margin-inline-start: 0.5rem;
+  font-size: 0.6875rem;
 }

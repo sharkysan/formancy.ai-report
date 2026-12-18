@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { editorText, SCENARIO_PNG } from '@formancy/report-builder-core'
 import type { ChangeState, ImageStore, KeptImage, OutlineNode, TranslationState } from '@formancy/report-builder-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
@@ -34,7 +34,8 @@ import type { Workspace } from './workspace.js'
  * translation held for review, in both builders, through the relay the
  * Studio gives each starter's editor (0086, 0087); and a change described
  * in words, its turn carried by hand and its review held, in both
- * builders, a step of it refused (0095).
+ * builders, a step of it refused (0095); and a problem listed with its
+ * Fix and the fix's turn waiting, in both builders (0097).
  *
  * The preview is the real pipeline -- the runtime, and the renderer's
  * browser entry, pdfmake's browser build with its virtual-file Roboto --
@@ -657,6 +658,52 @@ describe('a described change, in the Studio', () => {
     await record('Invoice, a step refused, the one it stands on left out, in Angular')
 
     expect(Object.keys(findings)).toHaveLength(4)
+    expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
+  })
+})
+
+describe('a problem’s Fix, in the Studio', () => {
+  // A Fix is a second button in a problem's entry, named for the problem,
+  // and asking takes the keyboard into the change's part: a Fix named like
+  // the problem's own button, or a turn drawn outside every landmark, is
+  // one a screen reader cannot tell apart or reach. The problem listed
+  // with its Fix, and the fix's turn waiting, in each builder, audited as
+  // the journey's states are (0097).
+  test('listed beside its problem and asked through the turn, passes axe and names every control, in both builders', async () => {
+    const served = new DOMParser().parseFromString(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8'), 'text/html')
+    document.documentElement.lang = served.documentElement.lang
+    document.title = served.title
+    const listed = studioStarters(starters)
+    const kept = studioImages(images)
+    workspace = createWorkspace(listed, { images: kept.store })
+    const root = document.body.appendChild(document.createElement('div'))
+    root.id = 'root'
+    render(<Studio starters={listed} workspace={workspace} images={kept.resolve} />, { container: root })
+    const user = userEvent.setup()
+    const findings: Record<string, string[]> = {}
+    const record = async (state: string): Promise<void> => {
+      findings[state] = [...(await violations()).map((rule) => `${rule.id}: ${rule.nodes.join(' | ')}`), ...(await page()), ...unnamed()]
+    }
+    const invoice = workspace.open('invoice').editor
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Starter' }), 'invoice')
+    await waitFor(() =>
+      expect(within(editor()).getByRole<HTMLInputElement>('textbox', { name: words('field.title') }).value).toBe(invoice.state().document.title),
+    )
+    // The sender shown only where a parameter nobody declared is true: a problem a model may be asked to fix.
+    act(() => void invoice.dispatch({ type: 'select', id: 'sender' }))
+    act(() => void invoice.dispatch({ type: 'setProperty', key: '/visibleWhen', value: 'params.missing' }))
+    const problem = invoice.state().diagnostics.find(({ fix }) => fix !== null)
+    if (problem?.fix == null) throw new Error('the broken condition is offered no Fix')
+    const fix = await within(editor()).findByRole('button', { name: problem.fix.label })
+    await record('Invoice, a problem listed with its Fix, in React')
+    await user.click(fix)
+    await within(within(editor()).getByRole('group', { name: words('change.label') })).findByRole('region', { name: words('relay.title') })
+    await record('Invoice, a fix’s turn waiting to be carried, in React')
+    await show(user, 'Angular')
+    await within(editor()).findByRole('region', { name: words('relay.title') })
+    await record('Invoice, a fix’s turn waiting to be carried, in Angular')
+
+    expect(Object.keys(findings)).toHaveLength(3)
     expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
   })
 })

@@ -93,9 +93,10 @@ export interface ReportBuilderProps {
  * that opened it, a pane, where a group's button says (`then`): a button
  * of the group with that key, or its first field; or, from a model's
  * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`,
- * and from a described change, the first of `CHANGE_FOCUS`.
+ * from a described change, the first of `CHANGE_FOCUS`, and from a
+ * problem's Fix that asked, the first of `FIX_FOCUS`.
  */
-type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | 'change' | EditorPanel | NonNullable<PropertyAction['then']>
+type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | 'change' | 'fix' | EditorPanel | NonNullable<PropertyAction['then']>
 
 /**
  * Where the keyboard goes from a model's translation once the button it
@@ -117,6 +118,14 @@ const CHANGE_FOCUS = [
   '[data-report-part="change-ask"]:not([aria-disabled="true"])',
   '[data-report-part="change-describe"]',
 ]
+
+/**
+ * Where the keyboard goes once a problem's Fix asked (0097), the first of
+ * these that is drawn: where 0095's Ask leaves it, Copy where a turn
+ * waits already, else the change's Ask, which a turn arriving moves it on
+ * from to Copy.
+ */
+const FIX_FOCUS = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
 
 /**
  * The properties' first field: of their form, never a box of a model's
@@ -212,10 +221,10 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
           return (next ?? fields.current?.querySelector<HTMLElement>(FIRST_FIELD))?.focus()
         }
         case 'change':
-          return CHANGE_FOCUS.reduce<HTMLElement | null>(
-            (found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null,
-            null,
-          )?.focus()
+        case 'fix':
+          return (where === 'change' ? CHANGE_FOCUS : FIX_FOCUS)
+            .reduce<HTMLElement | null>((found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null, null)
+            ?.focus()
         case 'diagnostics':
           // The list, not its first entry: what is said first is how many there are.
           return problemList.current?.focus()
@@ -354,6 +363,18 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     if (target === null) act({ type: 'select', id: null })
     else if ('part' in target) act({ type: 'select', part: target.part }, 'selection')
     else act(target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column }, 'selection')
+  }
+
+  /**
+   * A problem's Fix pressed (0097): `askFix`, which takes time and is no
+   * action. A run started takes the keyboard to the change's part once it
+   * is drawn, the properties shown for it; a Fix refused leaves it on the
+   * Fix, the live region saying why.
+   */
+  function fix(entry: DiagnosticEntry): void {
+    const waited = editor.state().change?.busy === true
+    void editor.askFix(entry.key)
+    if (!waited && editor.state().change?.busy === true) wanted.current = 'fix'
   }
 
   const choosing = state.drag?.via === 'keyboard' ? state.drag : null
@@ -521,7 +542,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
                 {hide('diagnostics', t('pane.problems'))}
               </header>
               <div className="wb-body" data-pane="diagnostics">
-                <Diagnostics state={state} t={t} ids={ids} list={problemList} follow={follow} />
+                <Diagnostics state={state} t={t} ids={ids} list={problemList} follow={follow} fix={fix} />
               </div>
             </>
           ) : null}

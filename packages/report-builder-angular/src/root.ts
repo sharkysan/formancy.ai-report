@@ -13,6 +13,7 @@
 import { afterEveryRender, computed, Directive, ElementRef, inject, input } from '@angular/core'
 import { actionForKey, editorText } from '@formancy/report-builder-core'
 import type {
+  DiagnosticEntry,
   DragSubject,
   DropTarget,
   EditorAction,
@@ -41,6 +42,8 @@ export type FocusAfter =
   | { readonly to: 'translation' }
   /** From a described change whose button the keyboard stood on is gone: the first of `CHANGE_FOCUS` (0095). */
   | { readonly to: 'change' }
+  /** From a problem's Fix that asked: the first of `FIX_FOCUS` (0097). */
+  | { readonly to: 'fix' }
 
 let roots = 0
 
@@ -91,6 +94,14 @@ const CHANGE_FOCUS: readonly string[] = [
   '[data-report-part="change-ask"]:not([aria-disabled="true"])',
   '[data-report-part="change-describe"]',
 ]
+
+/**
+ * Where the keyboard goes once a problem's Fix asked (0097), the first of
+ * these that is drawn: where 0095's Ask leaves it, Copy where a turn
+ * waits already, else the change's Ask, which a turn arriving moves it on
+ * from to Copy.
+ */
+const FIX_FOCUS: readonly string[] = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
 
 /**
  * Where focus goes after an action in the outline: the selected row, else
@@ -171,6 +182,19 @@ export class ReportEditorRoot {
     const then: FocusAfter | undefined = outcome.then === undefined ? focus : { to: 'group', ...outcome.then }
     if (then !== undefined) this.focusAfter = then
     return outcome
+  }
+
+  /**
+   * Asks a model to fix `entry` (0097): `askFix`, which takes time and is
+   * no action. A run started takes the keyboard to the change's part once
+   * it has rendered, the properties shown for it; a Fix refused leaves it
+   * on the Fix, the live region saying why.
+   */
+  askFix(entry: DiagnosticEntry): void {
+    const editor = this.editor()
+    const waited = editor.state().change?.busy === true
+    void editor.askFix(entry.key)
+    if (!waited && editor.state().change?.busy === true) this.focusAfter = { to: 'fix' }
   }
 
   /**
@@ -331,7 +355,9 @@ export class ReportEditorRoot {
                     ? TRANSLATION_FOCUS
                     : focus.to === 'change'
                       ? CHANGE_FOCUS
-                      : SELECTION_FOCUS,
+                      : focus.to === 'fix'
+                        ? FIX_FOCUS
+                        : SELECTION_FOCUS,
               )
     element?.focus()
   }

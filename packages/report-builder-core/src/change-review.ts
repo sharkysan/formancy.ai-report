@@ -34,14 +34,22 @@
  * whatever their kind** (0095's decision 7) is `model-wiring.ts`'s, which
  * lends each kind the other's refusal.
  *
+ * **A problem's fix is such a change** (0097): `askFix` writes report-ai's
+ * description of the problem into the box, selects its subject and runs
+ * the change held with the problem, which change-fix.ts judges the answer
+ * by; Review again, of a report that moved, follows the problem into it,
+ * and ends the review where it is gone.
+ *
  * Lent what it needs of the editor, as `translation-review.ts` is, and
- * run through the editor's one `dispatch`, but for `askChange`, which
- * takes time and is no action.
+ * run through the editor's one `dispatch`, but for `askChange` and
+ * `askFix`, which take time and are no actions.
  */
-import { askForChange, createStop, holdChange, proposeChange } from '@formancy/report-ai'
+import { askForChange, createStop, fixRequest, holdChange, proposeChange } from '@formancy/report-ai'
 import type { ChangeAnswer, ChangeProposal, ChangeResult, ChangeSelection, Stop } from '@formancy/report-ai'
 import { batch } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
+import { fixIn, fixJudged, fixSaid } from './change-fix.js'
+import type { FixReview, HeldFix } from './change-fix.js'
 import { changeRowsOf, stepNumber } from './change-rows.js'
 import { changeAnswered, changeEnded, changeNotes, changeReaching } from './change-words.js'
 import { stepLabel } from './history.js'
@@ -53,6 +61,7 @@ import type { ChangeReviewRow, ChangeState } from './model-change.js'
 import type { TranslationRelay } from './model-translation.js'
 import type { HeldModel, ModelLent, Refused } from './model-wiring.js'
 import { refusalMessage } from './properties.js'
+import { diagnosticKeys, targetOf } from './state.js'
 import type { Derived } from './state.js'
 import type { MessageId } from './text.js'
 import type { TranslationWords } from './translation-words.js'
@@ -75,10 +84,12 @@ export interface AnsweredChange {
   readonly fell: readonly string[]
   /** Why Apply was refused other than for a report that moved, which the review says while it differs, in the editor's words: Review again is offered beside it. */
   readonly refusal?: string
+  /** For a problem's fix, its problem as `base` gives it and the verdicts on the rows (0097). */
+  readonly fix?: FixReview
 }
 
-/** What the editor holds of a model's change: a run waiting; how one ended without an answer, until another is asked; or an answer and its review. */
-export type HeldChange = { readonly state: 'asking' } | { readonly state: 'ended'; readonly result: Ended } | AnsweredChange
+/** What the editor holds of a model's change: a run waiting, a fix's with its problem; how one ended without an answer, until another is asked; or an answer and its review. */
+export type HeldChange = { readonly state: 'asking'; readonly fix?: HeldFix } | { readonly state: 'ended'; readonly result: Ended } | AnsweredChange
 
 /** Whether `held` holds rows to review: an answer none of whose steps stands has nothing to apply, and Ask is offered again. */
 export function changeReviewable(held: HeldChange | null): held is AnsweredChange {
@@ -142,26 +153,48 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
     stop.stop()
   }
 
+  /** A fix's verdict on the rows `held` holds, beside its verdict on them all: nothing for a change. */
+  const judged = (fix: FixReview | undefined, held: ChangeProposal): Pick<AnsweredChange, 'fix'> =>
+    fix === undefined ? {} : { fix: { ...fix, accepted: fixJudged(fix, held) } }
+
   /** `held` with the rows `want` names held again against its report: what the holder keeps is what is accepted, and what it no longer keeps of what was accepted fell with the toggle. */
-  function holding(held: AnsweredChange, want: ReadonlySet<string>): { readonly next: ChangeProposal; readonly fell: readonly string[] } {
+  function holding(held: AnsweredChange, want: ReadonlySet<string>): Pick<AnsweredChange, 'held' | 'fell' | 'fix'> {
     const next = holdChange(
       held.base,
       held.proposal.rows.flatMap(({ key, step }) => (want.has(key) ? [{ key, step }] : [])),
     )
     const kept = new Set(next.rows.map(({ key }) => key))
-    return { next, fell: held.held.rows.flatMap(({ key }) => (want.has(key) && !kept.has(key) ? [key] : [])) }
+    return { held: next, fell: held.held.rows.flatMap(({ key }) => (want.has(key) && !kept.has(key) ? [key] : [])), ...judged(held.fix, next) }
   }
 
-  /** The answer as the report as it stands proposes it, and `accepted` held again against that report: what lands and what Review again leaves. */
-  function proposed(answer: ChangeAnswer, accepted: ReadonlySet<string>, previously: readonly string[]): AnsweredChange {
+  /**
+   * The answer as the report as it stands proposes it, and `accepted` held
+   * again against that report: what lands and what Review again leaves.
+   * A fix's problem is followed into that report, and undefined is what
+   * comes of a fix whose problem it gives no more; a fix whose rows
+   * together do not fix it holds none of them (0097).
+   */
+  function proposed(answer: ChangeAnswer, accepted: ReadonlySet<string>, previously: readonly string[], asked?: HeldFix): AnsweredChange | undefined {
     const base = lent.current().report
-    const proposal = proposeChange(base, answer)
+    const fix = asked === undefined ? undefined : fixIn(asked, base)
+    if (asked !== undefined && fix === undefined) return undefined
+    const all = proposeChange(base, answer)
+    const whole = fix === undefined ? null : fixJudged(fix, all)
+    const proposal = whole === null || whole.fixed ? all : { ...all, rows: [] }
     const held = holdChange(
       base,
       proposal.rows.flatMap(({ key, step }) => (accepted.has(key) ? [{ key, step }] : [])),
     )
     const kept = new Set(held.rows.map(({ key }) => key))
-    return { state: 'answered', answer, base, proposal, held, unstood: NONE, fell: previously.filter((key) => !kept.has(key)) }
+    const reviewed = fix === undefined ? undefined : { ...fix, whole, accepted: null }
+    return { state: 'answered', answer, base, proposal, held, unstood: NONE, fell: previously.filter((key) => !kept.has(key)), ...judged(reviewed, held) }
+  }
+
+  /** A fix whose problem the report gives no more, ended: nothing held, and why said. */
+  function gone(): string {
+    const message = t('fix.gone')
+    lent.setLocal({ change: null, ...lent.announce(message) })
+    return message
   }
 
   /** What the run of `stop` came to, held while it is still the run in flight; an answer proposed against the report as it stands now. */
@@ -176,31 +209,91 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       lent.setLocal({ change: { state: 'ended', result } })
       return { ok: false, code: 'not-answered', message: changeEnded(result, words) }
     }
-    let answered: AnsweredChange
+    // The run in flight is held as asking, a fix's with its problem.
+    const asking = lent.local().change as Extract<HeldChange, { readonly state: 'asking' }>
+    let answered: AnsweredChange | undefined
     try {
-      answered = proposed(result.answer, new Set(), [])
+      answered = proposed(result.answer, new Set(), [], asking.fix)
     } catch (error) {
       running = undefined
       lent.setLocal({ change: null })
       throw error
     }
     running = undefined
+    if (answered === undefined) return { ok: false, code: 'not-answered', message: gone() }
     lent.setLocal({ change: answered })
     return DONE
   }
 
-  /** Starts a run, or refuses: what it asks over, and its stop. */
-  function start():
-    { readonly stop: Stop; readonly report: ReportDefinition; readonly description: string; readonly selected?: ChangeSelection } | EditorOutcome {
+  /** What a run asks over, and its stop. */
+  type Started = { readonly stop: Stop; readonly report: ReportDefinition; readonly description: string; readonly selected?: ChangeSelection }
+
+  /** Starts a run, or refuses: a fix's held with its problem, asked with what its request selects. */
+  function start(fix?: { readonly held: HeldFix; readonly selected?: ChangeSelection }): Started | EditorOutcome {
     const why = askRefusal()
     if (why !== undefined) return lent.refuse(why.code, why.message)
     const { report } = lent.current()
     const { description, selection } = lent.local()
     const stop = createStop()
     running = stop
-    lent.setLocal({ change: { state: 'asking' } })
-    const selected = referent(selection)
+    lent.setLocal({ change: fix === undefined ? { state: 'asking' } : { state: 'asking', fix: fix.held } })
+    const selected = fix === undefined ? referent(selection) : fix.selected
     return { stop, report, description, ...(selected === undefined ? {} : { selected }) }
+  }
+
+  /**
+   * Starts a fix of the problem keyed `key`, as the state keys it, or
+   * refuses: report-ai's request for it asked again of the report as it
+   * stands, its description written into the box, the problem's subject
+   * selected and the properties shown, where the part stands, and the
+   * change run held with the problem (0097).
+   */
+  function startFix(key: string): Started | EditorOutcome {
+    if (model === undefined) return lent.refuse('unavailable', t('change.noModel'))
+    const why = busy() ?? lent.busy()
+    if (why !== undefined) return lent.refuse(why.code, why.message)
+    const { report, diagnostics } = lent.current()
+    const problem = diagnostics[diagnosticKeys(diagnostics).indexOf(String(key))]
+    if (problem === undefined) return lent.refuse('not-found', t('status.notFound', { name: String(key) }))
+    const made = fixRequest(report, problem)
+    if (!made.ok) return lent.refuse('unavailable', t('fix.unavailable'))
+    lent.show(targetOf(problem))
+    lent.setLocal({ description: made.request.description })
+    const { selected } = made.request
+    return start({ held: { problem, report }, ...(selected === undefined ? {} : { selected }) })
+  }
+
+  /** Runs the change `starting` starts: one action to start it, its turn heard, and one to land what it comes to. */
+  async function run(starting: () => Started | EditorOutcome): Promise<EditorOutcome> {
+    if (lent.disposed()) return { ok: false, code: 'disposed', message: t('status.disposed') }
+    const errors: unknown[] = []
+    const started = lent.act(starting, errors)
+    if (started === undefined || 'ok' in started) {
+      lent.raise(errors)
+      return started as EditorOutcome
+    }
+    const { stop, report, description, selected } = started
+    lent.hear(errors)
+    // The model, the report, the words and the selection as they were
+    // when Ask was pressed, whatever a listener did since. askForChange
+    // resolves on every ending; a run that throws all the same lets go
+    // of the run, and of the state that says it waits, before the throw
+    // is handed on, as `land` does of a proposal.
+    let result: ChangeResult | undefined
+    try {
+      result = await askForChange((model as HeldModel).ask, report, description, selected, { stop })
+    } catch (error) {
+      if (running === stop) {
+        running = undefined
+        lent.act(() => lent.setLocal({ change: null }), errors)
+      }
+      errors.push(error)
+    }
+    const landed = result
+    const outcome = landed === undefined ? undefined : lent.act(() => land(stop, landed), errors)
+    lent.heard(errors)
+    lent.raise(errors)
+    return outcome as EditorOutcome
   }
 
   /** The review's rows, kept while nothing they are made of changed. */
@@ -242,13 +335,15 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         notesLabel: t('change.notes'),
       }
       if (held === null) return idle
-      if (held.state === 'asking') return { ...idle, busy: true, status: t('change.status.asking'), relay }
+      if (held.state === 'asking') return { ...idle, busy: true, status: t(held.fix === undefined ? 'change.status.asking' : 'fix.status.asking'), relay }
       if (held.state === 'ended') return { ...idle, status: changeEnded(held.result, words) }
       const reaching = changeReaching(held.proposal.refused, (id) => derived.labels.get(id), words)
       const notes = changeNotes(held.proposal, held.held, words)
       // The report the rows were held against, and Apply's hash, against the report as it stands, an undo back to it among it.
       const stale = lent.hash() !== held.held.expectedHash
-      const status = held.refusal ?? (stale ? t('change.status.stale') : changeAnswered(held.proposal, held.fell, words))
+      const fixed = held.fix === undefined ? {} : fixSaid(held.fix, words)
+      const answered = fixed.instead ?? [changeAnswered(held.proposal, held.fell, words), ...(fixed.after === undefined ? [] : [fixed.after])].join(' ')
+      const status = held.refusal ?? (stale ? t('change.status.stale') : answered)
       if (held.proposal.rows.length === 0) return { ...idle, status, reaching, notes }
       const rows = rowsOf(derived, held)
       const count = held.held.rows.length
@@ -257,7 +352,7 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         rows,
         accept: t('change.acceptRow'),
         acceptAll: { label: t('change.acceptAll'), available: count < rows.length },
-        apply: { label: t('change.apply', { count }), available: count > 0 && !stale },
+        apply: { label: t(held.fix === undefined ? 'change.apply' : 'fix.apply', { count }), available: count > 0 && !stale },
         reviewAgain: held.refusal === undefined && !stale ? null : { label: t('change.reviewAgain'), available: true },
         stale,
         after: count === 0 ? null : held.held.after,
@@ -272,37 +367,10 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
     },
 
     /** `ReportEditor.askChange`. */
-    async ask(): Promise<EditorOutcome> {
-      if (lent.disposed()) return { ok: false, code: 'disposed', message: t('status.disposed') }
-      const errors: unknown[] = []
-      const started = lent.act(start, errors)
-      if (started === undefined || 'ok' in started) {
-        lent.raise(errors)
-        return started as EditorOutcome
-      }
-      const { stop, report, description, selected } = started
-      lent.hear(errors)
-      // The model, the report, the words and the selection as they were
-      // when Ask was pressed, whatever a listener did since. askForChange
-      // resolves on every ending; a run that throws all the same lets go
-      // of the run, and of the state that says it waits, before the throw
-      // is handed on, as `land` does of a proposal.
-      let result: ChangeResult | undefined
-      try {
-        result = await askForChange((model as HeldModel).ask, report, description, selected, { stop })
-      } catch (error) {
-        if (running === stop) {
-          running = undefined
-          lent.act(() => lent.setLocal({ change: null }), errors)
-        }
-        errors.push(error)
-      }
-      const landed = result
-      const outcome = landed === undefined ? undefined : lent.act(() => land(stop, landed), errors)
-      lent.heard(errors)
-      lent.raise(errors)
-      return outcome as EditorOutcome
-    },
+    ask: (): Promise<EditorOutcome> => run(() => start()),
+
+    /** `ReportEditor.askFix`. */
+    fix: (key: string): Promise<EditorOutcome> => run(() => startFix(key)),
 
     stop(): EditorOutcome {
       const held = heldAs(['asking'], 'change.notWaiting')
@@ -321,15 +389,15 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       if (keys.has(key) === (accepted === true)) return DONE
       if (accepted === true) keys.add(key)
       else keys.delete(key)
-      const { next, fell } = holding(held, keys)
-      const refused = accepted === true ? next.refused.find((step) => step.key === key) : undefined
+      const next = holding(held, keys)
+      const refused = accepted === true ? next.held.refused.find((step) => step.key === key) : undefined
       if (refused !== undefined) {
         // Said in the editor's live region, as every refusal of the editor's is: the toggle stays as it was, and the row's sentence is no news.
         const message = t('change.cannotStand', { step: t('change.step', { n: stepNumber(key) }), reason: refused.message })
         lent.setLocal({ change: { ...held, unstood: new Map([...held.unstood, [key, refused.message]]) }, ...lent.announce(message) })
         return { ok: false, code: 'refused', message }
       }
-      lent.setLocal({ change: { ...held, held: next, unstood: NONE, fell } })
+      lent.setLocal({ change: { ...held, ...next, unstood: NONE } })
       return DONE
     },
 
@@ -340,8 +408,7 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       // Held again like any toggle, though every row of a proposal stood on
       // the rows before it against the same report, so the holder keeps
       // them all and none falls or is refused.
-      const { next, fell } = holding(held, new Set(held.proposal.rows.map(({ key }) => key)))
-      lent.setLocal({ change: { ...held, held: next, unstood: NONE, fell } })
+      lent.setLocal({ change: { ...held, ...holding(held, new Set(held.proposal.rows.map(({ key }) => key))), unstood: NONE } })
       return DONE
     },
 
@@ -350,7 +417,8 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       if ('ok' in held) return held
       const steps = held.held.rows.map(({ step }) => step)
       if (steps.length === 0) return lent.refuse('unavailable', t('change.nothingAccepted'))
-      const outcome = lent.commit((report) => batch(report, steps), stepLabel({ do: 'describe', count: steps.length }), held.held.expectedHash)
+      const step = { do: held.fix === undefined ? 'describe' : 'fix', count: steps.length } as const
+      const outcome = lent.commit((report) => batch(report, steps), stepLabel(step), held.held.expectedHash)
       if (!outcome.ok) {
         // Said by the part's own status, beside Review again, and not again by the editor's: a report that moved is said by the
         // review itself while it differs, and no longer once an undo takes it back to the one the model answered.
@@ -363,7 +431,10 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         const count = missing.paymentPart.length + missing.rest.length
         return t(count === 0 ? 'change.appliedLacksNothing' : 'change.appliedLacks', { language: languageName(tag, words.locale), count })
       })
-      const said = [t('change.applied', { count: steps.length }), ...lacks].join(' ')
+      // A fix says what the rows it applied left of the problem, as the review said it.
+      const left = held.fix === undefined ? undefined : fixSaid(held.fix, words).after
+      const done = t(held.fix === undefined ? 'change.applied' : 'fix.applied', { count: steps.length })
+      const said = [done, ...(left === undefined ? [] : [left]), ...lacks].join(' ')
       lent.setLocal({ change: null, description: '', ...lent.announce(said) })
       return DONE
     },
@@ -380,7 +451,9 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
       const held = heldAs(['answered'], 'change.nothingHeld')
       if ('ok' in held) return held
       const accepted = held.held.rows.map(({ key }) => key)
-      lent.setLocal({ change: proposed(held.answer, new Set(accepted), accepted) })
+      const again = proposed(held.answer, new Set(accepted), accepted, held.fix)
+      if (again === undefined) gone()
+      else lent.setLocal({ change: again })
       return DONE
     },
   }

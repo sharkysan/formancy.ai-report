@@ -14,7 +14,8 @@
  * what adds or removes a part or a group `part-actions.ts`'s, what sets
  * a run below or above the line `baselines.ts`'s, and a model's
  * `model-wiring.ts`'s -- its translation `translation-review.ts`'s, a
- * change described in words `change-review.ts`'s, and a turn a person
+ * change described in words, a problem's fix among them,
+ * `change-review.ts`'s, and a turn a person
  * carries through a relay `relay-turn.ts`'s: each is lent what it needs of
  * the editor, and every action of each runs through the one `dispatch` here.
  *
@@ -115,6 +116,14 @@ export interface ReportEditor {
    * the rest, are actions.
    */
   askChange(): Promise<EditorOutcome>
+  /**
+   * Asks the editor's model to fix the problem whose entry is keyed `key`,
+   * as a described change (0097): report-ai's description of it written
+   * into the change's box, its subject selected and the properties shown,
+   * and its answer held for review as `askChange` holds one, or says why
+   * not. Resolves once the run ends, as `askChange` does.
+   */
+  askFix(key: string): Promise<EditorOutcome>
   /** Unsubscribes from the session and forgets every listener and a model's run waiting; every action after it is refused. */
   dispose(): void
 }
@@ -130,7 +139,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   // Checked before the editor subscribes to anything: a host's mistake in its model throws here.
   const models = modelActions(
     options.model,
-    { current, local: () => local, setLocal, announce, refuse, commit, hash: session.hash, act, raise, disposed: () => disposed },
+    { current, local: () => local, setLocal, announce, refuse, commit, hash: session.hash, act, raise, disposed: () => disposed, show },
     translationWords(t, locale),
   )
   let local: Local = {
@@ -395,6 +404,12 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     return isReportLevelPart(part) ? partLabel(part, t) : String(part)
   }
 
+  /** Selects `selection` and shows the properties: a problem's Fix, before it asks (0097), long after `views` below is made. */
+  function show(selection: Selection | null): void {
+    select(selection)
+    views.openPanel('properties')
+  }
+
   function select(selection: Selection | null): EditorOutcome {
     if (selection !== null && selected(current().report, selection) === undefined)
       return refuse('not-found', t('status.notFound', { name: 'part' in selection ? partName(selection.part) : selection.id }))
@@ -565,6 +580,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     addImage: (file) => imaging.addImage(file),
     askTranslation: () => models.askTranslation(),
     askChange: () => models.askChange(),
+    askFix: (key) => models.askFix(key),
     dispose() {
       if (disposed) return
       disposed = true

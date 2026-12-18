@@ -10,6 +10,7 @@ export type {
   Availability,
   ComponentSelection,
   DiagnosticEntry,
+  DiagnosticFix,
   DocumentSummary,
   DragState,
   DragSubject,
@@ -40,7 +41,8 @@ export type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, Librar
 
 // A model the editor may ask for the words a language lacks, and its answer as the state shows it for review (0086);
 // a relay among them, whose turn a person carries to the chat the host names, if any (0087);
-// and a change a person describes in words, its answer reviewed step by step (0095).
+// a change a person describes in words, its answer reviewed step by step (0095);
+// and a problem's fix, asked as such a change beside the problem (0097).
 export type { EditorModel } from './model-wiring.js'
 export { relayTurnArrived } from './relay-turn.js'
 export type { RelayChat } from './relay-turn.js'
@@ -68,5 +70,6 @@ export { scenarioReport } from './scenario-report.js'
 export { SCENARIO_PNG, SCENARIO_PNG_DIGEST, SCENARIO_REFUSAL, scenarioStore } from './scenario-images.js'
 export type { ScenarioStore } from './scenario-images.js'
 export { CHANGE_REPORT_ID } from './scenario-change.js'
+export { FIX_REPORT_ID } from './scenario-fix.js'
 export { scenarioModel, STAGE_REPORT_ID } from './scenario-translation.js'
 export type { ScenarioScript } from './scenario-translation.js'
