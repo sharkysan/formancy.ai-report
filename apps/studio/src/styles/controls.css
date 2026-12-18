@@ -39,8 +39,10 @@
   cursor: not-allowed;
 }
 
-/* A setting that is on: violet, the colour of what the person acts on. */
-.tool[aria-pressed='true'] {
+/* A setting that is on, or a list that is open: violet, the colour of what
+   the person acts on. */
+.tool[aria-pressed='true'],
+.tool[aria-expanded='true'] {
   border-color: var(--client);
   background: color-mix(in srgb, var(--client) 18%, transparent);
 }

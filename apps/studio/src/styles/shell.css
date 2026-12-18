@@ -33,6 +33,10 @@
 }
 
 .studio-bar {
+  /* What the list of example changes stands under, above the builder, and
+     under the skip link (room.css). */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -57,6 +61,35 @@
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+}
+
+/* The starter's example changes (0095): one button on the controls' line,
+   and its list, open, under the bar and over the builder, across the bar's
+   width at every width, so it adds no line to a bar that a laptop's window
+   leaves 120.5 pixels above the builder's floor (1366 by 657, measured in
+   Chromium on 17 December 2026: a line of the examples' own made it 133.5
+   and scrolled the page). Each example is a pill that wraps its words
+   rather than stand past the window, down to 320 pixels, on a ground that
+   hides the builder under it: the browser gate's change journey holds the
+   list, open, at every width it measures (gate-change.mjs). */
+.examples-list {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 16px;
+  background: var(--ground);
+}
+
+.example {
+  padding-block: 0.375rem;
+  text-align: start;
+  white-space: normal;
 }
 
 /* What the starter shows, on a line of its own under the controls. */

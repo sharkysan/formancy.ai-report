@@ -10,6 +10,7 @@ import axe from 'axe-core'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { PreviewOutcome, PreviewRequest } from './preview/pipeline.js'
 import { decodeStarters, encodeStarters } from './starters/codec.js'
+import { changeExamples } from './starters/examples.js'
 import { studioImages } from './images/image-store.js'
 import { studioStarters } from './starters/starters.js'
 import { Studio } from './studio.js'
@@ -19,7 +20,8 @@ import type { Workspace } from './workspace.js'
 
 /**
  * The Studio's journey as one person walks it, in jsdom: every starter the
- * picker offers, each in both builders and in both modes, then an edit the
+ * picker offers, each in both builders and in both modes, its first state
+ * with its own example changes open from the bar (0095), then an edit the
  * renderer refuses, followed to the component it names; the invoice's
  * QR-bill selected by its band and an IBAN its rules refuse typed into it,
  * in both builders, and a bill added to the blank report (0039); the
@@ -248,6 +250,29 @@ function previewStatus(id: string): string {
 }
 
 /**
+ * The bar's button opens the starter `id`'s own example changes, in their
+ * order, a button each named by its words, and there is no button where it
+ * has none (0095): the examples of the starter before, or of any other,
+ * would describe a change of a report that is not the one shown. `then`
+ * runs with the list open, so the state it records is audited with it, and
+ * Escape closes it after.
+ */
+async function offeringItsExamples(user: User, id: string, then: () => Promise<void>): Promise<void> {
+  const button = screen.queryByRole('button', { name: 'Example changes' })
+  const examples = changeExamples(id)
+  if (button === null) {
+    expect(examples, `${id}: the bar offers no example changes`).toEqual([])
+    return then()
+  }
+  await user.click(button)
+  const group = screen.getByRole('group', { name: 'Example changes' })
+  expect(within(group).getAllByRole('button'), id).toEqual(examples.map((words) => within(group).getByRole('button', { name: words })))
+  await then()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('group', { name: 'Example changes' }), `${id}: Escape closes the example changes`).toBeNull()
+}
+
+/**
  * Rules about the page as a whole, which `violations()` -- axe over the
  * body -- never reaches: the document's language and title, a way past
  * the bar, everything inside a landmark, each landmark told apart, one
@@ -327,7 +352,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
     const previewed = previewStatus(id)
     await user.selectOptions(picker, option)
     await printed(id, 'preview', previewed)
-    await record(`${name}, preview, in ${framework}`)
+    await offeringItsExamples(user, id, () => record(`${name}, preview, in ${framework}`))
     framework = framework === 'React' ? 'Angular' : 'React'
     await show(user, framework)
     await printed(id, 'preview', previewed)

@@ -16,6 +16,7 @@ import { StudioAngularBuilder } from './builder/angular-builder.js'
 import { STUDIO_EDITOR, STUDIO_SLOT } from './builder/angular-editor.js'
 import { PREVIEW_NAME } from './layout.js'
 import { decodeStarters, encodeStarters } from './starters/codec.js'
+import { changeExamples, exampleActions } from './starters/examples.js'
 import { studioStarters } from './starters/starters.js'
 import { STUDIO_CHAT } from './workspace.js'
 
@@ -52,7 +53,10 @@ import { STUDIO_CHAT } from './workspace.js'
  * the walk adds (0086) and the turn a person carries for it (0087): the
  * walk carries the turn by the editor's own actions, so the states while
  * it waits, a copy the browser refused and a paste with no object are
- * compared too.
+ * compared too. And each example change the Studio's bar offers for the
+ * starter is described as the bar's press describes it, by the actions
+ * `exampleActions` gives, so both boxes are compared holding its words
+ * (0095).
  *
  * The normalisation is the gate's, for the same reasons
  * (apps/studio/scripts/accessible-tree.mjs): a relation by id is left out,
@@ -248,7 +252,9 @@ const select = (node: OutlineNode | null): EditorAction =>
 
 /**
  * Takes the editor through its states, comparing the two trees at each: as
- * opened, with the Preview in the design view's place, and the design view
+ * opened, with the Preview in the design view's place; each of `examples`,
+ * the Studio's example changes for the starter, described as the bar's
+ * press describes it (0095); the design view
  * given its place back; the place chooser for every kind the palette
  * offers, each kind that has a place then placed there; every row
  * selected; a move's chooser; a condition naming no parameter, with its
@@ -282,7 +288,7 @@ const select = (node: OutlineNode | null): EditorAction =>
  * zoom; and the Preview shown in the middle again, a pane hidden and shown
  * beside it, the Preview placed beside the builder and back, and hidden.
  */
-async function walk({ editor, react, angular, app, release, session }: Mounted): Promise<string[]> {
+async function walk({ editor, react, angular, app, release, session }: Mounted, examples: readonly string[]): Promise<string[]> {
   const states: string[] = []
   const same = async (state: string): Promise<void> => {
     await app.whenStable()
@@ -312,6 +318,16 @@ async function walk({ editor, react, angular, app, release, session }: Mounted):
   }
 
   await same('opened, the Preview in the design view’s place')
+  // Each example change the Studio's bar offers, pressed as the bar presses
+  // it: its words in the change's box, the properties shown.
+  for (const words of examples) {
+    act(() => {
+      for (const action of exampleActions(words)) editor.dispatch(action)
+    })
+    if (editor.state().change?.description.value !== words || editor.state().panel !== 'properties')
+      throw new Error(`the example change “${words}” was not described`)
+    await same(`the example change “${words}” described`)
+  }
   await dispatch({ type: 'openPanel', panel: 'canvas' }, 'the design view given its place back')
   let placedPlace: string | undefined
   for (const entry of editor.state().palette) {
@@ -563,7 +579,9 @@ describe('the two builders, side by side over one editor', () => {
   for (const locale of EDITOR_LOCALES) {
     for (const starter of studioStarters(starters)) {
       test(`${locale}, ${starter.id}: draw one accessible tree at every state`, async () => {
-        const states = await walk(await mountBoth(starter.report, locale))
+        const states = await walk(await mountBoth(starter.report, locale), changeExamples(starter.id))
+        // Each of the starter's example changes described, so that both builders' boxes are compared holding its words (0095).
+        expect(states).toEqual(expect.arrayContaining(changeExamples(starter.id).map((words) => `the example change “${words}” described`)))
         // The guard on the guard: a walk that stopped early compared fewer states than it names.
         expect(states).toEqual(
           expect.arrayContaining([

@@ -14,7 +14,8 @@
  * styles.test.tsx holds equal to this one, and the browser gate checks the
  * first width beside each other. Below 48rem report-builder.css shows one
  * of the builder's panes at a time, chosen from its toolbar. Below 40rem
- * the gutters tighten and the bar's controls take a line each.
+ * the gutters tighten, and the picker and the builder switch take a line
+ * each, the Preview's toggle beside Example changes.
  */
 
 @media (max-width: 128.25rem) {
@@ -24,7 +25,8 @@
 }
 
 @media (max-width: 40rem) {
-  /* The bar's controls take a line each and the builder's toolbar wraps,
+  /* The picker and the builder switch take a line each, the Preview's
+     toggle beside Example changes, and the builder's toolbar wraps,
      so the page scrolls past the bar to a builder of nearly the window's
      height, as 0019 had it, rather than holding the panes under the bar:
      measured in Chromium on 18 October 2026 at 390 by 844, held to the
