@@ -1082,10 +1082,7 @@ devDependencies no page imports (the absence of AI at print time, 0097,
 to report-ai's `REQUEST_KINDS` being the
 translation and the change, 0095, and report-mcp's `PROMPTS` the two the sentence names,
 0085, and to report-builder-core, report-server and report-mcp being the
-packages beside report-ai that take it, none of them one an application
-prints with, while report-mcp draws a PDF for its render check, at
-design time, for an agent, and the runtime, either renderer and
-report-signing installing none of it, the first calling its
+packages beside report-ai that take it, the first calling its
 translation's run, its proposal and a stop, 0086, and a change's run,
 its proposal and its holder, each builder calling `askTranslation` and
 `askChange`, 0095, and a fix's rule, request, description, verdict and
@@ -1093,7 +1090,10 @@ the problem followed, each builder calling `askFix`, 0097, and for the shared
 scenarios that carry a turn by hand a relay and the request each shows,
 `createRelay`, `translationRequest` and `changeRequest`, 0087, the second its
 briefings and its bound alone, 0084, the third its request, its bound on
-places, its briefing's digest, its reader and its proposal alone, 0088),
+places, its briefing's digest, its reader and its proposal alone, 0088;
+none of the three one an application prints with, report-mcp drawing a
+PDF for its render check at design time, for an agent, and the runtime,
+either renderer and report-signing installing none of it),
 and to the published packages' manifests
 ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md));
 and `src/groups.ts` is the list of pages. That is all the product code there is. The package path the plan proposes, each package depending only on those
