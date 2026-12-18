@@ -172,7 +172,9 @@ export function changeAnswer(steps) {
  * What the bar's list of example changes, `list`, open over the builder,
  * fails to hold: anything past either edge of the window, each example's
  * words wrapped inside it; a ground of its own that the builder under it
- * shows through; and what axe finds in it, its contrast and its targets
+ * shows through, the list or the bar drawn less than opaque, or anything
+ * standing over an example's middle, which hiding main would otherwise
+ * mask; and what axe finds in it, its contrast and its targets
  * measured. Each null, or what is wrong. Its ground opaque, axe is asked
  * with the builder out of sight, `visibility: hidden` on the page's main
  * element, which nothing under the list can change: axe compares what
@@ -185,6 +187,18 @@ export function changeAnswer(steps) {
 export async function openListProblems(page, list) {
   const { overflow, past } = await measureWidth(page)
   const ground = await list.evaluate((element) => getComputedStyle(element).backgroundColor)
+  // What hiding main would mask: a list or a bar drawn less than opaque, and anything of the page standing over an example's middle.
+  const { faint, covered } = await list.evaluate((element) => {
+    const faint = []
+    for (let at = element; at !== null; at = at.parentElement) if (getComputedStyle(at).opacity !== '1') faint.push(at.tagName.toLowerCase())
+    const covered = [...element.querySelectorAll('button')]
+      .filter((button) => {
+        const box = button.getBoundingClientRect()
+        return !button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      })
+      .map((button) => button.textContent)
+    return { faint, covered }
+  })
   // Held by its handle: hidden, it leaves the accessibility tree, where its role would find it again.
   const main = await page.getByRole('main').elementHandle()
   await main.evaluate((element) => {
@@ -199,7 +213,14 @@ export async function openListProblems(page, list) {
   return {
     width: overflow <= 0 && past.length === 0 ? null : `${String(overflow)}px of sideways scroll; ${past.join('; ')}`,
     // Chromium writes a colour less than opaque as rgba() or with its alpha after a slash, `transparent` as rgba() too.
-    ground: ground.startsWith('rgba(') || ground.includes('/') ? `its ground is ${ground}` : null,
+    ground:
+      [
+        ground.startsWith('rgba(') || ground.includes('/') ? `its ground is ${ground}` : '',
+        faint.length > 0 ? `drawn less than opaque: ${faint.join(', ')}` : '',
+        covered.length > 0 ? `something stands over the middle of ${covered.join(', ')}` : '',
+      ]
+        .filter(Boolean)
+        .join('; ') || null,
     axe:
       found.violations.length > 0
         ? found.violations.join('; ')
@@ -393,7 +414,7 @@ export async function changeChecks(gate, page, framework, { measured }) {
     await list.waitFor({ timeout: 5_000 })
     const open = await openListProblems(page, list)
     check(named('the list of example changes, open, puts nothing past either edge of the window'), open.width)
-    check(named('and stands on a ground of its own, which nothing of the builder under it shows through'), open.ground)
+    check(named('and stands on a ground of its own, on top, which nothing of the builder under it shows through or covers'), open.ground)
     check(named('and axe finds nothing in it, its contrast and its targets measured'), open.axe)
     await list.getByRole('button', { name: DESCRIPTION, exact: true }).click()
     const box = part.getByRole('textbox', { name: said('change.describe'), exact: true })
