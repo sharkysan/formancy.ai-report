@@ -10,16 +10,21 @@
 // which the compiler refuses, and the Preview refusing the invoice with no
 // Download PDF; the problem listed in Problems with its Fix, the payment
 // part's warning, SIX's example account, listed without one, and no other
-// problem offered one; the report's own properties shown, then the Fix
+// problem offered one, the state measured as the journey's are; the
+// report's own properties shown, then the Fix
 // pressed: the title selected again, its properties shown with the
 // condition as typed, report-ai's description of the problem in the
 // change's box, a model asked, the turn arriving inside the change's part
-// with the keyboard on Copy, and the turn saying what leaves with a
-// change's request; Copy pressed and the clipboard read back, the request
-// box's text, the change's briefing first, asking report-core's own
-// sentence of the problem with the title selected and its condition as
-// typed, and none of the values of the invoice's data, the terms of its
-// QR-bill, its account among them, or any default its parameters give;
+// with the keyboard on Copy, and the turn drawing the change's sentence of
+// what leaves, which relay-turn.test.ts pins, so that a reword of it fails
+// there and not here; Copy pressed and the clipboard read back, the
+// request box's text, the change's briefing first, asking report-ai's
+// description, which quotes report-core's sentence of the problem, with
+// the title selected and its condition as typed, and none of the values
+// of the invoice's data or the terms of its QR-bill, its account among
+// them, nor any default its parameters give, as the invoice holds them
+// when the gate runs: it declares no parameter, and report-ai's own tests
+// hold a default withheld;
 // an answer that enlarges the title's style and leaves the condition as
 // it is pasted, said to leave the problem there and offered as no row,
 // and the Fix available again; the Fix pressed again and the mend pasted,
@@ -35,6 +40,10 @@
 // printing the mended invoice as it stands, held the same way; one undo
 // bringing the problem back with its Fix and the Preview's refusal, and a
 // second the invoice as it was, printed and held, nothing left to undo.
+// The mend prints as the invoice did, whose header has a number, so those
+// PDFs are held to be the report's print and are not told from the
+// invoice's by what they print: what tells the mend from the typo is the
+// runtime refusing the one and printing the other.
 // From the first step to the last, nothing sent: no request by the page,
 // or by a window it opened, but to `blob:` and `data:` addresses and GETs,
 // without a query, of the files the build wrote, no window opened, no
@@ -111,9 +120,10 @@ const fixOf = (problem) => said('fix.askOne', { problem })
 /**
  * What the gate holds the page to, made under Node before anything is
  * pressed: the invoice with the typo, report-core's problem of the title
- * in it, which report-ai offers a fix, and report-ai's description of
- * that problem, which the Fix writes into the change's box. A sentence
- * where there is none.
+ * in it, which report-ai offers a fix, report-ai's description of that
+ * problem, which the Fix writes into the change's box and which quotes
+ * report-core's sentence, and the invoice mended. A sentence where any of
+ * it is not so.
  */
 function premise() {
   if (INVOICE === undefined || TITLE === undefined || WORDS === undefined) return 'the corpus has no invoice whose title prints its words'
@@ -125,7 +135,10 @@ function premise() {
     const [problem] = problems
     const refused = fixRefusal(broken, problem)
     if (refused !== undefined) return `report-ai offers its problem no fix: ${JSON.stringify(refused)}`
-    return { problem, description: fixDescription(problem), mended: invoiceWith([conditioned(BROKEN), conditioned(MENDED)]) }
+    const description = fixDescription(problem)
+    // What the page's request is held to is this description, so that it quotes report-core's sentence is said here, once.
+    if (!description.includes(problem.message)) return `report-ai's description of the problem does not quote report-core's sentence of it`
+    return { description, mended: invoiceWith([conditioned(BROKEN), conditioned(MENDED)]) }
   } catch (error) {
     return String(error?.message ?? error).split('\n')[0]
   }
@@ -145,14 +158,14 @@ async function available(page, button) {
   return null
 }
 
-/** The checks, in the builder shown, which `framework` names. */
-export async function fixChecks(gate, page, framework) {
+/** The checks, in the builder shown, which `framework` names; `measured`, the journey's measure of a state. */
+export async function fixChecks(gate, page, framework, { measured }) {
   const { check } = gate
   const editor = editorOf(page)
   const named = (what) => `${framework}: ${what}`
   const made = premise()
   if (typeof made === 'string') return check(named('the invoice’s title, its condition typed broken under Node, is a problem report-ai offers a fix'), made)
-  const { problem, description, mended } = made
+  const { description, mended } = made
   await open(page, 'invoice')
   await settled(page)
   const heard = await carrying(page)
@@ -198,6 +211,8 @@ export async function fixChecks(gate, page, framework) {
       named('the QR-bill’s example account listed as a warning without a Fix, and no problem but the title’s offered one'),
       warned === 1 && offered === 1 ? null : `the warning is listed ${String(warned)} times, and ${String(offered)} problems offer a Fix`,
     )
+    // No starter carries a problem a model may fix, so this is the one state in which axe meets a Fix in either builder.
+    await measured(gate, page, named('a problem listed with its Fix'))
 
     // The report's own properties shown, so that the Fix is seen to select what its problem is about; then the Fix pressed.
     await (await showing(editor, 'Properties', editor.getByRole('button', { name: said('properties.report'), exact: true }))).click()
@@ -221,7 +236,8 @@ export async function fixChecks(gate, page, framework) {
         ? null
         : `the box holds ${JSON.stringify(written)}, and the condition shown is ${JSON.stringify(condition)}`,
     )
-    // The catalogue's sentence, which relay-turn.test.ts holds to a fix's request: here, that a fix's turn draws it.
+    // The catalogue's sentence, the words the builder draws, so a reword of it cannot fail here: relay-turn.test.ts pins it
+    // and holds it to a fix's request. What fails here is a fix's turn drawing another kind's sentence, or none.
     check(
       named('and the turn says what leaves with a change’s request, as the editor’s words say it'),
       (await relay.innerText()).includes(said('relay.leaves.change')) ? null : 'it says something else, or nothing',
@@ -235,20 +251,17 @@ export async function fixChecks(gate, page, framework) {
       copied === request && copied.startsWith(`${briefing}\n\n{`) ? null : `the clipboard held ${JSON.stringify(copied.slice(0, 60))}…`,
     )
     const asking = askedIn(copied, briefing)
-    // Report-core's sentence, read from report-core, not from the description report-ai makes of it.
+    // The description made under Node, which the premise holds to quote report-core's sentence.
     check(
-      named('the request asks report-core’s own sentence of the problem, the title selected and its condition as typed'),
-      asking?.change === description &&
-        description.includes(problem.message) &&
-        asking.selected?.component === TITLE.id &&
-        copied.includes(JSON.stringify(BROKEN))
+      named('the request asks report-ai’s description of the problem, report-core’s sentence in it, the title selected and its condition as typed'),
+      asking?.change === description && asking.selected?.component === TITLE.id && copied.includes(JSON.stringify(BROKEN))
         ? null
         : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(BROKEN)) ? 'with' : 'without'} the condition as typed`,
     )
     const lookedFor = neverCarried(briefing, description)
     const carried = lookedFor.filter((value) => copied.includes(value))
     check(
-      named('and none of the values of the invoice’s data, the terms of its QR-bill, its account among them, or its parameters’ defaults'),
+      named('and none of the values of the invoice’s data or the terms of its QR-bill, its account among them'),
       !lookedFor.includes(ACCOUNT) ? 'the account was not looked for' : carried.length === 0 ? null : `it carries ${JSON.stringify(carried.slice(0, 4))}`,
     )
 

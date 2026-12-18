@@ -120,13 +120,13 @@
     in each builder on the invoice:
     - the title's condition typed broken, the Preview refusing the
       invoice, and its problem listed with Fix, the QR-bill's example
-      account without one;
+      account without one, the state measured with axe as the journey's
+      are;
     - Fix pressed, report-ai's description in the change's box, the
       title selected and the keyboard on Copy, and the turn carried by
       hand;
     - the clipboard holding report-core's sentence and none of the
-      invoice's data, its QR-bill's terms, its account among them, or
-      its parameters' defaults;
+      invoice's data or its QR-bill's terms, its account among them;
     - an answer that leaves the problem there said, with no row, and
       the Fix available again;
     - the mend's row accepted, *With the accepted changes* printing the

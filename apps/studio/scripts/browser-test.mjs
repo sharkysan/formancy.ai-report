@@ -129,7 +129,8 @@
 //     (gate-change.mjs, 0095);
 //   - in each builder, a problem's fix carried by hand on the invoice:
 //     the title's condition typed broken, the Preview refusing it, its
-//     problem listed with Fix and the QR-bill's example account without;
+//     problem listed with Fix and the QR-bill's example account without,
+//     the state measured as the journey's are;
 //     Fix pressed, report-ai's description of the problem in the change's
 //     box, the title selected and the keyboard on Copy; the request read
 //     back from the clipboard, holding report-core's sentence and none of
@@ -412,7 +413,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
     await interactions(gate, page, framework)
     await translateChecks(gate, page, framework)
     await changeChecks(gate, page, framework, { measured })
-    await fixChecks(gate, page, framework)
+    await fixChecks(gate, page, framework, { measured })
     if (framework === 'React') await frameworkSwitch(gate, page)
   }
   await refusal(gate, page, {
