@@ -60,6 +60,11 @@
 // accepted changes is the Studio's, in its one Preview, which neither
 // reading holds.
 //
+// Since a model may be asked to fix a problem (0097), the walk presses the
+// Fix beside the problem of the condition it typed and compares the fix's
+// turn waiting inside the change's part, then the run stopped, before the
+// condition is undone.
+//
 // Run in the first pass of each layout report-builder.css draws the builder
 // in (gate-page.mjs's `passes()`): one pane at a time, where a step shows
 // the pane it needs from the toolbar as a person would, and every pane side
@@ -197,6 +202,26 @@ const STATES = [
         .getByRole('list', { name: 'Problems', exact: true })
         .getByRole('button', { name: `Error: ${String(placed)}`, exact: true })
         .click(),
+  },
+  {
+    state: 'that problem asked to be fixed from its Fix, its turn waiting inside the change’s part',
+    step: async ({ editor, placed }) => {
+      const fix = editor
+        .getByRole('list', { name: 'Problems', exact: true })
+        .getByRole('button', { name: said('fix.askOne', { problem: `Error: ${String(placed)}` }), exact: true })
+      await (await showing(editor, 'Problems', fix)).click()
+      await changePart(editor)
+        .getByRole('region', { name: said('relay.title'), exact: true })
+        .waitFor()
+    },
+  },
+  {
+    state: 'the fix stopped',
+    step: async ({ editor }) => {
+      const part = changePart(editor)
+      await (await showing(editor, 'Properties', part.getByRole('button', { name: said('change.stop'), exact: true }))).click()
+      await part.getByRole('region', { name: said('relay.title'), exact: true }).waitFor({ state: 'detached' })
+    },
   },
   {
     state: 'the condition undone',

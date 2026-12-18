@@ -10,13 +10,13 @@ later.
 
 ## Unreleased
 
-**Both builders offer Fix beside a problem a model may be asked to fix,
-and show its steps only where together they leave the problem gone and
-nothing new; the start page's absence of AI now reads "No AI at print
-time"** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
-report-ai could say whether a model's change fixed a problem, and no
-builder asked it: a person who saw a problem in the Problems list had to
-describe it again in words of their own. For an editor your application
+**A problem report-core finds may be fixed by a model, asked from Fix
+beside it in either builder, and its steps are shown only where together
+they leave the problem gone and nothing new; the start page's absence of
+AI now reads "No AI at print time"** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+A person who saw a problem in the Problems list had to describe it
+again in words of their own, and nothing said whether a model's change
+fixed it or broke something else. For an editor your application
 gives a model, `@formancy/report-builder-core` now gives a problem
 report-ai offers a fix for a Fix, `DiagnosticEntry.fix`, a
 `DiagnosticFix` or null, named for the problem ("Ask a model to fix:
@@ -44,13 +44,24 @@ what it prints", in all four languages, as the owner chose on 18
 December 2026: no package an application prints a report with -- the
 runtime, either renderer, report-signing -- installs report-ai, while
 report-mcp, which takes it, draws a PDF for its render check, at design
-time, for an agent.
+time, for an agent. The browser gate's `gate-fix.mjs` carries a fix by
+hand in each builder on the invoice: the title's condition typed broken,
+the Preview refusing the invoice, and its problem listed with Fix while
+the QR-bill's example account is listed without one; the request read
+back from the clipboard, holding report-core's sentence and none of the
+values of the invoice's data or its QR-bill, its account among them; an
+answer that leaves the problem there said, with no row; the mend's row
+accepted, *With the accepted changes* held by the corpus's `verify` to
+the document resolved under Node while *As it is* says the runtime
+refused the invoice; applied, the problem gone with its Fix, and two
+undos back to the invoice as it was; and nothing sent and no window
+opened. The parity gate compares both builders' trees in Chromium with
+that problem's fix asked, its turn waiting, and stopped, on every
+starter.
 
-**report-ai offers a model's fix of a problem report-core finds, by
-rule, and says whether the answer fixed it by report-core diagnosing
-again** ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
-A model asked to fix a problem answers with a change, and nothing said
-whether that change fixed it or broke something else. `fixRequest` asks
+`@formancy/report-ai` offers a model's fix of a problem report-core
+finds, by rule, and says whether the answer fixed it by report-core
+diagnosing again. `fixRequest` asks
 for one only where the problem's code is one a layout command mends --
 an expression the compiler refuses, a cycle among aggregates, a total
 rounded twice, a rounding with no places, a total over every row -- and

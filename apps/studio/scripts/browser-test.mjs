@@ -127,6 +127,19 @@
 //     state measured as the journey's are; every row accepted, applied
 //     as one step and undone in one, nothing sent and no window opened
 //     (gate-change.mjs, 0095);
+//   - in each builder, a problem's fix carried by hand on the invoice:
+//     the title's condition typed broken, the Preview refusing it, its
+//     problem listed with Fix and the QR-bill's example account without;
+//     Fix pressed, report-ai's description of the problem in the change's
+//     box, the title selected and the keyboard on Copy; the request read
+//     back from the clipboard, holding report-core's sentence and none of
+//     the values of the invoice's data or its QR-bill, its account among
+//     them; an answer that leaves the problem said and offered as no row;
+//     the mend's row accepted, With the accepted changes held by `verify`
+//     to the document resolved under Node while As it is is refused;
+//     applied, the problem gone with its Fix, and two undos back to the
+//     invoice as it was, each PDF held the same way; nothing sent and no
+//     window opened (gate-fix.mjs, 0097);
 //   - the page wears the released room: every variable the installed
 //     @formancy/themes/room.css sets, and its colour scheme, computed on
 //     the page as room.css gives it, at every pass (0034);
@@ -166,6 +179,7 @@ import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { changeChecks } from './gate-change.mjs'
 import { offeredPdf, rereadsOn } from './gate-download.mjs'
 import { downloadXmlChecks } from './gate-e-invoice.mjs'
+import { fixChecks } from './gate-fix.mjs'
 import { interactions } from './gate-interactions.mjs'
 import { audit, connectionHints, describeFocus, fontProblem, fromTheTop, listenForRefusals, paletteProblem, refusalsOf } from './gate-measure.mjs'
 import { app, downloaded, drawnPages, measured, passes, rulesOnThePaper } from './gate-page.mjs'
@@ -398,6 +412,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
     await interactions(gate, page, framework)
     await translateChecks(gate, page, framework)
     await changeChecks(gate, page, framework, { measured })
+    await fixChecks(gate, page, framework)
     if (framework === 'React') await frameworkSwitch(gate, page)
   }
   await refusal(gate, page, {
