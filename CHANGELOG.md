@@ -38,8 +38,10 @@ list; nothing is offered for the data's, the QR-bill's, the
 e-invoice's or a language's problems, nor in a field, the server or
 report-mcp. The relay's sentence of what leaves with a change's request
 names a fix's problem and where it stands. The start page's "No problem
-explained with a fix in its place" is "No AI at print time" in all four
-languages: no package an application prints a report with -- the
+explained with a fix in its place" is "No AI at print time: when your
+application prints a PDF or a Word file, no AI writes, reads or checks
+what it prints", in all four languages, as the owner chose on 18
+December 2026: no package an application prints a report with -- the
 runtime, either renderer, report-signing -- installs report-ai, while
 report-mcp, which takes it, draws a PDF for its render check, at design
 time, for an agent.

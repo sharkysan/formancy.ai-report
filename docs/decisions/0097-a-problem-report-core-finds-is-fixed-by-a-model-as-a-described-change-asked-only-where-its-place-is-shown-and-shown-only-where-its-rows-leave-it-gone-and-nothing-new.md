@@ -555,14 +555,20 @@ design did not settle were settled:
 - **The box** shows the description in place of what was typed: the
   relay's sentence says what leaves "as the box shows them", and a
   person reads what the model is asked before it answers.
-- **The start page's sentence** says "no AI writes, reads or checks what
-  a PDF or a Word file prints". report-mcp's render check hands a coding
-  agent the lines a PDF it drew prints, at design time, which review
-  holds against the heading's "at print time": report-mcp takes
-  report-ai and draws a PDF with the renderer, for an agent, and is no
-  package an application prints with. The guard holds that none of
-  those -- the runtime, either renderer, report-signing -- installs
-  report-ai.
+- **The start page's sentence.** As approved with the recommendations,
+  "no AI writes, reads or checks what a PDF or a Word file prints", it
+  was found untrue as written by this pull request's review: only the
+  heading, "No AI at print time", carried the time; the page's next
+  sentence says the builders' model writes words that print; and
+  report-mcp's render check reads a drawn PDF's lines back to an agent,
+  at design time. Asked, the owner chose on 18 December 2026 the wording
+  scoped to the application's printing, "No AI at print time: when your
+  application prints a PDF or a Word file, no AI writes, reads or checks
+  what it prints", in all four languages, the rest of the paragraph as
+  approved. report-mcp takes report-ai and draws a PDF with the
+  renderer, for an agent, and is no package an application prints with;
+  the guard holds that none of those -- the runtime, either renderer,
+  report-signing -- installs report-ai.
 
 ### Watched failing
 
