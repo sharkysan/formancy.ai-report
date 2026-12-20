@@ -1073,22 +1073,27 @@ An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well
 ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
 
-### A plain QR code may carry a payment held to no payment's rules
+### A plain QR code may carry a payment of another scheme
 
-A QR code prints what its content says, and report-spec does not refuse
-a payment's payload there: content that opens with `BCD` is an EPC QR
-code a banking app pays from, and with `SPC` a Swiss QR code, held to
-neither the EPC's rules (0025) nor SIX's (0022) and warned of by no
-diagnostic, and other schemes pay from other tags or none, a bank's
-payment link among them. No list of them is complete, so report-core's
-`reachChanges` treats every QR code as a payment: a model's proposed
-change puts none in, takes none away, changes none's content and moves
-none where it prints otherwise, a link's among them, and its request
-sends no QR code's content; a person's own edit can do each
+A QR code prints what its content says. The two payment codes this
+format writes are refused there: content that opens with `BCD`, an EPC
+QR code's payload, or `SPC`, a Swiss QR Code's, each ended by a line
+feed or a carriage return and a line feed as its standard ends an
+element, is refused as `payment-in-qr-code` where it is written, where
+the data resolves it and by `qrSymbol` in both engines, so they print
+only from the EPC QR code and the QR-bill, which hold them to the EPC's
+rules (0025) and SIX's (0022)
+([0099](../decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)).
+What is left: other schemes pay from other tags or none, a bank's
+payment link among them, and a lenient reader may pay from the tag
+written otherwise than either standard writes it, after white space or
+ended by another line terminator, which 0099 takes. No list of them is
+complete, so report-core's `reachChanges` treats every QR code as a
+payment: a model's proposed change puts none in, takes none away,
+changes none's content and moves none where it prints otherwise, a
+link's among them, and its request sends no QR code's content; a
+person's own edit can do each, but for the two codes 0099 refuses
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
-A later record may make a payment code come only from the components
-that hold it to their rules, the QR-bill and the EPC QR code, and refuse
-a payment's payload in a plain QR code; none does yet.
 
 ### What a model's change is not held to
 

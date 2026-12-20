@@ -224,6 +224,15 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
     accept: set('/regions/summary/3/iban/0/text', 'DE89 3704 0044 0532 0130 00'),
     at: ['/regions/summary/3/iban'],
   },
+  // A plain QR code whose content opens as an EPC QR code's payload is a
+  // credit transfer a banking app pays, held to none of the EPC's rules: an
+  // IBAN of wrong check digits would be printed as one (0099). A reference
+  // that only begins with the letters is accepted.
+  'payment-in-qr-code': {
+    refuse: set('/regions/summary/2/content', [{ kind: 'text', text: 'BCD\n002\n1\nSCT\n\nFranz Mustermänn\nDE71110220330123456788' }]),
+    accept: set('/regions/summary/2/content', [{ kind: 'text', text: 'BCD-2026-0042' }]),
+    at: ['/regions/summary/2/content'],
+  },
   // "Two capitals" takes UK, which ISO 3166-1 and CEN's BR-CL-14 do not:
   // an e-invoice to a British buyer written UK is refused by every
   // validator, so a literal one is refused where it is written. The case

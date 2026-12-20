@@ -152,6 +152,28 @@ describe('what a QR code is refused by', () => {
     expect(encode).not.toHaveBeenCalled()
   })
 
+  // A document made by hand, the corpus's or a host's, never passes the
+  // validator or the runtime: a QR code of an EPC QR code's or a Swiss QR
+  // Code's payload handed to an engine would print a payment a banking app
+  // pays, held to no rule of the EPC's or SIX's (0099). Both engines ask
+  // here, so both refuse it, in these words, unencoded and quoting nothing
+  // after the tag; a text that only begins with the letters is drawn.
+  test('refuses text that opens as a payment’s payload as unsupported, unencoded, naming the tag alone', () => {
+    const epc = ['BCD', '002', '1', 'SCT', '', 'Max Muster', 'DE89370400440532013000'].join('\r\n')
+    const swiss = ['SPC', '0200', '1', 'CH4431999123000889012'].join('\n')
+    expect(refusal(() => qrSymbol(qr(epc, 120), WIDE))).toMatchObject({
+      code: 'unsupported',
+      subject: 'payment-code',
+      message:
+        "the QR code payment-code holds text that begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+    })
+    const refused = refusal(() => qrSymbol(qr(swiss, 120), WIDE))
+    expect(refused).toMatchObject({ code: 'unsupported', subject: 'payment-code', message: expect.stringContaining('begins with SPC and a line break') })
+    expect((refused as Error).message).not.toContain('CH44')
+    expect(encode).not.toHaveBeenCalled()
+    expect(qrSymbolVersion(qrSymbol(qr('BCD-2026-0042', 120), WIDE))).toBe(1)
+  })
+
   // Encoding takes time and memory with the length of the text, and a
   // field's value can be any length: text longer than any code holds is
   // refused without being encoded. A character is a code point: 7090

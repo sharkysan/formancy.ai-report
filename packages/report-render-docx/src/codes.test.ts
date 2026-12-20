@@ -314,13 +314,19 @@ describe('how a QR code is drawn in a Word file', () => {
 
 describe('an EPC QR code in a Word file', () => {
   // Without a caption the EPC gives no size and no frame, and the code is
-  // a QR code of its payload at level M: the very picture, byte for byte.
-  // The EPC's own example says version 6.
-  test('without a caption is the picture a QR code of its payload at level M is', async () => {
-    const [plain, same] = [documentOf([epc(V1, 85.04)]), documentOf([qr(V1, 85.04, 'M')])]
-    const code = await onlyCode(plain)
+  // a QR code of its payload at level M: the picture a QR code of its
+  // version is, as many pixels a side and a module as wide in the same
+  // extent. A plain QR code may not hold the payload itself (0099), so the
+  // one beside it holds the example with its tag in lower case, which no
+  // banking app pays: as many bytes, so the same version. The EPC's own
+  // example says version 6.
+  test('without a caption is the picture a QR code of its version at level M is', async () => {
+    const [plain, same] = [documentOf([epc(V1, 85.04)]), documentOf([qr(`bcd${V1.slice(3)}`, 85.04, 'M')])]
+    const [code, other] = [await onlyCode(plain), await onlyCode(same)]
     expect(code.read).toMatchObject({ text: V1, bytes: utf8(V1), ecLevel: 'M', version: 6 })
-    expect(code.picture.part.bytes).toEqual((await onlyCode(same)).picture.part.bytes)
+    expect(other.read).toMatchObject({ ecLevel: 'M', version: 6 })
+    const drawn = ({ picture, side, resolution, module }: DocxCode) => ({ width: picture.width, height: picture.height, side, resolution, module })
+    expect(drawn(code)).toEqual(drawn(other))
     expect(await problems(plain)).toEqual([])
   })
 

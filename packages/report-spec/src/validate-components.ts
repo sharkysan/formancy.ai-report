@@ -31,6 +31,7 @@ import type { RegionName } from './definition.js'
 import { MAX_COLUMNS, MAX_NESTING_DEPTH, MAX_REGION_COMPONENTS, MIN_COLUMNS } from './limits.js'
 import { readSigningPlace, SIGNING_PLACE_REQUIRED } from './validate-signing-place.js'
 import { squareRoom } from './page.js'
+import { paymentHeader, paymentHeaderSaid } from './payment-header.js'
 import { at } from './pointer.js'
 import { COLOR } from './syntax.js'
 import { CHART_OPTIONAL, CHART_REQUIRED, readChart } from './validate-chart.js'
@@ -39,6 +40,7 @@ import { EPC_QR_CODE_OPTIONAL, EPC_QR_CODE_REQUIRED, readEpcQrCode } from './val
 import type { Ctx } from './validate-context.js'
 import { readExpression, readFieldRef, readInlines, readStyleRef, readStyleRules } from './validate-inline.js'
 import { checkFixedWidths, readTable, TABLE_OPTIONAL, TABLE_REQUIRED } from './validate-table.js'
+import type { Inline } from './values.js'
 
 export interface ComponentScope {
   readonly region: RegionName
@@ -108,6 +110,25 @@ function square(c: Ctx, value: unknown, path: string, what: string): number | un
   return sized(c, value, path, c.printable === undefined ? 'width' : squareRoom(c.printable).side, what)
 }
 
+/**
+ * Whether a QR code's `content` opens as a payment's payload in every
+ * render, reported at `path` when it does (0099): its written runs before
+ * the first that reads a value, joined, which every render encodes first.
+ * A value first, or a header a value would end, is the data's, which the
+ * runtime holds once it is read.
+ */
+function opensPayment(c: Ctx, content: readonly Inline[], path: string): boolean {
+  const written: string[] = []
+  for (const run of content) {
+    if (run.kind !== 'text') break
+    written.push(run.text)
+  }
+  const header = paymentHeader(written.join(''))
+  if (header === undefined) return false
+  c.f.report(path, 'payment-in-qr-code', `its content ${paymentHeaderSaid(header)}`)
+  return true
+}
+
 type SourceReader = (c: Ctx, o: Record<string, unknown>, path: string, region: RegionName) => ImageSource | undefined
 
 const SOURCES: { readonly [K in ImageSourceKind]: { readonly required: readonly string[]; readonly read: SourceReader } } = {
@@ -174,9 +195,10 @@ const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind
     required: ['content', 'size', 'errorCorrection'],
     read: (c, o, path, scope, base) => {
       const content = readInlines(c, o.content, at(path, 'content'), { region: scope.region, reads: 'report', encoded: 'a QR code' }, 1)
+      const pays = content !== undefined && opensPayment(c, content, at(path, 'content'))
       const size = square(c, o.size, at(path, 'size'), 'this QR code')
       const errorCorrection = oneOf(c.f, o.errorCorrection, at(path, 'errorCorrection'), QR_ERROR_CORRECTION)
-      if (base === undefined || content === undefined || size === undefined || errorCorrection === undefined) return undefined
+      if (base === undefined || content === undefined || pays || size === undefined || errorCorrection === undefined) return undefined
       return { ...base, kind: 'qrCode', content, size, errorCorrection }
     },
   },

@@ -42,6 +42,13 @@ if (!outcome.valid) {
   or a condition on its lines' table (`invalid-e-invoice`): see
   [Several tables](#several-tables);
 - a QR code of no runs, which would encode nothing;
+- a QR code whose written runs before its first value open as a
+  payment's payload (`payment-in-qr-code`): `BCD`, an EPC QR code's
+  service tag, or `SPC`, a QR-bill's QR type, ended by a line feed or a
+  carriage return and a line feed, which `paymentHeader` finds -- a
+  payment a banking app pays from that no rule of the EPC's or SIX's
+  held; the EPC QR code and the QR-bill are what print one
+  ([0099](../../docs/decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md));
 - a fixed size the page cannot hold, a QR code's and an EPC QR code's
   square measured against `squareRoom`;
 - a payment part on a page other than A4 in portrait, or whose top margin

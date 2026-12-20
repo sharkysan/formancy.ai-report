@@ -10,6 +10,32 @@ later.
 
 ## Unreleased
 
+**A plain QR code no longer prints an EPC QR code's payload or a Swiss
+QR Code's**
+([0099](docs/decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)).
+A QR code printed whatever its content said, so a payload pasted from a
+bank's generator, or read from your data, printed a payment a banking
+app pays from that no rule of the EPC's or SIX's had read -- an IBAN's
+check digits, a reference, the account an e-invoice shares with its
+codes. Content that opens with `BCD` or `SPC` and a line break, as each
+standard ends its first element, is now refused as
+`payment-in-qr-code`: by `@formancy/report-spec`'s validator where the
+words written before the code's first value open so, on the field, in a
+sentence that names the EPC QR code or the QR-bill as what prints one;
+by `@formancy/report-runtime` where a field, a parameter or an
+expression resolves to it, in a preview as in a final render, naming
+the code and never the value; and by both engines, as `unsupported`, in
+a document made by hand. A reference that only begins with the letters,
+and another scheme's code, print as before. report-spec exports
+`paymentHeader`, `paymentHeaderSaid` and `PAYMENT_HEADERS`.
+
+- **When you upgrade.** The format is still "0", its draft. A template
+  saved before whose QR code's written content opens so is refused where
+  it is written: a session does not open it, and Report's server does
+  not save it, until the content is changed or the code replaced by an
+  EPC QR code or the report's QR-bill. A render whose data puts such a
+  payload into a QR code is refused, a preview too, where it printed.
+
 ## 0.4.0 — 2026-12-21
 
 **In short.** The fourth release, still a developer preview: for evaluating

@@ -1,4 +1,4 @@
-import { utf8Length } from '@formancy/report-spec'
+import { paymentHeader, paymentHeaderSaid, utf8Length } from '@formancy/report-spec'
 import { encode } from 'uqr'
 import { RenderRefusal, type QrCode } from './document.js'
 
@@ -87,9 +87,11 @@ export function refuseSquare(what: string, id: string, size: number, width: numb
 /**
  * `code`'s symbol where it stands `width` points wide, or the refusal
  * that says why it is not drawn: a square of no size, a level or text no
- * encoder can draw, as `unsupported`; a square wider than where it
- * stands, text no version holds, or a square too small for the version
- * that holds it, as `content-too-large`. Each names the code by its id.
+ * encoder can draw, or text that opens as a payment's payload, which
+ * report-spec's `paymentHeader` finds (0099), as `unsupported`; a square
+ * wider than where it stands, text no version holds, or a square too
+ * small for the version that holds it, as `content-too-large`. Each names
+ * the code by its id.
  */
 export function qrSymbol(code: QrCode, width: number): QrSymbol {
   const { id, text, size, errorCorrection } = code
@@ -101,6 +103,9 @@ export function qrSymbol(code: QrCode, width: number): QrSymbol {
       id,
     )
   if (typeof text !== 'string') throw new RenderRefusal('unsupported', `the QR code ${id} encodes something that is not text`, id)
+  // The runtime never resolves one (0099); a document made by hand may hold one all the same.
+  const header = paymentHeader(text)
+  if (header !== undefined) throw new RenderRefusal('unsupported', `the QR code ${id} holds text that ${paymentHeaderSaid(header)}`, id)
   const lone = loneSurrogate(text)
   if (lone !== undefined)
     throw new RenderRefusal('unsupported', `the QR code ${id} holds ${lone}, half of a surrogate pair without the other, which has no UTF-8`, id)

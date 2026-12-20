@@ -483,6 +483,22 @@ describe('a component’s properties', () => {
     expect(editor.dispatch({ type: 'setProperty', key: '/errorCorrection', value: 'X' })).toMatchObject({ ok: false, code: 'invalid-value' })
   })
 
+  // A QR code's text typed as an EPC QR code's payload is a credit
+  // transfer a banking app pays, held to none of the EPC's rules (0099):
+  // refused on the field it was typed in, in the validator's sentence,
+  // which names the component that prints one, and the report unchanged.
+  test('refuse a QR code’s text typed as a payment’s payload, on its field', () => {
+    const { editor, session } = editorOver(richReport())
+    ok(editor.dispatch({ type: 'select', id: 'order-code' }))
+    expect(editor.dispatch({ type: 'setProperty', key: '/content/0/text', value: 'BCD\n002\n1\nSCT\n\n' })).toMatchObject({ ok: false, code: 'refused' })
+    const text = field(editor.state().properties.fields, '/content/0/text')
+    expect(text.value).toBe('BCD\n002\n1\nSCT\n\n')
+    expect(text.error).toBe(
+      "its content begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+    )
+    expect(session.revision()).toBe(0)
+  })
+
   // The options' words are English's too, and Swiss French's, each from
   // its own catalogue.
   test('name a QR code’s levels in each language', () => {

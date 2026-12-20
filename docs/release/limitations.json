@@ -447,7 +447,7 @@
       ]
     },
     "0020": {
-      "reviewed": "sha256:562126049db8723e245ed08f8dacaddba0d4c197b50ebf3e64da1162f34c300d",
+      "reviewed": "sha256:0a7b55d1615b917daade46f0e3d9e8801094a01b601118e86bc4a65ff9e1d3e3",
       "limitations": [
         {
           "area": "format",
@@ -464,7 +464,7 @@
         },
         {
           "area": "format",
-          "says": "A QR code component is neither a Swiss QR-bill nor an EPC QR code: it draws no Swiss cross and no frame, and nothing checks the syntax of what it holds; a bill is a report's payment part (0022), and a SEPA credit transfer's code an `epcQrCode` (0025)."
+          "says": "A QR code component is neither a Swiss QR-bill nor an EPC QR code: it draws no Swiss cross and no frame, and nothing checks the syntax of what it holds; a bill is a report's payment part (0022), and a SEPA credit transfer's code an `epcQrCode` (0025), and since 0099 content that opens as either's payload is refused."
         },
         {
           "area": "runtime",
@@ -3416,7 +3416,7 @@
       ]
     },
     "0074": {
-      "reviewed": "sha256:34552675ed17daee236a1c1cb037677eb607b1070cd2146fdea508b13a010b71",
+      "reviewed": "sha256:32c915545e4ad12fb65590a8641ded35f8a9d2884b1bf2bd4fa442655c1f7e8e",
       "limitations": [
         {
           "area": "rendering",
@@ -4412,7 +4412,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:d8bb1bb8324423e8d07cd06f1d26e252f3e22ddc411905bf209b54c5b5823d93",
+      "reviewed": "sha256:3df8ca41414518ac9ccc82ddb92a66ea8a4798a271576d42382290bbcc4aa3cb",
       "limitations": [
         {
           "area": "editing",
@@ -4633,6 +4633,31 @@
           "area": "builders",
           "says": "No starter carries a problem a model may fix, so the Studio shows Fix only once a visitor breaks something.",
           "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        }
+      ]
+    },
+    "0099": {
+      "reviewed": "sha256:c0c6a428467087f5dd2c48c1fd5029b560229e9ab62693c0128c7d1232c654b7",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "A report whose QR code's written content opens with BCD or SPC and a line feed, or a carriage return and a line feed, was valid and printed, and is refused as payment-in-qr-code since 0099: a session does not open it and Report's server does not save it until the content is changed, or the code made an EPC QR code or the report's QR-bill.",
+          "heldBy": "packages/report-spec/src/validate-qr-code.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "A render whose field, parameter or expression puts an EPC QR code's or a Swiss QR Code's payload into a plain QR code is refused as payment-in-qr-code, in a preview as in a final render, where it printed; a host that printed payment codes that way uses the EPC QR code or the QR-bill, whose rules its payloads may then break.",
+          "heldBy": "packages/report-runtime/src/lower.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A document a host makes by hand with a qrCode block whose text opens as either payload is refused by both engines as unsupported, where it was drawn.",
+          "heldBy": "packages/report-render-docx/src/against-pdf.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "Only the two codes this format writes, written as their standards write them, are refused in a plain QR code: another scheme's payment, a bank's payment link, and BCD or SPC after white space, in lower case or ended by another line terminator, which a lenient reader might pay from, still print.",
+          "heldBy": "packages/report-spec/src/payment-header.test.ts"
         }
       ]
     }

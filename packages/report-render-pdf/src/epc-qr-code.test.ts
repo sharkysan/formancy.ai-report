@@ -162,13 +162,23 @@ describe('what an EPC QR code says', () => {
 
 describe('how an EPC QR code is drawn without a caption', () => {
   // Without a caption the EPC gives no size and no frame, and the code is
-  // a QR code (0020): the same square, quiet zone and modules as a
-  // `qrCode` of its payload at level M. Drawn otherwise, two codes the
-  // same size on one invoice would have different quiet zones.
-  test('is drawn as a QR code of its payload at level M is', async () => {
-    const code: QrCode = { kind: 'qrCode', id: 'pay-code', text: V1, size: 85.04, errorCorrection: 'M' }
+  // a QR code (0020): the same white square, quiet zone and module as a
+  // `qrCode` of its version at level M, its symbol in the same place.
+  // Drawn otherwise, two codes the same size on one invoice would have
+  // different quiet zones. A plain QR code may not hold the payload itself
+  // (0099), so the one beside it holds the example with its tag in lower
+  // case, which no banking app pays: as many bytes, so the same version,
+  // the dark modules alone told apart by the data.
+  test('is drawn as a QR code of its version at level M is', async () => {
+    const code: QrCode = { kind: 'qrCode', id: 'pay-code', text: `bcd${V1.slice(3)}`, size: 85.04, errorCorrection: 'M' }
     const [asEpc, asQr] = await Promise.all([rendered(bareDocument('EPC', [epc(V1, 85.04)])), rendered(bareDocument('EPC', [code]))])
-    expect(asEpc.drawing).toEqual(asQr.drawing)
+    const placed = ({ shapes }: DrawnPage) => {
+      const dark = shapes.filter((shape) => shape.fill === '#000000')
+      const [left, top] = [Math.min(...dark.map((each) => each.x)), Math.min(...dark.map((each) => each.top))]
+      const [right, bottom] = [Math.max(...dark.map((each) => each.x + each.width)), Math.max(...dark.map((each) => each.top + each.height))]
+      return { white: shapes.filter((shape) => shape.fill === '#ffffff'), left, top, right, bottom, module: Math.min(...dark.map((each) => each.height)) }
+    }
+    expect(placed(asEpc.drawing[0]!)).toEqual(placed(asQr.drawing[0]!))
     expect(asEpc.pdf.pages[0]!.items).toEqual([])
   })
 

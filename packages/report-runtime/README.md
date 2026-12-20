@@ -119,7 +119,13 @@ final render refuses a value that is null in a QR code's content or in a
 QR-bill's or an EPC QR code's text (`no-qr-value`) -- but in an EPC QR
 code's optional text that prints nothing else, which is that text left
 out -- and a QR code whose content prints nothing
-(`empty-qr-code`), since a scanner cannot see the gap a reader would. A
+(`empty-qr-code`), since a scanner cannot see the gap a reader would.
+Any render, a preview too, refuses a QR code whose content resolves to a
+payment's payload, an EPC QR code's or a Swiss QR Code's, by report-spec's
+`paymentHeader` (`payment-in-qr-code`), naming the code and never the
+value: a banking app would pay from it, held to none of the rules the
+EPC QR code and the QR-bill are
+([0099](../../docs/decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)). A
 final render refuses data the provider calls incomplete. A **preview**
 prints what it has, encodes a QR code as its content resolves, warns once
 for each field it lacks, labels every page as a preview of incomplete
@@ -314,8 +320,9 @@ digits and capitals, in the smallest version that holds it at its level,
 which is never raised.
 
 - **A QR code** ([0020](../../docs/decisions/0020-a-qr-code-is-drawn-from-its-own-matrix-and-refused-where-it-may-not-scan.md)) is refused as `unsupported` where its size is
-  no positive number, its level none of L, M, Q and H, or its text no
-  string or half of a surrogate pair; and as `content-too-large` where it
+  no positive number, its level none of L, M, Q and H, its text no
+  string or half of a surrogate pair, or its text a payment's payload,
+  which a document the runtime resolved never holds (0099); and as `content-too-large` where it
   is wider than where it stands, holds more than `QR_MAX_CHARACTERS`
   characters, 7089, refused before it is encoded, or more bytes than a
   version holds at its level, or would have modules finer than

@@ -472,6 +472,17 @@ breaks a rule is refused, as a bill's is: it would scan as a transfer no
 bank makes
 ([0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)).
 
+A plain QR code may not print either payload. Its written runs before
+its first value are held where they are written, the text its content
+resolves to at every render, a preview's too, and the text an engine is
+handed by `qrSymbol`, each by report-spec's `paymentHeader`: `BCD` or
+`SPC` at the start, ended by a line feed or a carriage return and a line
+feed, is refused as `payment-in-qr-code`, or `unsupported` in an engine,
+naming the code and never the value, so an EPC payload or a Swiss QR
+Code prints only from the component and the part that hold it to their
+rules
+([0099](../decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)).
+
 ## 6.8 An e-invoice, from the table to the PDF/A-3b
 
 ```
