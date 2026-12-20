@@ -24,7 +24,7 @@
     "placement": "inline",
     "title": "A change described in words, under review",
     "caption": "The invoice's title selected and a change described in words, “Make the title larger and the payment terms bold”. The model's turn is carried by hand to a chat; the answer pasted back here is the browser gate's own, not a model's. Its step that would set the account is said first and offered as no row, “which a described change never does”; the title's step accepted, “size: 16 → 22”, the Preview prints the invoice it leaves, “Preview with the accepted changes, not applied: printed.”, with “As it is” one press away. Nothing changes until “Apply the accepted steps: 1”, one undo step ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md), [0087](./docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).",
-    "alt": "The builder with the invoice's title selected and a model's change under review in its properties: the description, the step that would set the account said first, Step 1 accepted and Step 2 not, beside the Preview printing the invoice with the accepted step, “With the accepted changes” chosen.",
+    "alt": "The builder with the invoice's title selected and a described change under review in its properties, its answer pasted by hand: the description, the step that would set the account said first, Step 1 accepted and Step 2 not, beside the Preview printing the invoice with the accepted step, “With the accepted changes” chosen.",
     "quotes": {
       "Make the title larger and the payment terms bold": [
         "Builder"
@@ -74,14 +74,17 @@
     "app": "studio",
     "placement": "inline",
     "title": "A place to sign",
-    "caption": "The flat handover's place for the owner to date, “Date (owner): Datum”, selected from its outline row, each property a field: its “Signer’s role”, its mark, its box in millimetres and its caption. The Preview's last page prints the owner's two places, a rule each with its caption under it, “Unterschrift Eigentümerin oder Eigentümer” and “Datum”, and the renderer can say where each landed, for a signing service your application sends the PDF to. The Word writer refuses a place, and the Preview says why: “a Word file's pages are laid out by Word” ([0094](./docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md), [0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).",
-    "alt": "The builder with the flat handover's date place selected in its outline and its properties shown, beside the Preview on its last page, which prints the tenant's signature and the owner's two places to sign and date.",
+    "caption": "The flat handover's place for the owner to date, “Date (owner): Datum”, selected from its outline row, each property a field: its “Signer’s role”, its mark, its box in millimetres and its caption. With Final on, “Final render: printed.”, the Preview's last page prints the owner's two places, a rule each with its caption under it, “Unterschrift Eigentümerin oder Eigentümer” and “Datum”: a place names its signer in a final render alone, and there the renderer can also say where each landed, for the signing service your application sends the PDF to. The Word writer refuses a place, and the Preview says why: “a Word file's pages are laid out by Word” ([0094](./docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md), [0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).",
+    "alt": "The builder with the flat handover's date place selected in its outline and its properties shown above Problems, beside the Preview with Final on, scrolled to the foot of its last page, where the tenant's signature and the owner's two places to sign and date print.",
     "quotes": {
       "Date (owner): Datum": [
         "Builder"
       ],
       "Signer’s role": [
         "Builder"
+      ],
+      "Final render: printed.": [
+        "Preview"
       ],
       "Unterschrift Eigentümerin oder Eigentümer": [
         "Preview"
