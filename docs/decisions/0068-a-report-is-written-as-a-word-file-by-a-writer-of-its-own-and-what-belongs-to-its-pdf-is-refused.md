@@ -360,6 +360,17 @@
     and count, and the report's words are there. Which Word, its build
     and the operating system were not recorded, nor anything file by
     file.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. The
+    person was asked to open in Word the Word file of each starter that
+    has one and to say what was seen, and was not shown the step's
+    checklist; the answer, for all the files at once, was "word is ok".
+    Which files were opened, from which build, in which Word, its build
+    and the operating system were not recorded, nor which of the points
+    step 3 lists were looked at: a file opening with nothing repaired, a
+    table's header row repeating where Word breaks the table, and the
+    firm's mark, page 1's own header, the footer's page number and count
+    and the report's words being there.
 
 ## Context
 
@@ -1053,7 +1064,9 @@ written twice.
 - **Word has opened the files by hand, and no test does.** The
   starters' and the fixtures' files were opened in Word before this
   change merged and found fine, and the starters' again for 0.3.0, on
-  22 November 2026, against a checklist, in one answer for all of them;
+  22 November 2026, against a checklist, in one answer for all of them,
+  and for 0.4.0, on 20 December 2026, without one, in one answer that
+  recorded neither the files nor the Word nor what was looked at;
   nothing more was written down (*Verified by*): that Word repeats the header row, keeps the rows,
   draws the SVG, draws two equal rules as two lines, puts the first
   page's header and both footers where the file says, works both fields

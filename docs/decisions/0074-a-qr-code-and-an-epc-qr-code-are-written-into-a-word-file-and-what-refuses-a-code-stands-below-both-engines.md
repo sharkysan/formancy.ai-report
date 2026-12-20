@@ -299,6 +299,16 @@
     person reported it in one answer for all the files, "alle word ok".
     Which Word, its build, the operating system, the phone and the app
     were not recorded.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open in Word the Word file of each starter that has one, the euro
+    invoice's among them, and to say what was seen, and not shown the
+    step's checklist, the person answered for all the files at once,
+    "word is ok". Which files were opened, from which build, in which
+    Word, its build and the operating system were not recorded, nor
+    whether the euro invoice's code's picture was seen as large as its
+    PDF's, or read by a phone from the page Word prints, which step 3
+    asks.
 
 ## Context
 
@@ -616,9 +626,11 @@ sentence says that the report prints as a PDF.
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, the euro invoice from Austria after its frame, which
   Word cut, was written as the variant approved there, and the euro
-  invoice's again, with every starter's, on 22 November 2026. What Word
-  draws of a code's picture, its frame and its turned caption rests on
-  those looks, and no test holds it.
+  invoice's again, with every starter's, on 22 November 2026; and on
+  20 December 2026, for 0.4.0, the person asked to open every starter's
+  file answered for all of them at once, recording neither the files nor
+  what was looked at. What Word draws of a code's picture, its frame and
+  its turned caption rests on those looks, and no test holds it.
 - **A raster, where the PDF draws vectors.** Enlarged on a screen, a
   Word file's code shows its pixels sooner than its PDF's would. A
   picture of 600 to the inch is finer than most printers resolve a

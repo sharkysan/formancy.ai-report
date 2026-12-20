@@ -146,6 +146,17 @@
     file. Neither copy has a slip's page. The person reported them in
     one answer for all the files, "alle word ok". Which Word, its build
     and the operating system were not recorded.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open in Word the Word file of each starter that has one, both
+    e-invoice starters' copies among them, and to say what was seen, and
+    not shown the step's checklist, the person answered for all the files
+    at once, "word is ok". Which files were opened, from which build, in
+    which Word, its build and the operating system were not recorded, nor
+    whether a copy was looked at for what step 3 asks of it: the label of
+    a copy the first line at the top of every page, red and bold, page 1
+    included, and Word saying nothing of links or embedded content as it
+    opened the file.
 
 ## Context
 
@@ -345,9 +356,12 @@ What it costs:
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, against the list it came with, and both e-invoice
   starters' copies again, with every starter's file, on 22 November
-  2026. What Word prints of a copy -- its header on every page, the
-  label as its first line, the body under it, a slip's page's label --
-  rests on those looks, and no test holds it; see *Verified by*.
+  2026; and on 20 December 2026, for 0.4.0, the person asked to open
+  every starter's file answered for all of them at once, recording
+  neither the files nor what was looked at. What Word prints of a copy
+  -- its header on every page, the label as its first line, the body
+  under it, a slip's page's label -- rests on those looks, and no test
+  holds it; see *Verified by*.
 
 It forecloses nothing: a mark on the document, a label in more
 languages, and a Word file that embeds the XML could each be added.

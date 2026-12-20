@@ -321,6 +321,17 @@
     nor whether Word asked for a workbook when a chart was clicked, which
     the checklist asked; it did not ask whether a chart keeps to its box
     or a word stands over another.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open in Word the Word file of each starter that has one, the sales
+    report's among them, and to say what was seen, and not shown the
+    step's checklist, the person answered for all the files at once,
+    "word is ok". Which files were opened, from which build, in which
+    Word, its build and the operating system were not recorded, nor
+    whether a chart was looked at for what step 3 asks of it: drawn in
+    its box, its bars and its slices where its numbers put them, with its
+    title, its labels and its legend, what its value axis says, and no
+    word over another.
 
 ## Context
 
@@ -531,9 +542,12 @@ since Word lays them out. The writer depends on nothing new.
 
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, against the list it came with, and the sales
-  report's again, with every starter's, on 22 November 2026. What Word
-  draws of a chart -- where its words stand, its bars, lines and slices,
-  the value axis's labels -- rests on those looks, and no test holds it.
+  report's again, with every starter's, on 22 November 2026; and on
+  20 December 2026, for 0.4.0, the person asked to open every starter's
+  file answered for all of them at once, recording neither the files nor
+  what was looked at. What Word draws of a chart -- where its words
+  stand, its bars, lines and slices, the value axis's labels -- rests on
+  those looks, and no test holds it.
 - **"Edit Data" does not work.** The file has no workbook, so Word has
   nothing to open. A person who wants to change a chart's numbers
   rebuilds it. What Word says when it is asked was not written down.
