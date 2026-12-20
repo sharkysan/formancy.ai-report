@@ -3150,7 +3150,7 @@
       ]
     },
     "0068": {
-      "reviewed": "sha256:f0aaa8302f888e495f2c736b190fc8940f87ec02dd1fb34720b8ea37cdadcc54",
+      "reviewed": "sha256:7463b42ab415329d2ab835f3724abdf7fd7044d40600da650be7bef024dc7d99",
       "limitations": [
         {
           "area": "rendering",
@@ -3416,7 +3416,7 @@
       ]
     },
     "0074": {
-      "reviewed": "sha256:dd82de6749f1c791d1a2ad9ddbf6e8a43a52b074707bbbe3bc9521e130fee280",
+      "reviewed": "sha256:34552675ed17daee236a1c1cb037677eb607b1070cd2146fdea508b13a010b71",
       "limitations": [
         {
           "area": "rendering",
@@ -3425,7 +3425,7 @@
         },
         {
           "area": "testing",
-          "says": "The Word files with a code were opened in Word by hand on 20 November 2026, the euro invoice from Austria after its frame was written as the variant approved there, and the euro invoice’s again on 22 November 2026, in one answer for every starter’s file, and on 20 December 2026, for 0.4.0, in one answer for every starter’s file, the person then answering that every point a question listed was looked at, the code as large as in its PDF and read by a phone among them, and which Word, and from which build the files came, not recorded; no test opens one: that Word draws the picture at its size and unsmoothed, that it leaves the picture as it is when a person saves the file, Microsoft giving 220 pixels to the inch as its default picture resolution, and that a phone reads the code from the page Word prints, is held by nothing; ZXing reads the picture’s own pixels."
+          "says": "The Word files with a code were opened in Word by hand on 20 November 2026, the euro invoice from Austria after its frame was written as the variant approved there, and the euro invoice’s again on 22 November 2026, in one answer for every starter’s file, and on 20 December 2026, for 0.4.0, in one answer for every starter’s file, the person then answering that every point a question listed was looked at, the code as large as in its PDF and read by a phone among them, and which Word, and from which build the files came, not recorded; it did not say whether the phone read the page Word prints, which step 3 asks; no test opens one: that Word draws the picture at its size and unsmoothed, that it leaves the picture as it is when a person saves the file, Microsoft giving 220 pixels to the inch as its default picture resolution, and that a phone reads the code from the page Word prints, is held by nothing; ZXing reads the picture’s own pixels."
         },
         {
           "area": "testing",
@@ -3523,7 +3523,7 @@
       ]
     },
     "0076": {
-      "reviewed": "sha256:ff23e3f4f351c8cc2d15de67eac1193e4766c6968601997a8df05df1a918b79b",
+      "reviewed": "sha256:75bf3d05ab7b30f7a3e63413a71e76fee896fb2e7975ab152f1b4322329c8a42",
       "limitations": [
         {
           "area": "rendering",
@@ -3582,7 +3582,7 @@
       ]
     },
     "0077": {
-      "reviewed": "sha256:9c0ea976894ceaf0d9b920836bfb823ff4b0424358739b4489de05f8583fd56a",
+      "reviewed": "sha256:6d01f45275483e141f74c34d5d4c324f96126487533b290562ad987d49bb8bfb",
       "limitations": [
         {
           "area": "rendering",

@@ -588,15 +588,16 @@ otherwise.
 **Showing the PDF is the page's choice.** Section 4 hands the bytes to the
 browser's own viewer in an `<iframe>`; a download link takes the same bytes.
 The Studio draws each page with PDF.js instead, and that viewer is not
-published: `pdfjs-dist` ships a font under GPL-2.0 with a font exception,
-which the dependency rule refuses wherever the font may load, a viewer
-among them
+published: `pdfjs-dist` ships faces of a font under GPL-2.0 with a font
+exception, which the dependency rule refuses in every published package
+but `@formancy/report-mcp`
 ([0006](./decisions/0006-dependencies-and-fonts-allow-public-source-and-licensed-production.md)),
-and admits for `@formancy/report-mcp`'s render check alone, which reads a
-PDF's text with PDF.js and never loads it
-([0089](./decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)).
-So the viewer stays inside the private Studio until there is a reviewed
-exception for that font or a viewer that leaves `pdfjs-dist` to the host
+where a review admitted those files by their digests and a test shows
+its render check never loads them
+([0089](./decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md));
+a viewer would load them. So the viewer stays inside the private Studio
+until a reviewed exception admits that font where it loads, or a viewer
+leaves `pdfjs-dist` to the host
 ([0013](./decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)).
 A page that wants PDF.js brings its own.
 

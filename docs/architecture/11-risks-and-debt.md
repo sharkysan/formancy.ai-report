@@ -360,24 +360,25 @@ size and read by a phone, and on 20 December 2026, for 0.4.0, in one
 answer for every starter's file, the person then answering that every
 point a question listed was looked at, the code as large as in its PDF
 and read by a phone among them, which Word and from which build not
-recorded; what was looked at beyond the list each came with
+recorded; it did not say whether the phone read the page Word prints,
+which step 3 asks; what was looked at beyond the list each came with
 was not written down, and no test opens one
 ([0074](../decisions/0074-a-qr-code-and-an-epc-qr-code-are-written-into-a-word-file-and-what-refuses-a-code-stands-below-both-engines.md)).
 
 A chart in a Word file is Word's own chart, and everything Word decides
-of one is held by nothing here, and was looked at by hand on 20
-November 2026, and the sales report's charts again on 22 November 2026,
-and on 20 December 2026, for 0.4.0, in one answer for every starter's
+of one -- where each word stands and whether two meet, whether a
+category's label that does not fit is wrapped or cut, what the value
+axis says, whose labels Word writes from the numbers, grouped as the
+PDF's are, in the reader's own separators and without the currency the
+PDF's carry, and how it draws a number of more digits than a double
+holds -- is held by nothing here. It was looked at by hand on 20
+November 2026, the sales report's charts again on 22 November 2026,
+and, for 0.4.0, on 20 December 2026, in one answer for every starter's
 file, the person then answering that every point a question listed was
 looked at, each chart in its box with its title, labels and legend and
-no words overlapping among them, which Word and from which build not
-recorded, and the question not asking what the value axis says or
-where the bars and the slices stand: where each word stands and whether two meet, whether a
-category's label that does not fit is wrapped or cut, what the value
-axis says -- Word writes its labels from the numbers, grouped as the
-PDF's are, in the reader's own separators, without the currency the
-PDF's carry -- and how it draws a number of more digits than a double
-holds. The PDF refuses a
+no words overlapping among them, the question asking nothing of the
+value axis or of where the bars and the slices stand, and which Word,
+and from which build the files came, not recorded. The PDF refuses a
 chart whose words would meet in ECharts' layout; the Word file of the
 same chart is written. The part holds its data as literals and has no
 workbook, which Word was seen to draw in those files: should a Word not

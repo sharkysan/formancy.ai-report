@@ -362,8 +362,8 @@
     file.
   - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
     step 3), by the person who decides, by hand and by no gate. Asked to
-    open each starter's Word file in Word, the person answered "word is
-    ok". Asked then which of step 3's points were looked at, in a
+    open each starter's Word file in Word, with no list of what to look
+    for, the person answered "word is ok". Asked then which of step 3's points were looked at, in a
     question that listed them for every starter's file, the person
     answered "All of those points". Of this record's points, the
     question named these: each file opens with nothing repaired, a
