@@ -13,7 +13,7 @@ import { topicGroup } from './topic.js'
 
 /**
  * Where the Angular builder stands, as the page says it: the day it was
- * last said, and the newest release then, 0.3.0. Four parts of
+ * last said, and the newest release then, 0.4.0. Four parts of
  * angular-copy.tsx say it: `standing`, in the hero and on the product
  * page's card; `tryIt.text`, of the release the guide installs;
  * `limits.items`, its peer range and what it does not do yet; and
@@ -23,8 +23,8 @@ import { topicGroup } from './topic.js'
  * changes this with them (0028).
  */
 export const ANGULAR_STATUS: PageStatus = {
-  asOf: '2026-11-25',
-  release: '0.3.0',
+  asOf: '2026-12-20',
+  release: '0.4.0',
   feature: 'Angular builder',
   copy: 'angular-copy.tsx',
   sentences: "`standing`, which the hero and the product page's teaser say, `tryIt.text`, `limits.items` and `status.text`",

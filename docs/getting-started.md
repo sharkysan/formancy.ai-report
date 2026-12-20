@@ -5,7 +5,7 @@ quotation printed as a PDF, in Node and in a browser, to an XRechnung's XML
 and its copy, and to the report editor in a React page that saves what the
 author changed and previews it as they work, and in an Angular page that
 saves, and, last, to the quotation accepted by signing, written as the
-envelope a signing service takes. It is written for the 0.3.0 developer preview: the packages are
+envelope a signing service takes. It is written for the 0.4.0 developer preview: the packages are
 the ones
 [README.md](../README.md#packages) lists, the report format is version 0, a
 draft, and where a page needs a server -- to store a report, or to hand it
@@ -1212,8 +1212,8 @@ A report says where each signer signs and dates it: a signing place, a
 component, names a role, which your application maps to a person, and a
 final render says where each place landed on the PDF it drew
 ([0071](./decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
-`@formancy/report-signing`, which no release has published yet, writes
-that render and its places as an envelope definition for the Docusign™
+`@formancy/report-signing`, published from 0.4.0 on, writes that
+render and its places as an envelope definition for the Docusign™
 eSignature REST API v2.1: the body your application posts, with its own
 account, to create an envelope. Docusign is a trademark of Docusign, Inc.,
 which does not sponsor or endorse Formancy Report. At the end of

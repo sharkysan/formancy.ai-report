@@ -10,6 +10,120 @@ later.
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-20
+
+**In short.** The fourth release, still a developer preview: for evaluating
+Formancy Report and building against it. The report format is still version
+"0", the draft, so a report written now is not promised to be read by a
+later release
+([0004](docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).
+What you can do now that you could not with 0.3.0:
+
+- **Ask a model for the words a language lacks, and review them word by
+  word.** The new `@formancy/report-ai` asks the model your application
+  gives the editor for exactly those words, never the report's data or a
+  word of its payment part, and holds the answer to the format and the
+  compiler; both builders show it as a table, a word a row, and apply the
+  words a person accepted as one undo step. Nothing reaches the report
+  before
+  ([0085](docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md),
+  [0086](docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
+- **Describe a change in words, or press Fix beside a problem.** A model
+  proposes the change as Report's own commands, each held in order before
+  anyone sees it, and a step that would change whom a payment reaches or
+  whom a signature is asked of is never offered; both builders show each
+  step for a person to accept, and the Studio's Preview prints the report
+  the accepted steps would leave, with the report as it is one press
+  away. Fix, beside a problem a layout command can mend, asks for its fix as
+  such a change, shown only where its steps leave the problem gone and
+  nothing new
+  ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
+  [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+- **Ask that model through your own server, or carry its turn by hand.**
+  Report calls no model of its own: `@formancy/report-server` asks the one
+  its embedder gives it, under Report's own briefing, and its container
+  has none; where a page may call no model, as the Studio may not, a
+  person copies the request into a chat of their own and pastes the
+  answer back, which is read as any model's. No AI takes part when your
+  application prints: no package it prints with installs report-ai
+  ([0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md),
+  [0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
+- **Let a coding agent work against Report's checks.** The new
+  `@formancy/report-mcp` is an MCP server an agent's client launches over
+  stdio: it describes the format and the commands, validates a report,
+  applies commands as the builders do, renders a report with sample data
+  and reads each page's lines back from its PDF, asks for a language's
+  missing words as Report asks a model, and, given your server and a
+  person's token, reads and saves a template's draft as that person
+  ([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md),
+  [0089](docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md)).
+- **Mark where a report is signed, and write it for a signing service.**
+  A signing place says where a signer, named by a role your application
+  maps to a person, signs or dates, and `renderPdfWithPlaces` says where
+  each place landed on the PDF it drew. The new
+  `@formancy/report-signing` writes that render as the request a hosted
+  e-signature service takes to create an envelope, or as the payload of a
+  self-hosted one's, the two services the section's entries name; your
+  application sends it with its own account. Report sends nothing, and no
+  test here has sent one
+  ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md),
+  [0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
+  [0091](docs/decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
+- **Add a chart or a signing place in either builder**: both palettes
+  now offer every kind the format has, and every property of a chart and
+  of a signing place is a field of its own
+  ([0093](docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md),
+  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+- **Print a formancy form's photos and its drawn signature** in a
+  report's header, each photo from the bytes your application hands over,
+  where and when it was taken written out of it; and start from a flat's
+  handover, a new starter generated from a form and finished by commands,
+  with a place for the owner to sign
+  ([0070](docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md),
+  [0073](docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
+- **Print an amount of a thousand or more in French.** The renderer
+  refused one, since French groups its thousands with a narrow no-break
+  space that Roboto does not draw; every such space a formatted value
+  holds now prints as a no-break space, in every locale
+  ([0092](docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
+- **When you upgrade.** The upstream `@formancy/*` packages move from
+  0.12.0 to exactly 0.15.0, so a form authored with formancy 0.15.0's
+  builder, spec 7, is read. Formancy Data's client and token verifier move
+  to exactly 0.5.0: upgrade the Data server to 0.5.0 first, and declare
+  its client at exactly 0.5.0 in your application; the provider now
+  refuses a page of more lines than it asked for and a line read twice,
+  and the server a token that is not exactly its compact form. A
+  QR-bill's or an EPC QR code's text whose written words alone pass its
+  length, and a QR-bill's written text that begins or ends with white
+  space other than a space, a no-break space, a tab or a line's ending,
+  are refused where they are written, so a template saved before that
+  holds one does not open until it is changed; such white space around a
+  value from your data is refused by the render, where it was dropped
+  ([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).
+  A formatted value holds U+00A0 where it held U+202F. A chart's and a
+  signing place's box and outline row are named otherwise, "Bar chart:
+  Umsatz nach Sparte" and "Date (owner): Datum", so a test of yours that
+  finds one by its name changes with it. Either builder now installs
+  `@formancy/report-ai`, which brings nothing from npm that report-spec
+  did not. `@formancy/report-mcp` installs PDF.js with its optional native
+  canvas, which PDF.js asks for at `^1.0.10`, so an install may take a
+  later build of it than the one a review read here.
+- **Also fixed:** a VAT rate is read in time linear in its length, where
+  a run of zeros took time in its square (CodeQL alert 11); and the
+  report server names a stored file with `/` on Windows too.
+- **Not in this release:** render jobs on a server of Report's own, which
+  renders nothing yet, and a published server image; a consistent read
+  from Formancy Data; a published PDF viewer; a model in the server's
+  container, and a model asked by any test, whose answers are recorded;
+  the editor's own words in Italian; a Word file of a report that marks a
+  place to sign; a second list of detail rows, and groups nested in
+  groups; Excel, CSV or HTML; barcodes other than QR codes; and scripts
+  other than Latin, Greek and Cyrillic. The
+  [roadmap](docs/roadmap.md) says what comes next.
+
+<details>
+<summary>Everything that changed in 0.4.0, with the reasons</summary>
+
 **Report takes formancy 0.15.0.** The upstream `@formancy/*` packages
 move from 0.14.0 to 0.15.0, exact, for what 0.14.0 was taken for:
 `@formancy/code-style` for the lint and format rules; `@formancy/spec`
@@ -1511,6 +1625,8 @@ installs, and the README's table of what Report is tested with names it.
 AI" still holds, and is now held to that list rather than to no package
 being named `report-ai`. The package depends on `@formancy/spec` 0.14.0
 alone, for the decline's key; no framework, no DOM, no Node, no network.
+
+</details>
 
 ## 0.3.0 — 2026-11-23
 

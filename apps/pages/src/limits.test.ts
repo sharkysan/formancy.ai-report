@@ -331,10 +331,10 @@ describe('what the start page says Formancy Report does not do yet', () => {
   // page, so can every row between its old place and its new, while a row
   // read twice refuses the read (0016): a later client, or another package
   // reading Data through one, fails here until the sentence is read again.
-  // That is the half the sentence says of the source on GitHub; the half
-  // it says of the newest release, 0.3.0, which reads Data 0.1.0 by
-  // offset, is that release's and changes with none of this checkout's
-  // code, so START_STATUS sends it back at the next release.
+  // The sentence says it of the newest release, 0.4.0, and of the source
+  // on GitHub alike, both reading Data 0.5.0; what a release reads is that
+  // release's and changes with none of this checkout's code, so
+  // START_STATUS sends it back at the next release.
   test("says a read from Formancy Data is best-effort while the data provider alone reads it, through Data's 0.5.0 client", () => {
     const readers = inputs.packages.flatMap((name) => {
       const range = declared(name)['@formancy/data-client']
@@ -415,15 +415,18 @@ describe('what the React and Angular pages say their builders do not do yet', ()
   // language, is true while builder-core's editor speaks those three
   // languages, read from its built dist: an editor given Italian, or
   // another language, fails here until the sentence is read again. "The
-  // newest release has no chart in the builder's palette: the source on
-  // GitHub and the Studio offer one" (0093) is true of the source while an
-  // editor of the source's builder-core, over a report with detail rows,
-  // offers a chart in its palette, a default chart and no reason it has
-  // none: a palette that withholds the chart again, as it did before
-  // 0093, or offers it only as unavailable, fails here. The half it says of the
-  // newest release is that release's, which REACT_STATUS and
-  // ANGULAR_STATUS send back at the next. That each page still says the
-  // sentences is review's: the items are words and no key.
+  // design view does not draw a chart or a signing place as the PDF prints
+  // it: each is one box" (0093, 0094) replaced, for 0.4.0, the sentence
+  // that the newest release had no chart in its palette, and speaks of a
+  // chart a person adds there: it holds while an editor of builder-core,
+  // over a report with detail rows, offers a chart in its palette, a
+  // default chart and no reason it has none; a palette that withholds the
+  // chart again, as it did before 0093, or offers it only as unavailable,
+  // fails here. That the design view draws each as one box so named is
+  // builder-core's suite's, and what a release holds is that release's,
+  // which REACT_STATUS and ANGULAR_STATUS send back at the next. That each
+  // page still says the sentences is review's: the items are words and no
+  // key.
   test("says the editor is not yet Italian while builder-core speaks English, German and French alone, and that the source's palette offers a chart", () => {
     expect(EDITOR_LOCALES).toEqual(['en', 'de-CH', 'fr-CH'])
     const opening = openReportSession({
