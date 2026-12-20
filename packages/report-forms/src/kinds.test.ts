@@ -257,6 +257,62 @@ describe('the mapping', () => {
     if (!wide.ok) expect(wide.errors[0]?.message).toContain(temporalShape('time', 3))
   })
 
+  // Spec 7 (formancy.ai 0269) changes what a form shows and when it fills
+  // a field, and nothing an answer holds: a number's `grouping` and
+  // `decimals` show `1'234.50` and store 1234.5 (formancy.ai 0254); an
+  // `offered` rule withdraws an option from what can be newly chosen and
+  // keeps one chosen before (0262), whose label the version still holds; a
+  // `suggest` rule's value is stored as an answer (0249); a decimal a rule
+  // computes from a double into a number field is stored as the number it
+  // writes, every digit kept where the form shows it rounded to its places
+  // (0255, 0254); and `optionsReads` tells a source other answers (0252).
+  // Read as what the form shows, a number would print places nobody typed
+  // or lose those it kept, and a choice withdrawn after it was made would
+  // print as no option of its version.
+  test('reads a spec 7 version’s answers as stored: a number by its digits, a withdrawn choice by its label', () => {
+    const form = formOf(
+      [
+        { key: 'amount', type: 'number', grouping: true, decimals: 2 },
+        { key: 'gross', type: 'number', decimals: 2 },
+        { ...severity, type: 'select' },
+        { key: 'country', type: 'text' },
+        { key: 'canton', type: 'select', optionsSource: 'cantons', optionsReads: ['country'] },
+        { key: 'visited', type: 'date' },
+      ],
+      {
+        i18n: CATALOGUE,
+        logic: {
+          rules: [
+            { target: 'severity', kind: 'offered', option: 'high', cel: 'hasRole("reviewer")' },
+            { target: 'visited', kind: 'suggest', cel: 'today()' },
+            { target: 'gross', kind: 'computed', cel: 'dec(amount) * dec("1.081")' },
+          ],
+        },
+      },
+      '7',
+    )
+    const report = reportOf({
+      header: answers(
+        field('amount', 'decimal', 'amount'),
+        field('gross', 'decimal', 'gross'),
+        field('severity', 'string', 'severity'),
+        field('canton', 'string', 'canton'),
+        field('visited', 'date', 'visited'),
+      ),
+    })
+    // The form shows the gross `1'334.49`, and keeps 1334.4945.
+    const stored = { amount: 1234.5, gross: 1334.4945, severity: 'high', country: 'CH', canton: 'BE', visited: '2026-12-18' }
+    expect(headerOf(read(report, form, stored, { labels: ({ value }) => (value === 'BE' ? 'Bern' : undefined) }))).toEqual({
+      amount: '1234.5',
+      gross: '1334.4945',
+      severity: 'Hoch',
+      canton: 'Bern',
+      visited: '2026-12-18',
+    })
+    // What the field shows is no answer: formancy stores the number.
+    expect(refusals(read(report, form, { amount: "1'234.50" }))).toEqual(['invalid-answer /submission/data/amount'])
+  })
+
   // A matrix asks one question of each row, so a field reads one row,
   // which prints the label of the column chosen; a row left unanswered is
   // null. A row the version does not have is a field the version lacks.

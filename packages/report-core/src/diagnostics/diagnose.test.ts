@@ -471,12 +471,70 @@ describe('expression diagnostics', () => {
     ])
   })
 
+  // formancy's spec 7 adds calls to a rule (formancy.ai 0255, 0261, 0269):
+  // hasRole(), which asks who is filling a form in, and a render has
+  // nobody; dec() of a double, which a report refuses; and rounding by a
+  // mode or to significant digits, which a report's rounding nowhere
+  // states. @formancy/expressions registers them for a caller that names
+  // no spec version, as report-core did: taken with the bump, hasRole()
+  // would pass the editor and fail every render. A report's expression has
+  // the calls of spec 6, which report-core was written against, so each is
+  // refused as no call, where it stands, as before.
+  test.each([
+    ['who is filling the form in', INTRO_WHEN, 'hasRole("reviewer")', 'hasRole(string)', 0, 19],
+    ['a double made a decimal', INTRO_VALUE, 'string(dec(double(params.copies)))', 'dec(double)', 7, 33],
+    ['a double made a decimal of fifteen digits', INTRO_VALUE, 'string(dec(double(params.copies), 15))', 'dec(double, int)', 7, 37],
+    ['a rounding mode', INTRO_VALUE, 'string(round(dec(params.copies), 2, "half-even"))', 'round(decimal, int, string)', 7, 48],
+    ['significant digits', INTRO_VALUE, 'string(roundSignificant(dec(params.copies), 2))', 'roundSignificant(decimal, int)', 7, 46],
+    [
+      'significant digits by a mode',
+      INTRO_VALUE,
+      'string(roundSignificant(dec(params.copies), 2, "half-even"))',
+      'roundSignificant(decimal, int, string)',
+      7,
+      59,
+    ],
+  ])('refuses %s, a call formancy’s spec 7 added, as no call', (_name, pointer, cel, call, start, end) => {
+    expect(at(pointer, cel)).toEqual([
+      expect.objectContaining({ code: 'expression-type', message: expect.stringContaining(`'${call}'`) as string, position: { start, end } }),
+    ])
+  })
+
   // What upstream suggests travels with the error: here, how to write a
   // decimal literal.
   test("passes on upstream's hint", () => {
     const [diagnostic] = at(INTRO_VALUE, 'string(dec(params.copies) * 0.19)')
     expect(diagnostic).toMatchObject({ code: 'expression-type' })
     expect(diagnostic?.hint).toContain('dec("0.19")')
+  })
+
+  // Upstream's hint for a decimal mixed with an int says dec() takes, "in
+  // spec 7, a double": formancy's form version, which a report has none
+  // of, and a call report-core refuses (above), so an author is pointed at
+  // a call that is then refused. Passed on as upstream words it, a cost
+  // 0009 states; held here, so that a release that words it otherwise
+  // has that limitation read again.
+  test("passes on upstream's hint that names formancy's spec 7", () => {
+    const [diagnostic] = at(INTRO_VALUE, 'string(dec(params.copies) * params.copies)')
+    expect(diagnostic).toMatchObject({ code: 'expression-type' })
+    expect(diagnostic?.hint).toContain('in spec 7, a double')
+  })
+
+  // Upstream's hint for a call a kind does not allow lists what the kind
+  // allows, read from its policy whatever version an expression is
+  // compiled for: it already named calls report-core refuses -- now(),
+  // today(), double(), matches(), random() in a value -- and from 0.15.0
+  // names hasRole() and roundSignificant(), which a report's expression
+  // does not have (above). Passed on as upstream words it, a cost 0009
+  // states, to an author and to a model asked for a fix; held here, so
+  // that a release that lists otherwise has that limitation read again.
+  test.each([
+    ['a condition', INTRO_WHEN, 'random() > 0.5'],
+    ['a value', INTRO_VALUE, 'string(uint(1))'],
+  ])("passes on upstream's list of the calls %s allows, which names spec 7's", (_name, pointer, cel) => {
+    const [diagnostic] = at(pointer, cel)
+    expect(diagnostic).toMatchObject({ code: 'expression-policy' })
+    expect(diagnostic?.hint).toMatch(/^Allowed here: .*\bhasRole, .*\bmatches, now, .*\bround, roundSignificant, /)
   })
 })
 

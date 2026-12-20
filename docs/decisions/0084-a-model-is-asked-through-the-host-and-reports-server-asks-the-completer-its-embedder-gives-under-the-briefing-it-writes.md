@@ -1,6 +1,6 @@
 # 0084 — A model is asked through the host, and Report's server asks the completer its embedder gives, under the briefing it writes
 
-- **Status:** accepted; numbered before 0085 and merged after it, and after 0086, 0088, 0089 and 0090; narrows [0002](0002-depend-on-upstream-never-copy-it.md) for report-server-core's `model.ts` port alone -- `CompletionPrompt`, `Cancellation`, `Completion` and `Completer`, formancy 0.14.0's server-core shapes -- until formancy releases a completer port other products may take, as [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md) narrows it for report-ai's turn; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
+- **Status:** accepted; numbered before 0085 and merged after it, and after 0086, 0088, 0089 and 0090; narrows [0002](0002-depend-on-upstream-never-copy-it.md) for report-server-core's `model.ts` port alone -- `CompletionPrompt`, `Cancellation`, `Completion` and `Completer`, formancy 0.14.0's server-core shapes, and 0.15.0's since 20 December 2026 -- until formancy releases a completer port other products may take, as [0083](0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md) narrows it for report-ai's turn; extends [0046](0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), whose actions table, wire and trail it adds to, and [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), whose routes it sits beside and whose rule that no body is read before the token it keeps for a client gone during the token's check; answers what [0085](0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md) says a host's server owes, the digest compared where the briefing is written; follows formancy.ai 0163, 0165 and 0183
 - **Date:** 2026-11-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -38,7 +38,7 @@
     origin cannot read.
   - **The port, held to formancy's.**
     `packages/report-server-core/src/against-formancy.test.ts`, with
-    `@formancy/server-core` at exactly 0.14.0 as a devDependency of
+    `@formancy/server-core` at exactly 0.15.0 as a devDependency of
     report-server-core for that suite alone: `CompletionPrompt`,
     `Cancellation`, `Completion` and `Completer` each held equal to
     formancy's own by `expectTypeOf`, which `pnpm typecheck` checks through
@@ -414,6 +414,22 @@ reading it by shape meets.
 **What it forecloses.** A briefing from a request, a general proxy to a
 model, a kind registered at runtime, and a model a publisher or an
 administrator asks without the author's capacity.
+
+**Added 2026-12-20: held to formancy 0.15.0.** The repository moved to
+formancy 0.15.0, and this suite's `@formancy/server-core` with it, to
+exactly 0.15.0. formancy's completer port did not change: server-core's
+`model.ts`, which holds `CompletionPrompt`, `Cancellation`, `Completion`
+and `Completer`, is 0.14.0's byte for byte (`git diff v0.14.0 v0.15.0`,
+read on 20 December 2026), so report-server-core's `model.ts` did not
+change either. What 0.15.0 changed there is its storage port, a
+`Publication` and the version a publish reads
+([formancy.ai 0266](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0266-a-publish-moves-a-form-only-from-the-version-it-read.md)),
+and the roles a submission is asked for
+([formancy.ai 0263](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0263-the-server-asks-the-deployment-for-the-senders-roles.md)),
+none of which Report holds. Its manifest declares what 0.14.0's did,
+recheck at the same range, and the lockfile still installs recheck
+4.6.2, so `ignoredOptionalDependencies` names the same builds and
+`scripts/ignored-optional.test.mjs` passed unchanged.
 
 ## Alternatives considered
 

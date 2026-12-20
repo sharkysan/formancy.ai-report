@@ -30,6 +30,7 @@
  */
 import { compile, parse } from '@formancy/expressions'
 import type { ExpressionKind, SourceSpan, VariableDeclarations } from '@formancy/expressions'
+import { CALLS_OF_SPEC_VERSION } from './calls.js'
 import { UNKNOWN_FUNCTION } from './reproducible.js'
 
 export type InexactKind = 'double-literal' | 'double-call' | 'integer-division'
@@ -62,7 +63,7 @@ function callsTo(name: string, source: string, kind: ExpressionKind, variables: 
   const spans: SourceSpan[] = []
   for (let at = source.indexOf(name); at !== -1; at = source.indexOf(name, at + 1)) {
     if (WORD.test(source.charAt(at - 1)) || WORD.test(source.charAt(at + name.length))) continue
-    const probe = compile(`${source.slice(0, at)}_${source.slice(at + 1)}`, { kind, variables })
+    const probe = compile(`${source.slice(0, at)}_${source.slice(at + 1)}`, { kind, variables, specVersion: CALLS_OF_SPEC_VERSION })
     const span = probe.ok ? undefined : probe.error.position
     if (!probe.ok && probe.error.code === UNKNOWN_FUNCTION && span !== undefined && span.start <= at && at < span.end) spans.push(span)
   }

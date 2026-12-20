@@ -329,9 +329,12 @@ one.
   where there is none (`table` has a value in a table's total rows and
   its group's header and footer, and a table's condition reads neither),
   an image field read as a value, a name read whole (`size(params)`),
-  a call to `now()`, `today()` or `random()`, an aggregate whose expression
-  gives what its function cannot total, and aggregates that read their own
-  total. And what would make a printed number inexact or a render unbounded:
+  a call to `now()`, `today()` or `random()`, a call formancy's spec 7 adds
+  to a form's rules -- `hasRole()`, `dec()` of a double, `round()` with a
+  rounding mode, `roundSignificant()` -- which an expression is compiled
+  without, as a call that does not exist (`expressions/calls.ts`), an
+  aggregate whose expression gives what its function cannot total, and
+  aggregates that read their own total. And what would make a printed number inexact or a render unbounded:
   a double -- a literal such as `100.0`, or `double()` -- and a division with
   `/`, which on integers drops the remainder (`divide(dec(a), dec(b), places)`
   is the exact one), and a call to `matches()`, whose pattern no step budget
@@ -408,7 +411,7 @@ Every member read is checked as its type. `@formancy/expressions` 0.5.0 to
 0.12.0 declared a variable only by its whole name, so each read of `row.amount` is
 spliced, by upstream's own `rewritePath`, into a read of `row_amount`, a
 variable declared as a decimal. From 0.13.0 a variable may be declared by
-member, which the 0.14.0 pinned carries and this package does not use yet. An exact value is used as what it is,
+member, which the 0.15.0 pinned carries and this package does not use yet. An exact value is used as what it is,
 `row.amount * dec("1.081")`, and `dec(row.amount)` is a type error. A member
 that may be null is checked as `dyn`, since CEL has no nullable scalars.
 

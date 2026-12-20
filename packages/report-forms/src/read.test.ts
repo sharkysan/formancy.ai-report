@@ -407,6 +407,19 @@ describe('a submission of every spec version', () => {
         { key: 'seen', type: 'datetime', precision: 6 },
       ],
     ],
+    // Spec 7 adds two rule kinds, a call a rule may make, a sourced list's
+    // `optionsReads` and a number's `grouping` and `decimals`, and no
+    // field type (formancy.ai 0269); formancy writes it for every new form
+    // from 0.15.0, whether a field uses any of it or not: a bridge that
+    // refused it would print no submission of a form authored since.
+    [
+      '7',
+      [
+        { key: 'site', type: 'text' },
+        { key: 'hours', type: 'number', grouping: true, decimals: 2 },
+        { key: 'canton', type: 'select', optionsSource: 'cantons', optionsReads: ['site'] },
+      ],
+    ],
   ])('reads a form at spec %s', (specVersion, fields) => {
     const form = formOf(fields, {}, specVersion)
     const report = reportOf({ header: answers(field('site', 'string', 'site')) })
@@ -497,11 +510,11 @@ describe('a submission of every spec version', () => {
 
   // A form of a version upstream's pinned validator does not read is
   // refused whole, naming that version and the ones it reads (0004): a
-  // field of spec 7 could be the one that hides a row.
+  // field of spec 8 could be the one that hides a row.
   test('refuses a spec the pinned validator does not read, naming both versions', () => {
-    const outcome = read(reportOf({ header: answers(field('site', 'string', 'site')) }), formOf([{ key: 'site', type: 'text' }], {}, '7'), { site: 'Bern' })
+    const outcome = read(reportOf({ header: answers(field('site', 'string', 'site')) }), formOf([{ key: 'site', type: 'text' }], {}, '8'), { site: 'Bern' })
     expect(refusals(outcome)).toEqual(['unsupported-spec-version /form/specVersion'])
-    if (!outcome.ok) expect(outcome.errors[0]?.message).toMatch(/"7".*"1", "2", "3", "4", "5", "6"\D/)
+    if (!outcome.ok) expect(outcome.errors[0]?.message).toMatch(/"8".*"1", "2", "3", "4", "5", "6", "7"\D/)
     // A version that is no string of digits may be anything a host stored, a name among it: said as what it is not.
     const named = read(reportOf({ header: answers(field('site', 'string', 'site')) }), formOf([{ key: 'site', type: 'text' }], {}, 'Erika Mustermann'), {})
     expect(refusals(named)).toEqual(['unsupported-spec-version /form/specVersion'])

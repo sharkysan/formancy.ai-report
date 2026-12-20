@@ -14,8 +14,8 @@
   installs are exempt from pnpm's minimum release age. Each is proved on
   fixtures, then on the real tree. `packages/report-forms/src/read.test.ts`
   proves that a form is read through the pinned `@formancy/spec`'s
-  validator ([0042](0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)): forms at spec 1 to 6 are read, one Formancy
-  Data generated at spec 3 among them, a spec 7 form is refused with both
+  validator ([0042](0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)): forms at spec 1 to 7 are read, one Formancy
+  Data generated at spec 3 among them, a spec 8 form is refused with both
   versions named, and a form the validator refuses is refused by its code.
 
   **Not mechanically enforced:**
@@ -216,6 +216,35 @@ into the report version 2 drafts, but for the version it names; and
 `review.test.ts` reviews a version that moves to spec 6 for them as one
 that prints. Each failed at 0.12.0, which refused the form. arc42 8.6's
 row for the form spec changed with it.
+
+**Added 2026-12-20: formancy 0.15.0, spec 7 read.** The repository pins
+formancy 0.15.0, whose validator reads spec versions 1 to 7, and the
+bridge reads what it reads, as above: a spec 7 form is read and a spec 8
+one refused, naming the versions 0.15.0 reads. formancy writes spec 7 for
+every new form from 0.15.0, whether a field uses what it adds or not, and
+every reader on 0.14.0 or earlier refuses it
+([formancy.ai 0269](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0269-spec-7-freezes-with-the-rule-kinds-properties-and-calls-it-gained.md)),
+so the bridge at 0.14.0 could print no submission of a form authored
+with it. Spec 7 adds two rule kinds, `suggest` and `offered` with its
+`option`, `optionsReads` on a sourced list, `grouping` and `decimals` on
+a number, and four calls a rule may make, and no field type, widget or
+layout kind; what each means for what the bridge reads is 0042's
+question, and none changes what an answer holds. 0.15.0's validator
+refuses each of them in a form that declares 6 or earlier, naming it,
+where 0.14.0's refused them as properties or kinds it did not know, and
+changes nothing else a form of spec 1 to 6 is held to, so every test of
+one here passed unchanged. `read.test.ts` reads a spec 7 form with a
+grouped number to places and a sourced list that reads another answer;
+`kinds.test.ts` reads a spec 7 version's answers; `generate.test.ts`
+drafts version 2 of the corpus's visit at spec 7, its numbers grouped and
+shown to places and a suggestion and an offered rule added, into the
+report version 2 drafts, but for the version it names; and
+`review.test.ts` reviews a version that moves to spec 7 to show a number
+to places and to suggest an answer as one that prints. Each failed on
+20 December 2026 with report-forms on formancy 0.14.0, which refused the
+form as `unsupported-spec-version`, and the refusal's case failed there
+because 0.14.0 names no version 7. arc42 8.6's row for the form spec
+changed with it.
 
 ## Alternatives considered
 

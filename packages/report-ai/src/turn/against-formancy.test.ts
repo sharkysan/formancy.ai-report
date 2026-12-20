@@ -22,7 +22,7 @@ import type { Relay, RelayAnswer, RelayTurn } from './relay.js'
 
 /**
  * Report's turn held to formancy's released one, `@formancy/builder-core`
- * at exactly 0.14.0, a devDependency of this suite alone (0083). Report
+ * at exactly 0.15.0, a devDependency of this suite alone (0083). Report
  * holds the turn in formancy's shapes until formancy releases one other
  * products may brief, and this is what says when the two stop agreeing:
  *
@@ -123,7 +123,7 @@ describe("Report's types are formancy's", () => {
   })
 })
 
-/** A form formancy 0.14.0's checks pass, so its run ends with it, as Report's run below does. */
+/** A form formancy 0.15.0's checks pass, so its run ends with it, as Report's run below does. */
 const FORM: FormSchema = {
   specVersion: '2',
   id: 'contact',
@@ -297,7 +297,7 @@ const TEXTS = [
 ]
 
 describe('where Report departs from formancy', () => {
-  // formancy 0.14.0 reads whatever its host resolves with as the model's
+  // formancy 0.15.0 reads whatever its host resolves with as the model's
   // text, and a host in plain JavaScript that resolves none rejects the
   // run from inside the reader; Report's turn ends such a turn unreachable
   // and resolves, as a run is promised to on every ending (0083). Held

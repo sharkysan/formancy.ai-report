@@ -72,7 +72,7 @@ npm install @formancy/report-signing
 To embed the editor in a React page, in a React application:
 
 ```sh guide=react
-npm install @formancy/report-core @formancy/report-builder-core @formancy/report-builder-react @formancy/themes@0.14.0
+npm install @formancy/report-core @formancy/report-builder-core @formancy/report-builder-react @formancy/themes@0.15.0
 ```
 
 To keep the draft on Report's server from that page (section 6), beside the
@@ -85,7 +85,7 @@ npm install @formancy/report-client
 To embed it in an Angular page, in an Angular application:
 
 ```sh guide=angular
-npm install @formancy/report-spec @formancy/report-core @formancy/report-builder-core @formancy/report-builder-angular @formancy/themes@0.14.0
+npm install @formancy/report-spec @formancy/report-core @formancy/report-builder-core @formancy/report-builder-angular @formancy/themes@0.15.0
 ```
 
 `@formancy/themes` is formancy's, under Apache-2.0, at the release the

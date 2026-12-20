@@ -30,6 +30,7 @@ import { diagnostic } from '../diagnostics/codes.js'
 import type { Diagnostic, DiagnosticCode, Where } from '../diagnostics/codes.js'
 import type { ExpressionSite } from '../diagnostics/parts.js'
 import { quote } from '../outcome.js'
+import { CALLS_OF_SPEC_VERSION } from './calls.js'
 import { invoiceRefusal, termBreak } from './e-invoice.js'
 import { inexactOperations, unboundedCalls } from './exactness.js'
 import type { InexactKind } from './exactness.js'
@@ -272,7 +273,7 @@ export function compileSite(site: ExpressionSite, held: Members, images: Images,
   const whole = wholeReads(site, paths, flat.source, names.names)
   if (whole.length > 0) return failed(whole)
   const variables: VariableDeclarations = Object.fromEntries(reads.map((read) => [read.variable, read.nullable ? 'dyn' : read.type]))
-  const compiled = compile(flat.source, { kind: site.kind, variables })
+  const compiled = compile(flat.source, { kind: site.kind, variables, specVersion: CALLS_OF_SPEC_VERSION })
   if (!compiled.ok) return failed([refused(site, compiled.error, flat.source, reads)])
   const exact = flat.source.length === site.cel.length
   const calls = unreproducibleCalls(flat.source, site.kind, variables)

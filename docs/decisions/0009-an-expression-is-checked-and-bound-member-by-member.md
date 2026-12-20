@@ -21,6 +21,8 @@
     that may be null as a condition. It also holds the positions.
   - `expressions/spans.test.ts` and `expressions/reproducible.test.ts` hold
     where a read is, and which calls are the clock's.
+  - `expressions/calls.test.ts` holds the calls a report's expression is
+    compiled with to the ones read at formancy 0.15.0 (Added 2026-12-20).
 
   On 15 October 2026 each rule below was reverted on its own, with one suite
   run per revert. Each revert failed at least one test, and each file was
@@ -273,6 +275,95 @@ probe and the exactness probes pass their tests unchanged. By this
 record's rule each workaround now goes; taking upstream's in its place
 would change what report-core says and where, so it is a change of its
 own.
+
+**Added 2026-12-20: a report's expression has the calls of spec 6.**
+`@formancy/expressions` 0.15.0, which the formancy 0.15.0 the repository
+now pins carries, adds the calls formancy's spec 7 gives a rule
+([formancy.ai 0269](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0269-spec-7-freezes-with-the-rule-kinds-properties-and-calls-it-gained.md)):
+`dec` of a double, with and without a count of digits, `round` with a
+rounding mode and `roundSignificant` with one and without
+([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md)),
+and `hasRole`, which asks who is filling a form in
+([formancy.ai 0261](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0261-a-rule-can-ask-who-is-filling-the-form-in.md)),
+which a `visible` and a `computed` expression may now call. It registers
+each for a caller whose `specVersion` is 7 or more, and every one for a
+caller that names none, which report-core was. Taken with the bump, a
+report would have changed what it accepts: `hasRole("reviewer")` and the
+roundings would have compiled, the first failing every render, whose
+capabilities name nobody, and `dec(double(params.copies))` would have
+been `expression-inexact` where it was `expression-type`. Every compile
+report-core makes, the site's and the probes', now names spec 6,
+`CALLS_OF_SPEC_VERSION` in `expressions/calls.ts`, by upstream's own
+`specVersion`, so each is refused as before, where it is written, as a
+call that does not exist. `diagnose.test.ts` holds the six refused so:
+it passed on 0.14.0 on 20 December 2026, and on 0.15.0 failed for all six
+with no version named, four compiling and the two of a double refused as
+`expression-inexact`, before it passed with spec 6. Taking any of them is
+a change of its own, which says what it means in a report: a rounding
+mode no rounding a report states says yet, a double that report-core
+refuses, and a role nothing a render is handed names.
+What did change, and costs: upstream's hints name calls a report's
+expression does not have, and report-core passes each on as upstream
+words it. The hint for a decimal mixed with an int now says `dec()`
+takes "in spec 7, a double", formancy's form version, which a report has
+none of. The hint for a call its kind does not allow, "Allowed here:
+…", is read from the kind's policy, `KIND_POLICIES`, whatever version an
+expression is compiled for, so for a condition and a value alike it now
+names `hasRole` and `roundSignificant`, beside the calls it named
+already that report-core refuses: `now`, `today` and `random`, `double`
+and `matches`. Both reach whoever reads a diagnostic: an author in
+either builder, and a model asked to fix one (0097), to which
+report-ai's `fixDescription` sends every hint as "The designer suggests:
+…", `FIX_CODES` offering a fix for `expression-type` and
+`expression-policy` both, so either hint may steer a model to a call
+report-core then refuses where it is written. Neither is rewritten or
+filtered here: a filter would be a second list of calls to keep in step
+with upstream's, and its words would no longer be upstream's.
+`diagnose.test.ts` holds both, the first by "in spec 7, a double" and the
+second by its list naming `hasRole` and `roundSignificant`, which
+0.14.0's did not: on 20 December 2026 the second's two cases, a
+condition and a value, failed with report-core on 0.14.0. A release that
+words either otherwise has this limitation read again.
+What was read: the diff of `packages/expressions/src` between formancy's
+`v0.14.0` and `v0.15.0` tags, every file of it, on 20 December 2026.
+Beside the calls, `ADDED_CALLS` and the version `parse` and `compile`
+now take, the hints, which kinds may call `hasRole`, and the roles a
+pass may be handed, which the runtime's `fixedCapabilities` hands none
+of, so its capabilities are frozen as before, without the key, these
+reach report-core or the runtime. `roundDecimal` now rounds through
+`roundAt`, which takes a mode and, for `roundSignificant`, places below
+zero; read, its default mode's rule is 0.14.0's, a remainder twice the
+divisor or more steps away from zero, and `roundDecimal` still refuses
+places below zero with `assertScale` before it calls `roundAt`, so that
+branch is reached from `roundSignificant` alone, which report-core
+compiles nowhere. The runtime reaches `roundDecimal` in
+`e-invoice-totals.ts` and through CEL's `round(decimal, int)`, and its
+`decimal.test.ts` holds it, *agrees with upstream roundDecimal half
+away from zero*, to a reference of its own on 2000 generated values,
+which passed on 0.15.0. `calledFunctions` now gives each call its
+`arguments`, the types the checker gave them, worked out on every
+compile: report-core reads no call list of upstream's, and
+`compile-report.test.ts`, which compiles and evaluates every site a
+report has, passed unchanged. `rescale` now refuses a scale past the
+ceiling before it builds the power of ten; no decimal reaches it, since
+every decimal's scale is held to the ceiling when it is made. A kind's
+sentence is read with its article, which reads "A visible" and "A
+computed" as before. `UNREPRODUCIBLE`, which upstream's `reproducible`
+check option reads and report-core does not ask for, now counts
+`hasRole` among the calls whose value is not a function of the values
+handed in; `calls` only gained `arguments`. Both suites, report-core's
+and the runtime's, passed with no test changed but the ones above.
+The next bump is held to this reading: `expressions/calls.test.ts` pins
+`ADDED_CALLS` as 0.15.0 has it, every call it names above spec 6, and
+the calls `KIND_POLICIES` lets a `visible` and a `computed` expression
+make, so that a release that adds a call, for spec 7 or for every
+version, or moves one, fails it until someone reads what the call means
+in a report and says so here. Watched on 20 December 2026: with
+report-core's `@formancy/expressions` set to 0.14.0 in its manifest and
+installed, both cases failed, `ADDED_CALLS` undefined and the
+`visible` kind's list without `hasRole` and `roundSignificant`; then
+the manifest and `pnpm-lock.yaml` were put back, byte for byte, and
+installed again.
 
 ## Alternatives considered
 

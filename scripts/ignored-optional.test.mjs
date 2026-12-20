@@ -8,7 +8,7 @@ import { parse } from 'yaml'
 /**
  * recheck's builds stay off this machine and every runner (0084).
  *
- * `@formancy/server-core` 0.14.0 is a devDependency of report-server-core's
+ * `@formancy/server-core` 0.15.0 is a devDependency of report-server-core's
  * against-formancy.test.ts alone, which reads its types and loads nothing of
  * it. It takes recheck, whose optional packages are a GraalVM executable for
  * each platform and a JAR, which no review here has read, so

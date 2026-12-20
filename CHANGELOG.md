@@ -10,6 +10,99 @@ later.
 
 ## Unreleased
 
+**Report takes formancy 0.15.0.** The upstream `@formancy/*` packages
+move from 0.14.0 to 0.15.0, exact, for what 0.14.0 was taken for:
+`@formancy/code-style` for the lint and format rules; `@formancy/spec`
+for report-spec's report hash, for report-forms, which reads a formancy
+form, and for report-ai's decline key; `@formancy/expressions` for
+report-core and report-runtime; `@formancy/themes` for the Studio, the
+pages and the getting-started guide's install lines; and, each a
+devDependency of one suite, `@formancy/builder-core` and
+`@formancy/server-core`, which the model's turn and the completer's port
+are held to. Report keeps to the newest formancy, and 0.15.0's builder
+writes spec 7 for every new form, which every reader on 0.14.0 or earlier
+refuses
+([formancy.ai 0269](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0269-spec-7-freezes-with-the-rule-kinds-properties-and-calls-it-gained.md)):
+pinned at 0.14.0, report-forms could print no submission of a form
+authored with it.
+
+- **A spec 7 form is read, drafted and reviewed**
+  ([0004](docs/decisions/0004-three-version-lines-each-refused-when-unknown.md),
+  [0042](docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)),
+  and spec 8 is the version refused. Spec 7 changes how a form shows a
+  field and when it fills one, and nothing an answer holds, so the
+  bridge's code did not change: a number's `grouping` and `decimals`
+  show the number and store it
+  ([formancy.ai 0254](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0254-a-number-field-shows-grouping-and-places-and-stores-the-number.md)),
+  and a report reads what is stored, so a value a computed rule writes
+  prints every place formancy kept, `1334.4945` where the form shows
+  `1'334.49`; a value a `suggest` rule filled in and the person kept is
+  stored as their answer and prints as one
+  ([formancy.ai 0249](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0249-a-field-can-suggest-a-value-until-somebody-answers-it.md));
+  a choice an `offered` rule withdrew after it was made prints by its
+  label
+  ([formancy.ai 0262](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0262-a-rule-can-withdraw-an-option-and-a-value-already-chosen-stays.md));
+  and a sourced list that reads other answers, `optionsReads`, is
+  labelled by the host's `labels` as before, which are told the source,
+  the value and the locale and none of those answers, so a source whose
+  values are unique only beside an answer it reads, room 101 in each
+  building, cannot be labelled right
+  ([formancy.ai 0252](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0252-a-list-from-a-source-can-be-told-the-answers-it-depends-on.md),
+  [0042](docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)).
+  A version that moves to spec 7 for any of it drafts the report its
+  earlier version drafts, but for the version it names, and one that
+  moves to show a number grouped and to places, to suggest an answer or
+  to tell a sourced list another answer reviews as one that prints.
+- **A report's expression has the calls it had**
+  ([0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)).
+  `@formancy/expressions` 0.15.0 adds the calls spec 7 gives a form's
+  rules, `hasRole()`, `dec()` of a double, `round()` with a rounding mode
+  and `roundSignificant()`
+  ([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md),
+  [0261](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0261-a-rule-can-ask-who-is-filling-the-form-in.md)),
+  for every caller that names no spec version, as report-core did. Taken
+  as they came, `hasRole("reviewer")` would have passed the editor and
+  failed every render, which names nobody. report-core now compiles every
+  expression with spec 6's calls, so each of the four is refused where it
+  is written, as a call that does not exist, as before; taking one is a
+  change of its own, and a release that adds a call fails report-core's
+  suite until someone has read it. Two of upstream's hints, which
+  report-core passes on as upstream words them, name calls it refuses:
+  the one for a decimal mixed with an int now says `dec()` takes "in
+  spec 7, a double", and the one for a call a condition or a value may
+  not make, "Allowed here: …", now lists `hasRole` and
+  `roundSignificant`. Both reach an author, and a model asked to fix the
+  problem
+  ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)),
+  which is sent every hint as the designer's suggestion:
+  either may be pointed at a call that is then refused.
+- **A report's hash is the one it was.** `schemaHash`, `canonicalize` and
+  `modelDataPaths` are 0.14.0's code in the built package, and the site
+  visit starter still names its form version by that hash; `diffSchemas`
+  now keys and names an `offered` rule by its option, a rule change the
+  review reads none of.
+- **The model's turn and the completer's port are formancy's as they
+  were** ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md),
+  [0084](docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)):
+  formancy's `answers.ts`, `relay.ts` and server-core's `model.ts` are
+  0.14.0's byte for byte, and both suites that hold Report's copies to
+  them passed against 0.15.0 unchanged.
+- **The lint and format rules are the ones they were.**
+  `@formancy/code-style` 0.15.0's module is 0.14.0's byte for byte, its
+  dependencies and peers the same, so nothing was reformatted.
+- **The Studio and the pages look as they did.** `room.css` is 0.14.0's
+  by SHA-256; `workbench.css` adds one rule, for the chip that names an
+  offered rule's option in formancy's logic panel, which no builder here
+  draws, and no variable. The README's pictures are not retaken.
+- **No floor moved.** None of the six packages declares a Node engine,
+  and their dependencies and peers are 0.14.0's but for the formancy
+  packages they pin each other at.
+- **formancy stays outside pnpm's minimum release age**: 0.15.0 was
+  published on 2026-12-18, past the age, and nothing is exempt.
+- **A host that installs `@formancy/report-data-provider` still gets a
+  second `@formancy/spec` and `@formancy/expressions`**, 0.13.0 through
+  Formancy Data 0.5.0, until Data releases against 0.15.0.
+
 **A problem report-core finds may be fixed by a model, asked from Fix
 beside it in either builder, and its steps are shown only where together
 they leave the problem gone and nothing new; the start page's absence of
