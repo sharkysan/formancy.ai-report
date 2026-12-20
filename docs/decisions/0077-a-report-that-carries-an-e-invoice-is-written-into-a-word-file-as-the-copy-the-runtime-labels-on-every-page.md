@@ -148,15 +148,16 @@
     and the operating system were not recorded.
   - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
     step 3), by the person who decides, by hand and by no gate. Asked to
-    open in Word the Word file of each starter that has one, both
-    e-invoice starters' copies among them, and to say what was seen, and
-    not shown the step's checklist, the person answered for all the files
-    at once, "word is ok". Which files were opened, from which build, in
-    which Word, its build and the operating system were not recorded, nor
-    whether a copy was looked at for what step 3 asks of it: the label of
-    a copy the first line at the top of every page, red and bold, page 1
-    included, and Word saying nothing of links or embedded content as it
-    opened the file.
+    open each starter's Word file in Word, both e-invoice starters'
+    copies among them, the person answered "word is ok". Asked then
+    which of step 3's points were looked at, in a question that listed
+    them for every starter's file, the person answered "All of those
+    points". Of this record's points, the question named these: each
+    copy's label red and bold atop every page, and no prompt about links
+    as Word opened the file. It did not name page 1 among those pages,
+    nor ask whether Word says anything of embedded content, which step 3
+    lists too. Which Word, its build and the operating system were not
+    recorded, nor from which build the files came.
 
 ## Context
 
@@ -356,10 +357,12 @@ What it costs:
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, against the list it came with, and both e-invoice
   starters' copies again, with every starter's file, on 22 November
-  2026; and on 20 December 2026, for 0.4.0, the person asked to open
-  every starter's file answered for all of them at once, recording
-  neither the files nor what was looked at. What Word prints of a copy
-  -- its header on every page, the label as its first line, the body
+  2026; and for 0.4.0, on 20 December 2026, with every starter's file,
+  the person answering that every point the question listed was looked
+  at -- the label red and bold atop every page, and no prompt about
+  links -- which did not name page 1 or ask of embedded content, nor was
+  it recorded in which Word or from which build. What Word prints of a
+  copy -- its header on every page, the label as its first line, the body
   under it, a slip's page's label -- rests on those looks, and no test
   holds it; see *Verified by*.
 

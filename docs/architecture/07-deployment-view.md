@@ -272,8 +272,9 @@ of its copy, opened in Word once, by hand, the same day
 Every starter's Word file was opened in Word again, by hand, on
 22 November 2026, for 0.3.0 (`RELEASING.md`, step 3); for 0.4.0, on
 20 December 2026, the person asked to open each starter's Word file
-answered for all of them in one answer, without the step's checklist,
-which files, which Word and what was looked at not recorded.
+answered for all of them in one answer and, asked which of step 3's
+points were looked at, answered every one the question listed; which
+Word, and from which build the files came, were not recorded.
 
 Every file the Worker serves carries the headers `scripts/demo-headers.mjs`
 states for the demo's address, written by the deploy as one `_headers` rule:
