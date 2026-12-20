@@ -127,6 +127,10 @@ describe("the EPC's examples", () => {
     const written = block(invoice(v1), data({ amount: '12.30' })).payload
     expect(written).toBe('BCD\n001\n1\nSCT\nBHBLDEHHXXX\nFranz Mustermänn\nDE71110220330123456789\nEUR12.3\nGDDS\nRF18539007547034')
     expect([[...written].length, utf8Bytes(written)]).toEqual([95, 96])
+    // What a plain QR code may not open with is held to what this writer writes (0099): a header that stopped finding it, of
+    // version 001 with a BIC or 002 without, would let a plain QR code print this very payload past the EPC's rules.
+    expect(spec.paymentHeader(written)).toBe('BCD')
+    expect(spec.paymentHeader(payload({ beneficiary: text(MAX.name), iban: text(MAX.iban) }, {}))).toBe('BCD')
   })
 
   // The same example, every text read from data: the same rules applied

@@ -125,7 +125,7 @@ payment's payload, an EPC QR code's or a Swiss QR Code's, by report-spec's
 `paymentHeader` (`payment-in-qr-code`), naming the code and never the
 value: a banking app would pay from it, held to none of the rules the
 EPC QR code and the QR-bill are
-([0099](../../docs/decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)). A
+([0099](../../docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)). A
 final render refuses data the provider calls incomplete. A **preview**
 prints what it has, encodes a QR code as its content resolves, warns once
 for each field it lacks, labels every page as a preview of incomplete

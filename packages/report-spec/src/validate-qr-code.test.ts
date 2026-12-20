@@ -187,18 +187,20 @@ describe('a QR code’s content and a payment’s payload (0099)', () => {
     expect(refusals(content(text('SPC'), { kind: 'parameter', parameter: 'region' }))).toEqual([])
   })
 
-  // A text that only looks like one -- a reference, the tag after white
-  // space, another scheme's -- pays nobody by either standard, and was a
-  // template before this rule; it still is.
-  test('takes what neither standard writes, and other schemes’ codes', () => {
-    for (const words of [
-      'BCD-2026-0042',
-      ' BCD\n002',
-      'bcd\n002',
-      'SPC',
-      'SPD*1.0*ACC:CZ5855000000001265098001*AM:480.50*CC:CZK',
-      'https://formancy.ai/report/',
-    ])
+  // A reader may trim its lines, compare without case and end a line at
+  // a carriage return alone, and no banking app was tried: the tag after
+  // white space, in lower case or ended so is refused as well, failing
+  // closed.
+  test('is refused where its written words open so as a lenient reader takes them', () => {
+    for (const words of [' BCD\n002', '\uFEFFbcd\r002', 'Spc \r\n0200', 'BCD\u2028002'])
+      expect(refusals(content(text(words))), JSON.stringify(words)).toEqual([`payment-in-qr-code ${CODE}/content`])
+  })
+
+  // A text that only looks like one -- a reference, the tag with no line
+  // end after it, another scheme's -- pays nobody by either standard, and
+  // was a template before this rule; it still is.
+  test('takes a tag that is no element of its own, and other schemes’ codes', () => {
+    for (const words of ['BCD-2026-0042', 'SPC 0200', 'SPC', 'SPD*1.0*ACC:CZ5855000000001265098001*AM:480.50*CC:CZK', 'https://formancy.ai/report/'])
       expect(refusals(content(text(words))), JSON.stringify(words)).toEqual([])
   })
 

@@ -4,12 +4,14 @@ import {
   epcCaptionBreak,
   epcModule,
   QR_MIN_MODULE,
+  QR_QUIET_ZONE,
   qrSymbol,
   type Block,
   type EpcQrCode,
   type QrCode,
   type ResolvedDocument,
 } from '@formancy/report-runtime'
+import { encode } from 'uqr'
 import { describe, expect, test } from 'vitest'
 import { checkDocument } from './check.js'
 import { CODE_RESOLUTION, codePng, MAX_CODE_SIDE, modulePixels } from './code-png.js'
@@ -314,19 +316,19 @@ describe('how a QR code is drawn in a Word file', () => {
 
 describe('an EPC QR code in a Word file', () => {
   // Without a caption the EPC gives no size and no frame, and the code is
-  // a QR code of its payload at level M: the picture a QR code of its
-  // version is, as many pixels a side and a module as wide in the same
-  // extent. A plain QR code may not hold the payload itself (0099), so the
-  // one beside it holds the example with its tag in lower case, which no
-  // banking app pays: as many bytes, so the same version. The EPC's own
-  // example says version 6.
-  test('without a caption is the picture a QR code of its version at level M is', async () => {
-    const [plain, same] = [documentOf([epc(V1, 85.04)]), documentOf([qr(`bcd${V1.slice(3)}`, 85.04, 'M')])]
-    const [code, other] = [await onlyCode(plain), await onlyCode(same)]
+  // a QR code of its payload at level M: the very picture a `qrCode` is,
+  // byte for byte -- the symbol uqr encodes of it at level M, as
+  // `qrSymbol` encodes a `qrCode`'s text, made a picture by the one
+  // `codePng` at the pixels a module its square gives. A plain QR code may
+  // not hold the payload itself (0099), so the plain path is held here by
+  // its encoder's matrix. The EPC's own example says version 6.
+  test('without a caption is the picture a QR code of its payload at level M is', async () => {
+    const plain = documentOf([epc(V1, 85.04)])
+    const code = await onlyCode(plain)
     expect(code.read).toMatchObject({ text: V1, bytes: utf8(V1), ecLevel: 'M', version: 6 })
-    expect(other.read).toMatchObject({ ecLevel: 'M', version: 6 })
-    const drawn = ({ picture, side, resolution, module }: DocxCode) => ({ width: picture.width, height: picture.height, side, resolution, module })
-    expect(drawn(code)).toEqual(drawn(other))
+    const symbol = { modules: encode(V1, { ecc: 'M', border: 0, boostEcc: false }).data }
+    const across = symbol.modules.length + 2 * QR_QUIET_ZONE
+    expect(code.picture.part.bytes).toEqual(codePng(symbol, modulePixels(85.04 / across, across)))
     expect(await problems(plain)).toEqual([])
   })
 

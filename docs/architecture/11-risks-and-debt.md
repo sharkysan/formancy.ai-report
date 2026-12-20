@@ -1077,18 +1077,20 @@ by one command, `setPaymentAccount`, which a proposal could name as well
 
 A QR code prints what its content says. The two payment codes this
 format writes are refused there: content that opens with `BCD`, an EPC
-QR code's payload, or `SPC`, a Swiss QR Code's, each ended by a line
-feed or a carriage return and a line feed as its standard ends an
-element, is refused as `payment-in-qr-code` where it is written, where
+QR code's payload, or `SPC`, a Swiss QR Code's -- read past white space
+and what prints as nothing, in any case, and ended by any line end Java's
+`readLine`, Kotlin's `lines()`, Swift's `isNewline` or Python's
+`splitlines` takes, failing closed -- is refused as `payment-in-qr-code`
+where it is written, where
 the data resolves it and by `qrSymbol` in both engines, so they print
 only from the EPC QR code and the QR-bill, which hold them to the EPC's
 rules (0025) and SIX's (0022)
-([0099](../decisions/0099-a-plain-qr-code-refuses-a-payments-payload-by-the-header-each-payment-codes-readers-read.md)).
+([0099](../decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).
 What is left: other schemes pay from other tags or none, a bank's
-payment link among them, and a lenient reader may pay from the tag
-written otherwise than either standard writes it, after white space or
-ended by another line terminator, which 0099 takes. No list of them is
-complete, so report-core's `reachChanges` treats every QR code as a
+payment link among them, and no banking app was tried, so whether one
+pays from a tag read further than 0099 reads it -- after a character
+that prints, or ended by what none of those readers ends a line at -- is
+not known. No list of them is complete, so report-core's `reachChanges` treats every QR code as a
 payment: a model's proposed change puts none in, takes none away,
 changes none's content and moves none where it prints otherwise, a
 link's among them, and its request sends no QR code's content; a
