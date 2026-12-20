@@ -141,10 +141,12 @@ describe('the outline', () => {
     ])
   })
 
-  // A place's row follows its mark and its role as they change, and says
-  // both alone where its caption prints nothing: a row that kept a mark
-  // the place no longer has would name a place the report does not hold.
-  test('labels a signing place again as its mark and its role change, and by them alone with no caption', () => {
+  // A place's row follows its mark and its role as they change: a row
+  // that kept a mark the place no longer has would name a place the
+  // report does not hold. Its caption always prints words (0100), so the
+  // row always names them: a caption emptied is refused, and the row
+  // keeps the place's words.
+  test('labels a signing place again as its mark and its role change, and by its words while its caption is refused emptied', () => {
     const { editor } = editorOver(richReport())
     const label = (id: string): string | undefined =>
       editor
@@ -155,10 +157,10 @@ describe('the outline', () => {
     ok(editor.dispatch({ type: 'setProperty', key: '/mark', value: 'date' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/signer', value: 'owner' }))
     expect(label('customer-signs')).toBe('Date (owner): Signed for [Customer]')
-    // A place inserted after it signs for its role, and emptied of its word is named by its mark and its role alone.
+    // A place inserted after it signs for its role, and its word, emptied, is refused and still names it.
     ok(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } }))
-    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: '' }))
-    expect(label('signing-place')).toBe('Signature (owner)')
+    expect(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: '' })).toMatchObject({ ok: false, code: 'refused' })
+    expect(label('signing-place')).toBe('Signature (owner): Unterschrift')
   })
 
   // A chart's row says which chart it is (0093): "Chart" twice, for a bar

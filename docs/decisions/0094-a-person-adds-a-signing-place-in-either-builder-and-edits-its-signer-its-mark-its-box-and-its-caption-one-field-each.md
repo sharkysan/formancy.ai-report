@@ -20,7 +20,11 @@
   [0061](0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)'s
   runs and
   [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md)'s
-  words, applied to a place.
+  words, applied to a place. Its emptied caption, a cost below, is
+  refused by [0100](0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md),
+  on its field in the validator's sentence, and the name by its mark and
+  its role alone, for a caption that printed nothing, removed, since it
+  names no place a session holds.
 - **Date:** 2026-12-12
 - **Deciders:** Daniel Bacher
 - **Verified by:** each case below was written before the build ran it
@@ -551,7 +555,11 @@ each accept one (0072, 0091). *Decided at the build* (9).
   take a caption of one empty literal run, so its rule prints with
   nothing under it; the field does not refuse what the format takes.
   Whether the format should refuse it is report-spec's to decide, not
-  this record's.
+  this record's. [0100](0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)
+  decides it: a caption of literal runs that prints nothing but white
+  space is refused where it is written, so the field says so in the
+  validator's sentence, and one its values leave so where a final render
+  reads it.
 - **A caption can hold what a service reads.** A caption typed with two
   opening braces together is a document 0091's writer refuses as
   `placeholder`; the builder does not say so, since the format takes it

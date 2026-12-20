@@ -3304,7 +3304,7 @@
       ]
     },
     "0071": {
-      "reviewed": "sha256:c2675873ac90a9ce4e25b9741c23069d790bed4ede6b9201095f746c7dfad5e4",
+      "reviewed": "sha256:96a0d2f4fe69ab81ca6a785514a86232b319dba956cb4d9f92119d5f63cccfce",
       "limitations": [
         {
           "area": "format",
@@ -4373,7 +4373,7 @@
       ]
     },
     "0094": {
-      "reviewed": "sha256:08b958c4a2d00e5673477830e12ae703cb3be0e2e210987e41f23b455acd6c14",
+      "reviewed": "sha256:0f372570834e206ea9b732e93b909040ee39dfbde5eede4f6f98363466fc283c",
       "limitations": [
         {
           "area": "builders",
@@ -4397,7 +4397,7 @@
         },
         {
           "area": "builders",
-          "says": "A caption emptied prints its rule with nothing under it, and one holding two opening braces together is refused by the self-hosted service's writer as `placeholder`; neither builder says either, since the format takes both."
+          "says": "A caption holding two opening braces together is refused by the self-hosted service's writer as `placeholder`; neither builder says so, since the format takes it. A caption emptied, which printed its rule with nothing under it, is refused on its field since 0100."
         },
         {
           "area": "builders",
@@ -4676,6 +4676,36 @@
           "area": "format",
           "says": "Only the two codes this format writes are refused in a plain QR code, read as Java's, Kotlin's, Swift's and Python's line readers might take them: another scheme's payment, a bank's payment link, and BCD or SPC after a character that prints or ended by what none of those readers ends a line at still print, and no banking app was tried, so whether one pays from them is not known. Any text whose first line is the word BCD or SPC alone, in any case and with blanks around it, is refused whatever follows it, a payload or not: a note headed SPC for statistical process control, or a site's or a branch's code BCD over its name, is refused, and is written with the word on one line with what follows it, or after something that prints.",
           "heldBy": "packages/report-spec/src/payment-header.test.ts"
+        }
+      ]
+    },
+    "0100": {
+      "reviewed": "sha256:d9baedf6dcdc969dc2230dc315a4f2e58e8b10541eeefe1fc9e83c2cc17e44a9",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "A report whose signing place's caption is an empty run, or literal runs of white space alone, was valid and printed its rule with nothing under it, and is refused as blank-caption since 0100: a session does not open it and Report's server does not save it until the caption says who signs.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "A final render whose fields and parameters leave a place's caption white space alone is refused as blank-caption where it printed; a preview prints the place's rule with nothing under it.",
+          "heldBy": "packages/report-runtime/src/lower-signing-place.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A document a host makes by hand with a signing place that names its signer with a caption of white space alone is refused by the PDF renderer as unsupported, where it was drawn.",
+          "heldBy": "packages/report-render-pdf/src/signing-places.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A person who clears a caption's field before typing new words sees the validator's refusal on it until a character other than white space is typed, the place keeping its caption until then.",
+          "heldBy": "packages/report-builder-core/src/signing-place-fields.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "Only white space is no words: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
         }
       ]
     },

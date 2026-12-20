@@ -117,6 +117,12 @@ export type { BaselineShift, SigningMark } from '@formancy/report-spec'
  */
 export { isFieldKey } from '@formancy/report-spec'
 /**
+ * report-spec's rule of a caption that says nothing, handed on so that an
+ * engine holds a place that names its signer to the rule the validator
+ * and a final render hold its caption to (0100), never to a copy.
+ */
+export { blankCaption } from '@formancy/report-spec'
+/**
  * What report-spec decides of a QR-bill that an engine needs to draw its
  * slip, handed on so that an engine, which depends on the runtime alone,
  * reads the one decision rather than making its own: the slip's size and

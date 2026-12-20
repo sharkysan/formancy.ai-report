@@ -1,4 +1,5 @@
 import {
+  blankCaption,
   epcSymbol,
   isFieldKey,
   qrSymbol,
@@ -287,9 +288,10 @@ function checkRectangle(rectangle: Rectangle, at: string, place: Place, walk: Wa
  * it stands: its box no wider than its place -- a column's among it -- and,
  * with its rule and its caption, no taller than the body, which the body
  * pass measures where its caption wraps. Its caption's runs are a
- * caption's, text alone, set on the line; its signer and its mark go to a
- * host as they are. A document put together otherwise than the runtime
- * resolves one is refused for each, naming the place.
+ * caption's, text alone, set on the line, and more than white space where
+ * it names its signer; its signer and its mark go to a host as they are.
+ * A document put together otherwise than the runtime resolves one is
+ * refused for each, naming the place.
  */
 function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk: Walk): void {
   const { id } = signing
@@ -310,6 +312,9 @@ function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk
     if (run.baseline !== undefined) throw refused('sets a run of its caption below or above the line, which a paragraph alone prints')
     checkText(run.text, runFace(signing.style, run), walk, `the caption of the signing place ${id}`, id)
   }
+  // A place that names its signer is a final render's, sent to be signed: with a caption of white space alone nobody reads who signs (0100).
+  if (signer !== undefined && blankCaption(signing.caption.map((run) => ('text' in run ? run.text : '')).join('')))
+    throw refused('names its signer and its caption is white space alone, so nothing under its rule says who signs or dates there')
   if (signing.width > place.width)
     throw new RenderRefusal('content-too-large', `the signing place ${id} is ${signing.width} pt wide; it stands ${place.width.toFixed(2)} pt wide`, id)
   // A host keys each place by its id: a second place of one id would be a tab it cannot tell from the first.

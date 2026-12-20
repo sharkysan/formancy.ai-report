@@ -231,6 +231,19 @@ describe('what a render with places is', () => {
     TIMEOUT,
   )
 
+  // A preview's caption may be white space alone where its values are not yet read (0100): it names no signer, nobody signs it, and
+  // its rule is drawn with nothing under it, as the runtime resolves it. A final render's place, which names its signer, is refused
+  // so (above).
+  test(
+    'a preview draws a place whose caption is white space alone, its rule and nothing under it',
+    async () => {
+      const { signer: _none, ...preview } = place('tenant-signs', 'tenant', ' ')
+      const { places } = await landed(documentOf('previewed', [paragraph('Signed in Zürich'), preview]))
+      expect(places).toEqual([])
+    },
+    TIMEOUT,
+  )
+
   // A report without a place reports none, and is the PDF it always was.
   test(
     'a document without a place reports none',
@@ -309,6 +322,7 @@ describe('a place that cannot be drawn whole is refused, never clipped', () => {
         [{ caption: [{ field: 'pageNumber' }] as unknown as SigningPlace['caption'] }, /prints a page field in its caption/],
         [{ caption: [{ text: 'Signed', baseline: 'superscript' }] }, /below or above the line/],
         [{ caption: [] }, /has no caption/],
+        [{ caption: [{ text: ' ' }, { text: ' ' }] }, /names its signer and its caption is white space alone/],
       ]
       for (const [more, message] of malformed) {
         const refused = await refusal(documentOf('malformed', [place('tenant-signs', 'tenant', 'Tenant', more)]))

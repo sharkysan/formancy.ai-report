@@ -212,6 +212,32 @@ describe('a signing place refused', () => {
     expect(place()).toEqual(before)
     expect(session.revision()).toBe(0)
   })
+
+  // A caption emptied, or typed as spaces, prints the rule with nothing
+  // under it, which says nobody who signs (0100): refused on its field in
+  // the validator's words, the typed text kept there and the place
+  // unchanged; words typed over it are taken. The palette's word, which a
+  // new place starts with in every language, is words.
+  test('a caption emptied or typed as spaces, on its field, the palette’s word taken in every language', () => {
+    const { editor, session, place } = insertedPlace()
+    const before = place()
+    for (const value of ['', '   ']) {
+      expect(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value }), JSON.stringify(value)).toMatchObject({ ok: false, code: 'refused' })
+      expect(field(editor.state(), 'Caption')).toMatchObject({
+        value,
+        error: validatorSays(session.document(), 'signing-place', { caption: [{ kind: 'text', text: value }] }, 'caption'),
+      })
+      expect(place()).toEqual(before)
+    }
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: 'Tenant' }))
+    expect(place().caption).toEqual([{ kind: 'text', text: 'Tenant' }])
+    for (const locale of ['en', 'de-CH', 'fr-CH'] as const) {
+      const fresh = insertedPlace(locale)
+      expect(validateReport(fresh.session.document()).valid, locale).toBe(true)
+      ok(fresh.editor.dispatch({ type: 'setProperty', key: '/mark', value: 'date' }))
+      expect(validateReport(fresh.session.document()).valid, `${locale}, a date`).toBe(true)
+    }
+  })
 })
 
 describe('a signing place’s words in a language the report declares', () => {

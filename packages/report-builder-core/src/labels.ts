@@ -102,11 +102,9 @@ export function componentLabel(component: Component, report: ReportDefinition, t
       return t('label.kindDetail', { kind: t(`chart.${component.chart}`), detail })
     }
     // A signing place by what it is for, whose it is, and the words under it, which say who signs (0071, 0094).
-    case 'signingPlace': {
-      const mark = t(MARK_WORDS[component.mark])
-      const caption = printedText(component.caption, report, t)
-      return t(caption === '' ? 'label.signingPlaceBare' : 'label.signingPlace', { mark, signer: component.signer, caption })
-    }
+    // report-spec refuses a caption of nothing but white space (0100), and a value reads as its name, so there is always a caption.
+    case 'signingPlace':
+      return t('label.signingPlace', { mark: t(MARK_WORDS[component.mark]), signer: component.signer, caption: printedText(component.caption, report, t) })
     default:
       return kind
   }

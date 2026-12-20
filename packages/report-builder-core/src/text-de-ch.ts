@@ -62,7 +62,6 @@ export const DE_CH: Catalogue = {
   'outline.duplicate': '{label} ({id})',
   'label.kindDetail': '{kind}: {detail}',
   'label.signingPlace': '{mark} ({signer}): {caption}',
-  'label.signingPlaceBare': '{mark} ({signer})',
   'label.expression': '[Ausdruck]',
   'label.pageNumber': '[Seite]',
   'label.pageCount': '[Seiten]',

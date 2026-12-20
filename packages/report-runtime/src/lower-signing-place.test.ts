@@ -85,4 +85,41 @@ describe('a signing place (0071)', () => {
     expect(body(lease(place({ style: 'small' })))[0]).toMatchObject({ kind: 'signingPlace', style: { size: 8, italic: true } })
     expect(body(lease(place({ visibleWhen: { cel: 'params.town == "Bern"' } })))).toEqual([])
   })
+
+  // A caption that reads a value says who signs once it is read (0100): a
+  // final render whose values leave it white space alone would send a
+  // place a signer cannot tell from another, and is refused at the
+  // caption, naming the place and never a value. A preview, which nobody
+  // signs and whose place names no signer, prints its rule with nothing
+  // under it, as it prints a value it lacks as nothing.
+  test('is refused in a final render whose values leave its caption white space alone, and drawn so in a preview', () => {
+    const read = place({
+      caption: [
+        { kind: 'field', field: { dataset: 'header', field: 'tenant' } },
+        { kind: 'text', text: ' ' },
+        { kind: 'parameter', parameter: 'town' },
+      ],
+    })
+    const blank: ReportData = { ...DATA, header: { tenant: '  ' } }
+    const outcome = resolveReport(lease(read), blank, { ...FINAL, parameters: { town: '' } })
+    expect(outcome.ok ? [] : outcome.errors).toEqual([
+      {
+        stage: 'resolve',
+        code: 'blank-caption',
+        path: '/regions/summary/0/caption',
+        message:
+          'component tenant-signs: its caption prints nothing but white space once its values are read, so nothing under its rule says who signs or dates there',
+        componentId: 'tenant-signs',
+      },
+    ])
+    const previewed = resolveReport(lease(read), blank, { ...PREVIEW, parameters: { town: '' } })
+    const preview = previewed.ok ? previewed.document.body[0] : previewed.errors
+    expect(preview).toMatchObject({ kind: 'signingPlace', id: 'tenant-signs', caption: [{ text: '  ' }, { text: ' ' }, { text: '' }] })
+    expect(preview).not.toHaveProperty('signer')
+    // A value that prints a word is a caption that says who signs.
+    expect(body(lease(read), { ...FINAL, parameters: { town: 'Bern' } })[0]).toMatchObject({
+      signer: 'tenant',
+      caption: [{ text: 'Anna Muster' }, { text: ' ' }, { text: 'Bern' }],
+    })
+  })
 })

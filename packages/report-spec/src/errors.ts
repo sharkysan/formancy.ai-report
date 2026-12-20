@@ -157,6 +157,12 @@ export const REPORT_ERROR_CODES = [
   'misplaced-signing-place',
   /** A signing place in a report that carries an e-invoice, which none of its parties signs (0071). */
   'signing-place-in-e-invoice',
+  /**
+   * A signing place whose caption, written in literal runs alone, prints
+   * nothing but white space: its rule with nothing under it says nobody
+   * who signs or dates there (0100).
+   */
+  'blank-caption',
   'nesting-too-deep',
   /** Two components with one id, anywhere in the report. */
   'duplicate-component-id',

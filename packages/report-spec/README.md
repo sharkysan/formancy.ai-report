@@ -739,7 +739,13 @@ const place = {
   `MIN_SIGNING_PLACE` and within the printable area, as a rectangle's.
 - **Its caption** is literal text, fields and parameters, one run at
   least, none set below or above the line, translated as every word is: an
-  expression, an aggregate or a page number is `not-one-of`.
+  expression, an aggregate or a page number is `not-one-of`. Written in
+  literal runs alone, it prints more than white space, or it is
+  `blank-caption`: a rule with nothing under it says nobody who signs.
+  `blankCaption` is the rule, which the runtime asks of a final render's
+  caption once its values are read and the renderer of a place that names
+  its signer
+  ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
 - **Where it stands**: where it prints once, in the body, the report
   header and the summary, and in columns, sections and keep-together
   blocks there. In the page header, the page footer or page 1's own header
