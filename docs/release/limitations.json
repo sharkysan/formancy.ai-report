@@ -4637,7 +4637,7 @@
       ]
     },
     "0098": {
-      "reviewed": "sha256:6591abdf87a004307c176455fb39fe65a2439d516902dfc655bf2a3e2c6ca04b",
+      "reviewed": "sha256:5393da7b201b338b67a4353f1593f677ebb930ec31dbb559f97dface4485f0fe",
       "limitations": [
         {
           "area": "licence",
@@ -4645,7 +4645,7 @@
         },
         {
           "area": "licence",
-          "says": "The request for a licence is written by hand in the README and on the start page in German, French, Italian and English, and LICENSE.md's section 9 says more than they do -- that the price is to be set once the first design partners have established what the software is worth to them: a change to that section fails no check, and the French and Italian are their author's, reviewed by nobody else."
+          "says": "The request for a licence is written by hand in the README and on the start page in German, French, Italian and English, and LICENSE.md's section 9 says more than they do -- that the price is to be set once the first design partners have established what the software is worth to them: a change to that section fails no check, and only the German was approved by the owner: the English, French and Italian are translated to the same offer and reviewed by nobody else."
         },
         {
           "area": "release",

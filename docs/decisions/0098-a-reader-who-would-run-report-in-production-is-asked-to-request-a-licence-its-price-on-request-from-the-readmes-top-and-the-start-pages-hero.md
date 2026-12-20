@@ -2,9 +2,9 @@
 
 - **Status:** accepted, on the owner's decision of 20 December 2026 to
   sell the framework, "ich will ja das framwork verkaufen?": the call to
-  action is requesting a licence, price on request, in the English text
-  and a German one proposed to him, which he approved with "ja passt";
-  extends
+  action is requesting a licence, price on request, in texts proposed in
+  German, French, Italian and English, of which the owner approved the
+  German with "ja passt"; extends
   [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md),
   whose start page's hero gains a fourth action and whose licence
   section gains the request, under a heading of its own
@@ -67,18 +67,19 @@
   case of an address in code or in bold; no word for a link to nobody,
   its case; raw HTML tested for `mailto:` as written, the case of code
   and HTML, which writes it in entities; the walk reading no document,
-  the repository's; no link read at all, those and the README's; the README's top linking
-  `#request-licence`, the README's case; its request copying another
-  address by `cc`, that case and the repository's, naming the README;
+  the repository's; no link read at all, those and the README's; the
+  README's top linking `#request-licence`, the README's case; its
+  request copying another address by `cc`, that case and the
+  repository's, naming the README;
   and 0072's address written bare again, as it stood, the repository's,
   naming 0072.
 
   What holds nothing:
   - that each text says that production needs a licence, that its price
-    is on request and where to write, and nothing more, in English and
-    German as the owner approved them and in the French and Italian
-    written to match: review's, as every sentence outside a card is
-    (0056);
+    is on request and where to write, and nothing more, in German as
+    the owner approved it and in the English, French and Italian
+    translated to the same offer: review's, as every sentence outside a
+    card is (0056);
   - a mail link `marked`'s lexer reads otherwise than GitHub's renderer,
     and an address in a file that is neither Markdown nor a page;
   - whether a reader who writes is answered.
@@ -100,34 +101,37 @@ has evaluated and wants to run it. That reader met the address only
 near the foot of a page, in a footnote or a sentence on the licence,
 and nothing at the top said where to ask.
 
-On 20 December 2026 the owner first chose a design partnership, in his
-words "design partner, no price", and then, the same day, wrote "ich
+On 20 December 2026 the owner first chose a design partnership, in the
+owner's words "design partner, no price", and then, the same day, wrote "ich
 will ja das framwork verkaufen?": the framework is sold, and the call to
-action is requesting a licence, "Request a licence", with the offer
-
-> Running Formancy Report in production needs a licence. Price on
-> request: write to info@formancy.ai with what your application prints.
-
-The German was proposed to him, the action "Lizenz anfragen" and the
-offer
+action is requesting a licence. The texts were proposed to the owner, the
+action's label and the offer in German, French, Italian and English,
+all four in one table. Asked whether the German fitted as it stood, with
+the capital of "Schreiben" after the colon, as German writes a sentence
+that follows a colon, the owner answered "ja passt": the action "Lizenz
+anfragen" and the offer
 
 > Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf
 > Anfrage: Schreiben Sie an info@formancy.ai, was Ihre Anwendung drucken
 > soll.
 
-and he approved it with "ja passt", the capital of "Schreiben" after the
-colon included, as German writes a sentence that follows a colon.
-French and Italian, written to match, do not capitalise there, and
-nothing else is promised. The design partnership was replaced by this
-offer before it left its branch. `LICENSE.md` is not changed.
+The English, French and Italian are that proposal, translated to the
+same offer; in English, the action "Request a licence" and the offer
+
+> Running Formancy Report in production needs a licence. Price on
+> request: write to info@formancy.ai with what your application prints.
+
+French and Italian do not capitalise after the colon, and nothing else
+is promised. The design partnership was replaced by this offer before it
+left its branch. `LICENSE.md` is not changed.
 
 ## Decision
 
 **The README asks from its top.** Beside "Open the Studio", "Download
 the samples" and "Get started", a fourth link, "Request a licence",
 leads to a section of that name after *What it does*, which holds the
-approved English: "a licence" links the licence's table, and the
-address is a mail link to `info@formancy.ai`.
+English offer: "a licence" links the licence's table, and the address
+is a mail link to `info@formancy.ai`.
 
 **The start page asks from its hero.** A fourth action, quiet as the
 guide's and the source's are, so that the Studio stays the one action
@@ -141,9 +145,9 @@ and a mail link.
 - **The words.** The heading is the action's words, one string in each
   copy (`actions.request`): "Lizenz anfragen", "Demander une licence",
   "Richiedere una licenza" and "Request a licence". The offer is
-  `licence.offer`, the English and German the owner approved, and the
-  French and Italian to match: "Prix sur demande", "Prezzo su
-  richiesta".
+  `licence.offer`: the German the owner approved, and the English,
+  French and Italian translated to the same offer, "Price on request",
+  "Prix sur demande", "Prezzo su richiesta".
 - **What it does not say.** No price, no range, no date by which there
   will be one, no discount, no support level and no licence metric. What
   a licence costs, and what it is counted by, is the owner's to answer
@@ -166,8 +170,9 @@ address, so that the words a reader copies and the link a reader
 presses agree; a mail link that names nobody is said. Raw HTML that
 holds a link -- an `href`, an `action`, a `formaction` -- is refused
 rather than read, whatever it names: a browser decodes the entities in
-an attribute, so `&#109;ailto:` sends mail as `mailto:` does. A code span or a code block is shown
-and never linked, so an address there is none. So the README's request
+an attribute, so `&#109;ailto:` sends mail as `mailto:` does. A code
+span or a code block is shown and never linked, so an address there is
+none. So the README's request
 cannot send a reader elsewhere, as the pages' link check already holds
 every page's.
 
@@ -210,8 +215,11 @@ every page's.
   20 December 2026, against the 600 `scripts/source-size.test.mjs`
   allows: the next words added to the start page split it by the reason
   to change, the licence's words into a file of their own the likeliest.
-- **Translations nobody reviewed.** The French and Italian are their
-  author's, as the rest of the pages' are (0056).
+- **Only the German approved.** The owner saw all four languages in
+  one table, and the "ja passt" answered whether the German fitted: the
+  English, French and Italian are the proposal's, translated to the same
+  offer, and nobody else reviewed them, as the rest of the pages'
+  translations (0056).
 - **Another lexer than GitHub's.** `strayMail` reads a document as
   `marked` does, not as GitHub's renderer: a mail link the two read
   differently would pass unread. An address in a file that is neither
@@ -272,6 +280,6 @@ it sends to. The lexer the architecture's guard reads links by reads
 each of them.
 
 **The README's section generated from `LICENSE.md`,** as its licence
-sentence is. Lost: the request's words are those the owner approved,
-not the licence's, so a generator would hold a copy of them anyway. The
+sentence is. Lost: the request's words are the offer's, not the
+licence's, so a generator would hold a copy of them anyway. The
 address, which is the licence's, is checked instead.
