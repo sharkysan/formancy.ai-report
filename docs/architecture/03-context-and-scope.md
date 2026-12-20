@@ -105,7 +105,12 @@
   nothing checks that a template does either: the author places the code
   and its details, as the euro invoice does
   ([0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)).
-- **An AI.** None is a dependency. Commands as data are the groundwork for
-  reviewed proposals, not the workflow
-  ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md);
-  [`gates.json`](../release/gates.json), G6).
+- **An AI.** No model is a dependency: a builder asks the one the host
+  gives its editor, and the report server the completer its embedder
+  gives it ([0084](../decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)). What a model proposes is report-core's
+  commands as data
+  ([0008](../decisions/0008-edits-are-commands-and-a-refused-edit-changes-nothing.md)),
+  reviewed in either builder before any is applied
+  ([0086](../decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md), [0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
+  [0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)); what the release gate still lacks is in
+  [`gates.json`](../release/gates.json), G6.

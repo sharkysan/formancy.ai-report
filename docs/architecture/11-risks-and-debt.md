@@ -1062,8 +1062,8 @@ accounts, but a valid account of someone else's, typed or pasted, is taken
 and printed: nothing confirms a changed account. report-core's
 `reachChanges` names such a change wherever an edit makes it, for a
 model's proposed change to refuse and to say first; report-ai's proposal
-refuses it, its review is planned, not built, and a person's own edit is
-never refused by it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
+refuses it, both builders' review of a change says first each step it
+refused so, and a person's own edit is never refused by it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
 may edit whom a bill pays is the host's ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), §8.11).
 An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well

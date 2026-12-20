@@ -4,7 +4,8 @@
  * of its own. Every claim is one 0009 and 0010 make and the tests each card
  * names hold (`EVIDENCE`), and says no more than they show; the limits are
  * 0010's costs and 0027's, said plainly, the engine's locale data as 0024
- * says it of the samples, and running totals as an absence today. No amount
+ * says it of the samples, but for the narrow no-break space 0092 prints as
+ * a no-break space, and running totals as an absence today. No amount
  * of money: the totals themselves print in the starters' pictures, which the
  * section links, and a number here carries no currency (checks/wording.ts).
  * French and Italian write a decimal with a comma, as the EPC QR code
@@ -108,7 +109,7 @@ export const TOTALS_COPY: Readonly<Record<Language, TotalsCopy>> = {
         'Gerundete Zwischensummen ergeben zusammen nicht unbedingt die gerundete Summe: Jede wird einmal gerundet, aus ihrer eigenen exakten Summe.',
         'Ein Ausdruck dividiert nur mit einer Funktion, die die Nachkommastellen ihres Ergebnisses nennt; das Divisionszeichen und Gleitkommazahlen werden abgelehnt, wo sie stehen.',
         'Die Umsatzsteuer einer E-Rechnung wird je Kategorie berechnet und einmal gerundet, nie je Zeile: Ein ERP, das die Steuer jeder Zeile rundet, kann um bis zu einen halben Cent pro Zeile davon abweichen.',
-        'Wie eine Zahl geschrieben wird, mit welchen Trennzeichen und in welchen Gruppen, bestimmen die Locale-Daten der JavaScript-Engine: Zwei Engines können dieselbe Summe verschieden drucken.',
+        'Wie eine Zahl geschrieben wird, mit welchen Trennzeichen und in welchen Gruppen, bestimmen die Locale-Daten der JavaScript-Engine, nur ein schmales geschütztes Leerzeichen wird als geschütztes Leerzeichen gedruckt: Zwei Engines können dieselbe Summe verschieden drucken.',
         'Keine laufenden Summen: Keine Zwischensumme wird von einer Seite auf die nächste übertragen.',
       ],
     },
@@ -151,7 +152,7 @@ export const TOTALS_COPY: Readonly<Record<Language, TotalsCopy>> = {
         'Les sous-totaux arrondis, additionnés, ne donnent pas forcément le total arrondi : chacun est arrondi une seule fois, à partir de sa propre somme exacte.',
         "Une expression ne divise qu'au moyen d'une fonction qui indique les décimales que garde son résultat ; le signe de division et les nombres à virgule flottante sont refusés là où ils sont écrits.",
         "La TVA d'une facture électronique est calculée par catégorie et arrondie une seule fois, jamais par ligne : un ERP qui arrondit la TVA de chaque ligne peut s'en écarter d'un demi-centime au plus par ligne.",
-        "La façon d'écrire un nombre, ses séparateurs et ses groupes de chiffres, relève des données régionales du moteur JavaScript : deux moteurs peuvent imprimer le même total différemment.",
+        "La façon d'écrire un nombre, ses séparateurs et ses groupes de chiffres, relève des données régionales du moteur JavaScript, seule une espace fine insécable étant imprimée comme une espace insécable : deux moteurs peuvent imprimer le même total différemment.",
         "Pas de totaux cumulés : aucun sous-total n'est reporté d'une page à la suivante.",
       ],
     },
@@ -194,7 +195,7 @@ export const TOTALS_COPY: Readonly<Record<Language, TotalsCopy>> = {
         'I subtotali arrotondati, sommati, non danno per forza il totale arrotondato: ciascuno è arrotondato una sola volta, dalla propria somma esatta.',
         "Un'espressione divide solo con una funzione che indica i decimali che il suo risultato conserva; il segno di divisione e i numeri in virgola mobile vengono rifiutati dove sono scritti.",
         "L'IVA di una fattura elettronica è calcolata per categoria e arrotondata una sola volta, mai per riga: un ERP che arrotonda l'IVA di ogni riga può scostarsene fino a mezzo centesimo per riga.",
-        'Il modo di scrivere un numero, i suoi separatori e il raggruppamento delle cifre, dipende dai dati locali del motore JavaScript: due motori possono stampare lo stesso totale in modo diverso.',
+        'Il modo di scrivere un numero, i suoi separatori e il raggruppamento delle cifre, dipende dai dati locali del motore JavaScript, solo uno spazio unificatore stretto viene stampato come spazio unificatore: due motori possono stampare lo stesso totale in modo diverso.',
         'Nessun totale progressivo: nessun subtotale viene riportato da una pagina alla successiva.',
       ],
     },
@@ -237,7 +238,7 @@ export const TOTALS_COPY: Readonly<Record<Language, TotalsCopy>> = {
         'Rounded subtotals need not add up to the rounded total: each is rounded once, from its own exact sum.',
         'An expression divides only through a function that names the places its result keeps; the division sign and floating-point numbers are refused where they are written.',
         "An e-invoice's VAT is computed per category and rounded once, never per line: an ERP that rounds each line's VAT may differ from it by up to half a cent a line.",
-        "How a number is written, its separators and its grouping, comes from the JavaScript engine's locale data: two engines may print the same total differently.",
+        "How a number is written, its separators and its grouping, comes from the JavaScript engine's locale data, but a narrow no-break space prints as a no-break space: two engines may print the same total differently.",
         'No running totals: no subtotal is carried from one page to the next.',
       ],
     },

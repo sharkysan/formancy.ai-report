@@ -34,9 +34,10 @@ What you can do now that you could not with 0.3.0:
   whom a signature is asked of is never offered; both builders show each
   step for a person to accept, and the Studio's Preview prints the report
   the accepted steps would leave, with the report as it is one press
-  away. Fix, beside a problem a layout command can mend, asks for its fix as
-  such a change, shown only where its steps leave the problem gone and
-  nothing new
+  away. Fix, offered beside a problem whose place a change's request
+  shows and that a layout command can mend, asks for its fix as such a
+  change, shown only where its steps leave the problem gone and nothing
+  new
   ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
   [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 - **Ask that model through your own server, or carry its turn by hand.**
@@ -83,16 +84,20 @@ What you can do now that you could not with 0.3.0:
   [0073](docs/decisions/0073-a-flats-handover-is-a-starter-generated-from-a-formancy-form-and-finished-by-commands-its-defects-by-room-its-photos-its-signature-and-a-place-for-the-owner-to-sign.md)).
 - **Print an amount of a thousand or more in French.** The renderer
   refused one, since French groups its thousands with a narrow no-break
-  space that Roboto does not draw; every such space a formatted value
-  holds now prints as a no-break space, in every locale
+  space that Roboto does not draw; every narrow no-break space Intl
+  writes into a formatted number, amount, percentage or date now prints
+  as a no-break space, in every locale. One your data or the report's
+  own words hold is not changed, and is still refused in a face that
+  does not draw it, as Roboto does not
   ([0092](docs/decisions/0092-every-narrow-no-break-space-intl-writes-into-a-formatted-value-prints-as-a-no-break-space.md)).
 - **When you upgrade.** The upstream `@formancy/*` packages move from
   0.12.0 to exactly 0.15.0, so a form authored with formancy 0.15.0's
-  builder, spec 7, is read. Formancy Data's client and token verifier move
-  to exactly 0.5.0: upgrade the Data server to 0.5.0 first, and declare
-  its client at exactly 0.5.0 in your application; the provider now
-  refuses a page of more lines than it asked for and a line read twice,
-  and the server a token that is not exactly its compact form. A
+  builder, spec 7, is read. If your application reads Formancy Data,
+  upgrade the Data server to 0.5.0 first, and declare Data's client at
+  exactly 0.5.0 in your application, as the provider does; the provider
+  now refuses a page of more lines than it asked for and a line read
+  twice. Report's server verifies a token with Data's verifier, now at
+  exactly 0.5.0, and refuses one that is not exactly its compact form. A
   QR-bill's or an EPC QR code's text whose written words alone pass its
   length, and a QR-bill's written text that begins or ends with white
   space other than a space, a no-break space, a tab or a line's ending,
@@ -100,14 +105,14 @@ What you can do now that you could not with 0.3.0:
   holds one does not open until it is changed; such white space around a
   value from your data is refused by the render, where it was dropped
   ([0096](docs/decisions/0096-a-payment-codes-text-that-reads-data-is-held-where-it-is-written-to-the-length-its-literal-runs-already-hold.md)).
-  A formatted value holds U+00A0 where it held U+202F. A chart's and a
-  signing place's box and outline row are named otherwise, "Bar chart:
-  Umsatz nach Sparte" and "Date (owner): Datum", so a test of yours that
-  finds one by its name changes with it. Either builder now installs
-  `@formancy/report-ai`, which brings nothing from npm that report-spec
-  did not. `@formancy/report-mcp` installs PDF.js with its optional native
-  canvas, which PDF.js asks for at `^1.0.10`, so an install may take a
-  later build of it than the one a review read here.
+  A formatted value holds U+00A0 where it held U+202F. A chart's box and
+  outline row are named otherwise, "Bar chart: Umsatz nach Sparte", so a
+  test of yours that finds one by its name changes with it. Either
+  builder now installs `@formancy/report-ai`, which brings nothing from
+  npm a builder did not already install. `@formancy/report-mcp` installs
+  PDF.js with its optional native canvas, which PDF.js asks for at
+  `^1.0.10`, so an install may take a later build of it than the one a
+  review read here.
 - **Also fixed:** a VAT rate is read in time linear in its length, where
   a run of zeros took time in its square (CodeQL alert 11); and the
   report server names a stored file with `/` on Windows too.
