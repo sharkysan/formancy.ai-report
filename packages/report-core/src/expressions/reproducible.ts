@@ -22,6 +22,7 @@
  */
 import { compile } from '@formancy/expressions'
 import type { ExpressionKind, SourceSpan, VariableDeclarations } from '@formancy/expressions'
+import { CALLS_OF_SPEC_VERSION } from './calls.js'
 
 /** The functions whose value is not a function of the report's data. */
 export const UNREPRODUCIBLE_FUNCTIONS = ['now', 'today', 'random'] as const
@@ -52,7 +53,7 @@ export function unreproducibleCalls(
   for (const name of UNREPRODUCIBLE_FUNCTIONS) {
     for (let at = source.indexOf(name); at !== -1; at = source.indexOf(name, at + 1)) {
       if (!whole(source, at, name)) continue
-      const probe = compile(`${source.slice(0, at)}_${source.slice(at + 1)}`, { kind, variables })
+      const probe = compile(`${source.slice(0, at)}_${source.slice(at + 1)}`, { kind, variables, specVersion: CALLS_OF_SPEC_VERSION })
       if (!probe.ok && probe.error.code === UNKNOWN_FUNCTION && probe.error.position?.start === at) found.push({ name, span: probe.error.position })
     }
   }

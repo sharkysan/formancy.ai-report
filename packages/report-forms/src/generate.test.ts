@@ -269,7 +269,43 @@ describe('generateReport is deterministic', () => {
     expect(six.report.provenance).toEqual({ kind: 'form', form: 'site-visit', formHash: schemaHash(atSpec6(SITE_VISIT_V2)) })
     expect(two.notes).toEqual(six.notes)
   })
+
+  // Spec 7 adds what a form shows and when it fills a field, and no field
+  // type (formancy.ai 0269): a number's grouping and places show an answer
+  // and store the number (0254), a suggestion fills a field until somebody
+  // answers it (0249), and an offered rule withdraws an option, here for
+  // whoever is no inspector (0261, 0262). None is a type, nor hides what a
+  // field holds: a draft that read the places as a scale would give the
+  // hours, which step by 0.05, one place, and refuse an answer typed with
+  // two, which formancy shows and stores whole; and one that read a
+  // suggestion as hiding its field would declare the required date of the
+  // visit nullable. So version 2 at spec 7 is the same report but for the
+  // version it names.
+  test('gives a version that shows its numbers to places and suggests and offers by rule at spec 7 the same report, naming that version', () => {
+    const two = generatedFrom(generate(SITE_VISIT_V2, VISIT))
+    const seven = generatedFrom(generate(atSpec7(SITE_VISIT_V2), VISIT))
+    expect({ ...two.report, provenance: seven.report.provenance }).toEqual(seven.report)
+    expect(seven.report.provenance).toEqual({ kind: 'form', form: 'site-visit', formHash: schemaHash(atSpec7(SITE_VISIT_V2)) })
+    expect(two.notes).toEqual(seven.notes)
+  })
 })
+
+/** `form` at spec 7, its findings' hours shown grouped to one place, though they step by 0.05, and their parts grouped, its visit's date suggested and its failure offered to an inspector alone (formancy.ai 0269). */
+function atSpec7(form: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  type Def = Readonly<Record<string, unknown>> & { readonly key: string; readonly fields?: readonly Def[] }
+  const DISPLAYS: Readonly<Record<string, Record<string, unknown>>> = { hours: { grouping: true, decimals: 1 }, parts: { grouping: true } }
+  const shown = (def: Def): Def => ({
+    ...def,
+    ...(Object.hasOwn(DISPLAYS, def.key) ? DISPLAYS[def.key] : {}),
+    ...(def.fields === undefined ? {} : { fields: def.fields.map(shown) }),
+  })
+  const model = form['model'] as { readonly fields: readonly Def[] }
+  const rules = [
+    { target: 'visitedOn', kind: 'suggest', cel: 'today()' },
+    { target: 'outcome', kind: 'offered', option: 'fail', cel: 'hasRole("inspector")' },
+  ]
+  return { ...form, specVersion: '7', model: { fields: model.fields.map(shown) }, logic: { rules } }
+}
 
 /** `form` at spec 6, its start of work a time to the millisecond and its arrival a date and time to the second (formancy.ai 0238). */
 function atSpec6(form: Readonly<Record<string, unknown>>): Record<string, unknown> {
@@ -466,7 +502,7 @@ describe('generateReport, its options', () => {
   // A form formancy's validator refuses is no version, and a report made
   // from it would print by rules formancy never accepted.
   test('refuses a form that is no version, as a read does', () => {
-    expect(generationRefusals(generate({ ...SITE_VISIT_V2, specVersion: '7' }, VISIT))).toEqual(['unsupported-spec-version /form/specVersion'])
+    expect(generationRefusals(generate({ ...SITE_VISIT_V2, specVersion: '8' }, VISIT))).toEqual(['unsupported-spec-version /form/specVersion'])
     expect(
       generationRefusals(
         generate(

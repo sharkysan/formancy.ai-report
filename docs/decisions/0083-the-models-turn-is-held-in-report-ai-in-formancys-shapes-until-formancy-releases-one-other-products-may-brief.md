@@ -6,7 +6,7 @@
 - **Verified by:**
   - **Held to formancy's released turn.**
     `packages/report-ai/src/turn/against-formancy.test.ts`, with
-    `@formancy/builder-core` at exactly 0.14.0 as a devDependency of
+    `@formancy/builder-core` at exactly 0.15.0 as a devDependency of
     report-ai's suite alone. Report's types, instantiated for formancy's
     three kinds, are held equal to formancy's own -- the prompt, the ask,
     the turn, the stop, the relay, its turn and its answers, a run's
@@ -240,6 +240,21 @@ nothing, so a shape that drifts fails `verify` and passes report-ai's
 
 **What it forecloses.** Nothing in `src/turn/` may use a Report type; a
 shortcut through report-core there fails `generic.test.ts`.
+
+**Added 2026-12-20: held to formancy 0.15.0.** The repository moved to
+formancy 0.15.0, and this suite's `@formancy/builder-core` with it, to
+exactly 0.15.0. formancy's turn did not change: `answers.ts`, `relay.ts`,
+`model-requests.ts` and `messages-model.ts` are 0.14.0's byte for byte
+(`git diff v0.14.0 v0.15.0`, read on 20 December 2026), so `src/turn/`
+did not change either, and the departure above stands. `authorForm`'s
+check, `authoring.ts`'s `checkDocument`, now also refuses a call a form's
+declared spec version does not have
+([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md));
+that is formancy's check of a form, which the differential's scripted
+answers, all a spec 2 form calling nothing, never reach. Every case of
+`against-formancy.test.ts` passed against 0.15.0 unchanged, and the
+release case is what moved the devDependency: left at 0.14.0 beside
+report-spec's `@formancy/spec` 0.15.0, it failed.
 
 ## Alternatives considered
 

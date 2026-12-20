@@ -137,7 +137,10 @@ formancy stored it as a double, and where that double's shortest decimal
 is short it prints as that: a typed `0.10000000000000001` prints `0.1`. A
 form that must hold more digits writes them as text under a decimal
 pattern, as Formancy Data does, and the report reads that text as a
-decimal.
+decimal. A spec 7 number's `grouping` and `decimals` are how formancy
+shows it, never what it stores, so the rule reads what is stored: a
+value a computed rule writes with every place formancy kept, `1334.4945`
+where the form shows `1'334.49`.
 
 **Absent is null.** An answer the submission does not have -- a hidden
 field formancy pruned, a question never reached -- is null, which prints

@@ -274,6 +274,51 @@ record's rule each workaround now goes; taking upstream's in its place
 would change what report-core says and where, so it is a change of its
 own.
 
+**Added 2026-12-20: a report's expression has the calls of spec 6.**
+`@formancy/expressions` 0.15.0, which the formancy 0.15.0 the repository
+now pins carries, adds the calls formancy's spec 7 gives a rule
+([formancy.ai 0269](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0269-spec-7-freezes-with-the-rule-kinds-properties-and-calls-it-gained.md)):
+`dec` of a double, with and without a count of digits, `round` with a
+rounding mode and `roundSignificant` with one and without
+([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md)),
+and `hasRole`, which asks who is filling a form in
+([formancy.ai 0261](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0261-a-rule-can-ask-who-is-filling-the-form-in.md)),
+which a `visible` and a `computed` expression may now call. It registers
+each for a caller whose `specVersion` is 7 or more, and every one for a
+caller that names none, which report-core was. Taken with the bump, a
+report would have changed what it accepts: `hasRole("reviewer")` and the
+roundings would have compiled, the first failing every render, whose
+capabilities name nobody, and `dec(double(params.copies))` would have
+been `expression-inexact` where it was `expression-type`. Every compile
+report-core makes, the site's and the probes', now names spec 6,
+`CALLS_OF_SPEC_VERSION` in `expressions/calls.ts`, by upstream's own
+`specVersion`, so each is refused as before, where it is written, as a
+call that does not exist. `diagnose.test.ts` holds the six refused so:
+it passed on 0.14.0 on 20 December 2026, and on 0.15.0 failed for all six
+with no version named, four compiling and the two of a double refused as
+`expression-inexact`, before it passed with spec 6. Taking any of them is
+a change of its own, which says what it means in a report: a rounding
+mode no rounding a report states says yet, a double that report-core
+refuses, and a role nothing a render is handed names.
+What did change, and costs: upstream's hint for a decimal mixed with an
+int now says `dec()` takes "in spec 7, a double", formancy's form
+version, which a report has none of, naming a call report-core then
+refuses; report-core passes the hint on as upstream words it, and
+`diagnose.test.ts` holds that it does, so that a release that words it
+otherwise has the limitation read again. Nothing else report-core or the
+runtime reaches changed in a way their suites saw: both passed unchanged.
+Beside the calls, the hint, which kind may call `hasRole`, the roles a
+pass may be handed, which the runtime hands none of, and a kind's
+sentence read with its article, which reads "A visible" and "A
+computed" as before, the one change in the built package's code they
+reach is `rescale`'s, which now
+refuses a scale past the ceiling before it builds the power of ten; no
+decimal reaches it, since every decimal's scale is held to the ceiling
+when it is made. Upstream's `calls` and
+`reproducible`, which report-core still uses neither of, now count
+`hasRole` as a call whose value is not a function of the values handed
+in.
+
 ## Alternatives considered
 
 **Declare each name as a `map`**, the first version. Rejected: every member

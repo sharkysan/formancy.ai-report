@@ -445,6 +445,56 @@ changed; what reached the bridge:
   still names version 2 by its hash (`starter.test.ts`). formancy's server
   adds no route at 0.13.0 or 0.14.0.
 
+**Added 2026-12-20: formancy 0.15.0.** The repository moved
+`@formancy/spec` from 0.14.0 to 0.15.0. Nothing this record decides
+changed, and no code of the bridge; what reached it:
+- **Spec 7 is read**, by [0004](0004-three-version-lines-each-refused-when-unknown.md)'s
+  rule. It adds what a form shows and when it fills a field, and nothing
+  an answer holds
+  ([formancy.ai 0269](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0269-spec-7-freezes-with-the-rule-kinds-properties-and-calls-it-gained.md)),
+  so every answer is read as before. A number's `grouping` and `decimals`
+  show an answer and store the number
+  ([formancy.ai 0254](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0254-a-number-field-shows-grouping-and-places-and-stores-the-number.md)):
+  the bridge reads `1234.5` by the number rule, and the text the form
+  shows, `1'234.50`, is no answer. A `suggest` rule's value, kept, is
+  stored as an answer
+  ([formancy.ai 0249](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0249-a-field-can-suggest-a-value-until-somebody-answers-it.md))
+  and read as one; nothing tells it from one typed. An `offered` rule
+  withdraws an option from what can be newly chosen and keeps a value
+  chosen before
+  ([formancy.ai 0262](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0262-a-rule-can-withdraw-an-option-and-a-value-already-chosen-stays.md)),
+  an option the version still lists, so it prints by its label.
+  `optionsReads` tells a sourced list's source other answers
+  ([formancy.ai 0252](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0252-a-list-from-a-source-can-be-told-the-answers-it-depends-on.md)),
+  and the host's `labels` still label what it chose. A rule's new calls
+  ([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md),
+  [0261](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0261-a-rule-can-ask-who-is-filling-the-form-in.md))
+  compute what formancy stores, a decimal into a number field as the
+  number it writes (`kinds.test.ts`, which failed on 0.14.0, refusing
+  the form).
+- **A computed number is read with every place formancy kept.** formancy
+  shows a value a computed rule writes rounded to its field's
+  `decimals` and keeps, sends and computes with every digit, so the
+  bridge reads `1334.4945` where the form showed `1'334.49`, and a
+  report prints what it reads, a limitation.
+- **None of it is a kind or a hiding.** A version that moves to spec 7 to
+  show a number to places and to suggest an answer reviews as
+  compatible, though formancy's diff calls the field changed and the rule
+  added (`review.test.ts`); a draft of version 2 at spec 7, its numbers
+  grouped and shown to places, a suggestion and an offered rule added, is
+  the one drafted without them, but for the version it names: the
+  generator gives a number the scale its `step` gives and never its
+  `decimals`, which pad and never cut, and reads a `visible` and a `skip`
+  rule alone as hiding a field (`generate.test.ts`). Each failed on
+  0.14.0.
+- **A version's hash is the one it was.** `schemaHash`, `canonicalize`
+  and `modelDataPaths` are 0.14.0's code in the built package, and the
+  starter still names version 2 by its hash (`starter.test.ts`).
+  `diffSchemas` differs in comparing rules alone, an `offered` rule keyed
+  and named by its option, and the review reads no rule's change.
+  formancy's server changes in 0.15.0, formancy.ai 0258 and 0263 to 0268,
+  are its own; the bridge fetches nothing.
+
 ## Alternatives considered
 
 **Read formancy's server with a client of Report's own.** Rejected (FB-Q2):

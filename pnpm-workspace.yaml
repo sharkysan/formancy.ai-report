@@ -15,7 +15,7 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
 
-# Optional dependencies never installed. `@formancy/server-core` 0.14.0, a
+# Optional dependencies never installed. `@formancy/server-core` 0.15.0, a
 # devDependency of report-server-core's against-formancy.test.ts alone, takes
 # recheck, whose optional packages are a GraalVM executable for each platform
 # and a JAR, 24 to 34 MB each, that no review here has read; that suite reads
@@ -73,8 +73,9 @@ catalog:
 # version, as formancy.ai-data 0055 does; pnpm's minimum release age would
 # otherwise hold them back for a day. scripts/upstream-deps.mjs refuses an
 # exemption outside upstream, for a name or a range, or for a version the
-# lockfile no longer installs. None is held: formancy 0.14.0, published on
-# 2026-11-16, and Formancy Data 0.5.0, published on 2026-11-23, were both
-# taken on 2026-11-27, past the age. Formancy Data 0.1.0 (0016) and 0.3.0's
-# @formancy/data-identity (0047) were each adopted on their first day.
+# lockfile no longer installs. None is held: formancy 0.15.0, published on
+# 2026-12-18, was taken on 2026-12-20, and Formancy Data 0.5.0, published on
+# 2026-11-23, on 2026-11-27, each past the age. Formancy Data 0.1.0 (0016)
+# and 0.3.0's @formancy/data-identity (0047) were each adopted on their
+# first day.
 minimumReleaseAgeExclude: []

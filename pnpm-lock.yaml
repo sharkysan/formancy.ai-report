@@ -209,8 +209,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(supports-color@8.1.1))
       '@formancy/code-style':
-        specifier: 0.14.0
-        version: 0.14.0(eslint@10.16.0(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)
+        specifier: 0.15.0
+        version: 0.15.0(eslint@10.16.0(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.5
@@ -251,8 +251,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@formancy/themes':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -360,8 +360,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/report-spec
       '@formancy/themes':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       pdfjs-dist:
         specifier: 6.4.299
         version: 6.4.299
@@ -439,8 +439,8 @@ importers:
         specifier: workspace:*
         version: link:../report-spec
       '@formancy/spec':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@noble/hashes':
         specifier: 2.4.0
         version: 2.4.0
@@ -449,8 +449,8 @@ importers:
         specifier: 'catalog:'
         version: 0.18.5
       '@formancy/builder-core':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@formancy/report-corpus':
         specifier: workspace:*
         version: link:../report-corpus
@@ -686,8 +686,8 @@ importers:
   packages/report-core:
     dependencies:
       '@formancy/expressions':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@formancy/report-spec':
         specifier: workspace:*
         version: link:../report-spec
@@ -852,8 +852,8 @@ importers:
         specifier: workspace:*
         version: link:../report-spec
       '@formancy/spec':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
@@ -1051,8 +1051,8 @@ importers:
   packages/report-runtime:
     dependencies:
       '@formancy/expressions':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@formancy/report-core':
         specifier: workspace:*
         version: link:../report-core
@@ -1144,8 +1144,8 @@ importers:
         specifier: 'catalog:'
         version: 0.18.5
       '@formancy/server-core':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.0.4(vitest@5.0.4)
@@ -1202,8 +1202,8 @@ importers:
   packages/report-spec:
     dependencies:
       '@formancy/spec':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@noble/hashes':
         specifier: 2.4.0
         version: 2.4.0
@@ -1850,21 +1850,21 @@ packages:
   '@fontsource/ibm-plex-sans@5.3.0':
     resolution: {integrity: sha512-CbE4CbbEEZJX860XyUiRpsksXIQR8Rp2XDva2VO53NJox9tVNtusrysd2x5YkUEY3ErQ66W1IiiQL8/wihhw5w==}
 
-  '@formancy/builder-core@0.14.0':
-    resolution: {integrity: sha512-XrZE78OrkZ69LxQ82DH94fvl4SO+WOS48MDbyGPcre/ulV2Fgeha+X8vjFpxULvv5m4AP4S8C+W5Exlv7XvZuA==}
+  '@formancy/builder-core@0.15.0':
+    resolution: {integrity: sha512-qj6BOAeyv9QpE8NdjFZ703USM4OE4F9yWjyJmcWcl/SjHY3ENxqRcACrSo0V7JS4mJX/k44IyMpyn/k6+w8JBw==}
 
-  '@formancy/challenge@0.14.0':
-    resolution: {integrity: sha512-LYK00FHE10o89rK5TQrLI9iHJzYnFQS5cY5lqm2S9updJnwspmUj6h3JkgSx0rQWUDo+mQZBETpuXB43Vie6ww==}
+  '@formancy/challenge@0.15.0':
+    resolution: {integrity: sha512-DQOV2mbKr08NsDyWjbbamNRuS85fKOvanJhFV4v14GJXo6i+gulhDvgRhLDKw5hoMuyDbI6mulUYLDssgwcOZA==}
 
-  '@formancy/code-style@0.14.0':
-    resolution: {integrity: sha512-5UIq6/ZFIdlHEtMqFQEiI94DrNVCoQ5wPK/Z/4bjze7WkPR7Hhn+uE7K6yHNPYUytIIJl6pQCAC19zHtEKe5Ug==}
+  '@formancy/code-style@0.15.0':
+    resolution: {integrity: sha512-AgU8IBUyihbQk3kGGj6sBWWyHhe6wz0s87dhIDUree2fV7OEoFxCISv5C6FJfI52HkDhSE3F6gCw1Z8C1tVXIg==}
     peerDependencies:
       eslint: ^10.13.0
       prettier: ^3.9.10
       typescript: ~6.0.3
 
-  '@formancy/core@0.14.0':
-    resolution: {integrity: sha512-qvap4qwLKoTaXOPgzubMTAGTwX+YsV62HuyVcICOBlACIjPwlgb4iLuu/28WjQ4kwu/Tgq777Ci1f444KrSvYQ==}
+  '@formancy/core@0.15.0':
+    resolution: {integrity: sha512-aV4W1MrLSL2xoz8PuJ6IEg2IGACDiHn+9+94bsHdyI0LQr0UVwSKHYAYpKL4/PQCG3K9m5Yo5gqSQZLYrM+SnA==}
 
   '@formancy/data-client@0.5.0':
     resolution: {integrity: sha512-B741cuk/WaWeYz/5WhB6LjTP4uTyAHWDAikFFAD52sboZv6E/UHKty5Gc2KBC6cPhr9w9AnRiudfzlSY/EYemg==}
@@ -1878,20 +1878,20 @@ packages:
   '@formancy/expressions@0.13.0':
     resolution: {integrity: sha512-IC7dntZ1PTHW65OkmyDwuI7Y8lJXzQ3b9Xt6lYphLXn34Ai6+Z9QOW1f0Rtmq85SPebP5xYwnmmuSy7J0gw+Kg==}
 
-  '@formancy/expressions@0.14.0':
-    resolution: {integrity: sha512-W2Pait1vgHb56AMstQmNXgF2ZfhH8NzwEIJOg6x9lSTZoMVhYENQYTi2Ae8OZGDXt4LEx/oSoPyfp+My+5wZhQ==}
+  '@formancy/expressions@0.15.0':
+    resolution: {integrity: sha512-KQ0un71EusYFN0cq2XmMw4L8CvwC3aEs7tAdknptzVM8ilCJtgE1rlZ4592nsrXZ6OmJ6Tm/KKEq5zuKujAI/Q==}
 
-  '@formancy/server-core@0.14.0':
-    resolution: {integrity: sha512-Fj6pzESl1tnI5L9Wt8+RA6b3W/3xEJqiTV/VnnUB3Vv+zc6Nj3M4ICXI/muE3o/vgO2c0Q+avy+A5UrZb7DnhA==}
+  '@formancy/server-core@0.15.0':
+    resolution: {integrity: sha512-02zBWXyXyTy7q6fipzA90W3OT9F7hq0qvpVTQugF3WWAd86f5ByqqspcZe6a+HBgnfZpxGwUAwfLe7ZfP9J4rg==}
 
   '@formancy/spec@0.13.0':
     resolution: {integrity: sha512-7+wOiurp837CAIYUssJJSGPCh6vuQQ2HxaVAlLQojK4aWQRmgyAn6fURyjnCQG2Sjjc3DsmJce7tAbOgciGPTQ==}
 
-  '@formancy/spec@0.14.0':
-    resolution: {integrity: sha512-j8ZsVxqwo7kqXrUkprK3Hhk7L148sFaEsEC4uIhIV37War77NE9dnia4rPGvZBgyApD5jxPn3OFR8ZhLife/2w==}
+  '@formancy/spec@0.15.0':
+    resolution: {integrity: sha512-KQinruQiPT1NpDevHqcMxEIvdVLd3/kIATvvtpxYJ7QhKDpVYHTr+AHHJUmYKCVcT3G+qDtKL6Pl8aZ8fl9PnQ==}
 
-  '@formancy/themes@0.14.0':
-    resolution: {integrity: sha512-wesGA4ANeAfL3+tzlGYwrXIFYVnd75Rz6x9zm/gAp1ytoMbuBRtk4tdZlKuCFHL0yeSCW5rskY+wD+dNIixH1A==}
+  '@formancy/themes@0.15.0':
+    resolution: {integrity: sha512-yj/7y2dkNlNrE/lwovAKYby7+Xco9qoJh/w40zj5mpUWkXiMSkcy7dCdOsD/DHhPRutdkSgJmXR4Gpsnp0ZdvQ==}
 
   '@harperfast/extended-iterable@1.0.3':
     resolution: {integrity: sha512-sSAYhQca3rDWtQUHSAPeO7axFIUJOI6hn1gjRC5APVE1a90tuyT8f5WIgRsFhhWA7htNkju2veB9eWL6YHi/Lw==}
@@ -6065,17 +6065,17 @@ snapshots:
 
   '@fontsource/ibm-plex-sans@5.3.0': {}
 
-  '@formancy/builder-core@0.14.0':
+  '@formancy/builder-core@0.15.0':
     dependencies:
-      '@formancy/core': 0.14.0
-      '@formancy/expressions': 0.14.0
-      '@formancy/spec': 0.14.0
+      '@formancy/core': 0.15.0
+      '@formancy/expressions': 0.15.0
+      '@formancy/spec': 0.15.0
 
-  '@formancy/challenge@0.14.0':
+  '@formancy/challenge@0.15.0':
     dependencies:
       '@noble/hashes': 2.4.0
 
-  '@formancy/code-style@0.14.0(eslint@10.16.0(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)':
+  '@formancy/code-style@0.15.0(eslint@10.16.0(supports-color@8.1.1))(prettier@3.9.10)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.16.0(supports-color@8.1.1))
       '@eslint/js': 10.0.1(eslint@10.16.0(supports-color@8.1.1))
@@ -6089,10 +6089,10 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@formancy/core@0.14.0':
+  '@formancy/core@0.15.0':
     dependencies:
-      '@formancy/expressions': 0.14.0
-      '@formancy/spec': 0.14.0
+      '@formancy/expressions': 0.15.0
+      '@formancy/spec': 0.15.0
 
   '@formancy/data-client@0.5.0':
     dependencies:
@@ -6112,16 +6112,16 @@ snapshots:
     dependencies:
       '@marcbachmann/cel-js': 8.0.0
 
-  '@formancy/expressions@0.14.0':
+  '@formancy/expressions@0.15.0':
     dependencies:
       '@marcbachmann/cel-js': 8.0.0
 
-  '@formancy/server-core@0.14.0':
+  '@formancy/server-core@0.15.0':
     dependencies:
-      '@formancy/builder-core': 0.14.0
-      '@formancy/challenge': 0.14.0
-      '@formancy/core': 0.14.0
-      '@formancy/spec': 0.14.0
+      '@formancy/builder-core': 0.15.0
+      '@formancy/challenge': 0.15.0
+      '@formancy/core': 0.15.0
+      '@formancy/spec': 0.15.0
       '@noble/hashes': 2.4.0
       recheck: 4.6.2
 
@@ -6130,12 +6130,12 @@ snapshots:
       '@noble/hashes': 2.4.0
       ajv: 8.20.0
 
-  '@formancy/spec@0.14.0':
+  '@formancy/spec@0.15.0':
     dependencies:
       '@noble/hashes': 2.4.0
       ajv: 8.20.0
 
-  '@formancy/themes@0.14.0': {}
+  '@formancy/themes@0.15.0': {}
 
   '@harperfast/extended-iterable@1.0.3':
     optional: true

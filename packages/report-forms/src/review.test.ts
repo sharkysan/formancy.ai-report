@@ -248,6 +248,26 @@ describe('reviewFormVersion, what prints', () => {
     expect(refusals(read(drafted, before, fine))).toEqual(['invalid-answer /submission/data/startedAt', 'invalid-answer /submission/data/arrivedAt'])
   })
 
+  // An author who moves a form to spec 7 to show a number grouped and to
+  // places, and to suggest an answer, by who is filling the form in, until
+  // somebody gives one (formancy.ai 0254, 0249, 0261, 0269), changes what
+  // the form shows and when it fills a field, and nothing its answers
+  // hold; formancy's diff calls the number changed and the rule added,
+  // each lossy. A review that blocked on either would stop every report of
+  // the form for fields it reads as it did. It prints, the answers of both
+  // versions read alike.
+  test('a version that moves to spec 7, shows a number to places and suggests an answer is compatible', () => {
+    const shown = version((fields) => changed(fields, 'hours', (field) => ({ ...field, grouping: true, decimals: 2 })), {
+      specVersion: '7',
+      logic: { rules: [{ target: 'count', kind: 'suggest', cel: 'hasRole("inspector") ? "1" : "0"' }] },
+    })
+    const said = diffSchemas(V1 as unknown as FormSchema, shown as unknown as FormSchema).map((change) => `${change.kind} ${change.path}`)
+    expect(said).toEqual(['rule.added logic.rules.count.suggest', 'field.changed model.fields.findings[].hours', 'specVersion.changed specVersion'])
+    expect(itemsOf(reviewed(shown))).toMatchObject({ status: 'compatible', items: [] })
+    const [now, then] = [read(REPORT, shown, answered()), read(REPORT, V1, answered())]
+    expect([headerOf(now), readData(now).detail]).toEqual([headerOf(then), readData(then).detail])
+  })
+
   // formancy 0.12.0 refuses at publish a pattern that backtracks as its
   // engine runs it, with the `u` flag, which every release before it
   // published (formancy.ai 0226), and asks a host to publish every form
