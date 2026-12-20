@@ -1,10 +1,9 @@
 # 0097 — A problem report-core finds is fixed by a model as a described change, asked only where its place is shown and shown only where its rows leave it gone and nothing new
 
 - **Status:** accepted, on the owner's answers of 16 December 2026 under
-  *Decided at the build*, with the build to come: three pull requests,
-  of which the first, report-ai's rule, description and verdict, and the
-  second, the builders' Fix, are built, and the browser gate's is not;
-  the text says what it is to build until it is. Drafted as 0096, and numbered
+  *Decided at the build*, and built in three pull requests: the first,
+  report-ai's rule, description and verdict, the second, the builders'
+  Fix, and the third, the browser gate's. Drafted as 0096, and numbered
   0097 once the fix of a QR-bill's message bound, on a branch of its own
   to merge first, took 0096. It is the fourth of the model
   features in the order the owner chose on 27 November 2026: a
@@ -27,9 +26,9 @@
 - **Date:** 2026-12-16
 - **Deciders:** Daniel Bacher
 - **Verified by:** each case is written before the pull request that
-  builds what it holds, and watched failing; the first and second pull
-  requests' are built, and *Watched failing* below says how each was
-  seen to fail.
+  builds what it holds, and watched failing; all three pull requests'
+  are built, and *Watched failing* below says how each one's were seen
+  to fail.
   - **Which problems are offered**, built: report-ai's
     `src/change/fix.test.ts`:
     - `FIX_CODES` typed over every `DiagnosticCode`, so a code
@@ -114,17 +113,26 @@
       of a Fix, offered and asked, to the core's README.
     - The two builders' trees are held to each other with a fixable
       problem listed and its run waiting, then stopped:
-      `apps/studio/src/parity.test.tsx`, and the browser gate's
-      `gate-parity.mjs` in the third pull request; the Studio's
+      `apps/studio/src/parity.test.tsx`, and in Chromium the browser
+      gate's `gate-parity.mjs`, on every starter; the Studio's
       `journey.test.tsx` audits the Fix and its turn with axe.
-  - **The browser gate**, to be built: `apps/studio/scripts/gate-fix.mjs`,
+  - **The browser gate**, built: `apps/studio/scripts/gate-fix.mjs`,
     in each builder on the invoice:
-    - a condition typed broken, Fix pressed and the turn carried by hand;
+    - the title's condition typed broken, the Preview refusing the
+      invoice, and its problem listed with Fix, the QR-bill's example
+      account without one, the state measured with axe as the journey's
+      are;
+    - Fix pressed, report-ai's description in the change's box, the
+      title selected and the keyboard on Copy, and the turn carried by
+      hand;
     - the clipboard holding report-core's sentence and none of the
-      invoice's data or its QR-bill;
-    - the mend applied, *With the accepted changes* printing the report
-      held by the corpus's `verify`, while *As it is* is refused;
-    - the problem gone, undone, and nothing sent.
+      invoice's data or its QR-bill's terms, its account among them;
+    - an answer that leaves the problem there said, with no row, and
+      the Fix available again;
+    - the mend's row accepted, *With the accepted changes* printing the
+      report held by the corpus's `verify`, while *As it is* is refused;
+    - applied, the problem gone with its Fix, two undos back to the
+      invoice as it was, and nothing sent.
   - **The start page**, read again: "No AI at print time", held by
     `apps/pages/src/limits.test.ts` to the runtime, either renderer and
     report-signing installing no report-ai, to the packages that take it,
@@ -640,6 +648,24 @@ built again where the suite reads it built:
 | The problem followed by its code and its component, not its identity | report-builder-core's `change-fix.test.ts` | an error edited into another sentence ending the fix as gone |
 | report-ai in report-signing's manifest, then report-builder-core in the runtime's | the pages' `limits.test.ts` | the absence of AI, naming the package that installs report-ai |
 
+On 20 December 2026, under Node 24.21.0 on Windows 11 on an Intel
+i9-10900K, the third pull request's gate was run in Chromium in both
+builders against the built Studio served as the browser gate serves
+it, the translation's and the change's checks before it, at 1440, 1366
+and 320 pixels wide, and every check held; its checks took 7.3 to 9.9
+seconds in each builder at each width. Then its checks alone were run at
+1440 pixels against each fault below, put into the file alone, the
+Studio built again over it, and the file put back before the next; the
+last fault, in a sentence the gate reads from the catalogue the builder
+draws, was run against the test that pins that sentence:
+
+| Fault | Suite | Cases that failed |
+| --- | --- | --- |
+| `fixVerdict` saying an answer that leaves the problem fixed, its still-there line taken out | the browser gate's `gate-fix.mjs`, in both builders | an answer that leaves the problem there said so and offered as no row: the part offered it as one step to review, with every step accepted the problem gone; the gate stopped at its next press |
+| `fixOffers` offering every problem a Fix | `gate-fix.mjs`, in both builders | the QR-bill's example account listed without a Fix, two problems offering one; the problem gone from Problems with its Fix, one still offering one |
+| `askFix` not writing the description into the change's box | `gate-fix.mjs`, in both builders | Fix asking a model, its turn drawn: with the box as it was, empty, no turn was drawn, and the gate stopped there |
+| The turn's sentence of what leaves no longer naming a fix's problem, in English | report-builder-core's `relay-turn.test.ts` | the sentence pinned in English; the gate, which reads it from the same catalogue, cannot fail on a reword of it |
+
 ## The build
 
 1. **report-ai's fix**, built: `change/fix.ts`, its table,
@@ -658,5 +684,6 @@ built again where the suite reads it built:
      holding what both draw to that README;
    - parity in jsdom, and the journey's audit of a Fix;
    - the start page's absence reworded in four languages.
-3. **The browser gate**, to be built: `gate-fix.mjs` and the parity state
-   in Chromium; this record's Status marked built.
+3. **The browser gate**, built: `gate-fix.mjs`, the steps it shares with
+   `gate-change.mjs` and `gate-translate.mjs` moved into `gate-carry.mjs`,
+   and the parity states in Chromium; this record's Status marked built.

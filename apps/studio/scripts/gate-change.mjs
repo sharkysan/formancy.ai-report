@@ -59,20 +59,32 @@
 // `scrollIntoView`, which the accessibility tree has no action for.
 
 import { modelBriefing } from '@formancy/report-ai'
-import { openReportSession } from '@formancy/report-core'
-import { expectation, readPdf, STARTERS, verify } from '@formancy/report-corpus'
-import { QR_BILL_TOP, resolveReport } from '@formancy/report-runtime'
-import { reportWords, walkComponents } from '@formancy/report-spec'
+import { walkComponents } from '@formancy/report-spec'
 import { changeExamples } from '../src/starters/examples.ts'
-import { downloadAddress, offeredPdf } from './gate-download.mjs'
-import { builtFiles, sendsNothing } from './gate-images.mjs'
-import { audit, connectionHints, describeFocus, measureWidth } from './gate-measure.mjs'
-import { editorOf, frames, images, open, present, previewInView, previewOf, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
+import {
+  ACCOUNT,
+  askedIn,
+  carrying,
+  changeAnswer,
+  changePartOf,
+  copiedRequest,
+  INVOICE,
+  invoiceWith,
+  leftIdle,
+  neverCarried,
+  nextPdf,
+  outcome,
+  pressedAs,
+  printedAs,
+  TITLE,
+  undoOf,
+  WORDS,
+} from './gate-carry.mjs'
+import { downloadAddress } from './gate-download.mjs'
+import { audit, describeFocus, measureWidth } from './gate-measure.mjs'
+import { editorOf, open, present, previewInView, previewOf, said, selectRow, settled, showing, WITHIN } from './gate-steps.mjs'
 
-const INVOICE = STARTERS.find((starter) => starter.id === 'invoice')
-/** The invoice's title: its component, the words it prints, and its style's size. */
-const TITLE = INVOICE === undefined ? undefined : walkComponents(INVOICE.report).find(({ component }) => component.id === 'title')?.component
-const WORDS = TITLE?.kind === 'text' && TITLE.content.length === 1 && TITLE.content[0].kind === 'text' ? TITLE.content[0].text : undefined
+/** The invoice's title's style's size. */
 const SIZE = INVOICE?.report.styles.find((style) => style.id === TITLE?.style)?.size
 /** The size the answer gives the title's style: larger by more than a reading could mistake. */
 const LARGER = SIZE === undefined ? undefined : SIZE + 6
@@ -99,74 +111,10 @@ const AS_IT_IS = 'As it is'
 const SAYS_CHANGED = /^Preview with the accepted changes, not applied: printed(, with \d+ warnings?)?\.$/
 const SAYS_AS_IT_IS = /^Preview: printed(, with \d+ warnings?)?\.$/
 
-/** What a fixture states of its pages, which no check of a title reads. */
-const PAGES = 99
 /** How far a run's height may be from its size, in points: the reader rounds a box to the hundredth. */
 const SIZE_TOLERANCE = 0.05
 /** How far past its track an option may reach before it is outside, in pixels: half of one, past what a box's rounding moves it. */
 const EDGE = 0.5
-/** How far over the slip the instruction to separate it stands, in points: the renderer's `ABOVE_SLIP` (slip.ts), its gap and Liberation Sans' ascender at 8 pt. */
-const ABOVE_SLIP = 10.24
-
-/**
- * `read` with every run of the slip and of the instruction over it taken
- * off its last page, as the renderer's own tests read a bill's pages:
- * the slip is drawn across the paper, past the margins (0022), and is
- * proved by its own checks, never the corpus's layout.
- */
-const aboveSlip = (read) => ({
-  ...read,
-  pages: read.pages.map((page, index) =>
-    index < read.pages.length - 1 ? page : { ...page, items: page.items.filter((item) => item.bottom < QR_BILL_TOP - ABOVE_SLIP) },
-  ),
-})
-
-/** Every string under `value`. */
-function stringsIn(value, into = new Set()) {
-  if (typeof value === 'string') into.add(value)
-  else if (typeof value === 'object' && value !== null) for (const child of Object.values(value)) stringsIn(child, into)
-  return into
-}
-
-/** Every literal run of text under `value`: what the bill prints of its own, a field it reads being a name and no value. */
-function textRuns(value, into = new Set()) {
-  if (Array.isArray(value)) for (const each of value) textRuns(each, into)
-  else if (typeof value === 'object' && value !== null) {
-    if (value.kind === 'text' && typeof value.text === 'string') into.add(value.text)
-    for (const child of Object.values(value)) textRuns(child, into)
-  }
-  return into
-}
-
-/** The account the invoice's QR-bill pays, as the bill writes it. */
-const ACCOUNT = INVOICE === undefined ? undefined : [...textRuns(INVOICE.report.paymentPart?.account)].join('')
-
-/**
- * The values a request must not carry: the invoice's data, the terms of its
- * QR-bill, its account among them, and every default its parameters give,
- * each long enough to be told from a word, and none inside a word the
- * invoice prints of its own outside the bill -- its sender's line holds the
- * creditor's name -- which the request carries as that word, inside the
- * description, or inside the briefing.
- */
-function neverCarried() {
-  const printed = reportWords(INVOICE.report).flatMap(({ path, text }) => (path.startsWith('/paymentPart') ? [] : [text]))
-  const briefing = modelBriefing('change')
-  const defaults = (INVOICE.report.parameters ?? []).flatMap((parameter) => (typeof parameter.default === 'string' ? [parameter.default] : []))
-  const values = [...stringsIn(INVOICE.data), ...textRuns(INVOICE.report.paymentPart), ...defaults].map((text) => text.trim())
-  return [...new Set(values)].filter(
-    (text) => text.length >= 6 && !briefing.includes(text) && !DESCRIPTION.includes(text) && !printed.some((word) => word.includes(text)),
-  )
-}
-
-/**
- * What a chat answers with `steps`: the steps in a code block after a
- * sentence of the chat's own, as a chat gives an answer to copy. Exported
- * for the parity walk, which pastes a change into every starter.
- */
-export function changeAnswer(steps) {
-  return `Here is the change:\n\n\`\`\`json\n${JSON.stringify({ steps })}\n\`\`\``
-}
 
 /**
  * What the bar's list of example changes, `list`, open over the builder,
@@ -230,36 +178,14 @@ export async function openListProblems(page, list) {
   }
 }
 
-/** The invoice with `steps` applied under Node, through report-core's session, as the review holds them. */
-function invoiceWith(steps) {
-  const opening = openReportSession(INVOICE.report)
-  if (!opening.ok) throw new Error('the invoice does not open under Node')
-  for (const step of steps) {
-    const outcome = opening.session.apply(step)
-    if (!outcome.ok) throw new Error(`under Node, the invoice refuses ${step.command}: ${outcome.message}`)
-  }
-  return opening.session.document()
-}
-
 /**
- * What the Download PDF `pdf` fails to hold of `report`, resolved under
- * Node as the page resolves it, a preview with the invoice's own data,
- * above its slip, of the title at `size`, and of the terms in the
- * report's bold or not, as `inBold` says, read back with PDF.js: null, or
- * the first of its problems.
+ * What the Download PDF `pdf` fails to hold of `report`, as `printedAs`
+ * holds it, of the title at `size`, and of the terms in the report's bold
+ * or not, as `inBold` says: null, or the first of its problems.
  */
 async function heldTo(report, pdf, size, inBold) {
-  if (pdf === null) return 'the Preview offered no new Download PDF'
-  const outcome = resolveReport(report, INVOICE.data, { mode: 'preview', parameters: INVOICE.parameters, images, creationDate: new Date().toISOString() })
-  if (!outcome.ok) return `the runtime refuses the report under Node: ${outcome.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`
-  const { document } = outcome
-  const read = await readPdf(pdf.bytes)
-  const fixture = { id: INVOICE.id, title: INVOICE.id, document, maxPages: PAGES, expect: expectation(document, { maxPagesExpected: PAGES }) }
-  const problems = verify(fixture, aboveSlip(read))
-  if (problems.length > 0) return problems.slice(0, 4).join('; ')
-  const titles = read.pages[0]?.items.filter((item) => item.text === WORDS) ?? []
-  if (titles.length !== 1) return `page 1 holds ${String(titles.length)} runs "${String(WORDS)}"`
-  const [title] = titles
+  const { problem, read, title } = await printedAs(report, pdf)
+  if (problem !== null) return problem
   if (Math.abs(title.height - size) > SIZE_TOLERANCE) return `the title is ${title.height.toFixed(2)} pt high, where its style gives it ${String(size)}`
   const terms = read.pages[0]?.items.filter((item) => item.text.startsWith(String(TERMS_WORD))) ?? []
   if (terms.length === 0) return `page 1 holds no run beginning "${String(TERMS_WORD)}"`
@@ -295,26 +221,6 @@ async function outsideSwitch(preview) {
   return outside.length === 0 ? null : outside.join('; ')
 }
 
-/**
- * The Preview brought into sight until its Download PDF points elsewhere
- * than `before` and its status says `says` of a render whose pages are
- * laid out; then that PDF, downloaded as a person downloads it. Told by
- * the address, as gate-chart.mjs tells a render after an edit. Null where
- * no new one was offered within WITHIN.
- */
-async function nextPdf(page, before, says) {
-  await previewInView(page)
-  const preview = previewOf(page)
-  const deadline = Date.now() + WITHIN
-  for (let now = await downloadAddress(preview); now === null || now === before; now = await downloadAddress(preview)) {
-    if (Date.now() > deadline) return null
-    await page.waitForTimeout(100)
-  }
-  await preview.getByRole('status').filter({ hasText: says }).waitFor()
-  await page.waitForFunction(() => document.querySelector('.paper')?.getAttribute('aria-busy') === 'false', undefined, { timeout: WITHIN })
-  return offeredPdf(page, preview, { besides: before })
-}
-
 /** The change's box as the page holds it: its text, and whether the keyboard is on it. */
 const readBox = (box) => ({ value: box.value, focused: box === document.activeElement })
 
@@ -339,31 +245,6 @@ async function describedThere(page, box, words) {
   return `the box holds ${JSON.stringify(now.value)}, and the keyboard is ${now.focused ? 'on it' : `on ${await describeFocus(page)}`}`
 }
 
-/** Null once `promise` settles, or the first line of why it failed. */
-const outcome = (promise) =>
-  promise.then(
-    () => null,
-    (error) => String(error?.message ?? error).split('\n')[0],
-  )
-
-/**
- * Each row's toggle, pressed or not, once they read `expected`, or as they
- * stand when they have not within `WITHIN`: a builder draws a toggle's
- * state once its framework next renders, which may be after the click
- * that changed it has returned.
- */
-async function pressedAs(page, review, expected) {
-  const toggles = review.getByRole('button', { name: /^Accept Step \d+: / })
-  const read = () => toggles.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-pressed')))
-  const deadline = Date.now() + WITHIN
-  let now = await read()
-  while (JSON.stringify(now) !== JSON.stringify(expected) && Date.now() < deadline) {
-    await page.waitForTimeout(100)
-    now = await read()
-  }
-  return now
-}
-
 /** The checks, in the builder shown, which `framework` names; `measured`, the journey's measure of a state. */
 export async function changeChecks(gate, page, framework, { measured }) {
   const { check } = gate
@@ -373,26 +254,10 @@ export async function changeChecks(gate, page, framework, { measured }) {
     return check(named('the corpus has an invoice whose title prints its words in a style of a size, and its terms and a bold style'), 'it has none')
   await open(page, 'invoice')
   await settled(page)
-  const studio = new URL('.', page.url())
-  // The page's own origin only, as a browser grants it to the site a visitor is on.
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: studio.origin })
-  const built = builtFiles()
-  const asked = []
-  const listen = (request) => {
-    if (!sendsNothing(request.method(), request.url(), studio, built)) asked.push(`${request.method()} ${request.url()}`)
-  }
-  const socket = (opened) => asked.push(`a WebSocket to ${opened.url()}`)
-  // A window the page opened is a page of the context, whose requests the page's own listener never hears.
-  const opened = (other) => asked.push(`a window opened at ${other.url()}`)
-  page.context().on('request', listen)
-  page.context().on('page', opened)
-  page.on('websocket', socket)
+  const heard = await carrying(page)
   const preview = previewOf(page)
-  const undo = editor.getByRole('toolbar', { name: said('toolbar.label'), exact: true }).getByRole('button', { name: said('action.undo'), exact: true })
-  const part = editor.getByRole('group', { name: said('change.label'), exact: true })
-  // What the part holds, by role and name, found in a pane a narrow builder hides too.
-  const hiddenPart = editor.getByRole('group', { name: said('change.label'), exact: true, includeHidden: true })
-  const inPart = (role, name) => hiddenPart.getByRole(role, { ...(name === undefined ? {} : { name, exact: true }), includeHidden: true })
+  const undo = undoOf(editor)
+  const part = changePartOf(editor)
   const review = editor.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
   let applied = false
   try {
@@ -438,33 +303,20 @@ export async function changeChecks(gate, page, framework, { measured }) {
     )
 
     // Copied, and read back from the clipboard as a visitor's paste would read it.
-    const request = await relay.getByRole('textbox', { name: said('relay.request'), exact: true }).inputValue()
-    await copy.click()
-    await relay
-      .getByRole('status')
-      .filter({ hasText: said('relay.copied') })
-      .waitFor({ timeout: 5_000 })
-    // Windows' clipboard writes a line break as CR LF, whatever was written to it: read back, it is the platform's.
-    const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')
+    const { request, copied } = await copiedRequest(page, relay)
     const briefing = modelBriefing('change')
     check(
       named('Copy puts the request box’s text on the clipboard, the change’s briefing, a blank line, and what is asked'),
       copied === request && copied.startsWith(`${briefing}\n\n{`) ? null : `the clipboard held ${JSON.stringify(copied.slice(0, 60))}…`,
     )
-    const asking = (() => {
-      try {
-        return JSON.parse(copied.slice(briefing.length + 2))
-      } catch {
-        return null
-      }
-    })()
+    const asking = askedIn(copied, briefing)
     check(
       named('the request holds the example’s words as pressed, the title selected and the title’s words'),
       asking?.change === DESCRIPTION && asking?.selected?.component === TITLE.id && copied.includes(JSON.stringify(WORDS))
         ? null
         : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(WORDS)) ? 'with' : 'without'} the title's words`,
     )
-    const lookedFor = neverCarried()
+    const lookedFor = neverCarried(briefing, DESCRIPTION)
     const carried = lookedFor.filter((value) => copied.includes(value))
     check(
       named('and none of the values of the invoice’s data or the terms of its QR-bill, its account among them'),
@@ -554,40 +406,17 @@ export async function changeChecks(gate, page, framework, { measured }) {
   } catch (error) {
     check(named('a described change carried by hand'), String(error?.message ?? error).split('\n')[0])
   } finally {
-    // Whatever was left stopped, discarded or undone, so the journey goes on from the invoice as it was: a run still
-    // asking stopped, then a change still held discarded, each found in a pane a narrow builder hides too and pressed
-    // in its part brought into sight, each read once the builder has drawn what came before; then the part idle,
-    // which the Preview printing says nothing of.
-    const left = await outcome(
-      (async () => {
-        await frames(page)
-        for (const id of ['change.stop', 'change.discard']) {
-          if ((await inPart('button', said(id)).count()) === 0) continue
-          await (await showing(editor, 'Properties', part.getByRole('button', { name: said(id), exact: true }))).click()
-          await inPart('button', said(id)).waitFor({ state: 'detached', timeout: 15_000 })
-          await frames(page)
-        }
-        if (applied && (await undo.getAttribute('aria-disabled')) !== 'true') await undo.click()
-        await previewInView(page)
-        await settled(page)
-        const still = [
-          ...((await inPart('button', said('change.stop')).count()) > 0 ? [`${said('change.stop')} offered`] : []),
-          ...((await inPart('button', said('change.discard')).count()) > 0 ? [`${said('change.discard')} offered`] : []),
-          ...((await inPart('region').count()) > 0 ? ['a turn to carry or a review in the part'] : []),
-        ]
-        if (still.length > 0) throw new Error(`the change's part is not idle: ${still.join(', ')}`)
-      })(),
+    // Whatever was left stopped, discarded or undone, the applied steps among it, so the journey goes on from the invoice as it was.
+    check(
+      named('whatever the change left stopped, discarded or undone, its part idle and the Preview printing the invoice as it was'),
+      await leftIdle(page, applied ? 1 : 0),
     )
-    check(named('whatever the change left stopped, discarded or undone, its part idle and the Preview printing the invoice as it was'), left)
-    for (const address of await connectionHints(page)) if (!address.startsWith(studio.href)) asked.push(`${address} (a hint)`)
-    page.context().off('request', listen)
-    page.context().off('page', opened)
-    page.off('websocket', socket)
+    await heard.stop()
   }
   check(
     named(
       'carrying the change sent nothing: no request, the page’s or a window’s, but blob: and data: addresses and GETs without a query of the files the build wrote, no window opened, no WebSocket and no connection hint',
     ),
-    asked.length === 0 ? null : asked.slice(0, 4).join(', '),
+    heard.asked.length === 0 ? null : heard.asked.slice(0, 4).join(', '),
   )
 }

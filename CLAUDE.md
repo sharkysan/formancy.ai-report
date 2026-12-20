@@ -1468,7 +1468,17 @@ What holds this section:
   switch's options inside its track at every pass, every row accepted,
   applied as one step and undone in one, nothing sent and no window
   opened (`gate-change.mjs`,
-  [0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)), and
+  [0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
+  the invoice's title given a condition typed broken in each builder, the
+  Preview refusing it, its problem listed with Fix and the QR-bill's
+  example account without, Fix pressed and its turn carried by hand, the
+  request holding report-core's sentence and none of the values of its
+  data or its QR-bill, its account among them, an answer that leaves the
+  problem said with no row, the mend's row accepted, *With the accepted
+  changes* held by the corpus's `verify` while *As it is* is refused,
+  applied, the problem gone with its Fix, two undos back to the invoice
+  as it was, nothing sent and no window opened (`gate-fix.mjs`,
+  [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)), and
   no request or connection hint to any origin but the built Studio's, its
   faces included
   ([0023](docs/decisions/0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md)).

@@ -40,7 +40,7 @@
 
 import { modelBriefing } from '@formancy/report-ai'
 import { STARTERS } from '@formancy/report-corpus'
-import { reportWords } from '@formancy/report-spec'
+import { neverCarried } from './gate-carry.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
 import { connectionHints, describeFocus } from './gate-measure.mjs'
 import { editorOf, open, present, previewOf, said, settled, showing, untilLine } from './gate-steps.mjs'
@@ -73,37 +73,6 @@ const TOTAL_DIGITS = `${String(TOTAL / 100n)}.${String(TOTAL % 100n).padStart(2,
 
 /** The French a person writes for the bill's message, before the invoice's number: a word of the payment part, never asked. */
 const FRENCH_MESSAGE = 'Facture '
-
-/** Every string under `value`. */
-function stringsIn(value, into = new Set()) {
-  if (typeof value === 'string') into.add(value)
-  else if (typeof value === 'object' && value !== null) for (const child of Object.values(value)) stringsIn(child, into)
-  return into
-}
-
-/** Every literal run of text under `value`: what the bill prints of its own. */
-function textRuns(value, into = new Set()) {
-  if (Array.isArray(value)) for (const each of value) textRuns(each, into)
-  else if (typeof value === 'object' && value !== null) {
-    if (value.kind === 'text' && typeof value.text === 'string') into.add(value.text)
-    for (const child of Object.values(value)) textRuns(child, into)
-  }
-  return into
-}
-
-/**
- * The values a request must not carry: the invoice's data, and the texts
- * of its QR-bill, each long enough to be told from a word, and none inside
- * a word the invoice prints of its own elsewhere -- its sender's line
- * holds the creditor's name -- which the request carries as that word, nor
- * inside the briefing.
- */
-function neverCarried() {
-  const printed = reportWords(INVOICE.report).flatMap(({ path, text }) => (path.startsWith('/paymentPart') ? [] : [text]))
-  const briefing = modelBriefing('translation')
-  const values = [...stringsIn(INVOICE.data), ...textRuns(INVOICE.report.paymentPart)].map((text) => text.trim())
-  return [...new Set(values)].filter((text) => text.length >= 6 && !briefing.includes(text) && !printed.some((word) => word.includes(text)))
-}
 
 /**
  * What a chat answers to the request `text`: every word the request asks
@@ -207,10 +176,11 @@ export async function translateChecks(gate, page, framework) {
         : `the clipboard held ${JSON.stringify(copied.slice(0, 60))}…${JSON.stringify(copied.slice(-60))}`,
     )
     check(named('the request holds the invoice’s heading'), copied.includes(JSON.stringify(HEADING)) ? null : `no ${JSON.stringify(HEADING)} in it`)
-    const carried = neverCarried().filter((value) => copied.includes(value))
+    const lookedFor = neverCarried(modelBriefing('translation'))
+    const carried = lookedFor.filter((value) => copied.includes(value))
     check(
       named('and none of the values of the invoice’s data or of its QR-bill'),
-      neverCarried().length === 0 ? 'nothing was looked for' : carried.length === 0 ? null : `it carries ${JSON.stringify(carried.slice(0, 4))}`,
+      lookedFor.length === 0 ? 'nothing was looked for' : carried.length === 0 ? null : `it carries ${JSON.stringify(carried.slice(0, 4))}`,
     )
 
     // The chat the Studio names, looked at and never followed.
