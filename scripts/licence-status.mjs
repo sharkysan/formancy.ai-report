@@ -15,6 +15,12 @@
 // scripts/licence-status.mjs --write` has rewritten the blocks. A sentence
 // about the licence outside a block is held by review.
 //
+// A document may also send a reader to that address by a link of its own,
+// as README.md's request for a licence does (0098): every mail link
+// a tracked Markdown document holds, `](mailto:…)`, must name the licence's
+// address, so that an address typed by hand cannot send a reader who asks
+// for a licence anywhere else (`strayMail`, held by licence-status.test.mjs).
+//
 // That section names its address for the agreement Redistribution requires
 // too, as Formancy Data's Version 1.1 does. A block says what the heading names,
 // a production licence, and no more; the section may name only one address,
@@ -97,13 +103,33 @@ export function render(licence, link) {
   return `[\`${LICENCE}\`](${link}) has the terms. It is Version ${licence.version}, in force from ${licence.date}, and says at the top that no lawyer has reviewed it. A production licence is requested from [${licence.address}](mailto:${licence.address}), as its section ${String(licence.section)} says.`
 }
 
-/** Every tracked Markdown document holding this generator's block, README.md always among them. */
-export function documents(root = repo) {
-  const tracked = execFileSync('git', ['ls-files', '-z', '*.md'], { cwd: root, encoding: 'utf8' })
+/** Every Markdown document git tracks, by its path in the repository. */
+const trackedMarkdown = (root) =>
+  execFileSync('git', ['ls-files', '-z', '*.md'], { cwd: root, encoding: 'utf8' })
     .split('\0')
     .filter((file) => file !== '')
-  const holding = tracked.filter((file) => blocks(readFileSync(join(root, file), 'utf8')).some((entry) => entry.generator === GENERATOR))
+
+/** Every tracked Markdown document holding this generator's block, README.md always among them. */
+export function documents(root = repo) {
+  const holding = trackedMarkdown(root).filter((file) => blocks(readFileSync(join(root, file), 'utf8')).some((entry) => entry.generator === GENERATOR))
   return [...new Set([REQUIRED, ...holding])]
+}
+
+/** Every mail link's address in `text`, a Markdown document: each `](mailto:…)`, as written. */
+export const mailLinks = (text) => [...text.matchAll(/\]\(mailto:([^)\s]*)\)/g)].map((match) => match[1])
+
+/**
+ * Every mail link a tracked Markdown document holds that names another
+ * address than LICENSE.md's section names: `{ file, address }`, none when
+ * every one sends a reader to the licence's address (0098).
+ */
+export function strayMail(root = repo) {
+  const { address } = readLicence(readFileSync(join(root, LICENCE), 'utf8'))
+  return trackedMarkdown(root).flatMap((file) =>
+    mailLinks(readFileSync(join(root, file), 'utf8'))
+      .filter((named) => named !== address)
+      .map((named) => ({ file, address: named })),
+  )
 }
 
 /** The documents whose block differs from what LICENSE.md renders: `{ file, current, next }`. Throws when README.md holds none. */

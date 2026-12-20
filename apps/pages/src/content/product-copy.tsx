@@ -34,7 +34,8 @@ export interface ProductCopy {
    * (START_STATUS).
    */
   readonly standing: (version: string, unreleased: ReactNode) => ReactNode
-  readonly actions: { readonly studio: string; readonly guide: string; readonly source: string }
+  /** The hero's links: `request` to the licence's offer, whose heading it is too (0098). */
+  readonly actions: { readonly studio: string; readonly guide: string; readonly source: string; readonly request: string }
   readonly topics: { readonly heading: string }
   readonly behaves: { readonly heading: string; readonly cards: readonly Card[] }
   readonly examples: { readonly heading: string; readonly intro: string; readonly action: string }
@@ -58,6 +59,14 @@ export interface ProductCopy {
     readonly rows: Readonly<Record<string, string>>
     readonly footnote: (parts: Footnote) => ReactNode
     readonly upstream: string
+    /**
+     * The offer, under `actions.request`: a licence for production, its
+     * price on request, which LICENSE.md's section 9 publishing none is
+     * consistent with, and nothing more -- no discount, no support level, no
+     * licence metric -- in the owner's words of 20 December 2026, `mail`
+     * the licence's address (0098).
+     */
+    readonly offer: (mail: ReactNode) => ReactNode
   }
 }
 
@@ -150,7 +159,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
         steht unter {unreleased}.
       </>
     ),
-    actions: { studio: 'Im Studio ausprobieren', guide: 'Die Einführung lesen (Englisch)', source: 'Quellcode auf GitHub' },
+    actions: { studio: 'Im Studio ausprobieren', guide: 'Die Einführung lesen (Englisch)', source: 'Quellcode auf GitHub', request: 'Lizenz anfragen' },
     topics: { heading: 'Die Themen im Einzelnen' },
     behaves: {
       heading: 'Wie es sich verhält',
@@ -235,6 +244,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       ),
       upstream:
         'Die formancy-Pakete, auf denen es aufbaut, bleiben unter Apache-2.0. Wer in Produktion Daten aus Formancy Data liest, braucht zusätzlich eine Produktionslizenz für Formancy Data.',
+      offer: (mail) => <>Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf Anfrage: schreiben Sie an {mail}, was Ihre Anwendung drucken soll.</>,
     },
   },
   fr: {
@@ -257,7 +267,12 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       </>
     ),
     topics: { heading: 'Les sujets en détail' },
-    actions: { studio: "L'essayer dans le Studio", guide: 'Lire le guide de démarrage (en anglais)', source: 'Le code source sur GitHub' },
+    actions: {
+      studio: "L'essayer dans le Studio",
+      guide: 'Lire le guide de démarrage (en anglais)',
+      source: 'Le code source sur GitHub',
+      request: 'Demander une licence',
+    },
     behaves: {
       heading: 'Comment il se comporte',
       cards: [
@@ -341,6 +356,12 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       ),
       upstream:
         'Les paquets formancy sur lesquels il repose restent sous Apache-2.0. Lire des données depuis Formancy Data en production nécessite en plus une licence de production Formancy Data.',
+      offer: (mail) => (
+        <>
+          Exploiter Formancy Report en production nécessite une licence. Prix sur demande : écrivez à {mail} en indiquant ce que votre application doit
+          imprimer.
+        </>
+      ),
     },
   },
   it: {
@@ -362,7 +383,12 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
         elencato sotto {unreleased}.
       </>
     ),
-    actions: { studio: 'Provarlo nello Studio', guide: 'Leggere la guida introduttiva (in inglese)', source: 'Il codice sorgente su GitHub' },
+    actions: {
+      studio: 'Provarlo nello Studio',
+      guide: 'Leggere la guida introduttiva (in inglese)',
+      source: 'Il codice sorgente su GitHub',
+      request: 'Richiedere una licenza',
+    },
     behaves: {
       heading: 'Come si comporta',
       cards: [
@@ -445,6 +471,12 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       ),
       upstream:
         'I pacchetti formancy su cui si basa restano sotto Apache-2.0. Leggere dati da Formancy Data in produzione richiede anche una licenza di produzione di Formancy Data.',
+      offer: (mail) => (
+        <>
+          Usare Formancy Report in produzione richiede una licenza. Prezzo su richiesta: scrivete a {mail} indicando che cosa deve stampare la vostra
+          applicazione.
+        </>
+      ),
     },
   },
   en: {
@@ -466,7 +498,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
         coding agent Report's checks. Anything the source on GitHub has gained since is listed under {unreleased}.
       </>
     ),
-    actions: { studio: 'Try it in the Studio', guide: 'Read the getting-started guide', source: 'Source code on GitHub' },
+    actions: { studio: 'Try it in the Studio', guide: 'Read the getting-started guide', source: 'Source code on GitHub', request: 'Request a licence' },
     behaves: {
       heading: 'How it behaves',
       cards: [
@@ -547,6 +579,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       ),
       upstream:
         'The formancy packages it builds on stay under Apache-2.0. Reading data from Formancy Data in production needs a Formancy Data production licence as well.',
+      offer: (mail) => <>Running Formancy Report in production needs a licence. Price on request: write to {mail} with what your application prints.</>,
     },
   },
 }

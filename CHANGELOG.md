@@ -10,6 +10,24 @@ later.
 
 ## Unreleased
 
+- **A team that would run Report in production is told what to do.**
+  The README opens with a fourth link, "Request a licence", to a section
+  of that name, and the start page's hero with a fourth action, in
+  German, French, Italian and English, to the licence section's last
+  heading: running Formancy Report in production needs a licence, price
+  on request, and info@formancy.ai is where to write, with what your
+  application prints. A reader met that address only at the foot of a
+  page before, and no word on what to do; nothing more is promised, no
+  discount, no support level and no licence metric. `LICENSE.md` is
+  unchanged. Every mail link of a tracked Markdown document is now held
+  to the licence's address, as every page's was
+  ([0098](docs/decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)).
+- **The README's *What it does* is shorter,** a line or two a bullet
+  saying what a person or an application gets, each with its records and
+  what it does not do where that is the point; the signing service the
+  envelope is written for is named in *Render a report*, where the
+  envelope is.
+
 **A plain QR code no longer prints an EPC QR code's payload or a Swiss
 QR Code's**
 ([0099](docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).

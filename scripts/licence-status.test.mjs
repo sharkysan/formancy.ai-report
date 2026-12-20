@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 import { readBlock } from './generated-block.mjs'
-import { GENERATOR, gateProblems, linkFrom, readLicence, render, stale } from './licence-status.mjs'
+import { GENERATOR, gateProblems, linkFrom, mailLinks, readLicence, render, stale, strayMail } from './licence-status.mjs'
 import { readGates } from './release-report/gates.mjs'
 
 /**
@@ -101,7 +101,26 @@ describe('what a document says', () => {
   })
 })
 
+describe('a mail link', () => {
+  // The request for a licence names the address outside the block
+  // (0098): read from what a Markdown link sends mail to, each as written,
+  // so that an address in prose with no link, which nobody clicks, is not
+  // read as one.
+  test('is read from each Markdown link that sends mail, as written', () => {
+    expect(
+      mailLinks('Write to [info@formancy.ai](mailto:info@formancy.ai), or [sales](mailto:sales@formancy.ai?subject=Report); info@example.com is no link.'),
+    ).toEqual(['info@formancy.ai', 'sales@formancy.ai?subject=Report'])
+  })
+})
+
 describe('the repository', () => {
+  // A reader who asks for a licence at an address typed by hand beside the
+  // licence's, wrong by a letter or another address altogether, asks
+  // nobody who can grant one.
+  test("sends every mail link of a tracked Markdown document to the licence's address", () => {
+    expect(strayMail(repo)).toEqual([])
+  })
+
   // The README naming another version, date or address than the licence's,
   // or LICENSE.md going back to a draft, is the drift this exists to stop.
   test('every document holding the block says what LICENSE.md says, README.md among them', () => {

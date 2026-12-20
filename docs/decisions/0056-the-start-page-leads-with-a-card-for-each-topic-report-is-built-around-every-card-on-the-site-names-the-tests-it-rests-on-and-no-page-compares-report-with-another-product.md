@@ -35,7 +35,11 @@
   held since by report-builder-core, report-server and report-mcp being
   the packages beside report-ai that take it, report-mcp calling of it
   the translation's request, reader and proposal, the briefing's digest
-  and its bound on places alone
+  and its bound on places alone; and extended by
+  [0098](0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)
+  (2026-12-20), under which the hero's fourth action, "Request a
+  licence", leads to the licence section's last heading, which says that
+  production needs a licence, its price on request, and where to write
 - **Date:** 2026-11-11
 - **Deciders:** Daniel Bacher
 - **Verified by:** the pages' suite, which CI's `test` job runs,
