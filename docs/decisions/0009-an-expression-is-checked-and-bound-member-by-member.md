@@ -21,6 +21,8 @@
     that may be null as a condition. It also holds the positions.
   - `expressions/spans.test.ts` and `expressions/reproducible.test.ts` hold
     where a read is, and which calls are the clock's.
+  - `expressions/calls.test.ts` holds the calls a report's expression is
+    compiled with to the ones read at formancy 0.15.0 (Added 2026-12-20).
 
   On 15 October 2026 each rule below was reverted on its own, with one suite
   run per revert. Each revert failed at least one test, and each file was
@@ -300,24 +302,68 @@ with no version named, four compiling and the two of a double refused as
 a change of its own, which says what it means in a report: a rounding
 mode no rounding a report states says yet, a double that report-core
 refuses, and a role nothing a render is handed names.
-What did change, and costs: upstream's hint for a decimal mixed with an
-int now says `dec()` takes "in spec 7, a double", formancy's form
-version, which a report has none of, naming a call report-core then
-refuses; report-core passes the hint on as upstream words it, and
-`diagnose.test.ts` holds that it does, so that a release that words it
-otherwise has the limitation read again. Nothing else report-core or the
-runtime reaches changed in a way their suites saw: both passed unchanged.
-Beside the calls, the hint, which kind may call `hasRole`, the roles a
-pass may be handed, which the runtime hands none of, and a kind's
-sentence read with its article, which reads "A visible" and "A
-computed" as before, the one change in the built package's code they
-reach is `rescale`'s, which now
-refuses a scale past the ceiling before it builds the power of ten; no
-decimal reaches it, since every decimal's scale is held to the ceiling
-when it is made. Upstream's `calls` and
-`reproducible`, which report-core still uses neither of, now count
-`hasRole` as a call whose value is not a function of the values handed
-in.
+What did change, and costs: upstream's hints name calls a report's
+expression does not have, and report-core passes each on as upstream
+words it. The hint for a decimal mixed with an int now says `dec()`
+takes "in spec 7, a double", formancy's form version, which a report has
+none of. The hint for a call its kind does not allow, "Allowed here:
+…", is read from the kind's policy, `KIND_POLICIES`, whatever version an
+expression is compiled for, so for a condition and a value alike it now
+names `hasRole` and `roundSignificant`, beside the calls it named
+already that report-core refuses: `now`, `today` and `random`, `double`
+and `matches`. Both reach whoever reads a diagnostic: an author in
+either builder, and a model asked to fix one (0097), to which
+report-ai's `fixDescription` sends every hint as "The designer suggests:
+…", `FIX_CODES` offering a fix for `expression-type` and
+`expression-policy` both, so either hint may steer a model to a call
+report-core then refuses where it is written. Neither is rewritten or
+filtered here: a filter would be a second list of calls to keep in step
+with upstream's, and its words would no longer be upstream's.
+`diagnose.test.ts` holds both, the first by "in spec 7, a double" and the
+second by its list naming `hasRole` and `roundSignificant`, which
+0.14.0's did not: on 20 December 2026 the second's two cases, a
+condition and a value, failed with report-core on 0.14.0. A release that
+words either otherwise has this limitation read again.
+What was read: the diff of `packages/expressions/src` between formancy's
+`v0.14.0` and `v0.15.0` tags, every file of it, on 20 December 2026.
+Beside the calls, `ADDED_CALLS` and the version `parse` and `compile`
+now take, the hints, which kinds may call `hasRole`, and the roles a
+pass may be handed, which the runtime's `fixedCapabilities` hands none
+of, so its capabilities are frozen as before, without the key, these
+reach report-core or the runtime. `roundDecimal` now rounds through
+`roundAt`, which takes a mode and, for `roundSignificant`, places below
+zero; read, its default mode's rule is 0.14.0's, a remainder twice the
+divisor or more steps away from zero, and `roundDecimal` still refuses
+places below zero with `assertScale` before it calls `roundAt`, so that
+branch is reached from `roundSignificant` alone, which report-core
+compiles nowhere. The runtime reaches `roundDecimal` in
+`e-invoice-totals.ts` and through CEL's `round(decimal, int)`, and its
+`decimal.test.ts` holds it, *agrees with upstream roundDecimal half
+away from zero*, to a reference of its own on 2000 generated values,
+which passed on 0.15.0. `calledFunctions` now gives each call its
+`arguments`, the types the checker gave them, worked out on every
+compile: report-core reads no call list of upstream's, and
+`compile-report.test.ts`, which compiles and evaluates every site a
+report has, passed unchanged. `rescale` now refuses a scale past the
+ceiling before it builds the power of ten; no decimal reaches it, since
+every decimal's scale is held to the ceiling when it is made. A kind's
+sentence is read with its article, which reads "A visible" and "A
+computed" as before. `UNREPRODUCIBLE`, which upstream's `reproducible`
+check option reads and report-core does not ask for, now counts
+`hasRole` among the calls whose value is not a function of the values
+handed in; `calls` only gained `arguments`. Both suites, report-core's
+and the runtime's, passed with no test changed but the ones above.
+The next bump is held to this reading: `expressions/calls.test.ts` pins
+`ADDED_CALLS` as 0.15.0 has it, every call it names above spec 6, and
+the calls `KIND_POLICIES` lets a `visible` and a `computed` expression
+make, so that a release that adds a call, for spec 7 or for every
+version, or moves one, fails it until someone reads what the call means
+in a report and says so here. Watched on 20 December 2026: with
+report-core's `@formancy/expressions` set to 0.14.0 in its manifest and
+installed, both cases failed, `ADDED_CALLS` undefined and the
+`visible` kind's list without `hasRole` and `roundSignificant`; then
+the manifest and `pnpm-lock.yaml` were put back, byte for byte, and
+installed again.
 
 ## Alternatives considered
 

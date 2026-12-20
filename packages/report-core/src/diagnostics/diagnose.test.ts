@@ -519,6 +519,23 @@ describe('expression diagnostics', () => {
     expect(diagnostic).toMatchObject({ code: 'expression-type' })
     expect(diagnostic?.hint).toContain('in spec 7, a double')
   })
+
+  // Upstream's hint for a call a kind does not allow lists what the kind
+  // allows, read from its policy whatever version an expression is
+  // compiled for: it already named calls report-core refuses -- now(),
+  // today(), double(), matches(), random() in a value -- and from 0.15.0
+  // names hasRole() and roundSignificant(), which a report's expression
+  // does not have (above). Passed on as upstream words it, a cost 0009
+  // states, to an author and to a model asked for a fix; held here, so
+  // that a release that lists otherwise has that limitation read again.
+  test.each([
+    ['a condition', INTRO_WHEN, 'random() > 0.5'],
+    ['a value', INTRO_VALUE, 'string(uint(1))'],
+  ])("passes on upstream's list of the calls %s allows, which names spec 7's", (_name, pointer, cel) => {
+    const [diagnostic] = at(pointer, cel)
+    expect(diagnostic).toMatchObject({ code: 'expression-policy' })
+    expect(diagnostic?.hint).toMatch(/^Allowed here: .*\bhasRole, .*\bmatches, now, .*\bround, roundSignificant, /)
+  })
 })
 
 describe("a QR-bill's amount", () => {

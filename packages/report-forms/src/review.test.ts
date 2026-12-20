@@ -268,6 +268,32 @@ describe('reviewFormVersion, what prints', () => {
     expect([headerOf(now), readData(now).detail]).toEqual([headerOf(then), readData(then).detail])
   })
 
+  // An author who moves a form to spec 7 to tell a room's list the
+  // building it is in (formancy.ai 0252) changes what the source is asked
+  // and not what is stored, the room chosen; formancy's diff calls the
+  // list changed, lossy. A review that blocked on it would stop every
+  // report of the form for a field it reads as it did. It prints, the
+  // room labelled by the host's labels in either version.
+  test('a version that moves to spec 7 and tells a sourced list another answer is compatible', () => {
+    const sourced = (room: Record<string, unknown>): Field[] => [
+      ...FIELDS,
+      { key: 'building', type: 'text', label: 'Building' },
+      { key: 'room', type: 'select', label: 'Room', optionsSource: 'rooms', ...room },
+    ]
+    const [before, after] = [formOf(sourced({})), formOf(sourced({ optionsReads: ['building'] }), {}, '7')]
+    const report = generatedFrom(generate(before, { id: 'visit', locale: 'en', detail: { kind: 'repeater', repeater: 'findings' } })).report
+    const said = diffSchemas(before as unknown as FormSchema, after as unknown as FormSchema).map((change) => `${change.kind} ${change.path}`)
+    expect(said).toEqual(['field.changed model.fields.room', 'specVersion.changed specVersion'])
+    expect(itemsOf(reviewed(after, report, [before]))).toMatchObject({ status: 'compatible', items: [] })
+    const labels = ({ value }: { readonly value: string }) => (value === '101' ? 'Room 101' : undefined)
+    const [now, then] = [
+      read(report, after, answered({ building: 'B', room: '101' }), { labels }),
+      read(report, before, answered({ building: 'B', room: '101' }), { labels }),
+    ]
+    expect(headerOf(now)).toEqual(headerOf(then))
+    expect(Object.values(headerOf(now))).toContain('Room 101')
+  })
+
   // formancy 0.12.0 refuses at publish a pattern that backtracks as its
   // engine runs it, with the `u` flag, which every release before it
   // published (formancy.ai 0226), and asks a host to publish every form

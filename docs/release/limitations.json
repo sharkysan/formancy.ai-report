@@ -177,7 +177,7 @@
       ]
     },
     "0009": {
-      "reviewed": "sha256:01aae4e29ba1ad8e0f146a4ac4007ab12f10d86794bc22eb5a0bb5ac04d1ee91",
+      "reviewed": "sha256:31220db242ed957e30f7d82a499f16ce33a206a1e11ab9f91aa4de33e1fc70d3",
       "limitations": [
         {
           "area": "runtime",
@@ -198,7 +198,7 @@
         },
         {
           "area": "editing",
-          "says": "An expression has the calls of formancy's spec 6: `hasRole()`, `dec()` of a double, `round()` with a rounding mode and `roundSignificant()`, which spec 7 gives a form's rules, are refused as calls that do not exist; and the hint for a decimal mixed with an int, upstream's, says `dec()` takes \"in spec 7, a double\", a call that is then refused.",
+          "says": "An expression has the calls of formancy's spec 6: `hasRole()`, `dec()` of a double, `round()` with a rounding mode and `roundSignificant()`, which spec 7 gives a form's rules, are refused as calls that do not exist. Two of upstream's hints, passed on as upstream words them, name calls a report refuses: the one for a decimal mixed with an int says `dec()` takes \"in spec 7, a double\", and the one for a call a condition or a value may not make, \"Allowed here: …\", lists `hasRole` and `roundSignificant` beside `now`, `today`, `random`, `double` and `matches`. Both reach the author and a model asked to fix the problem, which is sent every hint as the designer's suggestion, so either may be pointed at a call that is then refused.",
           "heldBy": "packages/report-core/src/diagnostics/diagnose.test.ts"
         },
         {
@@ -1648,7 +1648,7 @@
       ]
     },
     "0042": {
-      "reviewed": "sha256:9ece619988f99bb4f0a399f0f242cd6d5a0c717b901aecd8399c32f0ea2a5ddc",
+      "reviewed": "sha256:812925bcf2b1ea9a4bb6c3f96a53f4f19bdaeff52ed1ca0d321b8214879e47c2",
       "limitations": [
         {
           "area": "format",
@@ -1676,6 +1676,10 @@
           "area": "data",
           "says": "A value a spec 7 form's `suggest` rule fills in, kept by the person filling it in, is stored by formancy as their answer, indistinguishable from one they typed, and prints as one; and a number a computed rule writes is read with every place formancy kept, `1334.4945` where the form showed it rounded to its field's `decimals`, `1'334.49`.",
           "heldBy": "packages/report-forms/src/kinds.test.ts"
+        },
+        {
+          "area": "data",
+          "says": "A sourced choice is labelled by the host's `labels`, which are told the source, the value and the locale and none of the answers a spec 7 list reads, `optionsReads`, as formancy's own `labels` request is: a source whose values are unique only beside an answer it reads, room 101 in each building, cannot be labelled right: each value prints by the one label the host gives it, whichever building the room is in, and is refused as `unresolved-label` where the host gives none."
         },
         {
           "area": "data",
@@ -3776,7 +3780,7 @@
       ]
     },
     "0083": {
-      "reviewed": "sha256:d32ecd9431ba43c205d964c0d1ce7f020a6e4e55eca57c75396930ba148db10e",
+      "reviewed": "sha256:e8248c3346abd5cdf17e01b0bb226f5a40b79ce4071699b5fed38f586ab0a957",
       "limitations": [
         {
           "area": "editing",

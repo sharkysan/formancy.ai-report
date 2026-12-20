@@ -42,12 +42,17 @@ authored with it.
   a choice an `offered` rule withdrew after it was made prints by its
   label
   ([formancy.ai 0262](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0262-a-rule-can-withdraw-an-option-and-a-value-already-chosen-stays.md));
-  and a sourced list's `optionsReads` is labelled by the host's `labels`
-  as before
-  ([formancy.ai 0252](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0252-a-list-from-a-source-can-be-told-the-answers-it-depends-on.md)).
-  A version that moves to spec 7 for any of it reviews as one that
-  prints, and drafts the report its earlier version drafts, but for the
-  version it names.
+  and a sourced list that reads other answers, `optionsReads`, is
+  labelled by the host's `labels` as before, which are told the source,
+  the value and the locale and none of those answers, so a source whose
+  values are unique only beside an answer it reads, room 101 in each
+  building, cannot be labelled right
+  ([formancy.ai 0252](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0252-a-list-from-a-source-can-be-told-the-answers-it-depends-on.md),
+  [0042](docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)).
+  A version that moves to spec 7 for any of it drafts the report its
+  earlier version drafts, but for the version it names, and one that
+  moves to show a number grouped and to places, to suggest an answer or
+  to tell a sourced list another answer reviews as one that prints.
 - **A report's expression has the calls it had**
   ([0009](docs/decisions/0009-an-expression-is-checked-and-bound-member-by-member.md)).
   `@formancy/expressions` 0.15.0 adds the calls spec 7 gives a form's
@@ -60,9 +65,17 @@ authored with it.
   failed every render, which names nobody. report-core now compiles every
   expression with spec 6's calls, so each of the four is refused where it
   is written, as a call that does not exist, as before; taking one is a
-  change of its own. Upstream's hint for a decimal mixed with an int now
-  says `dec()` takes "in spec 7, a double", which report-core passes on:
-  an author is pointed at a call that is then refused.
+  change of its own, and a release that adds a call fails report-core's
+  suite until someone has read it. Two of upstream's hints, which
+  report-core passes on as upstream words them, name calls it refuses:
+  the one for a decimal mixed with an int now says `dec()` takes "in
+  spec 7, a double", and the one for a call a condition or a value may
+  not make, "Allowed here: …", now lists `hasRole` and
+  `roundSignificant`. Both reach an author, and a model asked to fix the
+  problem
+  ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)),
+  which is sent every hint as the designer's suggestion:
+  either may be pointed at a call that is then refused.
 - **A report's hash is the one it was.** `schemaHash`, `canonicalize` and
   `modelDataPaths` are 0.14.0's code in the built package, and the site
   visit starter still names its form version by that hash; `diffSchemas`

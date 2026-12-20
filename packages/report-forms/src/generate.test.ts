@@ -288,6 +288,25 @@ describe('generateReport is deterministic', () => {
     expect(seven.report.provenance).toEqual({ kind: 'form', form: 'site-visit', formHash: schemaHash(atSpec7(SITE_VISIT_V2)) })
     expect(two.notes).toEqual(seven.notes)
   })
+
+  // Spec 7's `optionsReads` tells a sourced list's source other answers,
+  // here a room's list the building (formancy.ai 0252), and stores the
+  // value chosen as before. A draft that read it as another kind, or as a
+  // rule that may leave the room unanswered, would print the room
+  // otherwise or declare it nullable; so a version that gives the list
+  // what it reads drafts the same report, but for the version it names.
+  test('gives a version whose sourced list reads another answer at spec 7 the same report, naming that version', () => {
+    const fields = (room: Record<string, unknown>) => [
+      { key: 'building', type: 'text', label: 'Building', required: true },
+      { key: 'room', type: 'select', label: 'Room', optionsSource: 'rooms', required: true, ...room },
+    ]
+    const [before, after] = [formOf(fields({})), formOf(fields({ optionsReads: ['building'] }), {}, '7')]
+    const then = generatedFrom(generate(before, { id: 'visit', locale: 'en' }))
+    const now = generatedFrom(generate(after, { id: 'visit', locale: 'en' }))
+    expect({ ...then.report, provenance: now.report.provenance }).toEqual(now.report)
+    expect(now.report.provenance).toEqual({ kind: 'form', form: 'site-visit', formHash: schemaHash(after) })
+    expect(then.notes).toEqual(now.notes)
+  })
 })
 
 /** `form` at spec 7, its findings' hours shown grouped to one place, though they step by 0.05, and their parts grouped, its visit's date suggested and its failure offered to an inspector alone (formancy.ai 0269). */

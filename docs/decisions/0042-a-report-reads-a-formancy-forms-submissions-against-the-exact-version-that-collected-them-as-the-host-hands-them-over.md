@@ -466,7 +466,15 @@ changed, and no code of the bridge; what reached it:
   an option the version still lists, so it prints by its label.
   `optionsReads` tells a sourced list's source other answers
   ([formancy.ai 0252](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0252-a-list-from-a-source-can-be-told-the-answers-it-depends-on.md)),
-  and the host's `labels` still label what it chose. A rule's new calls
+  and stores the value chosen as before, which the host's `labels` still
+  label. They are told `{ source, value, locale }` (`OptionLabels`) and
+  none of the answers the list reads, where formancy's own `labels`
+  request carries them, so a source whose values are unique only beside
+  an answer it reads, room 101 in each building, cannot be labelled
+  right: each value prints by the one label the host gives it, whichever
+  building it was chosen in, a limitation. Telling the host those
+  answers is a change of its own, to the read's options and to every
+  host that labels. A rule's new calls
   ([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md),
   [0261](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0261-a-rule-can-ask-who-is-filling-the-form-in.md))
   compute what formancy stores, a decimal into a number field as the
@@ -480,20 +488,59 @@ changed, and no code of the bridge; what reached it:
 - **None of it is a kind or a hiding.** A version that moves to spec 7 to
   show a number to places and to suggest an answer reviews as
   compatible, though formancy's diff calls the field changed and the rule
-  added (`review.test.ts`); a draft of version 2 at spec 7, its numbers
-  grouped and shown to places, a suggestion and an offered rule added, is
-  the one drafted without them, but for the version it names: the
-  generator gives a number the scale its `step` gives and never its
-  `decimals`, which pad and never cut, and reads a `visible` and a `skip`
+  added, and so does one that tells a sourced list another answer, which
+  the diff calls the list changed (`review.test.ts`); a draft of version
+  2 at spec 7, its numbers grouped and shown to places, a suggestion and
+  an offered rule added, is the one drafted without them, but for the
+  version it names, and so is a draft of a version whose sourced list
+  reads another answer: the generator gives a number the scale its
+  `step` gives and never its `decimals`, which pad and never cut, prints a
+  sourced choice by the host's labels whatever its list reads, and reads a `visible` and a `skip`
   rule alone as hiding a field (`generate.test.ts`). Each failed on
-  0.14.0.
+  0.14.0, the two of `optionsReads` with report-forms' `@formancy/spec`
+  set back to 0.14.0 on 20 December 2026, refused as
+  `unsupported-spec-version`, its manifest and `pnpm-lock.yaml` put back
+  byte for byte after.
 - **A version's hash is the one it was.** `schemaHash`, `canonicalize`
   and `modelDataPaths` are 0.14.0's code in the built package, and the
   starter still names version 2 by its hash (`starter.test.ts`).
   `diffSchemas` differs in comparing rules alone, an `offered` rule keyed
   and named by its option, and the review reads no rule's change.
-  formancy's server changes in 0.15.0, formancy.ai 0258 and 0263 to 0268,
-  are its own; the bridge fetches nothing.
+- **What formancy stores changed, at every spec version.** Three of
+  0.15.0's engine changes leave an answer out where one was stored, and
+  the bridge reads each as it reads any answer a submission does not
+  have, by this record's *absent is null*, its field's contract deciding
+  whether a final render prints it. A page a skip walks past is left out
+  of what a response stores, each field, group and list on it, unless its
+  own `clearOnHide` is false
+  ([formancy.ai 0246](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0246-a-skipped-pages-answers-are-left-out-of-what-is-stored.md)):
+  the generator already reads a `skip` as hiding the fields of the page
+  it targets, so a draft declares each of them nullable, and a report
+  written by hand that declares one not nullable meets the runtime's
+  `unexpected-null` in a final render. A response stored before keeps
+  what it was stored with, so one version's submissions may print a
+  skipped page's answer and then not; and what the page's answers
+  computed or showed is still stored, a fee printed beside no passport
+  number it was worked out from. A computed rule that cannot be worked
+  out leaves its field with nothing
+  ([formancy.ai 0251](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0251-a-computed-rule-that-cannot-be-worked-out-holds-nothing.md)):
+  formancy's server, whose replay works every computed value out again,
+  stored nothing there already, so what changes is the browser, and a
+  host that stores what a binding hands it without that replay now stores
+  nothing where it stored the last value worked out. A sourced choice is
+  cleared when a person changes an answer its list reads
+  ([formancy.ai 0253](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0253-a-choice-is-cleared-when-a-person-changes-an-answer-its-list-reads.md)),
+  which reaches spec 7 alone, the version that gives a list answers to
+  read: a canton chosen under one country is never stored under another.
+  0.15.0's other engine changes, formancy.ai 0240, 0247, 0248, 0250 and
+  0260, change when and in what order the rules work answers out and when
+  a list a rule hides is given its first rows, and
+  0258 opens a form read-only, which stores nothing. No test here holds
+  any of it, since the bridge reads what is handed over and no code of it
+  changed; each is read from formancy's records at `v0.15.0` on
+  20 December 2026. The rest is not the engine's: 0263, 0266, 0267 and
+  0268 are formancy's server's, 0264 its MCP's tools against that server,
+  and 0265 its playground's; the bridge fetches nothing.
 
 ## Alternatives considered
 

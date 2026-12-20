@@ -246,7 +246,10 @@ formancy 0.15.0, and this suite's `@formancy/builder-core` with it, to
 exactly 0.15.0. formancy's turn did not change: `answers.ts`, `relay.ts`,
 `model-requests.ts` and `messages-model.ts` are 0.14.0's byte for byte
 (`git diff v0.14.0 v0.15.0`, read on 20 December 2026), so `src/turn/`
-did not change either, and the departure above stands. `authorForm`'s
+did not change either, and the departure above stands; `NOTICE` still
+says the turn is made from formancy 0.14.0's code, which is where it was
+made from, and stays so worded until code of a later release is copied
+in. `authorForm`'s
 check, `authoring.ts`'s `checkDocument`, now also refuses a call a form's
 declared spec version does not have
 ([formancy.ai 0255](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0255-a-double-becomes-an-exact-decimal-and-rounding-takes-a-mode.md));
