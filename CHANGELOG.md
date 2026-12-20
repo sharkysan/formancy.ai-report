@@ -27,6 +27,16 @@ later.
   what it does not do where that is the point; the signing service the
   envelope is written for is named in *Render a report*, where the
   envelope is.
+- **The README shows what 0.4.0 added to the Studio,** in three pictures
+  first under *The Studio*, taken by the picture script and held to the
+  text they show as every other: a change described in words under
+  review, its accepted step printed by the Preview, with the answer the
+  browser gate pastes and no model's; a problem listed with its Fix; and
+  the flat handover's place for the owner to date, selected, beside the
+  page that prints it
+  ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
+  [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md),
+  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
 
 **A plain QR code no longer prints an EPC QR code's payload or a Swiss
 QR Code's**

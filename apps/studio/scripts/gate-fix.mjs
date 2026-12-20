@@ -88,10 +88,10 @@ import { editorOf, open, present, previewInView, previewOf, PRINTED, said, selec
  * The condition a person means to give the title, shown while the invoice
  * has a number, and the typo they make of it: a field the invoice's header
  * does not have, which the compiler refuses, so the runtime refuses the
- * report.
+ * report. The README's picture of a Fix types the same typo (pictures.mjs).
  */
 const MENDED = 'header.number != ""'
-const BROKEN = 'header.numbr != ""'
+export const BROKEN = 'header.numbr != ""'
 
 /** The step that gives the title `cel` as its condition: the person's edit, and the mend a model answers with. */
 const conditioned = (cel) => ({ command: 'updateComponent', args: [TITLE?.id, 'text', { visibleWhen: { cel } }] })

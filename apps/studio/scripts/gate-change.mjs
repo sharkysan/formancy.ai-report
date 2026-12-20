@@ -94,12 +94,17 @@ const TERMS_WORD = TERMS?.kind === 'text' && TERMS.content[0]?.kind === 'text' ?
 const BOLD = 'grand'
 const GRAND = INVOICE?.report.styles.find((style) => style.id === BOLD)?.size
 
-/** What the person describes: the invoice's example change the bar offers first, pressed, which the answer below carries out. */
-const DESCRIPTION = 'Make the title larger and the payment terms bold'
+/**
+ * What the person describes: the invoice's example change the bar offers
+ * first, pressed, which the answer below carries out. The README's picture
+ * of a change under review describes it and pastes the same answer
+ * (pictures.mjs).
+ */
+export const DESCRIPTION = 'Make the title larger and the payment terms bold'
 /** An account no step of a described change may set: SIX's other example, a valid IBAN that is not the bill's. */
 const ELSEWHERE = 'CH93 0076 2011 6238 5295 7'
 /** The answer's steps: the title's style enlarged, the terms in the report's bold, and the account the bill pays. */
-const STEPS = [
+export const STEPS = [
   { command: 'putStyle', args: [TITLE?.style, { size: LARGER, bold: true }] },
   { command: 'updateComponent', args: [TERMS?.id, 'text', { style: BOLD }] },
   { command: 'setPaymentAccount', args: [ELSEWHERE] },
