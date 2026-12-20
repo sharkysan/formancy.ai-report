@@ -5,12 +5,13 @@
  * rectangle's is; an e-invoice's refusal of a place is
  * `validate-e-invoice-report.ts`'s, which reads every place this counts.
  */
+import { blankText } from './blank.js'
 import { fieldKey, oneOf } from './check.js'
 import type { ComponentBase } from './components.js'
 import type { RegionName } from './definition.js'
 import { MAX_SIGNING_PLACES, MIN_SIGNING_PLACE } from './limits.js'
 import { at } from './pointer.js'
-import { blankCaption, SIGNING_MARKS } from './signing-place.js'
+import { SIGNING_MARKS } from './signing-place.js'
 import type { SigningPlaceComponent } from './signing-place.js'
 import type { Ctx } from './validate-context.js'
 import { readInlines } from './validate-inline.js'
@@ -29,15 +30,19 @@ function atLeast(c: Ctx, length: number | undefined, path: string): number | und
 }
 
 /**
- * Whether a caption written in literal runs alone prints nothing but
- * white space, reported at `path` when it does (0100). A caption that
+ * Whether a caption written in literal runs alone prints nothing, by
+ * `blankText`, reported at `path` when it does (0100). A caption that
  * reads a field or a parameter is the data's, which a final render holds
  * once it is read; one of no runs is `too-few`'s.
  */
 function writtenBlank(c: Ctx, caption: readonly Inline[], path: string): boolean {
   const written = caption.length > 0 && caption.every((run) => run.kind === 'text')
-  if (!written || !blankCaption(caption.map((run) => (run.kind === 'text' ? run.text : '')).join(''))) return false
-  c.f.report(path, 'blank-caption', 'its caption prints nothing but white space, so nothing under its rule says who signs or dates there')
+  if (!written || !blankText(caption.map((run) => (run.kind === 'text' ? run.text : '')).join(''))) return false
+  c.f.report(
+    path,
+    'blank-caption',
+    'its caption prints nothing but white space and characters that show as nothing, so nothing under its rule says who signs or dates there',
+  )
   return true
 }
 

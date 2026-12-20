@@ -452,7 +452,7 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
     accept: set('/regions/summary/5', DATE_PLACE),
     at: ['/regions/summary/5'],
   },
-  // A caption says who signs or dates there: one of white space alone
+  // A caption says who signs or dates there: one that prints nothing
   // prints the rule with nothing under it, and a signer cannot tell the
   // place from another (0100). The place's own word is accepted.
   'blank-caption': {

@@ -13,6 +13,7 @@
  * valid. It is reported at the translation's entry that broke it, the
  * message naming the place and the language.
  */
+import { blankText } from './blank.js'
 import { all, matches, quote, readList, shape, text } from './check.js'
 import type { ReportDefinition } from './definition.js'
 import { MAX_EXPRESSION_LENGTH, MAX_LANGUAGES, MAX_TEXT_LENGTH, MAX_WORDS } from './limits.js'
@@ -40,7 +41,7 @@ function readWord(c: Ctx, value: unknown, path: string, seen: Set<string>): Tran
   if (word !== undefined && !isWord(word)) {
     c.f.report(at(path, 'word'), 'not-a-word', `${quote(word)} holds no letter, so it prints as written in every language and is never translated`)
   } else once(c, word, at(path, 'word'), seen, 'the word')
-  if (translation !== undefined && translation.trim() === '') {
+  if (translation !== undefined && blankText(translation)) {
     c.f.report(at(path, 'text'), 'blank-translation', "a translation prints in its word's place, and a blank one prints nothing there")
     return undefined
   }

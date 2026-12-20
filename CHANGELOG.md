@@ -80,26 +80,33 @@ scheme's code print as before. report-spec exports
 ([0100](docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
 A caption emptied in a builder, or typed as spaces, printed the place's
 rule with nothing under it, and the signer could not tell the place from
-another. A caption that prints nothing but white space is now refused as
-`blank-caption`: by `@formancy/report-spec`'s validator where it is
+another. A caption that prints nothing but white space, or characters
+Unicode says show as nothing -- a zero-width space, a byte-order mark, a
+soft hyphen -- is now refused as `blank-caption`: by `@formancy/report-spec`'s validator where it is
 written in literal runs alone, on the caption's field in either builder,
 in a sentence that says nothing under its rule says who signs or dates
 there; by `@formancy/report-runtime` in a final render whose fields and
 parameters leave it so, naming the place and never a value, while a
 preview prints its rule with nothing under it; and by
 `@formancy/report-render-pdf`, as `unsupported`, for a place that names
-its signer in a document made by hand. A dash or any other character
-that is not white space prints as before, and a new place's caption, the
-palette's word for its mark, is unchanged. report-spec exports
-`blankCaption`, which report-runtime hands on.
+its signer in a document made by hand. A caption that reads a field or
+a parameter beside spaces is taken where it is written, and held once
+its values are read. A dash or any other character that prints is taken
+as before, and a new place's caption, the palette's word for its mark,
+is unchanged. A translation is held to the same rule: one of nothing but
+such characters is now refused as `blank-translation`, as one of white
+space was. report-spec exports `blankText`, which report-runtime hands
+on.
 
 - **When you upgrade.** The format is still "0", its draft. A template
   saved before whose place's caption is an empty run or literal white
-  space is refused where it is written: a session does not open it, and
-  Report's server does not save it, until the caption says who signs. A
-  final render whose data leaves a caption that reads a field or a
-  parameter white space alone is refused where it printed; give the value,
-  or write words beside it.
+  space, or whose translation of a word is a zero-width space or the
+  like, is refused where it is written: a session does not open it, so
+  it is repaired in its JSON -- the caption given words, the translation
+  given words or taken out -- and Report's server does not save it until
+  then. A final render whose data leaves a caption that reads a field or
+  a parameter printing nothing is refused where it printed; give the
+  value, or write words beside it.
 
 ## 0.4.0 — 2026-12-21
 

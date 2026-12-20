@@ -159,7 +159,7 @@ export const REPORT_ERROR_CODES = [
   'signing-place-in-e-invoice',
   /**
    * A signing place whose caption, written in literal runs alone, prints
-   * nothing but white space: its rule with nothing under it says nobody
+   * nothing, by `blankText`: its rule with nothing under it says nobody
    * who signs or dates there (0100).
    */
   'blank-caption',
@@ -192,7 +192,7 @@ export const REPORT_ERROR_CODES = [
   'not-a-word',
   /** A word, or an expression that prints words, translated twice in one language. */
   'duplicate-word',
-  /** A translation that is empty or only whitespace: a word a language left out would print nothing in its place. */
+  /** A translation that is empty, or white space and default-ignorable code points alone (`blankText`, 0100): a word a language left out would print nothing in its place. */
   'blank-translation',
 ] as const
 

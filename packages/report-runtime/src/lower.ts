@@ -13,7 +13,7 @@
  * header of its own, which page 1 prints in the page header's place
  * (0060).
  */
-import { blankCaption } from '@formancy/report-spec'
+import { blankText } from '@formancy/report-spec'
 import type { Component, ComponentKind, OptionalRegionName, RegionName, SigningPlaceComponent } from '@formancy/report-spec'
 import type { Block, Inline, TextStyle } from './document.js'
 import { imageBlock } from './images.js'
@@ -101,19 +101,19 @@ const LOWER: { readonly [K in ComponentKind]: Lowerer<K> } = {
 /**
  * The runs the signing place `place`, at `path`, prints under its rule,
  * each resolved as a paragraph's in its place. A final render refuses a
- * caption its values leave white space alone, by report-spec's
- * `blankCaption`, the rule the validator holds a written caption to
+ * caption its values leave printing nothing, by report-spec's
+ * `blankText`, the rule the validator holds a written caption to
  * (0100): the place it sends would say nobody who signs. A preview, whose
  * place names no signer, prints it.
  */
 function captionOf(render: Render, scope: Scope, place: SigningPlaceComponent, path: string): Inline[] {
   const runs = place.caption.flatMap((inline, index) => runOf(render, scope, inline, `${path}/caption/${index}`, { componentId: place.id }) ?? [])
-  if (render.preview || runs.length < place.caption.length || !blankCaption(runs.map((run) => ('text' in run ? run.text : '')).join(''))) return runs
+  if (render.preview || runs.length < place.caption.length || !blankText(runs.map((run) => ('text' in run ? run.text : '')).join(''))) return runs
   render.problems.error({
     stage: 'resolve',
     code: 'blank-caption',
     path: `${path}/caption`,
-    message: `component ${place.id}: its caption prints nothing but white space once its values are read, so nothing under its rule says who signs or dates there`,
+    message: `component ${place.id}: its caption prints nothing but white space and characters that show as nothing once its values are read, so nothing under its rule says who signs or dates there`,
     componentId: place.id,
   })
   return runs

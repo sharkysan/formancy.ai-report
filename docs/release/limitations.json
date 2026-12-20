@@ -2909,7 +2909,7 @@
       ]
     },
     "0063": {
-      "reviewed": "sha256:e52f40528a8658c0c6da74c39be9191e5230f3d8f0aabf3526fb1765e14755d5",
+      "reviewed": "sha256:155a7ce84b6c22ca7f92862c292ee8ef3ce0e00301328a84c9f0cbee730acaed",
       "limitations": [
         {
           "area": "format",
@@ -3630,7 +3630,7 @@
       ]
     },
     "0078": {
-      "reviewed": "sha256:9f31a46c340d1dd1446c68d558274a779962d48963879215035fccd868d1d9dd",
+      "reviewed": "sha256:8d5ca4149b5bcded41edf1740cbd38e617ced46b876f891e5dd5f0cc440a03b0",
       "limitations": [
         {
           "area": "rendering",
@@ -4680,32 +4680,37 @@
       ]
     },
     "0100": {
-      "reviewed": "sha256:d9baedf6dcdc969dc2230dc315a4f2e58e8b10541eeefe1fc9e83c2cc17e44a9",
+      "reviewed": "sha256:3ab22ac2cbd010727fe0fc0c12ce4c0a1454783f8c908429e0448b0836039287",
       "limitations": [
         {
           "area": "format",
-          "says": "A report whose signing place's caption is an empty run, or literal runs of white space alone, was valid and printed its rule with nothing under it, and is refused as blank-caption since 0100: a session does not open it and Report's server does not save it until the caption says who signs.",
+          "says": "A report whose signing place's caption is an empty run, or literal runs of white space and characters that show as nothing -- a zero-width space, a byte-order mark, a soft hyphen -- alone, was valid and printed its rule with nothing under it, and is refused as blank-caption since 0100: a session does not open it, so it is repaired in its JSON, the caption given words, and Report's server does not save it until then.",
           "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
         },
         {
           "area": "runtime",
-          "says": "A final render whose fields and parameters leave a place's caption white space alone is refused as blank-caption where it printed; a preview prints the place's rule with nothing under it.",
+          "says": "A final render whose fields and parameters leave a place's caption printing nothing, white space and characters that show as nothing alone, is refused as blank-caption where it printed; a preview prints the place's rule with nothing under it.",
           "heldBy": "packages/report-runtime/src/lower-signing-place.test.ts"
         },
         {
           "area": "rendering",
-          "says": "A document a host makes by hand with a signing place that names its signer with a caption of white space alone is refused by the PDF renderer as unsupported, where it was drawn.",
+          "says": "A document a host makes by hand with a signing place that names its signer with a caption that prints nothing, white space and characters that show as nothing alone, is refused by the PDF renderer as unsupported, where it was drawn.",
           "heldBy": "packages/report-render-pdf/src/signing-places.test.ts"
         },
         {
           "area": "builders",
-          "says": "A person who clears a caption's field before typing new words sees the validator's refusal on it until a character other than white space is typed, the place keeping its caption until then.",
+          "says": "A person who clears a caption's field before typing new words sees the validator's refusal on it until a character that prints is typed, the place keeping its caption until then.",
           "heldBy": "packages/report-builder-core/src/signing-place-fields.test.ts"
         },
         {
           "area": "format",
-          "says": "Only white space is no words: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs.",
+          "says": "Only white space and characters that show as nothing are no words, read by Unicode's properties and never by ink: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs, a soft hyphen alone is refused though a line may show one, and a caption that reads a field or a parameter beside spaces is taken where it is written and held only once a final render reads it.",
           "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A declared language's translation of a word that is nothing but white space and characters that show as nothing -- a zero-width space, a byte-order mark, a soft hyphen -- alone was valid when it was more than white space, and is refused as blank-translation since 0100, which reads a blank translation by the rule a caption is read by: a session does not open such a report, so it is repaired in its JSON, the translation given words or taken out.",
+          "heldBy": "packages/report-spec/src/validate-translations.test.ts"
         }
       ]
     },

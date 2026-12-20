@@ -83,23 +83,31 @@ describe('a signing place (0071)', () => {
   // builder, or typed as spaces, prints the rule with nothing under it,
   // and a signer cannot tell the place from another. Refused where it is
   // written, at the caption, in any spelling of nothing -- runs that join
-  // to white space, a no-break space and a line's ending among them. One
-  // that reads a field or a parameter is the data's, which a final render
-  // holds once it is read; a mark that is no letter is words enough.
-  test('refuses a caption written as white space alone, and leaves one that reads a value to the render', () => {
+  // to white space, a no-break space and a line's ending among them, and
+  // a zero-width space, a byte-order mark, a soft hyphen and a word
+  // joiner, which `trim()` keeps and Unicode says a renderer shows as
+  // nothing. One that reads a field or a parameter is the data's, which a
+  // final render holds once it is read; a mark that is no letter is words
+  // enough.
+  test('refuses a caption written as white space and what shows as nothing, and leaves one that reads a value to the render', () => {
     for (const caption of [
       [{ kind: 'text', text: '' }],
       [{ kind: 'text', text: '   ' }],
       [
         { kind: 'text', text: ' ' },
-        { kind: 'text', text: ' \t' },
+        { kind: 'text', text: '\u00A0\t' },
       ],
       [{ kind: 'text', text: '\n' }],
+      [{ kind: 'text', text: '\u200B' }],
+      [
+        { kind: 'text', text: ' \uFEFF' },
+        { kind: 'text', text: '\u00AD\u2060' },
+      ],
     ])
       expect(refusals(withPlace('caption', caption)), JSON.stringify(caption)).toEqual([`blank-caption ${PLACE}/caption`])
     const outcome = validateReport(withPlace('caption', [{ kind: 'text', text: ' ' }]))
     expect(outcome.valid ? [] : outcome.errors.map((error) => error.message)).toEqual([
-      'its caption prints nothing but white space, so nothing under its rule says who signs or dates there',
+      'its caption prints nothing but white space and characters that show as nothing, so nothing under its rule says who signs or dates there',
     ])
     expect(
       refusals(
@@ -121,6 +129,7 @@ describe('a signing place (0071)', () => {
     const translated = (text: string) =>
       edited((r) => setAt(r, '/translations', [{ locale: 'fr-CH', words: [{ word: 'Signed for ', text }], expressions: [] }]))
     expect(refusals(translated(' '))).toEqual(['blank-translation /translations/0/words/0/text'])
+    expect(refusals(translated('\u200B'))).toEqual(['blank-translation /translations/0/words/0/text'])
     expect(refusals(translated('Signé pour '))).toEqual([])
   })
 

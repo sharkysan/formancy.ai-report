@@ -23,19 +23,6 @@ export type SigningMark = (typeof SIGNING_MARKS)[number]
  */
 export const CAPTION_RUNS = ['text', 'field', 'parameter'] as const satisfies readonly InlineKind[]
 
-/**
- * Whether a caption printing `text`, its runs' text joined, says nothing
- * under its rule: empty or white space alone, which `trim()` leaves
- * nothing of, the rule a blank translation is refused by
- * ([0100](../../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
- * The validator asks it of a caption of literal runs alone, the runtime
- * of a final render's resolved caption, and the renderer of a place that
- * names its signer, each refusing what it says is blank.
- */
-export function blankCaption(text: string): boolean {
-  return text.trim() === ''
-}
-
 /** A place where `signer` puts its `mark`, in a box of fixed size, with the report's own words under it. */
 export interface SigningPlaceComponent extends ComponentBase {
   readonly kind: 'signingPlace'

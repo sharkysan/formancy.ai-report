@@ -1,5 +1,5 @@
 import {
-  blankCaption,
+  blankText,
   epcSymbol,
   isFieldKey,
   qrSymbol,
@@ -312,9 +312,11 @@ function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk
     if (run.baseline !== undefined) throw refused('sets a run of its caption below or above the line, which a paragraph alone prints')
     checkText(run.text, runFace(signing.style, run), walk, `the caption of the signing place ${id}`, id)
   }
-  // A place that names its signer is a final render's, sent to be signed: with a caption of white space alone nobody reads who signs (0100).
-  if (signer !== undefined && blankCaption(signing.caption.map((run) => ('text' in run ? run.text : '')).join('')))
-    throw refused('names its signer and its caption is white space alone, so nothing under its rule says who signs or dates there')
+  // A place that names its signer is a final render's, sent to be signed: with a caption that prints nothing nobody reads who signs (0100).
+  if (signer !== undefined && blankText(signing.caption.map((run) => ('text' in run ? run.text : '')).join('')))
+    throw refused(
+      'names its signer and its caption prints nothing but white space and characters that show as nothing, so nothing under its rule says who signs or dates there',
+    )
   if (signing.width > place.width)
     throw new RenderRefusal('content-too-large', `the signing place ${id} is ${signing.width} pt wide; it stands ${place.width.toFixed(2)} pt wide`, id)
   // A host keys each place by its id: a second place of one id would be a tab it cannot tell from the first.

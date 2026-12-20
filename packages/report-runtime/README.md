@@ -584,8 +584,9 @@ content prints them, in the render's language. Its `signer`, a role, is
 named in a final render alone, as an e-invoice's XML is written in a final
 render alone: a preview's place is the same block without one, so no
 engine reports it as a place to sign. A final render refuses a place
-whose caption its values leave white space alone (`blank-caption`), by
-report-spec's `blankCaption`, which this package hands on to the engines;
+whose caption its values leave printing nothing (`blank-caption`), by
+report-spec's `blankText`, white space and default-ignorable code points
+alone, which this package hands on to the engines;
 a preview prints its rule with nothing under it
 ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)). A place whose condition does not
 hold prints nothing. The runtime evaluates nothing per page: where a place

@@ -788,8 +788,8 @@ A place is refused as `content-too-large` where it is wider than where it
 stands, a column among it, or taller than the body, caption and all; and
 as `unsupported` in a page region, with a page field or a run set off the
 line in its caption or with no caption, with a signer that is no field
-key, naming its signer with a caption of white space alone, by the
-runtime's `blankCaption` -- a preview's place, which names none, is drawn
+key, naming its signer with a caption that prints nothing, by the
+runtime's `blankText` -- a preview's place, which names none, is drawn
 so
 ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)) --
 beside another of its id, and in a document that carries an

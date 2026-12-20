@@ -740,11 +740,12 @@ const place = {
 - **Its caption** is literal text, fields and parameters, one run at
   least, none set below or above the line, translated as every word is: an
   expression, an aggregate or a page number is `not-one-of`. Written in
-  literal runs alone, it prints more than white space, or it is
-  `blank-caption`: a rule with nothing under it says nobody who signs.
-  `blankCaption` is the rule, which the runtime asks of a final render's
-  caption once its values are read and the renderer of a place that names
-  its signer
+  literal runs alone, it prints more than white space and default-ignorable
+  code points -- a zero-width space, a byte-order mark, a soft hyphen --
+  or it is `blank-caption`: a rule with nothing under it says nobody who
+  signs. `blankText`, in `blank.ts`, is the rule, which the runtime asks
+  of a final render's caption once its values are read, the renderer of a
+  place that names its signer, and the validator of a translation
   ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
 - **Where it stands**: where it prints once, in the body, the report
   header and the summary, and in columns, sections and keep-together
@@ -805,7 +806,8 @@ MAX_WORDS // 1024 words, and as many expressions, in each translation
 - **The validator** holds a translation's shape: a locale written as the
   report's is, never the report's own nor twice (`duplicate-language`), a
   word that holds a letter (`not-a-word`), once in a language
-  (`duplicate-word`), and never translated blank (`blank-translation`).
+  (`duplicate-word`), and never translated blank (`blank-translation`),
+  by `blankText`: white space and default-ignorable code points alone.
   Then it writes the report in each language and reads it again, so that
   a translation is held to every rule each place of its word holds the
   word to, and an error is reported at the translation, naming the place

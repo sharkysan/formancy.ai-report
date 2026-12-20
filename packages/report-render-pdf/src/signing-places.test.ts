@@ -322,7 +322,8 @@ describe('a place that cannot be drawn whole is refused, never clipped', () => {
         [{ caption: [{ field: 'pageNumber' }] as unknown as SigningPlace['caption'] }, /prints a page field in its caption/],
         [{ caption: [{ text: 'Signed', baseline: 'superscript' }] }, /below or above the line/],
         [{ caption: [] }, /has no caption/],
-        [{ caption: [{ text: ' ' }, { text: ' ' }] }, /names its signer and its caption is white space alone/],
+        [{ caption: [{ text: ' ' }, { text: '\u00A0' }] }, /names its signer and its caption prints nothing but white space/],
+        [{ caption: [{ text: '\u200B' }] }, /names its signer and its caption prints nothing but white space and characters that show as nothing/],
       ]
       for (const [more, message] of malformed) {
         const refused = await refusal(documentOf('malformed', [place('tenant-signs', 'tenant', 'Tenant', more)]))
