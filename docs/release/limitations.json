@@ -4637,7 +4637,7 @@
       ]
     },
     "0098": {
-      "reviewed": "sha256:2bbad8a2ebf5869381eeb4e92cddf6db73a1a1cc7c8356169a125d3bdebc7ff9",
+      "reviewed": "sha256:6591abdf87a004307c176455fb39fe65a2439d516902dfc655bf2a3e2c6ca04b",
       "limitations": [
         {
           "area": "licence",
@@ -4649,7 +4649,7 @@
         },
         {
           "area": "release",
-          "says": "Every mail link of a page, and every mail link of a tracked Markdown document, sends mail to LICENSE.md's address alone; a document's links are read as the marked lexer reads them, which is not GitHub's renderer, so a mail link the two read differently passes unread, raw HTML that sends mail is refused rather than read, and an address in a file that is neither Markdown nor a page is read by nothing.",
+          "says": "Every mail link of a page, and every mail link of a tracked Markdown document, sends mail to LICENSE.md's address alone; a document's links are read as the marked lexer reads them, which is not GitHub's renderer, so a mail link the two read differently passes unread, raw HTML that holds a link is refused rather than read, whatever it names, and an address in a file that is neither Markdown nor a page is read by nothing.",
           "heldBy": "scripts/licence-status.test.mjs"
         }
       ]

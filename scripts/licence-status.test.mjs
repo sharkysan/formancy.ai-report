@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lexer } from 'marked'
 import { describe, expect, test } from 'vitest'
 import { readBlock } from './generated-block.mjs'
-import { lexer } from 'marked'
 import { headingAnchors, tokensOf } from './heading-anchors.mjs'
 import { GENERATOR, gateProblems, linkFrom, mailLinks, mailProblems, readLicence, render, stale, strayMail } from './licence-status.mjs'
 import { readGates } from './release-report/gates.mjs'
@@ -146,28 +146,53 @@ describe('a mail link', () => {
       `<${LICENSED}>`,
       `Write to ${LICENSED}.`,
       `[${LICENSED}](mailto:${LICENSED})`,
+      `[\`${LICENSED}\`](mailto:${LICENSED})`,
+      `[**${LICENSED}**](mailto:${LICENSED})`,
+      `[_info_@formancy.ai](mailto:${LICENSED})`,
     ])
       expect([markdown, mailProblems(markdown, LICENSED)]).toEqual([markdown, []])
   })
 
   // A link that shows one address and sends to another misleads the reader
   // who copies the words instead of clicking.
+  // The words are read as GitHub renders them, code and emphasis as their
+  // text: read from the link's source instead, the request's own address
+  // in code or in bold was refused, and another in code passed unread.
   test("holds a link's words, where they are an address, to the address it sends mail to", () => {
     expect(mailProblems(`[info@formancy.ch](mailto:${LICENSED})`, LICENSED)).toEqual([
       `[info@formancy.ch](mailto:${LICENSED}) shows info@formancy.ch and sends mail to ${LICENSED}`,
+    ])
+    expect(mailProblems(`[\`info@formancy.ch\`](mailto:${LICENSED})`, LICENSED)).toEqual([
+      `[\`info@formancy.ch\`](mailto:${LICENSED}) shows info@formancy.ch and sends mail to ${LICENSED}`,
     ])
     expect(mailProblems(`[${LICENSED}](https://formancy.ai/report/)`, LICENSED)).toEqual([
       `[${LICENSED}](https://formancy.ai/report/) shows an address and sends no mail to it`,
     ])
   })
 
-  // Code is shown, never linked, so an address in it is none; raw HTML is
-  // a link the lexer does not read, said so rather than passed.
-  test('reads no code, and reports raw HTML that sends mail', () => {
+  // A mail link to nobody opens a mail program with no address in it: a
+  // reader who asks for a licence there asks nobody, and is not told that
+  // the link shows an address, which it does not.
+  test('says a mail link that names no recipient sends mail to nobody', () => {
+    for (const markdown of ['[x](mailto:)', '[x](mailto:?subject=hi)'])
+      expect([markdown, mailProblems(markdown, LICENSED)]).toEqual([markdown, [`${markdown} sends mail to nobody`]])
+  })
+
+  // Code is shown, never linked, so an address in it is none. Raw HTML is
+  // a link the lexer does not read, and its attributes may write
+  // `mailto:` in entities a browser decodes: every link raw HTML holds is
+  // refused, whatever it names, rather than passed unread. A picture's
+  // `src` is no link a reader presses.
+  test('reads no code, and refuses raw HTML that holds a link', () => {
     expect(mailProblems("Markdown's `[x](mailto:other@x.ch)`, and\n\n```\nother@x.ch\n```\n", LICENSED)).toEqual([])
-    expect(mailProblems('<a href="mailto:other@x.ch">x</a>', LICENSED)).toEqual([
-      'raw HTML that sends mail, which this guard does not read: <a href="mailto:other@x.ch">',
+    for (const html of [
+      '<a href="mailto:other@x.ch">',
+      '<a href="&#109;ailto:other@x.ch">',
+      '<a\nHREF = "&#x6D;ailto&colon;other@x.ch">',
+      '<a href="https://formancy.ai/report/">',
     ])
+      expect([html, mailProblems(`${html}x</a>`, LICENSED)]).toEqual([html, [`raw HTML that holds a link, which this guard does not read: ${html}`]])
+    expect(mailProblems('<img src="docs/images/x.webp" alt="x">', LICENSED)).toEqual([])
   })
 })
 
@@ -176,7 +201,10 @@ describe('the repository', () => {
   // licence's, wrong by a letter or another address altogether, asks
   // nobody who can grant one.
   test("sends every mail link of a tracked Markdown document to the licence's address", () => {
-    expect(strayMail(repo)).toEqual([])
+    const { read, problems } = strayMail(repo)
+    expect(problems).toEqual([])
+    // The floor of the walk: one that read no document would find nothing.
+    expect(read).toContain('README.md')
   })
 
   // The floor: a reader that read nothing would pass the test above. The
@@ -194,7 +222,7 @@ describe('the repository', () => {
       .slice(heading + 1, next)
       .map((token) => token.raw)
       .join('')
-    expect(mailLinks(section).links).toEqual([{ raw: `[${address}](mailto:${address})`, to: [address], shows: address }])
+    expect(mailLinks(section).links).toEqual([{ raw: `[${address}](mailto:${address})`, mail: true, to: [address], shows: address }])
     const first = tokens.findIndex((token) => token.type === 'heading' && token.depth === 2)
     const top = [...tokensOf(tokens.slice(0, first))].filter((token) => token.type === 'link' && token.text === 'Request a licence')
     expect(top.map((link) => link.href)).toEqual([expect.stringMatching(/^#/)])

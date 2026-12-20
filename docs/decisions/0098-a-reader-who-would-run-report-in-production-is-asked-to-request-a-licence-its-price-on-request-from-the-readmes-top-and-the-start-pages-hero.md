@@ -1,8 +1,10 @@
 # 0098 — A reader who would run Report in production is asked to request a licence, its price on request, from the README's top and the start page's hero
 
 - **Status:** accepted, on the owner's decision of 20 December 2026 to
-  sell the framework: the call to action is requesting a licence, price
-  on request, in English and German texts he gave; extends
+  sell the framework, "ich will ja das framwork verkaufen?": the call to
+  action is requesting a licence, price on request, in the English text
+  and a German one proposed to him, which he approved with "ja passt";
+  extends
   [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md),
   whose start page's hero gains a fourth action and whose licence
   section gains the request, under a heading of its own
@@ -33,11 +35,15 @@
     mail to the
     licence's address alone, in any case, each recipient a `to`, `cc` or
     `bcc` after its `?` adds read too and a subject or a body naming
-    nobody, and a link whose words are an address shows the address it
-    sends mail to; raw HTML that sends mail is refused as unread
-    (`mailLinks`, `mailProblems`, `strayMail`). The case reads the
-    README's request among them, under the heading its top links to, and
-    that link's fragment is one of the anchors
+    nobody, a link whose words are an address, read as GitHub renders
+    them, code and emphasis as their text, shows the address it sends mail
+    to, and a mail link that names no recipient is said to send mail to
+    nobody; raw HTML that holds a link -- an `href`, an `action`, a
+    `formaction` -- is refused whatever it names, since a browser decodes
+    entities in it (`mailLinks`, `mailProblems`, `strayMail`). The case
+    reads every tracked Markdown document, `README.md` among them, and the
+    README's request among their links, under the heading its top links
+    to, and that link's fragment is one of the anchors
     `scripts/heading-anchors.mjs` gives the README's headings.
   - **`scripts/release-report/limitations.test.mjs` and
     `scripts/architecture.test.mjs`, in `pnpm test:repo`.** This record's
@@ -57,8 +63,11 @@
   the case of the forms a document sends mail by and that of a link's
   words; what follows `?` kept, the case kept, and `to`, `cc` and `bcc`
   unread, each a case of who is a recipient; a link's words unread,
-  theirs; raw HTML passed, the case of code and HTML; no link read at
-  all, those and the README's; the README's top linking
+  theirs, and read from the link's source rather than as rendered, the
+  case of an address in code or in bold; no word for a link to nobody,
+  its case; raw HTML tested for `mailto:` as written, the case of code
+  and HTML, which writes it in entities; the walk reading no document,
+  the repository's; no link read at all, those and the README's; the README's top linking
   `#request-licence`, the README's case; its request copying another
   address by `cc`, that case and the repository's, naming the README;
   and 0072's address written bare again, as it stood, the repository's,
@@ -67,8 +76,9 @@
   What holds nothing:
   - that each text says that production needs a licence, that its price
     is on request and where to write, and nothing more, in English and
-    German as the owner gave them and in the French and Italian written
-    to match: review's, as every sentence outside a card is (0056);
+    German as the owner approved them and in the French and Italian
+    written to match: review's, as every sentence outside a card is
+    (0056);
   - a mail link `marked`'s lexer reads otherwise than GitHub's renderer,
     and an address in a file that is neither Markdown nor a page;
   - whether a reader who writes is answered.
@@ -90,32 +100,34 @@ has evaluated and wants to run it. That reader met the address only
 near the foot of a page, in a footnote or a sentence on the licence,
 and nothing at the top said where to ask.
 
-On 20 December 2026 the owner decided to sell the framework, and that
-the call to action is requesting a licence. He gave its words: the
-action "Request a licence", "Lizenz anfragen" in German, and the offer
+On 20 December 2026 the owner first chose a design partnership, in his
+words "design partner, no price", and then, the same day, wrote "ich
+will ja das framwork verkaufen?": the framework is sold, and the call to
+action is requesting a licence, "Request a licence", with the offer
 
 > Running Formancy Report in production needs a licence. Price on
 > request: write to info@formancy.ai with what your application prints.
+
+The German was proposed to him, the action "Lizenz anfragen" and the
+offer
 
 > Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf
 > Anfrage: Schreiben Sie an info@formancy.ai, was Ihre Anwendung drucken
 > soll.
 
-German, which capitalises a sentence after a colon, writes "Schreiben";
-French and Italian do not.
-
-French and Italian are written to match, and nothing else is promised.
-An offer of a design partnership, decided earlier the same day, was
-replaced by this one before it left its branch. `LICENSE.md` is not
-changed.
+and he approved it with "ja passt", the capital of "Schreiben" after the
+colon included, as German writes a sentence that follows a colon.
+French and Italian, written to match, do not capitalise there, and
+nothing else is promised. The design partnership was replaced by this
+offer before it left its branch. `LICENSE.md` is not changed.
 
 ## Decision
 
 **The README asks from its top.** Beside "Open the Studio", "Download
 the samples" and "Get started", a fourth link, "Request a licence",
 leads to a section of that name after *What it does*, which holds the
-owner's text: "a licence" links the licence's table, and the address is
-a mail link to `info@formancy.ai`.
+approved English: "a licence" links the licence's table, and the
+address is a mail link to `info@formancy.ai`.
 
 **The start page asks from its hero.** A fourth action, quiet as the
 guide's and the source's are, so that the Studio stays the one action
@@ -129,8 +141,9 @@ and a mail link.
 - **The words.** The heading is the action's words, one string in each
   copy (`actions.request`): "Lizenz anfragen", "Demander une licence",
   "Richiedere una licenza" and "Request a licence". The offer is
-  `licence.offer`, the owner's English and German, and the French and
-  Italian to match: "Prix sur demande", "Prezzo su richiesta".
+  `licence.offer`, the English and German the owner approved, and the
+  French and Italian to match: "Prix sur demande", "Prezzo su
+  richiesta".
 - **What it does not say.** No price, no range, no date by which there
   will be one, no discount, no support level and no licence metric. What
   a licence costs, and what it is counted by, is the owner's to answer
@@ -148,9 +161,12 @@ Markdown document holds by `marked`'s lexer, as
 each to the address the licence's section names: every recipient it
 names, before its `?` and by a `to`, a `cc` or a `bcc` after it, in any
 case, a subject or a body naming nobody; and a
-link whose words are an address to that address, so that the words a
-reader copies and the link a reader presses agree. Raw HTML that sends
-mail is refused rather than read. A code span or a code block is shown
+link whose words are an address, as GitHub renders them, to that
+address, so that the words a reader copies and the link a reader
+presses agree; a mail link that names nobody is said. Raw HTML that
+holds a link -- an `href`, an `action`, a `formaction` -- is refused
+rather than read, whatever it names: a browser decodes the entities in
+an attribute, so `&#109;ailto:` sends mail as `mailto:` does. A code span or a code block is shown
 and never linked, so an address there is none. So the README's request
 cannot send a reader elsewhere, as the pages' link check already holds
 every page's.
@@ -210,7 +226,8 @@ guard on mail links holds whatever replaces them.
 **A design partnership, the first licences to teams that put it into
 production early, the price set once they have seen what it is worth to
 them.** The offer decided first on 20 December 2026, in the words of
-`LICENSE.md`'s section 9. Lost the same day to the owner's decision to
+`LICENSE.md`'s section 9 and in the owner's, "design partner, no
+price". Lost the same day to the owner's decision to
 sell the framework: the call to action is requesting a licence.
 
 **A price, or a range, on the page.** Lost: there is none to publish,
@@ -255,6 +272,6 @@ it sends to. The lexer the architecture's guard reads links by reads
 each of them.
 
 **The README's section generated from `LICENSE.md`,** as its licence
-sentence is. Lost: the request is the owner's words, not the licence's,
-so a generator would hold a copy of them anyway. The address, which is
-the licence's, is checked instead.
+sentence is. Lost: the request's words are those the owner approved,
+not the licence's, so a generator would hold a copy of them anyway. The
+address, which is the licence's, is checked instead.

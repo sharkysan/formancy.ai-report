@@ -22,8 +22,8 @@ later.
   `LICENSE.md` is unchanged. Every mail link of a tracked Markdown
   document, read as Markdown's lexer reads it, now sends mail to the
   licence's address alone and shows no other address in its words, as
-  every page's link was held to it, and raw HTML that sends mail is
-  refused; two records whose words the lexer reads as a mail link now
+  every page's link was held to it, and raw HTML that holds a link is
+  refused, whatever it names; two records whose words the lexer reads as a mail link now
   write those addresses as code
   ([0098](docs/decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)).
 - **The README's *What it does* is shorter,** a line or two a bullet

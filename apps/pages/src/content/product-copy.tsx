@@ -63,7 +63,7 @@ export interface ProductCopy {
      * The offer, under `actions.request`: a licence for production, its
      * price on request, which LICENSE.md's section 9 publishing none is
      * consistent with, and nothing more -- no discount, no support level, no
-     * licence metric -- in the owner's words of 20 December 2026, `mail`
+     * licence metric -- in the words the owner approved on 20 December 2026, `mail`
      * the licence's address (0098).
      */
     readonly offer: (mail: ReactNode) => ReactNode

@@ -1002,7 +1002,7 @@ makes rests on named tests
   `scripts/licence-status.test.mjs`, which reads a document's mail links
   by `marked`'s lexer, the README's request among them, holds a link's
   words where they are an address to the address it sends to, refuses
-  raw HTML that sends mail, and holds the README's link to the request
+  raw HTML that holds a link, whatever it names, and holds the README's link to the request
   to a heading the README has. That each text promises nothing more is
   review's.
 - **npm says it too.** Every published manifest names keywords for what

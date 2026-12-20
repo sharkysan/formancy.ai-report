@@ -22,8 +22,11 @@
 // address GitHub links by itself -- must send mail to the licence's address
 // alone, in any case, each recipient its `?` adds by `to`, `cc` or `bcc`
 // read too and a subject or a body naming nobody; a link whose words are an
-// address must show the address it sends mail to; and raw HTML that sends
-// mail is reported, not read. So an address typed by hand cannot
+// address, as GitHub renders them, must show the address it sends mail
+// to; a mail link to nobody is said; and raw HTML that holds a link --
+// `href`, `action`, `formaction` -- is refused whatever it names, since its
+// attributes may write `mailto:` in entities and this guard does not read
+// them. So an address typed by hand cannot
 // send a reader who asks for a licence anywhere else (`strayMail`, held by
 // licence-status.test.mjs). A code span or a code block holds no link.
 //
@@ -49,7 +52,7 @@ import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lexer } from 'marked'
 import { blocks, readBlock, replaceBlock } from './generated-block.mjs'
-import { tokensOf } from './heading-anchors.mjs'
+import { renderedText, tokensOf } from './heading-anchors.mjs'
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -156,20 +159,28 @@ function sentTo(href) {
   return [...listed(list), ...fields.flatMap(([, value = '']) => listed(value))]
 }
 
-/** The address a link's words are, in lower case, a `mailto:` before it dropped; null where they are anything else. */
-function shown(words) {
-  const text = decoded(String(words ?? '').trim()).replace(MAILTO, '')
+/** The address a link's words are, as GitHub renders them, in lower case, a `mailto:` before it dropped; null where they are anything else. */
+function shown(link) {
+  const text = decoded(renderedText(link.tokens ?? []).trim()).replace(MAILTO, '')
   return WORDS_ADDRESS.test(text) ? text.toLowerCase() : null
 }
+
+/**
+ * Raw HTML that holds a link a reader may follow, whatever its address: a
+ * browser decodes entities in an attribute's value, so `&#109;ailto:` sends
+ * mail as `mailto:` does, and the value is not read here at all. A picture's
+ * `src` is no link.
+ */
+const HTML_LINK = /\b(?:href|action|formaction)\s*=/i
 
 /**
  * Every mail link of `markdown` as `marked`'s lexer reads it, which is
  * not GitHub's renderer but reads each form of mail link GitHub renders
  * that a case here holds: each link or reference definition whose address is
- * `mailto:`, or whose words are an address, `{ raw, to, shows }` -- `to`
- * the addresses it sends mail to, none for a link elsewhere, and `shows`
- * the address its words are, or null -- and each piece of raw HTML that
- * holds `mailto:`, which is reported rather than read.
+ * `mailto:`, or whose words are an address, `{ raw, mail, to, shows }` --
+ * `mail` whether it sends mail, `to` the addresses it sends mail to, and
+ * `shows` the address its words are, or null -- and each piece of raw HTML
+ * that holds a link, which is reported rather than read.
  */
 export function mailLinks(markdown) {
   const links = []
@@ -177,9 +188,9 @@ export function mailLinks(markdown) {
   for (const token of tokensOf(lexer(markdown.replaceAll('\r\n', '\n')))) {
     if (token.type === 'link' || token.type === 'def') {
       const mail = MAILTO.test(token.href ?? '')
-      const shows = token.type === 'link' ? shown(token.text) : null
-      if (mail || shows !== null) links.push({ raw: token.raw, to: mail ? sentTo(token.href) : [], shows })
-    } else if (token.type === 'html' && /mailto:/i.test(token.raw)) html.push(token.raw.trim())
+      const shows = token.type === 'link' ? shown(token) : null
+      if (mail || shows !== null) links.push({ raw: token.raw, mail, to: mail ? sentTo(token.href) : [], shows })
+    } else if (token.type === 'html' && HTML_LINK.test(token.raw)) html.push(token.raw.trim())
   }
   return { links, html }
 }
@@ -187,15 +198,16 @@ export function mailLinks(markdown) {
 /**
  * What is wrong with the mail links of `markdown` given the licence's
  * `address`: a link that sends mail anywhere else, or to nobody, one whose
- * words show another address than it sends to, and raw HTML that sends
- * mail. Empty when every one sends a reader to the licence's address.
+ * words show an address it does not send mail to, and raw HTML that holds
+ * a link. Empty when every one sends a reader to the licence's address.
  */
 export function mailProblems(markdown, address) {
   const licence = address.toLowerCase()
   const { links, html } = mailLinks(markdown)
-  const problems = html.map((raw) => `raw HTML that sends mail, which this guard does not read: ${raw}`)
-  for (const { raw, to, shows } of links) {
-    if (to.length === 0) problems.push(`${raw} shows an address and sends no mail to it`)
+  const problems = html.map((raw) => `raw HTML that holds a link, which this guard does not read: ${raw}`)
+  for (const { raw, mail, to, shows } of links) {
+    if (!mail) problems.push(`${raw} shows an address and sends no mail to it`)
+    else if (to.length === 0) problems.push(`${raw} sends mail to nobody`)
     for (const named of to) if (named !== licence) problems.push(`${raw} sends mail to ${named}, not the licence's ${licence}`)
     if (shows !== null && to.length > 0 && !to.includes(shows)) problems.push(`${raw} shows ${shows} and sends mail to ${to.join(', ')}`)
   }
@@ -203,13 +215,15 @@ export function mailProblems(markdown, address) {
 }
 
 /**
- * What is wrong with the mail links of every tracked Markdown document,
- * each problem after its file, given LICENSE.md's address: none when every
- * one sends a reader to the licence's address (0098).
+ * The mail links of every tracked Markdown document, given LICENSE.md's
+ * address: `read`, the documents read, so that a walk that read none is
+ * seen, and `problems`, each after its file, none when every one sends a
+ * reader to the licence's address (0098).
  */
 export function strayMail(root = repo) {
   const { address } = readLicence(readFileSync(join(root, LICENCE), 'utf8'))
-  return trackedMarkdown(root).flatMap((file) => mailProblems(readFileSync(join(root, file), 'utf8'), address).map((problem) => `${file}: ${problem}`))
+  const read = trackedMarkdown(root)
+  return { read, problems: read.flatMap((file) => mailProblems(readFileSync(join(root, file), 'utf8'), address).map((problem) => `${file}: ${problem}`)) }
 }
 
 /** The documents whose block differs from what LICENSE.md renders: `{ file, current, next }`. Throws when README.md holds none. */
