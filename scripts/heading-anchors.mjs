@@ -21,8 +21,12 @@
 
 import { lexer } from 'marked'
 
-/** Every token of a Markdown document, depth first: lists, quotes and table cells included. */
-function* tokensOf(tokens) {
+/**
+ * Every token of a Markdown document, depth first: lists, quotes and table
+ * cells included. Exported for licence-status.mjs, which reads a
+ * document's mail links from the same tokens (0098).
+ */
+export function* tokensOf(tokens) {
   for (const token of tokens ?? []) {
     yield token
     yield* tokensOf(token.tokens)

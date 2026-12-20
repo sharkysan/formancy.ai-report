@@ -16,11 +16,15 @@ later.
   German, French, Italian and English, to the licence section's last
   heading: running Formancy Report in production needs a licence, price
   on request, and info@formancy.ai is where to write, with what your
-  application prints. A reader met that address only at the foot of a
-  page before, and no word on what to do; nothing more is promised, no
-  discount, no support level and no licence metric. `LICENSE.md` is
-  unchanged. Every mail link of a tracked Markdown document is now held
-  to the licence's address, as every page's was
+  application prints. A reader met that address before only near the
+  foot of a page, in a footnote or a sentence on the licence; nothing
+  more is promised, no discount, no support level and no licence metric.
+  `LICENSE.md` is unchanged. Every mail link of a tracked Markdown
+  document, read as Markdown's lexer reads it, now sends mail to the
+  licence's address alone and shows no other address in its words, as
+  every page's link was held to it, and raw HTML that sends mail is
+  refused; two records whose words the lexer reads as a mail link now
+  write those addresses as code
   ([0098](docs/decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)).
 - **The README's *What it does* is shorter,** a line or two a bullet
   saying what a person or an application gets, each with its records and

@@ -999,8 +999,12 @@ makes rests on named tests
   no price, which the wording check would refuse, no offer in the
   JSON-LD, and a mail link to the licence's address alone, held on the
   pages by the link check and in every tracked Markdown document by
-  `scripts/licence-status.test.mjs`. That each text promises nothing
-  more is review's.
+  `scripts/licence-status.test.mjs`, which reads a document's mail links
+  by `marked`'s lexer, the README's request among them, holds a link's
+  words where they are an address to the address it sends to, refuses
+  raw HTML that sends mail, and holds the README's link to the request
+  to a heading the README has. That each text promises nothing more is
+  review's.
 - **npm says it too.** Every published manifest names keywords for what
   its package does, "source-available" among them and never "open
   source", and the English start page as its homepage, held by

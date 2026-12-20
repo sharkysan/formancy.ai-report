@@ -5,7 +5,7 @@
   on request, in English and German texts he gave; extends
   [0056](0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md),
   whose start page's hero gains a fourth action and whose licence
-  section the request, under a heading of its own
+  section gains the request, under a heading of its own
 - **Date:** 2026-12-20
 - **Deciders:** Daniel Bacher
 - **Verified by:** the pages' suite, which CI's `test` job runs, and
@@ -26,9 +26,19 @@
     [0028](0028-the-euro-invoice-comes-as-samples-from-six-euro-countries-and-an-epc-qr-code-page-shows-them.md)
     and 0056: the request can name no price without failing them.
   - **`scripts/licence-status.test.mjs`, in `pnpm test:repo`.** Every
-    mail link a tracked Markdown document holds, the README's request and
-    its licence sentence among them, names the licence's address
-    (`strayMail`), each link's address read as written (`mailLinks`).
+    mail link a tracked Markdown document holds, read by `marked`'s
+    lexer -- an inline link, with a title or in angle brackets, a
+    reference and its definition, an address in angle brackets and one
+    GitHub links by itself, each a form GitHub renders as one -- sends
+    mail to the
+    licence's address alone, in any case, each recipient a `to`, `cc` or
+    `bcc` after its `?` adds read too and a subject or a body naming
+    nobody, and a link whose words are an address shows the address it
+    sends mail to; raw HTML that sends mail is refused as unread
+    (`mailLinks`, `mailProblems`, `strayMail`). The case reads the
+    README's request among them, under the heading its top links to, and
+    that link's fragment is one of the anchors
+    `scripts/heading-anchors.mjs` gives the README's headings.
   - **`scripts/release-report/limitations.test.mjs` and
     `scripts/architecture.test.mjs`, in `pnpm test:repo`.** This record's
     costs are in `docs/release/limitations.json`, a section of the
@@ -42,19 +52,25 @@
   of a design partnership this one replaced, by the anchor `#partners`;
   the case is the same with the request's names. The README's offer
   sending mail to `info@formancy.ch` failed `licence-status.test.mjs`,
-  naming the README and the address.
+  naming the README and the address. With the mail links read by the
+  lexer, each rule undone failed its case: the inline link alone read,
+  the case of the forms a document sends mail by and that of a link's
+  words; what follows `?` kept, the case kept, and `to`, `cc` and `bcc`
+  unread, each a case of who is a recipient; a link's words unread,
+  theirs; raw HTML passed, the case of code and HTML; no link read at
+  all, those and the README's; the README's top linking
+  `#request-licence`, the README's case; its request copying another
+  address by `cc`, that case and the repository's, naming the README;
+  and 0072's address written bare again, as it stood, the repository's,
+  naming 0072.
 
   What holds nothing:
   - that each text says that production needs a licence, that its price
     is on request and where to write, and nothing more, in English and
     German as the owner gave them and in the French and Italian written
     to match: review's, as every sentence outside a card is (0056);
-  - that the README's link at its top lands on the request's heading,
-    which GitHub's anchors resolve and no check follows;
-  - a mail link written otherwise than as Markdown's inline link, an
-    HTML `<a>` or a reference-style link, which `strayMail` does not
-    read; and the inline link's form written as code in a document,
-    which it reads as a link;
+  - a mail link `marked`'s lexer reads otherwise than GitHub's renderer,
+    and an address in a file that is neither Markdown nor a page;
   - whether a reader who writes is answered.
 
 ## Context
@@ -65,12 +81,14 @@ requested from the Rightsholder at info@formancy.ai." Its section 9 also
 says that the software has no published price.
 
 The README's licence table said "Paid licence" for running it in
-production, and its licence sentence where to request one. The start
-page said the same in its licence section, at its foot. Its hero offered
-the Studio, the guide and the source: everything a reader who evaluates
-needs, and nothing for a reader who has evaluated and wants to run it.
-That reader met "paid", an address at the end of a page, and no word on
-what to do.
+production, and its licence sentence, near the README's foot, where to
+request one. The start page said the same in its licence section's
+footnote, and each topic page in its status, its last section. The
+start page's hero offered the Studio, the guide and the source:
+everything a reader who evaluates needs, and nothing for a reader who
+has evaluated and wants to run it. That reader met the address only
+near the foot of a page, in a footnote or a sentence on the licence,
+and nothing at the top said where to ask.
 
 On 20 December 2026 the owner decided to sell the framework, and that
 the call to action is requesting a licence. He gave its words: the
@@ -80,8 +98,11 @@ action "Request a licence", "Lizenz anfragen" in German, and the offer
 > request: write to info@formancy.ai with what your application prints.
 
 > Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf
-> Anfrage: schreiben Sie an info@formancy.ai, was Ihre Anwendung drucken
+> Anfrage: Schreiben Sie an info@formancy.ai, was Ihre Anwendung drucken
 > soll.
+
+German, which capitalises a sentence after a colon, writes "Schreiben";
+French and Italian do not.
 
 French and Italian are written to match, and nothing else is promised.
 An offer of a design partnership, decided earlier the same day, was
@@ -119,12 +140,20 @@ and a mail link.
   address (0081), and carry no request. The JSON-LD still makes no
   offer (0056).
 
-**A mail link in a document names the licence's address.**
+**A mail link in a document sends mail to the licence's address.**
 `scripts/licence-status.mjs`, which already holds every document's
-licence sentence to `LICENSE.md`, holds every mail link a tracked
-Markdown document holds to the address its section names, so the
-README's request cannot send a reader elsewhere, as the pages' link
-check already holds every page's.
+licence sentence to `LICENSE.md`, reads every mail link a tracked
+Markdown document holds by `marked`'s lexer, as
+`scripts/architecture.test.mjs` reads a document's links, and holds
+each to the address the licence's section names: every recipient it
+names, before its `?` and by a `to`, a `cc` or a `bcc` after it, in any
+case, a subject or a body naming nobody; and a
+link whose words are an address to that address, so that the words a
+reader copies and the link a reader presses agree. Raw HTML that sends
+mail is refused rather than read. A code span or a code block is shown
+and never linked, so an address there is none. So the README's request
+cannot send a reader elsewhere, as the pages' link check already holds
+every page's.
 
 ## Consequences
 
@@ -133,7 +162,8 @@ check already holds every page's.
   the first screen of the README and of the start page, in the four
   languages the pages speak.
 - **One address, the licence's.** The pages read it from `LICENSE.md`,
-  and every mail link in a page or a Markdown document is held to it.
+  and every mail link in a page or a tracked Markdown document is held
+  to it, as the lexer reads it.
 - **No promise beyond the licence.** "Price on request" is what a
   licence that publishes no price already means, so the request adds
   nothing anybody could hold the rightsholder to that `LICENSE.md` does
@@ -166,9 +196,10 @@ check already holds every page's.
   to change, the licence's words into a file of their own the likeliest.
 - **Translations nobody reviewed.** The French and Italian are their
   author's, as the rest of the pages' are (0056).
-- **The README's anchor and an HTML mail link, by review.** The link at
-  the README's top is followed by no check, and `strayMail` reads
-  Markdown's link alone.
+- **Another lexer than GitHub's.** `strayMail` reads a document as
+  `marked` does, not as GitHub's renderer: a mail link the two read
+  differently would pass unread. An address in a file that is neither
+  Markdown nor a page is read by nothing.
 
 **What it forecloses.** Nothing that cannot be undone. The action, the
 section and the README's link can go once a price is published, and the
@@ -180,7 +211,7 @@ guard on mail links holds whatever replaces them.
 production early, the price set once they have seen what it is worth to
 them.** The offer decided first on 20 December 2026, in the words of
 `LICENSE.md`'s section 9. Lost the same day to the owner's decision to
-sell the framework: the call to action is buying a licence.
+sell the framework: the call to action is requesting a licence.
 
 **A price, or a range, on the page.** Lost: there is none to publish,
 and section 9 says so.
@@ -213,6 +244,15 @@ hand.
 **"Contact sales" or "Buy a licence".** Lost: the first names a team
 and a process that do not exist; the second promises a purchase a page
 cannot complete, where the price is on request.
+
+**A pattern for `](mailto:`, the guard's first form.** Lost before it
+left its branch: it read the inline link alone, so a link with a title or
+in angle brackets, a reference, an address in angle brackets and one
+GitHub links by itself passed unread; it refused a subject after `?`,
+which sends mail to the same address; it read the form written as code
+as a link; and it passed a link whose words show another address than
+it sends to. The lexer the architecture's guard reads links by reads
+each of them.
 
 **The README's section generated from `LICENSE.md`,** as its licence
 sentence is. Lost: the request is the owner's words, not the licence's,

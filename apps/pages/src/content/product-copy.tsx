@@ -244,7 +244,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       ),
       upstream:
         'Die formancy-Pakete, auf denen es aufbaut, bleiben unter Apache-2.0. Wer in Produktion Daten aus Formancy Data liest, braucht zusätzlich eine Produktionslizenz für Formancy Data.',
-      offer: (mail) => <>Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf Anfrage: schreiben Sie an {mail}, was Ihre Anwendung drucken soll.</>,
+      offer: (mail) => <>Für den Einsatz in Produktion braucht es eine Lizenz. Preis auf Anfrage: Schreiben Sie an {mail}, was Ihre Anwendung drucken soll.</>,
     },
   },
   fr: {

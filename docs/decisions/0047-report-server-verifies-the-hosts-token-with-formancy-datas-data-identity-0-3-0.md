@@ -15,7 +15,7 @@
     three at 0.5.0 since 2026-11-27 (below), every Data package the walk
     meets is one of them, each with the file the review read, and each
     reached from its own package and no other. Watched failing on the real
-    tree before the first admission: the command exited 1 with "@formancy/data-identity@0.3.0 is SEE LICENSE IN
+    tree before the first admission: the command exited 1 with "`@formancy/data-identity@0.3.0` is SEE LICENSE IN
     LICENSE.md by its package.json, which the policy refuses
     (@formancy/report-server > @formancy/data-identity)", the only problem
     the walk found in report-server's closure.

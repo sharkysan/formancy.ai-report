@@ -2041,7 +2041,7 @@
       ]
     },
     "0047": {
-      "reviewed": "sha256:c8e04da4a2672b9cae395547f28c564cee40982493a0bf9ce4810feb555bd0f8",
+      "reviewed": "sha256:750cb4d96dd3a7bae0aebd36124be7dcb0c23b963509e34d6d6f4878b89ae58d",
       "limitations": [
         {
           "area": "licence",
@@ -3339,7 +3339,7 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:094a8803d31d9c50250fa94ddf157256cfa6ec747bb7c81daf11c817b6c356ae",
+      "reviewed": "sha256:5d0c9c0fbc5a62cea1697a7adc7ef786caa61b9360f7e8ea17bc8689431a4487",
       "limitations": [
         {
           "area": "rendering",
@@ -4637,7 +4637,7 @@
       ]
     },
     "0098": {
-      "reviewed": "sha256:de57aa77b618f0883cadc7ec00bf6010c815e718dd290ab84a3820d7158862ef",
+      "reviewed": "sha256:2bbad8a2ebf5869381eeb4e92cddf6db73a1a1cc7c8356169a125d3bdebc7ff9",
       "limitations": [
         {
           "area": "licence",
@@ -4649,7 +4649,7 @@
         },
         {
           "area": "release",
-          "says": "Every mail link of a page, and every Markdown link that sends mail in a tracked document, names LICENSE.md's address; a mail link a Markdown document writes as HTML or as a reference-style link is not read, the inline link's form written as code is read as a link and refused, and the README's link at its top to the request is followed by no check.",
+          "says": "Every mail link of a page, and every mail link of a tracked Markdown document, sends mail to LICENSE.md's address alone; a document's links are read as the marked lexer reads them, which is not GitHub's renderer, so a mail link the two read differently passes unread, raw HTML that sends mail is refused rather than read, and an address in a file that is neither Markdown nor a page is read by nothing.",
           "heldBy": "scripts/licence-status.test.mjs"
         }
       ]

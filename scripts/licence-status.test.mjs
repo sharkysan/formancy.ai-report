@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 import { readBlock } from './generated-block.mjs'
-import { GENERATOR, gateProblems, linkFrom, mailLinks, readLicence, render, stale, strayMail } from './licence-status.mjs'
+import { lexer } from 'marked'
+import { headingAnchors, tokensOf } from './heading-anchors.mjs'
+import { GENERATOR, gateProblems, linkFrom, mailLinks, mailProblems, readLicence, render, stale, strayMail } from './licence-status.mjs'
 import { readGates } from './release-report/gates.mjs'
 
 /**
@@ -102,14 +104,70 @@ describe('what a document says', () => {
 })
 
 describe('a mail link', () => {
-  // The request for a licence names the address outside the block
-  // (0098): read from what a Markdown link sends mail to, each as written,
-  // so that an address in prose with no link, which nobody clicks, is not
-  // read as one.
-  test('is read from each Markdown link that sends mail, as written', () => {
-    expect(
-      mailLinks('Write to [info@formancy.ai](mailto:info@formancy.ai), or [sales](mailto:sales@formancy.ai?subject=Report); info@example.com is no link.'),
-    ).toEqual(['info@formancy.ai', 'sales@formancy.ai?subject=Report'])
+  const LICENSED = 'info@formancy.ai'
+  /** Whether every problem of `markdown` names `other@x.ch` as where it sends mail, and there is one. */
+  const sendsElsewhere = (markdown) => {
+    const problems = mailProblems(markdown, LICENSED)
+    return problems.length > 0 && problems.every((problem) => problem.includes('sends mail to other@x.ch'))
+  }
+
+  // The request for a licence names the address outside the block (0098).
+  // A link read by a pattern of its own form alone -- `](mailto:` -- lets
+  // a link with a title, one in angle brackets, an autolink, a reference
+  // and an address GitHub links by itself send a reader elsewhere unread:
+  // each is read by marked's lexer, as every form GitHub renders here is,
+  // and so is a `to`, a `cc` or a `bcc`, which add a recipient.
+  test('reads every form of mail link GitHub renders', () => {
+    for (const markdown of [
+      '[x](mailto:other@x.ch)',
+      '[x](mailto:other@x.ch "Licence")',
+      '[x](<mailto:other@x.ch>)',
+      '<mailto:other@x.ch>',
+      '<other@x.ch>',
+      'Write to other@x.ch today.',
+      '[x][ref]\n\n[ref]: mailto:other@x.ch',
+      '[x](mailto:info@formancy.ai,other@x.ch)',
+      '[x](mailto:other%40x.ch)',
+      '[x](mailto:info@formancy.ai?cc=other@x.ch)',
+      '[x](mailto:?to=other@x.ch&subject=Licence)',
+      '[x](mailto:info@formancy.ai?subject=Licence&BCC=other%40x.ch)',
+    ])
+      expect([markdown, sendsElsewhere(markdown)]).toEqual([markdown, true])
+  })
+
+  // A subject, a body or a capital letter changes nothing about whom the
+  // mail reaches: refused, the request could not carry a subject. A `to`,
+  // a `cc` or a `bcc` after the question mark does, and is read above.
+  test('compares the addresses alone, a subject or a body naming nobody, in whatever case', () => {
+    for (const markdown of [
+      `[x](mailto:${LICENSED}?subject=Licence)`,
+      `[x](mailto:${LICENSED}?subject=Copy%20to%20other@x.ch&body=other@x.ch)`,
+      '[x](MAILTO:Info@Formancy.AI)',
+      `<${LICENSED}>`,
+      `Write to ${LICENSED}.`,
+      `[${LICENSED}](mailto:${LICENSED})`,
+    ])
+      expect([markdown, mailProblems(markdown, LICENSED)]).toEqual([markdown, []])
+  })
+
+  // A link that shows one address and sends to another misleads the reader
+  // who copies the words instead of clicking.
+  test("holds a link's words, where they are an address, to the address it sends mail to", () => {
+    expect(mailProblems(`[info@formancy.ch](mailto:${LICENSED})`, LICENSED)).toEqual([
+      `[info@formancy.ch](mailto:${LICENSED}) shows info@formancy.ch and sends mail to ${LICENSED}`,
+    ])
+    expect(mailProblems(`[${LICENSED}](https://formancy.ai/report/)`, LICENSED)).toEqual([
+      `[${LICENSED}](https://formancy.ai/report/) shows an address and sends no mail to it`,
+    ])
+  })
+
+  // Code is shown, never linked, so an address in it is none; raw HTML is
+  // a link the lexer does not read, said so rather than passed.
+  test('reads no code, and reports raw HTML that sends mail', () => {
+    expect(mailProblems("Markdown's `[x](mailto:other@x.ch)`, and\n\n```\nother@x.ch\n```\n", LICENSED)).toEqual([])
+    expect(mailProblems('<a href="mailto:other@x.ch">x</a>', LICENSED)).toEqual([
+      'raw HTML that sends mail, which this guard does not read: <a href="mailto:other@x.ch">',
+    ])
   })
 })
 
@@ -119,6 +177,29 @@ describe('the repository', () => {
   // nobody who can grant one.
   test("sends every mail link of a tracked Markdown document to the licence's address", () => {
     expect(strayMail(repo)).toEqual([])
+  })
+
+  // The floor: a reader that read nothing would pass the test above. The
+  // README's request for a licence (0098) is a mail link it must read,
+  // under the heading the README's top links to, and that link lands on
+  // the heading GitHub anchors there, not the top of the page.
+  test("reads the README's request for a licence, under the heading its top links to", () => {
+    const readme = readFileSync(join(repo, 'README.md'), 'utf8')
+    const { address } = readLicence(readFileSync(join(repo, 'LICENSE.md'), 'utf8'))
+    const tokens = lexer(readme)
+    const heading = tokens.findIndex((token) => token.type === 'heading' && token.depth === 2 && token.text === 'Request a licence')
+    const next = tokens.findIndex((token, index) => index > heading && token.type === 'heading' && token.depth <= 2)
+    expect(heading).toBeGreaterThan(-1)
+    const section = tokens
+      .slice(heading + 1, next)
+      .map((token) => token.raw)
+      .join('')
+    expect(mailLinks(section).links).toEqual([{ raw: `[${address}](mailto:${address})`, to: [address], shows: address }])
+    const first = tokens.findIndex((token) => token.type === 'heading' && token.depth === 2)
+    const top = [...tokensOf(tokens.slice(0, first))].filter((token) => token.type === 'link' && token.text === 'Request a licence')
+    expect(top.map((link) => link.href)).toEqual([expect.stringMatching(/^#/)])
+    const fragment = top[0].href.slice(1)
+    expect([headingAnchors(readme).has(fragment), headingAnchors('## Request a licence').has(fragment)]).toEqual([true, true])
   })
 
   // The README naming another version, date or address than the licence's,

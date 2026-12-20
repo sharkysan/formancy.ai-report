@@ -234,7 +234,7 @@ the account.
   read whole, govern a partner. They open "As a DocuSign Partner, you may
   wish to advertise our joint product offerings". The approval they ask
   for, "Any partner marketing material that relates to DocuSign must be
-  approved by partnermarketing@docusign.com", is a partner's. Formancy
+  approved by `partnermarketing@docusign.com`", is a partner's. Formancy
   Report is no partner.
 - **The registration.** The company's
   [intellectual property page](https://www.docusign.com/IP) lists no
