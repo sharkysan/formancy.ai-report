@@ -27,8 +27,8 @@
 - **Deciders:** Daniel Bacher
 - **Verified by:** each case is written before the pull request that
   builds what it holds, and watched failing; all three pull requests'
-  are built, and *Watched failing* below says how the first and the
-  second's were seen to fail.
+  are built, and *Watched failing* below says how each one's were seen
+  to fail.
   - **Which problems are offered**, built: report-ai's
     `src/change/fix.test.ts`:
     - `FIX_CODES` typed over every `DiagnosticCode`, so a code
@@ -647,6 +647,24 @@ built again where the suite reads it built:
 | The change's Ask asking again as the fix the box was written for | report-builder-core's `change-fix.test.ts` | the description left in the box asked as a described change |
 | The problem followed by its code and its component, not its identity | report-builder-core's `change-fix.test.ts` | an error edited into another sentence ending the fix as gone |
 | report-ai in report-signing's manifest, then report-builder-core in the runtime's | the pages' `limits.test.ts` | the absence of AI, naming the package that installs report-ai |
+
+On 20 December 2026, under Node 24.21.0 on Windows 11 on an Intel
+i9-10900K, the third pull request's gate was run in Chromium in both
+builders against the built Studio served as the browser gate serves
+it, the translation's and the change's checks before it, at 1440, 1366
+and 320 pixels wide, and every check held; its checks took 7.3 to 9.9
+seconds in each builder at each width. Then its checks alone were run at
+1440 pixels against each fault below, put into the file alone, the
+Studio built again over it, and the file put back before the next; the
+last fault, in a sentence the gate reads from the catalogue the builder
+draws, was run against the test that pins that sentence:
+
+| Fault | Suite | Cases that failed |
+| --- | --- | --- |
+| `fixVerdict` saying an answer that leaves the problem fixed, its still-there line taken out | the browser gate's `gate-fix.mjs`, in both builders | an answer that leaves the problem there said so and offered as no row: the part offered it as one step to review, with every step accepted the problem gone; the gate stopped at its next press |
+| `fixOffers` offering every problem a Fix | `gate-fix.mjs`, in both builders | the QR-bill's example account listed without a Fix, two problems offering one; the problem gone from Problems with its Fix, one still offering one |
+| `askFix` not writing the description into the change's box | `gate-fix.mjs`, in both builders | Fix asking a model, its turn drawn: with the box as it was, empty, no turn was drawn, and the gate stopped there |
+| The turn's sentence of what leaves no longer naming a fix's problem, in English | report-builder-core's `relay-turn.test.ts` | the sentence pinned in English; the gate, which reads it from the same catalogue, cannot fail on a reword of it |
 
 ## The build
 
