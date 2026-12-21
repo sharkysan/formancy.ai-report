@@ -188,6 +188,24 @@ reference are `payment-reference.ts`, which the QR-bill's rules read too;
 the runtime writes the payload, and the renderer draws Austria's caption
 in the same Liberation Sans
 ([0025](docs/decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)).
+A plain QR code is refused where its content opens as an EPC QR code's
+payload or a Swiss QR Code, by its first element alone: report-spec's
+`paymentHeader` (`payment-header.ts`) finds `BCD` or `SPC` at a text's
+start, after lines of nothing, U+001C to U+001E ending one too, in any
+case, with white space and default-ignorable code points around it,
+ended by any line end Java's, Kotlin's, Swift's or Python's line readers
+take, so that any text whose first line is the word alone is refused, a
+payload or not; the validator refuses a QR code whose written runs
+before its first value open so, and the runtime one whose content
+resolves so, a preview's too, each as `payment-in-qr-code`, naming the
+code and quoting nothing after the tag, and `qrSymbol` refuses such a
+text as `unsupported` for both engines; `MALFORMED`'s
+`qr-code-epc-payload` and `qr-code-swiss-payload` are a hand-made
+document of each that both engines refuse in the same words; the
+runtime's tests hold each writer's payload to the header; and
+report-core's `reachChanges` still holds every QR code as a payment,
+other schemes remaining
+([0099](docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).
 A report's e-invoice runs through all four: the
 block is report-spec's `e-invoice.ts` and EN 16931's rules its
 `en16931.ts` and the `en16931-*.ts` beside it, one for each kind of
