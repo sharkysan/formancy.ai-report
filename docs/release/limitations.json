@@ -4678,6 +4678,10 @@
           "heldBy": "packages/report-spec/src/payment-header.test.ts"
         }
       ]
+    },
+    "0101": {
+      "reviewed": "sha256:b283654f7d021ea17c73d42f0664b6beb3d654fb7579ed6be44e699c5e189880",
+      "none": "It decides what CodeRabbit, a hosted reviewer, may do on this repository's pull requests when somebody asks it for a review, and what .coderabbit.yaml and scripts/coderabbit.test.mjs hold in pnpm test:repo; its costs fall on a contributor's pull request and on whoever reads its review, and nothing in a published package, a release or the Studio changes with it."
     }
   }
 }
