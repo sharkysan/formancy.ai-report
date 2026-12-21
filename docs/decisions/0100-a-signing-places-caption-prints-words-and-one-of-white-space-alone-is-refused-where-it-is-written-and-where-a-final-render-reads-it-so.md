@@ -49,7 +49,11 @@
     a place that names its signer with a caption of a space and a
     no-break space, and with one of a zero-width space, refused as
     `unsupported`, naming the place; a preview's, which names none,
-    drawn and reported nowhere.
+    drawn and reported nowhere. `src/scripts.test.ts`: every
+    default-ignorable code point a report prints, a soft hyphen and a
+    zero-width space among them, laid out by the fontkit PDFKit loads as
+    the space glyph with no width between two letters, in Liberation
+    Sans, its bold and Roboto.
   - **The builders.** `packages/report-builder-core/src/signing-place-fields.test.ts`:
     a new place's caption emptied, and typed as spaces, refused on its
     field in the validator's sentence, the typed text kept there and the
@@ -74,8 +78,10 @@
     `blankText` asking `trim()` as well, the rule first built: the
     validator's caption and translation cases, the translations' case,
     the runtime's and the renderer's, each failing on its zero-width
-    space. And the builders' language case against a Swiss French word
-    for a signature made a space, the French report's place failing.
+    space. The builders' language case against a Swiss French word for
+    a signature made a space, the French report's place failing. And the
+    renderer's layout case with white space counted among the
+    ignorables, a space's width failing it.
 
 ## Context
 
@@ -101,23 +107,33 @@ Elsewhere the format called a text blank where `trim()` leaves nothing
 of it: a translation (`blank-translation`, 0063), a table's column
 titles (0078), a chart's labels (`invalid-chart`, 0052) and the EPC QR
 code's optional texts (`epcBlank`, 0025). `trim()` removes white space
-alone. A zero-width space is no white space: `trim()` keeps it,
-`refusedCharacter` prints it, its block being General Punctuation, and
-Roboto and Liberation Sans, the renderer's own faces, map it to a glyph
-of no outline and no width in each of their six files, as fontkit 2.0.4
-read them on 21 December 2026. A caption of one passed a rule built on `trim()` and printed
-nothing under its rule, and a translation of one printed nothing in its
-word's place. Unicode names the code points a renderer shows as nothing
-unless it supports them: `Default_Ignorable_Code_Point`, the zero-width
-space, the byte-order mark, the joiners and the soft hyphen among them.
+alone. A zero-width space is no white space: `trim()` keeps it, and
+`refusedCharacter` prints it, its block being General Punctuation. A
+caption of one passed a rule built on `trim()` and printed nothing under
+its rule, and a translation of one printed nothing in its word's place.
+Unicode names the code points a renderer shows as nothing unless it
+supports them: `Default_Ignorable_Code_Point`, the zero-width space, the
+byte-order mark, the joiners and the soft hyphen among them. fontkit
+2.0.4, which PDFKit lays text out with, shows each of them so: its
+`hideDefaultIgnorables` puts the space glyph in its place with no width,
+whatever glyph the face maps it to, and pdfmake 0.3.11, which breaks
+its lines itself, draws no hyphen where it breaks one and hands PDFKit
+each line with no width to wrap in, so a soft hyphen prints nothing
+wherever it stands. The list fontkit reads is Unicode's less four Hangul
+fillers, which `refusedCharacter` refuses as another script's. A soft
+hyphen, a zero-width space or a joiner alone, laid out by fontkit on 21
+December 2026 in each of Roboto's and Liberation Sans's six files, is
+the space glyph with no width.
 
 ## Decision
 
 **A caption prints more than white space and what shows as nothing.**
 report-spec's `blank.ts` holds the rule once, `blankText(text)`: true
 where `text` is empty, or white space and default-ignorable code points
-alone. It reads characters by Unicode's properties, never ink. It is
-held in three places, each by that function, under a new code,
+alone. It reads characters by Unicode's properties, never ink, and what
+it calls blank is what prints nothing in the PDF: white space, and
+every default-ignorable code point a report prints, which fontkit lays
+out as a space of no width. It is held in three places, each by that function, under a new code,
 `blank-caption`, in report-spec's `REPORT_ERROR_CODES` and the runtime's
 `RESOLVE_ERROR_CODES`:
 
@@ -209,9 +225,9 @@ translation of nothing visible is refused as one of spaces was.
 - **It is no reading of meaning, nor of ink.** A dash, a dot, "x" or a
   line of underscores is more than white space and is taken, though it
   says no more who signs; what words say that is the report's author's.
-  A soft hyphen alone is read as blank though both faces have a glyph
-  for it, which a line shows only where it breaks there; a character
-  that prints and a face draws no ink for passes.
+  A character that is neither white space nor default-ignorable and that
+  a face draws no ink for passes: the rule reads a character's
+  properties, never a face's outlines.
 - **A document made by hand is refused.** A host that hands the renderer
   a document of its own making, with a place that names its signer and
   has a blank caption, gets `unsupported` where it got a page.
@@ -265,9 +281,11 @@ is the owner's to change before it merges.
    and, where a final render reads it, one whose values leave it so,
    and takes every caption with a character that prints; a caption that
    reads a value is taken where it is written, whatever stands beside
-   it, and a soft hyphen alone is refused though a line may show one.
-   The second decides what a caption says; the third takes a zero-width
-   space.
+   it. A soft hyphen, like every default-ignorable code point, prints
+   nothing, since fontkit lays it out as a space of no width, so the
+   first refuses no caption that prints. The second decides what a
+   caption says; the third takes a zero-width space, which prints
+   nothing.
 2. **Whether a preview refuses it.** No (recommended, built): a preview
    prints the bare rule, as it prints a value it lacks as nothing, and
    names no signer. Yes: a preview refuses what a final render would, so

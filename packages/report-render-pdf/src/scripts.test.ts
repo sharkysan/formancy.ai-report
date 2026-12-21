@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { characterMap, PRINTED_BLOCKS, refusedCharacter } from '@formancy/report-runtime'
+import { blankText, characterMap, PRINTED_BLOCKS, refusedCharacter } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
+import { fontkit, LIBERATION_BOLD, LIBERATION_REGULAR, ROBOTO_REGULAR } from './testing/fonts.js'
 
 /**
  * The characters a report prints (report-spec's `font-scripts.ts`, 0043),
@@ -64,6 +65,44 @@ describe('a report that maps no font', () => {
       expect(
         [...read.characters].filter((point) => refusedCharacter(point) !== undefined),
         file,
+      ).toEqual([])
+    }
+  })
+})
+
+describe('a character that shows as nothing', () => {
+  // report-spec's `blankText` calls a text of white space and
+  // default-ignorable code points blank, and a signing place's caption or
+  // a translation of nothing else is refused for it (0100). That holds of
+  // the PDF because fontkit, which PDFKit lays text out with, draws every
+  // default-ignorable code point as the space glyph with no width
+  // (`hideDefaultIgnorables`), whatever glyph the face maps it to, and
+  // pdfmake breaks no line at a soft hyphen: a soft hyphen, a zero-width
+  // space or a joiner the report prints would otherwise leave ink, or room,
+  // under a rule the record says prints nothing.
+  test('is laid out by fontkit as the space, of no width, for every default-ignorable code point a report prints, in each face the renderer ships', () => {
+    const ignorable: number[] = []
+    for (const { from, to } of PRINTED_BLOCKS)
+      for (let point = from; point <= to; point += 1) {
+        const character = String.fromCodePoint(point)
+        if (refusedCharacter(point) === undefined && blankText(character) && !/\p{White_Space}/u.test(character)) ignorable.push(point)
+      }
+    expect(ignorable).toContain(0xad)
+    expect(ignorable).toContain(0x200b)
+    for (const [name, bytes] of [
+      ['Liberation Sans', LIBERATION_REGULAR],
+      ['Liberation Sans Bold', LIBERATION_BOLD],
+      ['Roboto', ROBOTO_REGULAR],
+    ] as const) {
+      const font = fontkit.create(Buffer.from(bytes))
+      const space = font.glyphForCodePoint(0x20).id
+      const drawn = ignorable.filter((point) => {
+        const run = font.layout(`a${String.fromCodePoint(point)}b`)
+        return run.glyphs[1]?.id !== space || run.positions[1]?.xAdvance !== 0
+      })
+      expect(
+        drawn.map((point) => `U+${point.toString(16).toUpperCase().padStart(4, '0')}`),
+        name,
       ).toEqual([])
     }
   })

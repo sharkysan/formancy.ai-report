@@ -7,10 +7,12 @@
  *
  * It reads characters by Unicode's properties, never ink: white space,
  * and the code points Unicode says a renderer shows as nothing unless it
- * supports them -- a zero-width space, which Roboto and Liberation Sans,
- * the renderer's own faces, draw with no outline and no width, a
- * byte-order mark, a joiner, a soft hyphen. `trim()` keeps every one of
- * them.
+ * supports them -- a zero-width space, a byte-order mark, a joiner, a soft
+ * hyphen -- which `trim()` keeps. What it calls blank prints nothing in
+ * the PDF: fontkit, which PDFKit lays text out with, puts the space glyph
+ * of no width in place of every default-ignorable code point a report
+ * prints, whatever glyph the face maps it to (report-render-pdf's
+ * `scripts.test.ts`).
  */
 const BLANK = /^[\p{White_Space}\p{Default_Ignorable_Code_Point}]*$/u
 

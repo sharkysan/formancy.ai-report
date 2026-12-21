@@ -46,7 +46,7 @@ export interface FontkitFont {
   morx?: unknown
   glyphForCodePoint(point: number): { readonly id: number }
   glyphsForString(text: string): readonly { readonly id: number }[]
-  layout(text: string): { readonly glyphs: readonly { readonly id: number }[] }
+  layout(text: string): { readonly glyphs: readonly { readonly id: number }[]; readonly positions: readonly { readonly xAdvance: number }[] }
   readonly _layoutEngine: { readonly engine: { readonly morxProcessor?: unknown } | null | undefined }
 }
 export const fontkit = fromPdfkit('fontkit') as { create(buffer: Buffer): FontkitFont }

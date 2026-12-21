@@ -4680,7 +4680,7 @@
       ]
     },
     "0100": {
-      "reviewed": "sha256:3ab22ac2cbd010727fe0fc0c12ce4c0a1454783f8c908429e0448b0836039287",
+      "reviewed": "sha256:379385ca6842499919fa26b0548416c2df9b013a962b2b97e1688ea10dca8e29",
       "limitations": [
         {
           "area": "format",
@@ -4704,7 +4704,7 @@
         },
         {
           "area": "format",
-          "says": "Only white space and characters that show as nothing are no words, read by Unicode's properties and never by ink: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs, a soft hyphen alone is refused though a line may show one, and a caption that reads a field or a parameter beside spaces is taken where it is written and held only once a final render reads it.",
+          "says": "Only white space and characters that show as nothing are no words, read by Unicode's properties and never by ink: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs, a soft hyphen, like every default-ignorable code point, prints nothing, since fontkit lays it out as a space of no width, and a caption that reads a field or a parameter beside spaces is taken where it is written and held only once a final render reads it.",
           "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
         },
         {
