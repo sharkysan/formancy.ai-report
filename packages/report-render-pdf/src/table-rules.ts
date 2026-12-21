@@ -131,7 +131,7 @@ function add(cell: Cell, rule: BreakRule, build: Build): void {
   build.rules.set(at, had === undefined ? rule : (node, queries) => rule(node, queries) || had(node, queries))
 }
 
-/** The cells of a row that have text. */
+/** The cells of a row that have text, read in the final pass too, whose cells `boxes.ts` may have made runs. */
 export function printing(row: Row): Cell[] {
-  return row.cells.filter((cell) => cell.text.trim() !== '')
+  return row.cells.filter((cell) => (typeof cell.text === 'string' ? cell.text : cell.text.map((run) => run.text).join('')).trim() !== '')
 }

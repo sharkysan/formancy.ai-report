@@ -1012,3 +1012,67 @@ describe("pdfkit's PDF/A-3 and embedded files, which an e-invoice is drawn with"
     expect((await readPdfObjects(await pdf('Rechnung 1', { title: 'Gutschrift' }))).id).not.toEqual(one.id)
   })
 })
+
+describe('what a box is read from: every drawn item keeps the marks it was given', () => {
+  // Where each component landed is read from the pages pdfmake drew
+  // (0101, `boxes.ts`), each word by the run it was broken from: pdfmake
+  // copies a run's own properties onto every word it breaks it into
+  // (src/TextBreaker.js, `copyStyle`), a line keeps its words when it is
+  // copied into a fragment -- a block moved whole, a table's header
+  // repeated on a page (src/Line.js, `clone`) -- and an image and an SVG
+  // keep their own properties on their item, copied with it as a vector is
+  // (`pack`). Here one run is broken into two lines, a kept block holding
+  // a run, an image and an SVG moves to page 2, and a table's marked
+  // header repeats there. A pdfmake that copies a word without its run's
+  // properties, or an item without its own, fails this first, and every
+  // box with it.
+  test("copies a run's own property onto every word, and keeps an image's and an SVG's on its item, moved and repeated", async () => {
+    await renderPdf(fixture('one-row').document, { maxPages: 5 })
+    const png = `data:image/png;base64,${Buffer.from(encodePng(2, 2, () => [0, 0, 0])).toString('base64')}`
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>'
+    const filler = Array.from({ length: 9 }, (_, index) => ({ text: `Filler ${index + 1}` }))
+    const document = (await pdfmake
+      .createPdf({
+        pageSize: { width: 300, height: 200 },
+        pageMargins: [20, 20, 20, 20],
+        defaultStyle: { font: 'Roboto', fontSize: 10 },
+        content: [
+          { text: [{ text: 'Run broken into words across two lines of this narrow page', mark: 'broken' }] } as Content,
+          ...filler,
+          {
+            stack: [
+              { text: [{ text: 'Kept words', mark: 'kept' }] },
+              { image: png, width: 10, height: 10, mark: 'image' },
+              { svg, width: 10, height: 10, mark: 'svg' },
+            ],
+            unbreakable: true,
+          } as Content,
+          {
+            table: {
+              headerRows: 1,
+              widths: [100],
+              body: [[{ text: [{ text: 'Header', mark: 'header' }] }], ...Array.from({ length: 14 }, (_, index) => [`Row ${index + 1}`])],
+            },
+          } as Content,
+        ],
+      })
+      .getStream()) as unknown as PdfStream & {
+      readonly _pdfMakePages: readonly { readonly items: readonly { readonly type: string; readonly item: Record<string, unknown> }[] }[]
+    }
+    const marks = document._pdfMakePages.map((page) =>
+      page.items.flatMap(({ type, item }) =>
+        type === 'line'
+          ? (item['inlines'] as Record<string, unknown>[]).flatMap((word) =>
+              word['mark'] === undefined ? [] : [`${String(word['mark'])} ${String(word['text']).trim()}`],
+            )
+          : item['mark'] === undefined
+            ? []
+            : [`${type} ${String(item['mark'])}`],
+      ),
+    )
+    const broken = 'Run broken into words across two lines of this narrow page'.split(' ').map((word) => `broken ${word}`)
+    expect(marks[0]!.slice(0, broken.length)).toEqual(broken)
+    expect(marks[1]!.slice(0, 4)).toEqual(['kept Kept', 'kept words', 'image image', 'svg svg'])
+    expect(marks.filter((page) => page.includes('header Header')).length).toBeGreaterThan(1)
+  })
+})

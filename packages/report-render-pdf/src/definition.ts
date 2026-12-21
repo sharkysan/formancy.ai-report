@@ -1,6 +1,7 @@
-import type { Content, DynamicContent, TDocumentDefinitions } from 'pdfmake/interfaces.js'
+import type { Content, DynamicBackground, DynamicContent, TDocumentDefinitions } from 'pdfmake/interfaces.js'
 import { QR_BILL_TOP, REGION_LEFT_OFF, RenderRefusal, type Block, type LeftOffBy, type ResolvedDocument, type Table } from '@formancy/report-runtime'
 import type { CheckedBill } from './bill.js'
+import { markBoxes, SUBJECT } from './boxes.js'
 import { newBuild, type Build, type Fields, type TablePlan } from './build.js'
 import type { Checked, Page } from './check.js'
 import type { Measured } from './check-walk.js'
@@ -132,6 +133,11 @@ export function slipReservation(page: Page, regions: Regions): number {
  * pass's hook (`render.ts`), and a PDF/A-2b has none. Neither moves a
  * line: the measuring passes, which have neither, lay the page out as this
  * one does.
+ *
+ * `marked`, where the render is asked where each component landed (0101),
+ * everything the body, every page region and the slip draw is marked with
+ * the subjects that drew it (`boxes.ts`), which prints nothing: the slip
+ * as the QR-bill's part.
  */
 export function layoutDefinition(
   document: ResolvedDocument,
@@ -141,6 +147,7 @@ export function layoutDefinition(
   fonts: RenderFonts,
   maxPages: number,
   bill?: CheckedBill,
+  marked = false,
 ): TDocumentDefinitions {
   const page: Page = checked.page
   const { margins } = page
@@ -173,7 +180,10 @@ export function layoutDefinition(
   pageFooter?.({ pageNumber: 1, pageCount: 1 })
   firstPage?.()
   // pdfmake lays the footer out from the body's foot, so the slip's parts are placed from there.
-  const slip = bill === undefined ? undefined : (): Content => ({ stack: slipContent(bill, QR_BILL_TOP, bodyBottom, page.paperWidth) })
+  const slip =
+    bill === undefined
+      ? undefined
+      : (): Content => Object.assign({ stack: slipContent(bill, QR_BILL_TOP, bodyBottom, page.paperWidth) }, { [SUBJECT]: { part: 'paymentPart' } })
   const last: DynamicContent | undefined =
     slip === undefined
       ? footer
@@ -181,29 +191,45 @@ export function layoutDefinition(
   const reserved = bill === undefined ? [] : [{ stack: [], margin: [0, slipReservation(page, regions), 0, 0] } satisfies Content]
   // Page 1's body moved to start below the header page 1 prints, where that is not the page header (0060).
   const shifted = firstShift === 0 ? [] : [{ stack: [], margin: [0, firstShift, 0, 0] } satisfies Content]
+  const content = [...shifted, ...contentOf(document.body, build, page.width), ...reserved]
+  const background: DynamicBackground = (number) => {
+    // pdfmake has measured every word, and laid out no line yet.
+    if (number === 1) {
+      checkWords(build.words)
+      checkShifted(build.shifted)
+    }
+    if (number > maxPages) throw new RenderRefusal('too-many-pages', `the report needs more than ${maxPages} pages`)
+    // Page 1's own header, in a box as large as the page; its words were held to their room when it was measured.
+    return number === 1 && firstPage !== undefined ? firstPage() : null
+  }
+  if (marked) markBoxes(content)
   return {
     ...(checked.pdfa === undefined ? {} : pdfaOptions(checked.pdfa)),
     info: { title: document.info.title, creationDate: checked.creationDate },
     pageSize: { width: page.paperWidth, height: page.paperHeight },
     pageMargins: [margins.left, bodyTop, margins.right, page.paperHeight - bodyBottom],
     defaultStyle: defaultStyle(fonts),
-    content: [...shifted, ...contentOf(document.body, build, page.width), ...reserved],
+    content,
     images: build.images,
-    ...(header === undefined ? {} : { header }),
-    ...(last === undefined ? {} : { footer: last }),
-    background: (number) => {
-      // pdfmake has measured every word, and laid out no line yet.
-      if (number === 1) {
-        checkWords(build.words)
-        checkShifted(build.shifted)
-      }
-      if (number > maxPages) throw new RenderRefusal('too-many-pages', `the report needs more than ${maxPages} pages`)
-      // Page 1's own header, in a box as large as the page; its words were held to their room when it was measured.
-      return number === 1 && firstPage !== undefined ? firstPage() : null
-    },
+    ...(header === undefined ? {} : { header: marking(header, marked) }),
+    ...(last === undefined ? {} : { footer: marking(last, marked) }),
+    background: marking(background, marked),
     pageBreakBefore: (node, queries) => {
       const rule = node.headlineLevel === undefined ? undefined : build.rules.get(node.headlineLevel)
       return rule?.(node, queries) ?? false
     },
+  }
+}
+
+/** `region`, its content marked with the subjects that draw it each time pdfmake asks for it, where `marked` (0101). */
+function marking<Args extends unknown[]>(
+  region: (...args: Args) => Content | null | undefined,
+  marked: boolean,
+): (...args: Args) => Content | null | undefined {
+  if (!marked) return region
+  return (...args) => {
+    const content = region(...args)
+    markBoxes(content)
+    return content
   }
 }

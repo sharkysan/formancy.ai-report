@@ -1,5 +1,6 @@
 import type { CanvasLine, Content, CustomTableLayout } from 'pdfmake/interfaces.js'
 import type { Block, Columns, Image, ImageAsset, Inline, Paragraph, Rectangle, Rule, Section, SigningPlace, TextStyle } from '@formancy/report-runtime'
+import { SUBJECT } from './boxes.js'
 import { base64 } from './bytes.js'
 import { startsOnPage, type Build, type Fields } from './build.js'
 import { chartContent } from './chart-content.js'
@@ -192,7 +193,19 @@ function keptWith(blocks: readonly Block[], contents: readonly Content[], index:
   return undefined
 }
 
+/**
+ * What `block` draws, carrying the component it prints where it names one
+ * (0101): here once for every kind, a property pdfmake reads none of,
+ * which `boxes.ts` hands down to everything the node draws where boxes
+ * are asked for. Set on the node itself, which the word check holds.
+ */
 function blockContent(block: Block, build: Build, scope: Scope): Content {
+  const content = drawnContent(block, build, scope)
+  if (block.id !== undefined) Object.assign(content as object, { [SUBJECT]: { component: block.id } })
+  return content
+}
+
+function drawnContent(block: Block, build: Build, scope: Scope): Content {
   switch (block.kind) {
     case 'paragraph':
       return paragraphContent(block, build, scope)

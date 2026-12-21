@@ -23,6 +23,7 @@ import { FIT_SLACK, measure, refuseLineUnderHeader, rowPitches, SENTINEL_LINE, S
 import type { RenderOptions } from './options.js'
 import { embedEInvoice, type PdfKitDocument } from './pdfa.js'
 import { readPlaces, type PlaceOnPage } from './places.js'
+import { readBoxes, type DrawnBox } from './boxes.js'
 import { ABOVE_SLIP, informationContent, PAYMENT_PART, RECEIPT } from './slip.js'
 import { UNSEEN_HEADER } from './table.js'
 
@@ -66,15 +67,24 @@ import { UNSEEN_HEADER } from './table.js'
  * written: where pdfmake drew each place's rule, on the pages it hands
  * PDFKit's document (`places.ts`), which moves no line. `renderPdf` asks
  * for none, and reads none.
+ *
+ * Asked where each component landed (`renderPdfWithBoxes`, 0101), the
+ * third pass's definition is marked with the subjects that draw it
+ * (`boxes.ts`), which prints nothing, and its pages read as the PDF is
+ * written.
  */
 
-/** A render's PDF, and where each of its signing places that names a signer landed on it (`places.ts`): none where none were asked for. */
+/** A render's PDF, where each of its signing places that names a signer landed on it (`places.ts`), and where each component did (`boxes.ts`): none where none were asked for. */
 export interface Rendered {
   readonly pdf: Uint8Array
   readonly places: readonly PlaceOnPage[]
+  readonly boxes: readonly DrawnBox[]
 }
 
-export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions, withPlaces = false): Promise<Rendered> {
+/** What a render is asked to read of the pages it drew, besides the PDF. */
+export type Read = 'places' | 'boxes' | undefined
+
+export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions, read?: Read): Promise<Rendered> {
   const { signal, maxPages, pdfa } = options
   if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new RangeError(`maxPages must be a whole number of pages, at least 1; it is ${String(maxPages)}`)
   // A level misspelt or not drawn would otherwise be a plain PDF a host files as an archival one.
@@ -108,16 +118,22 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   await stopIfCancelledSoon(signal)
   const embed = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
   let places: readonly PlaceOnPage[] = []
+  let boxes: readonly DrawnBox[] = []
   const finish =
-    !withPlaces || checked.places.length === 0
-      ? embed
-      : (pdf: PdfKitDocument): void => {
+    read === 'boxes'
+      ? (pdf: PdfKitDocument): void => {
           embed?.(pdf)
-          places = readPlaces(pdf, checked.places)
+          boxes = readBoxes(pdf)
         }
-  const pdf = await engine.run(layoutDefinition(document, drawn, regions, plans, fonts, maxPages, bill), fonts.engine, finish)
+      : read !== 'places' || checked.places.length === 0
+        ? embed
+        : (pdf: PdfKitDocument): void => {
+            embed?.(pdf)
+            places = readPlaces(pdf, checked.places)
+          }
+  const pdf = await engine.run(layoutDefinition(document, drawn, regions, plans, fonts, maxPages, bill, read === 'boxes'), fonts.engine, finish)
   await stopIfCancelledSoon(signal)
-  return { pdf, places }
+  return { pdf, places, boxes }
 }
 
 /** How much taller than its section a slip's information may lay out and still fit: rounding, not layout. */

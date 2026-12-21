@@ -1,6 +1,7 @@
 import { assetDigest, type ResolvedDocument } from '@formancy/report-runtime'
 import { engine } from './node-engine.js'
 import type { RenderOptions } from './options.js'
+import type { PdfWithBoxes } from './boxes.js'
 import type { PdfWithPlaces } from './places.js'
 import { render } from './render.js'
 
@@ -24,6 +25,18 @@ export async function renderPdf(document: ResolvedDocument, options: RenderOptio
  * names no signer, and reports no place.
  */
 export async function renderPdfWithPlaces(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithPlaces> {
-  const { pdf, places } = await render(engine, document, options, true)
+  const { pdf, places } = await render(engine, document, options, 'places')
   return { pdf, places, digest: assetDigest(pdf) }
+}
+
+/**
+ * The PDF `renderPdf` draws, and where each component landed on it (0101,
+ * `boxes.ts`): for each component that drew something, each table column
+ * and the QR-bill's slip, every page it drew on and the box around what it
+ * drew there, which a viewer selects a component by. The same render, its
+ * last pass read as the PDF is written.
+ */
+export async function renderPdfWithBoxes(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithBoxes> {
+  const { pdf, boxes } = await render(engine, document, options, 'boxes')
+  return { pdf, boxes }
 }
