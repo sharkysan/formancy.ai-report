@@ -165,7 +165,7 @@ export function tableBlock(render: Render, table: TableComponent, path: string, 
   return {
     kind: 'table',
     id: table.id,
-    columns: shown.map(({ column }) => ({ width: column.width, align: column.align })),
+    columns: shown.map(({ column }) => ({ id: column.id, width: column.width, align: column.align })),
     ...headerOf(render, table, shown, base),
     rows,
     emptyText: table.emptyText,

@@ -286,9 +286,9 @@ describe('columns', () => {
     const lowered = table(ROWS, { notes: false })
     expect(lowered?.header).toEqual(['Tag', 'Value', 'Count'])
     expect(lowered?.columns).toEqual([
-      { width: 80, align: 'left' },
-      { width: 'fill', align: 'right' },
-      { width: 60, align: 'right' },
+      { id: 'tag', width: 80, align: 'left' },
+      { id: 'value', width: 'fill', align: 'right' },
+      { id: 'count', width: 60, align: 'right' },
     ])
     expect(cells(lowered?.rows).slice(3, 5)).toEqual([
       ['detail', 'A-2', CHF('0.05'), '1'],
