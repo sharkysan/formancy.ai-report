@@ -23,7 +23,7 @@ import { topicGroup } from './topic.js'
  * changes this with them (0028).
  */
 export const ANGULAR_STATUS: PageStatus = {
-  asOf: '2026-12-20',
+  asOf: '2026-12-21',
   release: '0.4.0',
   feature: 'Angular builder',
   copy: 'angular-copy.tsx',

@@ -10,7 +10,7 @@ later.
 
 ## Unreleased
 
-## 0.4.0 — 2026-12-20
+## 0.4.0 — 2026-12-21
 
 **In short.** The fourth release, still a developer preview: for evaluating
 Formancy Report and building against it. The report format is still version
@@ -66,7 +66,9 @@ What you can do now that you could not with 0.3.0:
   e-signature service takes to create an envelope, or as the payload of a
   self-hosted one's, the two services the section's entries name; your
   application sends it with its own account. Report sends nothing, and no
-  test here has sent one
+  test here sends one: a payload sent by hand was accepted by the
+  self-hosted service, each field on its place, and the hosted service
+  has been sent none, its check by hand put off
   ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md),
   [0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md),
   [0091](docs/decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
@@ -784,8 +786,9 @@ gains four codes, after 0072's, `invalid-signing-order`,
 an exhaustive switch over it must handle them. `envelopeDefinition`
 refuses as it did, in the same words, now pinned by a test. The facts are typed by hand in a test,
 each with the address it was read at, and nothing of the service's is
-copied; nothing here has sent one, and the install gate writes the flat
-handover's payload from a render the packed renderer drew. Documenso is
+copied; no test sends one, one sent by hand to the service's own image,
+v2.23.1, run locally, was accepted as a draft with each field on its
+place, and the install gate writes the flat handover's payload from a render the packed renderer drew. Documenso is
 the name of its owner, which does not sponsor or endorse Formancy Report.
 
 **A flat's handover is a starter generated from a formancy form and
@@ -859,8 +862,8 @@ computed again is not seen, so hand the render over as
 `renderPdfWithPlaces` returned it. It sends nothing. Every property it writes is held to an excerpt of
 the service's OpenAPI file at one commit, by the digest of that file, in
 its tests and never in its tarball; nothing here has sent an envelope,
-and whether the service accepts one is a check by hand before the release
-that ships the package. The install gate has a host of its own for it,
+and whether the service accepts one is a check by hand that 0072 placed
+before this release and the owner put off. The install gate has a host of its own for it,
 with report-spec alone and neither Node's types nor the DOM's, and writes
 the envelope of a render the packed renderer drew in the Node host; the
 guide's section 8 writes the quotation's. Docusign is a trademark of

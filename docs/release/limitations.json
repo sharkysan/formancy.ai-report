@@ -3339,11 +3339,11 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:89363a90218db6912f38022310d8b6277215cb945e43e7d84268b82561750b14",
+      "reviewed": "sha256:094a8803d31d9c50250fa94ddf157256cfa6ec747bb7c81daf11c817b6c356ae",
       "limitations": [
         {
           "area": "rendering",
-          "says": "No test sends an envelope: whether the signing service accepts the body `envelopeDefinition` writes, where it draws each tab within its place and what it does to the PDF are unknown until a check by hand with an account, which 0072 places before the release that ships the writer."
+          "says": "No test sends an envelope: whether the signing service accepts the body `envelopeDefinition` writes, where it draws each tab within its place and what it does to the PDF are unknown: the check by hand with an account, which 0072 placed before the release that ships the writer, was put off by the owner on 21 December 2026, and the writer ships with no envelope sent."
         },
         {
           "area": "rendering",
@@ -4258,11 +4258,11 @@
       ]
     },
     "0091": {
-      "reviewed": "sha256:771561aad84df018f22119d6d68c57d2ace7b32055b9d502e3291cebd8fdd996",
+      "reviewed": "sha256:1322c9d74b50ab715c8cf8673e95197d7522613f75189749b24f72a18577bf6c",
       "limitations": [
         {
           "area": "rendering",
-          "says": "No test sends a payload: whether the self-hosted signing service accepts what `envelopeCreatePayload` writes, and where it draws each field within its place, are unknown until a check by hand against a running service, which 0091 leaves to the owner and which stays open."
+          "says": "No test sends a payload: one was sent by hand on 21 December 2026 to the self-hosted signing service's own image, v2.23.1, run locally, which accepted what `envelopeCreatePayload` wrote of the flat handover as a draft and drew each field on its place; another version of the service, or another report, is known only once a person sends one again."
         },
         {
           "area": "rendering",

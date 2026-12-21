@@ -28,7 +28,7 @@ import { QR_BILL_COPY } from './qr-bill-copy.js'
  * whether it does, in all three, and changes this with them (0028).
  */
 export const QR_BILL_STATUS: PageStatus = {
-  asOf: '2026-12-20',
+  asOf: '2026-12-21',
   release: '0.4.0',
   feature: 'QR-bill',
   copy: 'qr-bill-copy.tsx',

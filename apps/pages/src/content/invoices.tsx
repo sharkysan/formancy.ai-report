@@ -27,7 +27,7 @@ import { topicGroup } from './topic.js'
  * them (0028).
  */
 export const INVOICES_STATUS: PageStatus = {
-  asOf: '2026-12-20',
+  asOf: '2026-12-21',
   release: '0.4.0',
   feature: 'invoices',
   ask: 'whether that release prints each invoice the page names',

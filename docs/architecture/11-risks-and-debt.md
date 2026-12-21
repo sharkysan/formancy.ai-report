@@ -245,8 +245,9 @@ test sends it: no account is opened and the service is never contacted
 ([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
 Whether the service accepts it, where it draws each tab within its place,
 and what it does to the PDF are unknown until the owner's check by hand
-in the service's developer environment, which 0072 places before the
-release that ships the writer. The excerpt the writer's shapes are held
+in the service's developer environment, which 0072 placed before the
+release that ships the writer and the owner put off on 21 December 2026:
+the writer ships with no envelope sent. The excerpt the writer's shapes are held
 to keeps no description, and carries beside it the MIT notice of the
 repository it was cut from, held by its digest. A change to the API
 is noticed only when a person reads it again and moves the excerpt.
@@ -260,16 +261,18 @@ its digest again is not seen, nor is a place on a page the PDF does not
 have, so that rests on the host handing the render over as it was
 returned.
 
-### A self-hosted service's payload nothing here has sent
+### A self-hosted service's payload sent once, by hand
 
 The payload of a self-hosted signing service's envelope is held to facts
 read of the service's OpenAPI file and documentation on 11 and 12
 December 2026, typed by hand in a test, since the service is under a
 licence whose text this repository copies none of; a change to its API
 is noticed only when a person reads it again, before each release that
-ships the writer, or when the owner's check by hand sends one. Whether
-the service accepts the payload and where it draws each field are
-unknown until then. The writer reads every text of the resolved document
+ships the writer, or sends one. One was sent by hand on 21 December
+2026, to the service's own image, v2.23.1, run locally: the payload of
+the flat handover was accepted as a draft and each field drawn on its
+place. No test sends one, so another version of the service, or another
+report, is unknown until a person sends one again. The writer reads every text of the resolved document
 it is handed for a placeholder the service would read, and nothing binds
 that document to the render: a host that hands over another has the
 wrong text read. It refuses texts the PDF prints only as a code, or not

@@ -21,7 +21,7 @@ import { WORD_COPY } from './word-copy.js'
  * what it does not do, in all four, and changes this with them (0028).
  */
 export const WORD_STATUS: PageStatus = {
-  asOf: '2026-12-20',
+  asOf: '2026-12-21',
   release: '0.4.0',
   feature: 'Word writer',
   copy: 'word-copy.tsx',

@@ -29,7 +29,7 @@ import type { EuroCountry } from './figures.js'
  * whether it has the code, in all three, and changes this with them.
  */
 export const EPC_QR_CODE_STATUS: PageStatus = {
-  asOf: '2026-12-20',
+  asOf: '2026-12-21',
   release: '0.4.0',
   feature: 'EPC QR code',
   copy: 'epc-qr-code-copy.tsx',
