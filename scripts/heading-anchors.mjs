@@ -21,8 +21,13 @@
 
 import { lexer } from 'marked'
 
-/** Every token of a Markdown document, depth first: lists, quotes and table cells included. */
-function* tokensOf(tokens) {
+/**
+ * Every token of a Markdown document, depth first, in the order a reader
+ * meets them: lists, quotes and table cells included. Exported for
+ * architecture.test.mjs, which reads a document's links from them, and
+ * licence-status.mjs, its mail links (0098).
+ */
+export function* tokensOf(tokens) {
   for (const token of tokens ?? []) {
     yield token
     yield* tokensOf(token.tokens)
@@ -36,8 +41,12 @@ function* tokensOf(tokens) {
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
 
-/** A heading's inline tokens as the text GitHub renders: a link as its words, code as its text, an image as nothing. */
-function renderedText(tokens) {
+/**
+ * Inline tokens as the text GitHub renders: a link as its words, code and
+ * emphasis as their text, an image as nothing. A heading's, for its anchor,
+ * and a link's, for the address its words show (licence-status.mjs, 0098).
+ */
+export function renderedText(tokens) {
   return tokens
     .map((token) => {
       if (token.type === 'image' || token.type === 'html' || token.type === 'br') return ''

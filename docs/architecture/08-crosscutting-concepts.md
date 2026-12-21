@@ -990,6 +990,21 @@ makes rests on named tests
   (`apps/pages/src/figures.test.ts`, 0081).
 - **No page compares.** No page names a competing product or compares
   Report with one, which review alone holds: a check would list the names.
+- **A licence is requested, its price on request.** The start page's
+  hero leads, by its last action, "Request a licence", to the licence
+  section's last heading, which says that production needs a licence,
+  its price on request, and where to write, and nothing more, as the
+  README's section of that name does
+  ([0098](../decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)):
+  no price, which the wording check would refuse, no offer in the
+  JSON-LD, and a mail link to the licence's address alone, held on the
+  pages by the link check and in every tracked Markdown document by
+  `scripts/licence-status.test.mjs`, which reads a document's mail links
+  by `marked`'s lexer, the README's request among them, holds a link's
+  words where they are an address to the address it sends to, refuses
+  raw HTML that holds a link, whatever it names, and holds the README's link to the request
+  to a heading the README has. That each text promises nothing more is
+  review's.
 - **npm says it too.** Every published manifest names keywords for what
   its package does, "source-available" among them and never "open
   source", and the English start page as its homepage, held by

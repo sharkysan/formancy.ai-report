@@ -17,8 +17,15 @@
 // an edit in React and the switch to
 // Angular; back in React, the equipment register with a column's value
 // changed; that undone and a condition the runtime refuses, followed to its
-// component by the Preview's button; and, on a page opened afresh at a
-// phone's width, the narrow layout. An act that needs Final on or off says
+// component by the Preview's button; the invoice's title given a condition
+// with a misspelt field, its problem listed with its Fix; that undone and a
+// change described in words, its turn carried by hand -- the browser gate's
+// own answer pasted back, as gate-change.mjs pastes it -- and its title's
+// step accepted, the Preview printing the report the step leaves, the
+// builder's Problems hidden so that the review stands whole; the flat
+// handover's date place selected, its fields shown, and the Preview turned to
+// the page it prints on; and, on a page opened
+// afresh at a phone's width, the narrow layout. An act that needs Final on or off says
 // so itself, since the switch outlives the starter it was set for. Elements
 // are found by role and accessible name; the starter is chosen by its
 // option's value, the corpus's id.
@@ -31,6 +38,10 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pictures, untilSnapshot } from '../../../scripts/pictures/session.mjs'
+import { changeAnswer, changePartOf, TITLE, WORDS } from './gate-carry.mjs'
+import { DESCRIPTION, STEPS } from './gate-change.mjs'
+import { BROKEN } from './gate-fix.mjs'
+import { said } from './gate-steps.mjs'
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
@@ -100,6 +111,13 @@ async function builder(page, name) {
   await page.getByRole('group', { name: 'Builder', exact: true }).getByRole('radio', { name, exact: true }).check()
   await page.getByText('Starting the Angular builder…').waitFor({ state: 'hidden' })
   await panels(page).Builder.waitFor()
+}
+
+/** The builder's Problems pane hidden, where it is shown, so that the properties have the builder's height. */
+async function hideProblems(builder) {
+  const hide = builder.getByRole('button', { name: said('action.hidePane', { pane: said('pane.problems') }), exact: true })
+  if ((await hide.count()) > 0) await hide.click()
+  await hide.waitFor({ state: 'detached' })
 }
 
 const acts = {
@@ -240,6 +258,78 @@ const acts = {
     const value = await Builder.getByRole('textbox', { name: 'Show only when', exact: true }).inputValue()
     if (value !== CONDITION) throw new Error(`the selected column's condition is ${JSON.stringify(value)}, not ${JSON.stringify(CONDITION)}`)
     return { parts: { Builder, Preview }, keepFocus: true }
+  },
+
+  'studio-change': async (page) => {
+    const { Builder, Preview } = panels(page)
+    // The invoice as the picker opens it, untouched by any act before, so the toolbar has nothing to undo or redo.
+    await open(page, 'invoice')
+    await untilPrinted(Preview)
+    // The title selected, so "the title" in the description has a referent; the change described, and a model asked.
+    await select(Builder, WORDS)
+    const part = changePartOf(Builder)
+    await part.getByRole('textbox', { name: said('change.describe'), exact: true }).fill(DESCRIPTION)
+    await part.getByRole('button', { name: said('change.ask'), exact: true }).click()
+    // The turn carried by hand: the answer a chat gives pasted back, the browser gate's, and checked.
+    const relay = part.getByRole('region', { name: said('relay.title'), exact: true })
+    await relay.getByRole('textbox', { name: said('relay.answer'), exact: true }).fill(changeAnswer(STEPS))
+    await relay.getByRole('button', { name: said('relay.check'), exact: true }).click()
+    const review = Builder.getByRole('region', { name: said('change.heading', { count: 2 }), exact: true })
+    await review.waitFor({ timeout: WITHIN })
+    const title = said('change.do.putStyle', { id: said('change.quoted', { text: TITLE.style }) })
+    await review.getByRole('button', { name: said('change.acceptOne', { step: said('change.step', { n: 1 }), summary: title }), exact: true }).click()
+    // The caption: the account's step said first and offered as no row, the title's accepted, and the Preview printing what it leaves.
+    await untilPrinted(Preview, 'Preview with the accepted changes, not applied: printed.')
+    // The part whole in its pane, as a person reading the review brings it there: Problems hidden, which the status line
+    // then says, and the part's top scrolled to by the DOM's scrollIntoView, which the accessibility tree has no action for.
+    await hideProblems(Builder)
+    await part.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+    return { parts: { Builder, Preview } }
+  },
+
+  'studio-fix': async (page) => {
+    const { Builder, Preview } = panels(page)
+    // The change the act before held discarded, and Problems, which it hid, shown again: the toolbar's Problems says nothing.
+    await changePartOf(Builder)
+      .getByRole('button', { name: said('change.discard'), exact: true })
+      .click()
+    await untilPrinted(Preview)
+    await Builder.getByRole('button', { name: said('pane.problems'), exact: true }).click()
+    // The title's condition typed with a misspelt field, as the browser gate types it: the compiler refuses it, and so the runtime the invoice.
+    await select(Builder, WORDS)
+    const condition = Builder.getByRole('textbox', { name: said('field.visibleWhen'), exact: true })
+    await condition.fill(BROKEN)
+    await condition.press('Tab')
+    // The caption: the title's problem listed with its Fix beside it, and the Preview refusing the invoice.
+    const problem = said('problem.item', { severity: said('severity.error'), where: WORDS })
+    await Builder.getByRole('list', { name: said('pane.problems'), exact: true })
+      .getByRole('button', { name: said('fix.askOne', { problem }), exact: true })
+      .waitFor({ timeout: WITHIN })
+    await untilSnapshot(Preview, /- status: "Preview: refused by the runtime, 1 problem\."/, { within: WITHIN, what: 'the invoice refused' })
+    return { parts: { Builder, Preview } }
+  },
+
+  'studio-signing-place': async (page) => {
+    const { Builder, Preview } = panels(page)
+    await open(page, 'flat-handover')
+    await untilPrinted(Preview)
+    // A final render, as the signing gate draws one: a place names its signer in a final render alone (0071).
+    await final(page, true)
+    await untilPrinted(Preview, FINAL)
+    // The caption: the owner's date place selected from its outline row, its mark, its signer's role and its caption among its fields,
+    // the properties scrolled by the DOM's scrollIntoView until the caption's field stands at their foot, Problems beside them.
+    await select(Builder, said('label.signingPlace', { mark: said('mark.date'), signer: 'owner', caption: 'Datum' }))
+    const caption = Builder.getByRole('textbox', { name: said('field.caption'), exact: true })
+    await caption.waitFor()
+    await caption.evaluate((element) => element.scrollIntoView({ block: 'end' }))
+    await untilPrinted(Preview, FINAL)
+    // The Preview on the last page, where the owner's places print, the paper scrolled to its end so that both stand whole.
+    await Preview.getByRole('button', { name: 'Next page', exact: true }).click()
+    await Preview.getByRole('button', { name: 'Next page', exact: true, disabled: true }).waitFor()
+    await Preview.getByRole('region', { name: 'PDF pages', exact: true }).evaluate((paper) => {
+      paper.scrollTop = paper.scrollHeight
+    })
+    return { parts: { Builder, Preview } }
   },
 
   'studio-narrow': async (page) => {

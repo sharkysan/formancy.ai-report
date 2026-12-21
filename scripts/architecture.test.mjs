@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { lexer } from 'marked'
 import YAML from 'yaml'
 import { describe, expect, test } from 'vitest'
-import { headingAnchors } from './heading-anchors.mjs'
+import { headingAnchors, tokensOf } from './heading-anchors.mjs'
 
 /**
  * docs/architecture/, the arc42 documentation, held to the repository it
@@ -157,19 +157,6 @@ function checkoutFiles() {
     maxBuffer: 64 * 1024 * 1024,
   })
   return listed.split('\0').filter((path) => path !== '' && isFile(join(repo, path)))
-}
-
-/** Every token of a Markdown document, depth first, in the order a reader meets them: lists, quotes and table cells included. */
-function* tokensOf(tokens) {
-  for (const token of tokens ?? []) {
-    yield token
-    yield* tokensOf(token.tokens)
-    yield* tokensOf(token.items)
-    if (token.type === 'table') {
-      for (const cell of token.header) yield* tokensOf(cell.tokens)
-      for (const row of token.rows) for (const cell of row) yield* tokensOf(cell.tokens)
-    }
-  }
 }
 
 /** The text of every code span among `tokens`, in order. */

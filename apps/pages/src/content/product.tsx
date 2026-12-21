@@ -2,7 +2,8 @@
  * The product page, `/report/<lang>/`: what Formancy Report is today and
  * what its newest release holds, its topics, its exact totals, how it
  * behaves, what it prints, what it does not do yet, dated, where it
- * stands, and on what terms. One layout; the words are product-copy.tsx's,
+ * stands, and on what terms, with where to request a licence. One
+ * layout; the words are product-copy.tsx's,
  * the totals' totals-copy.tsx's and the absences' limits-copy.tsx's, in
  * each language.
  */
@@ -55,6 +56,14 @@ export type LimitKey = 'detail' | 'data' | 'formats' | 'codes' | 'scripts' | 'vi
  */
 export const LIMIT_ORDER: readonly LimitKey[] = ['detail', 'data', 'formats', 'codes', 'scripts', 'viewer', 'jobs', 'ai']
 
+/**
+ * Where the licence's section says how a licence is requested, which the
+ * hero's last action leads to (0098): its last heading, after the terms a
+ * licence is had under, so that the terms never stand under the request's
+ * heading.
+ */
+const REQUEST = 'request-a-licence'
+
 /** The packages a reader starting with the product installs first: the two builders and the renderer. */
 const FIRST_PACKAGES = ['@formancy/report-builder-react', '@formancy/report-builder-angular', '@formancy/report-render-pdf']
 
@@ -91,6 +100,11 @@ function ProductBody({ page }: { readonly page: PageContext }): ReactElement {
           <li>
             <a className="quiet" href={page.inputs.repository}>
               {copy.actions.source}
+            </a>
+          </li>
+          <li>
+            <a className="quiet" href={`#${REQUEST}`}>
+              {copy.actions.request}
             </a>
           </li>
         </ul>
@@ -212,6 +226,8 @@ function ProductBody({ page }: { readonly page: PageContext }): ReactElement {
           })}
         </p>
         <p>{copy.licence.upstream}</p>
+        <h3 id={REQUEST}>{copy.actions.request}</h3>
+        <p>{copy.licence.offer(<a href={`mailto:${licence.address}`}>{licence.address}</a>)}</p>
       </section>
     </>
   )

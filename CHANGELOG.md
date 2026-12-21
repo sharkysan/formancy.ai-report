@@ -10,6 +10,38 @@ later.
 
 ## Unreleased
 
+- **A team that would run Report in production is told what to do.**
+  The README opens with a fourth link, "Request a licence", to a section
+  of that name, and the start page's hero with a fourth action, in
+  German, French, Italian and English, to the licence section's last
+  heading: running Formancy Report in production needs a licence, price
+  on request, and info@formancy.ai is where to write, with what your
+  application prints. A reader met that address before only near the
+  foot of a page, in a footnote or a sentence on the licence; nothing
+  more is promised, no discount, no support level and no licence metric.
+  `LICENSE.md` is unchanged. Every mail link of a tracked Markdown
+  document, read as Markdown's lexer reads it, now sends mail to the
+  licence's address alone and shows no other address in its words, as
+  every page's link was held to it, and raw HTML that holds a link is
+  refused, whatever it names; two records whose words the lexer reads as a mail link now
+  write those addresses as code
+  ([0098](docs/decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)).
+- **The README's *What it does* is shorter,** a line or two a bullet
+  saying what a person or an application gets, each with its records and
+  what it does not do where that is the point; the signing service the
+  envelope is written for is named in *Render a report*, where the
+  envelope is.
+- **The README shows what 0.4.0 added to the Studio,** in three pictures
+  first under *The Studio*, taken by the picture script and held to the
+  text they show as every other: a change described in words under
+  review, its accepted step printed by the Preview, with the answer the
+  browser gate pastes and no model's; a problem listed with its Fix; and
+  the flat handover's place for the owner to date, selected, beside the
+  last page of a final render, which prints it
+  ([0095](docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
+  [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md),
+  [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+
 **A plain QR code no longer prints an EPC QR code's payload or a Swiss
 QR Code's**
 ([0099](docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).

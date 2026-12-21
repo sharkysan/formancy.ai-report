@@ -164,3 +164,31 @@ describe('the start page says where it stands', () => {
     expect([...new Set(refused.map((problem) => problem.slice(0, problem.indexOf(':'))))]).toEqual(productPages.map((page) => page.file))
   })
 })
+
+describe('the start page says where a licence is requested', () => {
+  // A reader who would run Report in production meets the price question
+  // first: an offer found only by scrolling to the licence is one most of
+  // them never read, and one that leads anywhere but the licence's own
+  // section can say what LICENSE.md does not (0098). The link check holds
+  // the address to the licence's, and the wording check the page to no
+  // amount of money.
+  test("leads from the hero's last action to the request, the licence's last heading, which names the licence's address to write to", () => {
+    expect(productPages).toHaveLength(LANGUAGES.length)
+    for (const page of productPages) {
+      const copy = PRODUCT_COPY[page.language]
+      const last = [...page.document.querySelectorAll('section.hero ul.actions a')].at(-1)
+      expect([page.language, collapsed(last?.textContent), last?.getAttribute('href')]).toEqual([page.language, copy.actions.request, '#request-a-licence'])
+      const licence = page.document.querySelector('section[aria-labelledby="licence"]')
+      const headings = [...(licence?.querySelectorAll('h3') ?? [])]
+      expect([page.language, headings.at(-1)?.id, collapsed(headings.at(-1)?.textContent)]).toEqual([page.language, 'request-a-licence', copy.actions.request])
+      const offer = headings.at(-1)?.nextElementSibling
+      const mail = [...(offer?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href'))
+      expect([page.language, offer?.localName, offer?.nextElementSibling ?? null, mail]).toEqual([
+        page.language,
+        'p',
+        null,
+        [`mailto:${inputs.licence.address}`],
+      ])
+    }
+  })
+})

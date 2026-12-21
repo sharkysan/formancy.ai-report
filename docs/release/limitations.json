@@ -2041,7 +2041,7 @@
       ]
     },
     "0047": {
-      "reviewed": "sha256:c8e04da4a2672b9cae395547f28c564cee40982493a0bf9ce4810feb555bd0f8",
+      "reviewed": "sha256:750cb4d96dd3a7bae0aebd36124be7dcb0c23b963509e34d6d6f4878b89ae58d",
       "limitations": [
         {
           "area": "licence",
@@ -2474,7 +2474,7 @@
       ]
     },
     "0056": {
-      "reviewed": "sha256:154a070da045a8238ee6cf580b3047f129e1a82ff3f69a4f9c77fd3ee1b8e74e",
+      "reviewed": "sha256:690a3ff1f7c3d99074809cf34828e9ec2da473c901129e4284935e466ac82faa",
       "limitations": [
         {
           "area": "release",
@@ -3339,7 +3339,7 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:094a8803d31d9c50250fa94ddf157256cfa6ec747bb7c81daf11c817b6c356ae",
+      "reviewed": "sha256:5d0c9c0fbc5a62cea1697a7adc7ef786caa61b9360f7e8ea17bc8689431a4487",
       "limitations": [
         {
           "area": "rendering",
@@ -4633,6 +4633,24 @@
           "area": "builders",
           "says": "No starter carries a problem a model may fix, so the Studio shows Fix only once a visitor breaks something.",
           "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        }
+      ]
+    },
+    "0098": {
+      "reviewed": "sha256:5393da7b201b338b67a4353f1593f677ebb930ec31dbb559f97dface4485f0fe",
+      "limitations": [
+        {
+          "area": "licence",
+          "says": "Formancy Report publishes no price: the README and the start page say \"Price on request\", and a team that would run it in production learns what a licence costs, and what it is counted by, only by writing to the licence's address; neither promises a discount, a support level or a licence metric."
+        },
+        {
+          "area": "licence",
+          "says": "The request for a licence is written by hand in the README and on the start page in German, French, Italian and English, and LICENSE.md's section 9 says more than they do -- that the price is to be set once the first design partners have established what the software is worth to them: a change to that section fails no check, and only the German was approved by the owner: the English, French and Italian are translated to the same offer and reviewed by nobody else."
+        },
+        {
+          "area": "release",
+          "says": "Every mail link of a page, and every mail link of a tracked Markdown document, sends mail to LICENSE.md's address alone; a document's links are read as the marked lexer reads them, which is not GitHub's renderer, so a mail link the two read differently passes unread, raw HTML that holds a link is refused rather than read, whatever it names, and an address in a file that is neither Markdown nor a page is read by nothing.",
+          "heldBy": "scripts/licence-status.test.mjs"
         }
       ]
     },
