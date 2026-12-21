@@ -144,8 +144,10 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
     standing: (version, unreleased) => (
       <>
         Das neueste Release, {version}, enthält den React- und den Angular-Builder, den PDF-Renderer und die Ausgabe als Word-Datei, exakte Summen, Diagramme,
-        die QR-Rechnung, den EPC-QR-Code und E-Rechnungen als Factur-X und XRechnung. Was seither im Quellcode auf GitHub hinzugekommen ist, steht unter{' '}
-        {unreleased}.
+        Unterschriftsstellen, die QR-Rechnung, den EPC-QR-Code und E-Rechnungen als Factur-X und XRechnung; in den Buildern die fehlenden Wörter einer Sprache
+        und eine in Worten beschriebene Änderung, vorgeschlagen von der KI, die Ihre Anwendung ihnen gibt, und von einer Person durchgesehen, bevor etwas
+        übernommen wird; und einen MCP-Server, der einem Coding-Agenten die Prüfungen von Report gibt. Was seither im Quellcode auf GitHub hinzugekommen ist,
+        steht unter {unreleased}.
       </>
     ),
     actions: { studio: 'Im Studio ausprobieren', guide: 'Die Einführung lesen (Englisch)', source: 'Quellcode auf GitHub' },
@@ -248,8 +250,10 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
     standing: (version, unreleased) => (
       <>
         La version la plus récente, {version}, contient le builder React et le builder Angular, le moteur de rendu PDF et l'export en fichier Word, les totaux
-        exacts, les graphiques, la facture QR, le QR code SEPA et la facture électronique en Factur-X et en XRechnung. Ce qui s'est ajouté depuis au code source
-        sur GitHub figure sous {unreleased}.
+        exacts, les graphiques, les emplacements de signature, la facture QR, le QR code SEPA et la facture électronique en Factur-X et en XRechnung ; dans les
+        builders, les mots qui manquent à une langue et une modification décrite en mots, proposés par l'IA que votre application leur fournit et relus par une
+        personne avant d'être appliqués ; et un serveur MCP qui donne à un agent de codage les vérifications de Report. Ce qui s'est ajouté depuis au code
+        source sur GitHub figure sous {unreleased}.
       </>
     ),
     topics: { heading: 'Les sujets en détail' },
@@ -352,7 +356,9 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
     standing: (version, unreleased) => (
       <>
         La versione più recente, {version}, contiene il builder React e il builder Angular, il renderer PDF e l'esportazione in file Word, i totali esatti, i
-        grafici, la fattura QR, il QR code SEPA e la fattura elettronica in Factur-X e XRechnung. Ciò che si è aggiunto da allora al codice sorgente su GitHub è
+        grafici, gli spazi per la firma, la fattura QR, il QR code SEPA e la fattura elettronica in Factur-X e XRechnung; nei builder, le parole che mancano a
+        una lingua e una modifica descritta a parole, proposte dall'IA che la vostra applicazione fornisce loro ed esaminate da una persona prima di essere
+        applicate; e un server MCP che dà a un agente di programmazione i controlli di Report. Ciò che si è aggiunto da allora al codice sorgente su GitHub è
         elencato sotto {unreleased}.
       </>
     ),
@@ -454,8 +460,10 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
     lead: "Formancy Report is a report designer you host yourself, for the documents a business sends and keeps: invoices, quotations, order confirmations, payment reminders and sales reports. An author lays out a report in a visual editor built natively for Angular and again for React; your application hands over the data, and the renderer prints the PDF, on your server or in the browser, or writes the same report as a Word file. Totals are exact, and a QR-bill is checked against SIX's rules and an EPC QR code against the EPC's.",
     standing: (version, unreleased) => (
       <>
-        The newest release, {version}, holds the React builder and the Angular builder, the PDF renderer and a writer of Word files, exact totals, charts, the
-        QR-bill, the EPC QR code and e-invoices as Factur-X and XRechnung. Anything the source on GitHub has gained since is listed under {unreleased}.
+        The newest release, {version}, holds the React builder and the Angular builder, the PDF renderer and a writer of Word files, exact totals, charts,
+        signing places, the QR-bill, the EPC QR code and e-invoices as Factur-X and XRechnung; in the builders, a language's missing words and a change
+        described in words, proposed by the model your application gives them and reviewed by a person before anything lands; and an MCP server that gives a
+        coding agent Report's checks. Anything the source on GitHub has gained since is listed under {unreleased}.
       </>
     ),
     actions: { studio: 'Try it in the Studio', guide: 'Read the getting-started guide', source: 'Source code on GitHub' },

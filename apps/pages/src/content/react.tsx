@@ -14,7 +14,7 @@ import { topicGroup } from './topic.js'
 
 /**
  * Where the React builder stands, as the page says it: the day it was last
- * said, and the newest release then, 0.3.0. Four parts of react-copy.tsx
+ * said, and the newest release then, 0.4.0. Four parts of react-copy.tsx
  * say it: `standing`, in the hero and on the product page's card;
  * `tryIt.text`, of the release the guide installs; `limits.items`, its peer
  * range and what it does not do yet; and `status.text`, dated. The site
@@ -23,8 +23,8 @@ import { topicGroup } from './topic.js'
  * does not do, in all four, and changes this with them (0028).
  */
 export const REACT_STATUS: PageStatus = {
-  asOf: '2026-11-25',
-  release: '0.3.0',
+  asOf: '2026-12-21',
+  release: '0.4.0',
   feature: 'React builder',
   copy: 'react-copy.tsx',
   sentences: "`standing`, which the hero and the product page's teaser say, `tryIt.text`, `limits.items` and `status.text`",

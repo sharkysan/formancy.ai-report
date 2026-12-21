@@ -299,6 +299,18 @@
     person reported it in one answer for all the files, "alle word ok".
     Which Word, its build, the operating system, the phone and the app
     were not recorded.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open each starter's Word file in Word, the euro invoice's among them,
+    with no list of what to look for, the person answered "word is ok".
+    Asked then which of step 3's points
+    were looked at, in a question that listed them for every starter's
+    file, the person answered "All of those points". Of this record's
+    points, the question named the euro invoice's code: as large as in
+    its PDF, and read by a phone. It did not say whether the phone read
+    the page Word prints, which step 3 asks. Which Word, its build, the
+    operating system, the phone and its app were not recorded, nor from
+    which build the files came.
 
 ## Context
 
@@ -616,9 +628,13 @@ sentence says that the report prints as a PDF.
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, the euro invoice from Austria after its frame, which
   Word cut, was written as the variant approved there, and the euro
-  invoice's again, with every starter's, on 22 November 2026. What Word
-  draws of a code's picture, its frame and its turned caption rests on
-  those looks, and no test holds it.
+  invoice's again, with every starter's, on 22 November 2026; and for
+  0.4.0, on 20 December 2026, with every starter's, the person answering
+  that every point the question listed was looked at, the code as large
+  as in its PDF and read by a phone among them, though not in which Word
+  or from which build. It did not say whether the phone read the page
+  Word prints, which step 3 asks. What Word draws of a code's picture, its frame and
+  its turned caption rests on those looks, and no test holds it.
 - **A raster, where the PDF draws vectors.** Enlarged on a screen, a
   Word file's code shows its pixels sooner than its PDF's would. A
   picture of 600 to the inch is finer than most printers resolve a

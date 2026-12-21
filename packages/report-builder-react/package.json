@@ -1,6 +1,6 @@
 {
   "name": "@formancy/report-builder-react",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Formancy Report Studio for React: the native report editor over report-builder-core and one report-core session.",
   "keywords": [
     "formancy",

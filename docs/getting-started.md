@@ -5,7 +5,7 @@ quotation printed as a PDF, in Node and in a browser, to an XRechnung's XML
 and its copy, and to the report editor in a React page that saves what the
 author changed and previews it as they work, and in an Angular page that
 saves, and, last, to the quotation accepted by signing, written as the
-envelope a signing service takes. It is written for the 0.3.0 developer preview: the packages are
+envelope a signing service takes. It is written for the 0.4.0 developer preview: the packages are
 the ones
 [README.md](../README.md#packages) lists, the report format is version 0, a
 draft, and where a page needs a server -- to store a report, or to hand it
@@ -588,11 +588,16 @@ otherwise.
 **Showing the PDF is the page's choice.** Section 4 hands the bytes to the
 browser's own viewer in an `<iframe>`; a download link takes the same bytes.
 The Studio draws each page with PDF.js instead, and that viewer is not
-published: `pdfjs-dist` ships a font under GPL-2.0 with a font exception,
-which the dependency rule refuses in a published package
+published: `pdfjs-dist` ships faces of a font under GPL-2.0 with a font
+exception, which the dependency rule refuses in every published package
+but `@formancy/report-mcp`
 ([0006](./decisions/0006-dependencies-and-fonts-allow-public-source-and-licensed-production.md)),
-so it stays inside the private Studio until there is a reviewed exception
-for that font or a viewer that leaves `pdfjs-dist` to the host
+where a review admitted those files by their digests and a test shows
+its render check never loads them
+([0089](./decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md));
+a viewer would load them. So the viewer stays inside the private Studio
+until a reviewed exception admits that font where it loads, or a viewer
+leaves `pdfjs-dist` to the host
 ([0013](./decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)).
 A page that wants PDF.js brings its own.
 
@@ -1212,8 +1217,8 @@ A report says where each signer signs and dates it: a signing place, a
 component, names a role, which your application maps to a person, and a
 final render says where each place landed on the PDF it drew
 ([0071](./decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
-`@formancy/report-signing`, which no release has published yet, writes
-that render and its places as an envelope definition for the Docusign™
+`@formancy/report-signing`, published from 0.4.0 on, writes that
+render and its places as an envelope definition for the Docusign™
 eSignature REST API v2.1: the body your application posts, with its own
 account, to create an envelope. Docusign is a trademark of Docusign, Inc.,
 which does not sponsor or endorse Formancy Report. At the end of

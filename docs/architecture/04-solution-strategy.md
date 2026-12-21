@@ -37,8 +37,10 @@ Two things follow for free. Undo restores the very snapshot that was there,
 so every memoised view of it is valid again in either framework. And where a
 component may go is asked of the validator by trying the move, so there is
 no second copy of the placement rules to fall behind it. Every command is
-also data, a descriptor that survives JSON, which is the groundwork for a
-reviewed proposal that is not built yet.
+also data, a descriptor that survives JSON, which is what a model's
+proposal is written in: both builders review a described change and a
+problem's fix step by step, and apply what a person accepted as one step
+([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md), [0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 
 ## 3. One decision, one place
 

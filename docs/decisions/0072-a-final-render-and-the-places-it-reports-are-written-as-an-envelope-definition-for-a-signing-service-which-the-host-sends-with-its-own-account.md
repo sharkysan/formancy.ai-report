@@ -12,13 +12,19 @@
   where it is. Built on 12 December 2026: what the build read where this
   record was silent, and the details it read otherwise, are under *What
   the build read*, at the end of the decision. Extended by
-  [0091](decisions\0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md),
+  [0091](0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md),
   proposed and built on 12 December 2026, which writes the same render's
   places as a self-hosted service's envelope payload in this package,
   moves this writer's checks on a render, its places and its signers into
   modules both writers share, its messages word for word, adds four codes
   after its own to `SIGNING_REFUSAL_CODES`, and adds report-runtime to
-  the package's dependencies, for its types.
+  the package's dependencies, for its types. The check by hand was put
+  off by the user on 21 December 2026 ("docusign not work atm, assume
+  that it is working"), the developer environment not working for the
+  user that day, and the release that ships the writer went ahead
+  without it: no envelope has been sent to the service, the check stays
+  open, and no product page names the service until it is made (*The
+  check by hand, put off*, after *What the build read*).
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds
@@ -445,6 +451,22 @@ the install gate; the notice and the mark are held by review.
   the quotation's layout, which the Node host holds to the places
   instead.
 
+**The check by hand, put off.** Its files were made on 20 December 2026
+from the branch that prepared 0.4.0: the flat handover (0073), resolved
+final and drawn by `renderPdfWithPlaces`, written by
+`envelopeDefinition` as a draft, `status` `created`, for one signer, a
+Sign Here and a Date Signed tab on page 2, and a script to post it to
+the developer environment's
+`/restapi/v2.1/accounts/{accountId}/envelopes` with the user's token
+and read each tab back. On 21 December 2026 the user put the check off,
+the developer environment not working for the user that day, and the
+release went ahead. Nothing was sent. What the release says of this
+writer is what its tests and the excerpt show: whether the service
+accepts the body, where it draws each tab within its place and what it
+does to the PDF are still not known. The same render's payload was
+accepted that day by 0091's service, each field on its place, which
+shows nothing of this one.
+
 ## Consequences
 
 **What it buys.**
@@ -580,6 +602,8 @@ word mark in a product name.
      sending 0073's starter. A CI gate only once a host asks for one,
      since a gate on a third party's account fails for reasons that are
      not Report's.
+   - **Put off** on 21 December 2026, and still open (*The check by
+     hand, put off*).
 2. **The product pages.** Whether they name the service. They may, under
    the general usage guidelines, worded as the README is: nominatively,
    with its symbol and a generic term, and no logo. The partner marketing

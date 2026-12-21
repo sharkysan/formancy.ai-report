@@ -28,20 +28,22 @@ Docusign is a trademark of Docusign, Inc., which does not sponsor or
 endorse Formancy Report. Documenso is the name of its owner, which does
 not sponsor or endorse Formancy Report.
 
-**Nothing here has sent an envelope**, to either service. The body is
+**No test here sends an envelope**, to either service. The body is
 held by the writer's tests, by an excerpt of the service's own OpenAPI file, which every
 property it writes is a property of, of the type it states, and by the
 install gate, which writes the envelope of a render the packed renderer
 drew and decodes its document to the very bytes. Whether the eSignature
 REST API accepts it, where the service draws each tab within its place,
-and what it does to the PDF are not tested: that is a check by hand with
-an account, which 0072 leaves to the owner before the release that ships
-this package. The payload is held by its writer's tests, by the facts
-read of the service's OpenAPI file and documentation, typed by hand in a
-test with the address each was read at, and by the install gate, which
-writes the payload of a render the packed renderer drew; whether the
-service accepts it, and where it draws each field, is the check by hand
-0091 leaves to the owner.
+and what it does to the PDF are not known: no envelope has been sent to
+it, the check by hand with an account, which 0072 placed before this
+release, having been put off. The payload is held by its writer's tests,
+by the facts read of the service's OpenAPI file and documentation, typed
+by hand in a test with the address each was read at, and by the install
+gate, which writes the payload of a render the packed renderer drew. One
+was sent by hand on 21 December 2026, as 0091 asks, to the service's
+own image, v2.23.1, run locally, which accepted a starter's payload as a
+draft and drew each field on its place; another version of the service
+is known only once a person sends one again.
 
 ## Write an envelope
 

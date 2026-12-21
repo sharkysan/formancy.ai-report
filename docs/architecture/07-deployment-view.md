@@ -270,7 +270,12 @@ and those of a report that carries an e-invoice since 0077, each written
 of its copy, opened in Word once, by hand, the same day
 ([0077](../decisions/0077-a-report-that-carries-an-e-invoice-is-written-into-a-word-file-as-the-copy-the-runtime-labels-on-every-page.md)).
 Every starter's Word file was opened in Word again, by hand, on
-22 November 2026, for 0.3.0 (`RELEASING.md`, step 3).
+22 November 2026, for 0.3.0 (`RELEASING.md`, step 3); for 0.4.0, on
+20 December 2026, the person asked to open each starter's Word file
+answered for all of them in one answer and, asked which of step 3's
+points were looked at, answered every one the question listed, which
+left some of step 3's out, as records 0068, 0074, 0076 and 0077 say;
+which Word, and from which build the files came, were not recorded.
 
 Every file the Worker serves carries the headers `scripts/demo-headers.mjs`
 states for the demo's address, written by the deploy as one `_headers` rule:

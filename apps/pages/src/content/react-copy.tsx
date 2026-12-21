@@ -146,7 +146,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Nur React 19: Sein Peer-Bereich ist ^19.0.0.',
         'Kein veröffentlichter PDF-Viewer: Der des Studios ist in keinem Paket, darum zeigt Ihre Anwendung das PDF in einem eigenen Viewer.',
-        'Das neueste Release hat noch kein Diagramm in der Palette des Builders: Der Quellcode auf GitHub und das Studio bieten eines an.',
+        'Die Entwurfsansicht zeichnet ein Diagramm oder eine Unterschriftsstelle nicht so, wie das PDF sie druckt: Jedes ist ein Kasten, benannt nach Art und Titel des Diagramms oder nach Eintrag, Rolle und Beschriftung der Stelle.',
         'Die Worte des Editors gibt es nur auf Englisch, Deutsch (Schweiz) und Französisch (Schweiz), noch nicht auf Italienisch.',
         'Das Berichtsformat ist noch ein Entwurf (Version 0).',
       ],
@@ -242,7 +242,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'React 19 seulement : sa plage de versions de React est ^19.0.0.',
         "Pas de visionneuse PDF publiée : celle du Studio n'est dans aucun paquet, votre application affiche donc le PDF dans sa propre visionneuse.",
-        "La version la plus récente n'a pas encore de graphique dans la palette du builder : le code source sur GitHub et le Studio en proposent un.",
+        "La vue de conception ne dessine pas un graphique ou un emplacement de signature tel que le PDF l'imprime : chacun est un cadre, nommé par le type et le titre du graphique ou par la mention, le rôle et la légende de l'emplacement.",
         "L'éditeur ne parle qu'anglais, allemand (Suisse) et français (Suisse), pas encore italien.",
         'Le format des rapports est encore un brouillon (version 0).',
       ],
@@ -338,7 +338,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'Solo React 19: il suo intervallo di versioni di React è ^19.0.0.',
         'Nessun visualizzatore PDF pubblicato: quello dello Studio non è in alcun pacchetto, quindi la vostra applicazione mostra il PDF in un visualizzatore proprio.',
-        'La versione più recente non ha ancora un grafico nella palette del builder: il codice sorgente su GitHub e lo Studio ne offrono uno.',
+        'La vista di progettazione non disegna un grafico o uno spazio per la firma come lo stampa il PDF: ciascuno è un riquadro, indicato dal tipo e dal titolo del grafico o dal segno, dal ruolo e dalla didascalia dello spazio.',
         "L'editor parla solo inglese, tedesco (Svizzera) e francese (Svizzera), non ancora italiano.",
         'Il formato dei report è ancora una bozza (versione 0).',
       ],
@@ -431,7 +431,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
       items: [
         'React 19 only: its peer range is ^19.0.0.',
         "No published PDF viewer: the Studio's is in no package, so your application shows the PDF in a viewer of its own.",
-        "The newest release has no chart in the builder's palette yet: the source on GitHub and the Studio offer one.",
+        "The design view does not draw a chart or a signing place as the PDF prints it: each is one box, named by the chart's kind and title or by the place's mark, role and caption.",
         "The editor's own words are in English, German (Switzerland) and French (Switzerland) only, not yet Italian.",
         'The report format is still a draft (version 0).',
       ],

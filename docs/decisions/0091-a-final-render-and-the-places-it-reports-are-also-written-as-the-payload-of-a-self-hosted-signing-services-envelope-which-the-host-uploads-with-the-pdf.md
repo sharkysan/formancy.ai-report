@@ -22,7 +22,10 @@
   reports, each of which already carries its page's size. Built on 12
   December 2026: what the build read where this record was silent, and
   the details it read otherwise, are under *What the build read*, at the
-  end of the decision.
+  end of the decision. The check by hand was made on 21 December 2026,
+  before the release that ships the writer, and saw the envelope
+  accepted, each field on its place: *The check by hand*, after *What
+  the build read*. No product page names the service yet.
 - **Date:** 2026-12-11
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds
@@ -442,6 +445,45 @@ the names and the sentence on the owner are held by review.
   `runtime-types.test.ts` holds; its declarations name the runtime's
   document.
 
+**The check by hand.** Made on 21 December 2026, as *Left to the user*
+recommends, on the user's machine, by a coding agent the user directed
+and asked to make it ("can you do it"):
+
+- **The service.** Its own image, `documenso/documenso:v2.23.1`, pulled
+  by its digest,
+  `sha256:0a3221a7075fd88f029bfb132c1bf863f70cc8b2c2302535b983b6b47eca52c2`,
+  which names commit `24f58417` of 14 December 2026, run beside
+  PostgreSQL 15 and a mail catcher, its telemetry off, under a compose
+  file written for the check. Nothing of the service's is in this
+  repository. A throwaway account and its API token were made for the
+  check, and removed with the containers and their volumes after it.
+- **What was sent.** The flat handover (0073), resolved final by the
+  runtime and drawn by `renderPdfWithPlaces`, both built from the branch
+  that prepared 0.4.0, and written by `envelopeCreatePayload`: one
+  `SIGNER` for the owner's role, a `SIGNATURE` and a `DATE` field on
+  page 2, signing order `SEQUENTIAL`, distribution `NONE`. It went as
+  one multipart request to `POST /api/v2/envelope/create`, the payload
+  as the part `payload` and the render's PDF as the part `files`.
+- **What came back.** HTTP 200 and `{"id":"envelope_…"}`. Read back by
+  `GET /api/v2/envelope/{id}`, the envelope was a `DRAFT`, its one
+  recipient `NOT_SENT`, and each field on page 2 at the edges and the
+  size the payload gave, stored as floating point: 9.5232 came back as
+  9.523199999999999. With `NONE`, nothing was mailed: the mail catcher
+  held the throwaway account's confirmation and nothing else.
+- **Where the fields stood.** The service's own editor drew the
+  signature field above "Unterschrift Eigentümerin oder Eigentümer" and
+  the date field above "Datum", each on the rule of its place.
+- **The facts read again.** The OpenAPI file was served on 20 and 21
+  December 2026 with the SHA-256 the record names, so the facts
+  `documenso-shapes.test.ts` holds were read again against the same
+  file; the service still says that `/api/v1` and `/api/v2-beta` are
+  removed on 1 March 2027.
+
+What the check shows is one envelope, of one starter, accepted by one
+version of the service and drawn by its editor where its places are. It
+does not show what a signed document looks like, since nobody signed.
+No test sends one, and nothing fails when the service changes.
+
 ## Consequences
 
 **What it buys.**
@@ -549,6 +591,7 @@ is the natural form of choice 1 below, if the user wants it in CI.
    that ships the writer. Run the service's own image locally, create an
    envelope from the handover starter (0073), and see each field where
    its place is. Record it with its date, as 0072's check is. A CI gate
-   only if the user wants one, as above.
+   only if the user wants one, as above. Made on 21 December 2026 (*The
+   check by hand*).
 2. **The product pages.** Recommended: the READMEs alone until that
    check has seen one envelope accepted, as 0072 decides for its service.

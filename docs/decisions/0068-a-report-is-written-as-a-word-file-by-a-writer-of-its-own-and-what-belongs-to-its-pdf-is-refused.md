@@ -360,6 +360,18 @@
     and count, and the report's words are there. Which Word, its build
     and the operating system were not recorded, nor anything file by
     file.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open each starter's Word file in Word, with no list of what to look
+    for, the person answered "word is ok". Asked then which of step 3's points were looked at, in a
+    question that listed them for every starter's file, the person
+    answered "All of those points". Of this record's points, the
+    question named these: each file opens with nothing repaired, a
+    table's header row repeats on page 2, and the firm's mark, page 1's
+    own header and the footer's page number and count are there. It did
+    not ask whether the report's words are there, which step 3 lists
+    too. Which Word, its build and the operating system were not
+    recorded, nor from which build the files came.
 
 ## Context
 
@@ -1053,9 +1065,13 @@ written twice.
 - **Word has opened the files by hand, and no test does.** The
   starters' and the fixtures' files were opened in Word before this
   change merged and found fine, and the starters' again for 0.3.0, on
-  22 November 2026, against a checklist, in one answer for all of them;
-  nothing more was written down (*Verified by*): that Word repeats the header row, keeps the rows,
-  draws the SVG, draws two equal rules as two lines, puts the first
+  22 November 2026, against a checklist, in one answer for all of them,
+  and for 0.4.0, on 20 December 2026, in one answer for all of them and
+  then, asked which of step 3's points were looked at, "All of those
+  points", whether the report's words are there not among those asked,
+  and in which Word or from which build not recorded; nothing more was
+  written down (*Verified by*): that Word repeats the header row, keeps
+  the rows, draws the SVG, draws two equal rules as two lines, puts the first
   page's header and both footers where the file says, works both fields
   out, and how any of it looks, is held by no test. The files were
   validated against the schema once, by hand; the schema is not in the

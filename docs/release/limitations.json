@@ -3150,7 +3150,7 @@
       ]
     },
     "0068": {
-      "reviewed": "sha256:48b7f63ff86845bcc9203232ad26d5d27ac0319bf4897fb89e00e2405acf7d01",
+      "reviewed": "sha256:7463b42ab415329d2ab835f3724abdf7fd7044d40600da650be7bef024dc7d99",
       "limitations": [
         {
           "area": "rendering",
@@ -3159,7 +3159,7 @@
         },
         {
           "area": "testing",
-          "says": "No test opens a file the Word writer wrote in Word: the files of the starters and the corpus’s fixtures were opened in Word by hand on 18 November 2026, and found fine, and the starters’ again on 22 November 2026, reported in one answer for all of them, with nothing more written down; that Word repeats the header row, keeps the marked rows, draws the SVG and two equal rules as two lines, puts page 1’s own header and both footers where the file says and works the page fields out is held by no test; the files were validated against ISO/IEC 29500-4:2016’s schema once, by hand, on 17 November 2026; and the Studio’s demo offers from main what a later change writes with nobody opening it first."
+          "says": "No test opens a file the Word writer wrote in Word: the files of the starters and the corpus’s fixtures were opened in Word by hand on 18 November 2026, and found fine, and the starters’ again on 22 November 2026, reported in one answer for all of them, and on 20 December 2026, for 0.4.0, in one answer for all of them, the person then answering that every point a question listed was looked at -- each file opening with nothing repaired, a table’s header row repeating on page 2, and the firm’s mark, page 1’s own header and the footer’s page number and count there -- the question not asking whether the report’s words are there, and which Word, and from which build the files came, not recorded, with nothing more written down; that Word repeats the header row, keeps the marked rows, draws the SVG and two equal rules as two lines, puts page 1’s own header and both footers where the file says and works the page fields out is held by no test; the files were validated against ISO/IEC 29500-4:2016’s schema once, by hand, on 17 November 2026; and the Studio’s demo offers from main what a later change writes with nobody opening it first."
         },
         {
           "area": "rendering",
@@ -3339,11 +3339,11 @@
       ]
     },
     "0072": {
-      "reviewed": "sha256:89363a90218db6912f38022310d8b6277215cb945e43e7d84268b82561750b14",
+      "reviewed": "sha256:094a8803d31d9c50250fa94ddf157256cfa6ec747bb7c81daf11c817b6c356ae",
       "limitations": [
         {
           "area": "rendering",
-          "says": "No test sends an envelope: whether the signing service accepts the body `envelopeDefinition` writes, where it draws each tab within its place and what it does to the PDF are unknown until a check by hand with an account, which 0072 places before the release that ships the writer."
+          "says": "No test sends an envelope: whether the signing service accepts the body `envelopeDefinition` writes, where it draws each tab within its place and what it does to the PDF are unknown: the check by hand with an account, which 0072 placed before the release that ships the writer, was put off by the owner on 21 December 2026, and the writer ships with no envelope sent."
         },
         {
           "area": "rendering",
@@ -3416,7 +3416,7 @@
       ]
     },
     "0074": {
-      "reviewed": "sha256:acb7b511c946ba661d1fba8fe228732e773398c45965202df0cd58e032ef37d7",
+      "reviewed": "sha256:34552675ed17daee236a1c1cb037677eb607b1070cd2146fdea508b13a010b71",
       "limitations": [
         {
           "area": "rendering",
@@ -3425,7 +3425,7 @@
         },
         {
           "area": "testing",
-          "says": "The Word files with a code were opened in Word by hand on 20 November 2026, the euro invoice from Austria after its frame was written as the variant approved there, and the euro invoice’s again on 22 November 2026, in one answer for every starter’s file; no test opens one: that Word draws the picture at its size and unsmoothed, that it leaves the picture as it is when a person saves the file, Microsoft giving 220 pixels to the inch as its default picture resolution, and that a phone reads the code from the page Word prints, is held by nothing; ZXing reads the picture’s own pixels."
+          "says": "The Word files with a code were opened in Word by hand on 20 November 2026, the euro invoice from Austria after its frame was written as the variant approved there, and the euro invoice’s again on 22 November 2026, in one answer for every starter’s file, and on 20 December 2026, for 0.4.0, in one answer for every starter’s file, the person then answering that every point a question listed was looked at, the code as large as in its PDF and read by a phone among them, and which Word, and from which build the files came, not recorded; it did not say whether the phone read the page Word prints, which step 3 asks; no test opens one: that Word draws the picture at its size and unsmoothed, that it leaves the picture as it is when a person saves the file, Microsoft giving 220 pixels to the inch as its default picture resolution, and that a phone reads the code from the page Word prints, is held by nothing; ZXing reads the picture’s own pixels."
         },
         {
           "area": "testing",
@@ -3523,7 +3523,7 @@
       ]
     },
     "0076": {
-      "reviewed": "sha256:604c89a789e9a04dbb43e021b01a0369528cd0c99595d9eae1d94bb5623ae855",
+      "reviewed": "sha256:75bf3d05ab7b30f7a3e63413a71e76fee896fb2e7975ab152f1b4322329c8a42",
       "limitations": [
         {
           "area": "rendering",
@@ -3542,7 +3542,7 @@
         },
         {
           "area": "testing",
-          "says": "The Word files with a chart were opened in Word by hand on 20 November 2026, each beside its PDF where there is one, and found as its list says, the charts in their place, their values, colours and order as the PDF’s and the sales report’s value axis grouped, with nothing more of what Word did written down, and the sales report’s again on 22 November 2026, in one answer for every starter’s file; no test opens one: that Word draws a chart whose data are literals and which has no workbook, that it draws it in its box with its bars, its line and its slices where the numbers put them, where it puts each word and whether two meet, whether it wraps or cuts a category’s label, that a bar below zero hangs from zero with its label under its end, what it writes on the value axis, and that the words of a chart with nothing to draw stand in the middle of its box, is held by nothing; the tests read the part back."
+          "says": "The Word files with a chart were opened in Word by hand on 20 November 2026, each beside its PDF where there is one, and found as its list says, the charts in their place, their values, colours and order as the PDF’s and the sales report’s value axis grouped, with nothing more of what Word did written down, and the sales report’s again on 22 November 2026, in one answer for every starter’s file, and on 20 December 2026, for 0.4.0, in one answer for every starter’s file, the person then answering that every point a question listed was looked at, the charts in their boxes with their titles, labels and legend and no words overlapping among them, the question not asking where the bars and the slices stand or what the value axis says, and which Word, and from which build the files came, not recorded; no test opens one: that Word draws a chart whose data are literals and which has no workbook, that it draws it in its box with its bars, its line and its slices where the numbers put them, where it puts each word and whether two meet, whether it wraps or cuts a category’s label, that a bar below zero hangs from zero with its label under its end, what it writes on the value axis, and that the words of a chart with nothing to draw stand in the middle of its box, is held by nothing; the tests read the part back."
         },
         {
           "area": "rendering",
@@ -3582,7 +3582,7 @@
       ]
     },
     "0077": {
-      "reviewed": "sha256:8142c2a3f974afee6980f731841e7576e180f49c43c94f2f6220b007e490ee9d",
+      "reviewed": "sha256:6d01f45275483e141f74c34d5d4c324f96126487533b290562ad987d49bb8bfb",
       "limitations": [
         {
           "area": "rendering",
@@ -3611,7 +3611,7 @@
         },
         {
           "area": "testing",
-          "says": "The Word files of a copy of an e-invoice were opened in Word by hand on 20 November 2026, each beside the PDF of the same copy where the PDF draws one, and found as their list says, the red label at the top of every page, page 1 and a QR-bill’s slip’s page among them, with nothing more of what Word did written down, and both e-invoice starters’ copies again on 22 November 2026, in one answer for every starter’s file; no test opens one: that Word prints the label on every page, that it stands above the body and wraps cleanly, and that Word says nothing of links or embedded content, is held by nothing; the tests read the headers back."
+          "says": "The Word files of a copy of an e-invoice were opened in Word by hand on 20 November 2026, each beside the PDF of the same copy where the PDF draws one, and found as their list says, the red label at the top of every page, page 1 and a QR-bill’s slip’s page among them, with nothing more of what Word did written down, and both e-invoice starters’ copies again on 22 November 2026, in one answer for every starter’s file, and on 20 December 2026, for 0.4.0, in one answer for every starter’s file, the person then answering that every point a question listed was looked at, each copy’s label red and bold atop every page and no prompt about links among them, the question not naming page 1 or asking of embedded content, and which Word, and from which build the files came, not recorded; no test opens one: that Word prints the label on every page, that it stands above the body and wraps cleanly, and that Word says nothing of links or embedded content, is held by nothing; the tests read the headers back."
         },
         {
           "area": "testing",
@@ -4258,11 +4258,11 @@
       ]
     },
     "0091": {
-      "reviewed": "sha256:771561aad84df018f22119d6d68c57d2ace7b32055b9d502e3291cebd8fdd996",
+      "reviewed": "sha256:1322c9d74b50ab715c8cf8673e95197d7522613f75189749b24f72a18577bf6c",
       "limitations": [
         {
           "area": "rendering",
-          "says": "No test sends a payload: whether the self-hosted signing service accepts what `envelopeCreatePayload` writes, and where it draws each field within its place, are unknown until a check by hand against a running service, which 0091 leaves to the owner and which stays open."
+          "says": "No test sends a payload: one was sent by hand on 21 December 2026 to the self-hosted signing service's own image, v2.23.1, run locally, which accepted what `envelopeCreatePayload` wrote of the flat handover as a draft and drew each field on its place; another version of the service, or another report, is known only once a person sends one again."
         },
         {
           "area": "rendering",

@@ -146,6 +146,19 @@
     file. Neither copy has a slip's page. The person reported them in
     one answer for all the files, "alle word ok". Which Word, its build
     and the operating system were not recorded.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open each starter's Word file in Word, both e-invoice starters'
+    copies among them, with no list of what to look for, the person
+    answered "word is ok". Asked then
+    which of step 3's points were looked at, in a question that listed
+    them for every starter's file, the person answered "All of those
+    points". Of this record's points, the question named these: each
+    copy's label red and bold atop every page, and no prompt about links
+    as Word opened the file. It did not name page 1 among those pages,
+    nor ask whether Word says anything of embedded content, which step 3
+    lists too. Which Word, its build and the operating system were not
+    recorded, nor from which build the files came.
 
 ## Context
 
@@ -345,9 +358,14 @@ What it costs:
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, against the list it came with, and both e-invoice
   starters' copies again, with every starter's file, on 22 November
-  2026. What Word prints of a copy -- its header on every page, the
-  label as its first line, the body under it, a slip's page's label --
-  rests on those looks, and no test holds it; see *Verified by*.
+  2026; and for 0.4.0, on 20 December 2026, with every starter's file,
+  the person answering that every point the question listed was looked
+  at -- the label red and bold atop every page, and no prompt about
+  links -- which did not name page 1 or ask of embedded content, nor was
+  it recorded in which Word or from which build. What Word prints of a
+  copy -- its header on every page, the label as its first line, the body
+  under it, a slip's page's label -- rests on those looks, and no test
+  holds it; see *Verified by*.
 
 It forecloses nothing: a mark on the document, a label in more
 languages, and a Word file that embeds the XML could each be added.

@@ -245,8 +245,9 @@ test sends it: no account is opened and the service is never contacted
 ([0072](../decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
 Whether the service accepts it, where it draws each tab within its place,
 and what it does to the PDF are unknown until the owner's check by hand
-in the service's developer environment, which 0072 places before the
-release that ships the writer. The excerpt the writer's shapes are held
+in the service's developer environment, which 0072 placed before the
+release that ships the writer and the owner put off on 21 December 2026:
+the writer ships with no envelope sent. The excerpt the writer's shapes are held
 to keeps no description, and carries beside it the MIT notice of the
 repository it was cut from, held by its digest. A change to the API
 is noticed only when a person reads it again and moves the excerpt.
@@ -260,16 +261,18 @@ its digest again is not seen, nor is a place on a page the PDF does not
 have, so that rests on the host handing the render over as it was
 returned.
 
-### A self-hosted service's payload nothing here has sent
+### A self-hosted service's payload sent once, by hand
 
 The payload of a self-hosted signing service's envelope is held to facts
 read of the service's OpenAPI file and documentation on 11 and 12
 December 2026, typed by hand in a test, since the service is under a
 licence whose text this repository copies none of; a change to its API
 is noticed only when a person reads it again, before each release that
-ships the writer, or when the owner's check by hand sends one. Whether
-the service accepts the payload and where it draws each field are
-unknown until then. The writer reads every text of the resolved document
+ships the writer, or sends one. One was sent by hand on 21 December
+2026, to the service's own image, v2.23.1, run locally: the payload of
+the flat handover was accepted as a draft and each field drawn on its
+place. No test sends one, so another version of the service, or another
+report, is unknown until a person sends one again. The writer reads every text of the resolved document
 it is handed for a placeholder the service would read, and nothing binds
 that document to the render: a host that hands over another has the
 wrong text read. It refuses texts the PDF prints only as a code, or not
@@ -308,12 +311,19 @@ the PDF for its sizes, weights and slant. That Word opens the file,
 repeats the header row, keeps the rows marked as kept, draws an SVG from
 its `svgBlip`, draws two equal rules as two lines, puts page 1's own
 header and both footers where the file says and works the page's number
-and count out, rests on the standard's text and on two looks: the files
-of the starters and the corpus's fixtures were opened in Word by hand on
+and count out, rests on the standard's text and on looks by hand: the
+files of the starters and the corpus's fixtures were opened in Word on
 18 November 2026, before the change merged, and found fine, and the
 starters' files again for 0.3.0 on 22 November 2026, against a
-checklist, reported in one answer for all of them; nothing more of what
-Word did was written down. The files of the
+checklist, reported in one answer for all of them; for 0.4.0, on
+20 December 2026, the person asked to open each starter's file answered
+for all of them in one answer, and then that every point a question
+listed was looked at -- each file opening with nothing repaired, a
+table's header row repeating on page 2, and the firm's mark, page 1's
+own header and the footer's page number and count there -- the
+question not asking whether the report's words are there, and which
+Word, and from which build the files came, not recorded; nothing more
+of what Word did was written down. The files of the
 starters were validated against ISO/IEC 29500-4:2016's transitional
 schema once, by hand, with a schema that is not in the repository; no
 gate repeats either. The Studio's demo is served from `main`
@@ -349,19 +359,29 @@ reader's machine gives Arial. These files were opened in Word by hand
 on 20 November 2026, the euro invoice from Austria after its frame,
 which Word cut, was written as the variant approved there, and the euro
 invoice's again on 22 November 2026, its code's picture at its PDF's
-size and read by a phone; what was looked at beyond the list each came
-with was not written down, and no test opens one
+size and read by a phone, and on 20 December 2026, for 0.4.0, in one
+answer for every starter's file, the person then answering that every
+point a question listed was looked at, the code as large as in its PDF
+and read by a phone among them, which Word and from which build not
+recorded; it did not say whether the phone read the page Word prints,
+which step 3 asks; what was looked at beyond the list each came with
+was not written down, and no test opens one
 ([0074](../decisions/0074-a-qr-code-and-an-epc-qr-code-are-written-into-a-word-file-and-what-refuses-a-code-stands-below-both-engines.md)).
 
 A chart in a Word file is Word's own chart, and everything Word decides
-of one is held by nothing here, and was looked at by hand on 20
-November 2026, and the sales report's charts again on 22 November 2026:
-where each word stands and whether two meet, whether a
+of one -- where each word stands and whether two meet, whether a
 category's label that does not fit is wrapped or cut, what the value
-axis says -- Word writes its labels from the numbers, grouped as the
-PDF's are, in the reader's own separators, without the currency the
-PDF's carry -- and how it draws a number of more digits than a double
-holds. The PDF refuses a
+axis says, whose labels Word writes from the numbers, grouped as the
+PDF's are, in the reader's own separators and without the currency the
+PDF's carry, and how it draws a number of more digits than a double
+holds -- is held by nothing here. It was looked at by hand on 20
+November 2026, the sales report's charts again on 22 November 2026,
+and, for 0.4.0, on 20 December 2026, in one answer for every starter's
+file, the person then answering that every point a question listed was
+looked at, each chart in its box with its title, labels and legend and
+no words overlapping among them, the question asking nothing of the
+value axis or of where the bars and the slices stand, and which Word,
+and from which build the files came, not recorded. The PDF refuses a
 chart whose words would meet in ECharts' layout; the Word file of the
 same chart is written. The part holds its data as literals and has no
 workbook, which Word was seen to draw in those files: should a Word not
@@ -414,8 +434,13 @@ prints the label at the top of every page is held by nothing here, and
 was looked at by hand on 20 November 2026, the red label found there
 on every page, page 1 and a slip's page among them, and again on both
 e-invoice starters' copies on 22 November 2026, with nothing said of
-links or embedded content as Word opened them; what was looked at
-beyond the list each file came with was not written down
+links or embedded content as Word opened them, and on 20 December
+2026, for 0.4.0, in one answer for every starter's file, the person
+then answering that every point a question listed was looked at, each
+copy's label red and bold atop every page and no prompt about links
+among them, which Word and from which build not recorded, and the
+question not naming page 1 or asking of embedded content; what was
+looked at beyond the list each file came with was not written down
 ([0077](../decisions/0077-a-report-that-carries-an-e-invoice-is-written-into-a-word-file-as-the-copy-the-runtime-labels-on-every-page.md)).
 
 ### An SVG logo costs every reader, and some files are refused
@@ -1041,8 +1066,8 @@ accounts, but a valid account of someone else's, typed or pasted, is taken
 and printed: nothing confirms a changed account. report-core's
 `reachChanges` names such a change wherever an edit makes it, for a
 model's proposed change to refuse and to say first; report-ai's proposal
-refuses it, its review is planned, not built, and a person's own edit is
-never refused by it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
+refuses it, both builders' review of a change says first each step it
+refused so, and a person's own edit is never refused by it ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)). Who
 may edit whom a bill pays is the host's ([0039](../decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), §8.11).
 An e-invoice's account is the same, and changed with every payment code's
 by one command, `setPaymentAccount`, which a proposal could name as well

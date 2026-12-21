@@ -321,6 +321,19 @@
     nor whether Word asked for a workbook when a chart was clicked, which
     the checklist asked; it did not ask whether a chart keeps to its box
     or a word stands over another.
+  - **Seen in Word, on 20 December 2026**, for 0.4.0 (`RELEASING.md`,
+    step 3), by the person who decides, by hand and by no gate. Asked to
+    open each starter's Word file in Word, the sales report's among them,
+    with no list of what to look for, the person answered "word is ok".
+    Asked then which of step 3's points
+    were looked at, in a question that listed them for every starter's
+    file, the person answered "All of those points". Of this record's
+    points, the question named these: the sales report's charts in their
+    boxes, with their titles, labels and legend, and no words
+    overlapping. It did not ask whether the bars and the slices stand
+    where their numbers put them, nor what the value axis says, which
+    step 3 lists too. Which Word, its build and the operating system were
+    not recorded, nor from which build the files came.
 
 ## Context
 
@@ -531,9 +544,15 @@ since Word lays them out. The writer depends on nothing new.
 
 - **These files were opened in Word by hand.** Each of them on
   20 November 2026, against the list it came with, and the sales
-  report's again, with every starter's, on 22 November 2026. What Word
-  draws of a chart -- where its words stand, its bars, lines and slices,
-  the value axis's labels -- rests on those looks, and no test holds it.
+  report's again, with every starter's, on 22 November 2026; and for
+  0.4.0, on 20 December 2026, with every starter's, the person answering
+  that every point the question listed was looked at -- the charts in
+  their boxes, their titles, labels and legend, and no words overlapping
+  -- which did not ask where the bars and the slices stand or what the
+  value axis says, nor was it recorded in which Word or from which build.
+  What Word draws of a chart -- where its words stand, its bars, lines
+  and slices, the value axis's labels -- rests on those looks, and no
+  test holds it.
 - **"Edit Data" does not work.** The file has no workbook, so Word has
   nothing to open. A person who wants to change a chart's numbers
   rebuilds it. What Word says when it is asked was not written down.
@@ -549,10 +568,12 @@ since Word lays them out. The writer depends on nothing new.
   Word draws a bar from the double nearest them, and prints an axis
   label from that. Two ticks that share seventeen digits are one to
   Word, where the PDF's axis stands each at its place.
-- **The layout is Word's, and was seen once.** Where a word stands,
-  whether two meet, whether a category's label wraps or is cut, how much
-  of the box the plot takes: none of it is stated or tested, and it was
-  looked at in the files of 20 November 2026 alone. The PDF refuses a
+- **The layout is Word's, and was seen by hand alone.** Where a word
+  stands, whether two meet, whether a category's label wraps or is cut,
+  how much of the box the plot takes: none of it is stated or tested. It
+  was looked at in the files of 20 November 2026, and for 0.4.0 in the
+  answer of 20 December 2026, whose question named each chart in its
+  box and no words overlapping. The PDF refuses a
   chart whose words would meet; the Word file of the same chart is
   written, and may print words over each other.
 - **A bar chart's category axis stands at zero**, where the PDF draws

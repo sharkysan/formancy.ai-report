@@ -16,9 +16,9 @@ import { topicGroup } from './topic.js'
 
 /**
  * Where the invoices stand, as the page says it: the day it was last said,
- * and the newest release then, 0.3.0, the first to hold every invoice the
- * page names, the XRechnung (0038) and the payment reminder (0066) the
- * last of them. Four parts of invoices-copy.tsx say it: `standing`, in
+ * and the newest release then, 0.4.0; 0.3.0 was the first to hold every
+ * invoice the page names, the XRechnung (0038) and the payment reminder
+ * (0066) the last of them. Four parts of invoices-copy.tsx say it: `standing`, in
  * the hero and on the product page's card; `tryIt.text`, of the release
  * the guide installs; `limits.items`, what it does not do; and
  * `status.text`, dated. A later release may hold more or other, so the site
@@ -27,8 +27,8 @@ import { topicGroup } from './topic.js'
  * them (0028).
  */
 export const INVOICES_STATUS: PageStatus = {
-  asOf: '2026-11-25',
-  release: '0.3.0',
+  asOf: '2026-12-21',
+  release: '0.4.0',
   feature: 'invoices',
   ask: 'whether that release prints each invoice the page names',
   copy: 'invoices-copy.tsx',

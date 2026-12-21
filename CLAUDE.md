@@ -449,7 +449,8 @@ they declare alone -- report-spec, and the runtime with report-core,
 `@formancy/expressions` and uqr -- and neither Node's types nor the DOM's, its
 `packed-files.mjs` the tarball to its manifest, README, licence files and
 `dist/`, and the Node host writes the envelope of a render the packed
-renderer drew (`envelope-definition.ts`); nothing here has sent one. The
+renderer drew (`envelope-definition.ts`); nothing here has sent one, the
+check by hand before the release put off by the owner. The
 product pages do not name the service, and the mark is written as 0072's
 "The name and the words" says
 ([0072](docs/decisions/0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md)).
@@ -477,7 +478,9 @@ stating none. `documenso-shapes.test.ts` holds the payload to the facts
 read of the service's OpenAPI file and documentation, typed by hand with
 the address each was read at, nothing of the AGPL service's copied; the
 Node host writes the flat handover's payload (`envelope-create-payload.ts`,
-its starter copied in `handover.ts`); nothing here has sent one, and no
+its starter copied in `handover.ts`); no test sends one, one sent by
+hand to the service's own image run locally was accepted, each field on
+its place, and no
 product page names the service
 ([0091](docs/decisions/0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)).
 A report may be written in several languages: its own `locale` and the
