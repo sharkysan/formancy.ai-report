@@ -37,6 +37,13 @@ export const RESOLVE_ERROR_CODES = [
   /** In a final render, a QR code whose content prints nothing: a symbol of no data, which a scanner reads as no code. */
   'empty-qr-code',
   /**
+   * In any render, a QR code whose content resolves to a payment's
+   * payload, an EPC QR code's or a Swiss QR Code's, by its header (0099).
+   * The code report-spec gives written runs that open so, from the same
+   * rule.
+   */
+  'payment-in-qr-code',
+  /**
    * A QR-bill a rule of SIX's breaks once its data has resolved it: an
    * account, a reference, an address part, a message or an amount. The
    * code report-spec gives a literal that breaks it, from the same rules.

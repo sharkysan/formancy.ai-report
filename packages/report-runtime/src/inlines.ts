@@ -22,6 +22,7 @@
  * it (`e-invoice-lines.ts`); the table prints the value kept then, never
  * one read again, so that the page and the XML hold one evaluation.
  */
+import { paymentHeader, paymentHeaderSaid } from '@formancy/report-spec'
 import type { AggregateScope, Inline as ReportInline } from '@formancy/report-spec'
 import type { Inline } from './document.js'
 import type { TypedValue } from './format.js'
@@ -228,10 +229,24 @@ export function joinedText(
  * `joinedText` joins it. Undefined when it is refused, which is recorded,
  * naming the code. A final render refuses content that prints nothing at
  * all, a code of nothing, which scans as no code; a preview encodes it.
+ * Any render refuses content that opens as a payment's payload, by
+ * report-spec's `paymentHeader`, the rule the validator holds written runs
+ * to (0099): a preview's code pays as well as a final one's.
  */
 export function encodedText(render: Render, scope: Scope, content: readonly ReportInline[], path: string, id: string): string | undefined {
   const joined = joinedText(render, scope, content, `${path}/content`, { said: `component ${id}`, componentId: id, code: 'a QR code' })
   if (joined === undefined) return undefined
+  const header = paymentHeader(joined.text)
+  if (header !== undefined) {
+    render.problems.error({
+      stage: 'resolve',
+      code: 'payment-in-qr-code',
+      path: `${path}/content`,
+      message: `component ${id}: its content ${paymentHeaderSaid(header)}`,
+      componentId: id,
+    })
+    return undefined
+  }
   if (joined.text !== '' || render.preview) return joined.text
   render.problems.error({
     stage: 'resolve',

@@ -206,6 +206,16 @@ describe('the payload', () => {
     expect(payload.length).toBe(668)
     expect(payload.length).toBeLessThanOrEqual(997)
   })
+
+  // What a plain QR code may not open with is held to what this writer
+  // writes (0099): a header that stopped finding a bill's Swiss QR Code
+  // would let a plain QR code print it past SIX's rules.
+  test('opens with the header a plain QR code is refused for', () => {
+    expect(spec.paymentHeader(qrBillPart(BILL).payload)).toBe('SPC')
+    expect(spec.paymentHeader(qrBillPart({ ...BILL, debtor: null, reference: null, account: { iban: 'CH5800791123000889012', qrIban: false } }).payload)).toBe(
+      'SPC',
+    )
+  })
 })
 
 describe("what an engine reads of report-spec's decisions", () => {

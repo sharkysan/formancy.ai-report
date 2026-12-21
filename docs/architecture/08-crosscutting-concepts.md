@@ -140,6 +140,10 @@ An EPC QR code holds a name, an account and a reference, so its rules say a
 length and a character's position, never a character; `invalid-epc-qr-code`
 names the code, the field and the rule, from the validator and the runtime
 alike; and the renderer names the code by its id, never its payload (0025).
+A plain QR code that opens as a payment's payload is refused by its tag
+alone: `payment-in-qr-code` and `qrSymbol`'s `unsupported` quote nothing
+after `BCD` or `SPC`
+([0099](../decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).
 A string written where a payment code expects runs is refused unquoted,
 where the shared readers quote what they find (`validate-payment-text.ts`).
 An e-invoice holds names, addresses, accounts and VAT identifiers, so

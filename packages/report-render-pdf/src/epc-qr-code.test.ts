@@ -1,6 +1,6 @@
 import pdfmake from 'pdfmake'
 import { rasterPixels, readCodes, readPdf, verify, type PdfCode, type PdfTextItem, type ReadPdf } from '@formancy/report-corpus'
-import { EPC_CAPTION, EPC_FRAME, type Block, type EpcQrCode, type QrCode, type ResolvedDocument } from '@formancy/report-runtime'
+import { EPC_CAPTION, EPC_FRAME, QR_QUIET_ZONE, type Block, type EpcQrCode, type ResolvedDocument } from '@formancy/report-runtime'
 import { encode } from 'uqr'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { renderPdf } from './node.js'
@@ -162,14 +162,48 @@ describe('what an EPC QR code says', () => {
 
 describe('how an EPC QR code is drawn without a caption', () => {
   // Without a caption the EPC gives no size and no frame, and the code is
-  // a QR code (0020): the same square, quiet zone and modules as a
-  // `qrCode` of its payload at level M. Drawn otherwise, two codes the
-  // same size on one invoice would have different quiet zones.
-  test('is drawn as a QR code of its payload at level M is', async () => {
-    const code: QrCode = { kind: 'qrCode', id: 'pay-code', text: V1, size: 85.04, errorCorrection: 'M' }
-    const [asEpc, asQr] = await Promise.all([rendered(bareDocument('EPC', [epc(V1, 85.04)])), rendered(bareDocument('EPC', [code]))])
-    expect(asEpc.drawing).toEqual(asQr.drawing)
-    expect(asEpc.pdf.pages[0]!.items).toEqual([])
+  // a QR code (0020): drawn as a `qrCode` is, one white square exactly its
+  // size, its quiet zone of four modules inside it, and over it a dark
+  // rectangle for each run of the symbol's modules in a row -- the symbol
+  // uqr encodes of its payload at level M, as `qrSymbol` encodes a
+  // `qrCode`'s text. Drawn otherwise, two codes the same size on one
+  // invoice would have different quiet zones. A plain QR code may not
+  // hold the payload itself (0099), so the plain path is held here by its
+  // encoder's matrix.
+  test('is drawn as a QR code of its version at level M is: uqr’s matrix of its payload, in its square with the quiet zone inside', async () => {
+    const symbol = encode(V1, { ecc: 'M', border: 0, boostEcc: false }).data
+    const { drawing, pdf } = await rendered(bareDocument('EPC', [epc(V1, 85.04)]))
+    const { shapes } = drawing[0]!
+    const white = shapes.filter((shape) => shape.fill === '#ffffff')
+    expect(white).toHaveLength(1)
+    const square = white[0]!
+    expect([square.width, square.height]).toEqual([expect.closeTo(85.04, DRAWN), expect.closeTo(85.04, DRAWN)])
+    const module = square.width / (symbol.length + 2 * QR_QUIET_ZONE)
+    // Each dark rectangle in modules from the symbol's corner, held to a whole module before it is rounded to one.
+    const modules = (points: number): number => {
+      expect(Math.abs(points / module - Math.round(points / module))).toBeLessThan(0.01)
+      return Math.round(points / module)
+    }
+    const drawn = shapes
+      .filter((shape) => shape.fill === '#000000')
+      .map((shape) => [
+        modules(shape.x - square.x) - QR_QUIET_ZONE,
+        modules(shape.top - square.top) - QR_QUIET_ZONE,
+        modules(shape.width),
+        modules(shape.height),
+      ])
+    // The matrix's runs: where each run of dark modules in a row starts, and how long it is.
+    const runs = symbol.flatMap((row, y) =>
+      row.flatMap((dark, x) => {
+        if (!dark || row[x - 1] === true) return []
+        let end = x
+        while (row[end + 1] === true) end++
+        return [[x, y, end + 1 - x, 1]]
+      }),
+    )
+    const order = (a: readonly number[], b: readonly number[]): number => a[1]! - b[1]! || a[0]! - b[0]!
+    expect(drawn.sort(order)).toEqual(runs.sort(order))
+    expect(pdf.pages[0]!.items).toEqual([])
   })
 
   // Without its caption a code holds no text and no image the corpus's

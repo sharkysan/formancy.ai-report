@@ -66,6 +66,14 @@ export const REPORT_ERROR_CODES = [
    */
   'invalid-epc-qr-code',
   /**
+   * A QR code whose written runs before its first value open as a
+   * payment's payload, which every render encodes: a first line that is
+   * an EPC QR code's `BCD` or a Swiss QR Code's `SPC`, as a banking app
+   * might read it (`paymentHeader`), which it could pay from and nothing
+   * holds to the EPC's or SIX's rules (0099).
+   */
+  'payment-in-qr-code',
+  /**
    * An e-invoice that EN 16931's rules, or this version's narrower ones,
    * refuse where it is written, each refusal naming the business term and
    * the rule: a literal text, code or rate that breaks its rule; a seller,

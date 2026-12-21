@@ -10,6 +10,40 @@ later.
 
 ## Unreleased
 
+**A plain QR code no longer prints an EPC QR code's payload or a Swiss
+QR Code's**
+([0099](docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).
+A QR code printed whatever its content said, so a payload pasted from a
+bank's generator, or read from your data, printed a payment a banking
+app pays from that no rule of the EPC's or SIX's had read -- an IBAN's
+check digits, a reference, the account an e-invoice shares with its
+codes. Content whose first line is `BCD` or `SPC`, as each standard
+writes its first element -- read leniently, failing closed: after white
+space, characters that print as nothing or lines of nothing, in any
+case, and with any line break a common line reader takes, a carriage
+return alone among them -- is now refused as
+`payment-in-qr-code`: by `@formancy/report-spec`'s validator where the
+words written before the code's first value open so, on the field, in a
+sentence that names the EPC QR code or the QR-bill as what prints one;
+by `@formancy/report-runtime` where a field, a parameter or an
+expression resolves to it, in a preview as in a final render, naming
+the code and never the value; and by both engines, as `unsupported`, in
+a document made by hand. That refuses any such first line, a payload or
+not: a note headed "SPC" for statistical process control, or a site's
+code "BCD" over its name, is refused too; write the word on one line
+with what follows it, or after something that prints. A reference that
+only begins with the letters, `SPC 0200`, the tag alone, and another
+scheme's code print as before. report-spec exports
+`paymentHeader`, `paymentHeaderSaid` and `PAYMENT_HEADERS`.
+
+- **When you upgrade.** The format is still "0", its draft. A template
+  saved before whose QR code's written content opens so is refused where
+  it is written: a session does not open it, so it is repaired in its
+  JSON -- the content changed, or the code replaced by an EPC QR code or
+  the report's QR-bill -- and Report's server does not save it until
+  then. A render whose data puts any text that opens so into a QR code
+  is refused, a preview too, where it printed.
+
 ## 0.4.0 — 2026-12-21
 
 **In short.** The fourth release, still a developer preview: for evaluating

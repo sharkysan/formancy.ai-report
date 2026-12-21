@@ -290,6 +290,13 @@ export const MALFORMED: readonly Malformed[] = [
   body('qr-code-too-many-characters', 'A QR code of more characters than any symbol holds', qr({ text: '1'.repeat(7090), size: 300, errorCorrection: 'L' })),
   body('qr-code-too-many-bytes', 'A QR code of more bytes than a symbol holds at its level', qr({ text: 'x'.repeat(1274), size: 300, errorCorrection: 'H' })),
   body('qr-code-too-fine', 'A QR code whose modules would be finer than 0.4 mm in its square', qr({ text: 'https://formancy.ai/report/', size: 40 })),
+  // A payment a banking app pays, held to none of its code's rules (0099): the runtime resolves none, and a document made by hand is refused.
+  body('qr-code-epc-payload', "A QR code of an EPC QR code's payload", qr({ text: EPC_EXAMPLE, size: 100 })),
+  body(
+    'qr-code-swiss-payload',
+    "A QR code of a Swiss QR Code's payload, its lines ended as SIX allows",
+    qr({ text: 'SPC\r\n0200\r\n1\r\nCH4431999123000889012', size: 100 }),
+  ),
   body('epc-qr-code-no-size', 'An EPC QR code whose size is no number', epc({ size: Number.NaN })),
   body('epc-qr-code-in-column-too-wide', "An EPC QR code in Austria's frame wider than its column", inColumn(80, epc(CAPTIONED))),
   body('epc-qr-code-caption', 'An EPC QR code with a caption no engine knows', epc({ caption: untyped('girocode') })),

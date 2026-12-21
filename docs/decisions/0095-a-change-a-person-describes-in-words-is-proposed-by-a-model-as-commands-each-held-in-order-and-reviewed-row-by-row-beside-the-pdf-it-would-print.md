@@ -37,7 +37,10 @@
   reads [0088](0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)'s
   `describeCommands()` and `reportFacts()`, written for "a model's briefing
   later"; follows formancy.ai 0109, 0157, 0158, 0160, 0165 and 0167, and
-  departs from 0109 where *Alternatives* says
+  departs from 0109 where *Alternatives* says; its alternative of a
+  payment's payload refused in a plain QR code is taken by
+  [0099](0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md),
+  which leaves its reach as it is
 - **Date:** 2026-12-13
 - **Deciders:** Daniel Bacher
 - **Verified by:** each case is written before the pull request that
@@ -1169,7 +1172,10 @@ merchant codes and PIX, a bank's payment link -- after line ends a
 scanner may read past. A later record may make payment codes come only
 from the components that hold them to their rules; this one changes
 nothing in report-spec's rules
-([§11.2](../architecture/11-risks-and-debt.md)). And what a payment pays
+([§11.2](../architecture/11-risks-and-debt.md)). [0099](0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md) since
+refuses the two this format writes, by their first element read as the
+standards write it and as common line readers take it, and leaves this record's reach as it is, since the others
+remain. And what a payment pays
 is not all in its own members: an amount or a text that reads a total
 pays what the total's declaration sums; an e-invoice's lines, and so its
 totals, which a code may ask for, are read from the columns the
@@ -2004,7 +2010,8 @@ the corpus's sweep through `pageLeftOff`.
 
 **Refuse a payment's payload in a plain QR code now, in report-spec.** A
 change of the format's rules, beside a record about a model's change;
-left to a record of its own ([§11.2](../architecture/11-risks-and-debt.md)).
+left to a record of its own ([§11.2](../architecture/11-risks-and-debt.md)),
+which [0099](0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md) is.
 
 **Ask again, automatically, with each refused step's sentence.** A
 complaint that quoted the refusals would grow with the answer, which a

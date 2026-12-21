@@ -453,6 +453,55 @@ describe('QR codes', () => {
     ])
   })
 
+  // The validator holds what is written; a field's value or a parameter is
+  // the data's, and an EPC QR code's payload or a Swiss QR Code's read
+  // into a plain QR code is a payment a banking app pays, held to none of
+  // the EPC's or SIX's rules (0099). Refused once the content resolves, in
+  // a final render and in a preview alike -- a preview's code scans as
+  // well as a final one's -- naming the code and never the value.
+  test('is refused, in a final render and in a preview, when its content resolves to a payment’s payload', () => {
+    const epc = ['BCD', '002', '1', 'SCT', '', 'Max Muster', 'DE89370400440532013000'].join('\n')
+    const swiss = ['SPC', '0200', '1', 'CH4431999123000889012'].join('\r\n')
+    for (const mode of ['final', 'preview'] as const) {
+      const fromField = resolveReport(probe(body(qr('pay-code', [{ kind: 'field', field: header('customer') }]))), data({ customer: epc }), {
+        ...OPTIONS,
+        mode,
+      })
+      expect(fromField.ok ? [] : fromField.errors, mode).toMatchObject([
+        { stage: 'resolve', code: 'payment-in-qr-code', path: '/regions/body/0/content', componentId: 'pay-code' },
+      ])
+      expect(fromField.ok ? '' : (fromField.errors[0]?.message ?? '')).toBe(
+        "component pay-code: its content has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+      )
+      const fromParameter = resolveReport(probe(body(qr('bill-code', [{ kind: 'parameter', parameter: 'currency' }]))), data(), {
+        ...OPTIONS,
+        mode,
+        parameters: { currency: swiss },
+      })
+      expect(fromParameter.ok ? [] : fromParameter.errors.map((error) => `${error.code} ${error.path}`), mode).toEqual([
+        'payment-in-qr-code /regions/body/0/content',
+      ])
+      expect(JSON.stringify(fromParameter.ok ? [] : fromParameter.errors)).not.toContain('CH44')
+    }
+    // Written words that open the header with a value that ends it are the same code.
+    expect(
+      refusals(
+        body(
+          qr('split', [
+            { kind: 'text', text: 'BCD' },
+            { kind: 'field', field: header('customer') },
+          ]),
+        ),
+        {},
+        data({ customer: '\n002' }),
+      ),
+    ).toEqual(['resolve payment-in-qr-code /regions/body/0/content'])
+    // A value that only begins with the letters is a reference, and is encoded.
+    expect(lowered(body(qr('ref', [{ kind: 'field', field: header('customer') }])), {}, data({ customer: 'SPC 0200' })).body).toEqual([
+      { kind: 'qrCode', id: 'ref', text: 'SPC 0200', size: 85.04, errorCorrection: 'Q' },
+    ])
+  })
+
   // A preview is for looking at a report before its data is final. Refused
   // for a value it does not have yet, a template whose reference is still
   // empty could not be previewed at all. It encodes the runs as they

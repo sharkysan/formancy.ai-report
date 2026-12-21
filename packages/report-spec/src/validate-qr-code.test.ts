@@ -153,3 +153,68 @@ describe('a QR code', () => {
     }
   })
 })
+
+describe('a QR code’s content and a payment’s payload (0099)', () => {
+  const text = (words: string) => ({ kind: 'text', text: words })
+  const customer = { kind: 'field', field: { dataset: 'header', field: 'customer' } }
+  const content = (...runs: unknown[]) => edited((r) => setAt(r, `${CODE}/content`, runs))
+  /** The EPC's first example (EPC069-12 2.3), its elements ended by `end`. */
+  const epc = (end = '\n') =>
+    ['BCD', '001', '1', 'SCT', 'BHBLDEHHXXX', 'Franz Mustermänn', 'DE71110220330123456789', 'EUR12.3', 'GDDS', 'RF18539007547034'].join(end)
+  const swiss = (end = '\n') => ['SPC', '0200', '1', 'CH4431999123000889012', 'S', 'Robert Schneider AG'].join(end)
+
+  // A QR code prints what its content says. Written as an EPC QR code's
+  // payload or a QR-bill's Swiss QR Code, a banking app pays from it, and
+  // nothing held it to the EPC's or SIX's rules: an IBAN's check digits, a
+  // reference, the e-invoice's account. Refused where it is written, with
+  // either line ending each standard takes.
+  test('is refused where its written words open as an EPC QR code’s or a Swiss QR Code’s payload', () => {
+    for (const end of ['\n', '\r\n']) {
+      expect(refusals(content(text(epc(end)))), JSON.stringify(end)).toEqual([`payment-in-qr-code ${CODE}/content`])
+      expect(refusals(content(text(swiss(end)))), JSON.stringify(end)).toEqual([`payment-in-qr-code ${CODE}/content`])
+    }
+  })
+
+  // The header is what the written runs before the first value print, in
+  // every render: split over runs, or followed by a value, it is the same
+  // code. A value first leaves the opening to the data, which the runtime
+  // holds once it is read; so does a header the value would end.
+  test('is held to the written runs before its first value, which every render opens with', () => {
+    expect(refusals(content(text('BC'), text('D\n002\n1\nSCT')))).toEqual([`payment-in-qr-code ${CODE}/content`])
+    expect(refusals(content(text('BCD\n002\n1\nSCT\n\n'), customer))).toEqual([`payment-in-qr-code ${CODE}/content`])
+    expect(refusals(content(customer, text(epc()))), 'a value first').toEqual([])
+    expect(refusals(content(text('BCD'), customer, text('\n002')))).toEqual([])
+    expect(refusals(content(text('SPC'), { kind: 'parameter', parameter: 'region' }))).toEqual([])
+  })
+
+  // A reader may trim its lines, compare without case and end a line at
+  // a carriage return alone, and no banking app was tried: the tag after
+  // white space, in lower case or ended so is refused as well, failing
+  // closed.
+  test('is refused where its written words open so as a lenient reader takes them', () => {
+    for (const words of [' BCD\n002', '\uFEFFbcd\r002', 'Spc \r\n0200', 'BCD\u2028002'])
+      expect(refusals(content(text(words))), JSON.stringify(words)).toEqual([`payment-in-qr-code ${CODE}/content`])
+  })
+
+  // A text that only looks like one -- a reference, the tag with no line
+  // end after it, another scheme's -- pays nobody by either standard, and
+  // was a template before this rule; it still is.
+  test('takes a tag that is no element of its own, and other schemes’ codes', () => {
+    for (const words of ['BCD-2026-0042', 'SPC 0200', 'SPC', 'SPD*1.0*ACC:CZ5855000000001265098001*AM:480.50*CC:CZK', 'https://formancy.ai/report/'])
+      expect(refusals(content(text(words))), JSON.stringify(words)).toEqual([])
+  })
+
+  // The refusal says which code the content would scan as and which rules
+  // it escapes, and quotes nothing but the tag: what follows is a name and
+  // an account.
+  test('says which payment it would be, quoting nothing of what follows the tag', () => {
+    const outcome = validateReport(content(text(epc())))
+    expect(outcome.valid ? [] : outcome.errors.map((error) => error.message)).toEqual([
+      "its content has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+    ])
+    const swissOutcome = validateReport(content(text(swiss())))
+    expect(swissOutcome.valid ? undefined : swissOutcome.errors[0]?.message).toMatch(
+      /^its content has SPC as its first line, as a banking app might read it, which a QR-bill's/,
+    )
+  })
+})

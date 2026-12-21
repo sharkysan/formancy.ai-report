@@ -447,7 +447,7 @@
       ]
     },
     "0020": {
-      "reviewed": "sha256:562126049db8723e245ed08f8dacaddba0d4c197b50ebf3e64da1162f34c300d",
+      "reviewed": "sha256:28620928eb7d8eef59e9af2845539ff21104610410010c556f895e62aa72ada7",
       "limitations": [
         {
           "area": "format",
@@ -464,7 +464,7 @@
         },
         {
           "area": "format",
-          "says": "A QR code component is neither a Swiss QR-bill nor an EPC QR code: it draws no Swiss cross and no frame, and nothing checks the syntax of what it holds; a bill is a report's payment part (0022), and a SEPA credit transfer's code an `epcQrCode` (0025)."
+          "says": "A QR code component is neither a Swiss QR-bill nor an EPC QR code: it draws no Swiss cross and no frame, and nothing checks the syntax of what it holds; a bill is a report's payment part (0022), and a SEPA credit transfer's code an `epcQrCode` (0025), and since 0099 content that opens as either's payload is refused."
         },
         {
           "area": "runtime",
@@ -3416,7 +3416,7 @@
       ]
     },
     "0074": {
-      "reviewed": "sha256:34552675ed17daee236a1c1cb037677eb607b1070cd2146fdea508b13a010b71",
+      "reviewed": "sha256:ddd3770e64adc3c0a364b5a110d305e11bebe06e1c2053bf2848856debaa4fd1",
       "limitations": [
         {
           "area": "rendering",
@@ -4412,7 +4412,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:d8bb1bb8324423e8d07cd06f1d26e252f3e22ddc411905bf209b54c5b5823d93",
+      "reviewed": "sha256:f4d76475e213eb14e6374473081e33894e606d6d2d683225bf72fccd63ebbb50",
       "limitations": [
         {
           "area": "editing",
@@ -4633,6 +4633,31 @@
           "area": "builders",
           "says": "No starter carries a problem a model may fix, so the Studio shows Fix only once a visitor breaks something.",
           "heldBy": "packages/report-ai/src/change/fix.test.ts"
+        }
+      ]
+    },
+    "0099": {
+      "reviewed": "sha256:510193d39d916ca465920480c91f94f3af735db5cde23dd489602c58c30f087c",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "A report whose QR code's written content has BCD or SPC as its first line -- after white space, characters that print as nothing or lines of nothing, in any case, with blanks around it and any line end a common line reader takes, a carriage return alone among them -- was valid and printed, and is refused as payment-in-qr-code since 0099: a session does not open it, so it is repaired in its JSON, the content changed or the code made an EPC QR code or the report's QR-bill, and Report's server does not save it until then.",
+          "heldBy": "packages/report-spec/src/validate-qr-code.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "A render whose field, parameter or expression puts into a plain QR code any text whose first line is BCD or SPC, an EPC QR code's or a Swiss QR Code's payload or not, is refused as payment-in-qr-code, in a preview as in a final render, where it printed; a host that printed payment codes that way uses the EPC QR code or the QR-bill, whose rules its payloads may then break.",
+          "heldBy": "packages/report-runtime/src/lower.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A document a host makes by hand with a qrCode block whose text opens as either payload is refused by both engines as unsupported, where it was drawn.",
+          "heldBy": "packages/report-render-docx/src/against-pdf.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "Only the two codes this format writes are refused in a plain QR code, read as Java's, Kotlin's, Swift's and Python's line readers might take them: another scheme's payment, a bank's payment link, and BCD or SPC after a character that prints or ended by what none of those readers ends a line at still print, and no banking app was tried, so whether one pays from them is not known. Any text whose first line is the word BCD or SPC alone, in any case and with blanks around it, is refused whatever follows it, a payload or not: a note headed SPC for statistical process control, or a site's or a branch's code BCD over its name, is refused, and is written with the word on one line with what follows it, or after something that prints.",
+          "heldBy": "packages/report-spec/src/payment-header.test.ts"
         }
       ]
     }

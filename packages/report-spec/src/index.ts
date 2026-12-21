@@ -150,6 +150,8 @@ export {
 } from './epc-payload.js'
 export type { EpcPairingBreak, EpcPayloadFields, EpcTextField, EpcTextFieldRule, EpcTextRule } from './epc-payload.js'
 export { EPC_CAPTION, EPC_CAPTION_MODULE, EPC_FRAME, EPC_MAX_VERSION, epcCaptionBreak, epcLeastVersion, epcModule, qrSymbolModules } from './epc-print.js'
+export { PAYMENT_HEADERS, paymentHeader, paymentHeaderSaid } from './payment-header.js'
+export type { PaymentHeader } from './payment-header.js'
 
 export {
   COUNTRY_CODES,
