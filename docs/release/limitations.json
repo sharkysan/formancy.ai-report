@@ -4637,16 +4637,16 @@
       ]
     },
     "0099": {
-      "reviewed": "sha256:f700a3c753cf3d2669f69b1e9bd46c0287f0e341ac3ad022e470774c0abe4b58",
+      "reviewed": "sha256:510193d39d916ca465920480c91f94f3af735db5cde23dd489602c58c30f087c",
       "limitations": [
         {
           "area": "format",
-          "says": "A report whose QR code's written content opens with BCD or SPC and a line break -- after white space or a byte-order mark, in any case, and with any line end a common line reader takes, a carriage return alone among them -- was valid and printed, and is refused as payment-in-qr-code since 0099: a session does not open it, so it is repaired in its JSON, the content changed or the code made an EPC QR code or the report's QR-bill, and Report's server does not save it until then.",
+          "says": "A report whose QR code's written content has BCD or SPC as its first line -- after white space, characters that print as nothing or lines of nothing, in any case, with blanks around it and any line end a common line reader takes, a carriage return alone among them -- was valid and printed, and is refused as payment-in-qr-code since 0099: a session does not open it, so it is repaired in its JSON, the content changed or the code made an EPC QR code or the report's QR-bill, and Report's server does not save it until then.",
           "heldBy": "packages/report-spec/src/validate-qr-code.test.ts"
         },
         {
           "area": "runtime",
-          "says": "A render whose field, parameter or expression puts an EPC QR code's or a Swiss QR Code's payload into a plain QR code is refused as payment-in-qr-code, in a preview as in a final render, where it printed; a host that printed payment codes that way uses the EPC QR code or the QR-bill, whose rules its payloads may then break.",
+          "says": "A render whose field, parameter or expression puts into a plain QR code any text whose first line is BCD or SPC, an EPC QR code's or a Swiss QR Code's payload or not, is refused as payment-in-qr-code, in a preview as in a final render, where it printed; a host that printed payment codes that way uses the EPC QR code or the QR-bill, whose rules its payloads may then break.",
           "heldBy": "packages/report-runtime/src/lower.test.ts"
         },
         {
@@ -4656,7 +4656,7 @@
         },
         {
           "area": "format",
-          "says": "Only the two codes this format writes are refused in a plain QR code, read as Java's, Kotlin's, Swift's and Python's line readers might take them: another scheme's payment, a bank's payment link, and BCD or SPC after a character that prints or ended by what none of those readers ends a line at still print, and no banking app was tried, so whether one pays from them is not known. A text that opens with BCD or SPC and a line break for another reason is refused, though no conformant writer writes it so.",
+          "says": "Only the two codes this format writes are refused in a plain QR code, read as Java's, Kotlin's, Swift's and Python's line readers might take them: another scheme's payment, a bank's payment link, and BCD or SPC after a character that prints or ended by what none of those readers ends a line at still print, and no banking app was tried, so whether one pays from them is not known. Any text whose first line is the word BCD or SPC alone, in any case and with blanks around it, is refused whatever follows it, a payload or not: a note headed SPC for statistical process control, or a site's or a branch's code BCD over its name, is refused, and is written with the word on one line with what follows it, or after something that prints.",
           "heldBy": "packages/report-spec/src/payment-header.test.ts"
         }
       ]

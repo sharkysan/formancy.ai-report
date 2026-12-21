@@ -494,7 +494,7 @@ describe('a component’s properties', () => {
     const text = field(editor.state().properties.fields, '/content/0/text')
     expect(text.value).toBe('BCD\n002\n1\nSCT\n\n')
     expect(text.error).toBe(
-      "its content begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+      "its content has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
     )
     expect(session.revision()).toBe(0)
   })

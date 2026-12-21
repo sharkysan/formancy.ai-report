@@ -41,10 +41,12 @@ describe('a payment’s header (0099)', () => {
 
   // Neither standard writes white space before the tag, a lower-case tag
   // or a blank before the line's end, and no banking app was tried: a
-  // reader that trims its lines, compares without case or meets a
-  // byte-order mark `TextDecoder` drops may pay from any of them, so each
-  // is refused, failing closed, and read in capitals.
-  test('is read past white space and what prints as nothing before it, in any case, with blanks before its line’s end', () => {
+  // reader that trims its lines, skips a line of nothing, compares without
+  // case or meets a byte-order mark `TextDecoder` drops may pay from any
+  // of them, so each is refused, failing closed, and read in capitals. A
+  // line of nothing ended by one of Python's separators, which are no
+  // white space, is skipped as one ended by a line feed is.
+  test('is read past white space, what prints as nothing and lines of nothing before it, in any case, with blanks before its line’s end', () => {
     for (const [text, header] of [
       [' BCD\n002', 'BCD'],
       ['\nBCD\n002', 'BCD'],
@@ -56,8 +58,28 @@ describe('a payment’s header (0099)', () => {
       ['BCD \n002', 'BCD'],
       ['BCD\t\n002', 'BCD'],
       ['SPC\u00A0\u200B\r\n0200', 'SPC'],
+      ['\x1CBCD\n002', 'BCD'],
+      ['\x1EBCD\n002', 'BCD'],
+      ['\x1D SPC\r0200', 'SPC'],
     ] as const)
       expect(paymentHeader(text), JSON.stringify(text)).toBe(header)
+  })
+
+  // What it costs: a text whose first line is the word alone is refused
+  // whatever follows it, a payload or not -- a note headed "SPC" for
+  // statistical process control, a site's code "BCD" -- in any case, by
+  // Unicode's case folding too, the long s among it. A person writes the
+  // word on one line with what follows, or after something that prints.
+  test('is any text whose first line is the word alone, a payload or not', () => {
+    for (const [text, header] of [
+      ['SPC\nChart 4', 'SPC'],
+      ['Spc\nnotes', 'SPC'],
+      ['spc\n', 'SPC'],
+      ['\u017Fpc\n0200', 'SPC'],
+      ['BCD\nSite 4', 'BCD'],
+    ] as const)
+      expect(paymentHeader(text), JSON.stringify(text)).toBe(header)
+    for (const text of ['SPC Chart 4\nnotes', '- SPC\nChart 4']) expect(paymentHeader(text), JSON.stringify(text)).toBeUndefined()
   })
 
   // The tag as an element of its own: a reference, a word or a line that
@@ -99,10 +121,10 @@ describe('a payment’s header (0099)', () => {
   // and an account.
   test('is said by the code it opens and the rules it escapes, quoting nothing but the tag', () => {
     expect(paymentHeaderSaid('BCD')).toBe(
-      "begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+      "has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
     )
     expect(paymentHeaderSaid('SPC')).toBe(
-      "begins with SPC and a line break, as a QR-bill's Swiss QR Code does, and a banking app would pay a bill from it held to none of SIX's rules; a report's QR-bill is what prints one held to them",
+      "has SPC as its first line, as a banking app might read it, which a QR-bill's Swiss QR Code has, and a banking app could pay a bill from it held to none of SIX's rules; a report's QR-bill is what prints one held to them",
     )
   })
 })

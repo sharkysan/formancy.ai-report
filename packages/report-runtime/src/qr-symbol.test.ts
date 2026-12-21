@@ -165,10 +165,14 @@ describe('what a QR code is refused by', () => {
       code: 'unsupported',
       subject: 'payment-code',
       message:
-        "the QR code payment-code holds text that begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+        "the QR code payment-code holds text that has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
     })
     const refused = refusal(() => qrSymbol(qr(swiss, 120), WIDE))
-    expect(refused).toMatchObject({ code: 'unsupported', subject: 'payment-code', message: expect.stringContaining('begins with SPC and a line break') })
+    expect(refused).toMatchObject({
+      code: 'unsupported',
+      subject: 'payment-code',
+      message: expect.stringContaining('has SPC as its first line, as a banking app might read it'),
+    })
     expect((refused as Error).message).not.toContain('CH44')
     expect(encode).not.toHaveBeenCalled()
     expect(qrSymbolVersion(qrSymbol(qr('BCD-2026-0042', 120), WIDE))).toBe(1)

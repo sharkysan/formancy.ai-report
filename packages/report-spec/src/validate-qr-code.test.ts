@@ -210,9 +210,11 @@ describe('a QR code’s content and a payment’s payload (0099)', () => {
   test('says which payment it would be, quoting nothing of what follows the tag', () => {
     const outcome = validateReport(content(text(epc())))
     expect(outcome.valid ? [] : outcome.errors.map((error) => error.message)).toEqual([
-      "its content begins with BCD and a line break, as an EPC QR code's payload does, and a banking app would pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
+      "its content has BCD as its first line, as a banking app might read it, which an EPC QR code's payload has, and a banking app could pay a credit transfer from it held to none of the EPC's rules; an EPC QR code is the component that prints one held to them",
     ])
     const swissOutcome = validateReport(content(text(swiss())))
-    expect(swissOutcome.valid ? undefined : swissOutcome.errors[0]?.message).toMatch(/^its content begins with SPC and a line break, as a QR-bill's/)
+    expect(swissOutcome.valid ? undefined : swissOutcome.errors[0]?.message).toMatch(
+      /^its content has SPC as its first line, as a banking app might read it, which a QR-bill's/,
+    )
   })
 })

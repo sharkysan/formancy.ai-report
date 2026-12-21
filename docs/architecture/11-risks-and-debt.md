@@ -1077,15 +1077,19 @@ by one command, `setPaymentAccount`, which a proposal could name as well
 
 A QR code prints what its content says. The two payment codes this
 format writes are refused there: content that opens with `BCD`, an EPC
-QR code's payload, or `SPC`, a Swiss QR Code's -- read past white space
-and what prints as nothing, in any case, and ended by any line end Java's
-`readLine`, Kotlin's `lines()`, Swift's `isNewline` or Python's
-`splitlines` takes, failing closed -- is refused as `payment-in-qr-code`
-where it is written, where
+QR code's payload, or `SPC`, a Swiss QR Code's -- read past white space,
+what prints as nothing and lines of nothing, in any case, and ended by
+any line end Java's `readLine`, Kotlin's `lines()`, Swift's `isNewline`
+or Python's `splitlines` takes, failing closed -- is refused as
+`payment-in-qr-code` where it is written, where
 the data resolves it and by `qrSymbol` in both engines, so they print
 only from the EPC QR code and the QR-bill, which hold them to the EPC's
 rules (0025) and SIX's (0022)
 ([0099](../decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md)).
+It refuses any text whose first line is the word alone so, a payload or
+not: a note headed `SPC` for statistical process control, or a site's
+code `BCD`, is written on one line with what follows it, or after
+something that prints.
 What is left: other schemes pay from other tags or none, a bank's
 payment link among them, and no banking app was tried, so whether one
 pays from a tag read further than 0099 reads it -- after a character

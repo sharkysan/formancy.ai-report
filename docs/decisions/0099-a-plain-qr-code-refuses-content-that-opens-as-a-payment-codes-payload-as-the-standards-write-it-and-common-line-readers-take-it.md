@@ -8,7 +8,10 @@
   recommendation built. Revised the same day after an independent
   review: the header is read leniently, failing closed, where it was
   first read as the standards write it alone, and the engines'
-  comparison is held to uqr's matrix. Numbered while 0098 was held by a
+  comparison is held to uqr's matrix; and again after the review was
+  read once more: a line ended by U+001C to U+001E is skipped before the
+  tag, the refusal says what a reader reads, and what it refuses that
+  is no payment is said plainly. Numbered while 0098 was held by a
   branch not yet merged. It takes the alternative
   [0095](0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)
   left to a record of its own and changes nothing of 0095's reach; it
@@ -25,10 +28,14 @@
     `epcPayload` writes, with a BIC and without, and `SPC` in a Swiss QR
     Code's head; each ended by every line end the readers below take --
     LF, CR and LF, CR, VT, FF, U+001C to U+001E, NEL, U+2028 and U+2029
-    -- and the tag alone before it; after white space, a line, a
-    byte-order mark or a zero-width space, in lower and mixed case, and
-    with a space, a tab, a no-break space or a zero-width space before
-    the line's end, each read in capitals; it takes the tag with no line
+    -- and the tag alone before it; after white space, a line, a line
+    ended by one of Python's separators, a byte-order mark or a
+    zero-width space, in lower and mixed case, and with a space, a tab, a
+    no-break space or a zero-width space before the line's end, each read
+    in capitals; it finds the word alone on a first line whatever
+    follows, `SPC` before "Chart 4", "notes" or nothing, `ſpc` by case
+    folding and `BCD` before a site's name, and takes the word written
+    on one line with what follows or after a dash; it takes the tag with no line
     end after it, `BCD-2026-0042`, `SPC 0200`, a tag followed by a word,
     the letters inside a word or after one, a link and nothing; it takes
     the codes of other schemes, an SPD, a UPNQR, an HRVHUB30 and a
@@ -90,8 +97,10 @@
     written with another tag, its case failing, and an EPC payload
     written with another, its test failing; the engines' comparison
     against an EPC symbol with one module flipped, both failing on the
-    drawing and the picture; and the builders' against the validator
-    without the rule, the edit taken.
+    drawing and the picture; the header's blanks' case against a reading
+    that skipped white space alone before the tag, a line ended by
+    U+001C failing; and the builders' against the validator without the
+    rule, the edit taken.
 
 ## Context
 
@@ -151,8 +160,9 @@ feed, a carriage return, or both; Swift's `Character.isNewline` at VT,
 FF, NEL, U+2028 and U+2029 besides, a carriage return and a line feed
 one `Character`; and Python's `str.splitlines` at all of those and at
 U+001C to U+001E. A reader that trims its lines takes white space around
-the tag, one that compares without case takes it in lower case, and the
-WHATWG `TextDecoder` drops a leading byte-order mark. No banking app was
+the tag, one that skips lines of nothing takes it after one, whatever
+ended it, one that compares without case takes it in lower case, and
+the WHATWG `TextDecoder` drops a leading byte-order mark. No banking app was
 tried, so which of these readings any app pays from is not known.
 
 ## Decision
@@ -160,11 +170,14 @@ tried, so which of these readings any app pays from is not known.
 **A QR code whose content opens as an EPC QR code's payload or a Swiss
 QR Code is refused,** by one test, report-spec's `payment-header.ts`:
 `paymentHeader(text)` is `BCD` or `SPC` where the text begins with that
-tag, read leniently and failing closed -- after any white space and any
+tag, read leniently and failing closed -- after any white space, any
 default-ignorable code point (a byte-order mark, a zero-width space, a
-soft hyphen), in any case, and followed, after any more of them, by a
-line end any of the readers above takes -- and nothing for any other
-text, the tag returned in capitals. The tag with no line end after it,
+soft hyphen) and any line of nothing, U+001C to U+001E ending one too,
+in any case, Unicode's case folding among it, so that `ſpc` is `SPC`,
+and followed, after any more blanks, by a line end any of the readers
+above takes -- and nothing for any other text, the tag returned in
+capitals. So it refuses any text whose first line is the word alone, as
+a lenient reader reads a line, whatever follows it. The tag with no line end after it,
 a tag followed by a word (`SPC 0200`) and a reference that only begins
 with the letters (`BCD-2026-0042`) are no first element and are taken.
 `paymentHeaderSaid` is the sentence, which names the code a reader would
@@ -172,14 +185,14 @@ take it for and the rules it escapes, and quotes the tag and nothing
 after it. Its code is `payment-in-qr-code`, new in report-spec's
 `REPORT_ERROR_CODES` and the runtime's `RESOLVE_ERROR_CODES`:
 
-> its content begins with BCD and a line break, as an EPC QR code's
-> payload does, and a banking app would pay a credit transfer from it
-> held to none of the EPC's rules; an EPC QR code is the component that
-> prints one held to them
+> its content has BCD as its first line, as a banking app might read
+> it, which an EPC QR code's payload has, and a banking app could pay a
+> credit transfer from it held to none of the EPC's rules; an EPC QR code
+> is the component that prints one held to them
 
-and, of `SPC`, "as a QR-bill's Swiss QR Code does, and a banking app would
-pay a bill from it held to none of SIX's rules; a report's QR-bill is what
-prints one held to them".
+and, of `SPC`, "which a QR-bill's Swiss QR Code has, and a banking app
+could pay a bill from it held to none of SIX's rules; a report's QR-bill
+is what prints one held to them".
 
 It is held in three places, each by the same function:
 
@@ -239,11 +252,15 @@ by hand is refused by both engines in the same words.
   PDF, and uses the EPC QR code or the QR-bill, whose rules its payloads
   may then break. A preview refuses too, since its code pays as a final
   one's does.
-- **It refuses more than either standard writes.** A text that opens
-  with white space and `bcd`, ended by a carriage return alone, is
-  refused though no conformant writer writes it, so a QR code meant to
-  print such text for another reason is refused; nothing found so far
-  needs one.
+- **It refuses any text whose first line is the word, payload or not.**
+  A QR code whose first line is `BCD` or `SPC` alone -- in any case,
+  with white space or what prints as nothing around it, written or read
+  from data -- is refused whatever follows it: `SPC` heading a note on
+  statistical process control, `Spc` over "notes", a site's or a
+  branch's code `BCD` over its name, all refused as a payment would be.
+  It is repaired by writing the word on one line with what follows it
+  ("SPC chart 4"), or after something that prints ("- SPC"). The data a
+  host puts into a QR code is held so too, at every render.
 - **A document made by hand is refused by both engines.** A host that
   hands an engine a document of its own making, with a `qrCode` of either
   payload, gets `unsupported` where it got a page.
@@ -274,10 +291,11 @@ by hand is refused by both engines in the same words.
 - **(b) Read the tag as the standards write it, strictly**: the tag
   exactly, at the very start, ended by a line feed or a carriage return
   and a line feed. It was built first. It refuses every payload a
-  conformant writer writes and nothing either standard does not, but it
-  passes `BCD\r…`, `BCD \n…`, a leading byte-order mark and a leading
-  line, which the line readers above take, and the repository fails
-  closed. Left to the user, below.
+  conformant writer writes, and any text whose first line is the tag
+  exactly, a note headed `SPC` among them, but it passes `BCD\r…`,
+  `BCD \n…`, a leading byte-order mark and a leading line, which the
+  line readers above take, and the repository fails closed. Left to the
+  user, below.
 - **(c) Read further: the version, the character set, the
   identification.** Stricter, and narrower: it would take the EPC's
   character sets it did not list, and a later version of either code,
@@ -317,14 +335,17 @@ Four questions this record answers by a recommendation, built so; each
 is the owner's to change before it merges.
 
 1. **How the header is read.** Leniently, failing closed (recommended,
-   built): after white space and default-ignorable code points, in any
-   case, and ended by any line end Java's, Kotlin's, Swift's or Python's
-   line readers take, blanks before it. The standards write only the tag
-   at the start ended by LF or CR LF, but no banking app was tried, the
-   readers apps are built on take more, and the cost is a text no
-   conformant writer writes. Or as the standards write it, (b): it
-   refuses nothing either standard does not write, and passes what a
-   lenient reader might pay from.
+   built): after white space, default-ignorable code points and lines
+   of nothing, in any case, and ended by any line end Java's, Kotlin's,
+   Swift's or Python's line readers take, blanks before it. The
+   standards write only the tag at the start ended by LF or CR LF, but
+   no banking app was tried and the readers apps are built on take
+   more. The cost is that a first line of the word alone, a payload or
+   not, is refused in every spelling a lenient reader takes -- `Spc`
+   over a note, ` bcd ` over a site's name -- where (b) refuses it
+   written exactly. Or as the standards write it, (b): it refuses a
+   first line of the tag exactly, ended by LF or CR LF, and passes what
+   a lenient reader might pay from.
 2. **Whether both engines refuse it again.** Yes (recommended, built):
    a document a host makes by hand never passes the validator or the
    runtime, and 0074 put what refuses a code below both engines, so a

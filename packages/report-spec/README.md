@@ -43,10 +43,11 @@ if (!outcome.valid) {
   [Several tables](#several-tables);
 - a QR code of no runs, which would encode nothing;
 - a QR code whose written runs before its first value open as a
-  payment's payload (`payment-in-qr-code`): `BCD`, an EPC QR code's
-  service tag, or `SPC`, a QR-bill's QR type, after white space and what
-  prints as nothing, in any case, and ended by any line end a common line
-  reader takes -- the standards' line feed, or carriage return and line
+  payment's payload (`payment-in-qr-code`): a first line that is `BCD`,
+  an EPC QR code's service tag, or `SPC`, a QR-bill's QR type, after
+  white space, what prints as nothing and lines of nothing, in any case,
+  a payload or not, and ended by any line end a common line reader
+  takes -- the standards' line feed, or carriage return and line
   feed, among them -- which `paymentHeader` finds -- a
   payment a banking app pays from that no rule of the EPC's or SIX's
   held; the EPC QR code and the QR-bill are what print one
