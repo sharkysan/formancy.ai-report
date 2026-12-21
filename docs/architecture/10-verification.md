@@ -993,8 +993,16 @@ a release passes exactly what CI passes.
 Beside them: `cla.yml` holds every commit author of a pull request to a
 signature on the CLA as it stands (`scripts/check-cla.mjs`), and
 `security.yml` runs CodeQL and, on a pull request, GitHub's dependency
-review. None of these is required to merge: `main`'s ruleset requires no
-status check ([`GOVERNANCE.md`](../../GOVERNANCE.md)).
+review. CodeRabbit, a hosted reviewer, comments on a pull request when
+somebody asks it to, by the settings `.coderabbit.yaml` holds: it writes no
+summary into the description, commits nothing to the branch, approves
+nothing, runs no ESLint, Biome or Oxlint beside the shared rules, and
+reviews no file a generator writes whole
+([0101](../decisions/0101-coderabbit-reviews-a-pull-request-and-decides-nothing.md),
+as [formancy.ai 0276](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0276-coderabbit-reviews-a-pull-request-and-decides-nothing.md)
+decides for formancy.ai). Its comments are advice, not a gate. None of these is
+required to merge: `main`'s ruleset requires no status check
+([`GOVERNANCE.md`](../../GOVERNANCE.md)).
 
 **The product pages' suite**, one of the `test` job's, reads the pages the
 build writes back with the DOM, as a crawler reads them, and holds them
@@ -1044,6 +1052,7 @@ that describe the repository rather than a package. Among them:
 | `manifests.test.mjs` | A published manifest names no keywords of its own, a keyword not lower case words joined by hyphens, one twice, one that calls it open source, or not "formancy" and "source-available"; or the published packages name more than one homepage, or one not over https; with `finalize-angular-dist.test.mjs`, the Angular builder's built manifest names other keywords or another homepage than its source (0081) |
 | `source-size.test.mjs` | A source file passes 600 lines |
 | `architecture.test.mjs` | A section of these documents is missing; a workspace package or app has no row in [the building blocks](05-building-blocks.md), or its row names other dependencies than its manifest; a decision record is cited by no section; a relative link here does not reach a file or a heading GitHub would give it; or a path written here as code names nothing the checkout holds ([0026](../decisions/0026-the-architecture-is-documented-in-arc42s-sections-held-to-the-repository-by-a-guard.md)); the sketch of [the building blocks](05-building-blocks.md) and the README leaves out a workspace package or app, draws one hidden, faded, moved, off its canvas or by reference, dashes a box otherwise than its manifest is private, draws a package beside or below one it depends on, paints a colour that is not the installed room's of its name in any rule or attribute, names a box in no colour of text, or opens on no ground of its own, or the README or the building blocks stop showing it ([0079](../decisions/0079-every-starters-pdf-and-word-file-are-committed-as-samples-held-to-the-build-and-the-readme-draws-every-package-in-a-sketch.md)) |
+| `coderabbit.test.mjs` | `.coderabbit.yaml` holds a setting or a value nobody read against CodeRabbit's schema; writes the summary into a pull request's description; leaves on, or does not name, a finishing touch that commits to the branch, or adds one or a post-merge action; does not state automatic approval off, lets an author have it approve their own, or turns it on by its legacy spelling; leaves ESLint, Biome or Oxlint on; reviews a generated file -- one whose first line names its generator, a page whose note names the file that writes it, or a file in `scripts/samples.mjs`'s `SAMPLES` -- or holds a path filter that matches no file, one nobody generates or narrows the review to itself; or names a guideline file that is not there, leaves out `CLAUDE.md` or turns the guidelines off ([0101](../decisions/0101-coderabbit-reviews-a-pull-request-and-decides-nothing.md)) |
 | `heading-anchors.test.mjs` | The one reading of GitHub's heading anchors, which this guard, the guide's and the product pages' link check share, gives one of its fixture headings another anchor than the one written beside it |
 
 ## 10.4 The release gates
