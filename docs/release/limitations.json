@@ -4715,8 +4715,8 @@
       ]
     },
     "0101": {
-      "reviewed": "sha256:b283654f7d021ea17c73d42f0664b6beb3d654fb7579ed6be44e699c5e189880",
-      "none": "It decides what CodeRabbit, a hosted reviewer, may do on this repository's pull requests when somebody asks it for a review, and what .coderabbit.yaml and scripts/coderabbit.test.mjs hold in pnpm test:repo; its costs fall on a contributor's pull request and on whoever reads its review, and nothing in a published package, a release or the Studio changes with it."
+      "reviewed": "sha256:b6de50e5ae1cacc73b35e54c379f7657d2491751e6c2a8f5dfa2f738eb8e259b",
+      "none": "Reversed: CodeRabbit is taken out of this repository, and its settings and their guard are removed. It only ever met a contributor's pull request; nothing in a published package, a release or the Studio changed with it."
     },
     "0102": {
       "reviewed": "sha256:b136bd95aa6cb816824ff433ba475feb02e9db327ba3bdd0eec7f8cae9333615",
