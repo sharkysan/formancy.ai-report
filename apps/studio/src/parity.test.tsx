@@ -333,12 +333,11 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   let placedPlace: string | undefined
   for (const entry of editor.state().palette) {
     await dispatch({ type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' }, `the place chooser for ${entry.kind}`)
-    const first = editor.state().dropTargets[0]
-    if (editor.state().drag === null || first === undefined) {
+    if (editor.state().drag === null || editor.state().dropTargets.length === 0) {
       await dispatch({ type: 'cancelDrag' }, `${entry.kind}: no place`)
       continue
     }
-    await dispatch({ type: 'insert', kind: entry.kind, target: first.location }, `${entry.kind} placed`)
+    await dispatch({ type: 'placeAt', index: 0 }, `${entry.kind} placed`)
     if (entry.kind === 'signingPlace') placedPlace = selectedId()
   }
   // One row of each kind, and one table column: each kind's property form,
@@ -423,9 +422,9 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   const choice = '/regions/firstPageHeader'
   await dispatch({ type: 'setProperty', key: choice, value: 'firstPageHeader' }, 'page 1 given a header of its own')
   await dispatch({ type: 'startDrag', subject: { kind: 'text' }, via: 'keyboard' }, 'the place chooser with page 1’s own header')
-  const own = editor.state().dropTargets.find((target) => target.location.region === 'firstPageHeader')
-  if (own === undefined) throw new Error('page 1’s own header offers a text no place')
-  await dispatch({ type: 'insert', kind: 'text', target: own.location }, 'a text in page 1’s own header')
+  const own = editor.state().dropTargets.findIndex(({ location }) => 'region' in location && location.region === 'firstPageHeader')
+  if (own === -1) throw new Error('page 1’s own header offers a text no place')
+  await dispatch({ type: 'placeAt', index: own }, 'a text in page 1’s own header')
   await dispatch(select(null), 'the report selected, page 1 printing its own header')
   await dispatch({ type: 'setProperty', key: choice, value: 'pageHeader' }, 'page 1 given the page header back')
   const margin = editor.state().properties.fields.find((field) => field.kind === 'length')
