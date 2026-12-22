@@ -1,0 +1,120 @@
+# What Dependabot opens pull requests for, and how often (0105, after
+# formancy.ai 0284).
+#
+# A SECURITY update comes as soon as GitHub has an alert, by the repository's
+# setting and not by this file, and nothing here delays one: not `cooldown`,
+# not the schedule, not an `ignore` by `update-types`. What follows is the
+# other kind, VERSION updates: once a week, in few pull requests, and only of
+# releases that have been out a week, so that one taken back within days of
+# publishing never reaches a pull request here.
+#
+# Nothing is merged by it. Its pull requests pass the gates every other one
+# does, and are merged by a person or on a person's standing order.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 7
+    # A range that already admits the new release stays as it is, and only the
+    # lockfile moves: the lower bound of a published range is a promise about
+    # what a host may keep.
+    versioning-strategy: increase-if-necessary
+    # A package joins the first group it matches; one in none comes alone.
+    groups:
+      # ESLint's and Prettier's versions are the four repositories' rules
+      # (0050), so one of these needs a person to finish it.
+      lint:
+        patterns:
+          - eslint
+          - '@eslint/*'
+          - typescript-eslint
+          - prettier
+      # Angular's packages ask for each other at one version, so one alone is
+      # a pull request that cannot install.
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - ng-packagr
+      # ECharts pins zrender, and each is admitted at one version by the
+      # digests of the licence files a review read (0058).
+      charts:
+        patterns:
+          - echarts
+          - zrender
+      # Everything else that is not a major. A major comes alone, because it
+      # is read alone; so does what a published package pins exactly, each
+      # with a test or a review of its own to finish.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - '@fastify/rate-limit'
+          - '@modelcontextprotocol/sdk'
+          - '@noble/hashes'
+          - '@pdfme/*'
+          - fastify
+          - fflate
+          - pako
+          - pdfjs-dist
+          - pdfkit
+          - pdfmake
+          - uqr
+          - zod
+    ignore:
+      # Upstream is adopted by hand, at an exact release, with a line in the
+      # changelog that says why (0002).
+      - dependency-name: '@formancy/*'
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      # Angular's compiler asks for TypeScript >=6.0 <6.1.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      # The types of the lowest Node a package may run on, so that using a
+      # newer Node's API is a compile error.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # The server's image, pinned to an exact Node at its digest (0046). A new
+  # major is another runtime under every host's server, decided by hand.
+  - package-ecosystem: docker
+    directory: /packages/report-server
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Zurich
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
