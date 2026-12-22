@@ -1,12 +1,12 @@
 # 0101 — CodeRabbit reviews a pull request and decides nothing, by formancy.ai's settings: no summary in the description, no commit to the branch, no approval, no linter of its own, and no generated file reviewed
 
-- **Status:** accepted; numbered while 0100 was held by a branch not
+- **Status:** reversed on 2026-12-22: the repository is taken out of the CodeRabbit GitHub App, the alternative this record turned down, because CodeRabbit was not reviewing here; `.coderabbit.yaml` and its guard are removed with it, and what follows is what was true while it was installed; numbered while 0100 was held by a branch not
   yet merged; takes formancy.ai's settings and its reasons,
   [formancy.ai 0276](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0276-coderabbit-reviews-a-pull-request-and-decides-nothing.md),
   which decides formancy.ai alone
 - **Date:** 2026-12-21
 - **Deciders:** Daniel Bacher
-- **Verified by:**
+- **Verified by:** nothing since it was reversed. Until then:
   - **`scripts/coderabbit.test.mjs`**, in `pnpm test:repo`, which parses
     `.coderabbit.yaml` and fails when:
     - the file holds a setting nobody read against CodeRabbit's schema, or
