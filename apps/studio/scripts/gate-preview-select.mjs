@@ -51,23 +51,40 @@ function labelOf(rows, subject) {
   return row.label
 }
 
-/** Page 1 of the paper, and the pixels a point is drawn at there. */
+/** The pixels a point of page 1 is drawn at now. */
+const scaleOf = (sheet) => sheet.evaluate((element) => Number(element.style.getPropertyValue('--total-scale-factor')))
+
+/**
+ * Page 1 of the paper, and the pixels a point is drawn at there once its
+ * zoom holds: a Preview shown again is drawn at its zoom before it has
+ * measured the width it fits, and a click placed by that zoom would land
+ * elsewhere.
+ */
 async function firstPage(page) {
   await previewInView(page)
   const sheet = previewOf(page).getByRole('group', { name: /^Page 1 of \d+$/ })
   await sheet.waitFor()
-  const scale = Number(await sheet.evaluate((element) => element.style.getPropertyValue('--total-scale-factor')))
-  return { sheet, scale }
+  let scale = await scaleOf(sheet)
+  for (let turn = 0; turn < 20; turn += 1) {
+    await page.waitForTimeout(300)
+    const now = await scaleOf(sheet)
+    if (now === scale) return { sheet, scale }
+    scale = now
+  }
+  throw new Error(`page 1 of the paper was drawn at another zoom every time it was read, the last ${String(scale)}`)
 }
 
-/** The marks on page 1, each its box in CSS pixels from the page's corner. */
+/** The marks on page 1, each its box in CSS pixels from the page's corner, and the pixels a point is drawn at, read together. */
 const marksOn = (sheet) =>
   sheet.evaluate((element) => {
     const corner = element.getBoundingClientRect()
-    return [...element.querySelectorAll('.paper-mark')].map((mark) => {
-      const box = mark.getBoundingClientRect()
-      return [box.left - corner.left, box.top - corner.top, box.width, box.height]
-    })
+    return {
+      scale: Number(element.style.getPropertyValue('--total-scale-factor')),
+      marks: [...element.querySelectorAll('.paper-mark')].map((mark) => {
+        const box = mark.getBoundingClientRect()
+        return [box.left - corner.left, box.top - corner.top, box.width, box.height]
+      }),
+    }
   })
 
 /**
@@ -96,12 +113,12 @@ async function pointInView(page, sheet, x, y) {
   throw new Error(`the mouse wheel did not bring the point ${String(Math.round(x))}, ${String(Math.round(y))} of page 1 into the paper's view`)
 }
 
-/** Null where page 1 holds one mark, over `box` at `scale` within a pixel, within a few seconds; else what it holds. */
-async function markedAt(sheet, scale, box) {
-  const wanted = [box.left, box.top, box.width, box.height].map((at) => at * scale)
+/** Null where page 1 holds one mark, over `box` at the zoom it is drawn at within a pixel, within a few seconds; else what it holds. */
+async function markedAt(sheet, box) {
   const deadline = Date.now() + 5_000
   for (;;) {
-    const marks = await marksOn(sheet)
+    const { scale, marks } = await marksOn(sheet)
+    const wanted = [box.left, box.top, box.width, box.height].map((at) => at * scale)
     if (marks.length === 1 && marks[0].every((at, index) => Math.abs(at - wanted[index]) <= 1)) return null
     if (Date.now() > deadline)
       return `page 1 holds ${String(marks.length)} marks, ${JSON.stringify(marks.map((each) => each.map(Math.round)))}, where one was wanted at ${JSON.stringify(wanted.map(Math.round))}`
@@ -145,7 +162,7 @@ export async function previewSelectChecks(gate, page, framework) {
     const point = { x: (box.left + box.width / 2) * scale, y: (box.top + box.height / 2) * scale }
     await pointInView(page, sheet, point.x, point.y)
     await sheet.click({ position: point })
-    check(`${framework}: a click on ${what} on the Preview's paper outlines it where the renderer under Node says it landed`, await markedAt(sheet, scale, box))
+    check(`${framework}: a click on ${what} on the Preview's paper outlines it where the renderer under Node says it landed`, await markedAt(sheet, box))
     check(`${framework}: and selects its outline row, ${label}`, await rowSelected(page, label))
   }
 
@@ -155,7 +172,7 @@ export async function previewSelectChecks(gate, page, framework) {
     const editor = editorOf(page)
     const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: said('pane.outline'), exact: true }))
     await tree.getByRole('treeitem', { name: labelOf(rows, title.subject), exact: true }).click()
-    const { sheet, scale } = await firstPage(page)
-    check(`${framework}: a row selected in the outline is outlined on the paper, where it landed`, await markedAt(sheet, scale, title.box))
+    const { sheet } = await firstPage(page)
+    check(`${framework}: a row selected in the outline is outlined on the paper, where it landed`, await markedAt(sheet, title.box))
   }
 }
