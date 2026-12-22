@@ -7,7 +7,7 @@
   bot's commits pass the CLA check and a stranger's beside them do not; no
   step a pull request starts needs a secret without skipping itself where
   there is none; the directories the configuration names hold the lockfile
-  and every Dockerfile; a release waits a week everywhere; a range that
+  and every Dockerfile; a release waits a week, and an image's Node a day; a range that
   admits a release is not raised; nothing is ignored whole; upstream and
   TypeScript are left where they are; and nothing a published package pins
   exactly comes in the weekly pull request. Each watched failing with the
@@ -38,8 +38,10 @@ before.**
 - **Ordinary updates come on Mondays,** of releases that have been out a
   week: the minor and patch ones in one pull request, Angular's together,
   the lint tools' together, ECharts and zrender together, and each other
-  major alone. For the packages, the GitHub Actions and the Node the
-  server's image runs.
+  major alone. For the packages and the GitHub Actions.
+- **The Node the server's image runs is offered every day,** a day after its
+  release: GitHub's security updates reach no image, and the critical flaw in
+  Node 26 of 17 December 2026 stood in this one for five days.
 - **What a published package pins exactly comes alone.** Behind each such
   pin stands a test or a review that must follow it
   ([0006](0006-dependencies-and-fonts-allow-public-source-and-licensed-production.md)):

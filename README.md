@@ -102,12 +102,12 @@ from six countries are in [What the starters print](./docs/starters.md).
 ## Try it
 
 The Studio is online at https://formancy.ai/report/, and runs from a clone
-with Node 22.13 or later and corepack:
+with Node 22.13 or later:
 
 ```bash
 git clone https://github.com/sharkysan/formancy.ai-report.git
 cd formancy.ai-report
-corepack enable pnpm
+npm install --global pnpm   # it runs the version package.json pins
 pnpm install
 pnpm demo
 ```
@@ -364,10 +364,12 @@ formancy alone
 
 ## Development
 
-Node 22.13 or later, which `pdfjs-dist` 6.4 needs, and pnpm through corepack.
+Node 22.13 or later, which `pdfjs-dist` 6.4 needs, and pnpm. CI runs Node
+26, as the server's image does, and the install gate Node 22
+([0107](./docs/decisions/0107-ci-and-the-release-run-the-images-node-26-and-the-install-gate-the-lowest-major-a-host-may-run.md)).
 
 ```bash
-corepack enable pnpm
+npm install --global pnpm   # it runs the version package.json pins; Node 25 and later ship no corepack
 pnpm install
 pnpm build
 pnpm test
@@ -428,8 +430,8 @@ and every run ends in a release report
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | Node, the workspace |  | `>=22.13.0` |
-| Node, CI | 22 |  |
-| pnpm | 12.4.2, through corepack | `pnpm@12.4.2`, the root's `packageManager` |
+| Node, CI | 26, 22 |  |
+| pnpm | 12.4.2, which CI installs with npm | `pnpm@12.4.2`, the root's `packageManager` |
 | Chromium | 156.0.8078.4, the chromium-headless-shell Playwright 1.64.1 pins (revision 1248) |  |
 | `typescript` | 6.0.3 | `~6.0.3` |
 | `vitest` | 5.0.4 | `^5.0.1` |

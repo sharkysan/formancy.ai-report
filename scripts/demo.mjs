@@ -214,7 +214,10 @@ export function stageDemo(builds, stage, page) {
   if (problems.length > 0) throw new Error(`the builds cannot be staged together:\n  ${problems.join('\n  ')}`)
   const headers = headersFile(headersFor(page))
   const into = join(stage, new URL(page).pathname)
-  for (const build of builds) cpSync(build, into, { recursive: true, force: false, errorOnExist: true })
+  // Two builds that hold one path were refused above. cpSync is not asked to
+  // refuse one as well: since Node 26 errorOnExist refuses a directory that is
+  // there too, and the second build goes into the first one's.
+  for (const build of builds) cpSync(build, into, { recursive: true })
   writeFileSync(join(stage, '_headers'), headers)
 }
 

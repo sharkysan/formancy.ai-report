@@ -56,12 +56,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # corepack reads the packageManager field, so CI runs the exact pnpm
-      # version the repo pins rather than whatever the runner image ships.
+      # The Node every job here runs but `install`: the major the server's
+      # image is (0107). It ships no corepack, so npm installs pnpm, at the
+      # exact version the repository pins rather than whatever the runner
+      # image has. pnpm's install script is let run, by name because npm 12
+      # runs none unasked: it puts the program where npm put a script, which
+      # Turborepo cannot start.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .github/node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       # CI only. A tag's run may restore a cache a main-branch run saved, and
       # a cache holds whatever code that job ran left in the store; a release
@@ -163,8 +167,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .github/node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       - name: Get pnpm store directory
         id: pnpm-store
@@ -251,8 +255,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .github/node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       - name: Get pnpm store directory
         id: pnpm-store
@@ -347,10 +351,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The lowest major a host may run, where every other job runs the
+      # image's: what a host installs is installed, typechecked and run here,
+      # so what 26 has and 22 has not fails here (0107). Cloudflare builds the
+      # demo on the same file.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       - name: Get pnpm store directory
         id: pnpm-store
@@ -433,8 +441,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .github/node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       - name: Get pnpm store directory
         id: pnpm-store
@@ -529,7 +537,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .github/node-version
 
       - run: node scripts/container.mjs
 
@@ -586,8 +594,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: corepack enable pnpm
+          node-version-file: .github/node-version
+      - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 
       - name: Get pnpm store directory
         id: pnpm-store

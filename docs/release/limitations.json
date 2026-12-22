@@ -424,7 +424,7 @@
       ]
     },
     "0018": {
-      "reviewed": "sha256:017cc0a43db29a26e8d152a0f116c39c18561c6a195f4aa61c6fba0c3d1affb0",
+      "reviewed": "sha256:ca7bc32729a65184bb44180a8d59398807584b8a012cfabb7f2b8356496acf9a",
       "limitations": [
         {
           "area": "release",
@@ -1965,7 +1965,7 @@
       ]
     },
     "0046": {
-      "reviewed": "sha256:87257c130bc160eaed53c4c0b26245372589a6bb77007b869caf37e4cf318c9c",
+      "reviewed": "sha256:75de2218b705e10e3beeaad57072ccfe3def7a2920e2d3e67f0cf1c01c04efb8",
       "limitations": [
         {
           "area": "server",
@@ -4782,7 +4782,7 @@
       ]
     },
     "0105": {
-      "reviewed": "sha256:aa1f4323bd6825e8098109f038724210c588534c9a84e10a806aaf71d7fe9766",
+      "reviewed": "sha256:3fe58550e2bc3cd64856ae7c30c1866b6b47630401e66e173fdd00d6fe1b1453",
       "none": "How this repository learns of its dependencies' advisories and updates: a published package changes only by what is merged, as before."
     },
     "0106": {
@@ -4797,6 +4797,16 @@
           "area": "builders",
           "says": "The builders list every field of the data in the contract's order, by the contract's labels in their own language: there is no search, and a field that holds an image once per row is listed and cannot be placed.",
           "heldBy": "packages/report-builder-core/src/data-fields.test.ts"
+        }
+      ]
+    },
+    "0107": {
+      "reviewed": "sha256:6a1251b0188e4467fc1cbd7187d9ea4551e8ff8491f05423c133fede31172ead",
+      "limitations": [
+        {
+          "area": "testing",
+          "says": "The packages' suites run on Node 26 alone. On Node 22, the lowest major a host may run, their packed code is typechecked and run by the install gate, which reaches what its consumers call and not every branch a suite does.",
+          "heldBy": "scripts/workflows.test.mjs"
         }
       ]
     }

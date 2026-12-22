@@ -17,8 +17,9 @@
     - The Workers Builds settings `.github/REPO-METADATA.md` records are
       the demo's Worker, and their build and deploy commands are
       `pnpm demo:deploy`'s two halves.
-    - `.node-version`, the Node that Workers Builds picks, is the one
-      every gate and the release run on.
+    - `.node-version`, the Node that Workers Builds picks, is the one the
+      install gate builds on
+      ([0107](0107-ci-and-the-release-run-the-images-node-26-and-the-install-gate-the-lowest-major-a-host-may-run.md)).
 
     Each was watched failing first. The configuration's refusals failed
     against a check that accepted everything.

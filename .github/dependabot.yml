@@ -6,7 +6,8 @@
 # not the schedule, not an `ignore` by `update-types`. What follows is the
 # other kind, VERSION updates: once a week, in few pull requests, and only of
 # releases that have been out a week, so that one taken back within days of
-# publishing never reaches a pull request here.
+# publishing never reaches a pull request here; but for the image's Node, every
+# day.
 #
 # Nothing is merged by it. Its pull requests pass the gates every other one
 # does, and are merged by a person or on a person's standing order.
@@ -105,15 +106,17 @@ updates:
 
   # The server's image, pinned to an exact Node at its digest (0046). A new
   # major is another runtime under every host's server, decided by hand.
+  # Every day and after a day, not a week: GitHub's security updates do not
+  # reach an image, so this is how a Node with a flaw is replaced. The day is
+  # for a release taken back at once.
   - package-ecosystem: docker
     directory: /packages/report-server
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: '06:00'
       timezone: Europe/Zurich
     cooldown:
-      default-days: 7
+      default-days: 1
     ignore:
       - dependency-name: node
         update-types:
