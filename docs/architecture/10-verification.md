@@ -1091,6 +1091,12 @@ that describe the repository rather than a package. Among them:
 | `architecture.test.mjs` | A section of these documents is missing; a workspace package or app has no row in [the building blocks](05-building-blocks.md), or its row names other dependencies than its manifest; a decision record is cited by no section; a relative link here does not reach a file or a heading GitHub would give it; or a path written here as code names nothing the checkout holds ([0026](../decisions/0026-the-architecture-is-documented-in-arc42s-sections-held-to-the-repository-by-a-guard.md)); the sketch of [the building blocks](05-building-blocks.md) and the README leaves out a workspace package or app, draws one hidden, faded, moved, off its canvas or by reference, dashes a box otherwise than its manifest is private, draws a package beside or below one it depends on, paints a colour that is not the installed room's of its name in any rule or attribute, names a box in no colour of text, or opens on no ground of its own, or the README or the building blocks stop showing it ([0079](../decisions/0079-every-starters-pdf-and-word-file-are-committed-as-samples-held-to-the-build-and-the-readme-draws-every-package-in-a-sketch.md)) |
 | `heading-anchors.test.mjs` | The one reading of GitHub's heading anchors, which this guard, the guide's and the product pages' link check share, gives one of its fixture headings another anchor than the one written beside it |
 
+What Dependabot is asked to open pull requests for, and that one of them can
+be green here, is held by `scripts/dependabot.test.mjs`
+([0105](../decisions/0105-dependabot-opens-the-pull-request-for-a-dependencys-advisory-and-merges-nothing.md)): the bot exempt from the CLA by its own address
+alone, no security fix ignored, and nothing a published package pins exactly
+in with the weekly updates.
+
 ## 10.4 The release gates
 
 [`gates.json`](../release/gates.json) names each of the delivery plan's

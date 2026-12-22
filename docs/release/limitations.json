@@ -4780,6 +4780,10 @@
           "heldBy": "packages/report-builder-angular/src/change.test.ts"
         }
       ]
+    },
+    "0105": {
+      "reviewed": "sha256:aa1f4323bd6825e8098109f038724210c588534c9a84e10a806aaf71d7fe9766",
+      "none": "How this repository learns of its dependencies' advisories and updates: a published package changes only by what is merged, as before."
     }
   }
 }
