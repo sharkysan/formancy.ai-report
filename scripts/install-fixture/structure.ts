@@ -9,7 +9,7 @@
  * The checks say what in the markup is wrong and never stop at the first, so
  * one run names every difference.
  */
-import { BUILDER_SCENARIOS, createReportEditor, editorText, HIDEABLE_PANELS, REPORT_PARTS } from '@formancy/report-builder-core'
+import { BUILDER_SCENARIOS, createReportEditor, editorText, HIDEABLE_PANELS, REPORT_PARTS, toolGroups } from '@formancy/report-builder-core'
 import type { EditorState, ImageStore, ReportEditor, ReportPart } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import { emptyReport } from '@formancy/report-spec'
@@ -237,8 +237,11 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
   expect(drawnNotes.length === notes.length && notes.every((note) => drawnNotes.includes(note)), `the fields' notes drawn are not ${notes.join(' | ')}`)
 
   // The toolbar: named, one tab stop rather than a keyboard walking every
-  // tool, the zoom as the state says it, and a button for each pane, which on a
-  // narrow screen is the only way to reach the others.
+  // tool, and the core's groups in it, each named and holding its own tools
+  // and no others (0103). A tool drawn as an icon has no text, and is named
+  // by its label or its title: with neither it is a button nobody can name.
+  // A server knows no window, so the switch says each pane that is not
+  // hidden is shown.
   const [toolbar] = withRole('toolbar')
   const tools = toolbar === undefined ? [] : elementsIn(toolbar).filter((element) => element.tag === 'button')
   expect(
@@ -246,14 +249,23 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     'there is not one toolbar, named by the catalogue',
   )
   expect(tools.filter((tool) => attribute(tool, 'tabindex') === '0').length === 1, 'the toolbar is not one tab stop')
+  const groups = toolGroups(state, false)
+  const drawnGroups = toolbar === undefined ? [] : parts('tool-group', toolbar)
+  expect(
+    drawnGroups.map((group) => `${String(attribute(group, 'role'))} ${String(nameOf(group))}`).join() === groups.map((group) => `group ${group.label}`).join(),
+    `the toolbar's groups are not ${groups.map((group) => group.label).join(', ')}`,
+  )
+  for (const [at, group] of groups.entries()) {
+    const drawnGroup = drawnGroups[at]
+    const said = (drawnGroup === undefined ? [] : elementsIn(drawnGroup).filter((element) => element.tag === 'button')).map((tool) => {
+      const name = nameOf(tool) ?? (spokenText(tool) === '' ? attribute(tool, 'title') : spokenText(tool))
+      return `${String(name)} ${String(attribute(tool, 'aria-pressed'))}`
+    })
+    const meant = group.tools.map((tool) => `${tool.label} ${tool.pressed === null ? 'undefined' : String(tool.pressed)}`)
+    expect(said.join() === meant.join(), `the ${group.label} group holds ${said.join(', ')}, not ${meant.join(', ')}`)
+  }
   const zoom = toolbar === undefined ? [] : parts('zoom', toolbar)
   expect(zoom.length === 1 && spokenText(zoom[0] as MarkupElement) === state.zoomLabel, `the zoom does not read ${state.zoomLabel}`)
-  for (const pane of [t('pane.outline'), t('pane.canvas'), t('pane.properties'), t('pane.problems')]) {
-    expect(
-      tools.some((tool) => spokenText(tool) === pane),
-      `the toolbar has no button named ${pane}`,
-    )
-  }
 
   // A Hide in each side pane the state shows, named after it as the toolbar
   // names the pane, which is how a person gives the design view the room.

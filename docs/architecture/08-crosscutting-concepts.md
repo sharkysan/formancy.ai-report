@@ -626,6 +626,13 @@ Chromium ([0012](../decisions/0012-the-builders-are-native-and-share-one-session
 [0013](../decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)).
 Automated checking is a floor, not a conformance claim.
 
+The toolbar is one tab stop through four named groups, and a tool with
+nothing to act on is `aria-disabled` and keeps the keyboard. A tool drawn as
+an icon is named by its title, and the views' switch says which panes are
+shown, by the window's own answer, so that a person in a window that shows
+one pane hears and sees which one
+([0103](../decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)).
+
 Of the PDF, nothing yet: no record decides how a generated PDF is read by
 assistive technology, and no test reads one so. An e-invoice's PDF/A is
 level b, which asks for no structure tree, since pdfmake builds none

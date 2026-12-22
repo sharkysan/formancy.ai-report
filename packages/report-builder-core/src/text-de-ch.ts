@@ -10,6 +10,9 @@ import { MODEL_DE_CH } from './text-model-de-ch.js'
 export const DE_CH: Catalogue = {
   'editor.label': 'Berichtseditor',
   'toolbar.label': 'Berichtswerkzeuge',
+  'toolbar.history': 'Verlauf',
+  'toolbar.selection': 'Auswahl',
+  'toolbar.views': 'Ansichten',
   'pane.outline': 'Gliederung',
   'pane.palette': 'Einfügen',
   'pane.canvas': 'Entwurfsansicht',

@@ -81,6 +81,8 @@ import { BUILDER_SCENARIOS, builderScenarios } from './scenarios.js'
 import { EDITOR_LOCALES, editorText } from './text.js'
 import type { EditorText } from './text.js'
 import { sessionOver } from './test-support.js'
+import { toolGroups } from './toolbar.js'
+import type { Tool } from './toolbar.js'
 
 function nodes(state: EditorState): OutlineNode[] {
   const all: OutlineNode[] = []
@@ -111,34 +113,28 @@ function propertyGroups(state: EditorState): PropertyGroup[] {
   return state.properties.rows.flatMap((row) => ('group' in row ? [row.group] : []))
 }
 
-/** Whether the group's button named `name` is pressed, as `aria-pressed` says: undefined for a button that is neither. */
+/** Whether the view's tool or the group's button named `name` is pressed, as `aria-pressed` says: undefined for a button that is neither. */
 function pressedOf(state: EditorState, name: string): boolean | undefined {
-  return propertyGroups(state)
-    .flatMap((group) => group.actions)
-    .find((action) => action.label === name)?.pressed
+  const view = tools(state).find((tool) => tool.label === name && tool.pressed !== null)
+  return (
+    view?.pressed ??
+    propertyGroups(state)
+      .flatMap((group) => group.actions)
+      .find((action) => action.label === name)?.pressed
+  )
 }
 
+/** The toolbar's tools: the groups a builder draws, in a window that shows its panes beside each other, as the scenarios' runners are. */
+const tools = (state: EditorState): readonly Tool[] => toolGroups(state, false).flatMap((group) => group.tools)
+
 /** The toolbar's buttons, by name, and what each dispatches. */
-function toolbar(t: EditorText, state: EditorState): Map<string, EditorAction | undefined> {
-  const selection = state.selection
-  return new Map<string, EditorAction | undefined>([
-    [t('action.undo'), { type: 'undo' }],
-    [t('action.redo'), { type: 'redo' }],
-    [t('action.moveUp'), { type: 'moveUp' }],
-    [t('action.moveDown'), { type: 'moveDown' }],
-    [t('action.indent'), { type: 'indent' }],
-    [t('action.outdent'), { type: 'outdent' }],
-    [t('action.moveTo'), selection === null || 'part' in selection ? undefined : { type: 'startDrag', subject: { id: selection.id }, via: 'keyboard' }],
-    [t('action.duplicate'), { type: 'duplicate' }],
-    [t('action.delete'), { type: 'delete' }],
-    [t('action.zoomOut'), { type: 'zoomOut' }],
-    [t('action.zoomIn'), { type: 'zoomIn' }],
-    [t('action.zoomReset'), { type: 'setZoom', zoom: 1 }],
-    [t('pane.outline'), { type: 'openPanel', panel: 'outline' }],
-    [t('pane.canvas'), { type: 'openPanel', panel: 'canvas' }],
-    [t('pane.properties'), { type: 'openPanel', panel: 'properties' }],
-    [t('pane.problems'), { type: 'openPanel', panel: 'diagnostics' }],
-  ])
+function toolbar(state: EditorState): Map<string, EditorAction | undefined> {
+  const sent = ({ use }: Tool): EditorAction | undefined => {
+    if ('action' in use) return use.action
+    if ('pane' in use) return { type: 'openPanel', panel: use.pane }
+    return use.place === null ? undefined : { type: 'startDrag', subject: use.place, via: 'keyboard' }
+  }
+  return new Map(tools(state).map((tool) => [tool.label, sent(tool)]))
 }
 
 /** A side pane's name, as its tool in the toolbar and its Hide say it. */
@@ -340,7 +336,7 @@ function changeText(part: ChangeState): string {
 
 /** Every button the state shows, by name, and what activating it dispatches. */
 function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | undefined> {
-  const found = toolbar(t, state)
+  const found = toolbar(state)
   for (const panel of HIDEABLE_PANELS) if (shown(state, panel)) found.set(t('action.hidePane', { pane: paneName(t, panel) }), { type: 'hidePanel', panel })
   const choosing = state.drag?.via === 'keyboard' ? state.drag : null
   if (choosing !== null) {

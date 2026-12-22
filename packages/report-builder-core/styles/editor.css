@@ -62,6 +62,54 @@
   [data-report-part='editor'][data-panel='diagnostics'] [data-pane]:not([data-pane='diagnostics']) {
     display: none;
   }
+
+  /* The bar in rows: the title with the room to be read, the tools under
+     it, and the switch, which is how a person gets from pane to pane here,
+     as wide as the bar. */
+  [data-report-part='editor'] > :not([data-pane]) > header {
+    flex-wrap: wrap;
+  }
+
+  [data-report-part='editor'] [data-report-part='title'] {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  [data-report-part='editor'] [data-report-part='toolbar'] {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+
+  /* An icon's own room taken back, so that each row's first one stands
+     under the title's first letter. */
+  [data-report-part='editor'] [data-report-part='tool-group'][data-tools]:not([data-tools='views']) {
+    margin-inline-start: -0.375rem;
+  }
+
+  [data-report-part='editor'] [data-report-part='tool-group'][data-tools='views'] {
+    flex: 1 0 100%;
+  }
+
+  [data-report-part='editor'] [data-tools='views'] > button {
+    padding: 0 0.25rem;
+  }
+}
+
+/* Where the four views do not fit across, they stand two by two rather
+   than one alone under three. */
+@media (max-width: 22.5rem) {
+  [data-report-part='editor'] [data-tools='views'] > button {
+    flex-basis: 40%;
+  }
+}
+
+/* Under a finger a tool is 36 pixels a side, a mouse's 28 being easy to
+   miss there. */
+@media (pointer: coarse) {
+  [data-report-part='editor'] [data-report-part='tool-group'] > button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
 }
 
 /* The report's name, in the bar above the panes: the document named in the
@@ -105,11 +153,86 @@
   outline-offset: 1px;
 }
 
+/* The tools in four groups (0103): the history and the selection's tools
+   beside the title, the zoom and the views at the bar's far end. The room
+   between two groups, eight times the room between two tools, is what
+   parts them, so no group but the switch draws a box. A bar too narrow for
+   them all wraps between groups before it wraps inside one. */
 [data-report-part='toolbar'] {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  min-width: 0;
+  margin-inline-start: 0.25rem;
+}
+
+[data-report-part='tool-group'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.125rem;
+}
+
+[data-report-part='tool-group'][data-tools='zoom'] {
+  margin-inline-start: auto;
+}
+
+/* A tool is its icon or its name, with no box of its own: a pill round each
+   made every one of them of one weight, and none of them easier to find. */
+[data-report-part='tool-group'] > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0 0.375rem;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+
+[data-report-part='tool-group'] > button:not([aria-disabled='true']):hover {
+  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+}
+
+[data-report-part='tool-icon'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The views are one switch: a frame round the four, each on while its pane
+   is shown, tinted in the colour of what a person acts on, and muted while
+   it is not. */
+[data-report-part='tool-group'][data-tools='views'] {
+  padding: 0.125rem;
+  border: 1px solid var(--wb-rule);
+  border-radius: 3px;
+}
+
+[data-tools='views'] > button {
+  flex: 1 0 auto;
+  min-height: 1.5rem;
+  padding: 0 0.625rem;
+}
+
+[data-tools='views'] > button[aria-pressed='false'] {
+  color: var(--wb-muted);
+}
+
+[data-tools='views'] > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--wb-signal) 20%, transparent);
+}
+
+/* A reader's own colours leave no tint, and the views shown are underlined
+   instead. */
+@media (forced-colors: active) {
+  [data-tools='views'] > button[aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 
 /* A tool, a palette entry, an image's Remove, a group's button or a
@@ -138,7 +261,7 @@
 }
 
 [data-report-part='zoom'] {
-  min-width: 3.5rem;
+  min-width: 3rem;
   font: 0.75rem/1 var(--wb-mono);
   text-align: center;
   color: var(--wb-ink);

@@ -20,7 +20,7 @@ const button = (name: string): HTMLElement => screen.getByRole('button', { name 
 const status = (): HTMLElement => screen.getByRole('status', { name: '' })
 
 describe('the toolbar', () => {
-  // Fifteen tools as fifteen tab stops would stand between a keyboard and
+  // Every tool a tab stop of its own would stand between a keyboard and
   // the outline every time; the ARIA toolbar is one stop, walked with the
   // arrows, wrapping at the ends.
   test('is one tab stop, walked with the arrow keys', async () => {

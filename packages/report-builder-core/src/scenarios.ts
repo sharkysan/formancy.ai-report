@@ -276,15 +276,23 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     // A side pane hidden for the room goes from the page and from what a
     // screen reader finds; the keyboard lands in the design view that took
     // its room, the live region says how to bring it back, and the
-    // toolbar's tool does.
+    // toolbar's tool does, saying while it is gone that it is off (0103).
     scenario('hide the outline for the design view, and show it again from the toolbar', [
+      { expect: 'present', ...button(t('pane.outline')), pressed: true },
       { do: 'click', ...button(t('action.hidePane', { pane: t('pane.outline') })) },
       { expect: 'absent', ...outline },
+      { expect: 'present', ...button(t('pane.outline')), pressed: false },
       { expect: 'focused', role: 'region', name: t('canvas.label') },
       { expect: 'text', ...said, text: t('status.paneHidden', { pane: t('pane.outline') }) },
       { do: 'click', ...button(t('pane.outline')) },
       { expect: 'present', ...outline },
+      { expect: 'present', ...button(t('pane.outline')), pressed: true },
       { expect: 'present', ...button(t('action.hidePane', { pane: t('pane.outline') })) },
+      // On, it is pressed again by someone looking for the outline: a press
+      // that hid it would take away what they asked for (0019).
+      { do: 'click', ...button(t('pane.outline')) },
+      { expect: 'present', ...outline },
+      { expect: 'present', ...button(t('pane.outline')), pressed: true },
     ]),
     // The third column holds two panes: each hides alone, and the column
     // goes with the second, as nothing is left in it.

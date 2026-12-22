@@ -13,6 +13,9 @@ const NB = ' '
 export const FR_CH: Catalogue = {
   'editor.label': 'Éditeur de rapport',
   'toolbar.label': 'Outils du rapport',
+  'toolbar.history': 'Historique',
+  'toolbar.selection': 'Sélection',
+  'toolbar.views': 'Vues',
   'pane.outline': 'Structure',
   'pane.palette': 'Insérer',
   'pane.canvas': 'Vue de conception',

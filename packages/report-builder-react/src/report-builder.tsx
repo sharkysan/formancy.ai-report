@@ -43,7 +43,6 @@ import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { actionForKey, editorText } from '@formancy/report-builder-core'
 import type {
-  ComponentSelection,
   DiagnosticEntry,
   DragSubject,
   DropTarget,
@@ -346,11 +345,6 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     openPlaces({ kind }, from)
   }
 
-  function placeSelection(from: HTMLElement): void {
-    // The toolbar offers this only while `can.moveTo`, which holds only for a selected component.
-    openPlaces({ id: (state.selection as ComponentSelection).id }, from)
-  }
-
   function choose(subject: DragSubject, target: DropTarget): void {
     act(
       'kind' in subject ? { type: 'insert', kind: subject.kind, target: target.location } : { type: 'move', id: subject.id, target: target.location },
@@ -428,7 +422,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
               ))}
             </select>
           ) : null}
-          <Toolbar state={state} t={t} act={act} placeSelection={placeSelection} showPane={(pane) => act({ type: 'openPanel', panel: pane }, pane)} />
+          <Toolbar state={state} t={t} act={act} choosePlace={openPlaces} showPane={(pane) => act({ type: 'openPanel', panel: pane }, pane)} />
         </header>
       </div>
 

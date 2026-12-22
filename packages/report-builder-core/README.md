@@ -982,13 +982,32 @@ so the choices are made here.
 - **A toolbar:** `role="toolbar"` named `toolbar.label`, one tab stop, the
   arrow keys, Home and End moving between its buttons the way the page
   reads (→ is the previous tool under `dir="rtl"`); an arrow held with
-  Ctrl, Alt or Cmd is left to the browser. It holds buttons named Undo,
-  Redo, Move up, Move down, Indent, Outdent, Move to…, Duplicate, Delete,
-  Zoom out, Zoom in and Actual size, with an `<output>` named Zoom showing
-  `zoomLabel` (`aria-live="off"`, because the live region says it), and
-  four buttons named after the panes -- Outline, Design view, Properties,
-  Problems -- each dispatching `openPanel` and taking focus into its pane,
-  which shows it again if it was hidden.
+  Ctrl, Alt or Cmd is left to the browser. It holds the groups
+  `toolGroups(state, onePane)` gives, in their order
+  ([0103](../../docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)),
+  each a `group` named by its `label` (`aria-label`), with
+  `data-report-part="tool-group"` and its key as `data-tools`: History, of
+  Undo and Redo; Selection, of Move up, Move down, Outdent, Indent, Move
+  to…, Duplicate and Delete; Zoom, of Zoom out, Zoom in and Actual size,
+  with an `<output>` named Zoom after the first, showing the group's
+  `readout` (`aria-live="off"`, because the live region says it); and
+  Views, a switch of four buttons named after the panes -- Outline, Design
+  view, Properties, Problems -- each dispatching `openPanel` and taking
+  focus into its pane, which shows it again if it was hidden. A builder
+  draws each tool from what the group says of it and decides none of it:
+  a button whose content is its `label`, or, where it has an `icon`, that
+  path in a 16 by 16 `<svg>` hidden from the tree
+  (`data-report-part="tool-icon"`); its `title`, which names an icon, and
+  its `ariaLabel`, there only where the title says more than the name, as
+  Undo's does once there is an edit to undo; and its `use`, an action to
+  dispatch, a subject to open the place chooser for, or a pane.
+  Each view's button has `aria-pressed`, "true" while its pane is shown and
+  never a promise that pressing it again hides it, which a pane's own Hide
+  does. Which panes are shown depends on whether `report-builder.css`
+  draws one at a time, so a builder asks its window `ONE_PANE`, the
+  stylesheet's own query, hands the answer to `toolGroups`, follows it as
+  it changes, and lets go of it when it is gone; on a server the answer is
+  no.
   A tool with nowhere to go (`can`, `history`) is `aria-disabled`, stays
   focusable, and is still sent, so the live region says why; Move to… with
   nothing but a table's column selected opens nothing.
@@ -1263,8 +1282,8 @@ capitals, so a group named after its label was "BODY" in Chromium where the
 other builder's was "Body". Where the same words are drawn inside what
 they name, as a region's label is in its group, they are hidden from the
 tree, which would read them a second time. A control named by its own text
--- a button, a row, an option -- and a field named by its `<label>` are
-named as HTML names them.
+-- a button, a row, an option -- a tool drawn as an icon, named by its
+`title`, and a field named by its `<label>` are named as HTML names them.
 
 Every piece carries a `data-report-part` from `REPORT_PARTS`, and its
 states use `REPORT_ATTRIBUTES`; a badge's colour is the row's or box's

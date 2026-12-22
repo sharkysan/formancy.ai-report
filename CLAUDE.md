@@ -851,6 +851,14 @@ An image a person adds runs through report-spec's `sniffImage`,
 `addAsset`, and builder-core's `addImage`, into the host's `ImageStore`,
 keyed by digest, before the report declares it
 ([0033](docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)).
+The toolbar is builder-core's `toolGroups`, in `toolbar.ts`, which each
+builder draws: four named groups, the history, the selection's tools, the
+zoom and the views, every tool but Move to… and the views an icon named by
+its title, the selection's tools dimmed together and never coming or
+going, and the views a switch pressed while their panes are shown, by the
+window's answer to `ONE_PANE`, which `css.test.ts` holds to the
+stylesheet's query, a press showing a pane and never hiding one
+([0103](docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
 `formancy-report-mcp`, an agent's client launches over stdio:
