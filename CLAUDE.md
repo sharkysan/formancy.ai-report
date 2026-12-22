@@ -860,6 +860,13 @@ window's answer to `ONE_PANE`, which `css.test.ts` holds to the
 stylesheet's query, a press showing a pane and never hiding one, the
 problems' view counting them, their list as high as what it holds
 ([0103](docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)).
+The data the report reads is a pane beside the outline: `data-fields.ts` lists
+its fields by dataset, and one placed, by a drag or the place chooser, is
+builder-core's to make -- a text that prints it, an image, a column at a
+place between two (`columnTargets`), or a table where the report has none,
+in the format a generated report gives it (`printedField`) and a width
+chosen from what the starters print
+([0106](docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
 `formancy-report-mcp`, an agent's client launches over stdio:

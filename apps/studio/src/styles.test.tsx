@@ -308,7 +308,9 @@ describe("the Studio's stylesheets", () => {
     for (const [, condition = '', written = ''] of grids) {
       const hidden = [...condition.matchAll(/'([a-z]+)'/g)].map((match) => match[1])
       const kept = columns.filter(
-        (_, at) => !(at === 0 && hidden.includes('outline')) && !(at === 2 && hidden.includes('properties') && hidden.includes('diagnostics')),
+        (_, at) =>
+          !(at === 0 && hidden.includes('outline') && hidden.includes('data')) &&
+          !(at === 2 && hidden.includes('properties') && hidden.includes('diagnostics')),
       )
       expect(written.trim(), hidden.join(' ')).toBe(kept.join(' '))
     }

@@ -38,6 +38,7 @@
 import { ChangeDetectionStrategy, Component, computed, contentChild, inject } from '@angular/core'
 import type { HideablePanel } from '@formancy/report-builder-core'
 import { ReportCanvas } from './canvas'
+import { ReportData } from './data'
 import { ReportHostOutlet, ReportHostView } from './host-view'
 import { ReportOutline } from './outline'
 import { ReportPalette } from './palette'
@@ -56,6 +57,7 @@ import { ReportTranslation, ReportTranslationAnswer } from './translation'
   hostDirectives: [{ directive: ReportEditorRoot, inputs: ['reportEditor: editor'] }],
   imports: [
     ReportCanvas,
+    ReportData,
     ReportChange,
     ReportChangeAnswer,
     ReportHostOutlet,
@@ -83,19 +85,30 @@ import { ReportTranslation, ReportTranslationAnswer } from './translation'
         <div reportToolbar></div>
       </header>
     </div>
-    @if (shows('outline')) {
-      <section class="wb-pane" data-pane="outline">
-        <header>
-          <span>{{ t()('pane.outline') }}</span>
-          <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.outline') })" (click)="root.hidePane('outline')">{{ t()('action.hide') }}</button>
-        </header>
-        <div class="wb-body">
-          <div reportPalette></div>
-          <div reportOutline></div>
-          @if (empty()) {
-            <p data-report-part="outline-empty" [id]="root.outlineEmpty">{{ t()('outline.empty') }}</p>
-          }
-        </div>
+    @if (shows('outline') || shows('data')) {
+      <section class="wb-pane" [attr.data-pane]="state().panel === 'data' || !shows('outline') ? 'data' : 'outline'">
+        @if (shows('outline')) {
+          <header data-pane="outline">
+            <span>{{ t()('pane.outline') }}</span>
+            <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.outline') })" (click)="root.hidePane('outline')">{{ t()('action.hide') }}</button>
+          </header>
+          <div class="wb-body" data-pane="outline">
+            <div reportPalette></div>
+            <div reportOutline></div>
+            @if (empty()) {
+              <p data-report-part="outline-empty" [id]="root.outlineEmpty">{{ t()('outline.empty') }}</p>
+            }
+          </div>
+        }
+        @if (shows('data')) {
+          <header data-pane="data">
+            <span>{{ t()('pane.data') }}</span>
+            <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.data') })" (click)="root.hidePane('data')">{{ t()('action.hide') }}</button>
+          </header>
+          <div class="wb-body" data-pane="data">
+            <div reportData></div>
+          </div>
+        }
         <div reportPlaces></div>
       </section>
     }

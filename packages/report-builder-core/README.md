@@ -414,9 +414,15 @@ const editor = createReportEditor(opening.session, {
   for, and null otherwise (*A problem's fix*, below).
 - **`history`**: whether undo and redo can run, and what they would take
   back.
+- **`data`**: the fields of the data the report reads
+  ([0106](../../docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)), a group a dataset -- "Once per report", "Once per
+  row" -- each field with its label, what it holds in the editor's words,
+  and why no place takes it where none does; `empty` says there are none.
 - **`drag`** and **`dropTargets`**: while something is being placed, the
   places it may go. These are report-core's `validLocations`, each named
-  ("Body, after Introduction") and drawn on the canvas. A move leaves out
+  ("Body, after Introduction") and drawn on the canvas; for a field read
+  once per row in a report with a table, the places between its columns,
+  each drawn upright on the edge between two. A move leaves out
   where the component already stands. Where two places would be drawn on
   one line -- the end of a container's list and the place just after the
   container -- the deeper one is drawn a line further into its container,
@@ -478,7 +484,8 @@ session's do.
 | `setProperty(key, value)` | Writes one field through a typed report-core command. A refused value keeps what was typed, and shows the reason on that field. |
 | `undo`, `redo` | Through the session. |
 | `setZoom`, `zoomIn`, `zoomOut` | Clamped to `MIN_ZOOM` to `MAX_ZOOM`; the two steps go through `ZOOM_STEPS`. Refused (`unavailable`), and said why, while a host's view stands in the design view's place: the zoom is the design view's, and would change nothing anybody sees. |
-| `startDrag`, `updateDrag`, `drop`, `cancelDrag` | Pointer drag as a state machine. `targetNear` and `targetBeside` turn a pointer position or an outline row into a target. |
+| `startDrag`, `updateDrag`, `drop`, `cancelDrag` | Pointer drag as a state machine, of a kind, an id, or a field of the data, `{ dataset, field }` ([0106](../../docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)). `targetNear` and `targetBeside` turn a pointer position or an outline row, by its `key`, into a target. |
+| `placeAt(index)` | Drops at that place of `dropTargets` at once: a place chosen from the list a keyboard's drag offers. |
 | `openPanel` | The pane a narrow layout shows, and a hidden pane shown again. The design view's takes its place back from a host's view shown there; one beside the builder stays shown. |
 | `hidePanel` | Hides the outline, the properties or the problems, and says how to show it again; refused for the design view. A narrow layout's pane, hidden, gives way to the middle pane, whatever stands in it. |
 | `showHostView` | Shows the host's view. In the middle it takes the design view's place and becomes the pane a narrow layout shows, and the live region says how to bring the design view back whenever that changes what is in front of the person: as the view comes, and as one shown already comes back from another pane a narrow layout showed. Asked of a view that is the pane shown already, nothing changes and nothing is said. Beside, nothing else changes. Refused (`unavailable`) for an editor made without one. |
@@ -531,8 +538,8 @@ gives the keys:
   Ctrl+Z on the Preview's own control undoes nothing of the report.
 
 To choose a place by keyboard, the builder starts a drag with
-`via: 'keyboard'` and lists `dropTargets` as buttons. Choosing one is an
-`insert` or a `move`.
+`via: 'keyboard'` and lists `dropTargets` as buttons. Choosing one is a
+`placeAt`.
 
 ## Images a person adds
 
@@ -940,13 +947,15 @@ so the choices are made here.
   - a bar holding the report's title (`data-report-part="title"`), the
     switch between its languages while it declares more than one, and the
     toolbar;
-  - the outline pane (`data-pane="outline"`): the palette, then the tree,
-    with the place chooser floating over them;
+  - the first column, whose `data-pane` is `data` while that is the panel
+    and `outline` otherwise: the outline half, the palette and then the
+    tree, and the data half, with the place chooser floating over them;
   - the design view's pane (`data-pane="canvas"`, also `wb-canvas`), or,
     while the state's `view` is `'host'`, the host's view in its place;
   - the third column, whose `data-pane` is `diagnostics` while that is the
     panel and `properties` otherwise; its properties half and its problems
-    half each carry their own `data-pane`;
+    half each carry their own `data-pane`, as the first column's outline
+    half and data half do;
   - a bar holding the live region.
 
   Each pane has the workbench's `wb-pane` class, and so do the bars, which
@@ -954,10 +963,12 @@ so the choices are made here.
   across the columns, so on a narrow screen neither bar is hidden. A pane
   in `hidden` is not drawn at all; the third column is not drawn when both
   its halves are hidden, and says it is `diagnostics` when only its
-  properties are.
+  properties are; the first is not drawn when the outline and the data both
+  are, and says it is `data` when only the outline is.
 - **A Hide in each side pane's header:** a button with the text
   `action.hide`, named `action.hidePane` with the pane's name (Hide
-  Outline, Hide Properties, Hide Problems, as the toolbar names the panes),
+  Outline, Hide Data, Hide Properties, Hide Problems, as the toolbar names
+  the panes),
   with `data-report-part="hide-pane"`. It dispatches `hidePanel` and puts
   focus on the design view, or the host's view standing in its place, which
   took the pane's room; the toolbar's button for the pane shows it again.
@@ -994,8 +1005,8 @@ so the choices are made here.
   to…, Duplicate and Delete; Zoom, of Zoom out, Zoom in and Actual size,
   with an `<output>` named Zoom after the first, showing the group's
   `readout` (`aria-live="off"`, because the live region says it); and
-  Views, a switch of four buttons named after the panes -- Outline, Design
-  view, Properties, Problems -- each dispatching `openPanel` and taking
+  Views, a switch of a button a pane, named after it -- Outline, Data,
+  Design view, Properties, Problems -- each dispatching `openPanel` and taking
   focus into its pane, which shows it again if it was hidden. A tool with
   a `count`, the problems' while there are any ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)),
   shows its `text` after its name in a `span` hidden from the tree
@@ -1017,6 +1028,17 @@ so the choices are made here.
   A tool with nowhere to go (`can`, `history`) is `aria-disabled`, stays
   focusable, and is still sent, so the live region says why; Move to… with
   nothing but a table's column selected opens nothing.
+- **The data** ([0106](../../docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)): in its pane, an element with
+  `data-report-part="data"` holding a `group` a dataset, named by its
+  `label` (`aria-label`) with `data-report-part="data-group"`, the label
+  drawn in a `span` hidden from the tree, and a button a field, with
+  `data-report-part="data-field"` and its `key` as `data-field`, saying its
+  `label` and, in a `span`, its `type`; or a paragraph saying `empty`. A
+  field with an `unavailable` sentence is `aria-disabled`, described by it,
+  and still pressed through. Activating one starts a keyboard drag of it,
+  as a palette's entry does, and a pointer drags it. The place chooser
+  shows the outline, which it floats over; Cancel shows the data again and
+  puts the keyboard back on the field.
 - **The palette:** a group named `pane.palette`, with one button per entry
   named by its label. An entry with no component is `aria-disabled` and
   described by its `unavailable` sentence. Activating one starts a keyboard

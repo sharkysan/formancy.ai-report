@@ -36,7 +36,7 @@ async function rowsOf(answer: readonly unknown[], report: ReportDefinition = ric
 function chooserPlaces(subject: DragSubject): readonly { readonly location: Location; readonly label: string }[] {
   const editor: ReportEditor = createReportEditor(sessionOver(richReport()))
   expect(editor.dispatch({ type: 'startDrag', subject, via: 'keyboard' })).toEqual({ ok: true })
-  return editor.state().dropTargets.map(({ location, label }) => ({ location, label }))
+  return editor.state().dropTargets.flatMap(({ location, label }) => ('region' in location ? [{ location, label }] : []))
 }
 
 /** The rich report, page 1 printing a header of its own that holds a logo and an address. */

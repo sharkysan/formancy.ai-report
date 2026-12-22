@@ -28,7 +28,10 @@ export interface HostViewOptions {
 }
 
 /** Each pane that can be hidden, by the message that names it: the diagnostics are the problems. */
-const PANE_NAMES = { outline: 'pane.outline', properties: 'pane.properties', diagnostics: 'pane.problems' } as const satisfies Record<HideablePanel, string>
+const PANE_NAMES = { outline: 'pane.outline', data: 'pane.data', properties: 'pane.properties', diagnostics: 'pane.problems' } as const satisfies Record<
+  HideablePanel,
+  string
+>
 
 /**
  * The host's view as the editor keeps it: a copy of the option, never the

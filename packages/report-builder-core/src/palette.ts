@@ -13,7 +13,18 @@
  */
 import { nextComponentId } from '@formancy/report-core'
 import { CHART_CATEGORY_TYPES, COMPONENT_KINDS, MAX_SIGNING_PLACES, mmToPt, printableArea, squareRoom, walkComponents } from '@formancy/report-spec'
-import type { Alignment, Component, ComponentKind, FieldType, ImageSource, ReportDefinition } from '@formancy/report-spec'
+import type {
+  Alignment,
+  Component,
+  ComponentKind,
+  DatasetRole,
+  FieldContract,
+  FieldInline,
+  FieldType,
+  ImageSource,
+  ReportDefinition,
+  TextComponent,
+} from '@formancy/report-spec'
 import { freshSeries } from './chart-lists.js'
 import { kindLabel } from './labels.js'
 import type { PaletteEntry } from './model.js'
@@ -59,7 +70,7 @@ const RULE = 0.5
 const GAP = 12
 
 /** What a column of a new table aligns to, by the type of the field it shows: numbers to the right. */
-const ALIGN: { readonly [T in FieldType]: Alignment } = {
+export const ALIGN: { readonly [T in FieldType]: Alignment } = {
   string: 'left',
   integer: 'right',
   decimal: 'right',
@@ -96,6 +107,50 @@ function imageSource(report: ReportDefinition): ImageSource | undefined {
   return field === undefined ? undefined : { kind: 'field', field: { dataset: 'header', field: field.id } }
 }
 
+/** A new image's body, drawing `source`, its box as large as the printable area has room for. */
+function imageBody(report: ReportDefinition, source: ImageSource) {
+  const room = printableArea(report.page)
+  return { source, width: Math.min(BOX.image.width, room.width), height: Math.min(BOX.image.height, room.height), fit: 'contain' } as const
+}
+
+/**
+ * What prints a field's value where a person puts it, as a report generated
+ * from a form prints one (0045): a date or an instant in the report's own
+ * language, a number that declares its places to them, and anything else as
+ * it is. Without a format a date prints as the data writes it, 2026-12-22.
+ */
+export function printedField(dataset: DatasetRole, field: FieldContract): FieldInline {
+  const read = { kind: 'field', field: { dataset, field: field.id } } as const
+  if (field.type === 'date' || field.type === 'datetime' || field.type === 'instant') return { ...read, format: { kind: 'date', style: 'medium' } }
+  if (field.type === 'decimal' && field.scale !== undefined) return { ...read, format: { kind: 'number', scale: field.scale, grouping: true } }
+  return read
+}
+
+/** A new table's body: one column, of `field`, and what it prints with no rows. */
+function tableBody(field: FieldContract, words: EditorText) {
+  const column = {
+    id: 'column-1',
+    header: field.label,
+    width: 'fill',
+    align: ALIGN[field.type],
+    value: printedField('detail', field),
+  } as const
+  return { dataset: 'detail', columns: [column], emptyText: words('default.emptyText'), repeatHeader: true } as const
+}
+
+/** A new text that holds `content`, a new image that draws `source`, a new table of one column of `field`: a field of the data placed on the page (0106). */
+export function textOf(report: ReportDefinition, content: TextComponent['content']): Component {
+  return { id: nextComponentId(report, 'text'), kind: 'text', content }
+}
+
+export function imageOf(report: ReportDefinition, source: ImageSource): Component {
+  return { id: nextComponentId(report, 'image'), kind: 'image', ...imageBody(report, source) }
+}
+
+export function tableOf(report: ReportDefinition, field: FieldContract): Component {
+  return { id: nextComponentId(report, 'table'), kind: 'table', ...tableBody(field, editorText(contentLocale(report.locale))) }
+}
+
 /**
  * What each kind starts with, its words in `words`; `stored` says whether
  * the host keeps images a person adds, which is how an image with nothing
@@ -107,8 +162,7 @@ const DEFAULTS: { readonly [K in ComponentKind]: (report: ReportDefinition, word
   image: (report, _words, stored) => {
     const source = imageSource(report)
     if (source === undefined) return stored ? 'palette.addImageFirst' : 'palette.needsImage'
-    const room = printableArea(report.page)
-    return { source, width: Math.min(BOX.image.width, room.width), height: Math.min(BOX.image.height, room.height), fit: 'contain' }
+    return imageBody(report, source)
   },
   qrCode: (report, words) => ({
     content: [{ kind: 'text', text: words('default.qrCode') }],
@@ -140,15 +194,7 @@ const DEFAULTS: { readonly [K in ComponentKind]: (report: ReportDefinition, word
   section: () => ({ components: [] }),
   table: (report, words) => {
     const field = report.datasets.detail?.fields.find((candidate) => candidate.type !== 'image')
-    if (field === undefined) return 'palette.needsDetail'
-    const column = {
-      id: 'column-1',
-      header: field.label,
-      width: 'fill',
-      align: ALIGN[field.type],
-      value: { kind: 'field', field: { dataset: 'detail', field: field.id } },
-    }
-    return { dataset: 'detail', columns: [column], emptyText: words('default.emptyText'), repeatHeader: true }
+    return field === undefined ? 'palette.needsDetail' : tableBody(field, words)
   },
   /*
    * A bar chart of the detail rows, by the first field that can name a

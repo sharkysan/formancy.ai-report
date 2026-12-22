@@ -11,7 +11,10 @@
 // the e-invoice's e-invoice edited
 // (gate-e-invoice.mjs), the invoice given a language
 // (gate-languages.mjs), the sales report's bar chart made a line and a
-// chart inserted into the order confirmation (gate-chart.mjs), and the flat
+// chart inserted into the order confirmation (gate-chart.mjs), a field of
+// the order confirmation's data put on the page and one into its table
+// (gate-data.mjs),
+// and the flat
 // handover's date place edited and a signing place inserted into the order
 // confirmation, each held on the final PDF (gate-signing-place.mjs). Each
 // is undone, so the journey goes on where the starters left off.
@@ -24,6 +27,7 @@
 // each of its ends to, and which of the chooser's places has the keyboard.
 
 import { chartChecks } from './gate-chart.mjs'
+import { dataChecks } from './gate-data.mjs'
 import { eInvoiceChecks } from './gate-e-invoice.mjs'
 import { imageChecks } from './gate-images.mjs'
 import { languageChecks } from './gate-languages.mjs'
@@ -210,5 +214,6 @@ export async function interactions(gate, page, framework) {
   await eInvoiceChecks(gate, page, framework)
   await languageChecks(gate, page, framework)
   await chartChecks(gate, page, framework)
+  await dataChecks(gate, page, framework)
   await signingPlaceChecks(gate, page, framework)
 }

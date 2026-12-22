@@ -40,7 +40,7 @@ afterEach(() => {
  * The scenario report with what the rarer hooks need: a condition on a
  * parameter nobody declared (a diagnostic, and its badge), a rectangle
  * wider than the column it stands in (an overflow), and a payment part (its
- * band), the one a scenario's report has.
+ * band), the one a scenario's report has, and a field of its data.
  */
 function everythingReport(): ReportDefinition {
   const report = scenarioReport()
@@ -50,6 +50,7 @@ function everythingReport(): ReportDefinition {
   return {
     ...report,
     paymentPart,
+    datasets: { header: { id: 'visit', fields: [{ id: 'site', type: 'string', label: 'Site', nullable: false }] } },
     regions: {
       ...report.regions,
       body: [

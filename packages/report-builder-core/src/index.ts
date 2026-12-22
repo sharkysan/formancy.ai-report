@@ -76,3 +76,5 @@ export { CHANGE_REPORT_ID } from './scenario-change.js'
 export { FIX_REPORT_ID } from './scenario-fix.js'
 export { scenarioModel, STAGE_REPORT_ID } from './scenario-translation.js'
 export type { ScenarioScript } from './scenario-translation.js'
+// The fields of the data a report reads, for a person to place (0106).
+export type { ColumnPlace, DataField, DataFieldGroup, DataFieldsState, FieldSubject } from './model-data.js'

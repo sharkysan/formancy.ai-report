@@ -1,0 +1,70 @@
+/*
+ * The data the report reads (0106): its fields by the dataset that gives
+ * them, under the outline in the first column. It changes when the list of
+ * fields does. Imported by ../report-builder.css, whose header says what
+ * holds it.
+ */
+
+/* Under the outline the fields take the room they need, and no more than a
+   third of the column, which the outline needs more of. With the outline
+   hidden the column is theirs. */
+[data-pane='outline'] ~ .wb-body[data-pane='data'] {
+  flex: 0 1 auto;
+  max-height: 33%;
+}
+
+.wb-body[data-pane='outline'] {
+  min-height: 9rem;
+}
+
+[data-report-part='data'] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+[data-report-part='data-group'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+[data-report-part='data-group'] > span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wb-muted);
+}
+
+/* A field is a line of a list and not a button's box: its label, and what it
+   holds at the line's end, quieter. */
+[data-report-part='data-group'] > [data-report-part='data-field'] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  padding: 0.125rem 0.375rem;
+  border-color: transparent;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+[data-report-part='data-field'] > span {
+  flex: none;
+  font-size: 0.6875rem;
+  color: var(--wb-muted);
+}
+
+[data-report-part='data-field']:hover {
+  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+}
+
+[data-report-part='data'] > p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--wb-muted);
+}

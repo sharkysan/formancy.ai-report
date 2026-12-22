@@ -39,7 +39,7 @@ import { ReportEditorRoot } from './root'
         <p class="wb-problem" [id]="nowhere">{{ drag.nowhere }}</p>
       }
       @for (target of state().dropTargets; track target.index) {
-        <button type="button" data-report-part="place" (focus)="show(target)" (click)="root.place(drag.subject, target)">{{ target.label }}</button>
+        <button type="button" data-report-part="place" (focus)="show(target)" (click)="root.place(target)">{{ target.label }}</button>
       }
       <button type="button" (click)="root.cancelPlacing()">{{ t()('places.cancel') }}</button>
     }

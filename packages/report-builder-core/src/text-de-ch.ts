@@ -5,6 +5,7 @@
 import type { Catalogue } from './text-en.js'
 import { CHANGE_DE_CH } from './text-change-de-ch.js'
 import { CHART_DE_CH } from './text-chart-de-ch.js'
+import { DATA_DE_CH } from './text-data-de-ch.js'
 import { MODEL_DE_CH } from './text-model-de-ch.js'
 
 export const DE_CH: Catalogue = {
@@ -464,6 +465,7 @@ export const DE_CH: Catalogue = {
     'Einen Teil von {name} stellen Sie in der eigenen Sprache des Berichts tief oder hoch: Wechseln Sie zu ihr, oder wählen Sie nichts aus, um {name} ganz zu setzen.',
   'status.notOptionalRun': '{name} gehört zum Text: Er wird in seinem Feld bearbeitet, nie hinzugefügt oder entfernt.',
   ...CHART_DE_CH,
+  ...DATA_DE_CH,
   ...MODEL_DE_CH,
   ...CHANGE_DE_CH,
 }

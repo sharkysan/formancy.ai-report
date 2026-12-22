@@ -62,6 +62,7 @@ function keepsItsKeys(element: Element): boolean {
  */
 const PANE_FOCUS: Readonly<Record<EditorPanel, readonly string[]>> = {
   outline: ['[role="treeitem"][aria-selected="true"]', '[role="treeitem"][tabindex="0"]', '[role="tree"]'],
+  data: ['[data-report-part="data-field"]'],
   canvas: ['[data-report-part="canvas"]', '[data-report-part="view"]'],
   properties: ['[data-report-part="properties"] :is(input, select, textarea)'],
   diagnostics: ['[data-report-part="diagnostics"]'],
@@ -215,13 +216,10 @@ export class ReportEditorRoot {
     else this.opener = null
   }
 
-  /** Puts `subject` at `target`: an insert or a move, never a second copy of either. */
-  place(subject: DragSubject, target: DropTarget): void {
+  /** Puts what the chooser is open for at `target`: an insert or a move, never a second copy of either. */
+  place(target: DropTarget): void {
     this.opener = null
-    this.dispatch(
-      'kind' in subject ? { type: 'insert', kind: subject.kind, target: target.location } : { type: 'move', id: subject.id, target: target.location },
-      { to: 'selection' },
-    )
+    this.dispatch({ type: 'placeAt', index: target.index }, { to: 'selection' })
   }
 
   /**
@@ -250,21 +248,30 @@ export class ReportEditorRoot {
     const keyboard = this.state().drag?.via === 'keyboard'
     const back = this.opener ?? (keyboard ? this.placedFrom() : null)
     this.opener = null
+    // The chooser floats over the outline; a narrow screen goes back to the data the field was chosen from.
+    const subject = this.state().drag?.subject
+    if (keyboard && subject !== undefined && 'field' in subject) this.dispatch({ type: 'openPanel', panel: 'data' })
     this.dispatch({ type: 'cancelDrag' }, back === null ? undefined : { to: 'element', element: back })
   }
 
   /**
    * Where a keyboard's chooser goes back to when this builder did not open
    * it -- the drag is the editor's and outlives a builder, so a Studio that
-   * switches frameworks draws it here: the palette entry of what is being
-   * placed, else the selected outline row, else the tree. Never nothing,
+   * switches frameworks draws it here: the palette entry or the field of the
+   * data that is being placed, else the selected outline row, else the tree. Never nothing,
    * which would leave the keyboard on the page.
    */
   private placedFrom(): HTMLElement | null {
     const subject = this.state().drag?.subject
     const root = this.host.nativeElement
     const entry =
-      subject !== undefined && 'kind' in subject ? root.querySelector<HTMLElement>(`[data-report-part="palette-item"][data-kind="${subject.kind}"]`) : null
+      subject === undefined || 'id' in subject
+        ? null
+        : root.querySelector<HTMLElement>(
+            'kind' in subject
+              ? `[data-report-part="palette-item"][data-kind="${subject.kind}"]`
+              : `[data-report-part="data-field"][data-field="${subject.dataset} ${subject.field}"]`,
+          )
     return entry ?? root.querySelector<HTMLElement>(SELECTION_FOCUS.join(', '))
   }
 

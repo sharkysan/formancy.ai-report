@@ -444,7 +444,8 @@ function noteCut(page) {
 async function switchedOtherwise(page) {
   return page.evaluate(() => {
     const panes = {
-      outline: "[data-pane='outline']",
+      outline: "header[data-pane='outline']",
+      data: "header[data-pane='data']",
       canvas: "[data-report-part='canvas']",
       properties: "header[data-pane='properties']",
       problems: "header[data-pane='diagnostics']",

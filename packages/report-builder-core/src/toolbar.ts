@@ -98,6 +98,7 @@ const ICONS: Readonly<Record<string, string>> = {
 /** The panes in the order they stand in, each by the message that names it. */
 const VIEWS: readonly (readonly [EditorPanel, MessageId])[] = [
   ['outline', 'pane.outline'],
+  ['data', 'pane.data'],
   ['canvas', 'pane.canvas'],
   ['properties', 'pane.properties'],
   ['diagnostics', 'pane.problems'],

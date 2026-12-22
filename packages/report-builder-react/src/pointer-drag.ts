@@ -71,9 +71,9 @@ export function usePointerDrag(editor: ReportEditor, zones: DropZones, placed: (
       const row = at.closest('[role="treeitem"]')
       if (row !== null && zones.tree.current?.contains(row) === true) {
         const node = rows.current.get(row)
-        if (node === undefined || node.column !== undefined) return null
+        if (node === undefined) return null
         const box = row.getBoundingClientRect()
-        return targetBeside(targets, node.id, event.clientY < box.top + box.height / 2 ? 'before' : 'after')
+        return targetBeside(targets, node.key, event.clientY < box.top + box.height / 2 ? 'before' : 'after')
       }
       const sheet = zones.sheet.current
       if (sheet === null || zones.canvas.current?.contains(at) !== true) return null

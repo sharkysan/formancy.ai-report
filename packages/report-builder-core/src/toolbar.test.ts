@@ -40,7 +40,7 @@ describe('the toolbar’s groups', () => {
       ['history', t('toolbar.history'), ['undo', 'redo']],
       ['selection', t('toolbar.selection'), ['moveUp', 'moveDown', 'outdent', 'indent', 'moveTo', 'duplicate', 'delete']],
       ['zoom', t('zoom.label'), ['zoomOut', 'zoomIn', 'zoomReset']],
-      ['views', t('toolbar.views'), ['outline', 'canvas', 'properties', 'diagnostics']],
+      ['views', t('toolbar.views'), ['outline', 'data', 'canvas', 'properties', 'diagnostics']],
     ])
   })
 
@@ -81,7 +81,7 @@ describe('the toolbar’s groups', () => {
   test('draw an icon for every tool but Move to… and the views', () => {
     const { editor } = editorOver()
     const worded = toolGroups(editor.state(), false).flatMap((group) => group.tools.filter((tool) => tool.icon === null).map((tool) => tool.key))
-    expect(worded).toEqual(['moveTo', 'outline', 'canvas', 'properties', 'diagnostics'])
+    expect(worded).toEqual(['moveTo', 'outline', 'data', 'canvas', 'properties', 'diagnostics'])
   })
 
   // Undo says what it would take back, to a pointer and as the button's
@@ -149,9 +149,9 @@ describe('the switch between the views', () => {
   // which are: without it, nothing but the gap said what a person hid.
   test('is on for each pane shown, and off for one hidden', () => {
     const { editor } = editorOver()
-    expect(views(editor.state(), false)).toEqual({ outline: true, canvas: true, properties: true, diagnostics: true })
+    expect(views(editor.state(), false)).toEqual({ outline: true, data: true, canvas: true, properties: true, diagnostics: true })
     editor.dispatch({ type: 'hidePanel', panel: 'properties' })
-    expect(views(editor.state(), false)).toEqual({ outline: true, canvas: true, properties: false, diagnostics: true })
+    expect(views(editor.state(), false)).toEqual({ outline: true, data: true, canvas: true, properties: false, diagnostics: true })
     editor.dispatch({ type: 'openPanel', panel: 'properties' })
     expect(views(editor.state(), false).properties).toBe(true)
   })
@@ -161,9 +161,9 @@ describe('the switch between the views', () => {
   // it cannot reach are there.
   test('is on for the one pane drawn where one shows at a time', () => {
     const { editor } = editorOver()
-    expect(views(editor.state(), true)).toEqual({ outline: true, canvas: false, properties: false, diagnostics: false })
+    expect(views(editor.state(), true)).toEqual({ outline: true, data: false, canvas: false, properties: false, diagnostics: false })
     editor.dispatch({ type: 'openPanel', panel: 'diagnostics' })
-    expect(views(editor.state(), true)).toEqual({ outline: false, canvas: false, properties: false, diagnostics: true })
+    expect(views(editor.state(), true)).toEqual({ outline: false, data: false, canvas: false, properties: false, diagnostics: true })
   })
 
   // The host's view stands in the design view's place, so the design view
@@ -171,7 +171,7 @@ describe('the switch between the views', () => {
   test('is off for the design view while a host’s view stands in its place', () => {
     const editor = createReportEditor(sessionOver(richReport()), { hostView: { name: 'Preview', shown: true, place: 'middle' } })
     expect(views(editor.state(), false).canvas).toBe(false)
-    expect(views(editor.state(), true)).toEqual({ outline: false, canvas: false, properties: false, diagnostics: false })
+    expect(views(editor.state(), true)).toEqual({ outline: false, data: false, canvas: false, properties: false, diagnostics: false })
     editor.dispatch({ type: 'openPanel', panel: 'canvas' })
     expect(views(editor.state(), false).canvas).toBe(true)
     expect(views(editor.state(), true).canvas).toBe(true)
