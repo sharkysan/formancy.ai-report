@@ -10,6 +10,18 @@ later.
 
 ## Unreleased
 
+- **Security: the server's image runs Node 26.15.1.** Every Node 26
+  before it has a critical flaw in `JSON.parse`
+  ([CVE-2026-143945](https://github.com/advisories/GHSA-x786-6gw9-p85p)):
+  someone who can send JSON to the server, with no login, crashes it and may
+  run code in it. No release publishes the image, but its Dockerfile named an
+  affected Node in 0.3.0 and in 0.4.0: whoever built one from either, or from
+  `main` before this, builds it again from here and replaces every container
+  that runs the old one. The packages run on
+  the host's own Node: a host on 26 takes 26.15.1 or later, and Node 22 and
+  24 do not have the flaw. Node's release index does not mark 26.15.1 as a
+  security release.
+  ([0046](docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md))
 - **A component's fields come first in the properties pane.** The pane
   opened on the box a change is described in, with the fields under it, and
   shared its column in halves with the problems, which with nothing to list
