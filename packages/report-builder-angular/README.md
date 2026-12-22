@@ -143,11 +143,13 @@ What is Angular's own:
   says, the pressed button of the run that holds the text now. A run bound
   to a value is a select, and is set whole.
 - **A change described in words, reviewed step by step** ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
-  where the host gives the editor a model: `ReportChange`, at the top of
-  the properties pane above a model's translation, a group named by its
+  where the host gives the editor a model: `ReportChange`, at the foot of
+  the properties pane under a model's translation, a group named by its
   label holding the box the change is described in, Ask, which calls
-  `editor.askChange()`, Stop while the model is asked, the part's own live
-  region, what a proposal never changes, a list said before the rows, the
+  `editor.askChange()`, Stop while the model is asked and the part's own
+  live region; and `ReportChangeAnswer`, above the form while an answer is
+  held ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)), which a host that arranges the parts itself
+  places too: what a proposal never changes, a list said before the rows, the
   review -- a region named by its heading, a list of the rows, each its
   step, its summary, what it changes and its new warnings, with a toggle
   named by its step and its summary, `aria-pressed` as it is accepted and
@@ -169,10 +171,12 @@ What is Angular's own:
   refused keeps it.
 - **A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
   where the host gives the editor a model (`createReportEditor`'s
-  `model`): `ReportTranslation`, at the top of the properties pane above
-  the form, a group named by its label holding Ask, which calls
-  `editor.askTranslation()`, Stop while the model is asked, the part's own
-  live region, the review -- a region named by its heading, a table of the
+  `model`): `ReportTranslation`, at the foot of the properties pane, a
+  group named by its label holding Ask, which calls
+  `editor.askTranslation()`, Stop while the model is asked and the part's
+  own live region; and `ReportTranslationAnswer`, above the form while an
+  answer is held (0104), which a host that arranges the parts itself places
+  too: the review -- a region named by its heading, a table of the
   rows, each with a toggle named by both texts and `aria-pressed` as it is
   accepted, Accept all, Apply and Review again -- the notes under it, a
   list named by the state, and Discard. The focus moving to a row's toggle

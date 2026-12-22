@@ -7,6 +7,25 @@
 
 /* --------------------------------------------------------------- the problems */
 
+/* Under the properties the problems take the room they need, and no more
+   than two fifths of the column: with none to list they are a line, and the
+   fields have the rest (0104). With the properties hidden the column is
+   theirs, as the workbench's body has it. */
+[data-pane='properties'] ~ .wb-body[data-pane='diagnostics'] {
+  flex: 0 1 auto;
+  max-height: 40%;
+}
+
+/* A column too short for its panes scrolls whole, rather than press the
+   fields to nothing between what stands above and under them. */
+[data-report-part='editor'] > .wb-pane:is([data-pane='properties'], [data-pane='diagnostics']) {
+  overflow: hidden auto;
+}
+
+.wb-body[data-pane='properties'] {
+  min-height: 9rem;
+}
+
 [data-report-part='diagnostics'] {
   margin: 0;
   padding: 0;

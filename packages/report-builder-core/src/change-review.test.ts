@@ -135,6 +135,7 @@ describe('asking a model for a change described in words', () => {
       stop: 'Stop asking',
       relay: null,
       discard: null,
+      answered: false,
       status: '',
       reaching: [],
       reachingLabel: 'What a described change never changes',
@@ -209,6 +210,8 @@ describe('asking a model for a change described in words', () => {
     const { editor } = editing(held.model)
     expect(await answered(editor, held, '{"declined": "The data has no VAT rate."}')).toMatchObject({ ok: false, code: 'not-answered' })
     expect(change(editor).status).toBe('Nothing has been applied. The model declined, and said why: The data has no VAT rate.')
+    // Nothing is held, so nothing is drawn above the form: the sentence stands with the box.
+    expect(change(editor).answered).toBe(false)
   })
 })
 
@@ -252,6 +255,7 @@ describe('the review', () => {
     expect(await answered(editor, held, THREE)).toEqual({ ok: true })
     expect(change(editor).status).toBe('Steps ready to review: 3. Nothing has been applied.')
     expect(change(editor).review).toMatchObject({ heading: 'A model’s change, steps to review: 3', accept: 'Accept', after: null })
+    expect(change(editor).answered).toBe(true)
     expect(rows(editor).map(({ key, step, accepted, refused }) => [key, step, accepted, refused])).toEqual([
       ['s1', 'Step 1', false, null],
       ['s2', 'Step 2', false, null],

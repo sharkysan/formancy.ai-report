@@ -1,6 +1,6 @@
 /*
  * A model's translation of the language edited, reviewed word by word
- * (0086): the part at the top of the properties pane, its own live region,
+ * (0086): the part at the foot of the properties pane, its own live region,
  * the review's table of rows with a toggle each, its buttons and the notes
  * under it, and the turn a person carries to a model through a relay
  * (0087). It changes when the review does. Imported by
@@ -9,16 +9,15 @@
 
 /* ------------------------------------------------------- a model's translation */
 
-/* The part stands above what is selected's own fields, so that a row's
-   focus, which selects where its word stands, reflows nothing above it.
-   Its live region is drawn while it is silent, empty and with no height,
-   so that it is in the tree before it speaks. */
+/* The part stands at the pane's foot with a described change's, and its
+   answer above the form, both laid out in change.css (0104). Its live
+   region is drawn while it is silent, empty and with no height, so that it
+   is in the tree before it speaks. */
 [data-report-part='translation'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
-  padding-block-end: 0.5rem;
 }
 
 [data-report-part='translation-status'] {

@@ -69,13 +69,19 @@ export const REPORT_PARTS = [
   /** The sentence under a field at a word in a language besides the report's own: which language it writes, and where the word stands (0063). */
   'property-note',
   /**
-   * A change a person describes in words (0095), at the top of the
-   * properties pane, above a model's translation: a group named by the
-   * part's label, holding the box the change is described in, its Ask,
-   * its Stop, its own live region, what a proposal never changes, the
-   * review, the notes and its Discard.
+   * The pane's foot under the properties: what a person asks a model with,
+   * a model's translation and a described change, where the editor has a
+   * model (0104).
+   */
+  'ask',
+  /**
+   * A change described in words (0095), at the foot of the properties
+   * pane: a group named by the part's label, holding the box, its Ask, its
+   * Stop, its own live region and a turn waiting.
    */
   'change',
+  /** The change's answer while one is held, above the properties' form: what a proposal never changes, the review, the notes and Discard (0104). */
+  'change-answer',
   /** The box the change is described in, which the keyboard goes to once a review it stood in is applied. */
   'change-describe',
   /** Ask, which the keyboard goes to once a run or a review it stood in ends with the description still there, and once a problem's Fix asked (0097). */
@@ -93,11 +99,14 @@ export const REPORT_PARTS = [
   /** What the answer says outside its rows, a sentence an item. */
   'change-notes',
   /**
-   * A model's translation of the language edited (0086), at the top of the
+   * A model's translation of the language edited (0086), at the foot of the
    * properties pane: a group named by the part's label, holding its Ask,
-   * its Stop, its own live region, the review, the notes and its Discard.
+   * its Stop, its own live region, a turn waiting, and a Discard where no
+   * answer is held.
    */
   'translation',
+  /** The translation's answer while one is held, above the properties' form: the review, the notes and Discard (0104). */
+  'translation-answer',
   /** Ask, which the keyboard goes to once a review it stood in is applied or gone, where words remain. */
   'translation-ask',
   /** The part's own live region, named by the part's label. */

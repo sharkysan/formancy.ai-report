@@ -666,8 +666,9 @@ Given a model, the editor asks it for the words the language edited lacks,
 through report-ai (0085), and holds the answer for a person to review word
 by word and apply as one undo step
 ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)).
-Both builders draw it at the top of the properties pane, as *What a
-builder renders* sets out, from the state below, decided here once.
+Both builders draw it at the foot of the properties pane, and its answer
+above the form, as *What a builder renders* sets out, from the state
+below, decided here once.
 
 - **Ask.** `translation.ask` is offered where the language edited lacks
   words, counting them as the switch does ("Ask a model for the missing
@@ -711,10 +712,12 @@ builder renders* sets out, from the state below, decided here once.
   and, once Apply was refused, `reviewAgain`. `label` names the part's
   group and its own live region ("A model’s translation"), and
   `notesLabel` the list of its notes. A builder
-  draws the part at the top of the properties pane, above what is
-  selected's own fields and whatever is selected, since a row's focus
-  selects where its word stands: the review stays where it is, and nothing
-  above the row reflows. That focus is a selection like any other, so it
+  draws the review, the notes and Discard at the top of the properties
+  pane while `answered` is true, above what is selected's own fields and
+  whatever is selected, since a row's focus selects where its word stands:
+  the review stays where it is, and nothing above the row reflows. Ask, the
+  status and a turn stand at the pane's foot
+  ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)). That focus is a selection like any other, so it
   lets go of a refused value left typed in a field of what was selected.
   The rows are kept, the same objects, while the report, the language
   edited, the review and what is accepted are the same.
@@ -791,9 +794,9 @@ Given a model, the editor asks it for the commands of a change a person
 describes in words, through report-ai, and holds the answer for a person
 to review step by step and apply what they accepted as one undo step
 ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
-Both builders draw it at the top of the properties pane, above a
-model's translation, as "What a builder renders" sets out; the state
-below is what they draw, decided here once.
+Both builders draw it at the foot of the properties pane, under a
+model's translation, and its answer above the form, as "What a builder
+renders" sets out; the state below is what they draw, decided here once.
 
 - **Describe and Ask.** `change.description` is the box, its label and
   what is typed in it (`editChangeDescription`); `change.ask` is
@@ -993,7 +996,10 @@ so the choices are made here.
   `readout` (`aria-live="off"`, because the live region says it); and
   Views, a switch of four buttons named after the panes -- Outline, Design
   view, Properties, Problems -- each dispatching `openPanel` and taking
-  focus into its pane, which shows it again if it was hidden. A builder
+  focus into its pane, which shows it again if it was hidden. A tool with
+  a `count`, the problems' while there are any ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)),
+  shows its `text` after its name in a `span` hidden from the tree
+  (`data-report-part="badge"`, `data-severity`), its `title` saying it. A builder
   draws each tool from what the group says of it and decides none of it:
   a button whose content is its `label`, or, where it has an `icon`, that
   path in a 16 by 16 `<svg>` hidden from the tree
@@ -1105,7 +1111,8 @@ so the choices are made here.
   the keyboard on the page.
 - **The problems:** a `status` named `pane.problems` whose text is the
   name and, when there are any, their count ("Problems 2"), so a change in
-  the count is announced; then a list named `pane.problems`, with one
+  the count is announced, which the toolbar's Problems says too, its pane
+  shown or not; then a list named `pane.problems`, with one
   button per diagnostic named by its label and described by its message.
   Activating one selects what it is about and focuses that outline row.
   After it, while the entry's `fix` is not null, its Fix (0097): a button
@@ -1132,10 +1139,21 @@ so the choices are made here.
   region's band draws its own (`region-label`); `data-selected` and a badge
   as a box's, and a click selects the bill and moves focus to its outline
   row.
+- **The pane's foot**, while `change` or `translation` is not null and the
+  properties are shown ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)): an element with
+  `data-report-part="ask"` and `data-pane="properties"`, after the pane's
+  body, holding what a person asks a model with, a model's translation and
+  then a described change, so that the fields come first and the box stays
+  in sight as they scroll. What a model answered stands apart from it, at
+  the top of the body, before the form, while the part's `answered` is
+  true: an element with `data-report-part="change-answer"` or
+  `"translation-answer"` and no role. An answer that arrives while the
+  keyboard stands on the Ask that asked for it takes it to the answer's
+  Apply; the keyboard anywhere else -- in the box, in a field -- stays.
 - **A described change**, while `change` is not null and the properties
   are shown (0095): a `group` named `change.label` (`aria-label`), with
-  `data-report-part="change"`, at the top of the properties pane's body,
-  before a model's translation and the form. In it, in order:
+  `data-report-part="change"`, at the pane's foot, after a model's
+  translation. In it, in order:
   - the box: a `textarea` named by its `<label>`, `description.label`,
     with `data-report-part="change-describe"`, showing
     `description.value` and dispatching `editChangeDescription` as it is
@@ -1149,7 +1167,9 @@ so the choices are made here.
     `change.label`, with `data-report-part="change-status"`, showing
     `status`, drawn while it is empty;
   - while `relay` is not null, the turn a person carries, drawn as a
-    translation's is, below;
+    translation's is, below.
+
+  In its answer, while `answered` is true, in order:
   - what a proposal never changes, while `reaching` holds a sentence: a
     list named `reachingLabel` (`aria-label`), with
     `data-report-part="change-reaching"`, a sentence an item, before the
@@ -1192,9 +1212,8 @@ so the choices are made here.
   it waits for what the run comes to, as a translation's part does.
 - **A model's translation**, while `translation` is not null and the
   properties are shown (0086): a `group` named `translation.label`
-  (`aria-label`), with `data-report-part="translation"`, at the top of the
-  properties pane's body, before the form, so that a row's focus, which
-  changes what is selected, moves nothing above it. In it, in order:
+  (`aria-label`), with `data-report-part="translation"`, at the pane's
+  foot. In it, in order:
   - Ask, while `ask` is not null: a button showing its label, with
     `data-report-part="translation-ask"`, `aria-disabled` where it is not
     `available` and still pressed through; it calls `askTranslation()`,
@@ -1205,6 +1224,12 @@ so the choices are made here.
     `translation.label`, with `data-report-part="translation-status"`,
     showing `status`, drawn while it is empty, so that it is there before
     it speaks;
+  - Discard, while `discard` is not null and `answered` is false: it
+    dismisses the sentence a language's removal left.
+
+  In its answer, while `answered` is true, before the form, so that a
+  row's focus, which changes what is selected, moves nothing above it, in
+  order:
   - the review, while `review` is not null: a `section` named
     `review.heading` (`aria-label`), with
     `data-report-part="translation-review"`, its heading drawn in a `span`

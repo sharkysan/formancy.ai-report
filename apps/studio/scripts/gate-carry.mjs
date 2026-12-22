@@ -252,7 +252,6 @@ export async function pressedAs(page, review, expected) {
  */
 export function leftIdle(page, undos) {
   const editor = editorOf(page)
-  const part = changePartOf(editor)
   // What the part holds, by role and name, found in a pane a narrow builder hides too.
   const hidden = editor.getByRole('group', { name: said('change.label'), exact: true, includeHidden: true })
   const inPart = (role, name) => hidden.getByRole(role, { ...(name === undefined ? {} : { name, exact: true }), includeHidden: true })
@@ -260,10 +259,12 @@ export function leftIdle(page, undos) {
   return outcome(
     (async () => {
       await frames(page)
+      // Stop stands in the part, and Discard with the answer it discards, above the form (0104).
       for (const id of ['change.stop', 'change.discard']) {
-        if ((await inPart('button', said(id)).count()) === 0) continue
-        await (await showing(editor, 'Properties', part.getByRole('button', { name: said(id), exact: true }))).click()
-        await inPart('button', said(id)).waitFor({ state: 'detached', timeout: 15_000 })
+        const button = { name: said(id), exact: true }
+        if ((await editor.getByRole('button', { ...button, includeHidden: true }).count()) === 0) continue
+        await (await showing(editor, 'Properties', editor.getByRole('button', button))).click()
+        await editor.getByRole('button', { ...button, includeHidden: true }).waitFor({ state: 'detached', timeout: 15_000 })
         await frames(page)
       }
       for (let left = undos; left > 0 && (await undo.getAttribute('aria-disabled')) !== 'true'; left -= 1) {
@@ -274,7 +275,9 @@ export function leftIdle(page, undos) {
       await settled(page)
       const still = [
         ...((await inPart('button', said('change.stop')).count()) > 0 ? [`${said('change.stop')} offered`] : []),
-        ...((await inPart('button', said('change.discard')).count()) > 0 ? [`${said('change.discard')} offered`] : []),
+        ...((await editor.getByRole('button', { name: said('change.discard'), exact: true, includeHidden: true }).count()) > 0
+          ? [`${said('change.discard')} offered`]
+          : []),
         ...((await inPart('region').count()) > 0 ? ['a turn to carry or a review in the part'] : []),
       ]
       if (still.length > 0) throw new Error(`the change's part is not idle: ${still.join(', ')}`)

@@ -460,6 +460,23 @@ async function switchedOtherwise(page) {
   })
 }
 
+/**
+ * How the foot of the properties pane, where a model is asked, stands over
+ * the fields above it or leaves them no room (0104), or null: the foot is
+ * the column's own, never laid over a field, and a column too short for
+ * both scrolls rather than press the fields to nothing.
+ */
+async function footOverFields(page) {
+  return page.evaluate(() => {
+    const fields = document.querySelector(".wb-body[data-pane='properties']")
+    const foot = document.querySelector("[data-report-part='ask']")
+    if (fields === null || foot === null || fields.getClientRects().length === 0) return null
+    const [above, under] = [fields.getBoundingClientRect(), foot.getBoundingClientRect()]
+    if (under.top < above.bottom - 0.5) return `it covers the last ${String(Math.round(above.bottom - under.top))}px of them`
+    return above.height >= 100 ? null : `the fields are ${String(Math.round(above.height))}px high`
+  })
+}
+
 /** The layout, the colours and the targets of the state the page is in, said under `state`. */
 export async function measured(gate, page, state) {
   const { check } = gate
@@ -467,6 +484,7 @@ export async function measured(gate, page, state) {
   check(`${state}: no sideways scroll`, width.overflow > 0 ? `${String(width.overflow)}px of horizontal overflow` : null)
   check(`${state}: nothing past either edge`, width.past.length === 0 ? null : width.past.join('; '))
   check(`${state}: the toolbar's switch says which panes are drawn`, await switchedOtherwise(page))
+  check(`${state}: the pane's foot, where a model is asked, covers no field and leaves them room`, await footOverFields(page))
   // The pane scrolls the sheet, and the gate's edges count what it paints;
   // a sentence it cuts is read by nobody, so it wraps to the pane instead.
   const cut = await noteCut(page)

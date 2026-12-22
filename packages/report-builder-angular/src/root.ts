@@ -103,6 +103,9 @@ const CHANGE_FOCUS: readonly string[] = [
  */
 const FIX_FOCUS: readonly string[] = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
 
+/** Either part's Ask, which the keyboard leaves for an answer that arrives while it stands there (0104). */
+const ASK = '[data-report-part="change-ask"], [data-report-part="translation-ask"]'
+
 /**
  * Where focus goes after an action in the outline: the selected row, else
  * the tree itself -- never the first row, which focus would select, so that
@@ -149,6 +152,8 @@ export class ReportEditorRoot {
   private lastInTranslation = false
   /** Whether it stood in a described change, for a button taken from under it to hand the keyboard on (0095). */
   private lastInChange = false
+  /** Which part's answer the last render drew, or null. */
+  private lastAnswered: 'change' | 'translation' | null = null
   /** What the middle pane showed at the last render: null before the first. */
   private view: 'design' | 'host' | null = null
 
@@ -281,8 +286,9 @@ export class ReportEditorRoot {
   protected focused(event: FocusEvent): void {
     this.lastFocused = event.target
     this.lastInProperties = event.target instanceof Element && event.target.closest('[data-report-part="properties"]') !== null
-    this.lastInTranslation = event.target instanceof Element && event.target.closest('[data-report-part="translation"]') !== null
-    this.lastInChange = event.target instanceof Element && event.target.closest('[data-report-part="change"]') !== null
+    this.lastInTranslation =
+      event.target instanceof Element && event.target.closest('[data-report-part="translation"], [data-report-part="translation-answer"]') !== null
+    this.lastInChange = event.target instanceof Element && event.target.closest('[data-report-part="change"], [data-report-part="change-answer"]') !== null
   }
 
   protected keydown(event: KeyboardEvent): void {
@@ -315,6 +321,8 @@ export class ReportEditorRoot {
    * change is described in (0095).
    */
   private dropped(): FocusAfter | null {
+    const answered = this.answered()
+    if (answered !== null) return answered
     const view = this.state().view
     const swapped = this.view !== null && this.view !== view
     this.view = view
@@ -329,6 +337,24 @@ export class ReportEditorRoot {
     if (this.lastInTranslation) return state.translation?.busy === true && !state.hidden.includes('properties') ? null : { to: 'translation' }
     if (this.lastInChange) return state.change?.busy === true && !state.hidden.includes('properties') ? null : { to: 'change' }
     return this.lastInProperties ? { to: 'pane', panel: 'properties' } : null
+  }
+
+  /**
+   * Where the keyboard goes for an answer that arrived this render, or null.
+   * The answer stands above the form, and Ask, which the keyboard may still
+   * be on, under it: a person who asked and waited would have to go back
+   * over the form to what they asked for, and see nothing of it where the
+   * pane is scrolled to its foot. So it goes to the answer's Apply, as from
+   * Stop; the keyboard anywhere else -- typing the next change, in a field
+   * -- stays where it is (0104).
+   */
+  private answered(): FocusAfter | null {
+    const { change, translation } = this.state()
+    const now = change?.answered === true ? 'change' : translation?.answered === true ? 'translation' : null
+    const arrived = now !== null && this.lastAnswered === null
+    this.lastAnswered = now
+    const on = document.activeElement
+    return arrived && on !== null && this.host.nativeElement.contains(on) && on.matches(ASK) ? { to: now } : null
   }
 
   private moveFocus(): void {

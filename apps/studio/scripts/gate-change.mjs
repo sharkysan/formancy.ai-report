@@ -332,7 +332,7 @@ export async function changeChecks(gate, page, framework, { measured }) {
     await relay.getByRole('textbox', { name: said('relay.answer'), exact: true }).fill(changeAnswer(STEPS))
     await relay.getByRole('button', { name: said('relay.check'), exact: true }).click()
     check(named('the answer pasted back is held for review, a row a step it may take'), await outcome(review.waitFor({ timeout: 15_000 })))
-    const reaching = await part
+    const reaching = await editor
       .getByRole('list', { name: said('change.reachingLabel'), exact: true })
       .getByRole('listitem')
       .allInnerTexts()

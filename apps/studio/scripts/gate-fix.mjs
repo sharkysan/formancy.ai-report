@@ -179,7 +179,7 @@ export async function fixChecks(gate, page, framework, { measured }) {
   const box = part.getByRole('textbox', { name: said('change.describe'), exact: true })
   const status = part.getByRole('status', { name: said('change.label'), exact: true })
   const review = editor.getByRole('region', { name: said('change.heading', { count: 1 }), exact: true })
-  const anyRow = part.getByRole('button', { name: startingWith(said('change.acceptOne', { step: said('change.step', { n: 1 }), summary: '' })) })
+  const anyRow = editor.getByRole('button', { name: startingWith(said('change.acceptOne', { step: said('change.step', { n: 1 }), summary: '' })) })
   /** Null once the part's status says `words`, within a few seconds of the answer it says them of, or what it says. */
   const partSays = async (words) =>
     (await outcome(status.filter({ hasText: words }).waitFor({ timeout: 15_000 }))) === null

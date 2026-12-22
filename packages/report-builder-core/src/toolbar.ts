@@ -55,7 +55,19 @@ export interface Tool {
   readonly available: boolean
   /** Whether the pane it shows is shown, as `aria-pressed` says; null for a tool that is neither on nor off. */
   readonly pressed: boolean | null
+  /**
+   * How many things its pane holds that a person should see to, drawn after
+   * its name and hidden from the tree, its title saying it: the problems'
+   * count (0104). Null where there are none, and for every other tool.
+   */
+  readonly count: ToolCount | null
   readonly use: ToolUse
+}
+
+export interface ToolCount {
+  readonly text: string
+  /** The worst of what is counted: what colour the count is drawn in. */
+  readonly severity: 'error' | 'warning'
 }
 
 export interface ToolGroup {
@@ -98,6 +110,12 @@ function shown(state: EditorState, pane: EditorPanel, onePane: boolean): boolean
   return onePane ? state.panel === pane : pane === 'canvas' || !state.hidden.includes(pane)
 }
 
+/** The problems counted, or null where there are none: said in the bar, the pane hidden or, on a phone, out of sight. */
+function problems({ diagnostics }: EditorState): ToolCount | null {
+  if (diagnostics.length === 0) return null
+  return { text: String(diagnostics.length), severity: diagnostics.some((entry) => entry.severity === 'error') ? 'error' : 'warning' }
+}
+
 function history(state: EditorState, t: EditorText): readonly Tool[] {
   const { canUndo, canRedo, undoLabel, redoLabel } = state.history
   return [
@@ -132,7 +150,17 @@ function zoom({ can }: EditorState, t: EditorText): readonly Tool[] {
 /** A tool that is neither on nor off, drawn as its icon where it has one. */
 function tool(key: string, label: string, use: ToolUse, available: boolean, says?: string): Tool {
   const icon = ICONS[key] ?? null
-  return { key, label, icon, title: says ?? (icon === null ? null : label), ariaLabel: says === undefined ? null : label, available, pressed: null, use }
+  return {
+    key,
+    label,
+    icon,
+    title: says ?? (icon === null ? null : label),
+    ariaLabel: says === undefined ? null : label,
+    available,
+    pressed: null,
+    count: null,
+    use,
+  }
 }
 
 /**
@@ -150,7 +178,11 @@ export function toolGroups(state: EditorState, onePane: boolean): readonly ToolG
     group(
       'views',
       t('toolbar.views'),
-      VIEWS.map(([pane, name]) => ({ ...tool(pane, t(name), { pane }, true), pressed: shown(state, pane, onePane) })),
+      VIEWS.map(([pane, name]) => {
+        const count = pane === 'diagnostics' ? problems(state) : null
+        const title = count === null ? null : t('outline.problems', { count: count.text })
+        return { ...tool(pane, t(name), { pane }, true), title, pressed: shown(state, pane, onePane), count }
+      }),
     ),
   ]
 }

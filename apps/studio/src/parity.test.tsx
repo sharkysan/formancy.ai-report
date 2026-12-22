@@ -476,7 +476,7 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   const word = editor.state().properties.fields.find((field) => field.missing === true)
   if (word === undefined) throw new Error('a text in the language added shows no word to write')
   await dispatch({ type: 'setProperty', key: word.key, value: 'Mot' }, 'a word written in the language added')
-  // A model's translation of the rest, at the top of the properties
+  // A model's translation of the rest, asked at the foot of the properties
   // (0086), each state the walk names held of the editor before both trees
   // are compared at it: a walk that compared another state under its name
   // would pass two builders that differ where it says they agree.

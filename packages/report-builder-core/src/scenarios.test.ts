@@ -19,18 +19,21 @@
  * swapped. A run's button is pressed as its action says, and sends the
  * characters a `selectText` step selected in its group's field, while that
  * field still shows the text they were selected in (0061). With a model,
- * a model's translation at the top of the properties: a group named by its
- * label holding Ask, which calls `askTranslation`, Stop, its own status
- * named by the label, the review -- a region named by its heading, a
+ * a model's translation at the foot of the properties: a group named by its
+ * label holding Ask, which calls `askTranslation`, Stop and its own status
+ * named by the label; and above the properties' form, while an answer is
+ * held (0104), the review -- a region named by its heading, a
  * toggle a row, whose focus, or click, selects where its word stands,
  * Accept all, Apply and Review again -- the notes, a list named by the
  * state, and Discard; the
  * keyboard staying on a button of the part as its words change, and
- * going, once the button it stood on is gone, to Apply, else Ask, else
- * the language switch, else the first field. Above it, a described change
+ * going, once the button it stood on is gone, or an answer arrived while
+ * it stood on Ask, to Apply, else Ask, else
+ * the language switch, else the first field. Under it, a described change
  * (0095): a group named by its label holding the box the change is
  * described in, whose `fill` hands the editor the words, Ask, which calls
- * `askChange`, Stop, its own status, what a proposal never changes and the
+ * `askChange`, Stop and its own status; and above the form, while an answer
+ * is held, what a proposal never changes and the
  * notes, each a list named by the state, the review -- a region named by
  * its heading, a toggle a row, whose focus, or click, selects the row's
  * subject where it has one and which is described by why it was refused,
@@ -147,7 +150,7 @@ const shown = (state: EditorState, panel: HideablePanel): boolean => !state.hidd
 /** A model's translation as the properties draw it, at their top: none without a model, or while they are hidden (0086). */
 const partOf = (state: EditorState): TranslationState | null => (shown(state, 'properties') ? state.translation : null)
 
-/** A described change as the properties draw it, above a model's translation: none without a model, or while they are hidden (0095). */
+/** A described change as the properties draw it, under a model's translation: none without a model, or while they are hidden (0095). */
 const changeOf = (state: EditorState): ChangeState | null => (shown(state, 'properties') ? state.change : null)
 
 /**
@@ -432,6 +435,9 @@ class Driver {
     this.where = next
   }
 
+  /** Whose answer was held after the last step, or null. */
+  private lastAnswered: 'change' | 'translation' | null = null
+
   /** The keyboard on the part's `button`. */
   private onPartButton(button: PartButton): void {
     this.focused = { role: 'button', name: button.name }
@@ -455,6 +461,12 @@ class Driver {
   private followPart(): void {
     const slot = this.onPart
     const buttons = partButtons(this.state)
+    // An answer that arrives while the keyboard stands on the Ask that asked for it takes it to its Apply, above the form (0104).
+    const answered = changeOf(this.state)?.answered === true ? 'change' : partOf(this.state)?.answered === true ? 'translation' : null
+    const arrived = answered !== null && this.lastAnswered === null
+    this.lastAnswered = answered
+    const read = buttons.find((button) => button.part === answered && button.slot === 'apply')
+    if (arrived && slot !== null && slot.endsWith(' ask') && read !== undefined) return this.onPartButton(read)
     if (slot === null || buttons.some((button) => `${button.part} ${button.slot}` === slot)) return
     const part = slot.split(' ')[0]
     const own = buttons.filter((button) => button.part === part)

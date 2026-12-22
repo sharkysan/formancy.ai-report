@@ -4,6 +4,7 @@
  * the switch says are shown. Both builders draw these and decide none of
  * it, so what is wrong here is wrong in both.
  */
+import type { TextComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { createReportEditor } from './editor.js'
 import type { EditorState } from './model.js'
@@ -123,6 +124,27 @@ describe('the toolbar’s groups', () => {
 })
 
 describe('the switch between the views', () => {
+  // The problems' pane hidden, or out of sight on a phone, nothing else in
+  // the bar says there are any; its button keeps its name, so that what
+  // finds it by that still does, and says how many as its description.
+  test('counts the problems on their view, in the colour of the worst, and nothing where there are none', () => {
+    const clean = editorOver().editor
+    expect(toolOf(clean.state(), 'diagnostics')).toMatchObject({ label: t('pane.problems'), title: null, count: null })
+    const report = richReport()
+    const clock: TextComponent = { id: 'clock', kind: 'text', content: [{ kind: 'expression', expression: { cel: 'string(now())' } }] }
+    const broken = createReportEditor(sessionOver({ ...report, regions: { ...report.regions, body: [...report.regions.body, clock] } }), {})
+    const problems = broken.state().diagnostics.length
+    expect(problems).toBeGreaterThan(0)
+    expect(toolOf(broken.state(), 'diagnostics')).toMatchObject({
+      label: t('pane.problems'),
+      title: t('outline.problems', { count: String(problems) }),
+      ariaLabel: null,
+      count: { text: String(problems), severity: 'error' },
+    })
+    const counted = toolGroups(broken.state(), false).flatMap((group) => group.tools.filter((tool) => tool.count !== null).map((tool) => tool.key))
+    expect(counted).toEqual(['diagnostics'])
+  })
+
   // Beside each other, every pane not hidden is shown, so the switch says
   // which are: without it, nothing but the gap said what a person hid.
   test('is on for each pane shown, and off for one hidden', () => {

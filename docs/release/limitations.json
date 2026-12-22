@@ -3942,7 +3942,7 @@
       ]
     },
     "0086": {
-      "reviewed": "sha256:5eb5343966b00ce414176ce1c300b3a4814a84070f80249f67def33871d8397f",
+      "reviewed": "sha256:bfe9469c7748e3359b74abf995e7ae8766c20589e04f22bf6ba3e28d8c9a7aa4",
       "limitations": [
         {
           "area": "builders",
@@ -3951,7 +3951,7 @@
         },
         {
           "area": "builders",
-          "says": "A model's review stands at the top of the properties pane, which a narrow screen shows alone and a person may hide: hidden, nothing of the review is drawn while its run goes on, and shown again, the part's live region is drawn already holding its sentence, which a screen reader reads where it stands and does not announce."
+          "says": "A model's translation is reviewed at the top of the properties pane, above the form, and asked for at its foot (0104), which a narrow screen shows alone and a person may hide: hidden, nothing of the review is drawn while its run goes on, and shown again, the part's live region is drawn already holding its sentence, which a screen reader reads where it stands and does not announce."
         },
         {
           "area": "editing",
@@ -4412,7 +4412,7 @@
       ]
     },
     "0095": {
-      "reviewed": "sha256:f4d76475e213eb14e6374473081e33894e606d6d2d683225bf72fccd63ebbb50",
+      "reviewed": "sha256:863fe1ecb0ca9afec75a63315a0f9e2812d7770dcdbc74c24944714844222adb",
       "limitations": [
         {
           "area": "editing",
@@ -4478,7 +4478,7 @@
         },
         {
           "area": "builders",
-          "says": "Both builders draw a described change at the top of the properties pane, above a model's translation and the form, and a person scrolls past its review to reach the fields of what is selected. A row's focus selects what it changes only where the report already holds it, so a step that puts a component in, a style or a total selects nothing, and what it puts in is seen in a host's preview of the report the accepted rows leave, as the Studio's Preview prints it, or once applied.",
+          "says": "Both builders draw a described change's review at the top of the properties pane, above the form, and the box it is described in at the pane's foot (0104), and a person scrolls past the review to reach the fields of what is selected. A row's focus selects what it changes only where the report already holds it, so a step that puts a component in, a style or a total selects nothing, and what it puts in is seen in a host's preview of the report the accepted rows leave, as the Studio's Preview prints it, or once applied.",
           "heldBy": "packages/report-builder-react/src/change.test.tsx"
         },
         {
@@ -4759,6 +4759,25 @@
           "area": "builders",
           "says": "Which views the toolbar says are shown follows the window's width by report-builder.css's own breakpoint, ONE_PANE: a host that lays the panes out by a stylesheet of its own gets a switch that answers by Report's width, and one that draws the builder on a server gets every pane that is not hidden shown as pressed until the builder runs in the browser.",
           "heldBy": "packages/report-builder-core/src/css.test.ts"
+        }
+      ]
+    },
+    "0104": {
+      "reviewed": "sha256:025775207152681dd1d91cf51d98be08f0cf3c3e9ba4dcb105b84c4df795b24b",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A model's answer appears at the top of the properties pane while it is asked at the foot: the keyboard goes to it only from Ask, so a person typing in a field as it arrives reads at the foot that it is ready and scrolls up to it.",
+          "heldBy": "packages/report-builder-react/src/change.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "Where the host gives the editor a model, the foot of the properties pane holds the box a change is described in at every selection, so in a window under about 700 pixels high the form above it shows a few fields at a time, and a column too short for both scrolls whole."
+        },
+        {
+          "area": "builders",
+          "says": "A host that arranges the Angular builder's parts itself draws a model's answer only once it places ReportChangeAnswer and ReportTranslationAnswer: ReportChange and ReportTranslation hold what a model is asked with, and no longer its answer.",
+          "heldBy": "packages/report-builder-angular/src/change.test.ts"
         }
       ]
     }

@@ -1,6 +1,7 @@
 # 0095 — A change a person describes in words is proposed by a model as report-core commands, each held in order to the registry, the validator and the compiler, none that changes whom a payment reaches or a signature is asked of, and reviewed row by row beside the PDF it would print before the accepted rows land as one undo step
 
-- **Status:** accepted, on the owner's "yes" of 13 December 2026 to
+- **Status:** accepted (where its part stands narrowed by
+  [0104](0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)), on the owner's "yes" of 13 December 2026 to
   "Build changes described in words with all nine recommendations, in
   those six pull requests?", which takes every one of them: each is the
   owner's decision, under *Decided at the build*. Proposed on the owner's

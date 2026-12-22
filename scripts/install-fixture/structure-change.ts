@@ -24,8 +24,8 @@ const DESCRIBED = 'Die Bemerkung kleiner setzen.'
  * scenario's script, under Node, from the tarballs -- the change described
  * and asked for, the answer held, the spacer's step accepted, the note's
  * refused its toggle for the style it stands on, and the spacer's height
- * then edited by a person: the part at the top of the properties, above a
- * model's translation, what the change never changes, the review's region
+ * then edited by a person: the part at the foot of the properties, under a
+ * model's translation, and above their form what the change never changes, the review's region
  * with a row a step, a refused toggle described by why, Accept all, Apply
  * unavailable, Review again, the notes under it, and Discard.
  */
@@ -88,11 +88,12 @@ export async function editorAskingChange(): Promise<ReportEditor> {
 /**
  * Everything about a described change in `root` that is not as
  * report-builder-core's README says (0095): with a model and the
- * properties shown, one group named by the part's label, before a model's
- * translation and the properties' form; the box, named by its label; Ask
- * by its part, saying its label, unavailable where the state says; Stop
+ * properties shown, one group named by the part's label, after the
+ * properties' form and a model's translation; the box, named by its label;
+ * Ask by its part, saying its label, unavailable where the state says; Stop
  * exactly while a run waits; the part's own live region, named by the
- * label, saying the status; what a proposal never changes, a list named by
+ * label, saying the status; above the form, exactly while an answer is
+ * held (0104), what a proposal never changes, a list named by
  * the state, a sentence an item, before the review, and none where it
  * says nothing; the review, a region named by its heading, an ordered
  * list of the rows, each saying its step, its summary, its lines and its
@@ -143,10 +144,19 @@ export function changeProblems(root: MarkupElement, state: EditorState, form: Ma
   )
   if (part === undefined) return wrong
   const [translation] = parts('translation')
+  // Asked with under the form, answered above it (0104): the answer drawn
+  // exactly while one is held, and apart from the part.
   expect(
-    form !== undefined && before(part, form) && before(part, translation),
-    'a described change does not stand above a model’s translation and the properties’ form',
+    form !== undefined && before(form, part) && (translation === undefined || before(translation, part)),
+    'a described change is not asked for under the properties’ form and a model’s translation',
   )
+  const answers = parts('change-answer')
+  const [held] = answers
+  expect(
+    answers.length === (change.answered ? 1 : 0) && (held === undefined || (before(held, form) && !elementsIn(part).includes(held))),
+    'the change’s answer is not drawn above the properties’ form exactly while one is held',
+  )
+  const answer = held ?? part
   const [box, ...moreBoxes] = parts('change-describe', part)
   const boxId = attribute(box, 'id')
   expect(
@@ -162,7 +172,7 @@ export function changeProblems(root: MarkupElement, state: EditorState, form: Ma
     `Ask is not drawn as the state says, ${change.ask.label}`,
   )
   expect(saying(change.stop, part).length === (change.busy ? 1 : 0), 'Stop is not drawn exactly while a run waits')
-  expect(offered(change.discard, t('change.discard'), part), 'Discard is not drawn exactly as the state offers it')
+  expect(offered(change.discard, t('change.discard'), answer), 'Discard is not drawn exactly as the state offers it')
   const statuses = parts('change-status', part)
   expect(
     statuses.length === 1 &&
@@ -171,7 +181,7 @@ export function changeProblems(root: MarkupElement, state: EditorState, form: Ma
       spokenText(statuses[0] as MarkupElement) === change.status,
     `the part's live region is not one status named ${change.label} saying ${change.status}`,
   )
-  const reviews = parts('change-review', part)
+  const reviews = parts('change-review', answer)
   const [drawnReview] = reviews
   /** Whether `list` is one list named `label`, an item a sentence of `sentences`, and none where there is no sentence. */
   const sentences = (lists: readonly MarkupElement[], label: string, said: readonly string[]): boolean => {
@@ -185,12 +195,12 @@ export function changeProblems(root: MarkupElement, state: EditorState, form: Ma
       said.every((sentence, at) => spokenText(items[at] as MarkupElement) === sentence)
     )
   }
-  const reaching = parts('change-reaching', part)
+  const reaching = parts('change-reaching', answer)
   expect(
     sentences(reaching, change.reachingLabel, change.reaching) && (reaching[0] === undefined || drawnReview === undefined || before(reaching[0], drawnReview)),
     `what the change never changes is not a list named ${change.reachingLabel}, before the review, of the sentences the state says`,
   )
-  const notes = parts('change-notes', part)
+  const notes = parts('change-notes', answer)
   expect(
     sentences(notes, change.notesLabel, change.notes) && (notes[0] === undefined || drawnReview === undefined || before(drawnReview, notes[0])),
     `the notes are not a list named ${change.notesLabel}, after the review, of the sentences the state says`,
@@ -202,7 +212,7 @@ export function changeProblems(root: MarkupElement, state: EditorState, form: Ma
       reviews.length === 1 && drawnReview?.tag === 'section' && attribute(drawnReview, 'aria-label') === review.heading,
       `the review is not one region named ${review.heading}`,
     )
-    const within = drawnReview ?? part
+    const within = drawnReview ?? answer
     const lists = childrenOf(within).filter((child) => child.tag === 'ol')
     const items = lists[0] === undefined ? [] : childrenOf(lists[0]).filter((item) => item.tag === 'li')
     expect(lists.length === 1 && items.length === review.rows.length, 'the review is not one ordered list with an item a row')

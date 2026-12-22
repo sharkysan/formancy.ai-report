@@ -1,10 +1,11 @@
 /**
- * A model's translation of the language edited, at the top of the
- * properties pane, above what is selected's own fields
+ * A model's translation of the language edited, asked at the foot of the
+ * properties pane and answered above what is selected's own fields (0104)
  * ([0086](../../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)):
  * a group named by the part's label holding Ask, Stop while a run waits,
  * the part's own live region, the turn a person carries while its run
- * waits on a relay (relay.tsx, 0087), the review -- a region named by its heading,
+ * waits on a relay (relay.tsx, 0087); and apart from it, while an answer
+ * is held, the review -- a region named by its heading,
  * a table of the rows with a toggle each, Accept all, Apply and Review
  * again -- the notes under it, and Discard.
  *
@@ -19,7 +20,7 @@
  * Safari and Firefox on macOS give no clicked button, so it selects as a
  * focus does and the keyboard stays on it as the selection swaps the
  * form, rather than follow the properties' hand-off into the new one; the
- * part stands above the
+ * answer stands above the
  * fields that selection changes, so nothing above the row moves. The
  * notes beside the rows are a list named by the state. Where the keyboard goes once
  * the button it stood on here is gone is the builder's root's
@@ -46,12 +47,7 @@ function Press({ button, part, press }: { readonly button: TranslationButton; re
   )
 }
 
-export function Translation({ state, translation, act, ask }: TranslationProps): ReactElement {
-  const { review } = translation
-  // The report's own language, whose words the sources are, and the one the model wrote in, for a screen reader to speak each in.
-  const own = state.languages.declared.find((language) => language.own)?.locale
-  /** Where the row's word stands selected, so the design view shows it, as the focus moves to its toggle. */
-  const select = (row: TranslationReviewRow): void => act(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })
+export function Translation({ translation, act, ask }: Omit<TranslationProps, 'state'>): ReactElement {
   return (
     <div role="group" aria-label={translation.label} data-report-part="translation">
       {translation.ask === null ? null : <Press button={translation.ask} part="translation-ask" press={ask} />}
@@ -64,6 +60,25 @@ export function Translation({ state, translation, act, ask }: TranslationProps):
         {translation.status}
       </p>
       <Relay relay={translation.relay} act={act} />
+      {translation.answered || translation.discard === null ? null : <Press button={translation.discard} press={() => act({ type: 'discardTranslation' })} />}
+    </div>
+  )
+}
+
+/**
+ * The translation's answer while one is held, above the properties' form
+ * (0104): a toggle's focus selects where its word stands, which swaps the
+ * form, and under the form the row would move away from the pointer
+ * pressing it.
+ */
+export function TranslationAnswer({ state, translation, act }: Omit<TranslationProps, 'ask'>): ReactElement {
+  const { review } = translation
+  // The report's own language, whose words the sources are, and the one the model wrote in, for a screen reader to speak each in.
+  const own = state.languages.declared.find((language) => language.own)?.locale
+  /** Where the row's word stands selected, so the design view shows it, as the focus moves to its toggle. */
+  const select = (row: TranslationReviewRow): void => act(row.target === null ? { type: 'select', id: null } : { type: 'select', ...row.target })
+  return (
+    <div data-report-part="translation-answer">
       {review === null ? null : (
         <section aria-label={review.heading} data-report-part="translation-review">
           <span aria-hidden="true">{review.heading}</span>

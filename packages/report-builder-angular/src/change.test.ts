@@ -26,7 +26,7 @@ import { BUILDER_SCENARIOS, CHANGE_REPORT_ID, createReportEditor, editorText, ED
 import type { BuilderScenario, ChangeReview, EditorLocale, ReportEditor } from '@formancy/report-builder-core'
 import { fireEvent, render, screen, within } from '@testing-library/angular'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { ReportChange } from './change'
+import { ReportChange, ReportChangeAnswer } from './change'
 import { ReportEditorRoot } from './root'
 import { mountBuilder } from './test-mount'
 import type { Mounted } from './test-mount'
@@ -67,8 +67,8 @@ async function reviewing(locale: EditorLocale = 'en') {
 @Component({
   selector: 'test-change-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReportEditorRoot, ReportChange],
-  template: '<div [reportEditor]="editor()"><div reportChange></div></div>',
+  imports: [ReportEditorRoot, ReportChange, ReportChangeAnswer],
+  template: '<div [reportEditor]="editor()"><div reportChangeAnswer></div><div reportChange></div></div>',
 })
 class ChangeHost {
   readonly editor = input.required<ReportEditor>()
@@ -85,8 +85,8 @@ describe('a described change, in Angular', () => {
       const part = screen.getByRole('group', { name: t('change.label') })
       expect(within(part).getByRole('status', { name: t('change.label') }).textContent).toBe(t('change.status.ready', { count: 3 }))
       expect(within(part).getByRole('textbox', { name: t('change.describe') })).toBeTruthy()
-      expect(within(part).getByRole('list', { name: t('change.reachingLabel') })).toBeTruthy()
-      expect(within(part).getByRole('list', { name: t('change.notes') })).toBeTruthy()
+      expect(screen.getByRole('list', { name: t('change.reachingLabel') })).toBeTruthy()
+      expect(screen.getByRole('list', { name: t('change.notes') })).toBeTruthy()
       for (const [at, row] of review.rows.entries()) {
         const toggle = within(region).getByRole('button', {
           name: t('change.acceptOne', { step: t('change.step', { n: at + 1 }), summary: row.summary }),
@@ -119,23 +119,42 @@ describe('a described change, in Angular', () => {
   // translation's are; the order is the DOM's, which no role says.
   test('says what never changes before the rows, and the notes after them', async () => {
     const { t, region } = await reviewing()
-    const part = screen.getByRole('group', { name: t('change.label') })
-    const reaching = within(part).getByRole('list', { name: t('change.reachingLabel') })
-    const notes = within(part).getByRole('list', { name: t('change.notes') })
+    const reaching = screen.getByRole('list', { name: t('change.reachingLabel') })
+    const notes = screen.getByRole('list', { name: t('change.notes') })
     expect(reaching.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(region.compareDocumentPosition(notes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // The part stands above the translation's and the form, so that a row's
-  // focus, which changes what is selected and so the form, moves nothing
-  // above the row; the order is the DOM's, which no role says.
-  test('stands above a model’s translation and the properties’ form', async () => {
-    const { t, editor } = await reviewing()
+  // The answer stands above the form, so that a row's focus, which changes
+  // what is selected and so the form, moves nothing above the row and no
+  // toggle away from the pointer pressing it; what it was asked with, under
+  // the form, after the translation's, so that the fields come first
+  // (0104). The order is the DOM's, which no role says.
+  test('has its answer above the properties’ form, and its box under it', async () => {
+    const { t, editor, region } = await reviewing()
     const part = screen.getByRole('group', { name: t('change.label') })
     const translation = screen.getByRole('group', { name: t('translation.label') })
     const form = screen.getByRole('form', { name: editor.state().properties.heading })
-    expect(part.compareDocumentPosition(translation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(part.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(region.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(form.compareDocumentPosition(translation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(translation.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(part.contains(region)).toBe(false)
+  })
+
+  // Whoever types the next change while the answer is on its way keeps the
+  // box: an answer that took the keyboard would have the next words press
+  // the review's buttons.
+  test('leaves the keyboard in the box where a person types as the answer arrives', async () => {
+    const t = editorText('en')
+    const { settle } = await mounted('en', scenario)
+    const box = screen.getByRole('textbox', { name: t('change.describe') })
+    fill(box, DESCRIBED)
+    await settle()
+    click(screen.getByRole('button', { name: t('change.ask') }))
+    box.focus()
+    await screen.findByRole('region', { name: t('change.heading', { count: 3 }) })
+    await settle()
+    expect(document.activeElement).toBe(box)
   })
 
   // Safari, and Firefox on macOS, focus no button a pointer clicks: a
@@ -205,6 +224,9 @@ describe('a described change, in Angular', () => {
       providers: [provideZonelessChangeDetection()],
     })
     await view.fixture.whenStable()
+    const answer = (view.fixture.nativeElement as HTMLElement).querySelector('[reportChangeAnswer]')
+    expect(answer?.hasAttribute('data-report-part')).toBe(false)
+    expect(answer?.childElementCount).toBe(0)
     const part = (view.fixture.nativeElement as HTMLElement).querySelector('[reportChange]')
     expect(part?.hasAttribute('role')).toBe(false)
     expect(part?.hasAttribute('data-report-part')).toBe(false)

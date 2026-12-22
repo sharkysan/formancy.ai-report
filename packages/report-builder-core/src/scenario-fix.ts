@@ -111,7 +111,6 @@ export function fixScenarios(locale: EditorLocale): readonly BuilderScenario[] {
   const fixIntro = fix(error('Introduction'))
   const condition: ScenarioQuery = { role: PROPERTY_ROLES.expression, name: t('field.visibleWhen') }
   const describe: ScenarioQuery = { role: 'textbox', name: t('change.describe') }
-  const ask = button(t('change.ask'))
   const review: ScenarioQuery = { role: 'region', name: t('change.heading', { count: 1 }) }
   const toggle = (pressed?: boolean): ScenarioQuery =>
     button(t('change.acceptOne', { step: t('change.step', { n: 1 }), summary: t('change.do.updateComponent', { name: 'Introduction' }) }), pressed)
@@ -147,11 +146,11 @@ export function fixScenarios(locale: EditorLocale): readonly BuilderScenario[] {
         { expect: 'described', ...fixIntro, text: typoProblem().message },
         { do: 'click', ...findings },
         { do: 'click', ...fixIntro },
-        // The problem's sentence and place in the box, its subject selected, and the keyboard where Ask leaves it.
+        // The problem's sentence and place in the box, its subject selected, and the keyboard, which the Fix put on Ask, on the answer's Apply once it came (0104).
         { expect: 'value', ...describe, value: fixDescription(typoProblem()) },
         { expect: 'present', ...intro, selected: true },
-        { expect: 'focused', ...ask },
         { expect: 'present', ...review },
+        { expect: 'focused', ...button(t('fix.apply', { count: 0 })) },
         { expect: 'text', ...said, text: t('fix.status.every') },
         { do: 'click', ...toggle() },
         { expect: 'present', ...toggle(true) },

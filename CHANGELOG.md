@@ -10,6 +10,23 @@ later.
 
 ## Unreleased
 
+- **A component's fields come first in the properties pane.** The pane
+  opened on the box a change is described in, with the fields under it, and
+  shared its column in halves with the problems, which with nothing to list
+  left half a column empty. Now the form stands first; a model is asked at
+  the pane's foot, always in sight; and what it answered stands above the
+  form while it is held, so that no row moves as a press on it selects
+  another component. An answer that arrives while the keyboard is on Ask
+  takes it to the answer. The problems' list is as high as what it holds,
+  and the toolbar's Problems says how many there are, in the colour of the
+  worst, so that a phone showing another pane says there is one. **For a
+  host that arranges the Angular builder's parts itself:** `ReportChange`
+  and `ReportTranslation` hold what a model is asked with, and their
+  answers are `ReportChangeAnswer` and `ReportTranslationAnswer`, new
+  exports to place above `ReportProperties`; without them an answer is not
+  drawn. New in report-builder-core's state: `change.answered`,
+  `translation.answered`, and a tool's `count`.
+  ([0104](docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md))
 - **The builders' toolbar stands in groups, and says which panes are
   shown.** Its tools were a row of equal bordered words, in the order they
   had been added: undo beside a pane's name beside the zoom, two rows high

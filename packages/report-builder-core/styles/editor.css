@@ -218,6 +218,11 @@
   padding: 0 0.625rem;
 }
 
+/* The problems' count stands beside its view's name, not at the button's end as on an outline row. */
+[data-tools='views'] > button > [data-report-part='badge'] {
+  margin-inline-start: 0.375rem;
+}
+
 [data-tools='views'] > button[aria-pressed='false'] {
   color: var(--wb-muted);
 }
