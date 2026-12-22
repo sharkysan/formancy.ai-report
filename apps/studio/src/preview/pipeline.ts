@@ -27,8 +27,13 @@
  * beside it stay the invoice's. The copy is the drawn document with one
  * line more in each header, and is not drawn here: the page limit holds
  * the invoice it is a copy of.
+ *
+ * The PDF is drawn by `renderPdfWithBoxes`, the bytes `renderPdf` draws
+ * and where each component landed on them, which a click on the paper
+ * selects by (0102).
  */
-import { renderPdf } from '@formancy/report-render-pdf/browser'
+import { renderPdfWithBoxes } from '@formancy/report-render-pdf/browser'
+import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import { RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
 import type { StudioStarter } from '../starters/codec.js'
@@ -74,6 +79,8 @@ export type PreviewOutcome =
   | {
       readonly kind: 'printed'
       readonly pdf: Uint8Array
+      /** Where each component, table column and the QR-bill's slip landed on `pdf` (0102). */
+      readonly boxes: readonly DrawnBox[]
       /** The e-invoice's XML the runtime wrote, as the resolved document holds it: a final render of an e-invoice's alone. */
       readonly xml: string | undefined
       /** The Word file of the document `pdf` was drawn from, or why there is none (0068). */
@@ -95,9 +102,9 @@ export async function preview(
   const options = { mode, parameters: starter.parameters, images, creationDate, ...(locale === undefined ? {} : { locale }) }
   const resolved = resolveReport(report, starter.data, options)
   if (!resolved.ok) return { kind: 'refused', errors: resolved.errors }
-  let pdf: Uint8Array
+  let drawn: { readonly pdf: Uint8Array; readonly boxes: readonly DrawnBox[] }
   try {
-    pdf = await renderPdf(resolved.document, { maxPages, signal })
+    drawn = await renderPdfWithBoxes(resolved.document, { maxPages, signal })
   } catch (error) {
     if (!(error instanceof RenderRefusal)) throw error
     return { kind: 'not-drawn', refusal: notDrawn(error) }
@@ -106,7 +113,7 @@ export async function preview(
   // An e-invoice's Word file is its copy's, resolved from the same request; any other document's is its own.
   const copy = document.eInvoice === undefined ? resolved : resolveReport(report, starter.data, { ...options, eInvoice: 'copy' })
   const word: WordFile = copy.ok ? await wordFile(copy.document) : { kind: 'refused', refusal: noCopy(copy.errors) }
-  return { kind: 'printed', pdf, xml: document.eInvoice?.xml, word, bill: document.paymentPart !== undefined, manifest, warnings }
+  return { kind: 'printed', ...drawn, xml: document.eInvoice?.xml, word, bill: document.paymentPart !== undefined, manifest, warnings }
 }
 
 /** Why an e-invoice has no copy to write a Word file of, in the runtime's own sentences: a refusal of the Word file's alone, about the e-invoice. */

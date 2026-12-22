@@ -10,7 +10,16 @@
  *
  * The paper is the document's, not the room's: white, drawn by PDF.js from
  * the PDF, and no rule of the Studio's reaches inside it (the stylesheets
- * exclude `.paper *`), so what is shown is what prints.
+ * exclude `.paper *`), so what is shown is what prints. But for one mark:
+ * what the builder has selected is outlined over the page, where the
+ * renderer says it landed (0102), in the room's violet -- over the
+ * drawing, never in it, so that every download is still the PDF's bytes.
+ *
+ * A click on a page selects what was printed there: the innermost
+ * component, table column or slip whose box holds the point, as the
+ * renderer's `boxAt` chooses, a few pixels of play around a thin rule. A
+ * click that ends a selection of text selects nothing; the keyboard's way
+ * to a component is the builder's outline, as ever.
  *
  * It opens at fit width, at the top of the first page; a document that
  * carries a QR-bill opens with its slip in view, at the foot of its last
@@ -18,8 +27,11 @@
  * chosen no zoom: after it, nothing moves the paper but the person.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, MouseEvent, ReactElement } from 'react'
 import { formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formancy/report-builder-core'
+import type { Selection } from '@formancy/report-builder-core'
+import { boxAt } from '@formancy/report-render-pdf/browser'
+import type { BoxSubject, DrawnBox } from '@formancy/report-render-pdf/browser'
 import type { LoadedPdf, PdfLoading } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
 import { billScroll, billZoom, fitZoom, pageOf, slipHeight } from './view.js'
@@ -34,6 +46,8 @@ interface Loaded {
   readonly sizes: readonly Size[]
   /** The bytes PDF.js loaded: what the pages show, and so what Download PDF gives. */
   readonly from: Uint8Array
+  /** Where each component landed on `from`, as the render that drew it says: what a click selects by, and the selection is outlined by. */
+  readonly boxes: readonly DrawnBox[]
   /** The e-invoice's XML the render of `from` wrote, if it wrote one: what Download XML gives. */
   readonly xml: string | undefined
   /** The Word file the render of `from` wrote, or why it wrote none: what Download Word gives, or the note in its place says. */
@@ -49,6 +63,18 @@ interface Drawn {
 
 /** The name of the paper: the region the pages lie in, which scrolls, so the keyboard can stop on it. */
 export const PAPER_NAME = 'PDF pages'
+
+/** No boxes: one array, so that a viewer given none does not open its PDF again at every render. */
+const NO_BOXES: readonly DrawnBox[] = []
+
+/** The CSS pixels of play a click has around a box: a rule a point thick, at fit width on a phone, is under half a pixel high. */
+const PICK_SLOP = 4
+
+/** Whether `subject` is what `selected` names: the same component and column, or the same part. */
+const isSelected = (subject: BoxSubject, selected: Selection): boolean =>
+  'part' in selected
+    ? 'part' in subject && subject.part === selected.part
+    : 'component' in subject && subject.component === selected.id && subject.column === selected.column
 
 /** The media type Word registered for a .docx, which a browser saves the file as. */
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -85,11 +111,17 @@ function Page({
   number,
   zoom,
   drawn,
+  marks,
+  point,
 }: {
   loaded: Loaded
   number: number
   zoom: number
   drawn: (of: Loaded, zoom: number, page: number) => void
+  /** The boxes on this page that are the selection's. */
+  marks: readonly DrawnBox[]
+  /** Told of a click on the page, at its point in points from the page's top-left corner. */
+  point: (page: number, x: number, y: number) => void
 }): ReactElement {
   const canvas = useRef<HTMLCanvasElement>(null)
   const text = useRef<HTMLDivElement>(null)
@@ -117,9 +149,29 @@ function Page({
     '--scale-round-x': '1px',
     '--scale-round-y': '1px',
   } as CSSProperties
+  // A click that ends a selection of the page's text is that selection's, not a pick.
+  const click = (event: MouseEvent<HTMLElement>): void => {
+    if (document.getSelection()?.isCollapsed === false) return
+    const corner = event.currentTarget.getBoundingClientRect()
+    point(number, (event.clientX - corner.left) / scale, (event.clientY - corner.top) / scale)
+  }
   return (
-    <div className="paper-page" role="group" aria-label={pageOf(number, loaded.sizes.length)} data-page={number} style={style}>
+    // A pointer's way to select what printed; the keyboard's is the builder's outline (0102).
+    <div className="paper-page" role="group" aria-label={pageOf(number, loaded.sizes.length)} data-page={number} style={style} onClick={click}>
       <canvas ref={canvas} aria-hidden="true" />
+      {marks.map(({ box }, index) => (
+        <div
+          key={index}
+          className="paper-mark"
+          aria-hidden="true"
+          style={{
+            left: `${String(box.left * scale)}px`,
+            top: `${String(box.top * scale)}px`,
+            width: `${String(box.width * scale)}px`,
+            height: `${String(box.height * scale)}px`,
+          }}
+        />
+      ))}
       <div ref={text} className="paper-text" />
     </div>
   )
@@ -138,6 +190,9 @@ function useObjectUrl(content: BlobPart | undefined, type: string): string | und
  * `word`, the Word file of the document `pdf` was drawn from, after them
  * as `name`.docx, or, where the writer wrote none, a note that says why.
  * `bill` says the document carries a QR-bill, which the paper opens at.
+ * `boxes` are where each component landed on `pdf`, from the render
+ * that drew it: `selected`, the builder's selection, is outlined where it
+ * landed, and `pick` is told of what a click on a page selects.
  * `onLoaded` is told of each PDF, by its bytes, once PDF.js has opened it
  * and it is the one the pages and every download hold, so that what the
  * host says of the paper is said of that PDF and not of a newer one still
@@ -150,9 +205,15 @@ export function PdfView({
   name,
   stale,
   bill = false,
+  boxes = NO_BOXES,
+  selected = null,
+  pick,
   onLoaded,
 }: {
   pdf: Uint8Array
+  boxes?: readonly DrawnBox[]
+  selected?: Selection | null
+  pick?: (subject: BoxSubject) => void
   xml?: string | undefined
   word: WordFile
   name: string
@@ -215,7 +276,7 @@ export function PdfView({
         onPaper.current = loading ?? null
         toBill.current = opening.current && bill
         opening.current = false
-        setLoaded({ pdf: document, sizes, from: pdf, xml, word })
+        setLoaded({ pdf: document, sizes, from: pdf, boxes, xml, word })
         setFailed(null)
         setCurrent((page) => Math.min(page, sizes.length))
         told.current?.(pdf)
@@ -230,7 +291,7 @@ export function PdfView({
       // One still loading is let go of; the one on the paper stays there until another replaces it.
       if (loading !== onPaper.current) loading?.destroy()
     }
-  }, [pdf, xml, word, bill])
+  }, [pdf, boxes, xml, word, bill])
 
   // The paper's width, for Fit width: measured once laid out, and again
   // whenever the pane changes size.
@@ -329,6 +390,16 @@ export function PdfView({
     return () => observer.disconnect()
   }, [loaded, shown])
 
+  // The boxes of the PDF on the paper, not of a newer one PDF.js is still opening.
+  const marked = loaded === null || selected === null ? [] : loaded.boxes.filter(({ subject }) => isSelected(subject, selected))
+  const point = useCallback(
+    (page: number, x: number, y: number): void => {
+      const found = loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))
+      if (found !== undefined) pick?.(found.subject)
+    },
+    [loaded, shown, pick],
+  )
+
   function go(page: number): void {
     setCurrent(page)
     paper.current?.querySelector(`[data-page="${String(page)}"]`)?.scrollIntoView({ block: 'start' })
@@ -379,7 +450,19 @@ export function PdfView({
       {/* A region, and a tab stop: the pages scroll inside it, and a
           keyboard scrolls what it can stop on (axe's scrollable-region-focusable). */}
       <div ref={paper} className="paper" role="region" aria-label={PAPER_NAME} tabIndex={0} aria-busy={busy}>
-        {loaded === null ? null : loaded.sizes.map((_, index) => <Page key={index} loaded={loaded} number={index + 1} zoom={shown} drawn={pageDrawn} />)}
+        {loaded === null
+          ? null
+          : loaded.sizes.map((_, index) => (
+              <Page
+                key={index}
+                loaded={loaded}
+                number={index + 1}
+                zoom={shown}
+                drawn={pageDrawn}
+                marks={marked.filter(({ page }) => page === index + 1)}
+                point={point}
+              />
+            ))}
       </div>
     </div>
   )

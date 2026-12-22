@@ -2318,3 +2318,48 @@ answer that does not fix lands no row and asks nothing again. Both
 builders draw the Fix after the problem's own button, and a run started
 takes the keyboard to the change's Ask, then to Copy as a turn arrives
 ([0097](../decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
+
+## 6.38 A click on the Preview's paper, from the point to the selection
+
+```
+resolveReport ──▶ document: every block names its component, every table
+   │               column the report's column; the runtime's own labels none
+   ▼
+renderPdfWithBoxes, the one render renderPdf runs
+   ├─ the definition: each block's node its subject, a cell its column,
+   │  the slip its part; markBoxes gives every run, image, SVG and vector
+   │  the subjects whose nodes enclose it, the innermost first
+   ▼
+pdfmake lays out as ever; a word keeps its run's mark, an item its own
+   ▼
+finish: _pdfMakePages ──▶ readBoxes
+   ├─ an item at no number, a marked item not measured ──▶ unsupported
+   ▼
+{ pdf, boxes }: the bytes renderPdf writes; each subject's box a page,
+its depth among the subjects around it
+   ▼
+the Preview's pipeline ──▶ the viewer, once PDF.js has opened the PDF,
+keeps those boxes with it
+   ▼
+a click on page n at (x, y) px ──▶ (x, y) / (zoom × 96/72) pt
+   ├─ it ends a selection of the page's text ──▶ the text's; nothing selected
+   ▼
+boxAt(boxes, n, x, y, 4 px in pt): the smallest box that holds the point,
+of two as large the deeper
+   ├─ none ──▶ nothing
+   ▼
+the outline's targetOf(subject) ──▶ { type: 'select', id, column? }
+   │                               or { type: 'select', part }
+   ├─ a component the outline does not hold (a held change's) ──▶ nothing
+   ▼
+the editor's selection ──▶ the outline's row, the properties, and
+.paper-mark over every box of it on every page, never scrolled to
+```
+
+What a person reads on the paper is what the renderer drew, so where it
+was drawn is read from what pdfmake drew, as a signing place's is (6.29),
+and never from a second layout. The click is measured on the boxes of
+the PDF the paper shows, not of a newer render PDF.js is still opening,
+and so is the mark; the keyboard stays on the paper, and the outline,
+which says what is selected, is the keyboard's way to the same selection
+([0102](../decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)).

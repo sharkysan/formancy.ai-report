@@ -1,6 +1,6 @@
 # 0029 — The Preview stands in the design view's place wherever it does not fit beside the builder, as a host's view the editor holds and both builders draw in their middle
 
-- **Status:** accepted; its browser gate's first viewport, which held the first page from its top edge to its first line, changed by [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md) to hold the QR-bill of the invoice the Studio opens on, whose Preview opens at it
+- **Status:** accepted; its browser gate's first viewport, which held the first page from its top edge to its first line, changed by [0090](0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md) to hold the QR-bill of the invoice the Studio opens on, whose Preview opens at it; narrowed by [0102](0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md): one rule of the room's reaches the paper beside the workbench's `.wb *`, the selection's mark, which lies over PDF.js's drawing, takes no click and is in no PDF
 - **Date:** 2026-10-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**

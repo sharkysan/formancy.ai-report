@@ -226,11 +226,13 @@ function rulesInside(page, { within, own = null, only = null, beside = null }) {
 
 /**
  * Every rule that selects an element on the PDF's paper: the white page,
- * PDF.js's canvas and its text layer. Only the paper's own rules may: those
- * that name `.paper-page` or `.paper-text`; and, where the Preview stands
- * in the builder's middle, the workbench's inert `.wb *`, said apart.
+ * PDF.js's canvas and its text layer, and the selection's mark over them.
+ * Only the paper's own rules may: those that name `.paper-page`,
+ * `.paper-text` or `.paper-mark`, the one thing of the room's on the
+ * paper, over the drawing (0102); and, where the Preview stands in the
+ * builder's middle, the workbench's inert `.wb *`, said apart.
  */
-export const rulesOnThePaper = (page) => rulesInside(page, { within: '.paper', own: String.raw`\.paper-(page|text)\b` })
+export const rulesOnThePaper = (page) => rulesInside(page, { within: '.paper', own: String.raw`\.paper-(page|text|mark)\b` })
 
 /**
  * Every rule that names the builder and selects an element of the Preview

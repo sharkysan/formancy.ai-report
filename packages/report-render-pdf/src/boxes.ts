@@ -209,7 +209,7 @@ function extentOf(type: string, item: Node): Extent {
   }
   throw new RenderRefusal(
     'unsupported',
-    `pdfmake drew a marked ${type} ${String(item['type'] ?? '')} whose extent is not read, and where a component landed is never reported at a guess`,
+    `pdfmake drew a marked ${type} ${typeof item['type'] === 'string' ? item['type'] : ''} whose extent is not read, and where a component landed is never reported at a guess`,
   )
 }
 

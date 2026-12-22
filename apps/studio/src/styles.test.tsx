@@ -328,16 +328,28 @@ describe("the Studio's stylesheets", () => {
     expect(reaching(every, middle)).toEqual([INERT])
     document.body.insertAdjacentHTML(
       'beforeend',
-      '<div class="viewer"><div class="paper" id="beside"><div class="paper-page"><canvas></canvas><div class="paper-text"><span>Total</span><br><span class="markedContent"><span>CHF</span></span></div></div></div></div>',
+      '<div class="viewer"><div class="paper" id="beside"><div class="paper-page"><canvas></canvas><div class="paper-mark"></div><div class="paper-text"><span>Total</span><br><span class="markedContent"><span>CHF</span></span></div></div></div></div>',
     )
     const beside = [...document.querySelectorAll('#beside *')]
-    expect(beside.length).toBe(7)
+    expect(beside.length).toBe(8)
     expect(reaching(every, beside)).toEqual([])
     // A guard on the guard: the room's own element rules do reach an element
     // that is not on the paper.
     document.body.insertAdjacentHTML('beforeend', '<button>Off the paper</button>')
     const button = document.querySelector('body > button') as Element
     expect(rules().some((rule) => selectorsOf(rule.selector).some((selector) => button.matches(selector)))).toBe(true)
+  })
+
+  // One thing of the room's is on the paper (0102): the builder's
+  // selection, outlined where the renderer says it landed. It lies over
+  // PDF.js's drawing and takes no click -- the text layer above it is still
+  // selected and found -- and declares nothing more: a z-index would lift
+  // it over the text, a size or a margin would mark where nothing printed.
+  test('let the selection’s mark lie over the page, take no click and declare nothing else', () => {
+    const preview = readFileSync(join(styles, 'styles', 'preview.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(declaredBy(preview, '.paper-mark')).toEqual([['position', 'border-radius', 'outline', 'outline-offset', 'background', 'pointer-events']])
+    const marking = rules().filter((rule) => selectorsOf(rule.selector).some((selector) => /\.paper-mark\b/.test(selector)))
+    expect(marking.map((rule) => rule.selector)).toEqual(['.paper-mark'])
   })
 
   // Standing in the design view's place, the Preview is inside the

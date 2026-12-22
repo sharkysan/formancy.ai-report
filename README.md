@@ -138,6 +138,9 @@ PDF they print, beside them or in the design view's place where the window
 has no room
 ([0013](./docs/decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md),
 [0029](./docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)).
+A click on the PDF selects what printed there, and what is selected is
+outlined on the pages it printed on, where the renderer says it landed
+([0102](./docs/decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)).
 A model's translation is there too: the Studio calls no model, so a
 visitor carries each turn to a chat of their own, Claude's is linked, and
 pastes the answer back, and what is checked and reviewed after the paste

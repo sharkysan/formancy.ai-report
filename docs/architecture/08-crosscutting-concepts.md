@@ -678,7 +678,11 @@ The Studio's bar is one shell for the playground
 serialisable styles; no rule of the editor's or the host's reaches a
 customer's PDF. The design view is not the PDF and says so by its name; the
 Studio's Preview is the PDF, drawn by PDF.js on white paper that no rule of
-the room's reaches.
+the room's reaches but one: the selection's mark, the room's violet over
+PDF.js's drawing, which takes no click and is in no PDF, so that a person
+sees on the page they read what the builder has selected, and selects by a
+click what printed there
+([0102](../decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)).
 
 **A host's view in the builder is the host's.** Where the Studio's Preview
 stands in the builder's middle, in the design view's place, it is inside

@@ -174,6 +174,20 @@
   display: block;
 }
 
+/* What the builder has selected, outlined where the renderer says it
+   landed (0102): the room's violet, what the person acts on, a hair outside
+   the box, over a faint wash of it. The one thing of the room's on the
+   paper, and over PDF.js's drawing, never in it: under the text layer, so
+   the text is still selected and found, and no click lands on it. */
+.paper-mark {
+  position: absolute;
+  border-radius: 2px;
+  outline: 2px solid var(--client);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--client) 10%, transparent);
+  pointer-events: none;
+}
+
 /* Out of date while the latest edit renders: said by the status, and by a
    teal rule along the table's top edge -- the system at work -- never by
    dimming the page, which would show paper the PDF does not have. */

@@ -1,5 +1,6 @@
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { BoxSubject, DrawnBox } from '@formancy/report-render-pdf/browser'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { PAPER_NAME, PdfView } from './pdf-view.js'
 import type { WordFile } from './pipeline.js'
@@ -9,6 +10,11 @@ import type { WordFile } from './pipeline.js'
  * canvas for PDF.js to draw on, so what is held here is what the viewer
  * asks PDF.js for and what it offers the person. Drawing and the text layer
  * are the browser gate's.
+ *
+ * The selection's mark is hidden from the accessibility tree -- the
+ * builder's outline says what is selected -- so where it stands is read
+ * from the DOM, its style, as is the scale a page is drawn at, which a
+ * click's point is measured by.
  */
 
 /**
@@ -527,5 +533,115 @@ describe('the PDF viewer, opened on a document with a QR-bill (0090)', () => {
     const paper = await settled()
     expect(within(zoomGroup()).getByText('125%')).toBeTruthy()
     expect(paper.scrollTop).toBe(0)
+  })
+})
+
+describe('the PDF viewer, clicked and marked where each component landed (0102)', () => {
+  const frame: BoxSubject = { component: 'frame' }
+  const title: BoxSubject = { component: 'title' }
+  const amount: BoxSubject = { component: 'lines', column: 'amount' }
+  const slip: BoxSubject = { part: 'paymentPart' }
+  /** A section on page 2 with its title inside, a table's column, and the slip on page 3. */
+  const BOXES: readonly DrawnBox[] = [
+    { subject: frame, page: 2, depth: 0, box: { left: 0, top: 0, width: 300, height: 200 } },
+    { subject: title, page: 2, depth: 1, box: { left: 40, top: 100, width: 100, height: 20 } },
+    { subject: amount, page: 2, depth: 0, box: { left: 400, top: 300, width: 60, height: 120 } },
+    { subject: amount, page: 3, depth: 0, box: { left: 400, top: 40, width: 60, height: 80 } },
+    { subject: slip, page: 3, depth: 0, box: { left: 0, top: 544, width: 595.28, height: 297.64 } },
+  ]
+
+  /** Page `number` once drawn, the pixels a point is drawn at, and a click at a point on it, in points from its top-left corner. */
+  async function pageOf(number: number): Promise<{ readonly page: HTMLElement; readonly scale: number; readonly click: (x: number, y: number) => void }> {
+    const page = await screen.findByRole('group', { name: `Page ${String(number)} of 3` })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    expect(scale).toBeGreaterThan(0)
+    return { page, scale, click: (x, y) => fireEvent.click(page, { clientX: x * scale, clientY: y * scale }) }
+  }
+
+  /** The marks on `page`, each its box in points, as its style places it. */
+  const marksOn = (page: HTMLElement, scale: number): number[][] =>
+    [...page.querySelectorAll<HTMLElement>('.paper-mark')].map((mark) =>
+      ['left', 'top', 'width', 'height'].map((side) => Math.round((parseFloat(mark.style.getPropertyValue(side)) / scale) * 100) / 100),
+    )
+
+  // A click selects what printed there and nothing around it: the title
+  // inside its section, the section beside the title, a column's cell, the
+  // slip. On paper nothing printed on, or a page the point's box is not on,
+  // it selects nothing; a few pixels beside a box still select it, as a
+  // rule a point thick is under half a pixel high at fit width on a phone.
+  test('tells of the innermost component, column or slip a click lands on, and of nothing where none is', async () => {
+    const pick = vi.fn<(subject: BoxSubject) => void>()
+    render(<PdfView pdf={PDF} boxes={BOXES} pick={pick} word={WORD} name="quotation" stale={false} />)
+    const second = await pageOf(2)
+    second.click(60, 110)
+    second.click(200, 50)
+    second.click(430, 350)
+    second.click(500, 500)
+    second.click(300 + 3 / second.scale, 50)
+    second.click(300 + 5 / second.scale, 50)
+    const third = await pageOf(3)
+    third.click(100, 600)
+    third.click(60, 110)
+    expect(pick.mock.calls.map(([subject]) => subject)).toEqual([title, frame, amount, frame, slip])
+  })
+
+  // A click that ends a drag over the page's text is the text's: the
+  // person is selecting words to copy, and the builder's selection stays.
+  test('tells of nothing where the click ends a selection of the page’s text', async () => {
+    const pick = vi.fn<(subject: BoxSubject) => void>()
+    render(<PdfView pdf={PDF} boxes={BOXES} pick={pick} word={WORD} name="quotation" stale={false} />)
+    const second = await pageOf(2)
+    const getSelection = vi.spyOn(document, 'getSelection').mockReturnValue({ isCollapsed: false } as globalThis.Selection)
+    second.click(60, 110)
+    getSelection.mockRestore()
+    expect(pick).not.toHaveBeenCalled()
+  })
+
+  // What the builder has selected is outlined where it landed, on every
+  // page it landed on: a column on both its pages, the slip on the last, a
+  // component as itself and not as its column. Nothing selected, or the
+  // e-invoice, which prints nowhere, is outlined nowhere.
+  test('outlines what the builder has selected where it landed, and nothing else', async () => {
+    const { rerender } = render(<PdfView pdf={PDF} boxes={BOXES} selected={{ id: 'lines', column: 'amount' }} word={WORD} name="quotation" stale={false} />)
+    const second = await pageOf(2)
+    const third = await pageOf(3)
+    await waitFor(() => expect(marksOn(second.page, second.scale)).toEqual([[400, 300, 60, 120]]))
+    expect(marksOn(third.page, third.scale)).toEqual([[400, 40, 60, 80]])
+    rerender(<PdfView pdf={PDF} boxes={BOXES} selected={{ id: 'title' }} word={WORD} name="quotation" stale={false} />)
+    expect(marksOn(second.page, second.scale)).toEqual([[40, 100, 100, 20]])
+    expect(marksOn(third.page, third.scale)).toEqual([])
+    rerender(<PdfView pdf={PDF} boxes={BOXES} selected={{ id: 'lines' }} word={WORD} name="quotation" stale={false} />)
+    expect(marksOn(second.page, second.scale)).toEqual([])
+    rerender(<PdfView pdf={PDF} boxes={BOXES} selected={{ part: 'paymentPart' }} word={WORD} name="quotation" stale={false} />)
+    expect(marksOn(third.page, third.scale)).toEqual([[0, 544, 595.28, 297.64]])
+    for (const selected of [null, { part: 'eInvoice' } as const]) {
+      rerender(<PdfView pdf={PDF} boxes={BOXES} selected={selected} word={WORD} name="quotation" stale={false} />)
+      expect([second, third].flatMap(({ page, scale }) => marksOn(page, scale))).toEqual([])
+    }
+  })
+
+  // The boxes are the render's that drew the PDF on the paper: a newer PDF
+  // still opening has not replaced it, and a mark or a click by the newer
+  // one's boxes would stand where the paper shows something else.
+  test('marks and picks by the boxes of the PDF on the paper, not of a newer one still opening', async () => {
+    const pick = vi.fn<(subject: BoxSubject) => void>()
+    const { rerender } = render(<PdfView pdf={PDF} boxes={BOXES} selected={{ id: 'title' }} pick={pick} word={WORD} name="quotation" stale={false} />)
+    const second = await pageOf(2)
+    await waitFor(() => expect(marksOn(second.page, second.scale)).toEqual([[40, 100, 100, 20]]))
+    let release = (): void => undefined
+    pdfjs.held = new Promise((resolve) => {
+      release = resolve
+    })
+    const moved: readonly DrawnBox[] = [{ subject: title, page: 2, depth: 0, box: { left: 40, top: 400, width: 100, height: 20 } }]
+    rerender(<PdfView pdf={NEWER} boxes={moved} selected={{ id: 'title' }} pick={pick} word={NEWER_WORD} name="quotation" stale={false} />)
+    await waitFor(() => expect(pdfjs.loads).toBe(2))
+    expect(marksOn(second.page, second.scale)).toEqual([[40, 100, 100, 20]])
+    second.click(60, 410)
+    expect(pick).not.toHaveBeenCalled()
+    await act(async () => release())
+    const shown = await pageOf(2)
+    await waitFor(() => expect(marksOn(shown.page, shown.scale)).toEqual([[40, 400, 100, 20]]))
+    shown.click(60, 410)
+    expect(pick.mock.calls).toEqual([[title]])
   })
 })
