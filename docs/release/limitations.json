@@ -4719,7 +4719,7 @@
       "none": "It decides what CodeRabbit, a hosted reviewer, may do on this repository's pull requests when somebody asks it for a review, and what .coderabbit.yaml and scripts/coderabbit.test.mjs hold in pnpm test:repo; its costs fall on a contributor's pull request and on whoever reads its review, and nothing in a published package, a release or the Studio changes with it."
     },
     "0102": {
-      "reviewed": "sha256:a6a93c7c91ada4e91c0e79cc1d6fb141ad2ec45fe749dabe0bf89be451a81a5d",
+      "reviewed": "sha256:2747a8da5c53c6a867ae924179eb17bd1dba3a6d91df5aaf97adb0e1ba13874c",
       "limitations": [
         {
           "area": "rendering",

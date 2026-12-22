@@ -160,9 +160,12 @@
   background-size: 18px 18px;
 }
 
-/* A page: white, the PDF's own, lit as the admin lights its sheet. */
+/* A page: white, the PDF's own, lit as the admin lights its sheet, and a
+   group of its own, so that the selection's mark multiplies with the page
+   alone and stays the room's violet where it reaches past the paper. */
 .paper-page {
   position: relative;
+  isolation: isolate;
   background: #fff;
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 12%),
@@ -175,16 +178,23 @@
 }
 
 /* What the builder has selected, outlined where the renderer says it
-   landed (0102): the room's violet, what the person acts on, a hair outside
-   the box, over a faint wash of it. The one thing of the room's on the
-   paper, and over PDF.js's drawing, never in it: under the text layer, so
-   the text is still selected and found, and no click lands on it. */
+   landed (0102): the room's violet, what the person acts on, over the wash
+   the design view gives a selected box. A hair outside the box, so the ring
+   leaves the ink it surrounds whole, and its corners eased, so it reads as
+   the room's mark on the page and never as a frame the report prints.
+   Multiplied with the page, as a highlighter is: it colours the white and
+   leaves every stroke of ink as dark as it printed, the next line's too,
+   which at fit width on a phone is drawn a pixel or two from the box. The
+   one thing of the room's on the paper, and over PDF.js's drawing, never in
+   it: under the text layer, so the text is still selected and found, and no
+   click lands on it. */
 .paper-mark {
   position: absolute;
   border-radius: 2px;
   outline: 2px solid var(--client);
   outline-offset: 1px;
-  background: color-mix(in srgb, var(--client) 10%, transparent);
+  background: color-mix(in srgb, var(--client) 8%, transparent);
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 

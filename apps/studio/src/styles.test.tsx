@@ -345,9 +345,17 @@ describe("the Studio's stylesheets", () => {
   // PDF.js's drawing and takes no click -- the text layer above it is still
   // selected and found -- and declares nothing more: a z-index would lift
   // it over the text, a size or a margin would mark where nothing printed.
-  test('let the selection’s mark lie over the page, take no click and declare nothing else', () => {
+  // It multiplies with the page, a group of its own: at fit width on a
+  // phone the next line is drawn a pixel or two from a box, and a ring
+  // laid over it would hide its ink, and blended with the bench beyond the
+  // page a ring around a box as wide as the page would be lost.
+  test('let the selection’s mark lie over the page, multiplied with it alone, take no click and declare nothing else', () => {
     const preview = readFileSync(join(styles, 'styles', 'preview.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(declaredBy(preview, '.paper-mark')).toEqual([['position', 'border-radius', 'outline', 'outline-offset', 'background', 'pointer-events']])
+    expect(declaredBy(preview, '.paper-mark')).toEqual([
+      ['position', 'border-radius', 'outline', 'outline-offset', 'background', 'mix-blend-mode', 'pointer-events'],
+    ])
+    expect(preview).toMatch(/\.paper-mark\s*\{[^}]*mix-blend-mode:\s*multiply;/)
+    expect(preview).toMatch(/\.paper-page\s*\{[^}]*isolation:\s*isolate;/)
     const marking = rules().filter((rule) => selectorsOf(rule.selector).some((selector) => /\.paper-mark\b/.test(selector)))
     expect(marking.map((rule) => rule.selector)).toEqual(['.paper-mark'])
   })

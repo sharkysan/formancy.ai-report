@@ -38,7 +38,10 @@
     render asked for its boxes whose pages pdfmake handed over none of,
     and draws one asked for none as ever; `boxAt` takes the smallest box
     that holds a point, of two as large the deeper, on its page, within
-    the play asked for. `src/boxes-drawn.test.ts`: over every document
+    the play asked for, a box the play alone reaches only inside the
+    innermost box that holds the point itself, never beside it, and one
+    whose edge, added back, is a rounding error past that box's taken as
+    inside it. `src/boxes-drawn.test.ts`: over every document
     of the corpus, its page regions' blocks named where it names none,
     the PDF `renderPdfWithBoxes` returns is the very bytes `renderPdf`
     draws of the document as written, and every run PDF.js reads is in a
@@ -154,7 +157,9 @@ selection.**
   around everything it and the subjects inside it drew there. An item it
   cannot measure is refused as `unsupported`, never reported at a guess.
   `boxAt`, exported from both entries, is the one rule a click is chosen
-  by: the smallest box that holds the point, of two as large the deeper.
+  by: the smallest box that holds the point, of two as large the deeper,
+  and a box the play alone reaches only where it lies inside the
+  innermost box that holds the point itself.
 - **The Studio.** The Preview draws every render with
   `renderPdfWithBoxes` (`preview/pipeline.ts`). A click on a page of the
   paper is measured in points at the zoom the page is drawn at and
@@ -169,7 +174,12 @@ selection.**
   opening (`preview/pdf-view.tsx`).
 - **The mark.** The one thing of the room's on the paper: `.paper-mark`,
   the room's violet, what the person acts on, outlined a pixel outside
-  the box over a tenth of it as a wash, under the text layer so the text
+  the box, its corners eased, over the wash the design view gives a
+  selected box, multiplied with the page as a highlighter is, so that it
+  hides no ink, the next line's either, which at fit width in a window
+  390 pixels wide was seen drawn a pixel or two from the box -- the page a
+  group of its own, so that a ring past the paper's edge, around the
+  slip, stays violet over the bench -- under the text layer so the text
   is still selected and found, and taking no click. It lies over
   PDF.js's drawing and is never in the PDF: Download PDF, XML and Word
   are the render's bytes as before. 0029's rule, that no rule of the
@@ -249,3 +259,11 @@ viewer of its own on.
   outline is the keyboard's way and says what is selected.
 - **(h) Scroll the paper to a selection made elsewhere.** 0090's rule
   that nothing moves the paper but the person stands.
+- **(i) The play around every box alike,** the smallest box within it
+  taken. At fit width in a window 320 pixels wide, a line of the
+  invoice's address is drawn five pixels high, and four pixels of play
+  are most of the next one: the browser gate, run there before this
+  record was merged, found a click on the customer's name selecting the
+  street under it, a little shorter. The play is for a click that just
+  misses something thin, so it reaches only inside what the point is
+  on.

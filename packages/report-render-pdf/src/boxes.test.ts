@@ -228,6 +228,42 @@ describe('the box a point selects', () => {
     expect(boxAt(boxes, 1, 203, 50)).toBeUndefined()
     expect(boxAt(boxes, 1, 203, 50, 4)?.subject).toEqual(frame)
   })
+
+  // The play is for a click that just misses a thin rule, never for one
+  // on a box: on a phone four pixels are most of a line, and the next
+  // line, a little shorter, would take a click on this one. A box the
+  // play alone reaches is taken only inside the innermost box that holds
+  // the point, as a rule inside a frame is, and never beside it.
+  test('takes a box the play alone reaches inside the innermost box that holds the point, never beside it', () => {
+    const customer: BoxSubject = { component: 'customer' }
+    const street: BoxSubject = { component: 'street' }
+    const rule: BoxSubject = { component: 'rule' }
+    const lines: readonly DrawnBox[] = [
+      { subject: frame, page: 1, depth: 0, box: { left: 0, top: 0, width: 200, height: 100 } },
+      { subject: customer, page: 1, depth: 1, box: { left: 10, top: 10, width: 80, height: 11 } },
+      { subject: street, page: 1, depth: 1, box: { left: 10, top: 21, width: 70, height: 11 } },
+      { subject: rule, page: 1, depth: 1, box: { left: 10, top: 50, width: 100, height: 0.5 } },
+    ]
+    expect(boxAt(lines, 1, 20, 18, 9)?.subject).toEqual(customer)
+    expect(boxAt(lines, 1, 20, 24, 9)?.subject).toEqual(street)
+    expect(boxAt(lines, 1, 20, 40, 9)?.subject).toEqual(street)
+    expect(boxAt(lines, 1, 20, 52, 4)?.subject).toEqual(rule)
+    expect(boxAt(lines, 1, 20, 70, 4)?.subject).toEqual(frame)
+  })
+
+  // A box's width is its right edge less its left, so the right edge
+  // added back can be a rounding error past the edge of the box it lies
+  // in, and a rule along a frame's right edge would be taken as beside it.
+  test('takes a box inside the one that holds the point though its edge, added back, is a rounding error past', () => {
+    const rule: BoxSubject = { component: 'rule' }
+    const right = 0.9
+    const edge: readonly DrawnBox[] = [
+      { subject: frame, page: 1, depth: 0, box: { left: 0.1, top: 0, width: right - 0.1, height: 10 } },
+      { subject: rule, page: 1, depth: 1, box: { left: 0.3, top: 9.9, width: right - 0.3, height: 0.1 } },
+    ]
+    expect(0.3 + (right - 0.3)).toBeGreaterThan(0.1 + (right - 0.1))
+    expect(boxAt(edge, 1, 0.5, 9, 1)?.subject).toEqual(rule)
+  })
 })
 
 describe('which entry reads the boxes', () => {

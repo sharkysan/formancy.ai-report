@@ -239,16 +239,41 @@ function measured(value: unknown, what: string): number {
  * The box a point on `page` selects, in points from its top-left corner:
  * of the boxes there that hold it, each widened by `slop` points on every
  * side, the smallest -- the innermost -- and of two as large the one more
- * subjects enclose; undefined where none holds it.
+ * subjects enclose; undefined where none holds it. A box the play alone
+ * reaches is taken only where it lies inside the innermost box that holds
+ * the point itself, as a rule inside a frame does: the play is for a
+ * click that just misses something thin, and a line beside the one
+ * clicked, a little shorter, never takes the click from it.
  */
 export function boxAt(boxes: readonly DrawnBox[], page: number, x: number, y: number, slop = 0): DrawnBox | undefined {
+  const onPage = boxes.filter((each) => each.page === page)
+  const holding = innermost(onPage.filter(({ box }) => holds(box, x, y, 0)))
+  return innermost(onPage.filter(({ box }) => holds(box, x, y, slop) && (holding === undefined || inside(box, holding.box))))
+}
+
+type Box = DrawnBox['box']
+
+/**
+ * How far, in points, an edge may stand past the edge of the box it lies
+ * in: a box's width is its right edge less its left, so the edge added
+ * back can be a rounding error past where it was read, never more.
+ */
+const ADDED_BACK = 1e-9
+
+const holds = (box: Box, x: number, y: number, slop: number): boolean =>
+  x >= box.left - slop && x <= box.left + box.width + slop && y >= box.top - slop && y <= box.top + box.height + slop
+
+const inside = (inner: Box, outer: Box): boolean =>
+  inner.left >= outer.left - ADDED_BACK &&
+  inner.top >= outer.top - ADDED_BACK &&
+  inner.left + inner.width <= outer.left + outer.width + ADDED_BACK &&
+  inner.top + inner.height <= outer.top + outer.height + ADDED_BACK
+
+/** The smallest of `boxes`, and of two as large the one more subjects enclose. */
+const innermost = (boxes: readonly DrawnBox[]): DrawnBox | undefined => {
   const area = ({ box }: DrawnBox): number => box.width * box.height
-  return boxes
-    .filter(
-      ({ page: on, box }) => on === page && x >= box.left - slop && x <= box.left + box.width + slop && y >= box.top - slop && y <= box.top + box.height + slop,
-    )
-    .reduce<DrawnBox | undefined>(
-      (best, each) => (best === undefined || area(each) < area(best) || (area(each) === area(best) && each.depth > best.depth) ? each : best),
-      undefined,
-    )
+  return boxes.reduce<DrawnBox | undefined>(
+    (best, each) => (best === undefined || area(each) < area(best) || (area(each) === area(best) && each.depth > best.depth) ? each : best),
+    undefined,
+  )
 }

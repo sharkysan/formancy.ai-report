@@ -16,8 +16,8 @@ later.
   change it. Now a click on a paragraph, a table's cell or the QR-bill's
   slip selects that component, that column or the bill, as its outline
   row does, and whatever is selected is outlined in the room's violet on
-  every page it printed on; the mark lies over PDF.js's drawing and is in
-  no download. Where each component landed is the renderer's to say:
+  every page it printed on; the mark lies over PDF.js's drawing, hiding
+  none of its ink, and is in no download. Where each component landed is the renderer's to say:
   `renderPdfWithBoxes`, new in both entries of report-render-pdf beside
   `renderPdf`, draws the same bytes and returns each component's, each
   table column's and the slip's box on each page, read from the pages

@@ -17,7 +17,8 @@
  *
  * A click on a page selects what was printed there: the innermost
  * component, table column or slip whose box holds the point, as the
- * renderer's `boxAt` chooses, a few pixels of play around a thin rule. A
+ * renderer's `boxAt` chooses, a few pixels of play around a thin rule
+ * inside what the point is on, never around the line beside it. A
  * click that ends a selection of text selects nothing; the keyboard's way
  * to a component is the builder's outline, as ever.
  *

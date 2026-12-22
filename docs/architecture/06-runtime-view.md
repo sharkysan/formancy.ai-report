@@ -2345,7 +2345,8 @@ a click on page n at (x, y) px ──▶ (x, y) / (zoom × 96/72) pt
    ├─ it ends a selection of the page's text ──▶ the text's; nothing selected
    ▼
 boxAt(boxes, n, x, y, 4 px in pt): the smallest box that holds the point,
-of two as large the deeper
+of two as large the deeper; a box the 4 px alone reach only inside the
+innermost box that holds the point itself
    ├─ none ──▶ nothing
    ▼
 the outline's targetOf(subject) ──▶ { type: 'select', id, column? }
