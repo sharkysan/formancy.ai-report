@@ -1,11 +1,13 @@
 /**
- * A change a person describes in words, at the top of the properties
- * pane, above a model's translation
+ * A change a person describes in words, asked at the foot of the
+ * properties pane, under a model's translation, and answered above the
+ * form (0104)
  * ([0095](../../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)):
  * a group named by the part's label holding the box the change is
  * described in, Ask, Stop while a run waits, the part's own live region,
  * the turn a person carries while its run waits on a relay (relay.tsx,
- * 0087), what a proposal never changes, a list named by the state, said
+ * 0087); and apart from it, while an answer is held, what a proposal never
+ * changes, a list named by the state, said
  * before the rows, the review -- a region named by its heading, a list of
  * the rows, each its step, its summary, what it changes, its new warnings,
  * a toggle and why the toggle was refused, then Accept all, Apply and
@@ -65,18 +67,13 @@ function Sentences({ label, part, items }: { readonly label: string; readonly pa
 
 export function Change({ change, act, ask }: ChangeProps): ReactElement {
   const id = useId()
-  const { review } = change
-  /** The row's subject selected, where it has one in the report as it stands, so the design view shows it, as the focus moves to its toggle. */
-  const select = (row: ChangeReviewRow): void => {
-    if (row.select !== null) act(row.select)
-  }
   return (
     <div role="group" aria-label={change.label} data-report-part="change">
       <label htmlFor={`${id}-describe`}>{change.description.label}</label>
       <textarea
         id={`${id}-describe`}
         data-report-part="change-describe"
-        rows={3}
+        rows={2}
         value={change.description.value}
         onChange={(event) => act({ type: 'editChangeDescription', text: event.target.value })}
       />
@@ -90,6 +87,25 @@ export function Change({ change, act, ask }: ChangeProps): ReactElement {
         {change.status}
       </p>
       <Relay relay={change.relay} act={act} />
+    </div>
+  )
+}
+
+/**
+ * The change's answer while one is held, above the properties' form
+ * (0104): a toggle's focus selects its row's subject, which swaps the
+ * form, and under the form the row would move away from the pointer
+ * pressing it.
+ */
+export function ChangeAnswer({ change, act }: Omit<ChangeProps, 'ask'>): ReactElement {
+  const id = useId()
+  const { review } = change
+  /** The row's subject selected, where it has one in the report as it stands, so the design view shows it, as the focus moves to its toggle. */
+  const select = (row: ChangeReviewRow): void => {
+    if (row.select !== null) act(row.select)
+  }
+  return (
+    <div data-report-part="change-answer">
       <Sentences label={change.reachingLabel} part="change-reaching" items={change.reaching} />
       {review === null ? null : (
         <section aria-label={review.heading} data-report-part="change-review">

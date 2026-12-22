@@ -1,10 +1,11 @@
 /**
- * A model's translation of the language edited, at the top of the
- * properties pane, above what is selected's own fields
+ * A model's translation of the language edited, asked at the foot of the
+ * properties pane and answered above what is selected's own fields (0104)
  * ([0086](../../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)):
  * a group named by the part's label holding Ask, Stop while a run waits,
  * the part's own live region, the turn a person carries while its run
- * waits on a relay (`relay.ts`, 0087), the review -- a region named by its heading,
+ * waits on a relay (`relay.ts`, 0087); and apart from it, while an answer
+ * is held, the review -- a region named by its heading,
  * a table of the rows with a toggle each, Accept all, Apply and Review
  * again -- the notes under it, and Discard. The React builder's
  * translation.tsx draws the same.
@@ -18,7 +19,7 @@
  * design view shows the place; a click on it gives it the focus first,
  * which Safari and Firefox on macOS give no clicked button, so it selects
  * as a focus does and the keyboard stays on it as the selection swaps the
- * form; the part stands above the
+ * form; the answer stands above the
  * fields that selection changes, so nothing above the row moves. The notes
  * beside the rows are a list named by the state. Over an editor given no
  * model the part draws nothing, not even its group, so a host that places
@@ -50,6 +51,38 @@ import { ReportEditorRoot } from './root'
       }
       <p role="status" data-report-part="translation-status" [attr.aria-label]="shown.label">{{ shown.status }}</p>
       <section [reportRelay]="shown.relay"></section>
+      @if (!shown.answered && shown.discard; as discard) {
+        <button type="button" [attr.aria-disabled]="discard.available ? null : 'true'" (click)="act({ type: 'discardTranslation' })">{{ discard.label }}</button>
+      }
+    }
+  `,
+})
+export class ReportTranslation {
+  protected readonly root = inject(ReportEditorRoot)
+  /** The part, or null for an editor given no model, which draws nothing of it. */
+  protected readonly part = computed<TranslationState | null>(() => this.root.state().translation)
+
+  protected act(action: EditorAction): void {
+    this.root.dispatch(action)
+  }
+
+  protected askTranslation(): void {
+    void this.root.editor().askTranslation()
+  }
+}
+
+/**
+ * The translation's answer while one is held, above the properties' form
+ * (0104): a toggle's focus selects where its word stands, which swaps the
+ * form, and under the form the row would move away from the pointer
+ * pressing it. With no answer held it draws nothing.
+ */
+@Component({
+  selector: 'div[reportTranslationAnswer]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-report-part]': "part() === null ? null : 'translation-answer'" },
+  template: `
+    @if (part(); as shown) {
       @if (shown.review; as review) {
         <section data-report-part="translation-review" [attr.aria-label]="review.heading">
           <span aria-hidden="true">{{ review.heading }}</span>
@@ -101,19 +134,18 @@ import { ReportEditorRoot } from './root'
     }
   `,
 })
-export class ReportTranslation {
+export class ReportTranslationAnswer {
   protected readonly root = inject(ReportEditorRoot)
-  /** The part, or null for an editor given no model, which draws nothing of it. */
-  protected readonly part = computed<TranslationState | null>(() => this.root.state().translation)
+  /** The part while an answer is held, or null. */
+  protected readonly part = computed<TranslationState | null>(() => {
+    const { translation } = this.root.state()
+    return translation?.answered === true ? translation : null
+  })
   /** The report's own language, whose words the sources are, for a screen reader to speak each in; the language edited is the model's. */
   protected readonly own = computed(() => this.root.state().languages.declared.find((language) => language.own)?.locale ?? null)
 
   protected act(action: EditorAction): void {
     this.root.dispatch(action)
-  }
-
-  protected askTranslation(): void {
-    void this.root.editor().askTranslation()
   }
 
   /** The focus moving into a row: where its word stands selected, so the design view shows it, the keyboard left on the toggle. */

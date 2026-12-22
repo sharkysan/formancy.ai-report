@@ -1,11 +1,13 @@
 /**
- * A change a person describes in words, at the top of the properties
- * pane, above a model's translation
+ * A change a person describes in words, asked at the foot of the
+ * properties pane, under a model's translation, and answered above the
+ * form (0104)
  * ([0095](../../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)):
  * a group named by the part's label holding the box the change is
  * described in, Ask, Stop while a run waits, the part's own live region,
  * the turn a person carries while its run waits on a relay (`relay.ts`,
- * 0087), what a proposal never changes, a list named by the state, said
+ * 0087); and apart from it, while an answer is held, what a proposal never
+ * changes, a list named by the state, said
  * before the rows, the review -- a region named by its heading, a list of
  * the rows, each its step, its summary, what it changes, its new warnings,
  * a toggle and why the toggle was refused, then Accept all, Apply and
@@ -47,13 +49,49 @@ import { ReportEditorRoot } from './root'
   template: `
     @if (part(); as shown) {
       <label [attr.for]="id + '-describe'">{{ shown.description.label }}</label>
-      <textarea [id]="id + '-describe'" data-report-part="change-describe" rows="3" [value]="shown.description.value" (input)="describe($event)"></textarea>
+      <textarea [id]="id + '-describe'" data-report-part="change-describe" rows="2" [value]="shown.description.value" (input)="describe($event)"></textarea>
       <button type="button" data-report-part="change-ask" [attr.aria-disabled]="shown.ask.available ? null : 'true'" (click)="askChange()">{{ shown.ask.label }}</button>
       @if (shown.busy) {
         <button type="button" (click)="act({ type: 'stopChange' })">{{ shown.stop }}</button>
       }
       <p role="status" data-report-part="change-status" [attr.aria-label]="shown.label">{{ shown.status }}</p>
       <section [reportRelay]="shown.relay"></section>
+    }
+  `,
+})
+export class ReportChange {
+  protected readonly root = inject(ReportEditorRoot)
+  /** The part, or null for an editor given no model, which draws nothing of it. */
+  protected readonly part = computed<ChangeState | null>(() => this.root.state().change)
+  /** Unique on the page, so the ids tying the box to its label are too: a root draws one part. */
+  protected readonly id = `${this.root.id}-change`
+
+  protected act(action: EditorAction): void {
+    this.root.dispatch(action)
+  }
+
+  protected askChange(): void {
+    void this.root.editor().askChange()
+  }
+
+  /** What is typed into the box, held by the editor as it is written. */
+  protected describe(event: Event): void {
+    this.act({ type: 'editChangeDescription', text: (event.target as HTMLTextAreaElement).value })
+  }
+}
+
+/**
+ * The change's answer while one is held, above the properties' form
+ * (0104): a toggle's focus selects its row's subject, which swaps the
+ * form, and under the form the row would move away from the pointer
+ * pressing it. With no answer held it draws nothing.
+ */
+@Component({
+  selector: 'div[reportChangeAnswer]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-report-part]': "part() === null ? null : 'change-answer'" },
+  template: `
+    @if (part(); as shown) {
       @if (shown.reaching.length > 0) {
         <ul data-report-part="change-reaching" [attr.aria-label]="shown.reachingLabel">
           @for (sentence of shown.reaching; track $index) {
@@ -117,24 +155,18 @@ import { ReportEditorRoot } from './root'
     }
   `,
 })
-export class ReportChange {
+export class ReportChangeAnswer {
   protected readonly root = inject(ReportEditorRoot)
-  /** The part, or null for an editor given no model, which draws nothing of it. */
-  protected readonly part = computed<ChangeState | null>(() => this.root.state().change)
-  /** Unique on the page, so the ids tying the box to its label and a toggle to why it was refused are too: a root draws one part. */
+  /** The part while an answer is held, or null. */
+  protected readonly part = computed<ChangeState | null>(() => {
+    const { change } = this.root.state()
+    return change?.answered === true ? change : null
+  })
+  /** Unique on the page, so the ids tying a toggle to why it was refused are too: a root draws one answer. */
   protected readonly id = `${this.root.id}-change`
 
   protected act(action: EditorAction): void {
     this.root.dispatch(action)
-  }
-
-  protected askChange(): void {
-    void this.root.editor().askChange()
-  }
-
-  /** What is typed into the box, held by the editor as it is written. */
-  protected describe(event: Event): void {
-    this.act({ type: 'editChangeDescription', text: (event.target as HTMLTextAreaElement).value })
   }
 
   /** The focus moving into a row: its subject selected, where the report as it stands holds it, so the design view shows it, the keyboard left on the toggle. */

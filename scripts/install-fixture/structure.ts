@@ -265,6 +265,16 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     const meant = group.tools.map((tool) => `${tool.label} ${tool.pressed === null ? 'undefined' : String(tool.pressed)}`)
     expect(said.join() === meant.join(), `the ${group.label} group holds ${said.join(', ')}, not ${meant.join(', ')}`)
   }
+  // The problems' count beside their view's name, as many as the state
+  // holds, and hidden from the tree, the title saying it (0104).
+  const counts = toolbar === undefined ? [] : parts('badge', toolbar)
+  const total = state.diagnostics.length
+  expect(
+    counts.length === (total === 0 ? 0 : 1) &&
+      counts.every((count) => attribute(count, 'aria-hidden') === 'true' && count.children.join('').trim() === String(total)) &&
+      tools.some((tool) => attribute(tool, 'title') === t('outline.problems', { count: String(total) })) === total > 0,
+    `the toolbar does not count ${String(total)} problems on their view`,
+  )
   const zoom = toolbar === undefined ? [] : parts('zoom', toolbar)
   expect(zoom.length === 1 && spokenText(zoom[0] as MarkupElement) === state.zoomLabel, `the zoom does not read ${state.zoomLabel}`)
 

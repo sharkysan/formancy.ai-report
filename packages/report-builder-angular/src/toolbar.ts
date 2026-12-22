@@ -41,7 +41,7 @@ import { ReportEditorRoot } from './root'
             [tabIndex]="tool.key === stop() ? 0 : -1"
             (focus)="stop.set(tool.key)"
             (click)="use(tool, $event)"
-          >@if (tool.icon === null) {{{ tool.label }}} @else {<svg
+          >@if (tool.icon === null) {{{ tool.label }}@if (tool.count; as count) {<span aria-hidden="true" data-report-part="badge" [attr.data-severity]="count.severity">{{ count.text }}</span>}} @else {<svg
               aria-hidden="true"
               data-report-part="tool-icon"
               width="16"

@@ -153,6 +153,8 @@ export function changeScenarios(locale: EditorLocale): readonly BuilderScenario[
       [
         { expect: 'present', ...review(3) },
         { expect: 'text', ...said, text: ready(3) },
+        // Asked from under the form and answered above it: the keyboard, still on Ask, goes to the answer (0104).
+        { expect: 'focused', ...apply(0) },
         // The account's step is said first, and is never a row.
         { expect: 'text', ...reaching, text: reaches },
         { expect: 'present', ...toggle(1, false) },

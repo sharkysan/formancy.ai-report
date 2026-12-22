@@ -88,7 +88,14 @@ export function Toolbar({ state, t, act, choosePlace, showPane }: ToolbarProps):
       onClick={(event) => use(tool, event.currentTarget)}
     >
       {tool.icon === null ? (
-        tool.label
+        <>
+          {tool.label}
+          {tool.count === null ? null : (
+            <span aria-hidden="true" data-report-part="badge" data-severity={tool.count.severity}>
+              {tool.count.text}
+            </span>
+          )}
+        </>
       ) : (
         <svg
           aria-hidden="true"

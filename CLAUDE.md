@@ -857,7 +857,8 @@ zoom and the views, every tool but Move to… and the views an icon named by
 its title, the selection's tools dimmed together and never coming or
 going, and the views a switch pressed while their panes are shown, by the
 window's answer to `ONE_PANE`, which `css.test.ts` holds to the
-stylesheet's query, a press showing a pane and never hiding one
+stylesheet's query, a press showing a pane and never hiding one, the
+problems' view counting them, their list as high as what it holds
 ([0103](docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
@@ -1002,8 +1003,12 @@ problem's button (`diagnostics.tsx`, `problems.ts`), held to each other
 by `scenario-fix.ts`'s scenarios
 ([0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)).
 report-builder-core holds that proposal for a person's review, which
-both builders draw at the top of their properties (`translation.tsx`,
-`translation.ts`), held to each other by `scenario-translation.ts`'s
+both builders draw at the top of their properties, above the form, while
+the state's `answered` says one is held, what it is asked with at the
+pane's foot, in the column's flow and over no field, an answer that
+arrives while the keyboard is on Ask taking it to its Apply
+([0104](docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md))
+(`translation.tsx`, `translation.ts`), held to each other by `scenario-translation.ts`'s
 scenarios, a `ScenarioModel` answering turn by turn and holding a turn
 past its answers: `ReportEditorOptions.model`, `{ ask }`, and
 `editor.askTranslation()`, no action, as `addImage` is none, run
@@ -1036,7 +1041,8 @@ part (`relay.tsx`, `relay.ts`), Copy writing the clipboard and a turn
 arriving taking the keyboard to it
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 report-builder-core holds a change's answer for review too, which both
-builders draw above the translation's part (`change.tsx`, `change.ts`),
+builders draw above the form, its box at the pane's foot under the
+translation's part (0104, `change.tsx`, `change.ts`),
 held to each other by `scenario-change.ts`'s scenarios, a refused toggle
 described by its sentence, which the live region says, and the keyboard
 going to Apply, an Ask that asks or the box: `editor.askChange()`, no

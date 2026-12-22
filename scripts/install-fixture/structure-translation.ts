@@ -78,10 +78,11 @@ export async function editorAsking(): Promise<ReportEditor> {
 /**
  * Everything about a model's translation in `root` that is not as
  * report-builder-core's README says (0086): with a model and the
- * properties shown, one group named by the part's label, before the
+ * properties shown, one group named by the part's label, after the
  * properties' form; Ask by its part, saying its label, unavailable where
  * the state says; Stop exactly while a run waits; the part's own live
- * region, named by the label, saying the status; the review, a region
+ * region, named by the label, saying the status; above the form, exactly
+ * while an answer is held (0104), the review, a region
  * named by its heading, its columns' headers, a row header a source in
  * the report's own language, the text in the language edited, a toggle a
  * row named by both texts, showing the word the state gives and pressed as
@@ -131,7 +132,17 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
     `there is not one group named ${translation.label}`,
   )
   if (part === undefined) return wrong
-  expect(form !== undefined && everything.indexOf(part) < everything.indexOf(form), 'a model’s translation does not stand above the properties’ form')
+  // Asked with under the form, answered above it (0104): the answer drawn
+  // exactly while one is held, and apart from the part.
+  expect(form !== undefined && everything.indexOf(form) < everything.indexOf(part), 'a model’s translation is not asked for under the properties’ form')
+  const answers = parts('translation-answer')
+  const [held] = answers
+  expect(
+    answers.length === (translation.answered ? 1 : 0) &&
+      (held === undefined || (form !== undefined && everything.indexOf(held) < everything.indexOf(form) && !elementsIn(part).includes(held))),
+    'the translation’s answer is not drawn above the properties’ form exactly while one is held',
+  )
+  const answer = held ?? part
   const asks = parts('translation-ask', part)
   expect(
     translation.ask === null
@@ -140,7 +151,7 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
     `Ask is not drawn as the state says, ${translation.ask?.label ?? 'none'}`,
   )
   expect(saying(translation.stop, part).length === (translation.busy ? 1 : 0), 'Stop is not drawn exactly while a run waits')
-  expect(offered(translation.discard, t('translation.discard'), part), 'Discard is not drawn exactly as the state offers it')
+  expect(offered(translation.discard, t('translation.discard'), answer), 'Discard is not drawn exactly as the state offers it')
   const statuses = parts('translation-status', part)
   expect(
     statuses.length === 1 &&
@@ -149,7 +160,7 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
       spokenText(statuses[0] as MarkupElement) === translation.status,
     `the part's live region is not one status named ${translation.label} saying ${translation.status}`,
   )
-  const reviews = parts('translation-review', part)
+  const reviews = parts('translation-review', answer)
   const { review } = translation
   if (review === null) expect(reviews.length === 0, 'a review is drawn where the state holds none')
   else {
@@ -158,7 +169,7 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
       reviews.length === 1 && drawnReview?.tag === 'section' && attribute(drawnReview, 'aria-label') === review.heading,
       `the review is not one region named ${review.heading}`,
     )
-    const within = drawnReview ?? part
+    const within = drawnReview ?? answer
     const columns = tagged('th', within).filter((header) => attribute(header, 'scope') === 'col')
     const sources = tagged('th', within).filter((header) => attribute(header, 'scope') === 'row')
     const toggles = tagged('button', within).filter((button) => attribute(button, 'aria-pressed') !== undefined)
@@ -200,7 +211,7 @@ export function translationProblems(root: MarkupElement, state: EditorState, for
     )
   }
   wrong.push(...relayProblems(part, translation.relay, parts, tagged))
-  const notes = parts('translation-notes', part)
+  const notes = parts('translation-notes', answer)
   const items = notes[0] === undefined ? [] : tagged('li', notes[0])
   const [drawnReview] = reviews
   expect(

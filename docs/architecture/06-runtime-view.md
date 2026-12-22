@@ -2248,11 +2248,11 @@ does; with none accepted it prints the session's document and offers no
 switch, asked for at once when a change shown goes, applied, discarded
 or its last row left out. Its status names the render whose PDF the
 viewer has opened, never a newer one while PDF.js opens it. Both
-builders draw the part at the top of the properties, above the
-translation's, its rows a list each saying its step, its summary, what it
+builders draw the box at the foot of the properties, under the
+translation's part, and the answer above the form ([0104](../decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)), its rows a list each saying its step, its summary, what it
 changes and its warnings, a refused toggle described by its sentence,
 which the editor's live region says too; the keyboard, once the button it
-stood on is gone, goes to Apply, an Ask that asks or the box, which Apply
+stood on is gone, or an answer arrived while it stood on Ask, goes to Apply, an Ask that asks or the box, which Apply
 clears for the next change, never the page
 ([0095](../decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).
 The Studio's bar offers each starter's example changes behind one

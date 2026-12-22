@@ -159,6 +159,7 @@ function translationState(
     stop: t('translation.stop'),
     relay: null,
     discard: null,
+    answered: false,
     status: '',
     review: null,
     notes: [],
@@ -190,7 +191,7 @@ function translationState(
     apply: { label: t('translation.apply', { count }), available: count > 0 },
     reviewAgain: refusal === undefined ? null : { label: t('translation.reviewAgain'), available: true },
   }
-  return { ...idle, discard, status, review, notes }
+  return { ...idle, discard, answered: true, status, review, notes }
 }
 
 const NONE: ReadonlySet<string> = new Set()

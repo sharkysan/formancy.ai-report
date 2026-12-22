@@ -29,10 +29,10 @@
  * file a person chooses goes to `editor.addImage`, which says what became
  * of it; nothing here reads it.
  *
- * Where the host gave the editor a model, a change a person describes in
- * words stands at the top of the properties pane (0095, change.tsx), and a
- * model's translation of the language edited under it (0086,
- * translation.tsx). The keyboard never drops from either to the page: once
+ * Where the host gave the editor a model, a model's translation of the
+ * language edited (0086, translation.tsx) and a change a person describes
+ * in words (0095, change.tsx) are asked for at the foot of the properties
+ * pane and answered above the form (0104). The keyboard never drops from either to the page: once
  * the button it stood on there is gone -- Apply done, Stop as the run
  * ends, Review again, Discard -- it goes, in the translation, to the
  * review's Apply, else Ask, else the language switch, else the first
@@ -55,7 +55,7 @@ import type {
 } from '@formancy/report-builder-core'
 import type { ComponentKind } from '@formancy/report-spec'
 import { Canvas } from './canvas.js'
-import { Change } from './change.js'
+import { Change, ChangeAnswer } from './change.js'
 import { Diagnostics } from './diagnostics.js'
 import { ImageChooser } from './image-chooser.js'
 import { ImageLibrary } from './image-library.js'
@@ -65,7 +65,7 @@ import { Places } from './places.js'
 import { usePointerDrag } from './pointer-drag.js'
 import { Properties } from './properties.js'
 import { Toolbar } from './toolbar.js'
-import { Translation } from './translation.js'
+import { Translation, TranslationAnswer } from './translation.js'
 import { useEditorState } from './use-editor-state.js'
 
 export interface ReportBuilderProps {
@@ -125,6 +125,9 @@ const CHANGE_FOCUS = [
  * from to Copy.
  */
 const FIX_FOCUS = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
+
+/** Either part's Ask, which the keyboard leaves for an answer that arrives while it stands there (0104). */
+const ASK = '[data-report-part="change-ask"], [data-report-part="translation-ask"]'
 
 /**
  * The properties' first field: of their form, never a box of a model's
@@ -286,6 +289,21 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     if (lastInChange.current && last instanceof Node && !last.isConnected && dropped && !waits) focus('change')
   }, [state, focus])
 
+  // An answer stands above the form, and Ask, which the keyboard may still
+  // be on, under it: a person who asked and waited would have to go back
+  // over the form to what they asked for, and see nothing of it where the
+  // pane is scrolled to its foot. So it goes to the answer's Apply, as from
+  // Stop; the keyboard anywhere else -- typing the next change, in a field
+  // -- stays where it is (0104).
+  const answered = state.change?.answered === true ? 'change' : state.translation?.answered === true ? 'translation' : null
+  const lastAnswered = useRef(answered)
+  useLayoutEffect(() => {
+    const arrived = answered !== null && lastAnswered.current === null
+    lastAnswered.current = answered
+    const on = document.activeElement
+    if (arrived && root.current?.contains(on) === true && on?.matches(ASK) === true) focus(answered)
+  }, [answered, focus])
+
   /**
    * Dispatches `action`; when it succeeds, focus goes to `then` -- at once
    * if nothing changed, else once the change is drawn -- or where the
@@ -399,8 +417,8 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
       onFocus={(event) => {
         lastFocused.current = event.target
         lastInProperties.current = event.target.closest('[data-report-part="properties"]') !== null
-        lastInTranslation.current = event.target.closest('[data-report-part="translation"]') !== null
-        lastInChange.current = event.target.closest('[data-report-part="change"]') !== null
+        lastInTranslation.current = event.target.closest('[data-report-part="translation"], [data-report-part="translation-answer"]') !== null
+        lastInChange.current = event.target.closest('[data-report-part="change"], [data-report-part="change-answer"]') !== null
       }}
     >
       {/* A bar across the panes: report-builder.css spans every root child that is no pane. */}
@@ -497,10 +515,13 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
                 {hide('properties', t('pane.properties'))}
               </header>
               <div ref={fields} className="wb-body" data-pane="properties">
-                {state.change === null ? null : <Change change={state.change} act={(action) => act(action)} ask={() => void editor.askChange()} />}
-                {state.translation === null ? null : (
-                  <Translation state={state} translation={state.translation} act={(action) => act(action)} ask={() => void editor.askTranslation()} />
-                )}
+                {/* What a model answered stands above the form, whose height a
+                    row's focus changes, and what it is asked with under it, at
+                    the pane's foot (0104). */}
+                {state.change?.answered === true ? <ChangeAnswer change={state.change} act={(action) => act(action)} /> : null}
+                {state.translation?.answered === true ? (
+                  <TranslationAnswer state={state} translation={state.translation} act={(action) => act(action)} />
+                ) : null}
                 <Properties
                   state={state}
                   ids={ids}
@@ -513,6 +534,14 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
                   }
                 />
               </div>
+              {state.change === null && state.translation === null ? null : (
+                <div data-pane="properties" data-report-part="ask">
+                  {state.translation === null ? null : (
+                    <Translation translation={state.translation} act={(action) => act(action)} ask={() => void editor.askTranslation()} />
+                  )}
+                  {state.change === null ? null : <Change change={state.change} act={(action) => act(action)} ask={() => void editor.askChange()} />}
+                </div>
+              )}
             </>
           ) : null}
           {shows('diagnostics') ? (

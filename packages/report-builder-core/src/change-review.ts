@@ -327,6 +327,7 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         stop: t('change.stop'),
         relay: null,
         discard: null,
+        answered: false,
         status: '',
         reaching: [],
         reachingLabel: t('change.reachingLabel'),
@@ -357,7 +358,7 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         stale,
         after: count === 0 ? null : held.held.after,
       }
-      return { ...idle, discard: { label: t('change.discard'), available: true }, status, reaching, review, notes }
+      return { ...idle, discard: { label: t('change.discard'), available: true }, answered: true, status, reaching, review, notes }
     },
 
     /** `editChangeDescription`: what is typed in the box, held by the editor. */

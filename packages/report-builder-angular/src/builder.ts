@@ -22,9 +22,10 @@
  *   screen report-builder.css shows the one pane the state's `panel` names,
  *   so the column says it is whichever of the two is asked for, and each
  *   half carries its own name for the other to be hidden by. Where the
- *   editor was given a model, a change a person describes in words stands
- *   at the top of the properties (`change.ts`, 0095), and a model's
- *   translation under it, above the form (`translation.ts`, 0086);
+ *   editor was given a model, a model's translation (`translation.ts`,
+ *   0086) and a change a person describes in words (`change.ts`, 0095) are
+ *   asked for at the foot of the properties and answered above the form
+ *   (0104);
  * - a bar with the live region.
  *
  * Each side pane's header has a Hide, named after the pane, which gives the
@@ -42,12 +43,12 @@ import { ReportOutline } from './outline'
 import { ReportPalette } from './palette'
 import { ReportPlaces } from './places'
 import { ReportProblems } from './problems'
-import { ReportChange } from './change'
+import { ReportChange, ReportChangeAnswer } from './change'
 import { ReportProperties } from './properties'
 import { ReportEditorRoot } from './root'
 import { ReportStatus } from './status'
 import { ReportToolbar } from './toolbar'
-import { ReportTranslation } from './translation'
+import { ReportTranslation, ReportTranslationAnswer } from './translation'
 
 @Component({
   selector: 'report-builder',
@@ -56,6 +57,7 @@ import { ReportTranslation } from './translation'
   imports: [
     ReportCanvas,
     ReportChange,
+    ReportChangeAnswer,
     ReportHostOutlet,
     ReportOutline,
     ReportPalette,
@@ -65,6 +67,7 @@ import { ReportTranslation } from './translation'
     ReportStatus,
     ReportToolbar,
     ReportTranslation,
+    ReportTranslationAnswer,
   ],
   template: `
     <div class="wb-pane">
@@ -119,14 +122,27 @@ import { ReportTranslation } from './translation'
             <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.properties') })" (click)="root.hidePane('properties')">{{ t()('action.hide') }}</button>
           </header>
           <div class="wb-body" data-pane="properties">
-            @if (state().change !== null) {
-              <div reportChange></div>
+            <!-- What a model answered stands above the form, whose height a
+                 row's focus changes, and what it is asked with under it, at
+                 the pane's foot (0104). -->
+            @if (state().change?.answered) {
+              <div reportChangeAnswer></div>
             }
-            @if (state().translation !== null) {
-              <div reportTranslation></div>
+            @if (state().translation?.answered) {
+              <div reportTranslationAnswer></div>
             }
             <form reportProperties></form>
           </div>
+          @if (state().change !== null || state().translation !== null) {
+            <div data-pane="properties" data-report-part="ask">
+              @if (state().translation !== null) {
+                <div reportTranslation></div>
+              }
+              @if (state().change !== null) {
+                <div reportChange></div>
+              }
+            </div>
+          }
         }
         @if (shows('diagnostics')) {
           <header data-pane="diagnostics">

@@ -647,7 +647,7 @@ describe('a described change, in the Studio', () => {
     await waitFor(() => expect(change().review).not.toBeNull())
     const heading = change().review?.heading ?? ''
     await within(editor()).findByRole('region', { name: heading })
-    expect(within(part).getByRole('list', { name: words('change.reachingLabel') })).toBeTruthy()
+    expect(within(editor()).getByRole('list', { name: words('change.reachingLabel') })).toBeTruthy()
     await record('Invoice, a described change held for review, in React')
     await show(user, 'Angular')
     const review = await within(editor()).findByRole('region', { name: heading })

@@ -55,8 +55,8 @@ describe('a described change, in React', () => {
       const part = screen.getByRole('group', { name: t('change.label') })
       expect(within(part).getByRole('status', { name: t('change.label') }).textContent).toBe(t('change.status.ready', { count: 3 }))
       expect(within(part).getByRole('textbox', { name: t('change.describe') })).toBeTruthy()
-      expect(within(part).getByRole('list', { name: t('change.reachingLabel') })).toBeTruthy()
-      expect(within(part).getByRole('list', { name: t('change.notes') })).toBeTruthy()
+      expect(screen.getByRole('list', { name: t('change.reachingLabel') })).toBeTruthy()
+      expect(screen.getByRole('list', { name: t('change.notes') })).toBeTruthy()
       for (const [at, row] of review.rows.entries()) {
         const toggle = within(region).getByRole('button', {
           name: t('change.acceptOne', { step: t('change.step', { n: at + 1 }), summary: row.summary }),
@@ -89,23 +89,40 @@ describe('a described change, in React', () => {
   // translation's are; the order is the DOM's, which no role says.
   test('says what never changes before the rows, and the notes after them', async () => {
     const { t, region } = await reviewing()
-    const part = screen.getByRole('group', { name: t('change.label') })
-    const reaching = within(part).getByRole('list', { name: t('change.reachingLabel') })
-    const notes = within(part).getByRole('list', { name: t('change.notes') })
+    const reaching = screen.getByRole('list', { name: t('change.reachingLabel') })
+    const notes = screen.getByRole('list', { name: t('change.notes') })
     expect(reaching.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(region.compareDocumentPosition(notes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // The part stands above the translation's and the form, so that a row's
-  // focus, which changes what is selected and so the form, moves nothing
-  // above the row; the order is the DOM's, which no role says.
-  test('stands above a model’s translation and the properties’ form', async () => {
-    const { t, editor } = await reviewing()
+  // The answer stands above the form, so that a row's focus, which changes
+  // what is selected and so the form, moves nothing above the row and no
+  // toggle away from the pointer pressing it; what it was asked with, under
+  // the form, after the translation's, so that the fields come first
+  // (0104). The order is the DOM's, which no role says.
+  test('has its answer above the properties’ form, and its box under it', async () => {
+    const { t, editor, region } = await reviewing()
     const part = screen.getByRole('group', { name: t('change.label') })
     const translation = screen.getByRole('group', { name: t('translation.label') })
     const form = screen.getByRole('form', { name: editor.state().properties.heading })
-    expect(part.compareDocumentPosition(translation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(part.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(region.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(form.compareDocumentPosition(translation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(translation.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(part.contains(region)).toBe(false)
+  })
+
+  // Whoever types the next change while the answer is on its way keeps the
+  // box: an answer that took the keyboard would have the next words press
+  // the review's buttons.
+  test('leaves the keyboard in the box where a person types as the answer arrives', async () => {
+    const t = editorText('en')
+    const { user } = mount(scenario.report(), 'en', undefined, undefined, scenarioModel(scenario))
+    const box = screen.getByRole('textbox', { name: t('change.describe') })
+    await user.type(box, DESCRIBED)
+    fireEvent.click(screen.getByRole('button', { name: t('change.ask') }))
+    act(() => box.focus())
+    await screen.findByRole('region', { name: t('change.heading', { count: 3 }) })
+    expect(document.activeElement).toBe(box)
   })
 
   // Safari, and Firefox on macOS, focus no button a pointer clicks: a

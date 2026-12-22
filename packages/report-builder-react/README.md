@@ -122,10 +122,11 @@ run that holds the text now. A run bound to a value is a select, and is
 set whole.
 
 **A change described in words, reviewed step by step** ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
-where the host gives the editor a model: at the top of the properties
-pane, above a model's translation, a group named by its label holds the
+where the host gives the editor a model: at the foot of the properties
+pane, under a model's translation, a group named by its label holds the
 box the change is described in, Ask, which calls `editor.askChange()`,
-Stop while the model is asked, the part's own live region, what a
+Stop while the model is asked and the part's own live region; the answer
+stands above the form ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)): what a
 proposal never changes, a list said before the rows, the review -- a
 region named by its heading, a list of the rows, each its step, its
 summary, what it changes and its new warnings, with a toggle named by its
@@ -149,9 +150,10 @@ Fix refused keeps it. `diagnostics.tsx` draws it.
 
 **A model's translation, reviewed word by word** ([0086](../../docs/decisions/0086-a-person-reviews-a-models-translation-word-by-word-in-either-builder-and-applies-what-they-accepted-as-one-undo-step.md)),
 where the host gives the editor a model (`createReportEditor`'s `model`):
-at the top of the properties pane, above what is selected's own fields,
-a group named by its label holds Ask, which calls `editor.askTranslation()`,
-Stop while the model is asked, the part's own live region, the review --
+at the foot of the properties pane, a group named by its label holds Ask,
+which calls `editor.askTranslation()`, Stop while the model is asked and
+the part's own live region; the answer stands above what is selected's own
+fields (0104): the review --
 a region named by its heading, a table of the rows, each with a toggle
 named by both texts and `aria-pressed` as it is accepted, Accept all,
 Apply and Review again -- the notes under it, a list named by the state,

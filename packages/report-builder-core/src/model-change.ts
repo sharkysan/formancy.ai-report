@@ -12,9 +12,10 @@ import type { EditorAction } from './model-actions.js'
 import type { TranslationButton, TranslationRelay } from './model-translation.js'
 
 /**
- * A change described in words, as a builder draws it at the top of the
- * properties pane, above a model's translation, whatever is selected, so
- * that a row's focus may select its subject and nothing above it reflow.
+ * A change described in words, as a builder draws it: the box at the foot
+ * of the properties pane, under a model's translation, and the answer above
+ * the form, whatever is selected, so that a row's focus may select its
+ * subject and nothing above it reflow (0104).
  * Null in the state of an editor given no model.
  */
 export interface ChangeState {
@@ -32,6 +33,14 @@ export interface ChangeState {
   readonly relay: TranslationRelay | null
   /** Discard what is held: offered with a review held; null otherwise. While a run waits, Stop is drawn, and `discardChange` forgets the run all the same. */
   readonly discard: TranslationButton | null
+  /**
+   * An answer is held, in rows or in sentences alone (0104): a builder
+   * draws `reaching`, `review`, `notes` and Discard above the properties'
+   * form, where a row's focus, which swaps the form, moves none of them,
+   * and none of them while this is false. The box, Ask, the status and a
+   * turn stand at the pane's foot either way.
+   */
+  readonly answered: boolean
   /**
    * The part's one sentence, for its own polite live region: a run
    * waiting, an Apply refused, a run that ended without an answer, then

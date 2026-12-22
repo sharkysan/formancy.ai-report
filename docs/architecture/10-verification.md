@@ -248,6 +248,16 @@ PDF it returned, and the Preview selects and outlines by them
 | A real pointer's click on the invoice's paper, in each builder | The browser gate's `apps/studio/scripts/gate-preview-select.mjs`, in each builder at every pass of the journey, in Chromium: the innermost component, a table's column and the slip clicked at the middle of the box the renderer under Node reports, each one's outline row selected and its mark there within a pixel, and a row selected in the outline marked too |
 | The packed packages | The install gate's `scripts/install-fixture/boxes.ts`: a letter's final render through `renderPdfWithBoxes` the bytes `renderPdf` draws, its heading inside its section one level down, `boxAt` selecting it at its middle and nothing in the page's corner |
 
+**The properties first.** Where a model is asked and where it answers, and
+the problems' count ([0104](../decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: an answer held or not, of either kind; the problems counted on their view, in the colour of the worst | `report-builder-core/src/change-review.test.ts`, `translation-review.test.ts`, `toolbar.test.ts` |
+| Each builder: the answer above the form and the box under it, the keyboard taken from Ask to the answer and left in the box where a person types | `report-builder-react/src/change.test.tsx`, `report-builder-angular/src/change.test.ts`; the scenarios of a described change and of a fix |
+| The packed packages, drawn on a server | The install gate's `scripts/install-fixture/structure-change.ts`, `structure-translation.ts` and `structure.ts`: the answer above the form exactly while one is held, what it is asked with after it, the count on the problems' view |
+| The column as Chromium lays it out | The browser gate's `apps/studio/scripts/gate-page.mjs`: at every state it measures, in each builder, the foot over no field and the fields left room |
+
 **The toolbar's groups and its switch.** Which tools stand where is the
 core's to say and each builder's to draw
 ([0103](../decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)):

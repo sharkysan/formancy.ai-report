@@ -280,19 +280,17 @@ const acts = {
     await review.getByRole('button', { name: said('change.acceptOne', { step: said('change.step', { n: 1 }), summary: title }), exact: true }).click()
     // The caption: the account's step said first and offered as no row, the title's accepted, and the Preview printing what it leaves.
     await untilPrinted(Preview, 'Preview with the accepted changes, not applied: printed.')
-    // The part whole in its pane, as a person reading the review brings it there: Problems hidden, which the status line
-    // then says, and the part's top scrolled to by the DOM's scrollIntoView, which the accessibility tree has no action for.
+    // The answer whole in its pane, as a person reading the review brings it there: Problems hidden, which the status line
+    // then says, and its first sentence scrolled to by the DOM's scrollIntoView, which the accessibility tree has no action for.
     await hideProblems(Builder)
-    await part.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+    await Builder.getByRole('list', { name: said('change.reachingLabel'), exact: true }).evaluate((element) => element.scrollIntoView({ block: 'start' }))
     return { parts: { Builder, Preview } }
   },
 
   'studio-fix': async (page) => {
     const { Builder, Preview } = panels(page)
     // The change the act before held discarded, and Problems, which it hid, shown again: the toolbar's Problems says nothing.
-    await changePartOf(Builder)
-      .getByRole('button', { name: said('change.discard'), exact: true })
-      .click()
+    await Builder.getByRole('button', { name: said('change.discard'), exact: true }).click()
     await untilPrinted(Preview)
     await Builder.getByRole('button', { name: said('pane.problems'), exact: true }).click()
     // The title's condition typed with a misspelt field, as the browser gate types it: the compiler refuses it, and so the runtime the invoice.

@@ -26,7 +26,7 @@ export interface TranslationButton {
  */
 export interface TranslationState {
   /**
-   * The part's name: the group a builder draws it as, at the top of the
+   * The part's name: the group a builder draws it as, at the foot of the
    * properties pane, and its own live region, so that neither is told
    * from the editor's by position alone.
    */
@@ -56,6 +56,15 @@ export interface TranslationState {
    * is drawn, and `discardTranslation` forgets the run all the same.
    */
   readonly discard: TranslationButton | null
+  /**
+   * An answer is held under this language, in rows or in notes alone
+   * (0104): a builder draws `review`, `notes` and Discard above the
+   * properties' form, where a row's focus, which swaps the form, moves
+   * none of them. While this is false Discard, where it is offered,
+   * stands with the status it dismisses, at the pane's foot, as Ask, the
+   * status and a turn do either way.
+   */
+  readonly answered: boolean
   /**
    * The part's one sentence, for a polite live region of its own, in
    * formancy.ai 0161's order: a run waiting, an Apply refused, a run that

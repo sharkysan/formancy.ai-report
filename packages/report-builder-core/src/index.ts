@@ -53,7 +53,7 @@ export { clampZoom, MAX_ZOOM, MIN_ZOOM, PX_PER_PT, zoomedIn, zoomedOut, ZOOM_STE
 export { targetBeside, targetNear } from './targets.js'
 // The toolbar's groups, which both builders draw (0103).
 export { ONE_PANE, toolGroups } from './toolbar.js'
-export type { Tool, ToolGroup, ToolUse } from './toolbar.js'
+export type { Tool, ToolCount, ToolGroup, ToolUse } from './toolbar.js'
 export { actionForKey } from './keys.js'
 export type { KeyPress, KeyScope } from './keys.js'
 

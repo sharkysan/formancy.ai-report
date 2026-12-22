@@ -128,6 +128,7 @@ describe('asking a model for the words a language lacks', () => {
       stop: 'Stop asking',
       relay: null,
       discard: null,
+      answered: false,
       status: '',
       review: null,
       notes: [],
@@ -310,6 +311,8 @@ describe('the run held for its language', () => {
     expect(translation(editor)).toMatchObject({
       status: expect.stringContaining('was removed from the report'),
       discard: { label: 'Discard', available: true },
+      // No answer is held: this Discard dismisses the sentence and stands with it, not above the form.
+      answered: false,
     })
     expect(editor.dispatch({ type: 'discardTranslation' })).toEqual({ ok: true })
     expect(translation(editor)).toMatchObject({ status: '', discard: null })
