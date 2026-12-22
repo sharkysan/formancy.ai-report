@@ -44,7 +44,11 @@ export function readmeTable(facts) {
     ...facts.peers.map((entry) => [`${code(entry.name)}, a peer of ${code(entry.package)}`, `${entry.loaded}, in its suites`, code(entry.range)]),
     ['Node, the workspace', '', facts.node.engines === null ? 'nothing' : code(facts.node.engines)],
     ['Node, CI', ci.join(', '), ''],
-    [facts.packageManager.name, `${facts.packageManager.version}, through corepack`, `${code(facts.packageManager.declared)}, the root's \`packageManager\``],
+    [
+      facts.packageManager.name,
+      `${facts.packageManager.version}, which CI installs with npm`,
+      `${code(facts.packageManager.declared)}, the root's \`packageManager\``,
+    ],
     ...facts.browser.pins.map((pin) => [
       browserName(pin.browser),
       `${pin.browserVersion}, the ${pin.name} Playwright ${facts.browser.playwright} pins (revision ${pin.revision})`,

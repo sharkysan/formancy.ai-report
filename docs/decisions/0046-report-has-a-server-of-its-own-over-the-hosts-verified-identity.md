@@ -421,7 +421,9 @@ operating system's layer is under 0006 (SV-Q13).
 - **One instance.** The rate limit is counted in the process's memory and
   starts again with it. A second instance is a second limit and, once the
   store arrives, a second store.
-- **Two Nodes.** The image runs Node 26.12.1, the packages run on Node
+- **Two Nodes.** The image runs Node 26, its exact release in the
+  Dockerfile, and since [0107](0107-ci-and-the-release-run-the-images-node-26-and-the-install-gate-the-lowest-major-a-host-may-run.md)
+  so do CI and the release; on 22 October 2026 it ran Node 26.12.1, the packages run on Node
   22.13 or later, and Data's image runs 22.12. The image is 189 MB,
   measured with `docker image inspect` on 2026-10-22.
 - **The image is the operator's to build** until it is published, and its

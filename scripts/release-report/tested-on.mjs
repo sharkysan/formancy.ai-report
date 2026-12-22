@@ -117,7 +117,7 @@ function upstream(root, packages, local) {
   return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
 }
 
-/** Every `node-version` an `actions/setup-node` step of a workflow sets, with where. */
+/** The Node each `actions/setup-node` step of a workflow sets up, with where: what it names, or what the file it names holds (0107). */
 export function setupNodeVersions(root = repo) {
   const dir = join(root, '.github', 'workflows')
   const found = []
@@ -127,9 +127,10 @@ export function setupNodeVersions(root = repo) {
     const workflow = YAML.parse(readFileSync(join(dir, file), 'utf8'))
     for (const [job, definition] of Object.entries(workflow?.jobs ?? {})) {
       for (const step of definition?.steps ?? []) {
-        if (String(step.uses ?? '').startsWith('actions/setup-node') && step.with?.['node-version'] !== undefined) {
-          found.push({ workflow: file, job, version: String(step.with['node-version']) })
-        }
+        if (!String(step.uses ?? '').startsWith('actions/setup-node')) continue
+        const { 'node-version': named, 'node-version-file': from } = step.with ?? {}
+        if (named !== undefined) found.push({ workflow: file, job, version: String(named) })
+        else if (from !== undefined) found.push({ workflow: file, job, version: readFileSync(join(root, from), 'utf8').trim() })
       }
     }
   }
@@ -188,11 +189,11 @@ function browser(root, packages) {
   return { playwright: versions[0], pins }
 }
 
-/** The package manager corepack runs, from the root's `packageManager`: `pnpm@12.4.2` is pnpm 12.4.2, a `+sha…` suffix dropped. */
+/** The package manager CI installs, from the root's `packageManager`: `pnpm@12.4.2` is pnpm 12.4.2, a `+sha…` suffix dropped. */
 function packageManager(manifest) {
   const declared = manifest.packageManager
   const match = /^(@?[^@]+)@([^+]+)/.exec(String(declared ?? ''))
-  if (match === null) throw new Error('the root package.json declares no packageManager, which corepack runs')
+  if (match === null) throw new Error('the root package.json declares no packageManager, which CI installs')
   return { name: match[1], version: match[2], declared }
 }
 

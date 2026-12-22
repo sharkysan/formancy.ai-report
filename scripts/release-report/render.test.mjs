@@ -187,7 +187,7 @@ describe('the Markdown', () => {
     expect(markdown).toContain('| react-floor | floor | react 19.0.0, react-dom 19.0.0 | yes |')
     expect(markdown).toContain('The install hosts checked their consumers with typescript 6.0.3, `skipLibCheck` off.')
     expect(markdown).toContain(
-      'pnpm 12.4.2, through corepack (`pnpm@12.4.2`). Tools, as the workspace loads them: typescript 6.0.3 (`~6.0.3`), pdfjs-dist 6.4.299 (`6.4.299`).',
+      'pnpm 12.4.2, which CI installs with npm (`pnpm@12.4.2`). Tools, as the workspace loads them: typescript 6.0.3 (`~6.0.3`), pdfjs-dist 6.4.299 (`6.4.299`).',
     )
   })
 

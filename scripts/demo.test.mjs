@@ -6,6 +6,7 @@ import { afterAll, describe, expect, test } from 'vitest'
 import { FILES } from '../apps/pages/src/pages.ts'
 import { ASSETS, headersFor, SITE } from './demo-headers.mjs'
 import { BUILDS, configProblems, demoBase, demoUrl, headersFile, indexProblems, readDemoConfig, stageDemo, WRANGLER } from './demo.mjs'
+import { readWorkflow } from './workflows.mjs'
 
 /**
  * README.md's "Try it": the commands that run the Studio as a demo, held to
@@ -163,13 +164,13 @@ describe('the demo on formancy.ai (0018)', () => {
   })
 
   // Workers Builds picks Node from .node-version and defaults to another
-  // major; without it the demo would be built on a Node no gate builds on.
-  test('Cloudflare builds the demo on the Node every gate and the release run on', () => {
-    const pinned = readFileSync(join(repo, '.node-version'), 'utf8').trim()
-    const workflows = ['gates.yml', 'release.yml'].map((file) => readFileSync(join(repo, '.github', 'workflows', file), 'utf8'))
-    const versions = workflows.flatMap((text) => [...text.matchAll(/node-version: (\S+)/g)].map((match) => match[1]))
-    expect(versions.length).toBeGreaterThan(0)
-    for (const each of versions) expect(each).toBe(pinned)
+  // major; without it, or with one no job reads, the demo would be built on a
+  // Node no gate builds on. The install gate reads it, and builds everything.
+  test('Cloudflare builds the demo on the Node the install gate builds on', () => {
+    const { steps } = readWorkflow(undefined, '.github/workflows/gates.yml').jobs.install
+    expect(steps.flatMap((step) => step.with?.['node-version-file'] ?? [])).toEqual(['.node-version'])
+    expect(steps.map((step) => step.run)).toContain('pnpm build')
+    expect(readFileSync(join(repo, '.node-version'), 'utf8')).toMatch(/^\d+\n$/)
   })
 
   // A Wrangler bumped in the script and not in RELEASING.md would have the

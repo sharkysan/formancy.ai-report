@@ -343,24 +343,20 @@ describe('a narrow no-break space Intl writes (0092)', () => {
     }
   })
 
-  // V8 writes U+0020 where ICU writes U+202F in a date's text, in format
-  // alone: its formatToParts hands ICU's text on, as an engine that does
-  // not replace it would -- en-US's "9:41 AM" with U+202F before the AM,
-  // and Russian's date with U+202F between its year and "г.". Such an
-  // engine is stood in for by formatToParts, so that a date, and a date
-  // and time, is held to the rule an amount is held to. On 12 December
-  // 2026 ICU 78.3 wrote U+202F in both; an ICU that writes none there
-  // fails the first expectation, as the case would then hold nothing of
-  // the rule, until a tag that writes one stands in.
+  // V8 writes U+0020 where ICU writes U+202F in a date's text: before
+  // en-US's AM, and between a Russian date's year and its "г.". An engine
+  // that hands ICU's text on is stood in for by writing U+202F at those two
+  // places, so that a date, and a date and time, is held to the rule an
+  // amount is held to. Until Node 26 V8's own formatToParts was such an
+  // engine; Node 26.15.1's writes U+0020 as format does, with the ICU 78.3
+  // Node 24 has. An engine that puts neither there fails the first
+  // expectation, as the case would then hold nothing of the rule.
   test('prints as a no-break space in a date, and in a date and time, where the engine writes one there', () => {
     const own = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format') as PropertyDescriptor
     Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', {
       configurable: true,
       get(this: Intl.DateTimeFormat) {
-        return (moment?: Date | number) =>
-          this.formatToParts(moment)
-            .map((part) => part.value)
-            .join('')
+        return (moment?: Date | number) => (own.get?.call(this) as Intl.DateTimeFormat['format'])(moment).replace(/[\u0020\u202f](?=AM$|г\.)/, '\u202f')
       },
     })
     try {

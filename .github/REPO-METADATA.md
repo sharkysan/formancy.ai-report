@@ -80,7 +80,7 @@ root directory, the branch and the two commands below to
 | Root directory | `/` | The workspace's root, where its lockfile is and `pnpm build` builds every package the Studio imports, and the product's pages |
 | Build command | `pnpm build` | |
 | Deploy command | `node scripts/demo.mjs` | It stages the Studio's build and the pages' build under `/report/` and runs the pinned Wrangler with `apps/studio/wrangler.json` (0021) |
-| Build variables | none | Node from `.node-version`; pnpm the version `packageManager` names, which the image's pnpm switches to |
+| Build variables | none | Node from `.node-version`, the lowest major a host may run, which the install gate builds on too (0107); pnpm the version `packageManager` names, which the image's pnpm switches to |
 | API token | the one Workers Builds generates | No Cloudflare token is held in GitHub |
 
 ## Search engines

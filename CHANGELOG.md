@@ -10,6 +10,12 @@ later.
 
 ## Unreleased
 
+- **CI and the release run Node 26, as the server's image does, and what a
+  host needs stays Node 22.13.** The install gate, which packs, installs and
+  runs the packages as a host does, runs Node 22, so that floor is still
+  tested. A clone installs pnpm with npm, since Node 25 and later ship no
+  corepack. No package's code changed; a report prints the same on both.
+  ([0107](docs/decisions/0107-ci-and-the-release-run-the-images-node-26-and-the-install-gate-the-lowest-major-a-host-may-run.md))
 - **The data a report reads is a pane, and a field is placed from it.**
   Nothing in the builders showed what data a report has: a person inserted a
   text and then looked for the property that binds it to a field whose name

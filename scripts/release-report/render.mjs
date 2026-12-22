@@ -245,7 +245,7 @@ function testedOnSection({ testedOn }) {
     '',
     `Node: the workspace declares ${testedOn.node.engines === null ? 'nothing' : code(testedOn.node.engines)}; CI sets up ${prose(ci) || 'nothing'}; this run's jobs ran ${prose(testedOn.node.ran) || 'nothing recorded'}${testedOn.node.install === null ? '' : `, and the install gate ran on ${testedOn.node.install} with npm ${String(testedOn.npm)}`}.`,
     '',
-    `${testedOn.packageManager.name} ${testedOn.packageManager.version}, through corepack (${code(testedOn.packageManager.declared)}). Tools, as the workspace loads them: ${testedOn.tooling
+    `${testedOn.packageManager.name} ${testedOn.packageManager.version}, which CI installs with npm (${code(testedOn.packageManager.declared)}). Tools, as the workspace loads them: ${testedOn.tooling
       .map((tool) => `${tool.name} ${versionsOf(tool)}${tool.declared === null ? '' : ` (${code(tool.declared)})`}`)
       .join(
         ', ',

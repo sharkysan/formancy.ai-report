@@ -95,6 +95,45 @@ describe('the scripts that run without an install', () => {
   })
 })
 
+describe('the Node each job runs (0107)', () => {
+  const cla = readWorkflow(undefined, '.github/workflows/cla.yml')
+  const jobs = Object.entries({ 'gates.yml': gates, 'release.yml': release, 'cla.yml': cla }).flatMap(([file, workflow]) =>
+    Object.entries(workflow.jobs).map(([id, job]) => ({ name: `${file}: ${id}`, steps: job.steps ?? [] })),
+  )
+  const file = (path) => readFileSync(join(repo, path), 'utf8').trim()
+  const runs = (job, pattern) => job.steps.some((step) => pattern.test(String(step.run ?? '')))
+  const nodes = (job) => job.steps.filter((step) => String(step.uses ?? '').startsWith('actions/setup-node@')).map((step) => step.with)
+
+  // The suites on another major than the image's would hold nothing of what
+  // is shipped, and a job left behind on a Node its tools no longer run on
+  // fails for that and says something else. A job without a setup step runs
+  // whatever the runner's image has that week, so it is the jobs with a
+  // command of Node's, npm's or pnpm's that are asked, not the steps.
+  test('is the image’s major, and in the install gate the lowest a host may run', () => {
+    const image = [...file('packages/report-server/Dockerfile').matchAll(/^FROM node:(\d+)\./gm)].map((match) => match[1])
+    expect(new Set(image)).toEqual(new Set([file('.github/node-version')]))
+    expect(JSON.parse(file('package.json')).engines.node).toMatch(new RegExp(`^>=${file('.node-version')}\\.`))
+    const running = jobs.filter((job) => runs(job, /(?:^|[\s;&|(`])(?:node|npm|npx|pnpm)(?:\s|$)/m))
+    expect(running.length).toBeGreaterThan(0)
+    expect(Object.fromEntries(running.map((job) => [job.name, nodes(job).map((given) => given['node-version-file'] ?? given)]))).toEqual(
+      Object.fromEntries(running.map((job) => [job.name, [job.name === 'gates.yml: install' ? '.node-version' : '.github/node-version']])),
+    )
+  })
+
+  // Node 25 and later ship no corepack. A job that took the newest pnpm in
+  // its place would install with one the lockfile was not written by.
+  test('has pnpm from npm, at the version the root pins, before a command of its own', () => {
+    const install = `npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"`
+    const using = jobs.filter((job) => runs(job, /(?:^|[\s;&|(`])pnpm\s/m))
+    expect(using.length).toBeGreaterThan(0)
+    for (const { name, steps: all } of using) {
+      const commands = all.map((step) => String(step.run ?? ''))
+      const first = commands.findIndex((run) => /(?:^|[\s;&|(`])(?:pnpm|corepack)\s/m.test(run))
+      expect(commands.slice(0, first), name).toContain(install)
+    }
+  })
+})
+
 describe('ci.yml', () => {
   // CI and the release must run the same gates; two copies of them drift.
   // A secret is handed over by name: `secrets: inherit` would give the gates
