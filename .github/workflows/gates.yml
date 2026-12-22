@@ -75,7 +75,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -171,7 +171,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -259,7 +259,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -271,7 +271,7 @@ jobs:
       # Cached by the lockfile, which pins the playwright version the browser
       # revision is tied to; in CI only, as the store is.
       - name: Cache the chromium download
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ~/.cache/ms-playwright
@@ -357,7 +357,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -441,7 +441,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -467,7 +467,7 @@ jobs:
       # CI only, like the pnpm store, and keyed on the register: a cached
       # download is used only once its SHA-256 is the registered one, and a
       # release fetches everything from where the register says.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: .e-invoice-cache
@@ -594,7 +594,7 @@ jobs:
         run: |
           store=$(pnpm store path --silent)
           echo "path=${store}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: inputs.release == ''
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
