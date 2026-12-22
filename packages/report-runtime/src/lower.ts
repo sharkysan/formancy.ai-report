@@ -125,7 +125,7 @@ function blockOf(render: Render, component: Component, path: string, inherited: 
   if (component.visibleWhen !== undefined && holds(render, scope, `${path}/visibleWhen/cel`) !== true) return undefined
   const style = styled(render, scope, inherited, component.style, component.styleWhen, `${path}/styleWhen`)
   const block = (LOWER[component.kind] as Lowerer<ComponentKind>)(component, { render, scope, path, style })
-  // Every block names the component it prints (0101), here once for every kind.
+  // Every block names the component it prints (0102), here once for every kind.
   return block === undefined ? undefined : { ...block, id: component.id }
 }
 

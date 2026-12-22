@@ -3,27 +3,33 @@ import {
   boxProblems,
   CHART_FIXTURES,
   CODE_FIXTURES,
+  E_INVOICE_SAMPLES,
+  EURO_INVOICE_SAMPLES,
   FIRST_PAGE_FIXTURES,
   HEADERLESS_FIXTURES,
+  INVOICE_SAMPLES,
   KEEP_WITH_FIXTURES,
   KEPT_HEADING_FIXTURES,
   readPdf,
   SHIFTED_FIXTURES,
+  starterImages,
+  STARTERS,
   SVG_FIXTURES,
+  XRECHNUNG_SAMPLES,
   type Fixture,
   type PdfTextItem,
   type ReadPdf,
 } from '@formancy/report-corpus'
-import { RenderRefusal, type Block, type Paragraph, type ResolvedDocument } from '@formancy/report-runtime'
+import { RenderRefusal, resolveReport, type Block, type DataMode, type Paragraph, type ResolvedDocument } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { boxAt, type BoxSubject, type DrawnBox } from './boxes.js'
 import { renderPdf, renderPdfWithBoxes } from './node.js'
 import { billDocument, GERMAN, resolvedBill } from './testing/bills.js'
 import { details, documentOf, ledger, paragraph, TIMEOUT } from './testing/documents.js'
-import { named } from './testing/named.js'
+import { named, ownWords } from './testing/named.js'
 
 /**
- * Where each component landed (0101), proved on the PDF the renderer
+ * Where each component landed (0102), proved on the PDF the renderer
  * returned with it (0003): over every document the corpus holds, each block
  * named as the runtime names those it resolves, the PDF is the very bytes
  * `renderPdf` draws of the document as written -- the names and the marks
@@ -107,6 +113,33 @@ async function drawn(document: ResolvedDocument): Promise<{ readonly read: ReadP
 
 /** `count` numbered paragraphs, each naming its own component: 70 leave less of page 1 than one more line takes. */
 const lines = (count: number): Block[] => Array.from({ length: count }, (_, index) => words(`line-${index + 1}`, `Line ${index + 1}`))
+
+/** Every starter and sample the corpus holds, once each: what the Studio's Preview prints. */
+const EVERY = [
+  ...new Map([...STARTERS, ...INVOICE_SAMPLES, ...EURO_INVOICE_SAMPLES, ...E_INVOICE_SAMPLES, ...XRECHNUNG_SAMPLES].map((each) => [each.id, each])).values(),
+]
+
+describe('every starter and sample, resolved as the Preview resolves it, asked where its components landed', () => {
+  // The Preview asks every render where its components landed (0102), each
+  // block named by the runtime and not by `named`: a starter whose PDF
+  // changed by a byte would be a Preview of a report other than the one a
+  // host prints, and one whose words lay outside every box a Preview a
+  // click selects nothing on -- or one refused, a Preview with no pages.
+  // The labels the runtime writes of its own, a preview's and a copy's,
+  // print no component and are in no box.
+  test.each(EVERY.flatMap((each) => (['preview', 'final'] as const).map((mode) => [each.id, mode, each] as const)))(
+    '%s, %s: is the PDF renderPdf draws, every run in a box',
+    async (_id, mode: DataMode, each) => {
+      const outcome = resolveReport(each.report, each.data, { mode, parameters: each.parameters, images: starterImages, creationDate: '2026-12-22T08:00:00Z' })
+      if (!outcome.ok) throw new Error(`refused: ${outcome.errors.map((error) => `${error.code} ${error.path}`).join('; ')}`)
+      const options = { maxPages: 40 }
+      const { pdf, boxes } = await renderPdfWithBoxes(outcome.document, options)
+      expect(Buffer.from(pdf).equals(Buffer.from(await renderPdf(outcome.document, options)))).toBe(true)
+      expect(boxProblems(await readPdf(pdf), boxes, ownWords(outcome.document))).toEqual([])
+    },
+    TIMEOUT,
+  )
+})
 
 describe('a click at a run selects the component that printed it', () => {
   // A paragraph in a kept block in a framed section is three subjects

@@ -8,7 +8,7 @@ import { render } from './render.js'
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
 export type { RefusalCode, ResolvedDocument } from '@formancy/report-runtime'
 export type { RenderOptions } from './options.js'
-export type { BoxSubject, DrawnBox, PdfWithBoxes } from './boxes.js'
+export { boxAt, type BoxSubject, type DrawnBox, type PdfWithBoxes } from './boxes.js'
 export type { PdfWithPlaces, PlaceOnPage } from './places.js'
 
 /**
@@ -39,7 +39,7 @@ export async function renderPdfWithPlaces(document: ResolvedDocument, options: R
 }
 
 /**
- * The PDF `renderPdf` draws, and where each component landed on it (0101,
+ * The PDF `renderPdf` draws, and where each component landed on it (0102,
  * `boxes.ts`): for each component that drew something, each table column
  * and the QR-bill's slip, every page it drew on and the box around what it
  * drew there, which a viewer selects a component by. The same render, its

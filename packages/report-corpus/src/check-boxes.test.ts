@@ -4,7 +4,7 @@ import type { PdfPage, PdfTextItem, ReadPdf } from './read-pdf.js'
 
 /**
  * Where each component landed, proved on the PDF it was read from (0003,
- * 0101): `boxProblems` held to reads built by hand in the shapes `readPdf`
+ * 0102): `boxProblems` held to reads built by hand in the shapes `readPdf`
  * gives, one right and the others each wrong in the one way the check
  * exists to see. The corpus renders nothing, as `check-places.test.ts`
  * says; report-render-pdf's `boxes-drawn.test.ts` holds the check to the
@@ -55,6 +55,23 @@ describe('every run a page prints is in a box on its page', () => {
     const pdf = read(page(1, [run('Title', 40, 50)]))
     expect(boxProblems(pdf, [at(1, middle.x + BOX_TOLERANCE, 40, 50, 20)])).toEqual([])
     expect(boxProblems(pdf, [at(1, middle.x + BOX_TOLERANCE + 0.01, 40, 50, 20)])).toHaveLength(1)
+  })
+})
+
+describe('the words the runtime prints of its own are in no box', () => {
+  // A preview's label and a copy's are written by the runtime and print no
+  // component: in no box, a click on one selects nothing, as it should;
+  // inside one, it would select a component that did not print it. Only a
+  // run of those words is held so -- any other run in no box is still found.
+  test('holds a run of the runtime’s own words in no box, and finds one inside a box', () => {
+    const label = 'Preview: not an e-invoice, and not a final report'
+    const pdf = read(page(1, [run(label, 40, 20), run('Title', 40, 50), run('Loose', 300, 400)]))
+    const loose = 'page 1 prints "Loose" at 312.50, 404.50, in no component\'s box'
+    expect(boxProblems(pdf, [at(1, 40, 48, 100, 12)], [label])).toEqual([loose])
+    expect(boxProblems(pdf, [at(1, 40, 48, 100, 12), at(1, 0, 0, 595, 40)], [label])).toEqual([
+      `page 1 prints the runtime's own "${label}" at ${(40 + label.length * 2.5).toFixed(2)}, 24.50, inside a component's box`,
+      loose,
+    ])
   })
 })
 

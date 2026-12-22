@@ -141,7 +141,7 @@ export interface Cell {
   readonly text: string | { text: string }[]
   readonly alignment: TableColumn['align']
   readonly colSpan?: number
-  /** The table's column a cell of one column prints, which a click on it selects (0101, `boxes.ts`). */
+  /** The table's column a cell of one column prints, which a click on it selects (0102, `boxes.ts`). */
   readonly [SUBJECT]?: BoxSubject
   headlineLevel?: number
   id?: string

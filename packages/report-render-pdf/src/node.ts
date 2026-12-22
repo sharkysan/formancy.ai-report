@@ -30,7 +30,7 @@ export async function renderPdfWithPlaces(document: ResolvedDocument, options: R
 }
 
 /**
- * The PDF `renderPdf` draws, and where each component landed on it (0101,
+ * The PDF `renderPdf` draws, and where each component landed on it (0102,
  * `boxes.ts`): for each component that drew something, each table column
  * and the QR-bill's slip, every page it drew on and the box around what it
  * drew there, which a viewer selects a component by. The same render, its

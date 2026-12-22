@@ -195,7 +195,7 @@ function keptWith(blocks: readonly Block[], contents: readonly Content[], index:
 
 /**
  * What `block` draws, carrying the component it prints where it names one
- * (0101): here once for every kind, a property pdfmake reads none of,
+ * (0102): here once for every kind, a property pdfmake reads none of,
  * which `boxes.ts` hands down to everything the node draws where boxes
  * are asked for. Set on the node itself, which the word check holds.
  */

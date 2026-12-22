@@ -1,7 +1,7 @@
 import { RenderRefusal } from '@formancy/report-runtime'
 
 /**
- * Where each component landed (0101), read as a signing place is (0071,
+ * Where each component landed (0102), read as a signing place is (0071,
  * `places.ts`): from the pages pdfmake drew, never from where its hook says
  * a node starts, which inside a kept block is where the block starts.
  *
@@ -16,7 +16,7 @@ import { RenderRefusal } from '@formancy/report-runtime'
  * of one string made one run for it; an image, an SVG and a vector each on
  * itself, which pdfmake copies with it wherever it moves it
  * (`pdfmake.test.ts` pins both). Nothing marked is printed: the PDF is the
- * one `renderPdf` draws (`boxes.test.ts`). Once the PDF is written, every
+ * one `renderPdf` draws (`boxes-drawn.test.ts`). Once the PDF is written, every
  * page is read (`readBoxes`): a subject's box on a page is the smallest
  * rectangle around everything it and the subjects inside it drew there --
  * a word's line's height and its own width, an image's and an SVG's box, a

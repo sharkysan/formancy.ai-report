@@ -354,11 +354,11 @@ describe('blocks', () => {
   })
 
   // A click on the Studio's Preview selects the component that printed
-  // where it landed (0101): a block that named no component could be
+  // where it landed (0102): a block that named no component could be
   // clicked and select nothing, and one inside a container would select
   // the container. Each block names its own, at any depth and in every
   // region, and an image's names the component and never its asset.
-  test('names each block by the component it was resolved from, at any depth and in every region (0101)', () => {
+  test('names each block by the component it was resolved from, at any depth and in every region (0102)', () => {
     const document = lowered(
       {
         pageHeader: [words('head', 'Head')],

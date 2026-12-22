@@ -134,7 +134,7 @@ export function slipReservation(page: Page, regions: Regions): number {
  * line: the measuring passes, which have neither, lay the page out as this
  * one does.
  *
- * `marked`, where the render is asked where each component landed (0101),
+ * `marked`, where the render is asked where each component landed (0102),
  * everything the body, every page region and the slip draw is marked with
  * the subjects that drew it (`boxes.ts`), which prints nothing: the slip
  * as the QR-bill's part.
@@ -221,7 +221,7 @@ export function layoutDefinition(
   }
 }
 
-/** `region`, its content marked with the subjects that draw it each time pdfmake asks for it, where `marked` (0101). */
+/** `region`, its content marked with the subjects that draw it each time pdfmake asks for it, where `marked` (0102). */
 function marking<Args extends unknown[]>(
   region: (...args: Args) => Content | null | undefined,
   marked: boolean,

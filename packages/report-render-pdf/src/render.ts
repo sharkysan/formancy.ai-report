@@ -68,7 +68,7 @@ import { UNSEEN_HEADER } from './table.js'
  * PDFKit's document (`places.ts`), which moves no line. `renderPdf` asks
  * for none, and reads none.
  *
- * Asked where each component landed (`renderPdfWithBoxes`, 0101), the
+ * Asked where each component landed (`renderPdfWithBoxes`, 0102), the
  * third pass's definition is marked with the subjects that draw it
  * (`boxes.ts`), which prints nothing, and its pages read as the PDF is
  * written.

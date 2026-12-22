@@ -1015,7 +1015,7 @@ describe("pdfkit's PDF/A-3 and embedded files, which an e-invoice is drawn with"
 
 describe('what a box is read from: every drawn item keeps the marks it was given', () => {
   // Where each component landed is read from the pages pdfmake drew
-  // (0101, `boxes.ts`), each word by the run it was broken from: pdfmake
+  // (0102, `boxes.ts`), each word by the run it was broken from: pdfmake
   // copies a run's own properties onto every word it breaks it into
   // (src/TextBreaker.js, `copyStyle`), a line keeps its words when it is
   // copied into a fragment -- a block moved whole, a table's header
