@@ -24,6 +24,11 @@
  * is, nor a final render's a preview. A render of a change is said as not
  * applied only while its review is held.
  *
+ * A click on the paper selects in the builder what printed there, found in
+ * the outline the editor shows now, and the paper outlines what the builder
+ * has selected (0102): a component a held change adds is in no outline, and
+ * a click on it selects nothing.
+ *
  * It stands beside the builder, a region and a panel of its own, or in the
  * builder's middle, in the design view's place (0029): there the builder's
  * region is already named Preview, so the pane is not a second one, and it
@@ -32,13 +37,14 @@
 import { useId, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { HostViewPlace } from '@formancy/report-builder-core'
+import type { BoxSubject } from '@formancy/report-render-pdf/browser'
 import { useEditorState } from '@formancy/report-builder-react'
 import type { DataMode, ImageResolver } from '@formancy/report-runtime'
 import { PREVIEW_NAME } from '../layout.js'
 import { Segmented } from '../segmented.js'
 import type { Opened } from '../workspace.js'
 import { PdfView } from './pdf-view.js'
-import { renderProblem, runtimeProblems } from './problems.js'
+import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
 import { usePreview } from './use-preview.js'
 import type { Shown } from './use-preview.js'
@@ -125,7 +131,7 @@ export function PreviewPane({
 }): ReactElement {
   const [mode, setMode] = useState<DataMode>('preview')
   const [asIs, setAsIs] = useState(false)
-  const { outline, change } = useEditorState(opened.editor)
+  const { outline, change, selection } = useEditorState(opened.editor)
   const review = change?.review ?? null
   const after = review?.after ?? null
   // A change offered again, once no row was accepted, shows first, whatever the person chose before it went.
@@ -152,6 +158,17 @@ export function PreviewPane({
         : outcome.kind === 'refused'
           ? runtimeProblems(outcome.errors, 'error', outline)
           : [renderProblem(outcome.refusal, outline)]
+
+  /** What a click on the paper printed, selected in the builder where its outline has it; the keyboard stays on the paper. */
+  const pick = (subject: BoxSubject): void => {
+    if ('part' in subject) {
+      opened.editor.dispatch({ type: 'select', part: subject.part })
+      return
+    }
+    const target = targetOf(outline, subject.component, subject.column)
+    if (target !== null)
+      opened.editor.dispatch(target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column })
+  }
 
   // In the middle, the builder's region is the Preview's: one of the same name inside it would be said twice.
   const Pane = place === 'beside' ? 'section' : 'div'
@@ -191,6 +208,9 @@ export function PreviewPane({
       {printed?.outcome.kind === 'printed' ? (
         <PdfView
           pdf={printed.outcome.pdf}
+          boxes={printed.outcome.boxes}
+          selected={selection}
+          pick={pick}
           xml={printed.outcome.xml}
           word={printed.outcome.word}
           bill={printed.outcome.bill}

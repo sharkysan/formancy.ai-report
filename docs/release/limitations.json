@@ -965,7 +965,7 @@
       ]
     },
     "0029": {
-      "reviewed": "sha256:54330cbbdef10426f43d37bddd6c0768d35541e9f9936fdff9e3945eabbc21a2",
+      "reviewed": "sha256:e4ac299d0ad87913901cc6f8153450b4ff6c48e8391ea069cbefcf4438f93829",
       "limitations": [
         {
           "area": "builders",
@@ -4717,6 +4717,30 @@
     "0101": {
       "reviewed": "sha256:b283654f7d021ea17c73d42f0664b6beb3d654fb7579ed6be44e699c5e189880",
       "none": "It decides what CodeRabbit, a hosted reviewer, may do on this repository's pull requests when somebody asks it for a review, and what .coderabbit.yaml and scripts/coderabbit.test.mjs hold in pnpm test:repo; its costs fall on a contributor's pull request and on whoever reads its review, and nothing in a published package, a release or the Studio changes with it."
+    },
+    "0102": {
+      "reviewed": "sha256:b136bd95aa6cb816824ff433ba475feb02e9db327ba3bdd0eec7f8cae9333615",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "`renderPdfWithBoxes` reads where each component landed from `_pdfMakePages` and from the properties pdfmake copies onto each word, line and item it draws, so a pdfmake that drops either refuses every render asked for its boxes as `unsupported`, the Studio's Preview among them, rather than report a box at a guess; `renderPdf` reads no box.",
+          "heldBy": "packages/report-render-pdf/src/pdfmake.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "What pdfmake draws of its own -- a table's rules and fills, a framed section's frame, fill and padding -- and what draws nothing -- an empty paragraph, a spacer, a page break -- is in no component's own box, and the labels the runtime writes of its own, a preview's and a copy's, are in none at all."
+        },
+        {
+          "area": "builders",
+          "says": "A click on the Studio's Preview selects what it lands on by pointer alone: the keyboard's way is still the outline, a screen reader hears of a click only through the outline's selected row, nothing on the paper says it can be clicked, and a component a held change adds to the Preview selects nothing.",
+          "heldBy": "apps/studio/src/preview/click-select.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The Studio's Preview outlines what is selected on every page it landed on but never scrolls to it (0090), so a component selected in the outline on a page out of sight is outlined out of sight; the mark is the room's, over PDF.js's drawing, and no download holds it.",
+          "heldBy": "apps/studio/src/preview/pdf-view.test.tsx"
+        }
+      ]
     }
   }
 }

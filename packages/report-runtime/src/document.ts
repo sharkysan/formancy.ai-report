@@ -106,6 +106,8 @@ export interface TextStyle {
 /** Text that wraps at the width it is given. A word wider than that width still prints whole, broken across lines. */
 export interface Paragraph {
   readonly kind: 'paragraph'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly runs: readonly Inline[]
   readonly style?: TextStyle
   /** Never the last thing on a page when something follows it: a heading moves with what it heads. */
@@ -113,6 +115,8 @@ export interface Paragraph {
 }
 
 export interface TableColumn {
+  /** The report's column it prints, which a click on one of its cells selects (0102). */
+  readonly id?: string
   /** Points, or `'fill'` for an equal share of the width the fixed columns leave. */
   readonly width: Width
   /** How each cell in the column is aligned, unless the cell's style says otherwise. */
@@ -200,6 +204,8 @@ export interface ImageAsset {
  */
 export interface Image {
   readonly kind: 'image'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly asset: ImageAsset
   readonly width: number
   readonly height: number
@@ -265,6 +271,8 @@ export interface EpcQrCode {
 /** A horizontal line across the width it is given: the printable area's, or its column's. */
 export interface Rule {
   readonly kind: 'rule'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   /** Points. */
   readonly thickness: number
   /** Lower-case `#rrggbb`. */
@@ -274,6 +282,8 @@ export interface Rule {
 /** A box of fixed size: filled, outlined, both, or neither, when it is only space. */
 export interface Rectangle {
   readonly kind: 'rectangle'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly width: number
   readonly height: number
   /** Lower-case `#rrggbb`. */
@@ -284,12 +294,16 @@ export interface Rectangle {
 
 export interface Spacer {
   readonly kind: 'spacer'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly height: number
 }
 
 /** Starts a new page. */
 export interface PageBreak {
   readonly kind: 'pageBreak'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
 }
 
 /**
@@ -300,6 +314,8 @@ export interface PageBreak {
  */
 export interface KeepTogether {
   readonly kind: 'keepTogether'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly blocks: readonly Block[]
 }
 
@@ -319,6 +335,8 @@ export interface ColumnSlot {
  */
 export interface Columns {
   readonly kind: 'columns'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly columns: readonly ColumnSlot[]
 }
 
@@ -331,6 +349,8 @@ export interface Columns {
  */
 export interface Section {
   readonly kind: 'section'
+  /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
+  readonly id?: string
   readonly blocks: readonly Block[]
   readonly border?: Border
   /** Lower-case `#rrggbb`. */

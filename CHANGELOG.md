@@ -10,6 +10,25 @@ later.
 
 ## Unreleased
 
+- **A click on the Studio's Preview selects what printed there, and the
+  paper outlines what is selected.** A person reads the PDF, not the
+  design view, and had to find what they read again in the outline to
+  change it. Now a click on a paragraph, a table's cell or the QR-bill's
+  slip selects that component, that column or the bill, as its outline
+  row does, and whatever is selected is outlined in the room's violet on
+  every page it printed on; the mark lies over PDF.js's drawing, hiding
+  none of its ink, and is in no download. Where each component landed is the renderer's to say:
+  `renderPdfWithBoxes`, new in both entries of report-render-pdf beside
+  `renderPdf`, draws the same bytes and returns each component's, each
+  table column's and the slip's box on each page, read from the pages
+  pdfmake drew, and `boxAt` picks the box at a point; every block of the
+  runtime's resolved document now names the component it was resolved
+  from, and every table column the report's column, which a host that
+  compares documents whole will see. A rule a table draws, a frame's
+  padding, an empty paragraph and the runtime's own labels select
+  nothing, the keyboard's way is still the outline, and nothing scrolls
+  the paper to a selection
+  ([0102](docs/decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)).
 - **A team that would run Report in production is told what to do.**
   The README opens with a fourth link, "Request a licence", to a section
   of that name, and the start page's hero with a fourth action, in

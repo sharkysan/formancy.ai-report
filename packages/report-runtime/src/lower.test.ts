@@ -85,7 +85,7 @@ describe('conditions', () => {
       components: [words('inside', 'Defect')],
     }
     const shown = words('shown', 'Flagged', { visibleWhen: { cel: 'header.flagged' } })
-    expect(lowered(body(hidden, shown)).body).toEqual([{ kind: 'paragraph', runs: [{ text: 'Flagged' }] }])
+    expect(lowered(body(hidden, shown)).body).toEqual([{ kind: 'paragraph', id: 'shown', runs: [{ text: 'Flagged' }] }])
     expect(lowered(body(hidden, shown), {}, data({ flagged: false })).body.map((block) => block.kind)).toEqual(['section'])
   })
 
@@ -143,6 +143,7 @@ describe('text', () => {
     const chf = new Intl.NumberFormat('en', { style: 'currency', currency: 'CHF', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format('1234.50')
     expect(outcome.document.body[0]).toEqual({
       kind: 'paragraph',
+      id: 'line',
       runs: [{ text: 'Visit to ' }, { text: 'MUSTER AG' }, { text: 'October 15, 2026' }, { text: chf }, { text: 'CHF' }, { text: '2469.00' }, { text: '0' }],
     })
   })
@@ -171,6 +172,7 @@ describe('text', () => {
     if (!outcome.ok) throw new Error(outcome.errors.map((error) => error.code).join())
     expect(outcome.document.body[0]).toEqual({
       kind: 'paragraph',
+      id: 'total',
       runs: [{ text: 'Total\u202f: ' }, { text: '1\u00a0234,50\u00a0€' }, { text: ' Muster\u202fAG' }],
     })
   })
@@ -184,14 +186,14 @@ describe('text', () => {
       content: [{ kind: 'text', text: 'Page ' }, { kind: 'pageNumber' }, { kind: 'text', text: ' of ' }, { kind: 'pageCount' }],
     }
     expect(lowered({ pageFooter: [footer] }).pageFooter).toEqual([
-      { kind: 'paragraph', runs: [{ text: 'Page ' }, { field: 'pageNumber' }, { text: ' of ' }, { field: 'pageCount' }] },
+      { kind: 'paragraph', id: 'pages', runs: [{ text: 'Page ' }, { field: 'pageNumber' }, { text: ' of ' }, { field: 'pageCount' }] },
     ])
   })
 
   // A heading moves to the next page with what it heads.
   test('keeps a heading with what follows', () => {
     expect(lowered(body(words('heading', 'Notes', { keepWithNext: true }))).body).toEqual([
-      { kind: 'paragraph', runs: [{ text: 'Notes' }], keepWithNext: true },
+      { kind: 'paragraph', id: 'heading', runs: [{ text: 'Notes' }], keepWithNext: true },
     ])
   })
 })
@@ -228,6 +230,7 @@ describe('a run set below or above the line (0061)', () => {
     // Strictly: a run that sets no baseline holds no `baseline` key at all, so that a document of a report that sets none is the one it was.
     expect(outcome.document.body[0]).toStrictEqual({
       kind: 'paragraph',
+      id: 'formula',
       runs: [
         { text: 'H' },
         { text: '2', baseline: 'subscript' },
@@ -257,7 +260,7 @@ describe('a run set below or above the line (0061)', () => {
     const withNote: ReportDefinition = { ...report, datasets: { ...report.datasets, header: { ...report.datasets.header!, fields } } }
     const outcome = resolveReport(withNote, data({ note: null }), OPTIONS)
     if (!outcome.ok) throw new Error(outcome.errors.map((error) => `${error.code} ${error.path}`).join('; '))
-    expect(outcome.document.body[0]).toStrictEqual({ kind: 'paragraph', runs: [{ text: 'Area' }, { text: '', baseline: 'superscript' }] })
+    expect(outcome.document.body[0]).toStrictEqual({ kind: 'paragraph', id: 'mark', runs: [{ text: 'Area' }, { text: '', baseline: 'superscript' }] })
   })
 
   // The geometry any engine draws such a run at, stated once in the
@@ -297,9 +300,10 @@ describe('styles', () => {
     const [lowered_] = lowered(body(section)).body
     expect(lowered_).toEqual({
       kind: 'section',
+      id: 'notes',
       blocks: [
-        { kind: 'paragraph', runs: [{ text: 'Note' }], style: { size: 8, bold: true, color: '#0000ff', italic: true } },
-        { kind: 'paragraph', runs: [{ text: 'Plain' }], style: { size: 8 } },
+        { kind: 'paragraph', id: 'note', runs: [{ text: 'Note' }], style: { size: 8, bold: true, color: '#0000ff', italic: true } },
+        { kind: 'paragraph', id: 'plain', runs: [{ text: 'Plain' }], style: { size: 8 } },
       ],
     })
   })
@@ -328,24 +332,49 @@ describe('blocks', () => {
       { id: 'kept', kind: 'keepTogether', components: [words('one', 'One'), words('two', 'Two')] },
       { id: 'code', kind: 'qrCode', content: [{ kind: 'text', text: 'https://formancy.ai/report/' }], size: 85.04, errorCorrection: 'M' },
     ]
-    const paragraph = (text: string): Block => ({ kind: 'paragraph', runs: [{ text }] })
+    const paragraph = (id: string, text: string): Block => ({ kind: 'paragraph', id, runs: [{ text }] })
     expect(lowered(body(...components)).body).toEqual([
-      { kind: 'rule', thickness: 0.75, color: '#999999' },
-      { kind: 'rule', thickness: 0.5 },
-      { kind: 'rectangle', width: 100, height: 20, fill: '#eeeeee', stroke: '#000000' },
-      { kind: 'spacer', height: 12 },
+      { kind: 'rule', id: 'rule', thickness: 0.75, color: '#999999' },
+      { kind: 'rule', id: 'thin', thickness: 0.5 },
+      { kind: 'rectangle', id: 'box', width: 100, height: 20, fill: '#eeeeee', stroke: '#000000' },
+      { kind: 'spacer', id: 'gap', height: 12 },
       {
         kind: 'columns',
+        id: 'side',
         columns: [
-          { width: 120, blocks: [paragraph('Left')] },
+          { width: 120, blocks: [paragraph('left', 'Left')] },
           { width: 'fill', blocks: [] },
         ],
       },
-      { kind: 'section', blocks: [paragraph('Framed')], border: { thickness: 1, color: '#b00020' }, fill: '#fff0f0', padding: 6 },
-      { kind: 'pageBreak' },
-      { kind: 'keepTogether', blocks: [paragraph('One'), paragraph('Two')] },
+      { kind: 'section', id: 'frame', blocks: [paragraph('framed', 'Framed')], border: { thickness: 1, color: '#b00020' }, fill: '#fff0f0', padding: 6 },
+      { kind: 'pageBreak', id: 'break' },
+      { kind: 'keepTogether', id: 'kept', blocks: [paragraph('one', 'One'), paragraph('two', 'Two')] },
       { kind: 'qrCode', id: 'code', text: 'https://formancy.ai/report/', size: 85.04, errorCorrection: 'M' },
     ])
+  })
+
+  // A click on the Studio's Preview selects the component that printed
+  // where it landed (0102): a block that named no component could be
+  // clicked and select nothing, and one inside a container would select
+  // the container. Each block names its own, at any depth and in every
+  // region, and an image's names the component and never its asset.
+  test('names each block by the component it was resolved from, at any depth and in every region (0102)', () => {
+    const document = lowered(
+      {
+        pageHeader: [words('head', 'Head')],
+        body: [
+          { id: 'outer', kind: 'section', components: [{ id: 'inner', kind: 'keepTogether', components: [words('deep', 'Deep')] }] },
+          { id: 'mark', kind: 'image', source: { kind: 'asset', asset: 'logo' }, width: 40, height: 20, fit: 'contain' },
+        ],
+        pageFooter: [words('foot', 'Foot')],
+      },
+      { images: () => ({ mediaType: 'image/png', bytes: PNG }) },
+    )
+    const ids = (blocks: readonly Block[]): unknown[] =>
+      blocks.map((block) => ('blocks' in block ? [block.id, ids(block.blocks)] : 'columns' in block && block.kind === 'columns' ? [block.id] : block.id))
+    expect(ids(document.pageHeader)).toEqual(['head'])
+    expect(ids(document.body)).toEqual([['outer', [['inner', ['deep']]]], 'mark'])
+    expect(ids(document.pageFooter)).toEqual(['foot'])
   })
 })
 
@@ -609,7 +638,7 @@ describe('images', () => {
   // A photo that was not taken prints as nothing, and its box is kept, so
   // what follows stands where it would with one.
   test('keeps the box of an image field with no value as space', () => {
-    expect(lowered(body(photo), { images: () => undefined }, data({ photo: null })).body).toEqual([{ kind: 'spacer', height: 160 }])
+    expect(lowered(body(photo), { images: () => undefined }, data({ photo: null })).body).toEqual([{ kind: 'spacer', id: 'photo-image', height: 160 }])
   })
 
   // Each way the bytes cannot be had is an error that names the image,

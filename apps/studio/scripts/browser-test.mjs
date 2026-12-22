@@ -87,6 +87,12 @@
 //     SIX's rules take typed: the Swiss QR Code the Download PDF draws,
 //     decoded from its pixels with ZXing, pays it, and once undone pays the
 //     starter's account again (gate-payment-part.mjs, 0039);
+//   - in each builder, a real pointer's click on the invoice's paper at
+//     the middle of the box the renderer under Node says the innermost
+//     component, a table's column and the QR-bill's slip landed in selects
+//     each one's outline row and outlines it on the paper there, within a
+//     pixel, and a row selected in the outline is outlined there too
+//     (gate-preview-select.mjs, 0102);
 //   - in each builder, the e-invoice's e-invoice selected from its outline
 //     row, its buyer's electronic address, a VAT rate and its IBAN typed,
 //     each read back from the XML the final Download PDF embeds and held to

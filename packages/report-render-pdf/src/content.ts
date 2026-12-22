@@ -1,5 +1,6 @@
 import type { CanvasLine, Content, CustomTableLayout } from 'pdfmake/interfaces.js'
 import type { Block, Columns, Image, ImageAsset, Inline, Paragraph, Rectangle, Rule, Section, SigningPlace, TextStyle } from '@formancy/report-runtime'
+import { SUBJECT } from './boxes.js'
 import { base64 } from './bytes.js'
 import { startsOnPage, type Build, type Fields } from './build.js'
 import { chartContent } from './chart-content.js'
@@ -73,9 +74,21 @@ function framed(section: Section): boolean {
   return section.border !== undefined || section.fill !== undefined || (section.padding ?? 0) > 0
 }
 
-/** The blocks with every section that has no frame replaced by its blocks, which flow as though they stood in its place. */
-function unframed(blocks: readonly Block[]): Block[] {
-  return blocks.flatMap((block) => (block.kind === 'section' && !framed(block) ? unframed(block.blocks) : [block]))
+/** A block as it flows, and the ids of the sections with no frame it stood in, the innermost first. */
+interface Flowing {
+  readonly block: Block
+  readonly within: readonly string[]
+}
+
+/**
+ * The blocks with every section that has no frame replaced by its blocks,
+ * which flow as though they stood in its place; each still names the
+ * sections it stood in, so that a box is reported around them (0102).
+ */
+function unframed(blocks: readonly Block[], within: readonly string[] = []): Flowing[] {
+  return blocks.flatMap((block) =>
+    block.kind === 'section' && !framed(block) ? unframed(block.blocks, block.id === undefined ? within : [block.id, ...within]) : [{ block, within }],
+  )
 }
 
 /**
@@ -85,8 +98,9 @@ function unframed(blocks: readonly Block[]): Block[] {
  * leave the page empty and the paragraph no better kept on the next.
  */
 function sequence(given: readonly Block[], build: Build, scope: Scope): Content[] {
-  const blocks = unframed(given)
-  const contents = blocks.map((block) => blockContent(block, build, scope))
+  const flowing = unframed(given)
+  const blocks = flowing.map(({ block }) => block)
+  const contents = flowing.map(({ block, within }) => blockContent(block, within, build, scope))
   if (build.mode !== 'render' || scope.kept) return contents
   blocks.forEach((block, index) => {
     if (block.kind !== 'paragraph' || block.keepWithNext !== true) return
@@ -192,7 +206,21 @@ function keptWith(blocks: readonly Block[], contents: readonly Content[], index:
   return undefined
 }
 
-function blockContent(block: Block, build: Build, scope: Scope): Content {
+/**
+ * What `block` draws, carrying the component it prints where it names one
+ * and then the sections with no frame it stands `within` (0102): here
+ * once for every kind, a property pdfmake reads none of, which `boxes.ts`
+ * hands down to everything the node draws where boxes are asked for. Set
+ * on the node itself, which the word check holds.
+ */
+function blockContent(block: Block, within: readonly string[], build: Build, scope: Scope): Content {
+  const content = drawnContent(block, build, scope)
+  const subjects = [...(block.id === undefined ? [] : [block.id]), ...within].map((component) => ({ component }))
+  if (subjects.length > 0) Object.assign(content as object, { [SUBJECT]: subjects })
+  return content
+}
+
+function drawnContent(block: Block, build: Build, scope: Scope): Content {
   switch (block.kind) {
     case 'paragraph':
       return paragraphContent(block, build, scope)

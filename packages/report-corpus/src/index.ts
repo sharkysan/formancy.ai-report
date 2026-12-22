@@ -82,6 +82,8 @@ export { chartsOf, drawingsOf, epcCodes, expectation, flatten, imagesOf, shifted
 export { placesOf } from './places.js'
 export type { ExpectedPlace } from './places.js'
 export { PLACE_TOLERANCE, placeProblems } from './check-places.js'
+export { BOX_TOLERANCE, boxProblems } from './check-boxes.js'
+export type { ReportedBox } from './check-boxes.js'
 export { regionsOn } from './check-page.js'
 export type { PageRegions } from './check-page.js'
 export type { ReportedPlace } from './check-places.js'

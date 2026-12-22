@@ -447,6 +447,20 @@ once or a rule drawn otherwise than a place's refused as `unsupported`,
 on the PDF, `placesDrawn` among `verify`'s checks; and the Word writer
 refuses a place as `unsupported`, naming it
 ([0071](docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+Where every component landed is read the same way: each block of the
+runtime's document names the component it was resolved from, and each
+table column the report's column; `renderPdfWithBoxes`, beside them in
+both entries, the one render, returns `{ pdf, boxes }`, each component's,
+column's and the QR-bill slip's box on each page and its depth,
+`boxes.ts`'s `markBoxes` marking every run, image, SVG and vector of the
+final pass's definition with the subjects whose nodes enclose it and
+`readBoxes` reading the marks back from `_pdfMakePages`, what it cannot
+measure refused as `unsupported`; `boxAt` picks the smallest box at a
+point, the deeper of two as large; the corpus's `check-boxes.ts` holds
+every run in a box on its page and the runtime's own words in none; and
+the Studio's Preview draws every render so, selects by a click what
+printed there and outlines what is selected on the paper
+([0102](docs/decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)).
 `@formancy/report-signing` writes that result as an envelope definition
 for the Docusign™ eSignature REST API v2.1, which the host posts with its
 own account: `envelopeDefinition`, in `envelope-definition.ts`, takes
@@ -1391,7 +1405,9 @@ as Formancy Data's apps are, not a new one
   customer's printed output. The design view says it is not the PDF, by its
   name; the Studio's Preview is the PDF itself, drawn by PDF.js on white
   paper, and no rule of the room's reaches it but the workbench's `.wb *`,
-  which turns transitions off under reduced motion. Where the window has no
+  which turns transitions off under reduced motion, and the selection's
+  mark, `.paper-mark`, which lies over PDF.js's drawing, takes no click and
+  is in no PDF (0102). Where the window has no
   room for it beside the builder, it stands in the design view's place
   ([0029](docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)).
 - **Keyboard first, accessible name only.** Every drag has a keyboard path
@@ -1423,7 +1439,9 @@ What holds this section:
 - **The Studio's stylesheets**, `apps/studio/src/styles.test.tsx`: no colour
   on a rule that names the builder, no Studio rule but `builder.css`'s
   inside the builder, the Preview standing in its middle aside, and nothing
-  on the paper but its own rules and the workbench's `.wb *` (0029).
+  on the paper but its own rules, the selection's mark among them, which
+  declares where it lies, its outline, its wash and no pointer events
+  alone, and the workbench's `.wb *` (0029, 0102).
 - **The palette guard**, `scripts/palette.test.mjs` in `pnpm test:repo`: no
   stylesheet of any kind the build bundles, and no page's `<style>`, here
   sets a variable the installed `room.css` declares or types one of its
@@ -1446,7 +1464,12 @@ What holds this section:
   switch, a real pointer's
   drag, the place chooser, the invoice's QR-bill selected by its band in
   each builder, an IBAN refused on its field and one typed, decoded from
-  the Download PDF's pixels and undone (`gate-payment-part.mjs`, 0039), the
+  the Download PDF's pixels and undone (`gate-payment-part.mjs`, 0039), a
+  real pointer's click on the invoice's paper at the box the renderer under
+  Node reports for the innermost component, a table's column and the
+  QR-bill's slip, each one's outline row selected and its mark there, and
+  a row selected in the outline marked too (`gate-preview-select.mjs`,
+  0102), the
   e-invoice starter's e-invoice selected from its row in each builder, its
   buyer's electronic address, a VAT rate and its IBAN typed, each read back
   from the XML its final Download PDF embeds and held to the page it
@@ -1466,7 +1489,7 @@ What holds this section:
   swapped with the design view where it has not, a pane hidden as an edit
   prints, the design view holding a page at 100 % wherever the Preview
   stands beside it, no rule of the page's on the paper but the workbench's
-  `.wb *`, an image added in each builder from the keyboard through the
+  `.wb *` and the selection's mark, an image added in each builder from the keyboard through the
   platform's file chooser, the input empty again, placed, printed, undone
   and redone, an SVG refused and one cleaned, and nothing sent: no request
   but to `blob:` and `data:` and query-free GETs of the files the build

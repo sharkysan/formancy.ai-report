@@ -6,7 +6,9 @@
 // render, and back; and the Preview's Zoom in, which draws every page
 // larger, on white, with ink. Then the room made for the middle pane
 // (gate-room.mjs), an image added (gate-images.mjs), the invoice's QR-bill
-// edited (gate-payment-part.mjs), the e-invoice's e-invoice edited
+// edited (gate-payment-part.mjs), the invoice's components selected by a
+// click on the Preview's paper and outlined there (gate-preview-select.mjs),
+// the e-invoice's e-invoice edited
 // (gate-e-invoice.mjs), the invoice given a language
 // (gate-languages.mjs), the sales report's bar chart made a line and a
 // chart inserted into the order confirmation (gate-chart.mjs), and the flat
@@ -28,6 +30,7 @@ import { languageChecks } from './gate-languages.mjs'
 import { describeFocus } from './gate-measure.mjs'
 import { drawnPages } from './gate-page.mjs'
 import { paymentPartChecks } from './gate-payment-part.mjs'
+import { previewSelectChecks } from './gate-preview-select.mjs'
 import { roomChecks } from './gate-room.mjs'
 import { signingPlaceChecks } from './gate-signing-place.mjs'
 import { editorOf, open, present, previewInView, previewOf, settled, showing, WITHIN } from './gate-steps.mjs'
@@ -203,6 +206,7 @@ export async function interactions(gate, page, framework) {
   await roomChecks(gate, page, framework)
   await imageChecks(gate, page, framework)
   await paymentPartChecks(gate, page, framework)
+  await previewSelectChecks(gate, page, framework)
   await eInvoiceChecks(gate, page, framework)
   await languageChecks(gate, page, framework)
   await chartChecks(gate, page, framework)

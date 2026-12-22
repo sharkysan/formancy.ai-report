@@ -1,5 +1,6 @@
 import type { Content, CustomTableLayout, TableCell } from 'pdfmake/interfaces.js'
 import type { Table, TableColumn, TextStyle } from '@formancy/report-runtime'
+import { SUBJECT, type BoxSubject } from './boxes.js'
 import type { PlannedRow } from './breaks.js'
 import { mark, UNPLANNED, type Build, type RowKind } from './build.js'
 import type { FaceWanted } from './host-fonts.js'
@@ -136,9 +137,12 @@ export function cellFace(style: TextStyle, kind: RowKind): FaceWanted {
 
 /** A table cell as the renderer makes it. A cell a column span covers is one too, as pdfmake requires, and pdfmake lays out nothing of it. */
 export interface Cell {
-  readonly text: string
+  /** As it is built, a string; the one run that carries what draws it where a render is asked where each component landed (`boxes.ts`), which pdfmake lays out as the string. */
+  readonly text: string | { text: string }[]
   readonly alignment: TableColumn['align']
   readonly colSpan?: number
+  /** The table's column a cell of one column prints, which a click on it selects (0102, `boxes.ts`). */
+  readonly [SUBJECT]?: BoxSubject
   headlineLevel?: number
   id?: string
   /** Set by a table's planned breaks (`table-rules.ts`). */
@@ -180,6 +184,7 @@ export function tableContent(
     alignment: style.align ?? table.columns[column]!.align,
     ...textProperties(style, { size: TABLE_SIZE, bold: KIND_BOLD[kind] }, build.familyOf),
     ...(span === undefined ? {} : { colSpan: span }),
+    ...(span === undefined && table.columns[column]!.id !== undefined ? { [SUBJECT]: { component: table.id, column: table.columns[column]!.id } } : {}),
   })
   // The cells a span covers: one per column after the first, laid out as nothing.
   const covered = (): Cell[] => table.columns.slice(1).map((_, index) => cell('', index + 1, 'detail', {}))

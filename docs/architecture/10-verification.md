@@ -232,6 +232,22 @@ is held to the PDF it returned, never to the content it handed pdfmake
 | The Word writer: a place refused as `unsupported`, naming it, in the body and in a column of a kept block, before what follows it | `report-render-docx/src/refusals.test.ts`; `report-corpus/src/check-docx.test.ts` for `wordRefusal` |
 | The packed packages | The install gate's `scripts/install-fixture/signing-places.ts`: a lease validated and one in the page footer refused, its final render through `renderPdfWithPlaces` the bytes `renderPdf` draws, named by the SHA-256 Node computes, both places on page 1 side by side, and its preview none |
 
+**Where each component landed, and the click that selects it.** The boxes
+the renderer reports are read from the pages pdfmake drew, held to the
+PDF it returned, and the Preview selects and outlines by them
+([0102](../decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md)):
+
+| Where | What holds it |
+|---|---|
+| The runtime: every block names its component, in every region and container, an image by its component and not its asset; a table's columns the report's | `report-runtime/src/lower.test.ts`, `lower-table.test.ts` |
+| pdfmake as the renderer pins it: a run's own property copied onto every word, kept on a line moved whole and on a header repeated, an image's and an SVG's kept on its item | `report-render-pdf/src/pdfmake.test.ts`, "what a box is read from" |
+| The renderer: what is marked and what is not; each subject's box a page, a vector's with half its stroke, an image by the box it covers; an item it cannot measure refused; `boxAt`'s smallest, then deepest, box; either entry refusing pages it was handed none of | `report-render-pdf/src/boxes.test.ts` |
+| The renderer, on the PDF it produced: every document of the corpus and every starter and sample, preview and final, the very bytes `renderPdf` draws, every run in a box on its page and the runtime's own words in none; a click at a run selecting what printed it, three deep, moved whole to page 2, in the page header of every page, by a table's column and on the slip | `report-render-pdf/src/boxes-drawn.test.ts` |
+| The check itself: a run in no box, its box on another page, a middle past `BOX_TOLERANCE`, a box past the last page, of no size or past its paper, the runtime's own words inside a box | `report-corpus/src/check-boxes.test.ts` |
+| The Studio: a click's pick and its play, a text selection's end left to the text, the marks of a selection on every page, both by the boxes of the PDF on the paper; on the invoice through the real pipeline, the builder's selection and its marks; the mark's one rule | `apps/studio/src/preview/pdf-view.test.tsx`, `click-select.test.tsx`, `src/styles.test.tsx` |
+| A real pointer's click on the invoice's paper, in each builder | The browser gate's `apps/studio/scripts/gate-preview-select.mjs`, in each builder at every pass of the journey, in Chromium: the innermost component, a table's column and the slip clicked at the middle of the box the renderer under Node reports, each one's outline row selected and its mark there within a pixel, and a row selected in the outline marked too |
+| The packed packages | The install gate's `scripts/install-fixture/boxes.ts`: a letter's final render through `renderPdfWithBoxes` the bytes `renderPdf` draws, its heading inside its section one level down, `boxAt` selecting it at its middle and nothing in the page's corner |
+
 **An envelope, held to the API's own file and to the render it was
 written of.** No account is opened and nothing is sent, so the envelope
 a signing service takes is held by its writer's tests, by an excerpt of

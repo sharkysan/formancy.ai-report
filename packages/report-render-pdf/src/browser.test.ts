@@ -517,12 +517,14 @@ describe('the browser entry', () => {
         if (files.has(file)) return
         files.add(file)
         const source = readFileSync(path.join(here, file), 'utf8')
-        // `import x from 'y'` and `import 'y'`, but not `import type`, which leaves nothing behind.
-        for (const [, specifier] of source.matchAll(/^import (?!type )(?:[^'"]*from )?'([^']+)'/gm)) {
+        // `import x from 'y'`, `import 'y'` and `export { x } from 'y'`, but
+        // not `import type` or `export type`, which leave nothing behind: a
+        // module of its own re-exported is reached as one imported is.
+        const statements = [...source.matchAll(/^import (?!type )(?:[^'"]*from )?'([^']+)'/gm), ...source.matchAll(/^export (?!type )[^'"]*from '([^']+)'/gm)]
+        for (const [, specifier] of statements) {
           if (specifier!.startsWith('./')) visit(specifier!.slice(2).replace(/\.js$/, '.ts'))
           else external.add(specifier!)
         }
-        for (const [, specifier] of source.matchAll(/^export (?!type )[^'"]*from '([^']+)'/gm)) external.add(specifier!)
         for (const [, specifier] of source.matchAll(/\bimport\('([^']+)'\)/g)) dynamic.add(specifier!)
       }
       visit(entry)
