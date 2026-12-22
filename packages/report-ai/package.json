@@ -36,7 +36,7 @@
     "@formancy/report-core": "workspace:*",
     "@formancy/report-spec": "workspace:*",
     "@formancy/spec": "0.15.0",
-    "@noble/hashes": "2.4.0"
+    "@noble/hashes": "2.5.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
