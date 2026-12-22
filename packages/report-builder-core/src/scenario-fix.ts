@@ -111,7 +111,6 @@ export function fixScenarios(locale: EditorLocale): readonly BuilderScenario[] {
   const fixIntro = fix(error('Introduction'))
   const condition: ScenarioQuery = { role: PROPERTY_ROLES.expression, name: t('field.visibleWhen') }
   const describe: ScenarioQuery = { role: 'textbox', name: t('change.describe') }
-  const ask = button(t('change.ask'))
   const review: ScenarioQuery = { role: 'region', name: t('change.heading', { count: 1 }) }
   const toggle = (pressed?: boolean): ScenarioQuery =>
     button(t('change.acceptOne', { step: t('change.step', { n: 1 }), summary: t('change.do.updateComponent', { name: 'Introduction' }) }), pressed)
