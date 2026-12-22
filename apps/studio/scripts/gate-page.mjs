@@ -435,12 +435,38 @@ function noteCut(page) {
   })
 }
 
+/**
+ * Each view the toolbar's switch says is shown and the page does not draw,
+ * or the other way round (0103), or null. The stylesheet draws one pane at
+ * a time in a narrow window and the builder asks the window the same
+ * question, so only a browser shows whether the two agree.
+ */
+async function switchedOtherwise(page) {
+  return page.evaluate(() => {
+    const panes = {
+      outline: "[data-pane='outline']",
+      canvas: "[data-report-part='canvas']",
+      properties: "header[data-pane='properties']",
+      problems: "header[data-pane='diagnostics']",
+    }
+    const views = [...document.querySelectorAll("[data-tools='views'] > button")]
+    const names = Object.keys(panes)
+    if (views.length !== names.length) return `the switch holds ${String(views.length)} views, not ${String(names.length)}`
+    const wrong = names.filter((name, at) => {
+      const drawn = (document.querySelector(panes[name])?.getClientRects().length ?? 0) > 0
+      return views[at]?.getAttribute('aria-pressed') !== String(drawn)
+    })
+    return wrong.length === 0 ? null : `it says otherwise of ${wrong.join(', ')}`
+  })
+}
+
 /** The layout, the colours and the targets of the state the page is in, said under `state`. */
 export async function measured(gate, page, state) {
   const { check } = gate
   const width = await measureWidth(page)
   check(`${state}: no sideways scroll`, width.overflow > 0 ? `${String(width.overflow)}px of horizontal overflow` : null)
   check(`${state}: nothing past either edge`, width.past.length === 0 ? null : width.past.join('; '))
+  check(`${state}: the toolbar's switch says which panes are drawn`, await switchedOtherwise(page))
   // The pane scrolls the sheet, and the gate's edges count what it paints;
   // a sentence it cuts is read by nobody, so it wraps to the pane instead.
   const cut = await noteCut(page)

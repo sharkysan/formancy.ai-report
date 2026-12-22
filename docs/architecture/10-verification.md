@@ -248,6 +248,18 @@ PDF it returned, and the Preview selects and outlines by them
 | A real pointer's click on the invoice's paper, in each builder | The browser gate's `apps/studio/scripts/gate-preview-select.mjs`, in each builder at every pass of the journey, in Chromium: the innermost component, a table's column and the slip clicked at the middle of the box the renderer under Node reports, each one's outline row selected and its mark there within a pixel, and a row selected in the outline marked too |
 | The packed packages | The install gate's `scripts/install-fixture/boxes.ts`: a letter's final render through `renderPdfWithBoxes` the bytes `renderPdf` draws, its heading inside its section one level down, `boxAt` selecting it at its middle and nothing in the page's corner |
 
+**The toolbar's groups and its switch.** Which tools stand where is the
+core's to say and each builder's to draw
+([0103](../decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: the groups, their tools and order, the same whatever is selected, each named once in every language; the switch in either kind of window, with panes hidden and with a host's view | `report-builder-core/src/toolbar.test.ts` |
+| The stylesheet: one pane at a time by the query the switch asks, no tool with a border of its own | `report-builder-core/src/css.test.ts` |
+| Each builder: the groups named, one tab stop, an icon out of the tree and its button named, the switch following the window and letting go of it | `report-builder-react/src/toolbar.test.tsx`, `report-builder-angular/src/toolbar.test.ts`; the scenarios' pressed views in both |
+| The packed packages, drawn on a server | The install gate's `scripts/install-fixture/structure.ts`: the core's groups in both builders, each holding its own tools by name, the views pressed as the core says |
+| The panes Chromium draws | The browser gate's `apps/studio/scripts/gate-page.mjs`: at every state it measures, in each builder, a view pressed exactly where its pane is drawn |
+
 **An envelope, held to the API's own file and to the render it was
 written of.** No account is opened and nothing is sent, so the envelope
 a signing service takes is held by its writer's tests, by an excerpt of

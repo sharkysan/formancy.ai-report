@@ -14,6 +14,10 @@ export const EN = {
   // The editor and its panes.
   'editor.label': 'Report editor',
   'toolbar.label': 'Report tools',
+  // The toolbar's groups; the zoom's is named by its readout's name (0103).
+  'toolbar.history': 'History',
+  'toolbar.selection': 'Selection',
+  'toolbar.views': 'Views',
   'pane.outline': 'Outline',
   'pane.palette': 'Insert',
   'pane.canvas': 'Design view',

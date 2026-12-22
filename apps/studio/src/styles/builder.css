@@ -53,3 +53,9 @@
 .wb-tools button {
   border-radius: 999px;
 }
+
+/* The switch between the views round its pills, as the bar's own switch is:
+   by a radius it keeps where its views take two rows on a narrow screen. */
+[data-report-part='tool-group'][data-tools='views'] {
+  border-radius: 0.9375rem;
+}

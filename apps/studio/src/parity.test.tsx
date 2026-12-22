@@ -667,7 +667,9 @@ describe('the two builders, side by side over one editor', () => {
       expect.arrayContaining([
         expect.stringMatching(/^ +toolbar "Report tools"/),
         expect.stringMatching(/^ +tree "Outline"/),
-        expect.stringMatching(/^ +button "Undo" aria-disabled="true"/),
+        // The title that names an icon is given again as its description by
+        // dom-accessibility-api, and not by Chromium.
+        expect.stringMatching(/^ +button "Undo" .*aria-disabled="true"/),
       ]),
     )
     // and the host's view, in both: a builder that drew the region and not

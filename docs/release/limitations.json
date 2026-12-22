@@ -434,7 +434,7 @@
       ]
     },
     "0019": {
-      "reviewed": "sha256:31c7b42b1ed0dd47d5b42f044dad7f752aca4a4975492428f878b86e386cfc61",
+      "reviewed": "sha256:0cd3b2040fcc8a27d8dc78da63399605796b5ec0b16c88f9aa031ce15f2edaec",
       "limitations": [
         {
           "area": "builders",
@@ -4739,6 +4739,26 @@
           "area": "builders",
           "says": "The Studio's Preview outlines what is selected on every page it landed on but never scrolls to it (0090), so a component selected in the outline on a page out of sight is outlined out of sight; the mark is the room's, over PDF.js's drawing, and no download holds it.",
           "heldBy": "apps/studio/src/preview/pdf-view.test.tsx"
+        }
+      ]
+    },
+    "0103": {
+      "reviewed": "sha256:14a86a3085b82b939529dd34dd1021c76a81bdfaf1f8860ae48c85436d2dddc6",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "Most of the toolbar's tools are icons, named for a screen reader and by a title a mouse is shown after a wait: on a touch screen nothing shown says what an icon does.",
+          "heldBy": "packages/report-builder-core/src/toolbar.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The toolbar's switch between the views says which panes are shown and hides none: pressing a view that is pressed takes the keyboard into its pane, and the pane's own Hide hides it.",
+          "heldBy": "packages/report-builder-core/src/scenarios.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Which views the toolbar says are shown follows the window's width by report-builder.css's own breakpoint, ONE_PANE: a host that lays the panes out by a stylesheet of its own gets a switch that answers by Report's width, and one that draws the builder on a server gets every pane that is not hidden shown as pressed until the builder runs in the browser.",
+          "heldBy": "packages/report-builder-core/src/css.test.ts"
         }
       ]
     }

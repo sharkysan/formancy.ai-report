@@ -17,6 +17,10 @@ export const REPORT_PARTS = [
   /** The switch between the languages a report is written in, beside the title: a select, drawn only for a report written in more than one (0063). */
   'language',
   'toolbar',
+  /** One of the toolbar's groups, named, which one its `data-tools` (0103). */
+  'tool-group',
+  /** A tool's icon, an `<svg>` outside the accessibility tree. */
+  'tool-icon',
   /** The zoom readout, an `<output>` named "Zoom". */
   'zoom',
   'palette',
@@ -160,6 +164,8 @@ export const REPORT_ATTRIBUTES = [
   'data-hidden',
   /** On each pane: which one it is, one of `EDITOR_PANELS`. */
   'data-pane',
+  /** On each of the toolbar's groups: which one it is, a `ToolGroup`'s key. */
+  'data-tools',
   // The tree's own ARIA, which the stylesheet reads rather than a copy of
   // it, so the nesting drawn and the nesting announced cannot disagree.
   'aria-level',
@@ -167,7 +173,7 @@ export const REPORT_ATTRIBUTES = [
   'aria-invalid',
   /** On a tool or a palette entry with nothing to act on, which stays focusable. */
   'aria-disabled',
-  /** On a run's Subscript or Superscript: "true" while the run is set so (0061). */
+  /** On a run's Subscript or Superscript: "true" while the run is set so (0061); on a view's tool: "true" while its pane is shown (0103). */
   'aria-pressed',
 ] as const
 

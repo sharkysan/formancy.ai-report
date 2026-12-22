@@ -1,6 +1,6 @@
 # 0019 — A person hides the panes whose room the design view needs, and the Studio puts the Preview beside the builder only where the design view holds a page
 
-- **Status:** accepted; its Preview under the builder superseded by [0029](0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)
+- **Status:** accepted; its Preview under the builder superseded by [0029](0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md), and its refusal of `aria-pressed` on the pane buttons narrowed by [0103](0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md), a press still never hiding a pane
 - **Date:** 2026-10-16
 - **Deciders:** Daniel Bacher
 - **Verified by:**

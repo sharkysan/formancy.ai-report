@@ -51,6 +51,9 @@ export type { ChangeLine, ChangeReview, ChangeReviewRow, ChangeState } from './m
 
 export { clampZoom, MAX_ZOOM, MIN_ZOOM, PX_PER_PT, zoomedIn, zoomedOut, ZOOM_STEPS } from './geometry.js'
 export { targetBeside, targetNear } from './targets.js'
+// The toolbar's groups, which both builders draw (0103).
+export { ONE_PANE, toolGroups } from './toolbar.js'
+export type { Tool, ToolGroup, ToolUse } from './toolbar.js'
 export { actionForKey } from './keys.js'
 export type { KeyPress, KeyScope } from './keys.js'
 

@@ -15,6 +15,7 @@
 import entry from '../report-builder.css?raw'
 import { describe, expect, test } from 'vitest'
 import { REPORT_ATTRIBUTES, REPORT_PARTS, WORKBENCH_CLASSES } from './parts.js'
+import { ONE_PANE } from './toolbar.js'
 
 /**
  * The variables formancy.ai 0.5.0's `packages/themes/workbench.css` defines,
@@ -344,6 +345,27 @@ describe('report-builder.css', () => {
       expect(list, selector).toContain(`[data-report-part='property-group'] > ${DISABLED}${state}`)
       expect(list, selector).toContain(`[data-report-part='translation'] ${DISABLED}${state}`)
     }
+  })
+
+  // Which panes the toolbar's switch says are shown depends on whether the
+  // stylesheet shows one at a time, which the builders learn by asking the
+  // window the same query (0103). The two written apart, the switch would
+  // say all four are shown on a screen that draws one.
+  test('shows one pane at a time by the query the toolbar’s switch asks', () => {
+    const queries = [...RULES.matchAll(/@media\s*([^{]+?)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)]
+    const onePane = queries.filter((match) => match[2]?.includes('[data-panel=')).map((match) => match[1])
+    expect(onePane.length).toBeGreaterThan(0)
+    expect(new Set(onePane)).toEqual(new Set([ONE_PANE]))
+  })
+
+  // The tools' borders are the switch's alone: a tool drawn as a pill of
+  // its own is the wall of equal buttons 0103 took down, and an unavailable
+  // one's border, set by the rule every unavailable button shares, would
+  // draw it again whenever nothing is selected.
+  test('draws a tool without a border of its own', () => {
+    const rules = [...RULES.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((match) => ({ selectors: selectorsOf((match[1] ?? '').trim()), body: match[2] ?? '' }))
+    const tool = rules.filter((rule) => rule.selectors.includes("[data-report-part='tool-group'] > button"))
+    expect(tool.map((rule) => /border:\s*0;/.test(rule.body))).toContain(true)
   })
 
   // A row accepted is its toggle pressed (0086), drawn by the rule that

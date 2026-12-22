@@ -1,74 +1,27 @@
 /**
- * The toolbar: undo and redo, the structural actions on the selection, the
- * zoom, and the panes a narrow screen shows one at a time.
+ * The toolbar: the core's groups of tools (`toolGroups`, 0103) -- the
+ * history, the selection's, the zoom and the switch between the views --
+ * drawn, and what each sends sent.
  *
- * One tab stop for the whole bar, the arrow keys moving within it, as the
- * ARIA toolbar pattern has it. A tool with nothing to act on is
- * `aria-disabled` rather than `disabled`: it stays where focus is, so the
- * person who just pressed Redo for the last time keeps their place, and
+ * One tab stop for the whole bar, the arrow keys moving within it across
+ * the groups, as the ARIA toolbar pattern has it. A tool with nothing to act
+ * on is `aria-disabled` rather than `disabled`: it stays where focus is, so
+ * the person who just pressed Redo for the last time keeps their place, and
  * pressing it again says why nothing happened instead of doing nothing.
  */
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
-import type { EditorAction, EditorPanel, EditorState, EditorText } from '@formancy/report-builder-core'
-
-/** What activating a tool does: an action for the editor, the place dialog for the selection, or a pane. */
-type Use = { readonly action: EditorAction } | { readonly placeSelection: true } | { readonly pane: EditorPanel }
-
-interface Tool {
-  readonly name: string
-  readonly use: Use
-  readonly available: boolean
-  /** Said as its description: what undo or redo would take back. */
-  readonly title?: string
-}
+import { toolGroups } from '@formancy/report-builder-core'
+import type { DragSubject, EditorAction, EditorPanel, EditorState, EditorText, Tool } from '@formancy/report-builder-core'
+import { useOnePane } from './use-one-pane.js'
 
 export interface ToolbarProps {
   readonly state: EditorState
   readonly t: EditorText
   readonly act: (action: EditorAction) => void
-  /** Opens the place dialog for the selection, focus to return to `from`. */
-  readonly placeSelection: (from: HTMLElement) => void
+  /** Opens the place dialog for `subject`, focus to return to `from`. */
+  readonly choosePlace: (subject: DragSubject, from: HTMLElement) => void
   readonly showPane: (pane: EditorPanel) => void
-}
-
-function tools(state: EditorState, t: EditorText): { readonly before: readonly Tool[]; readonly zoom: readonly Tool[]; readonly panes: readonly Tool[] } {
-  const { history, can } = state
-  const act = (action: EditorAction): Use => ({ action })
-  return {
-    before: [
-      {
-        name: t('action.undo'),
-        use: act({ type: 'undo' }),
-        available: history.canUndo,
-        ...(history.undoLabel === null ? {} : { title: t('action.undoWhat', { label: history.undoLabel }) }),
-      },
-      {
-        name: t('action.redo'),
-        use: act({ type: 'redo' }),
-        available: history.canRedo,
-        ...(history.redoLabel === null ? {} : { title: t('action.redoWhat', { label: history.redoLabel }) }),
-      },
-      { name: t('action.moveUp'), use: act({ type: 'moveUp' }), available: can.moveUp },
-      { name: t('action.moveDown'), use: act({ type: 'moveDown' }), available: can.moveDown },
-      { name: t('action.indent'), use: act({ type: 'indent' }), available: can.indent },
-      { name: t('action.outdent'), use: act({ type: 'outdent' }), available: can.outdent },
-      { name: t('action.moveTo'), use: { placeSelection: true }, available: can.moveTo },
-      { name: t('action.duplicate'), use: act({ type: 'duplicate' }), available: can.duplicate },
-      { name: t('action.delete'), use: act({ type: 'delete' }), available: can.delete },
-    ],
-    zoom: [
-      { name: t('action.zoomOut'), use: act({ type: 'zoomOut' }), available: can.zoomOut },
-      { name: t('action.zoomIn'), use: act({ type: 'zoomIn' }), available: can.zoomIn },
-      { name: t('action.zoomReset'), use: act({ type: 'setZoom', zoom: 1 }), available: can.zoomReset },
-    ],
-    panes: [
-      { name: t('pane.outline'), use: { pane: 'outline' }, available: true },
-      { name: t('pane.canvas'), use: { pane: 'canvas' }, available: true },
-      { name: t('pane.properties'), use: { pane: 'properties' }, available: true },
-      { name: t('pane.problems'), use: { pane: 'diagnostics' }, available: true },
-    ],
-  }
 }
 
 /**
@@ -94,56 +47,87 @@ function step(event: KeyboardEvent<HTMLElement>, at: number, count: number): num
   }
 }
 
-export function Toolbar({ state, t, act, placeSelection, showPane }: ToolbarProps): ReactElement {
-  const [active, setActive] = useState(0)
-  const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  const { before, zoom, panes } = tools(state, t)
-  const all = [...before, ...zoom, ...panes]
+export function Toolbar({ state, t, act, choosePlace, showPane }: ToolbarProps): ReactElement {
+  const groups = toolGroups(state, useOnePane())
+  const all = groups.flatMap((group) => group.tools)
+  /** The tool Tab lands on: the one last focused, Undo at first. */
+  const [stop, setStop] = useState('undo')
+  const buttons = useRef(new Map<string, HTMLButtonElement>())
 
-  function use(tool: Tool, from: HTMLElement): void {
-    if ('pane' in tool.use) return showPane(tool.use.pane)
+  function use({ use }: Tool, from: HTMLElement): void {
+    if ('pane' in use) return showPane(use.pane)
     // Every other unavailable tool still asks, and the editor says why not;
-    // this one has no component to place, only a table's column.
-    if ('placeSelection' in tool.use) return tool.available ? placeSelection(from) : undefined
-    act(tool.use.action)
+    // Move to… has no component to place, only a table's column, or nothing.
+    if ('place' in use) return use.place === null ? undefined : choosePlace(use.place, from)
+    act(use.action)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
-    const next = step(event, active, all.length)
+    const next = step(
+      event,
+      all.findIndex((tool) => tool.key === stop),
+      all.length,
+    )
     if (next === undefined) return
     event.preventDefault()
-    buttons.current[next]?.focus()
+    buttons.current.get(all[next]?.key ?? '')?.focus()
   }
 
-  const button = (tool: Tool, at: number): ReactElement => (
+  const button = (tool: Tool): ReactElement => (
     <button
-      key={tool.name}
       ref={(element) => {
-        buttons.current[at] = element
+        if (element !== null) buttons.current.set(tool.key, element)
       }}
       type="button"
-      tabIndex={at === active ? 0 : -1}
+      tabIndex={tool.key === stop ? 0 : -1}
       aria-disabled={tool.available ? undefined : true}
-      title={tool.title}
-      onFocus={() => setActive(at)}
+      aria-label={tool.ariaLabel ?? undefined}
+      aria-pressed={tool.pressed ?? undefined}
+      title={tool.title ?? undefined}
+      onFocus={() => setStop(tool.key)}
       onClick={(event) => use(tool, event.currentTarget)}
     >
-      {tool.name}
+      {tool.icon === null ? (
+        tool.label
+      ) : (
+        <svg
+          aria-hidden="true"
+          data-report-part="tool-icon"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={tool.icon} />
+        </svg>
+      )}
     </button>
   )
 
   return (
     <div role="toolbar" aria-label={t('toolbar.label')} data-report-part="toolbar" className="wb-tools" onKeyDown={onKeyDown}>
-      {before.map((tool, at) => button(tool, at))}
-      {button(zoom[0] as Tool, before.length)}
-      {/* The zoom as a value, named. Off as a live region: the editor's own
-          status line already says "Zoom 125%." once, and an <output> is a
-          live region of its own that would say it twice. */}
-      <output aria-label={t('zoom.label')} aria-live="off" data-report-part="zoom">
-        {state.zoomLabel}
-      </output>
-      {zoom.slice(1).map((tool, at) => button(tool, before.length + 1 + at))}
-      {panes.map((tool, at) => button(tool, before.length + zoom.length + at))}
+      {groups.map((group) => (
+        <div key={group.key} role="group" aria-label={group.label} data-report-part="tool-group" data-tools={group.key}>
+          {group.tools.map((tool, at) => (
+            <Fragment key={tool.key}>
+              {button(tool)}
+              {/* The zoom as a value, named, between its two steps. Off as a
+                  live region: the editor's own status line already says
+                  "Zoom 125%." once, and an <output> is a live region of its
+                  own that would say it twice. */}
+              {at === 0 && group.readout !== null ? (
+                <output aria-label={t('zoom.label')} aria-live="off" data-report-part="zoom">
+                  {group.readout}
+                </output>
+              ) : null}
+            </Fragment>
+          ))}
+        </div>
+      ))}
     </div>
   )
 }

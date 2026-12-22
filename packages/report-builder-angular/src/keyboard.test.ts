@@ -56,8 +56,8 @@ describe('the place chooser', () => {
 })
 
 describe('the toolbar', () => {
-  // Twelve buttons that are twelve tab stops are twelve presses of Tab
-  // between the outline and the canvas; the toolbar pattern makes them one,
+  // Every button a tab stop of its own is a press of Tab for each of them
+  // before the outline; the toolbar pattern makes them one,
   // with the arrows between them.
   test('is one tab stop, with the arrow keys, Home and End between its buttons', async () => {
     await mountScenarioBuilder()

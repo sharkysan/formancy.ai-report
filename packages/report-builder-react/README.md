@@ -214,7 +214,7 @@ Exactly the structure `report-builder-core`'s README sets out under *What a
 builder renders*, which the Angular builder renders too: a region named
 "Report editor" with a bar above the panes (the title, the switch between
 the report's languages where it is written in more than one, and the
-toolbar, with its four pane buttons), the outline pane with the place dialog
+toolbar, in the core's four groups), the outline pane with the place dialog
 floating over it, the design view -- or the host's view in its place --
 the properties and the problems sharing the third column, and a bar below
 with the live region.

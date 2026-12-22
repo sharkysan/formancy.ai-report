@@ -10,6 +10,26 @@ later.
 
 ## Unreleased
 
+- **The builders' toolbar stands in groups, and says which panes are
+  shown.** Its tools were a row of equal bordered words, in the order they
+  had been added: undo beside a pane's name beside the zoom, two rows high
+  on a laptop and most of a phone's first screen, the report's title cut
+  short beside them. Now the history, the selection's tools, the zoom and
+  the views stand in four named groups, every tool but Move to… and the
+  views an icon with its name as its title, and the bar is one row at 1366
+  pixels and about half as high at 390. The four buttons named after the
+  panes are a switch: each is pressed while its pane is shown, so that a
+  person on a phone, which shows one pane, sees which one they are in.
+  Pressing one shows its pane and takes the keyboard into it, as before,
+  and never hides it. With nothing selected the selection's tools are
+  dimmed together and stay where they are. The names are the ones the
+  tools had, so what finds a tool by its role and name still does; a host
+  that found one by its text, or styled it, finds an icon in
+  `data-report-part="tool-group"` with the group's key as `data-tools`.
+  Outdent now stands before Indent. New in report-builder-core for a
+  builder of your own: `toolGroups(state, onePane)`, which both builders
+  draw from, and `ONE_PANE`, the query to ask the window.
+  ([0103](docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md))
 - **A click on the Studio's Preview selects what printed there, and the
   paper outlines what is selected.** A person reads the PDF, not the
   design view, and had to find what they read again in the outline to
