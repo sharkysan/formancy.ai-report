@@ -249,14 +249,15 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     'there is not one toolbar, named by the catalogue',
   )
   expect(tools.filter((tool) => attribute(tool, 'tabindex') === '0').length === 1, 'the toolbar is not one tab stop')
-  const groups = toolGroups(state, false)
-  const drawnGroups = toolbar === undefined ? [] : parts('tool-group', toolbar)
+  const meantGroups = toolGroups(state, false)
+  const drawnToolGroups = toolbar === undefined ? [] : parts('tool-group', toolbar)
   expect(
-    drawnGroups.map((group) => `${String(attribute(group, 'role'))} ${String(nameOf(group))}`).join() === groups.map((group) => `group ${group.label}`).join(),
-    `the toolbar's groups are not ${groups.map((group) => group.label).join(', ')}`,
+    drawnToolGroups.map((group) => `${String(attribute(group, 'role'))} ${String(nameOf(group))}`).join() ===
+      meantGroups.map((group) => `group ${group.label}`).join(),
+    `the toolbar's groups are not ${meantGroups.map((group) => group.label).join(', ')}`,
   )
-  for (const [at, group] of groups.entries()) {
-    const drawnGroup = drawnGroups[at]
+  for (const [at, group] of meantGroups.entries()) {
+    const drawnGroup = drawnToolGroups[at]
     const said = (drawnGroup === undefined ? [] : elementsIn(drawnGroup).filter((element) => element.tag === 'button')).map((tool) => {
       const name = nameOf(tool) ?? (spokenText(tool) === '' ? attribute(tool, 'title') : spokenText(tool))
       return `${String(name)} ${String(attribute(tool, 'aria-pressed'))}`
