@@ -788,7 +788,11 @@ A place is refused as `content-too-large` where it is wider than where it
 stands, a column among it, or taller than the body, caption and all; and
 as `unsupported` in a page region, with a page field or a run set off the
 line in its caption or with no caption, with a signer that is no field
-key, beside another of its id, and in a document that carries an
+key, naming its signer with a caption that prints nothing, by the
+runtime's `blankText` -- a preview's place, which names none, is drawn
+so
+([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)) --
+beside another of its id, and in a document that carries an
 e-invoice, which none of its parties signs. Each refusal names the place's id.
 `src/signing-places.test.ts` holds every place it reports to the PDF it
 returned, read back with PDF.js by the corpus's `placeProblems`.

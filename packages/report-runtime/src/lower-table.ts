@@ -177,8 +177,9 @@ export function tableBlock(render: Render, table: TableComponent, path: string, 
  * title prints (0078): white space prints nothing, read as every engine
  * reads a cell, by `trim`. A title is a literal, never a value, and a word
  * of no letter is never translated (report-spec's `not-a-word`) nor one
- * translated to white space (`blank-translation`), so a table has a header
- * in every language it is written in, or in none.
+ * translated blank (`blank-translation`, which refuses white space and
+ * more), so a table has a header in every language it is written in, or
+ * in none.
  */
 function headerOf(render: Render, table: TableComponent, shown: readonly Shown[], base: TextStyle | undefined): Pick<Table, 'header' | 'headerStyle'> {
   const header = shown.map(({ column }) => column.header)

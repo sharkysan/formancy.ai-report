@@ -44,6 +44,13 @@ export const RESOLVE_ERROR_CODES = [
    */
   'payment-in-qr-code',
   /**
+   * In a final render, a signing place whose caption its values leave
+   * printing nothing, by report-spec's `blankText`: its rule with nothing
+   * under it says nobody who signs or dates there (0100). The code report-spec gives a caption
+   * written so, from the same rule.
+   */
+  'blank-caption',
+  /**
    * A QR-bill a rule of SIX's breaks once its data has resolved it: an
    * account, a reference, an address part, a message or an amount. The
    * code report-spec gives a literal that breaks it, from the same rules.

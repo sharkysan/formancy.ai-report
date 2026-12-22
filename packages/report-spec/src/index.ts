@@ -91,6 +91,7 @@ export type {
   Width,
 } from './components.js'
 export { CAPTION_RUNS, SIGNING_MARKS } from './signing-place.js'
+export { blankText } from './blank.js'
 export type { SigningMark, SigningPlaceComponent } from './signing-place.js'
 export { CHART_CATEGORY_TYPES, CHART_KINDS, CHART_ORDERS, CHART_PALETTE, CHART_SERIES_TYPES, PIE_FUNCTIONS } from './chart.js'
 export type { ChartCategory, ChartComponent, ChartKind, ChartOrder, ChartSeries } from './chart.js'

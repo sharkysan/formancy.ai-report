@@ -132,9 +132,15 @@ describe("a translation's words", () => {
   })
 
   // A word a language leaves out cannot print nothing there: a blank
-  // translation would print a column with no header.
+  // translation would print a column with no header. Blank is report-spec's
+  // `blankText` (0100): a zero-width space, or a byte-order mark beside a
+  // space, which `trim()` keeps and Unicode says a renderer shows as
+  // nothing, is no translation either.
   test('are refused a blank translation', () => {
-    expect(refusals(translated([{ ...french(), words: [{ word: 'Qty', text: '  ' }] }]))).toEqual(['blank-translation /translations/0/words/0/text'])
+    for (const text of ['  ', '\u200B', ' \uFEFF'])
+      expect(refusals(translated([{ ...french(), words: [{ word: 'Qty', text }] }])), JSON.stringify(text)).toEqual([
+        'blank-translation /translations/0/words/0/text',
+      ])
     expect(refusals(translated([{ ...french(), expressions: [{ cel: 'header.customer', expression: { cel: ' ' } }] }]))).toEqual([
       'empty-expression /translations/0/expressions/0/expression/cel',
     ])

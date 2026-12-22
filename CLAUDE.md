@@ -414,7 +414,16 @@ report-spec's `signingPlace` component (`signing-place.ts`,
 `SIGNING_MARKS`, a box each side at least `MIN_SIGNING_PLACE` and a
 caption of text, fields and parameters, at most `MAX_SIGNING_PLACES` a
 report, refused in a page region as `misplaced-signing-place` and in a
-report that carries an e-invoice as `signing-place-in-e-invoice`;
+report that carries an e-invoice as `signing-place-in-e-invoice`; a
+caption that prints nothing -- white space and default-ignorable code
+points alone, report-spec's `blankText` (`blank.ts`), by which
+`blank-translation` reads a translation too -- refused as
+`blank-caption` by the validator where every run is literal and by the
+runtime where a final render's values leave it so, a preview printing
+its bare rule, and by the renderer as `unsupported` where a place names
+its signer, while a caption that reads a field or a parameter is taken
+where it is written
+([0100](docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md));
 report-core's `READERS` naming what its caption reads; builder-core's
 palette offering it, unavailable beside an e-invoice and at
 `MAX_SIGNING_PLACES`, a new place signing for the report's last role,

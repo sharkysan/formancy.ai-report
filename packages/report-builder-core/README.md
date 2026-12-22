@@ -376,8 +376,10 @@ const editor = createReportEditor(opening.session, {
   has, writes the other mark's word in the same step, and the live region
   says so; any other caption is kept. A place is named in the outline and
   the design view by its mark, its role and its caption, "Signature
-  (owner): Unterschrift", or its mark and its role where its caption
-  prints nothing ([0094](../../docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+  (owner): Unterschrift" ([0094](../../docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)).
+  A caption emptied or typed as white space is refused on its field in
+  the validator's sentence, so every place's name holds its words
+  ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
 - **`canvas`**: the design view. It is one sheet as wide as the page, with
   the regions the report holds as bands, an empty one a band still, and
   each component's flow box in its band, in points

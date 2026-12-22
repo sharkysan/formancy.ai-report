@@ -19,7 +19,11 @@
   [0094](0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md),
   under which both builders' palettes offer a place and a person edits
   its role, its mark, its box and its caption, the place's row and box
-  named by its mark, its role and its caption.
+  named by its mark, its role and its caption, and by
+  [0100](0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md),
+  under which a caption prints more than white space, refused where it
+  is written, where a final render reads it and by the renderer where a
+  place names its signer.
 - **Date:** 2026-11-17
 - **Deciders:** Daniel Bacher
 - **Verified by:** each test below was written before the code it holds

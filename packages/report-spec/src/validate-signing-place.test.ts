@@ -79,6 +79,60 @@ describe('a signing place (0071)', () => {
     expect(refusals(withPlace('caption', []))).toEqual([`too-few ${PLACE}/caption`])
   })
 
+  // A caption says who signs or dates there (0100): a run emptied in a
+  // builder, or typed as spaces, prints the rule with nothing under it,
+  // and a signer cannot tell the place from another. Refused where it is
+  // written, at the caption, in any spelling of nothing -- runs that join
+  // to white space, a no-break space and a line's ending among them, and
+  // a zero-width space, a byte-order mark, a soft hyphen and a word
+  // joiner, which `trim()` keeps and Unicode says a renderer shows as
+  // nothing. One that reads a field or a parameter is the data's, which a
+  // final render holds once it is read; a mark that is no letter is words
+  // enough.
+  test('refuses a caption written as white space and what shows as nothing, and leaves one that reads a value to the render', () => {
+    for (const caption of [
+      [{ kind: 'text', text: '' }],
+      [{ kind: 'text', text: '   ' }],
+      [
+        { kind: 'text', text: ' ' },
+        { kind: 'text', text: '\u00A0\t' },
+      ],
+      [{ kind: 'text', text: '\n' }],
+      [{ kind: 'text', text: '\u200B' }],
+      [
+        { kind: 'text', text: ' \uFEFF' },
+        { kind: 'text', text: '\u00AD\u2060' },
+      ],
+    ])
+      expect(refusals(withPlace('caption', caption)), JSON.stringify(caption)).toEqual([`blank-caption ${PLACE}/caption`])
+    const outcome = validateReport(withPlace('caption', [{ kind: 'text', text: ' ' }]))
+    expect(outcome.valid ? [] : outcome.errors.map((error) => error.message)).toEqual([
+      'its caption prints nothing but white space and characters that show as nothing, so nothing under its rule says who signs or dates there',
+    ])
+    expect(
+      refusals(
+        withPlace('caption', [
+          { kind: 'text', text: ' ' },
+          { kind: 'parameter', parameter: 'region' },
+        ]),
+      ),
+    ).toEqual([])
+    expect(refusals(withPlace('caption', [{ kind: 'field', field: { dataset: 'header', field: 'customer' } }]))).toEqual([])
+    expect(refusals(withPlace('caption', [{ kind: 'text', text: '—' }]))).toEqual([])
+  })
+
+  // A caption's word in a language the report declares prints in its
+  // place (0063): a blank one is a translation refused as every blank
+  // translation is, at the translation, and the caption itself stands, so
+  // a render in either language prints words under the rule.
+  test('holds its word in a declared language as every translation is held', () => {
+    const translated = (text: string) =>
+      edited((r) => setAt(r, '/translations', [{ locale: 'fr-CH', words: [{ word: 'Signed for ', text }], expressions: [] }]))
+    expect(refusals(translated(' '))).toEqual(['blank-translation /translations/0/words/0/text'])
+    expect(refusals(translated('\u200B'))).toEqual(['blank-translation /translations/0/words/0/text'])
+    expect(refusals(translated('Signé pour '))).toEqual([])
+  })
+
   // The page regions print on every page, or before the pages are
   // counted: a place there would be a tab on every page, or on a page a
   // service cannot be told. Everywhere else in the body's flow -- the

@@ -5,6 +5,7 @@
  * rectangle's is; an e-invoice's refusal of a place is
  * `validate-e-invoice-report.ts`'s, which reads every place this counts.
  */
+import { blankText } from './blank.js'
 import { fieldKey, oneOf } from './check.js'
 import type { ComponentBase } from './components.js'
 import type { RegionName } from './definition.js'
@@ -14,6 +15,7 @@ import { SIGNING_MARKS } from './signing-place.js'
 import type { SigningPlaceComponent } from './signing-place.js'
 import type { Ctx } from './validate-context.js'
 import { readInlines } from './validate-inline.js'
+import type { Inline } from './values.js'
 
 export const SIGNING_PLACE_REQUIRED = ['signer', 'mark', 'width', 'height', 'caption'] as const
 
@@ -25,6 +27,23 @@ function atLeast(c: Ctx, length: number | undefined, path: string): number | und
   if (length === undefined || length >= MIN_SIGNING_PLACE) return length
   c.f.report(path, 'out-of-range', `a signing place's box is at least ${MIN_SIGNING_PLACE} points a side, room for a mark, and this is ${length}`)
   return undefined
+}
+
+/**
+ * Whether a caption written in literal runs alone prints nothing, by
+ * `blankText`, reported at `path` when it does (0100). A caption that
+ * reads a field or a parameter is the data's, which a final render holds
+ * once it is read; one of no runs is `too-few`'s.
+ */
+function writtenBlank(c: Ctx, caption: readonly Inline[], path: string): boolean {
+  const written = caption.length > 0 && caption.every((run) => run.kind === 'text')
+  if (!written || !blankText(caption.map((run) => (run.kind === 'text' ? run.text : '')).join(''))) return false
+  c.f.report(
+    path,
+    'blank-caption',
+    'its caption prints nothing but white space and characters that show as nothing, so nothing under its rule says who signs or dates there',
+  )
+  return true
 }
 
 /** A place, counted against `MAX_SIGNING_PLACES` wherever it stands, and reported where it may not. */
@@ -58,7 +77,9 @@ export function readSigningPlace(
   const width = atLeast(c, box.width, at(path, 'width'))
   const height = atLeast(c, box.height, at(path, 'height'))
   const caption = readInlines(c, o.caption, at(path, 'caption'), { region, reads: 'report', caption: true }, 1)
-  if (base === undefined || signer === undefined || mark === undefined || width === undefined || height === undefined || caption === undefined) return undefined
+  const blank = caption !== undefined && writtenBlank(c, caption, at(path, 'caption'))
+  if (base === undefined || signer === undefined || mark === undefined || width === undefined || height === undefined || caption === undefined || blank)
+    return undefined
   return { ...base, kind: 'signingPlace', signer, mark, width, height, caption }
 }
 

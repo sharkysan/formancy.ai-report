@@ -75,7 +75,6 @@ export const EN = {
   'label.kindDetail': '{kind}: {detail}',
   // A signing place by its mark, its role and its caption (0094).
   'label.signingPlace': '{mark} ({signer}): {caption}',
-  'label.signingPlaceBare': '{mark} ({signer})',
   'label.expression': '[expression]',
   'label.pageNumber': '[page]',
   'label.pageCount': '[pages]',

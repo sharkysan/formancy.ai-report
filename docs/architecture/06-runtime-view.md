@@ -1798,13 +1798,16 @@ the definition's signingPlace: signer, mark, box, caption
    ├─ in the page header, the page footer or page 1's own ─▶ misplaced-signing-place
    ├─ in a report that carries an e-invoice ───────────────▶ signing-place-in-e-invoice
    ├─ a side under MIN_SIGNING_PLACE, a place past MAX_SIGNING_PLACES
+   ├─ a caption of literal runs that prints nothing ───────▶ blank-caption
    ▼
 resolveReport: a signingPlace block, its caption's runs resolved;
                its signer in a final render alone, a preview's none
+   ├─ final, its caption printing nothing once read ───────▶ blank-caption
    ▼
 renderPdfWithPlaces, the one render renderPdf runs
    ├─ beside an e-invoice, in a page region, a page field
-   │  or a baseline in its caption ──────────────────────────▶ unsupported
+   │  or a baseline in its caption, its signer named with
+   │  a caption that prints nothing ───────────────────────▶ unsupported
    ├─ wider than where it stands, taller than the body ────▶ content-too-large
    ├─ check.ts collects every place, in document order
    ▼
@@ -1830,6 +1833,14 @@ reports no place, and a host sends nothing it did not render final. What a
 host does with the places -- an envelope a signing service reads -- is not
 the renderer's
 ([0071](../decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
+A caption says who signs or dates there: report-spec's `blankText`,
+white space and default-ignorable code points alone, is the one rule
+the validator holds a caption of literal runs to, the runtime a final
+render's caption once its values are read, and the renderer a place
+that names its signer, and the one a translation is held to as
+`blank-translation`; a caption that reads a value is taken where it is
+written, and a preview prints its rule with nothing under it
+([0100](../decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
 
 ## 6.30 A form's signature and photos, from the stored answer to the PDF
 
@@ -2074,7 +2085,8 @@ the date's word too, and said
 updateComponent(report, id, 'signingPlace', patch), one undo step   report-core
    ▼ the session asks the validator: a role that is no
    │ field key, a side under MIN_SIGNING_PLACE, a box
-   │ past the page ────────────────────────────────────────▶ refused on the field
+   │ past the page, a caption emptied or typed as
+   │ white space (0100) ───────────────────────────────────▶ refused on the field
    ▼                                                        typed into, in the
 the Preview re-renders (6.5) ──▶ resolveReport, the place   validator's words
 named by its signer in a final render (6.29) ──▶ renderPdf

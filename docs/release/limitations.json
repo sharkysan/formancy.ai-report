@@ -2909,7 +2909,7 @@
       ]
     },
     "0063": {
-      "reviewed": "sha256:e52f40528a8658c0c6da74c39be9191e5230f3d8f0aabf3526fb1765e14755d5",
+      "reviewed": "sha256:155a7ce84b6c22ca7f92862c292ee8ef3ce0e00301328a84c9f0cbee730acaed",
       "limitations": [
         {
           "area": "format",
@@ -3304,7 +3304,7 @@
       ]
     },
     "0071": {
-      "reviewed": "sha256:c2675873ac90a9ce4e25b9741c23069d790bed4ede6b9201095f746c7dfad5e4",
+      "reviewed": "sha256:96a0d2f4fe69ab81ca6a785514a86232b319dba956cb4d9f92119d5f63cccfce",
       "limitations": [
         {
           "area": "format",
@@ -3630,7 +3630,7 @@
       ]
     },
     "0078": {
-      "reviewed": "sha256:9f31a46c340d1dd1446c68d558274a779962d48963879215035fccd868d1d9dd",
+      "reviewed": "sha256:8d5ca4149b5bcded41edf1740cbd38e617ced46b876f891e5dd5f0cc440a03b0",
       "limitations": [
         {
           "area": "rendering",
@@ -4373,7 +4373,7 @@
       ]
     },
     "0094": {
-      "reviewed": "sha256:08b958c4a2d00e5673477830e12ae703cb3be0e2e210987e41f23b455acd6c14",
+      "reviewed": "sha256:0f372570834e206ea9b732e93b909040ee39dfbde5eede4f6f98363466fc283c",
       "limitations": [
         {
           "area": "builders",
@@ -4397,7 +4397,7 @@
         },
         {
           "area": "builders",
-          "says": "A caption emptied prints its rule with nothing under it, and one holding two opening braces together is refused by the self-hosted service's writer as `placeholder`; neither builder says either, since the format takes both."
+          "says": "A caption holding two opening braces together is refused by the self-hosted service's writer as `placeholder`; neither builder says so, since the format takes it. A caption emptied, which printed its rule with nothing under it, is refused on its field since 0100."
         },
         {
           "area": "builders",
@@ -4676,6 +4676,41 @@
           "area": "format",
           "says": "Only the two codes this format writes are refused in a plain QR code, read as Java's, Kotlin's, Swift's and Python's line readers might take them: another scheme's payment, a bank's payment link, and BCD or SPC after a character that prints or ended by what none of those readers ends a line at still print, and no banking app was tried, so whether one pays from them is not known. Any text whose first line is the word BCD or SPC alone, in any case and with blanks around it, is refused whatever follows it, a payload or not: a note headed SPC for statistical process control, or a site's or a branch's code BCD over its name, is refused, and is written with the word on one line with what follows it, or after something that prints.",
           "heldBy": "packages/report-spec/src/payment-header.test.ts"
+        }
+      ]
+    },
+    "0100": {
+      "reviewed": "sha256:379385ca6842499919fa26b0548416c2df9b013a962b2b97e1688ea10dca8e29",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "A report whose signing place's caption is an empty run, or literal runs of white space and characters that show as nothing -- a zero-width space, a byte-order mark, a soft hyphen -- alone, was valid and printed its rule with nothing under it, and is refused as blank-caption since 0100: a session does not open it, so it is repaired in its JSON, the caption given words, and Report's server does not save it until then.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "A final render whose fields and parameters leave a place's caption printing nothing, white space and characters that show as nothing alone, is refused as blank-caption where it printed; a preview prints the place's rule with nothing under it.",
+          "heldBy": "packages/report-runtime/src/lower-signing-place.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A document a host makes by hand with a signing place that names its signer with a caption that prints nothing, white space and characters that show as nothing alone, is refused by the PDF renderer as unsupported, where it was drawn.",
+          "heldBy": "packages/report-render-pdf/src/signing-places.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A person who clears a caption's field before typing new words sees the validator's refusal on it until a character that prints is typed, the place keeping its caption until then.",
+          "heldBy": "packages/report-builder-core/src/signing-place-fields.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "Only white space and characters that show as nothing are no words, read by Unicode's properties and never by ink: a caption of a dash, a dot or a line of underscores is taken and prints, though it says no more who signs, a soft hyphen, like every default-ignorable code point, prints nothing, since fontkit lays it out as a space of no width, and a caption that reads a field or a parameter beside spaces is taken where it is written and held only once a final render reads it.",
+          "heldBy": "packages/report-spec/src/validate-signing-place.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A declared language's translation of a word that is nothing but white space and characters that show as nothing -- a zero-width space, a byte-order mark, a soft hyphen -- alone was valid when it was more than white space, and is refused as blank-translation since 0100, which reads a blank translation by the rule a caption is read by: a session does not open such a report, so it is repaired in its JSON, the translation given words or taken out.",
+          "heldBy": "packages/report-spec/src/validate-translations.test.ts"
         }
       ]
     },
