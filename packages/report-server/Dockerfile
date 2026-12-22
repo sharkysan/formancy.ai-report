@@ -13,12 +13,12 @@
 # ---------------------------------------------------------------- build stage
 # Node 26 (SV-Q5), whose permission model has the network scope the
 # renderer's workers will run under, at the digest of the multi-platform
-# index of the tag: 26.15.0, the newest 26 and a security release, on
-# Alpine 3.25, the digest read from the registry's Docker-Content-Digest for
-# the tag on 2026-12-16, the tag's build of that day, on Alpine 3.25.1. The
-# packages' own floor stays Node 22.13 (0004): this is the image's Node, not
+# index of the tag: 26.15.1, the first 26 without the critical flaw in
+# JSON.parse every 26 before it has (CVE-2026-143945), on Alpine 3.25, the
+# digest read from the registry's Docker-Content-Digest for the tag on
+# 2026-12-22. The packages' own floor stays Node 22.13 (0004): this is the image's Node, not
 # theirs.
-FROM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS build
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /repo
 
 # Node 25 and later ship no corepack, so pnpm is installed by npm, at the
@@ -62,7 +62,7 @@ RUN pnpm --filter-prod @formancy/report-server... build && node scripts/sync-lic
 RUN pnpm --filter @formancy/report-server --prod deploy /app
 
 # -------------------------------------------------------------- runtime stage
-FROM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS runtime
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 WORKDIR /app
 
 # Root's, and only readable to the user the server runs as, where Data's
