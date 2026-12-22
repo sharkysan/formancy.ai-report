@@ -48,8 +48,9 @@ export interface PropertiesProps {
   readonly library?: ReactNode
 }
 
-/** What the control states about validity: invalid, and why, when the field has an error. */
+/** What the control states about validity: invalid, and why, when the field has an error; and its name, where no label is drawn beside it (0108). */
 interface Validity {
+  readonly 'aria-label'?: string
   readonly 'aria-invalid'?: true
   readonly 'aria-describedby'?: string
 }
@@ -62,7 +63,7 @@ interface ControlProps {
 }
 
 /** A text, a colour, an expression, a number or a length: typed, then committed. */
-function Typed({ field, id, validity, commit }: ControlProps): ReactElement {
+export function Typed({ field, id, validity, commit }: ControlProps): ReactElement {
   const held = String(field.value)
   const [draft, setDraft] = useState<string | null>(null)
   const finish = (): void => {

@@ -13,9 +13,12 @@ import type { DragSubject, EditorPanel, PropertyAction } from '@formancy/report-
  * of the group with that key, or its first field; or, from a model's
  * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`,
  * from a described change, the first of `CHANGE_FOCUS`, and from a
- * problem's Fix that asked, the first of `FIX_FOCUS`.
+ * problem's Fix that asked, the first of `FIX_FOCUS`; the first word opened
+ * on the page, and once it closes the selection's row, or the design view
+ * where a narrow screen shows no outline (0108).
  */
-export type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | 'change' | 'fix' | EditorPanel | NonNullable<PropertyAction['then']>
+export type FocusAfter =
+  'selection' | 'writing' | 'written' | 'places' | 'opener' | 'translation' | 'change' | 'fix' | EditorPanel | NonNullable<PropertyAction['then']>
 
 /**
  * Where the keyboard goes from a model's translation once the button it

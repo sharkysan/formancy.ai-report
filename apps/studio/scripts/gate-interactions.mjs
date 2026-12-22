@@ -32,6 +32,7 @@ import { eInvoiceChecks } from './gate-e-invoice.mjs'
 import { imageChecks } from './gate-images.mjs'
 import { languageChecks } from './gate-languages.mjs'
 import { describeFocus } from './gate-measure.mjs'
+import { onPageChecks } from './gate-on-page.mjs'
 import { drawnPages } from './gate-page.mjs'
 import { paymentPartChecks } from './gate-payment-part.mjs'
 import { previewSelectChecks } from './gate-preview-select.mjs'
@@ -215,5 +216,6 @@ export async function interactions(gate, page, framework) {
   await languageChecks(gate, page, framework)
   await chartChecks(gate, page, framework)
   await dataChecks(gate, page, framework)
+  await onPageChecks(gate, page, framework)
   await signingPlaceChecks(gate, page, framework)
 }

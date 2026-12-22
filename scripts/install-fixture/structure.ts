@@ -408,6 +408,18 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
       'the design view has not a picture per box, named by it',
     )
     // A payment part's band: a picture named as SIX names the part, marked selected as the bill is (0039).
+    // The selection's edges a pointer can draw, and its words while they are open on the page (0108).
+    const edges = canvas === undefined ? [] : parts('edge', canvas)
+    expect(
+      edges.length === state.canvas.edges.length &&
+        state.canvas.edges.every((edge, at) => attribute(edges[at], 'role') === 'separator' && nameOf(edges[at]) === edge.label),
+      'the design view has not a separator per edge of the selection, named by it',
+    )
+    const [open] = canvas === undefined ? [] : parts('writing', canvas)
+    expect(
+      state.canvas.writing === null ? open === undefined : attribute(open, 'role') === 'group' && nameOf(open) === state.canvas.writing.label,
+      'the words open on the page are not the group the state names',
+    )
     const bands = canvas === undefined ? [] : parts('payment-part', canvas)
     const band = state.canvas.paymentPart
     expect(

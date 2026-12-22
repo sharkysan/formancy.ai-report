@@ -44,6 +44,10 @@ export type FocusAfter =
   | { readonly to: 'change' }
   /** From a problem's Fix that asked: the first of `FIX_FOCUS` (0097). */
   | { readonly to: 'fix' }
+  /** Into the first word opened on the page (0108). */
+  | { readonly to: 'writing' }
+  /** From the words closed on the page: the selection's row, or the design view where a narrow screen shows no outline (0108). */
+  | { readonly to: 'written' }
 
 let roots = 0
 
@@ -103,6 +107,9 @@ const CHANGE_FOCUS: readonly string[] = [
  * from to Copy.
  */
 const FIX_FOCUS: readonly string[] = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
+
+/** The first word opened on the page (0108). */
+const WRITING_FOCUS: readonly string[] = ['[data-report-part="writing"] :is(input, textarea)']
 
 /** Either part's Ask, which the keyboard leaves for an answer that arrives while it stands there (0104). */
 const ASK = '[data-report-part="change-ask"], [data-report-part="translation-ask"]'
@@ -311,7 +318,8 @@ export class ReportEditorRoot {
     // Alt+Left is the browser's Back and Ctrl+D its bookmark: the editor's, here.
     event.preventDefault()
     if (action.type === 'cancelDrag') return this.cancelPlacing()
-    this.dispatch(action, scope === 'outline' ? { to: 'selection' } : undefined)
+    if (action.type === 'write') this.attempt(action, { to: 'writing' })
+    else this.dispatch(action, scope === 'outline' ? { to: 'selection' } : undefined)
   }
 
   /**
@@ -382,17 +390,20 @@ export class ReportEditorRoot {
           : focus.to === 'group'
             ? this.inGroup(focus.group, focus.button)
             : first(
-                focus.to === 'pane'
-                  ? PANE_FOCUS[focus.panel]
-                  : focus.to === 'translation'
-                    ? TRANSLATION_FOCUS
-                    : focus.to === 'change'
-                      ? CHANGE_FOCUS
-                      : focus.to === 'fix'
-                        ? FIX_FOCUS
-                        : SELECTION_FOCUS,
+                focus.to === 'writing'
+                  ? WRITING_FOCUS
+                  : focus.to === 'pane'
+                    ? PANE_FOCUS[focus.panel]
+                    : focus.to === 'translation'
+                      ? TRANSLATION_FOCUS
+                      : focus.to === 'change'
+                        ? CHANGE_FOCUS
+                        : focus.to === 'fix'
+                          ? FIX_FOCUS
+                          : SELECTION_FOCUS,
               )
     element?.focus()
+    if (focus.to === 'written' && element !== document.activeElement) root.querySelector<HTMLElement>('[data-report-part="canvas"]')?.focus()
   }
 
   /** The button at `button` of the properties' group with the key `key`, or its first field: the groups stand in the form in the order of the state's rows. */

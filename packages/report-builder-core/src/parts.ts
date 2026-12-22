@@ -63,6 +63,12 @@ export const REPORT_PARTS = [
   /** A component's or a table column's box on the sheet. */
   'box',
   'box-label',
+  /** An edge of the selection a pointer draws to another width, and the width while it is drawn (0108). */
+  'edge',
+  'edge-width',
+  /** The selection's words, open on the page: a group of their fields and, between them, what prints data (0108). */
+  'writing',
+  'writing-text',
   'drop-indicator',
   /** The dialog a keyboard chooses a place from, and each place in it. */
   'places',
@@ -167,6 +173,8 @@ export const REPORT_ATTRIBUTES = [
   'data-over',
   /** "true" on the box being dragged. */
   'data-dragging',
+  /** "true" on an edge while it is drawn to another width (0108). */
+  'data-drawn',
   /** A diagnostic's or a badge's severity: `error` or `warning`. */
   'data-severity',
   /** A ruler's: `horizontal` or `vertical`. */

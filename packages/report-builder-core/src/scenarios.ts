@@ -50,6 +50,7 @@ import { body, scenarioReport } from './scenario-report.js'
 import { signingPlaceScenarios } from './scenario-signing-places.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
 import { dataScenarios } from './scenario-data.js'
+import { onPageScenarios } from './scenario-on-page.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { tablesScenarios } from './scenario-tables.js'
 import { translationScenarios } from './scenario-translation.js'
@@ -325,6 +326,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...imageScenarios(locale),
     ...tableGroupScenarios(locale),
     ...dataScenarios(locale),
+    ...onPageScenarios(locale),
     ...tablesScenarios(locale),
     ...chartScenarios(locale),
     ...signingPlaceScenarios(locale),

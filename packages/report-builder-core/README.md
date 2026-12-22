@@ -388,6 +388,11 @@ const editor = createReportEditor(opening.session, {
   because it is not; see *What it does not do*. A box, and the payment
   part's band, that prints a word not written yet in the language edited
   says so in `missing`, naming the language.
+  `edges` are the widths of the selection that a pointer can draw, each a
+  line at the edge it moves, with the width it has while it is drawn; and
+  `writing` is the selection's words while they are open on the page, their
+  fields and what prints data between them, over its box
+  ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)).
   A report with a payment part -- a Swiss QR-bill, which report-spec holds
   at the report's level -- also has `paymentPart`: a band the slip's size
   (report-spec's `QR_BILL_SIZE`, 210 by 105 mm) across the sheet's foot, as
@@ -481,6 +486,8 @@ session's do.
 | `delete` | Deletes, and selects the next item in the list, else the one before, else the container; the payment part in one step, "Remove QR-bill", and the e-invoice, "Remove e-invoice", selecting the outline's row before it. |
 | `duplicate` | Copies to just after it with fresh ids, and selects the copy. |
 | `insert(kind, target)`, `move(id, target)` | The keyboard path for a drop: a kind, or an id, and a location. |
+| `write(id?, column?)`, `stopWriting` | Opens the words of a component or a column where they stand, and selects it; without an id, of what is selected ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)). Refused (`unavailable`), and said why, for one with no word of its own. Its fields are written by `setProperty`. |
+| `resize(edge, by)`, `endResize`, `cancelResize` | Draws an edge of the selection `by` CSS pixels to the right of where it stands, in steps of half a millimetre: the design view is laid out so, and the report is as it was until `endResize` writes the width's field, one undo step. A width the report would not take is not drawn: the last it would is held. |
 | `setProperty(key, value)` | Writes one field through a typed report-core command. A refused value keeps what was typed, and shows the reason on that field. |
 | `undo`, `redo` | Through the session. |
 | `setZoom`, `zoomIn`, `zoomOut` | Clamped to `MIN_ZOOM` to `MAX_ZOOM`; the two steps go through `ZOOM_STEPS`. Refused (`unavailable`), and said why, while a host's view stands in the design view's place: the zoom is the design view's, and would change nothing anybody sees. |
@@ -529,8 +536,9 @@ gives the keys:
 
 - **In the outline:** ↑ and ↓ walk it, ← goes to what holds the row and →
   to the first thing it holds, Home and End jump. Alt with an arrow moves
-  up and down, indents and outdents. Delete or Backspace deletes, and
-  Ctrl+D (Cmd+D on a Mac) duplicates.
+  up and down, indents and outdents. Delete or Backspace deletes,
+  Ctrl+D (Cmd+D on a Mac) duplicates, and F2 opens the row's words on the
+  page (0108).
 - **Anywhere in the editor:** Ctrl+Z undoes. Ctrl+Y or Ctrl+Shift+Z redoes.
   Ctrl with +, - and 0 zooms. Escape cancels a drag.
 - **Text fields** keep their own keys, and the builder does not pass them
@@ -1150,7 +1158,8 @@ so the choices are made here.
 - **The canvas:** a region named `canvas.label`, one tab stop so a
   keyboard can scroll it, with the note that says it is not the PDF. Each
   box is an `img` named by its label; a click selects it and moves focus to
-  its outline row. A box's `title` is what describes it beyond its name:
+  its outline row, and a double click dispatches `write` and moves focus to
+  the first word opened. A box's `title` is what describes it beyond its name:
   `canvas.overflow` where it runs over, and its `missing` sentence, joined
   by ". ", and a box or the band with `missing` has `data-missing="true"`.
   While something is placed, each drop target is drawn as
@@ -1161,6 +1170,24 @@ so the choices are made here.
   region's band draws its own (`region-label`); `data-selected` and a badge
   as a box's, and a click selects the bill and moves focus to its outline
   row.
+- **An edge** ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)), one for each of `canvas.edges`, after the
+  boxes: a `separator` with `aria-orientation="vertical"`, named by its
+  `label`, with `data-report-part="edge"`, and no tab stop: the width's
+  field in the properties is the keyboard's way to it. A mouse or a pen
+  pressed on it draws it, `resize` as it moves and `endResize` as it lets
+  go; Escape, or the pointer taken away, sends `cancelResize`. While it is
+  drawn it has `data-drawn="true"` and a `span` with
+  `data-report-part="edge-width"` saying `drawn`.
+- **The words open on the page**, while `canvas.writing` is not null: a
+  `group` named by its `label`, with `data-report-part="writing"`, over the
+  box, holding for each part a textarea or a text input named by the part's
+  `label`, or a `span` with `data-report-part="writing-text"`. Enter in a
+  single line, and Ctrl+Enter (Cmd on a Mac) in any, writes the field and
+  closes them, unless it is refused, which is said there as in the
+  properties; Escape gives back what the report holds and closes them; and
+  focus goes to the selection's row, or to the design view where a narrow
+  screen shows no outline. Focus going anywhere else writes and closes them
+  too, and stays where it went.
 - **The pane's foot**, while `change` or `translation` is not null and the
   properties are shown ([0104](../../docs/decisions/0104-the-properties-stand-first-in-their-pane-a-model-is-asked-at-its-foot-and-answers-above-them-and-the-problems-are-counted-in-the-bar.md)): an element with
   `data-report-part="ask"` and `data-pane="properties"`, after the pane's

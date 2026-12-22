@@ -7,6 +7,7 @@
  */
 import type { DiagnosticSeverity } from '@formancy/report-core'
 import type { Margins, Orientation, PageSizeName, RegionName } from '@formancy/report-spec'
+import type { PropertyField } from './model-properties.js'
 import type { PartKind } from './model.js'
 
 /** A rectangle: in points on the page, or in CSS pixels at the editor's zoom. */
@@ -89,6 +90,38 @@ export interface CanvasPaymentPart {
   readonly px: Box
 }
 
+/**
+ * An edge of what is selected that a pointer can take hold of and draw to
+ * another width (0108): a column's, an image's, a code's. The width's field
+ * in the properties is the keyboard's way to the same.
+ */
+export interface CanvasEdge {
+  readonly key: string
+  /** Whose width it is, and which: "Amount: Width (mm)". */
+  readonly label: string
+  /** The width while it is drawn, as a person reads it: "42.5 mm". */
+  readonly drawn?: string
+  /** A box without width: the line the edge is. */
+  readonly px: Box
+}
+
+/**
+ * A part of the words open on the page: a field to type in, named by whose
+ * word it is, "Introduction: Text", since the properties hold the same field
+ * by its own name; or what stands between, as it is read: "[Customer]".
+ */
+export type WritingPart = { readonly field: PropertyField; readonly label: string } | { readonly text: string }
+
+/** The words of the selection, open where they stand (0108). */
+export interface CanvasWriting {
+  /** The box's key. */
+  readonly key: string
+  /** The group's accessible name: "Write in Introduction". */
+  readonly label: string
+  readonly parts: readonly WritingPart[]
+  readonly px: Box
+}
+
 export interface RulerTick {
   /** CSS pixels from the sheet's edge. */
   readonly at: number
@@ -117,5 +150,9 @@ export interface Canvas {
   /** The payment part's band, for a report that has one; null for one that has none. */
   readonly paymentPart: CanvasPaymentPart | null
   readonly boxes: readonly CanvasBox[]
+  /** The widths of the selection that can be drawn. */
+  readonly edges: readonly CanvasEdge[]
+  /** The selection's words while they are open on the page. */
+  readonly writing: CanvasWriting | null
   readonly rulers: { readonly horizontal: readonly RulerTick[]; readonly vertical: readonly RulerTick[] }
 }

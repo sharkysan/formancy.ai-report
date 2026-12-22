@@ -340,6 +340,14 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
     await dispatch({ type: 'placeAt', index: 0 }, `${entry.kind} placed`)
     if (entry.kind === 'signingPlace') placedPlace = selectedId()
   }
+  // The words of a text and of a column's heading, open on the page (0108):
+  // a group with a field a word, and what prints data between them.
+  const { boxes } = editor.state().canvas
+  for (const box of [boxes.find((each) => each.kind === 'text'), boxes.find((each) => each.column !== undefined)]) {
+    if (box === undefined) continue
+    await dispatch({ type: 'write', id: box.id, ...(box.column === undefined ? {} : { column: box.column }) }, `the words of ${box.label} open on the page`)
+    await dispatch({ type: 'stopWriting' }, `the words of ${box.label} closed`)
+  }
   // One row of each kind, and one table column: each kind's property form,
   // which is what a selection changes; a second row of a kind is the same
   // form over other values.

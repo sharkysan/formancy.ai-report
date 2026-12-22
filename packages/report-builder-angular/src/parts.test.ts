@@ -24,7 +24,7 @@ import {
   WORKBENCH_CLASSES,
 } from '@formancy/report-builder-core'
 import { emptyReport } from '@formancy/report-spec'
-import type { ReportDefinition } from '@formancy/report-spec'
+import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { screen, within } from '@testing-library/angular'
 import { computeAccessibleDescription } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test, vi } from 'vitest'
@@ -207,6 +207,41 @@ async function fixHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+/**
+ * The hooks, and the states, of the builder while the page is edited on
+ * itself (0108): a text's words open where they stand, data after them,
+ * and then a rectangle's edge drawn to another width.
+ */
+async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; readonly states: Set<string> }> {
+  TestBed.resetTestingModule()
+  const report = everythingReport()
+  const visit: Component = {
+    id: 'visit',
+    kind: 'text',
+    content: [
+      { kind: 'text', text: 'Visit to ' },
+      { kind: 'field', field: { dataset: 'header', field: 'site' } },
+    ],
+  }
+  const mounted = await mountBuilder(createReportEditor(sessionOver({ ...report, regions: { ...report.regions, body: [...report.regions.body, visit] } })))
+  const root = mounted.fixture.nativeElement as HTMLElement
+  const parts = new Set<string | null>()
+  const states = new Set<string>()
+  const gather = async (): Promise<void> => {
+    await mounted.settle()
+    for (const element of root.querySelectorAll('*')) {
+      if (element.hasAttribute('data-report-part')) parts.add(element.getAttribute('data-report-part'))
+      for (const name of element.getAttributeNames()) if (name.startsWith('data-')) states.add(name)
+    }
+  }
+  expect(mounted.editor.dispatch({ type: 'write', id: 'visit' })).toEqual({ ok: true })
+  await gather()
+  mounted.editor.dispatch({ type: 'select', id: 'wide' })
+  expect(mounted.editor.dispatch({ type: 'resize', edge: mounted.editor.state().canvas.edges[0]?.key ?? '', by: 40 })).toEqual({ ok: true })
+  await gather()
+  return { parts, states }
+}
+
 /** The data attributes of the root of a builder whose outline the person hid. */
 async function hiddenRoot(): Promise<string[]> {
   TestBed.resetTestingModule()
@@ -249,6 +284,9 @@ describe('the stylesheet’s hooks', () => {
     // A problem's Fix is drawn only beside a problem a model may be asked to fix (0097).
     expect(rendered.has('diagnostic-fix')).toBe(false)
     for (const part of await fixHooks()) rendered.add(part)
+    // The words open on the page, and an edge, are drawn only while the page is edited on itself (0108).
+    expect(rendered.has('writing')).toBe(false)
+    for (const part of (await onPageHooks()).parts) rendered.add(part)
     expect(rendered).toEqual(new Set(REPORT_PARTS))
   })
 
@@ -261,6 +299,8 @@ describe('the stylesheet’s hooks', () => {
     for (const name of await hiddenRoot()) used.add(name)
     // A word missing in the language edited is marked only in a report written in more than one.
     for (const name of (await languageHooks()).states) used.add(name)
+    // An edge is marked only while it is drawn to another width.
+    for (const name of (await onPageHooks()).states) used.add(name)
     const listed = REPORT_ATTRIBUTES.filter((name) => name.startsWith('data-'))
     expect(used).toEqual(new Set(listed))
   })

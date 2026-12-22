@@ -1,0 +1,83 @@
+/* What is edited on the page itself (0108): the selection's edges, drawn to
+   another width, and its words, typed where they stand. */
+
+/* An edge is a line, and what takes hold of it is wider than it is, so that
+   a hand finds it; it stands over the boxes on either side. */
+[data-report-part='edge'] {
+  position: absolute;
+  z-index: 3;
+  width: 0.5625rem;
+  margin-inline-start: -0.28125rem;
+  background: linear-gradient(var(--wb-signal), var(--wb-signal)) center / 2px 100% no-repeat;
+  cursor: col-resize;
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+
+[data-report-part='edge']::after {
+  position: absolute;
+  inset-block-start: calc(50% - 0.5rem);
+  inset-inline-start: calc(50% - 0.1875rem);
+  width: 0.375rem;
+  height: min(1rem, 100%);
+  border-radius: 0.1875rem;
+  background: var(--wb-signal);
+  content: '';
+}
+
+[data-report-part='edge'][data-drawn='true'],
+[data-report-part='edge']:hover {
+  background-size: 3px 100%;
+}
+
+/* The width while it is drawn, beside the hand and over everything. */
+[data-report-part='edge-width'] {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(100% + 0.125rem);
+  inset-inline-start: 50%;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--wb-ink);
+  font: 600 0.75rem/1.4 var(--wb-sans);
+  white-space: nowrap;
+  color: var(--wb-surface);
+  transform: translateX(-50%);
+}
+
+/* The words, open over their box and as much larger as they need: the
+   editor's own type, for they are fields and not what prints. */
+[data-report-part='writing'] {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  max-width: calc(100% - 0.5rem);
+  padding: 0.25rem;
+  border: 2px solid var(--wb-signal);
+  border-radius: 0.375rem;
+  background: var(--wb-surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--wb-ink) 25%, transparent);
+}
+
+[data-report-part='writing'] :is(input, textarea) {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  max-width: 100%;
+  field-sizing: content;
+}
+
+[data-report-part='writing-text'] {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+  font: 0.8125rem/1.4 var(--wb-sans);
+  color: var(--wb-ink);
+}
+
+[data-report-part='writing'] > [data-report-part='property-error'] {
+  flex-basis: 100%;
+}

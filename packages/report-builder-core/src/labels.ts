@@ -48,7 +48,7 @@ function fieldLabel(report: ReportDefinition, dataset: 'header' | 'detail', fiel
 }
 
 /** One run as a person reads it in a label: literal text as written, anything bound as the name of what it binds, in brackets. */
-function runText(run: Inline, report: ReportDefinition, t: EditorText): string {
+export function runText(run: Inline, report: ReportDefinition, t: EditorText): string {
   switch (run.kind) {
     case 'text':
       return run.text

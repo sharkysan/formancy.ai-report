@@ -33,7 +33,19 @@ export type {
   Selection,
 } from './model.js'
 export type { EditorAction, EditorActionType, EditorOutcome, EditorRefusalCode, FieldSelection, GroupFocus } from './model-actions.js'
-export type { Box, Canvas, CanvasBox, CanvasPaymentPart, CanvasRegion, PageGeometry, RulerTick, Size } from './model-canvas.js'
+export type {
+  Box,
+  Canvas,
+  CanvasBox,
+  CanvasEdge,
+  CanvasPaymentPart,
+  CanvasRegion,
+  CanvasWriting,
+  PageGeometry,
+  RulerTick,
+  Size,
+  WritingPart,
+} from './model-canvas.js'
 export type { PropertyAction, PropertyField, PropertyGroup, PropertyKind, PropertyOption, PropertyPanel, PropertyRow } from './model-properties.js'
 
 // Where a host keeps the images a person adds, and the report's images as the state lists them (0033).

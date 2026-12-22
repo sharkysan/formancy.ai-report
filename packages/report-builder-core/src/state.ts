@@ -41,6 +41,7 @@ import type {
   Selection,
 } from './model.js'
 import type { Box, Canvas, CanvasPaymentPart } from './model-canvas.js'
+import type { PropertyField } from './model-properties.js'
 import type { ChangeState } from './model-change.js'
 import type { TranslationState } from './model-translation.js'
 import { REPORT_LEVEL_PARTS } from './model.js'
@@ -55,6 +56,9 @@ import type { FixOffers } from './change-fix.js'
 import type { HeldChange } from './change-review.js'
 import type { HeldRelay } from './relay-turn.js'
 import type { HeldTranslation } from './translation-review.js'
+import { canvasEdges } from './widths.js'
+import type { Resizing } from './widths.js'
+import { writingOf } from './writing.js'
 
 /** What is the editor's own and never the report's: one person's view of it. */
 export interface Local {
@@ -80,6 +84,10 @@ export interface Local {
   readonly description: string
   /** A model's change: its run, or its answer held for review (0095). */
   readonly change: HeldChange | null
+  /** The key of what has its words open on the page; they are shown while it is what is selected (0108). */
+  readonly writing: string | null
+  /** A width being drawn (0108). */
+  readonly resizing: Resizing | null
 }
 
 /** What the document and the language edited decide. */
@@ -218,8 +226,12 @@ function paymentBand(derived: Derived, box: Box, chosen: string | undefined, zoo
   }
 }
 
-function canvasOf(derived: Derived, local: Local, t: EditorText): Canvas {
-  const { layout, labels, problems, severities } = derived
+function canvasOf(derived: Derived, local: Local, t: EditorText, locale: EditorLocale, fields: readonly PropertyField[]): Canvas {
+  const { labels, problems, severities } = derived
+  // While a width is drawn the page is laid out as it would be (0108).
+  const drawn = local.resizing?.report ?? null
+  const shown = drawn === null ? derived.written : derived.edited.translation === undefined ? drawn : writtenIn(drawn, derived.edited.locale)
+  const layout = drawn === null ? derived.layout : layoutReport(shown)
   const chosen = local.selection === null ? undefined : selectionKey(local.selection)
   return {
     label: t('canvas.label'),
@@ -246,6 +258,8 @@ function canvasOf(derived: Derived, local: Local, t: EditorText): Canvas {
         px: toPx(part.box, local.zoom),
       }
     }),
+    edges: canvasEdges(derived, local, shown, layout, t, locale),
+    writing: chosen === undefined ? null : writingOf(derived, local, fields, labels.get(chosen) ?? chosen, t),
     rulers: { horizontal: rulerTicks(layout.sheet.width, local.zoom), vertical: rulerTicks(layout.sheet.height, local.zoom) },
   }
 }
@@ -375,6 +389,14 @@ export function buildState(
   const counts = new Map(heldRegions(report.regions).map(([region]) => [region, 0]))
   for (const { region } of walkComponents(report)) counts.set(region, (counts.get(region) ?? 0) + 1)
   const placing = dragOf(derived, local, t, targets)
+  const properties = propertyPanel(
+    panelTarget,
+    specsOf(panelTarget, report, t, locale, derived.edited),
+    propertyHeading(panelTarget, labels, t),
+    local.errors,
+    fieldDiagnostics(derived),
+    t,
+  )
   return freeze({
     locale,
     revision: session.revision,
@@ -394,15 +416,8 @@ export function buildState(
     palette: derived.palette,
     data: derived.data,
     images: imageLibrary(images, derived, local.adding),
-    properties: propertyPanel(
-      panelTarget,
-      specsOf(panelTarget, report, t, locale, derived.edited),
-      propertyHeading(panelTarget, labels, t),
-      local.errors,
-      fieldDiagnostics(derived),
-      t,
-    ),
-    canvas: canvasOf(derived, local, t),
+    properties,
+    canvas: canvasOf(derived, local, t, locale, properties.fields),
     diagnostics: diagnosticEntries(derived, t, locale, models.fixes),
     history: session.history,
     drag: placing.drag,
