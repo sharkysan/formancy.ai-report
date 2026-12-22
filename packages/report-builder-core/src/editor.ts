@@ -38,6 +38,7 @@ import { clampZoom } from './geometry.js'
 import { shownLabel, stepLabel } from './history.js'
 import type { ImageFile, ImageStore } from './image-store.js'
 import { imageActions, imagesOf } from './images.js'
+import { stillThere } from './data-fields.js'
 import { columnKey, kindLabel, partLabel } from './labels.js'
 import { editedLanguage, languageActions } from './languages.js'
 import { DONE } from './model-actions.js'
@@ -246,7 +247,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     const report = session.document()
     const { selection, drag } = local
     const gone = selection !== null && selected(report, selection) === undefined
-    const subjectGone = drag !== null && 'id' in drag.subject && componentAt(report, drag.subject.id) === undefined
+    const subjectGone = drag !== null && !stillThere(report, drag.subject)
     // A language removed, or its adding undone, gives the view back to the report's own.
     const declared = (tag: string | null): boolean => report.translations?.some((translation) => translation.locale === tag) === true
     const language = declared(local.language) ? local.language : null
@@ -487,7 +488,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   }
 
   const views = viewActions({ local: () => local, setLocal, announce, refuse }, t, locale)
-  const dragging = dragActions({ current, local: () => local, setLocal, announce, refuse, labelOf, insert, move }, t)
+  const dragging = dragActions({ current, local: () => local, setLocal, announce, refuse, labelOf, applyEdit, insert, move }, t)
   const imaging = imageActions(images, { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed })
   const parts = partActions({ current, local: () => local, refuse, applyEdit }, t, locale)
   const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, t, locale)
@@ -526,6 +527,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     startDrag: (action) => dragging.startDrag(action.subject, action.via ?? 'pointer'),
     updateDrag: (action) => dragging.updateDrag(action.over),
     drop: () => dragging.drop(),
+    placeAt: (action) => dragging.placeAt(action.index),
     cancelDrag: () => dragging.cancelDrag(),
     openPanel: (action) => views.openPanel(action.panel),
     hidePanel: (action) => views.hidePanel(action.panel),

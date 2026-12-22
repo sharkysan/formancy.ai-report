@@ -2,16 +2,22 @@ import { locationOf, validLocations } from '@formancy/report-core'
 import { componentAt } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
+import type { ReportEditor } from './editor.js'
 import { eInvoiceReport } from './image-test-support.js'
 import type { DropTarget } from './model.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { Box } from './model-canvas.js'
 import { targetBeside, targetNear } from './targets.js'
+import type { ComponentTarget } from './targets.js'
 import { editorOver, richReport } from './test-support.js'
 
 function ok(outcome: EditorOutcome): void {
   if (!outcome.ok) throw new Error(`refused: ${outcome.code} ${outcome.message}`)
 }
+
+/** The places a component is offered: a table's columns are offered to a field of the data alone (data-fields.test.ts). */
+const places = (editor: ReportEditor): ComponentTarget[] =>
+  editor.state().dropTargets.filter((target): target is ComponentTarget => 'region' in target.location)
 
 describe('drop targets', () => {
   // The places offered are the places the session accepts: report-core
@@ -23,7 +29,7 @@ describe('drop targets', () => {
     const entry = editor.state().palette.find((candidate) => candidate.kind === 'pageBreak')
     const expected = validLocations(session.document(), entry?.component as NonNullable<typeof entry>['component'] & object)
     expect(editor.state().dropTargets.map((target) => target.location)).toEqual(expected)
-    expect(editor.state().dropTargets.every((target) => target.location.region === 'body' || target.location.region === 'summary')).toBe(true)
+    expect(places(editor).every((target) => target.location.region === 'body' || target.location.region === 'summary')).toBe(true)
   })
 
   // Where a component already is would be offered as a move that does
@@ -69,10 +75,10 @@ describe('drop targets', () => {
     const report = richReport()
     const plain = editorOver(report).editor
     ok(plain.dispatch({ type: 'startDrag', subject: { kind: 'text' } }))
-    expect(plain.state().dropTargets.some((target) => target.location.region === 'firstPageHeader')).toBe(false)
+    expect(places(plain).some((target) => target.location.region === 'firstPageHeader')).toBe(false)
     const { editor } = editorOver({ ...report, regions: { ...report.regions, firstPageHeader: [] } })
     ok(editor.dispatch({ type: 'startDrag', subject: { kind: 'text' } }))
-    const own = editor.state().dropTargets.filter((target) => target.location.region === 'firstPageHeader')
+    const own = places(editor).filter((target) => target.location.region === 'firstPageHeader')
     expect(own.map((target) => target.label)).toEqual(['Inside First page header'])
     const band = editor.state().canvas.regions.find((region) => region.region === 'firstPageHeader')?.pt as Box
     const indicator = own[0]?.pt as Box
@@ -81,7 +87,7 @@ describe('drop targets', () => {
     expect(indicator.y + indicator.height).toBeLessThanOrEqual(band.y + band.height)
     ok(editor.dispatch({ type: 'cancelDrag' }))
     ok(editor.dispatch({ type: 'startDrag', subject: { id: 'page-of' } }))
-    const regions = new Set(editor.state().dropTargets.map((target) => target.location.region))
+    const regions = new Set(places(editor).map((target) => target.location.region))
     expect(regions.has('firstPageHeader')).toBe(false)
     expect(regions.has('pageHeader')).toBe(true)
   })
@@ -98,9 +104,9 @@ describe('drop targets', () => {
     const entry = editor.state().palette.find((candidate) => candidate.kind === 'signingPlace')
     const expected = validLocations(session.document(), entry?.component as NonNullable<typeof entry>['component'] & object)
     expect(editor.state().dropTargets.map((target) => target.location)).toEqual(expected)
-    const regions = new Set(editor.state().dropTargets.map((target) => target.location.region))
+    const regions = new Set(places(editor).map((target) => target.location.region))
     expect([...regions].sort()).toEqual(['body', 'reportHeader', 'summary'])
-    expect(editor.state().dropTargets.some((target) => target.location.parent === 'notes')).toBe(true)
+    expect(places(editor).some((target) => target.location.parent === 'notes')).toBe(true)
   })
 
   // A move is named in the list as it is without the component moved, the
@@ -310,7 +316,7 @@ describe('dragging', () => {
   test('a keyboard choice from the list is an insert, and ends the drag', () => {
     const { editor, session } = editorOver()
     ok(editor.dispatch({ type: 'startDrag', subject: { kind: 'line' }, via: 'keyboard' }))
-    const target = editor.state().dropTargets.find((candidate) => candidate.label === 'Summary, after Image: Signature')!
+    const target = places(editor).find((candidate) => candidate.label === 'Summary, after Image: Signature')!
     ok(editor.dispatch({ type: 'insert', kind: 'line', target: target.location }))
     expect(editor.state().drag).toBeNull()
     expect(componentAt(session.document(), 'line')?.region).toBe('summary')

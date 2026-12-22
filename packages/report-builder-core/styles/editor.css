@@ -22,17 +22,18 @@
   grid-column: 1 / -1;
 }
 
-/* The place chooser floats over the outline pane, so the design view
+/* The place chooser floats over the first column, so the design view
    beside it stays in sight with the place being chosen marked on it. */
-[data-report-part='editor'] > [data-pane='outline'] {
+[data-report-part='editor'] > :is([data-pane='outline'], [data-pane='data']) {
   position: relative;
 }
 
 /* A hidden pane (the root's data-hidden) is not drawn, so the grid is the
    workbench's columns without it -- the Studio's styles.test.tsx holds
-   them to workbench.css -- and the third column goes with both its halves.
+   them to workbench.css -- and the first and the third column each go with
+   both their halves.
    The narrow layout's grid, as heavy and later, wins over these. */
-[data-report-part='editor'].wb:where([data-hidden~='outline']) {
+[data-report-part='editor'].wb:where([data-hidden~='outline'][data-hidden~='data']) {
   grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
 }
 
@@ -40,7 +41,7 @@
   grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
 }
 
-[data-report-part='editor'].wb:where([data-hidden~='outline'][data-hidden~='properties'][data-hidden~='diagnostics']) {
+[data-report-part='editor'].wb:where([data-hidden~='outline'][data-hidden~='data'][data-hidden~='properties'][data-hidden~='diagnostics']) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -57,6 +58,7 @@
   }
 
   [data-report-part='editor'][data-panel='outline'] [data-pane]:not([data-pane='outline']),
+  [data-report-part='editor'][data-panel='data'] [data-pane]:not([data-pane='data']),
   [data-report-part='editor'][data-panel='canvas'] [data-pane]:not([data-pane='canvas']),
   [data-report-part='editor'][data-panel='properties'] [data-pane]:not([data-pane='properties']),
   [data-report-part='editor'][data-panel='diagnostics'] [data-pane]:not([data-pane='diagnostics']) {
@@ -258,7 +260,8 @@
 [data-report-part='translation'] button[aria-disabled='true']:hover,
 [data-report-part='change'] button[aria-disabled='true']:hover,
 [data-report-part='diagnostic-fix'][aria-disabled='true']:hover,
-[data-report-part='palette-item'][aria-disabled='true']:hover {
+[data-report-part='palette-item'][aria-disabled='true']:hover,
+[data-report-part='data-field'][aria-disabled='true']:hover {
   border-color: var(--wb-rule);
   color: var(--wb-muted);
   cursor: not-allowed;

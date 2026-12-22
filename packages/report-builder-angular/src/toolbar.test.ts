@@ -84,19 +84,19 @@ describe('the toolbar', () => {
 })
 
 describe('the switch between the views', () => {
-  // On a phone one pane is drawn, and a switch saying all four are on
-  // would send a screen reader looking for three that are not there. Wider,
+  // On a phone one pane is drawn, and a switch saying all of them are on
+  // would send a screen reader looking for those that are not there. Wider,
   // as a tablet is turned, they stand beside each other again.
   test('is on for the one pane drawn in a window that shows one at a time, and follows the window', async () => {
     const narrow = windowThat(true)
     const { editor, settle } = await mountScenarioBuilder()
-    expect(views()).toEqual(['true', 'false', 'false', 'false'])
+    expect(views()).toEqual(['true', 'false', 'false', 'false', 'false'])
     editor.dispatch({ type: 'openPanel', panel: 'diagnostics' })
     await settle()
-    expect(views()).toEqual(['false', 'false', 'false', 'true'])
+    expect(views()).toEqual(['false', 'false', 'false', 'false', 'true'])
     narrow.turn(false)
     await settle()
-    expect(views()).toEqual(['true', 'true', 'true', 'true'])
+    expect(views()).toEqual(['true', 'true', 'true', 'true', 'true'])
   })
 
   // The host's page outlives the builder: a listener left on its window is

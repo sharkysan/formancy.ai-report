@@ -37,6 +37,8 @@ export type EditorAction =
   | { readonly type: 'startDrag'; readonly subject: DragSubject; readonly via?: 'pointer' | 'keyboard' }
   | { readonly type: 'updateDrag'; readonly over: number | null }
   | { readonly type: 'drop' }
+  /** Drops at the place with this index at once: a place chosen from the list a keyboard's drag offers (0106). */
+  | { readonly type: 'placeAt'; readonly index: number }
   | { readonly type: 'cancelDrag' }
   /**
    * Shows the pane: the one a narrow layout shows, and one that was hidden

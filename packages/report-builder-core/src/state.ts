@@ -19,7 +19,9 @@ import { layoutReport, MAX_ZOOM, MIN_ZOOM, pageGeometry, PX_PER_PT, rulerTicks, 
 import type { Layout } from './geometry.js'
 import { addRefusal, imageLibrary } from './images.js'
 import type { Images } from './images.js'
+import { dataFields, fieldComponent, fieldLabel } from './data-fields.js'
 import { kindLabel, partLabel, regionLabel, reportLabels } from './labels.js'
+import type { DataFieldsState } from './model-data.js'
 import { languageName, languagesOf, missingKeys } from './languages.js'
 import type { Edited } from './languages.js'
 import type {
@@ -97,6 +99,7 @@ export interface Derived {
   readonly overflowing: ReadonlySet<string>
   readonly layout: Layout
   readonly palette: readonly PaletteEntry[]
+  readonly data: DataFieldsState
   /** Every outline row, in the outline's order. */
   readonly order: readonly Selection[]
 }
@@ -147,7 +150,21 @@ export function derive(report: ReportDefinition, t: EditorText, stored: boolean,
   const inputs = { labels, selection: null, problems, severities, overflowing }
   const order = outlineOrder(buildOutline(report, inputs, t), outlineParts(report, inputs, t))
   const missing = missingKeys(edited)
-  return { report, edited, written, missing, labels, diagnostics, problems, severities, overflowing, layout, palette: paletteEntries(report, t, stored), order }
+  return {
+    report,
+    edited,
+    written,
+    missing,
+    labels,
+    diagnostics,
+    problems,
+    severities,
+    overflowing,
+    layout,
+    palette: paletteEntries(report, t, stored),
+    data: dataFields(report, t),
+    order,
+  }
 }
 
 /** What a box or a band says of a word it prints that the language edited lacks: nothing, or the sentence naming the language. */
@@ -166,9 +183,16 @@ export interface SessionView {
   readonly history: HistoryState
 }
 
-/** The component a drag places: the palette's default for a kind, or the id of one the report holds. */
+/** The component a drag places: the palette's default for a kind, the id of one the report holds, or what a field of its data is on the page; null for one that is a table's column. */
 export function dragged(derived: Derived, subject: DragSubject): Component | string | null {
+  if ('field' in subject) return fieldComponent(derived.report, subject)
   return 'id' in subject ? subject.id : (derived.palette.find((entry) => entry.kind === subject.kind)?.component ?? null)
+}
+
+/** What a person calls what a drag places. */
+export function subjectName(derived: Derived, subject: DragSubject, t: EditorText): string {
+  if ('field' in subject) return fieldLabel(derived.report, subject)
+  return 'id' in subject ? (derived.labels.get(subject.id) ?? subject.id) : kindLabel(subject.kind, t)
 }
 
 function freeze<T>(value: T): T {
@@ -326,7 +350,7 @@ function dragOf(
 ): { readonly drag: DragState | null; readonly dropTargets: readonly DropTarget[] } {
   if (local.drag === null) return { drag: null, dropTargets: [] }
   const { subject, via, over } = local.drag
-  const name = 'id' in subject ? (derived.labels.get(subject.id) ?? subject.id) : kindLabel(subject.kind, t)
+  const name = subjectName(derived, subject, t)
   const title = 'id' in subject ? t('places.move', { name }) : t('places.insert', { kind: name })
   const found = targets()
   return { drag: { subject, via, over, title, ...(found.length === 0 ? { nowhere: t('places.none', { name }) } : {}) }, dropTargets: found }
@@ -368,6 +392,7 @@ export function buildState(
     outline: buildOutline(report, inputs, t),
     outlineParts: outlineParts(report, inputs, t),
     palette: derived.palette,
+    data: derived.data,
     images: imageLibrary(images, derived, local.adding),
     properties: propertyPanel(
       panelTarget,

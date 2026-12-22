@@ -280,13 +280,40 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
 
   // A Hide in each side pane the state shows, named after it as the toolbar
   // names the pane, which is how a person gives the design view the room.
-  const paneNames = { outline: t('pane.outline'), properties: t('pane.properties'), diagnostics: t('pane.problems') }
+  const paneNames = { outline: t('pane.outline'), data: t('pane.data'), properties: t('pane.properties'), diagnostics: t('pane.problems') }
   const hides = parts('hide-pane')
   const named = HIDEABLE_PANELS.filter((panel) => !state.hidden.includes(panel)).map((panel) => t('action.hidePane', { pane: paneNames[panel] }))
   expect(
     hides.length === named.length && hides.every((hide, at) => hide.tag === 'button' && nameOf(hide) === named[at] && spokenText(hide) === t('action.hide')),
     `the panes shown have not each a ${t('action.hide')} named ${named.join(', ')}`,
   )
+
+  // The data (0106): a group a dataset the report reads, named by when it is
+  // read, a button a field, saying its label and what it holds, described by
+  // why where no place takes it; or the sentence that says there is none.
+  const [data] = parts('data')
+  const dataGroups = data === undefined ? [] : parts('data-group', data)
+  const described = (element: MarkupElement): string => {
+    const id = attribute(element, 'aria-describedby')
+    const by = id === undefined ? undefined : everything.find((candidate) => attribute(candidate, 'id') === id)
+    return by === undefined ? '' : by.children.join('').trim()
+  }
+  if (state.hidden.includes('data')) expect(data === undefined, 'the data is drawn though its pane is hidden')
+  else {
+    const drawnFields = dataGroups.map((group) => [
+      `${String(attribute(group, 'role'))} ${String(nameOf(group))}`,
+      parts('data-field', group).map((field) => `${spokenText(field).trim()}|${String(attribute(field, 'aria-disabled'))}|${described(field)}`),
+    ])
+    const meantFields = state.data.groups.map((group) => [
+      `group ${group.label}`,
+      group.fields.map((field) => `${field.label} ${field.type}|${field.unavailable === null ? 'undefined' : 'true'}|${field.unavailable ?? ''}`),
+    ])
+    expect(
+      JSON.stringify(drawnFields) === JSON.stringify(meantFields),
+      `the data's fields are ${JSON.stringify(drawnFields)}, not ${JSON.stringify(meantFields)}`,
+    )
+    expect(state.data.empty === null || (data !== undefined && spokenText(data).includes(state.data.empty)), 'a report that reads no data does not say so')
+  }
 
   // The palette: a group with a button per entry the state offers, each named
   // by its label, so no kind the editor offers is missing or misnamed. Where

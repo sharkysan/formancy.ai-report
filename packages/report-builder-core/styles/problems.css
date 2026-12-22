@@ -18,7 +18,7 @@
 
 /* A column too short for its panes scrolls whole, rather than press the
    fields to nothing between what stands above and under them. */
-[data-report-part='editor'] > .wb-pane:is([data-pane='properties'], [data-pane='diagnostics']) {
+[data-report-part='editor'] > .wb-pane:is([data-pane='outline'], [data-pane='data'], [data-pane='properties'], [data-pane='diagnostics']) {
   overflow: hidden auto;
 }
 

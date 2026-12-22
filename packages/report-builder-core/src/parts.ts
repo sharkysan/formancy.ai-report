@@ -31,6 +31,12 @@ export const REPORT_PARTS = [
   'outline-item',
   /** The sentence beside an outline with no row, which describes the empty tree. */
   'outline-empty',
+  /** The data the report reads (0106): its fields, by the dataset that gives them. */
+  'data',
+  /** A dataset's fields: a group named by when they are read. */
+  'data-group',
+  /** A field: its label and what it holds, to be dragged or placed by the keyboard, which one its `data-field`. */
+  'data-field',
   /** The count of diagnostics on an outline row or a canvas box. */
   'badge',
   'canvas',
@@ -173,6 +179,8 @@ export const REPORT_ATTRIBUTES = [
   'data-hidden',
   /** On each pane: which one it is, one of `EDITOR_PANELS`. */
   'data-pane',
+  /** On each field of the data: its key, across both datasets. */
+  'data-field',
   /** On each of the toolbar's groups: which one it is, a `ToolGroup`'s key. */
   'data-tools',
   // The tree's own ARIA, which the stylesheet reads rather than a copy of

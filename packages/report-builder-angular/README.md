@@ -61,8 +61,9 @@ Exactly the structure report-builder-core's README sets out under *What a
 builder renders*, which the React builder renders too: a region named
 "Report editor" with a bar above the panes (the title, the switch between
 the report's languages where it is written in more than one, and the
-toolbar, in the core's four groups), the outline pane with the place chooser floating
-over it, the design view -- or the host's view in its place -- the
+toolbar, in the core's four groups), the outline and the data the report
+reads (0106) sharing the first column, with the place chooser floating over
+it, the design view -- or the host's view in its place -- the
 properties and the problems sharing the third column, and a bar below with
 the live region. Every name comes from the core's catalogue in English,
 Swiss German and Swiss French.
@@ -226,6 +227,7 @@ and the parts inside it:
   <div reportToolbar></div>
   <div reportPalette></div>
   <div reportOutline></div>
+  <div reportData></div>
   <section reportCanvas></section>
   <form reportProperties></form>
   <div reportProblems></div>

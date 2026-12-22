@@ -42,21 +42,14 @@
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { actionForKey, editorText } from '@formancy/report-builder-core'
-import type {
-  DiagnosticEntry,
-  DragSubject,
-  DropTarget,
-  EditorAction,
-  EditorOutcome,
-  EditorPanel,
-  HideablePanel,
-  PropertyAction,
-  ReportEditor,
-} from '@formancy/report-builder-core'
+import type { DiagnosticEntry, DragSubject, DropTarget, EditorAction, EditorOutcome, HideablePanel, ReportEditor } from '@formancy/report-builder-core'
 import type { ComponentKind } from '@formancy/report-spec'
 import { Canvas } from './canvas.js'
 import { Change, ChangeAnswer } from './change.js'
+import { Data } from './data.js'
 import { Diagnostics } from './diagnostics.js'
+import { TRANSLATION_FOCUS, CHANGE_FOCUS, FIX_FOCUS, ASK, FIRST_FIELD, sourceOf } from './focus-after.js'
+import type { FocusAfter } from './focus-after.js'
 import { ImageChooser } from './image-chooser.js'
 import { ImageLibrary } from './image-library.js'
 import { Outline } from './outline.js'
@@ -86,55 +79,6 @@ export interface ReportBuilderProps {
   readonly hostView?: ReactNode
 }
 
-/**
- * Where focus goes once the result of an action is drawn: the selection's
- * outline row, the place dialog this builder has just opened, the element
- * that opened it, a pane, where a group's button says (`then`): a button
- * of the group with that key, or its first field; or, from a model's
- * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`,
- * from a described change, the first of `CHANGE_FOCUS`, and from a
- * problem's Fix that asked, the first of `FIX_FOCUS`.
- */
-type FocusAfter = 'selection' | 'places' | 'opener' | 'translation' | 'change' | 'fix' | EditorPanel | NonNullable<PropertyAction['then']>
-
-/**
- * Where the keyboard goes from a model's translation once the button it
- * stood on there is gone, the first of these that is drawn, else the first
- * field: the review's Apply, Ask, which asks for the rest, and the language
- * switch (0086).
- */
-const TRANSLATION_FOCUS = ['[data-report-part="translation-apply"]', '[data-report-part="translation-ask"]', '[data-report-part="language"]']
-
-/**
- * Where the keyboard goes from a described change once the button it
- * stood on there is gone, the first of these that is drawn: the review's
- * Apply, Ask where it asks -- after Stop or Discard, the description still
- * there -- and the box the change is described in, which Apply clears for
- * the next change (0095).
- */
-const CHANGE_FOCUS = [
-  '[data-report-part="change-apply"]',
-  '[data-report-part="change-ask"]:not([aria-disabled="true"])',
-  '[data-report-part="change-describe"]',
-]
-
-/**
- * Where the keyboard goes once a problem's Fix asked (0097), the first of
- * these that is drawn: where 0095's Ask leaves it, Copy where a turn
- * waits already, else the change's Ask, which a turn arriving moves it on
- * from to Copy.
- */
-const FIX_FOCUS = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
-
-/** Either part's Ask, which the keyboard leaves for an answer that arrives while it stands there (0104). */
-const ASK = '[data-report-part="change-ask"], [data-report-part="translation-ask"]'
-
-/**
- * The properties' first field: of their form, never a box of a model's
- * turn a person carries, which stands in the pane above it (0087).
- */
-const FIRST_FIELD = '[data-report-part="properties"] :is(input, select, textarea)'
-
 /** A field that keeps its own keys: Ctrl+Z in it undoes typing, not the report, and its arrows move its caret. A checkbox has no typing to undo. */
 function keepsItsKeys(element: EventTarget): boolean {
   if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
@@ -163,6 +107,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
   const sheet = useRef<HTMLDivElement>(null)
   const fields = useRef<HTMLDivElement>(null)
   const problemList = useRef<HTMLUListElement>(null)
+  const fieldList = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   /** What the place dialog was placing when it closed, for focus to find its palette entry. */
@@ -200,12 +145,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         case 'opener': {
           const subject = closed.current
           const from =
-            opener.current ??
-            (subject !== null && 'kind' in subject
-              ? root.current?.querySelector<HTMLElement>(`[data-report-part="palette-item"][data-kind="${subject.kind}"]`)
-              : null) ??
-            selectedRow() ??
-            tree.current
+            opener.current ?? (subject === null ? null : root.current?.querySelector<HTMLElement>(sourceOf(subject))) ?? selectedRow() ?? tree.current
           opener.current = null
           closed.current = null
           return from?.focus()
@@ -227,6 +167,8 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
           return (where === 'change' ? CHANGE_FOCUS : FIX_FOCUS)
             .reduce<HTMLElement | null>((found, selector) => found ?? root.current?.querySelector<HTMLElement>(selector) ?? null, null)
             ?.focus()
+        case 'data':
+          return fieldList.current?.querySelector<HTMLElement>('button')?.focus()
         case 'diagnostics':
           // The list, not its first entry: what is said first is how many there are.
           return problemList.current?.focus()
@@ -355,7 +297,10 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
 
   /** Closes the place dialog, Cancel or Escape, focus back to what opened it. */
   function cancelPlaces(): void {
-    closed.current = editor.state().drag?.subject ?? null
+    const subject = editor.state().drag?.subject ?? null
+    closed.current = subject
+    // The dialog floats over the outline; a narrow screen goes back to the data the field was chosen from.
+    if (subject !== null && 'field' in subject) act({ type: 'openPanel', panel: 'data' })
     act({ type: 'cancelDrag' }, 'opener')
   }
 
@@ -363,11 +308,8 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     openPlaces({ kind }, from)
   }
 
-  function choose(subject: DragSubject, target: DropTarget): void {
-    act(
-      'kind' in subject ? { type: 'insert', kind: subject.kind, target: target.location } : { type: 'move', id: subject.id, target: target.location },
-      'selection',
-    )
+  function choose(target: DropTarget): void {
+    act({ type: 'placeAt', index: target.index }, 'selection')
   }
 
   function follow(entry: DiagnosticEntry): void {
@@ -447,23 +389,42 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
       {/* The place dialog floats over this pane: the canvas beside it stays
           in view, with the place the dialog's focus is on marked. Opening
           the dialog shows the pane, were it hidden. */}
-      {shows('outline') ? (
-        <section className="wb-pane" data-pane="outline">
-          <header>
-            <span>{t('pane.outline')}</span>
-            {hide('outline', t('pane.outline'))}
-          </header>
-          <div className="wb-body">
-            <Palette
-              state={state}
-              t={t}
-              ids={ids}
-              drag={drag}
-              place={place}
-              chooser={<ImageChooser state={state} t={t} ids={ids} choose={() => act({ type: 'chooseImage' }).ok} add={(file) => void editor.addImage(file)} />}
-            />
-            <Outline state={state} t={t} ids={ids} tree={tree} drag={drag} act={act} />
-          </div>
+      {/* The outline and the data share the first column, as the properties
+          and the problems share the third. */}
+      {shows('outline') || shows('data') ? (
+        <section className="wb-pane" data-pane={state.panel === 'data' || !shows('outline') ? 'data' : 'outline'}>
+          {shows('outline') ? (
+            <>
+              <header data-pane="outline">
+                <span>{t('pane.outline')}</span>
+                {hide('outline', t('pane.outline'))}
+              </header>
+              <div className="wb-body" data-pane="outline">
+                <Palette
+                  state={state}
+                  t={t}
+                  ids={ids}
+                  drag={drag}
+                  place={place}
+                  chooser={
+                    <ImageChooser state={state} t={t} ids={ids} choose={() => act({ type: 'chooseImage' }).ok} add={(file) => void editor.addImage(file)} />
+                  }
+                />
+                <Outline state={state} t={t} ids={ids} tree={tree} drag={drag} act={act} />
+              </div>
+            </>
+          ) : null}
+          {shows('data') ? (
+            <>
+              <header data-pane="data">
+                <span>{t('pane.data')}</span>
+                {hide('data', t('pane.data'))}
+              </header>
+              <div className="wb-body" data-pane="data">
+                <Data state={state} ids={ids} list={fieldList} drag={drag} place={openPlaces} />
+              </div>
+            </>
+          ) : null}
           {choosing === null ? null : <Places state={state} drag={choosing} t={t} ids={ids} act={act} choose={choose} cancel={cancelPlaces} />}
         </section>
       ) : null}

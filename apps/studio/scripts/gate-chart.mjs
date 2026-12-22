@@ -60,7 +60,7 @@ const LINE = said('label.kindDetail', { kind: said('chart.line'), detail: 'Umsat
  * the paper has settled: what the render of a later edit is told from, the
  * Preview giving each file it offers an address of its own.
  */
-const addresses = async (page) => ({ pdf: await downloadAddress(previewOf(page)), word: await downloadAddress(previewOf(page), 'Download Word') })
+export const addresses = async (page) => ({ pdf: await downloadAddress(previewOf(page)), word: await downloadAddress(previewOf(page), 'Download Word') })
 
 /**
  * After an edit: the Preview brought into sight, as a person looks at it
@@ -75,7 +75,7 @@ const addresses = async (page) => ({ pdf: await downloadAddress(previewOf(page))
  * then, so a new address is a render of the edited report. Each null where
  * no new one was offered within WITHIN.
  */
-async function afterEdit(page, before) {
+export async function afterEdit(page, before) {
   await previewInView(page)
   const preview = previewOf(page)
   const deadline = Date.now() + WITHIN
@@ -93,7 +93,7 @@ async function afterEdit(page, before) {
  * preview with the starter's own data and parameters, at the instant the
  * Word file says it was made: each null, or the first of its problems.
  */
-async function heldTo(edited, files) {
+export async function heldTo(edited, files) {
   const word = files.word === null ? null : readDocx(files.word.bytes)
   const creationDate = word?.created ?? new Date().toISOString()
   const { starter, report } = edited
@@ -114,7 +114,7 @@ async function heldTo(edited, files) {
 }
 
 /** The toolbar's Undo pressed once, where it has a step to undo, and the paper settled on what it undid. */
-async function undone(page, editor) {
+export async function undone(page, editor) {
   const undo = editor.getByRole('toolbar', { name: said('toolbar.label'), exact: true }).getByRole('button', { name: said('action.undo'), exact: true })
   if ((await undo.getAttribute('aria-disabled')) !== 'true') await undo.click()
   await settled(page)

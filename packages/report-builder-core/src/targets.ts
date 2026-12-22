@@ -13,8 +13,9 @@ import type { Location } from '@formancy/report-core'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { listKey, toPx } from './geometry.js'
 import type { Layout } from './geometry.js'
-import { regionLabel } from './labels.js'
+import { columnKey, regionLabel } from './labels.js'
 import type { DropTarget } from './model.js'
+import { tablesWithRoom } from './data-fields.js'
 import type { Box } from './model-canvas.js'
 import { siblingsAt } from './places.js'
 import type { EditorText } from './text.js'
@@ -28,6 +29,9 @@ export interface TargetInputs {
   readonly layout: Layout
   readonly zoom: number
 }
+
+/** A place a component may go: never one among a table's columns. */
+export type ComponentTarget = DropTarget & { readonly location: Location }
 
 /** The places `subject` -- a new component, or the id of one the report holds -- may go, as the validator accepts them. */
 export function placesFor(report: ReportDefinition, subject: Component | string): Location[] {
@@ -89,7 +93,7 @@ export function placeLabel(location: Location, siblings: readonly string[], labe
 }
 
 /** Every place `subject` may go, named, with its indicator on the canvas. */
-export function dropTargets(report: ReportDefinition, subject: Component | string, inputs: TargetInputs, t: EditorText): DropTarget[] {
+export function dropTargets(report: ReportDefinition, subject: Component | string, inputs: TargetInputs, t: EditorText): ComponentTarget[] {
   const moving = typeof subject === 'string' ? subject : undefined
   const boxes = new Map(inputs.layout.parts.map((part) => [part.key, part.box]))
   const depths = new Map(inputs.layout.parts.map((part) => [part.key, part.depth]))
@@ -122,6 +126,39 @@ export function dropTargets(report: ReportDefinition, subject: Component | strin
   })
 }
 
+/**
+ * Every place a column more may go, in every table with room for one, named
+ * after the column it lands beside, with an upright indicator on the edge
+ * between two (0106). `afterId` and `beforeId` are the columns' keys, which
+ * their outline rows carry.
+ */
+export function columnTargets(report: ReportDefinition, inputs: TargetInputs, t: EditorText): DropTarget[] {
+  const boxes = new Map(inputs.layout.parts.map((part) => [part.key, part.box]))
+  const label = (key: string): string => inputs.labels.get(key) ?? key
+  return tablesWithRoom(report)
+    .flatMap((table) => {
+      const keys = table.columns.map((column) => columnKey(table.id, column.id))
+      return [...keys, undefined].map((beforeId, column) => ({ table, column, afterId: keys[column - 1], beforeId }))
+    })
+    .map(({ table, column, afterId, beforeId }, index) => {
+      const where = label(table.id)
+      const after = afterId === undefined ? undefined : boxes.get(afterId)
+      const before = beforeId === undefined ? undefined : boxes.get(beforeId)
+      const beside = after ?? before ?? { x: 0, y: 0, width: 0, height: 0 }
+      const edge = after === undefined ? beside.x : after.x + after.width
+      const pt = { x: Math.round((edge - INDICATOR / 2) * 100) / 100, y: beside.y, width: INDICATOR, height: beside.height }
+      return {
+        index,
+        location: { table: table.id, column },
+        label: afterId === undefined ? t('target.before', { where, name: label(beforeId ?? table.id) }) : t('target.after', { where, name: label(afterId) }),
+        ...(afterId === undefined ? {} : { afterId }),
+        ...(beforeId === undefined ? {} : { beforeId }),
+        pt,
+        px: toPx(pt, inputs.zoom),
+      }
+    })
+}
+
 /** Where a place's indicator is drawn: a line across its list, centred on the edge of the neighbour it lands beside. */
 function indicator(location: Location, siblings: readonly string[], layout: Layout, boxes: ReadonlyMap<string, Box>): Box {
   const afterId = siblings[location.index - 1]
@@ -136,20 +173,23 @@ function indicator(location: Location, siblings: readonly string[], layout: Layo
 /**
  * The target whose indicator is nearest `point`, in CSS pixels on the
  * sheet, among those whose list the point is over; the narrower list --
- * the deeper one -- wins a tie. Null when the point is over no list.
+ * the deeper one -- wins a tie. A place between two columns, whose
+ * indicator stands upright, is measured across, among those of the table
+ * the point is level with. Null when the point is over no list.
  */
 export function targetNear(targets: readonly DropTarget[], point: { readonly x: number; readonly y: number }): number | null {
   let best: { readonly index: number; readonly distance: number; readonly width: number } | null = null
   for (const target of targets) {
     const { x, y, width, height } = target.px
-    if (point.x < x || point.x > x + width) continue
-    const distance = Math.abs(point.y - (y + height / 2))
+    const upright = 'table' in target.location
+    if (upright ? point.y < y || point.y > y + height : point.x < x || point.x > x + width) continue
+    const distance = upright ? Math.abs(point.x - (x + width / 2)) : Math.abs(point.y - (y + height / 2))
     if (best === null || distance < best.distance || (distance === best.distance && width < best.width)) best = { index: target.index, distance, width }
   }
   return best?.index ?? null
 }
 
-/** The target just before or just after the component `id` -- an outline row's upper or lower half -- or null. */
+/** The target just before or just after the component `id`, or the column with that key -- an outline row's upper or lower half -- or null. */
 export function targetBeside(targets: readonly DropTarget[], id: string, edge: 'before' | 'after'): number | null {
   const found = targets.find((target) => (edge === 'before' ? target.beforeId : target.afterId) === id)
   return found?.index ?? null

@@ -49,6 +49,7 @@ import { paymentScenarios } from './scenario-payments.js'
 import { body, scenarioReport } from './scenario-report.js'
 import { signingPlaceScenarios } from './scenario-signing-places.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
+import { dataScenarios } from './scenario-data.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { tablesScenarios } from './scenario-tables.js'
 import { translationScenarios } from './scenario-translation.js'
@@ -323,6 +324,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...hostViewScenarios(locale),
     ...imageScenarios(locale),
     ...tableGroupScenarios(locale),
+    ...dataScenarios(locale),
     ...tablesScenarios(locale),
     ...chartScenarios(locale),
     ...signingPlaceScenarios(locale),

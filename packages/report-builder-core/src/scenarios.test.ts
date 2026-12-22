@@ -142,7 +142,7 @@ function toolbar(state: EditorState): Map<string, EditorAction | undefined> {
 
 /** A side pane's name, as its tool in the toolbar and its Hide say it. */
 const paneName = (t: EditorText, panel: HideablePanel): string =>
-  t(panel === 'diagnostics' ? 'pane.problems' : panel === 'outline' ? 'pane.outline' : 'pane.properties')
+  t(({ outline: 'pane.outline', data: 'pane.data', properties: 'pane.properties', diagnostics: 'pane.problems' } as const)[panel])
 
 /** Whether the state draws the pane: every pane, but those hidden. */
 const shown = (state: EditorState, panel: HideablePanel): boolean => !state.hidden.includes(panel)
@@ -343,17 +343,15 @@ function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | 
   for (const panel of HIDEABLE_PANELS) if (shown(state, panel)) found.set(t('action.hidePane', { pane: paneName(t, panel) }), { type: 'hidePanel', panel })
   const choosing = state.drag?.via === 'keyboard' ? state.drag : null
   if (choosing !== null) {
-    for (const target of state.dropTargets) {
-      const subject = choosing.subject
-      found.set(
-        target.label,
-        'kind' in subject ? { type: 'insert', kind: subject.kind, target: target.location } : { type: 'move', id: subject.id, target: target.location },
-      )
-    }
+    for (const target of state.dropTargets) found.set(target.label, { type: 'placeAt', index: target.index })
     found.set(t('places.cancel'), { type: 'cancelDrag' })
   } else if (shown(state, 'outline')) {
     for (const entry of state.palette) found.set(entry.label, { type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' })
     if (state.images.store) found.set(t('images.add'), { type: 'chooseImage' })
+  }
+  if (choosing === null && shown(state, 'data')) {
+    for (const field of state.data.groups.flatMap((group) => group.fields))
+      found.set(`${field.label} ${field.type}`, { type: 'startDrag', subject: { dataset: field.dataset, field: field.field }, via: 'keyboard' })
   }
   if (shown(state, 'diagnostics'))
     for (const entry of state.diagnostics) found.set(entry.label, entry.target === null ? { type: 'select', id: null } : { type: 'select', ...entry.target })
@@ -593,7 +591,7 @@ class Driver {
     const action = this.withSelection(shown.get(query.name), fromGroup?.group)
     const choosing = this.state.drag?.via === 'keyboard'
     const outcome = this.dispatch(action, query.name)
-    const selects = action?.type === 'insert' || action?.type === 'move' || action?.type === 'select'
+    const selects = action?.type === 'placeAt' || action?.type === 'select'
     // Back at the report's properties, focus is on the first of them; so it is once a Remove took its own button away,
     // and once Add QR-bill gave the properties the bill's, its IBAN first.
     const back = query.name === this.t('properties.report') || ((action?.type === 'removeImage' || action?.type === 'addPart') && outcome.ok)

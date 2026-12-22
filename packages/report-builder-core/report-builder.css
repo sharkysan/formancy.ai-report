@@ -36,6 +36,7 @@
 
 @import './styles/editor.css';
 @import './styles/outline.css';
+@import './styles/data.css';
 @import './styles/canvas.css';
 @import './styles/placing.css';
 @import './styles/properties.css';

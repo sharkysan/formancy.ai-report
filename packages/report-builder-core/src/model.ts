@@ -16,6 +16,7 @@ import type { DiagnosticCode, DiagnosticSeverity } from '@formancy/report-core'
 import type { Component, ComponentKind, RegionName } from '@formancy/report-spec'
 import type { ImageLibrary } from './image-store.js'
 import type { Box, Canvas, PageGeometry } from './model-canvas.js'
+import type { ColumnPlace, DataFieldsState, FieldSubject } from './model-data.js'
 import type { PropertyPanel } from './model-properties.js'
 import type { ChangeState } from './model-change.js'
 import type { TranslationState } from './model-translation.js'
@@ -170,14 +171,15 @@ export interface HistoryState {
   readonly redoLabel: string | null
 }
 
-/** What is being placed: a new component of a kind, or an existing component by id. */
-export type DragSubject = { readonly kind: ComponentKind } | { readonly id: string }
+/** What is being placed: a new component of a kind, an existing component by id, or a field of the report's data (0106). */
+export type DragSubject = { readonly kind: ComponentKind } | { readonly id: string } | FieldSubject
 
 /** A place the subject being dragged may go, as the validator accepts it. */
 export interface DropTarget {
   /** Its position in `dropTargets`, which `updateDrag` takes. */
   readonly index: number
-  readonly location: Location
+  /** Where a component goes, or, for a field read once per row, which place among a table's columns. */
+  readonly location: Location | ColumnPlace
   /** "Body, after Introduction": what a screen reader says and a keyboard chooses by. */
   readonly label: string
   /** The component it lands right after, when there is one. */
@@ -225,12 +227,12 @@ export interface Availability {
   readonly addImage: boolean
 }
 
-export const EDITOR_PANELS = ['outline', 'canvas', 'properties', 'diagnostics'] as const
+export const EDITOR_PANELS = ['outline', 'data', 'canvas', 'properties', 'diagnostics'] as const
 /** Which pane a narrow layout shows. A wide one shows every pane not hidden and ignores it. */
 export type EditorPanel = (typeof EDITOR_PANELS)[number]
 
 /** The panes a person may hide to give the design view their room: every one but the design view. */
-export const HIDEABLE_PANELS = ['outline', 'properties', 'diagnostics'] as const satisfies readonly EditorPanel[]
+export const HIDEABLE_PANELS = ['outline', 'data', 'properties', 'diagnostics'] as const satisfies readonly EditorPanel[]
 export type HideablePanel = (typeof HIDEABLE_PANELS)[number]
 
 /**
@@ -299,6 +301,8 @@ export interface EditorState {
   /** The outline's rows for the parts of the report's own level, after its regions: its payment part, where it has one. */
   readonly outlineParts: readonly OutlinePart[]
   readonly palette: readonly PaletteEntry[]
+  /** The fields of the data the report reads, for a person to place (0106). */
+  readonly data: DataFieldsState
   /** The report's images, and whether a builder offers Add image… (0033). */
   readonly images: ImageLibrary
   readonly properties: PropertyPanel

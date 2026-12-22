@@ -10,6 +10,24 @@ later.
 
 ## Unreleased
 
+- **The data a report reads is a pane, and a field is placed from it.**
+  Nothing in the builders showed what data a report has: a person inserted a
+  text and then looked for the property that binds it to a field whose name
+  they had to know. Now every field stands beside the outline, by whether it
+  is read once per report or once per row, with what it holds. Dragged, or
+  placed by the keyboard, one read once per report is a text that prints it
+  or an image that draws it; one read once per row is a column between two
+  of a table's, or a table where the report has none. A date prints in the
+  report's language and a number to its places, in the first column of a
+  table inserted from the palette too, where a date printed as the data
+  writes it. In a table whose columns take the page's width already the
+  report does not print until a width is changed, and the Preview says
+  which. The toolbar's views and `EDITOR_PANELS` hold one more, `data`. For
+  a builder or a host of your own: `state.data`, the action `placeAt`, a
+  `DragSubject` of a field, and `DropTarget.location`, which may be a place
+  among a table's columns; for Angular's parts placed by hand,
+  `ReportData`.
+  ([0106](docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md))
 - **Security: the server's image runs Node 26.15.1.** Every Node 26
   before it has a critical flaw in `JSON.parse`
   ([CVE-2026-143945](https://github.com/advisories/GHSA-x786-6gw9-p85p)):

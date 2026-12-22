@@ -577,7 +577,7 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   await dispatch({ type: 'removeImage', asset: added.id }, 'the image removed')
   await dispatch({ type: 'undo' }, 'undone')
   await dispatch({ type: 'redo' }, 'redone')
-  for (const panel of ['canvas', 'properties', 'diagnostics', 'outline'] as const) await dispatch({ type: 'openPanel', panel }, `the ${panel} pane`)
+  for (const panel of ['canvas', 'data', 'properties', 'diagnostics', 'outline'] as const) await dispatch({ type: 'openPanel', panel }, `the ${panel} pane`)
   await dispatch({ type: 'zoomIn' }, 'zoomed in')
   await dispatch({ type: 'showHostView' }, 'the Preview shown in the middle again')
   await dispatch({ type: 'hidePanel', panel: 'outline' }, 'the outline hidden beside the Preview')

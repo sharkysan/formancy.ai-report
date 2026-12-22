@@ -216,8 +216,9 @@ Exactly the structure `report-builder-core`'s README sets out under *What a
 builder renders*, which the Angular builder renders too: a region named
 "Report editor" with a bar above the panes (the title, the switch between
 the report's languages where it is written in more than one, and the
-toolbar, in the core's four groups), the outline pane with the place dialog
-floating over it, the design view -- or the host's view in its place --
+toolbar, in the core's four groups), the outline and the data the report
+reads (0106) sharing the first column, with the place dialog floating over
+it, the design view -- or the host's view in its place --
 the properties and the problems sharing the third column, and a bar below
 with the live region.
 
@@ -237,7 +238,7 @@ keyboard path came first.
 | Anywhere but a text field | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | Undoes, redoes. In the outline, focus goes to the selected row, else to the tree itself, never to a row nothing selected. |
 | Anywhere but a text field | Ctrl and +, −, 0 | Zooms in, out, to actual size. |
 | The toolbar | ← →, Home, End | Moves between tools. The toolbar is one tab stop. → is "next" in a left-to-right page and "previous" under `dir="rtl"`; with Ctrl, Alt or ⌘ held the arrow is the browser's. |
-| A palette entry, Move to… | Enter, Space | Opens the place dialog. Focus goes to its first place. |
+| A palette entry, a field of the data, Move to… | Enter, Space | Opens the place dialog. Focus goes to its first place. |
 | Add image… | Enter, Space | Opens the platform's file chooser. Focus stays on the button while the image is added and after. |
 | The place dialog | Enter on a place | Inserts or moves there. Focus goes to the row. |
 | The place dialog | Escape, Cancel | Closes it. Focus goes back to what opened it; for a dialog another builder over the same editor opened, to the palette entry of what is placed, else the selected row, else the tree. |

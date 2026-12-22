@@ -178,9 +178,9 @@ export class ReportOutline {
     const element = (event.target as Element).closest('[role="treeitem"]')
     const node = element === null ? undefined : this.all()[[...this.host.nativeElement.querySelectorAll('[role="treeitem"]')].indexOf(element)]
     let over: number | null = null
-    if (element !== null && node !== undefined && node.column === undefined) {
+    if (element !== null && node !== undefined) {
       const box = element.getBoundingClientRect()
-      over = targetBeside(this.root.state().dropTargets, node.id, event.clientY < box.top + box.height / 2 ? 'before' : 'after')
+      over = targetBeside(this.root.state().dropTargets, node.key, event.clientY < box.top + box.height / 2 ? 'before' : 'after')
     }
     if (over !== null) event.preventDefault()
     if (over !== drag.over) this.root.dispatch({ type: 'updateDrag', over })

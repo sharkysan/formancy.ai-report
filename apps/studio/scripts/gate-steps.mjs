@@ -82,7 +82,8 @@ export const designViewOf = (page) => editorOf(page).getByRole('region', { name:
  * hook too (0029).
  */
 export const PANES = {
-  Outline: '[data-pane="outline"]',
+  Outline: 'header[data-pane="outline"]',
+  Data: 'header[data-pane="data"]',
   'Design view': '[data-report-part="canvas"]',
   Properties: '[data-pane="properties"]',
   Problems: '[data-pane="diagnostics"]',

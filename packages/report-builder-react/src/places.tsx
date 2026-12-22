@@ -20,7 +20,7 @@ export interface PlacesProps {
   readonly t: EditorText
   readonly ids: string
   readonly act: (action: EditorAction) => void
-  readonly choose: (subject: DragState['subject'], target: DropTarget) => void
+  readonly choose: (target: DropTarget) => void
   readonly cancel: () => void
 }
 
@@ -50,7 +50,7 @@ export function Places({ state, drag, t, ids, act, choose, cancel }: PlacesProps
           type="button"
           data-report-part="place"
           onFocus={() => act({ type: 'updateDrag', over: target.index })}
-          onClick={() => choose(drag.subject, target)}
+          onClick={() => choose(target)}
         >
           {target.label}
         </button>
