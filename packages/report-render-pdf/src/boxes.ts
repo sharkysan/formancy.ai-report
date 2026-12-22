@@ -6,9 +6,11 @@ import { RenderRefusal } from '@formancy/report-runtime'
  * a node starts, which inside a kept block is where the block starts.
  *
  * As it is built, the node that draws a block carries the component it
- * prints (`SUBJECT`, `content.ts`), a table's cell its column too
- * (`table.ts`), and the QR-bill's slip its part (`definition.ts`): pdfmake
- * reads no such property. Asked for boxes, the final pass's definition is
+ * prints (`SUBJECT`, `content.ts`), and after it, outward, every section
+ * with no frame it stands in, which prints nothing of its own and flows as
+ * its blocks; a table's cell carries its column too (`table.ts`), and the
+ * QR-bill's slip its part (`definition.ts`): pdfmake reads no such
+ * property. Asked for boxes, the final pass's definition is
  * walked once before pdfmake lays it out (`markBoxes`): every word, image,
  * SVG and vector a node draws is given the subjects whose nodes enclose it,
  * the innermost first (`BOX_MARK`) -- a word through its run, whose own
@@ -69,8 +71,8 @@ export function markBoxes(content: unknown, outer: Chain = []): void {
     return
   }
   if (!isNode(content)) return
-  const own = content[SUBJECT] as BoxSubject | undefined
-  const chain = own === undefined ? outer : [own, ...outer]
+  const own = content[SUBJECT] as BoxSubject | readonly BoxSubject[] | undefined
+  const chain = own === undefined ? outer : [...(Array.isArray(own) ? (own as readonly BoxSubject[]) : [own as BoxSubject]), ...outer]
   const text = content['text']
   if (chain.length > 0) {
     if (typeof text === 'string' && text !== '') content['text'] = [{ text, [BOX_MARK]: chain }]

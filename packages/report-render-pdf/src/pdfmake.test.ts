@@ -1063,11 +1063,11 @@ describe('what a box is read from: every drawn item keeps the marks it was given
       page.items.flatMap(({ type, item }) =>
         type === 'line'
           ? (item['inlines'] as Record<string, unknown>[]).flatMap((word) =>
-              word['mark'] === undefined ? [] : [`${String(word['mark'])} ${String(word['text']).trim()}`],
+              typeof word['mark'] === 'string' ? [`${word['mark']} ${String(word['text']).trim()}`] : [],
             )
-          : item['mark'] === undefined
-            ? []
-            : [`${type} ${String(item['mark'])}`],
+          : typeof item['mark'] === 'string'
+            ? [`${type} ${item['mark']}`]
+            : [],
       ),
     )
     const broken = 'Run broken into words across two lines of this narrow page'.split(' ').map((word) => `broken ${word}`)

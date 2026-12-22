@@ -18,7 +18,10 @@
 // Found by role and accessible name, but for two things read from the DOM:
 // the scale a page is drawn at, which places a click on it, and the
 // selection's marks, which are hidden from the accessibility tree -- the
-// outline is what says what is selected.
+// outline is what says what is selected. Before each click the paper is
+// turned by the mouse wheel, as a person turns it, until the point is in
+// its view: Playwright scrolls a page into view, not a point on it, and a
+// page taller than the paper's view would take the click elsewhere.
 
 import { STARTERS } from '@formancy/report-corpus'
 import { renderPdfWithBoxes } from '@formancy/report-render-pdf'
@@ -67,6 +70,32 @@ const marksOn = (sheet) =>
     })
   })
 
+/**
+ * Turns the paper by the mouse wheel over it until the point (x, y) of
+ * `sheet`, in CSS pixels from its corner, is inside the part of the paper
+ * the window shows, a few pixels in from its edges.
+ */
+async function pointInView(page, sheet, x, y) {
+  const paper = previewOf(page).getByRole('region', { name: 'PDF pages', exact: true })
+  await paper.scrollIntoViewIfNeeded()
+  const margin = 8
+  for (let turn = 0; turn < 20; turn += 1) {
+    const viewport = page.viewportSize()
+    const [region, corner] = [await paper.boundingBox(), await sheet.boundingBox()]
+    if (viewport === null || region === null || corner === null) throw new Error('the paper or page 1 has no box to click in')
+    const top = Math.max(region.y, 0) + margin
+    const bottom = Math.min(region.y + region.height, viewport.height) - margin
+    const left = Math.max(region.x, 0) + margin
+    const right = Math.min(region.x + region.width, viewport.width) - margin
+    const at = { x: corner.x + x, y: corner.y + y }
+    if (at.y >= top && at.y <= bottom && at.x >= left && at.x <= right) return
+    await page.mouse.move((left + right) / 2, (top + bottom) / 2)
+    await page.mouse.wheel(at.x < left || at.x > right ? at.x - (left + right) / 2 : 0, at.y < top || at.y > bottom ? at.y - (top + bottom) / 2 : 0)
+    await page.waitForTimeout(100)
+  }
+  throw new Error(`the mouse wheel did not bring the point ${String(Math.round(x))}, ${String(Math.round(y))} of page 1 into the paper's view`)
+}
+
 /** Null where page 1 holds one mark, over `box` at `scale` within a pixel, within a few seconds; else what it holds. */
 async function markedAt(sheet, scale, box) {
   const wanted = [box.left, box.top, box.width, box.height].map((at) => at * scale)
@@ -113,7 +142,9 @@ export async function previewSelectChecks(gate, page, framework) {
     const label = labelOf(rows, target.subject)
     const { sheet, scale } = await firstPage(page)
     const { box } = target
-    await sheet.click({ position: { x: (box.left + box.width / 2) * scale, y: (box.top + box.height / 2) * scale } })
+    const point = { x: (box.left + box.width / 2) * scale, y: (box.top + box.height / 2) * scale }
+    await pointInView(page, sheet, point.x, point.y)
+    await sheet.click({ position: point })
     check(`${framework}: a click on ${what} on the Preview's paper outlines it where the renderer under Node says it landed`, await markedAt(sheet, scale, box))
     check(`${framework}: and selects its outline row, ${label}`, await rowSelected(page, label))
   }

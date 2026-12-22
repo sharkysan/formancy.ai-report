@@ -52,7 +52,8 @@
     box. And on documents whose every paragraph prints words no other
     does, the box a click at a run's middle selects is the component
     that printed it: inside a kept block in a framed section, in a block
-    moved whole to the next page, in the page header of every page, a
+    moved whole to the next page, a section with no frame, nested in
+    another, found around its blocks one level out, in the page header of every page, a
     table's cell and its header's title by its column, and the QR-bill's
     slip. `src/pdfmake.test.ts`: pdfmake 0.3.11
     copies a run's own property onto every word it breaks it into, keeps
@@ -146,8 +147,10 @@ selection.**
   around what it drew there, in points from the page's top-left corner,
   and how many subjects enclose it (`DrawnBox`). As the definition is
   built, the node that draws a block carries its subject (`content.ts`),
-  a table's cell its column too (`table.ts`) and the slip its part
-  (`definition.ts`); asked for boxes, the final pass's definition is
+  and after it every section with no frame it stands in, which prints
+  nothing of its own and flows as its blocks, so that such a section is
+  found around them; a table's cell carries its column too (`table.ts`)
+  and the slip its part (`definition.ts`); asked for boxes, the final pass's definition is
   walked once (`boxes.ts`'s `markBoxes`), and every word, image, SVG and
   vector is given the subjects whose nodes enclose it -- a word through
   its run, whose own properties pdfmake copies onto every word it breaks

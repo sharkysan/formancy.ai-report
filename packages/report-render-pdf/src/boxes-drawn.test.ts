@@ -163,6 +163,29 @@ describe('a click at a run selects the component that printed it', () => {
     expect([depth('frame'), depth('kept'), depth('inner')]).toEqual([[0], [1], [2]])
   })
 
+  // A section with neither border, fill nor padding prints nothing of its
+  // own and flows as its blocks, nested or not: it is still a component a
+  // person selects, from the outline among others, and the paper outlines
+  // it around what it holds, one level out from each block, else the
+  // selection would be marked nowhere.
+  test('finds a section with no frame around its blocks, one level out, nested in another', async () => {
+    const document = documentOf('Unframed', [
+      {
+        kind: 'section',
+        id: 'outer',
+        blocks: [words('heading', 'Order 2026-0042'), { kind: 'section', id: 'inner', blocks: [words('terms', 'Terms of delivery')] }],
+      },
+    ])
+    const { read, boxes } = await drawn(document)
+    expect(clicked(read, boxes, 'Order 2026-0042')).toEqual({ component: 'heading' })
+    expect(clicked(read, boxes, 'Terms of delivery')).toEqual({ component: 'terms' })
+    const of = (id: string): DrawnBox[] => boxes.filter(({ subject }) => 'component' in subject && subject.component === id)
+    expect([of('outer'), of('heading'), of('inner'), of('terms')].map((found) => found.map((box) => box.depth))).toEqual([[0], [1], [1], [2]])
+    const [outer, heading, terms] = [of('outer')[0]!.box, of('heading')[0]!.box, of('terms')[0]!.box]
+    expect(outer.top).toBe(heading.top)
+    expect(outer.top + outer.height).toBe(terms.top + terms.height)
+  })
+
   // pdfmake's hook reports a kept block's nodes where the block starts,
   // on page 1, when it moves the block whole to page 2 (0071): the box is
   // read where it was drawn.
