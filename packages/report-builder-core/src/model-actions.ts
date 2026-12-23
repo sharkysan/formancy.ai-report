@@ -42,6 +42,9 @@ export type EditorAction =
   | { readonly type: 'setZoom'; readonly zoom: number }
   | { readonly type: 'zoomIn' }
   | { readonly type: 'zoomOut' }
+  /** Opens the insert menu, or closes it with nothing chosen (0109). */
+  | { readonly type: 'openInsert' }
+  | { readonly type: 'closeInsert' }
   | { readonly type: 'startDrag'; readonly subject: DragSubject; readonly via?: 'pointer' | 'keyboard' }
   | { readonly type: 'updateDrag'; readonly over: number | null }
   | { readonly type: 'drop' }

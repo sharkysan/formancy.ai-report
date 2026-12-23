@@ -248,6 +248,16 @@ PDF it returned, and the Preview selects and outlines by them
 | A real pointer's click on the invoice's paper, in each builder | The browser gate's `apps/studio/scripts/gate-preview-select.mjs`, in each builder at every pass of the journey, in Chromium: the innermost component, a table's column and the slip clicked at the middle of the box the renderer under Node reports, each one's outline row selected and its mark there within a pixel, and a row selected in the outline marked too |
 | The packed packages | The install gate's `scripts/install-fixture/boxes.ts`: a letter's final render through `renderPdfWithBoxes` the bytes `renderPdf` draws, its heading inside its section one level down, `boxAt` selecting it at its middle and nothing in the page's corner |
 
+**The insert menu.** Every kind in one group, and the menu out of the way
+once it has done its work ([0109](../decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: each kind once, the groups named in every language, closed by a place chosen, a drop, a drag let go of and another selection, open while an image is added; the arrows round and to its ends | `report-builder-core/src/insert-menu.test.ts` |
+| Each builder: opened with the arrow, walked, given back on Escape, closed as the keyboard leaves it, and dragged out of with the menu still there | `report-builder-react/src/keyboard.test.tsx`, `report-builder-react/src/pointer.test.tsx`, `report-builder-angular/src/keyboard.test.ts`, `report-builder-angular/src/pointer.test.ts`; the scenarios that insert, in both |
+| The packed packages, drawn on a server with the menu open | The install gate's `scripts/install-fixture/structure.ts` |
+| A real pointer dragging an item onto a row under the menu, the contrast and targets of the open menu, and the two builders' trees with it open | The browser gate's `apps/studio/scripts/gate-interactions.mjs` and `gate-parity.mjs` |
+
 **The page edited on itself.** Whose words open and which edges can be
 drawn, and that what comes of it prints ([0108](../decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)):
 

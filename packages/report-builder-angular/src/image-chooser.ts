@@ -1,7 +1,9 @@
 /**
  * The file input Add image… opens (0033): hidden, outside the
  * accessibility tree, never given focus, taking what the editor says the
- * host keeps. The palette draws Add image… beside it and calls `open`.
+ * host keeps. The insert menu draws Add image… and calls `open`; the input
+ * stands outside the menu, which may close while the platform's chooser is
+ * open.
  *
  * `open` sends `chooseImage` and, when the editor will take a file now,
  * calls the input's `click()` at once, in the same activation -- a click,

@@ -255,8 +255,8 @@ const select = (node: OutlineNode | null): EditorAction =>
  * opened, with the Preview in the design view's place; each of `examples`,
  * the Studio's example changes for the starter, described as the bar's
  * press describes it (0095); the design view
- * given its place back; the place chooser for every kind the palette
- * offers, each kind that has a place then placed there; every row
+ * given its place back; the insert menu open (0109); the place chooser for
+ * every kind it offers, each kind that has a place then placed there; every row
  * selected; a move's chooser; a condition naming no parameter, with its
  * problem, asked to be fixed, its turn waiting to be carried and every
  * Fix unavailable, then stopped (0097); a chart's series added to, a pie refused on its Kind, and its
@@ -330,6 +330,7 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
     await same(`the example change “${words}” described`)
   }
   await dispatch({ type: 'openPanel', panel: 'canvas' }, 'the design view given its place back')
+  await dispatch({ type: 'openInsert' }, 'the insert menu open')
   let placedPlace: string | undefined
   for (const entry of editor.state().palette) {
     await dispatch({ type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' }, `the place chooser for ${entry.kind}`)

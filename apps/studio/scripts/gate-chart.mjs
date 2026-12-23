@@ -34,6 +34,7 @@ import {
   editedInNode,
   editorOf,
   images,
+  insertItem,
   open,
   present,
   previewInView,
@@ -160,12 +161,11 @@ async function insertedByKeyboard(gate, page, framework) {
     done(node.dispatch({ type: 'insert', kind: 'chart', target: place.location }))
     return { place: place.label, row: rowsOf(node.state()).find((each) => each.selected)?.label ?? '' }
   })
-  const palette = editor.getByRole('group', { name: said('pane.palette'), exact: true })
-  const entry = await showing(editor, 'Outline', palette.getByRole('button', { name: said('kind.chart'), exact: true }))
+  const entry = await insertItem(editor, said('kind.chart'))
   await entry.focus()
   await page.keyboard.press('Enter')
   const chooser = editor.getByRole('dialog', { name: said('places.insert', { kind: said('kind.chart') }), exact: true })
-  check(`${framework}: Enter on the palette's Chart opens the place chooser`, await present(chooser, 'place chooser'))
+  check(`${framework}: Enter on the insert menu's Chart opens the place chooser`, await present(chooser, 'place chooser'))
   await chooser.getByRole('button', { name: edited.given.place, exact: true }).focus()
   await page.keyboard.press('Enter')
   const held = await heldTo(edited, await afterEdit(page, before))

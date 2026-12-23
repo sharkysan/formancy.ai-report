@@ -73,9 +73,10 @@ export function editorWithHostView(): ReportEditor {
 /**
  * editorToDraw()'s report with two images declared, `logo`, which an image
  * after the clock draws, and `spare`, which nothing draws, in an editor
- * made with a host's store and nothing selected (0033): Add image… and its
- * input at the palette's end, and the report's images listed under its
- * fields, the Remove of `logo` unavailable.
+ * made with a host's store and nothing selected (0033), its insert menu open
+ * (0109): Add image… after the first group's kinds and its input beside the
+ * menu, and the report's images listed under its fields, the Remove of
+ * `logo` unavailable.
  */
 export function editorWithImages(): ReportEditor {
   const report = reportToDraw()
@@ -93,7 +94,9 @@ export function editorWithImages(): ReportEditor {
   })
   if (!opening.ok) throw new Error('the report with images did not open a session')
   const store: ImageStore = { accept: ['image/png', 'image/svg+xml'], keep: async () => ({ ok: true }) }
-  return createReportEditor(opening.session, { locale: 'de-CH', images: store })
+  const editor = createReportEditor(opening.session, { locale: 'de-CH', images: store })
+  editor.dispatch({ type: 'openInsert' })
+  return editor
 }
 
 /**
@@ -315,29 +318,42 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     expect(state.data.empty === null || (data !== undefined && spokenText(data).includes(state.data.empty)), 'a report that reads no data does not say so')
   }
 
-  // The palette: a group with a button per entry the state offers, each named
-  // by its label, so no kind the editor offers is missing or misnamed. Where
-  // the host keeps images, Add image… stands last (0033): a palette item of
-  // no kind, unavailable when the state says so, and beside it the hidden
-  // file input it opens, taking what the state accepts. Without a store,
-  // neither is drawn: a button that opens nothing is no way to add an image.
+  // Insert (0109): a button that says whether its menu is open; and, while it
+  // is, a menu with a group per group the state has, each named, and in it an
+  // item per entry, named by its label, so no kind the editor offers is
+  // missing or misnamed. Where the host keeps images, Add image… stands after
+  // the first group's (0033): an item of no kind, unavailable when the state
+  // says so. The hidden file input it opens stands beside the menu, open or
+  // not, taking what the state accepts. Without a store, neither is drawn: an
+  // item that opens nothing is no way to add an image.
   const [palette] = parts('palette')
-  const items = palette === undefined ? [] : parts('palette-item', palette)
-  const entries = items.filter((item) => attribute(item, 'data-kind') !== undefined)
-  const adds = items.filter((item) => attribute(item, 'data-kind') === undefined)
-  expect(attribute(palette, 'role') === 'group' && nameOf(palette) === t('pane.palette'), 'the palette is not a group named by the catalogue')
+  const [insert] = parts('insert')
+  const [menu] = parts('insert-menu')
   expect(
-    entries.length === state.palette.length && state.palette.every((entry, at) => spokenText(entries[at] as MarkupElement) === entry.label),
-    'the palette does not offer the state palette, by label',
+    insert?.tag === 'button' &&
+      spokenText(insert).trim() === state.insert.label &&
+      attribute(insert, 'aria-haspopup') === 'menu' &&
+      attribute(insert, 'aria-expanded') === String(state.insert.open),
+    `there is no ${state.insert.label} that says whether its menu is open`,
   )
+  const adds = menu === undefined ? [] : parts('palette-item', menu).filter((item) => attribute(item, 'data-kind') === undefined)
+  if (state.insert.open) {
+    expect(attribute(menu, 'role') === 'menu' && nameOf(menu) === state.insert.label, 'the insert menu is not a menu named as its button')
+    const drawnMenu = (menu === undefined ? [] : parts('insert-group', menu)).map((group) => [
+      `${String(attribute(group, 'role'))} ${String(nameOf(group))}`,
+      parts('palette-item', group).map((item) => `${String(attribute(item, 'role'))} ${spokenText(item)}`),
+    ])
+    const meantMenu = state.insert.groups.map((group) => [
+      `group ${group.label}`,
+      [...group.entries.map((entry) => entry.label), ...(group.addsImage ? [t('images.add')] : [])].map((label) => `menuitem ${label}`),
+    ])
+    expect(JSON.stringify(drawnMenu) === JSON.stringify(meantMenu), `the insert menu holds ${JSON.stringify(drawnMenu)}, not ${JSON.stringify(meantMenu)}`)
+  } else expect(menu === undefined, 'the insert menu is drawn though it is closed')
   const inputs = palette === undefined ? [] : elementsIn(palette).filter((element) => element.tag === 'input' && attribute(element, 'type') === 'file')
   if (state.images.store) {
     const [add] = adds
-    expect(
-      adds.length === 1 && add === items.at(-1) && add?.tag === 'button' && spokenText(add) === t('images.add'),
-      `the palette does not end with one ${t('images.add')}`,
-    )
-    expect((attribute(add, 'aria-disabled') === 'true') === !state.can.addImage, `${t('images.add')} is not unavailable exactly when the state says`)
+    if (state.insert.open)
+      expect((attribute(add, 'aria-disabled') === 'true') === !state.can.addImage, `${t('images.add')} is not unavailable exactly when the state says`)
     expect(
       inputs.length === 1 && inputs[0]?.attributes.has('hidden') === true && attribute(inputs[0], 'accept') === state.images.accept,
       `there is not one hidden file input accepting ${state.images.accept}`,

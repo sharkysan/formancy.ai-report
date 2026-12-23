@@ -1,20 +1,76 @@
 /*
- * The outline pane: the palette, the tree of the report's regions and rows,
+ * The outline pane: Insert and its menu, the tree of the report's regions and rows,
  * and the count of problems a row or a box carries. It changes when the
  * outline does. Imported by ../report-builder.css, whose header says what
  * holds it.
  */
 
-/* ---------------------------------------------------------------- the palette */
+/* ---------------------------------------------------- Insert, and its menu */
 
+/* The button stands in the pane's header, beside its name; the menu floats
+   over the pane, where the place chooser it leads to does (0109). */
 [data-report-part='palette'] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: 0.375rem;
+  margin-inline-end: auto;
 }
 
-[data-report-part='palette-item'] {
+[data-report-part='insert']::before {
+  margin-inline-end: 0.375rem;
+  font-weight: 600;
+  content: '+' / '';
+}
+
+[data-report-part='insert-menu'] {
+  position: absolute;
+  inset-block-start: 3rem;
+  inset-inline: 0.5rem;
+  z-index: 10;
+  display: grid;
+  gap: 0.75rem;
+  max-height: min(32rem, calc(100% - 3.5rem));
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--wb-rule);
+  border-radius: 6px;
+  background: var(--wb-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent);
+}
+
+/* While something is dragged out of it the menu is out of sight and out of
+   the pointer's way, and still there: a browser ends a drag whose source is
+   taken off the page. */
+[data-report-part='insert-menu'][data-dragging='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-report-part='insert-group'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.0625rem 0.25rem;
+}
+
+[data-report-part='insert-label'] {
+  grid-column: 1 / -1;
+  padding: 0 0.5rem 0.125rem;
+  font: 600 0.6875rem/1.4 var(--wb-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wb-muted);
+}
+
+/* Rows of a menu, not tools: what is chosen is the word, so no frame is
+   drawn around it until the pointer or the keyboard is on it. */
+[data-report-part='insert-menu'] [data-report-part='palette-item'] {
+  padding: 0.375rem 0.5rem;
+  border-color: transparent;
+  border-radius: 4px;
+  background: none;
   text-align: start;
+}
+
+[data-report-part='insert-menu'] [data-report-part='palette-item']:hover,
+[data-report-part='insert-menu'] [data-report-part='palette-item']:focus-visible {
+  background: color-mix(in srgb, var(--wb-signal) 14%, transparent);
 }
 
 /* ---------------------------------------------------------------- the outline */

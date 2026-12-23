@@ -873,6 +873,9 @@ drawn to another width by a pointer (`widths.ts`), the page laid out so and
 the report as it was until it is let go of; both write the properties' own
 fields through the one `property-edits.ts`
 ([0108](docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)).
+What a person inserts stands in a menu behind Insert, in the outline
+pane's header: `insert-menu.ts` puts every kind in one of four groups
+([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
 `formancy-report-mcp`, an agent's client launches over stdio:

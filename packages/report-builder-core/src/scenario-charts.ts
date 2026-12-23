@@ -161,7 +161,8 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
     // its box and its row named by its kind of chart and that field; undo
     // takes it away.
     scenario('insert a chart from the palette by keyboard into the summary, and undo it', () => salesReport(), [
-      { do: 'focus', ...button(kind) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'focus', role: 'menuitem', name: kind },
       { do: 'press', key: 'Enter' },
       { expect: 'present', role: 'dialog', name: t('places.insert', { kind }) },
       { do: 'focus', ...button(t('target.inside', { where: t('region.summary') })) },
@@ -345,7 +346,8 @@ export function chartScenarios(locale: EditorLocale): readonly BuilderScenario[]
     // A report with nothing a chart could group by draws Chart and says,
     // when it is pressed, what to declare first.
     scenario('say what a report needs before it can hold a chart', rowlessReport, [
-      { do: 'click', ...button(kind) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'click', role: 'menuitem', name: kind },
       { expect: 'text', ...said, text: t('palette.needsChartData') },
       {
         expect: 'document',

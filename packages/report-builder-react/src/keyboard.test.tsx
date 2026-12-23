@@ -11,7 +11,7 @@ import { computeAccessibleDescription } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
 import { Places } from './places.js'
 import { ReportBuilder } from './report-builder.js'
-import { mount, sessionOver } from './test-support.js'
+import { inserting, mount, sessionOver } from './test-support.js'
 
 afterEach(cleanup)
 
@@ -35,11 +35,11 @@ describe('the toolbar', () => {
     expect(document.activeElement).toBe(button(t('action.undo')))
     await user.keyboard('{End}')
     expect(document.activeElement).toBe(button(t('pane.problems')))
-    // Out of the toolbar, the next stop is the outline's: its Hide, then the palette.
+    // Out of the toolbar, the next stops are the outline's: Insert, one stop for all it holds, then its Hide.
+    await user.tab()
+    expect(document.activeElement).toBe(button(t('pane.palette')))
     await user.tab()
     expect(document.activeElement).toBe(button(t('action.hidePane', { pane: t('pane.outline') })))
-    await user.tab()
-    expect(document.activeElement).toBe(button(t('kind.text')))
   })
 
   // An arrow held with Ctrl, Alt or Cmd is the browser's or the screen
@@ -117,21 +117,22 @@ describe('the toolbar', () => {
 
 describe('the place dialog', () => {
   // Leaving a dialog with Escape or Cancel puts the person back where they
-  // were, on the palette entry they opened it from, and inserts nothing.
+  // were, on Insert, whose menu closed as they chose from it, and inserts nothing.
   test('closes with Escape or Cancel, focus back on what opened it', async () => {
     const mounted = mount(scenarioReport())
     const { user } = mounted
     const dialog = t('places.insert', { kind: t('kind.text') })
-    await user.click(button(t('kind.text')))
+    await user.click(inserting(t('kind.text')))
     expect(screen.getByRole('dialog', { name: dialog })).toBeTruthy()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: dialog })).toBeNull()
-    expect(document.activeElement).toBe(button(t('kind.text')))
+    expect(document.activeElement).toBe(button(t('pane.palette')))
 
-    await user.keyboard('{Enter}')
+    // Enter opens the menu, on its first item, and Enter there the dialog.
+    await user.keyboard('{Enter}{Enter}')
     await user.click(button(t('places.cancel')))
     expect(screen.queryByRole('dialog', { name: dialog })).toBeNull()
-    expect(document.activeElement).toBe(button(t('kind.text')))
+    expect(document.activeElement).toBe(button(t('pane.palette')))
     expect(mounted.session.canUndo()).toBe(false)
   })
 
@@ -152,7 +153,7 @@ describe('the place dialog', () => {
   // keyboard user sees where a choice lands before making it.
   test('marks on the canvas the place that has focus', async () => {
     const { user } = mount(scenarioReport())
-    await user.click(button(t('kind.text')))
+    await user.click(inserting(t('kind.text')))
     const after = t('target.after', { where: t('region.body'), name: 'Introduction' })
     act(() => button(after).focus())
     expect(screen.getByRole('img', { name: after }).getAttribute('data-over')).toBe('true')
@@ -194,7 +195,7 @@ describe('the place dialog', () => {
   // described by what to declare first, and opens nothing.
   test('is not opened for a kind the report cannot hold, which says why', async () => {
     const { user } = mount(scenarioReport())
-    const image = button(t('kind.image'))
+    const image = inserting(t('kind.image'))
     expect(image.getAttribute('aria-disabled')).toBe('true')
     expect(computeAccessibleDescription(image)).toBe(t('palette.needsImage'))
     await user.click(image)
@@ -219,9 +220,9 @@ describe('the outline', () => {
   // itself, so the keyboard learns there is nothing rather than skipping it.
   test('is a tab stop with no rows', async () => {
     const report = scenarioReport()
-    const { user, editor } = mount({ ...report, styles: [], regions: { ...report.regions, body: [] } })
+    const { user } = mount({ ...report, styles: [], regions: { ...report.regions, body: [] } })
     const tree = screen.getByRole('tree', { name: t('pane.outline') })
-    act(() => button(editor.state().palette.at(-1)?.label ?? '').focus())
+    act(() => button(t('action.hidePane', { pane: t('pane.outline') })).focus())
     await user.tab()
     expect(document.activeElement).toBe(tree)
     await user.click(button(t('pane.canvas')))
@@ -317,5 +318,53 @@ describe('the panes', () => {
     await user.click(button(t('pane.outline')))
     expect(editor.getAttribute('data-panel')).toBe('outline')
     expect(document.activeElement).toBe(screen.getByRole('treeitem', { name: 'Findings' }))
+  })
+})
+
+describe('the insert menu', () => {
+  // One stop for fifteen things: a keyboard that had to Tab through them all
+  // to reach the outline would take the menu for a wall.
+  test('takes the keyboard as it opens, is walked with the arrows, and gives it back on Escape', async () => {
+    const { user, editor } = mount(scenarioReport())
+    act(() => button(t('pane.palette')).focus())
+    await user.keyboard('{ArrowDown}')
+    expect(button(t('pane.palette')).getAttribute('aria-expanded')).toBe('true')
+    const items = within(screen.getByRole('menu', { name: t('pane.palette') })).getAllByRole('menuitem')
+    expect(document.activeElement).toBe(items[0])
+    await user.keyboard('{ArrowUp}')
+    expect(document.activeElement).toBe(items.at(-1))
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    expect(document.activeElement).toBe(items[1])
+    await user.keyboard('{End}{Home}')
+    expect(document.activeElement).toBe(items[0])
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(button(t('pane.palette')))
+    expect(editor.state().insert.open).toBe(false)
+  })
+
+  // Left open behind the person, it would stand over the outline they went to.
+  test('closes as the keyboard leaves it, which stays where it went', async () => {
+    const { user } = mount(scenarioReport())
+    await user.click(button(t('pane.palette')))
+    const zoom = button(t('action.zoomIn'))
+    act(() => zoom.focus())
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(zoom)
+  })
+  // Closed because the keyboard left it, the menu has no claim on it: a
+  // press on Add QR-bill, which takes its own button away, was answered by
+  // the menu before the properties could take the keyboard to the IBAN.
+  test('left for a button that goes away as it is pressed, takes no keyboard back', () => {
+    mount(scenarioReport())
+    const item = inserting(t('kind.text'))
+    act(() => item.focus())
+    const add = button(t('action.addQrBill'))
+    act(() => {
+      add.focus()
+      add.click()
+    })
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: t('field.iban') }))
   })
 })

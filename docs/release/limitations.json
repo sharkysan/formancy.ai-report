@@ -4824,6 +4824,16 @@
           "heldBy": "packages/report-builder-core/src/widths.test.ts"
         }
       ]
+    },
+    "0109": {
+      "reviewed": "sha256:305470a76dbef2610d5ecc7eb0d111bcdc7d693be094943ab0e4490802ce28f7",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "What can be inserted is behind Insert, one press away, and its menu stands over the outline while it is open: a row cannot be read while the kind to put beside it is chosen.",
+          "heldBy": "packages/report-builder-core/src/insert-menu.test.ts"
+        }
+      ]
     }
   }
 }

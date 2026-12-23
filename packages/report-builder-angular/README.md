@@ -101,8 +101,8 @@ What is Angular's own:
   `@angular/common`'s, which is not this package's peer. A key pressed in
   it is the host's.
 - **Images a person adds** need nothing of the host but the editor's
-  store (`createReportEditor`'s `images`, [0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)): the palette draws Add
-  image… last, and beside it the hidden file input, an `<input>` the
+  store (`createReportEditor`'s `images`, [0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)): the insert menu draws Add
+  image… after Image, and beside the menu stands the hidden file input, an `<input>` the
   `ReportImageChooser` directive holds, which Add image… opens in the same
   click once `chooseImage` is done; the file chosen is taken, the input
   cleared, and handed to `editor.addImage`. The report's own properties
@@ -214,7 +214,7 @@ What is Angular's own:
   text is selected after the render. Once an answer is checked the root
   waits for the review's Apply or the next turn's Copy. It sends nothing
   anywhere.
-- **Drag and drop is HTML's**, from the palette, from a canvas box or from an
+- **Drag and drop is HTML's**, from the insert menu, from a canvas box or from an
   outline row, onto the sheet (the nearest place, `targetNear`, read inside
   the sheet's border) or onto a row (before or after it, `targetBeside`). A
   drag the editor did not start -- a file from the desktop -- is not
@@ -239,6 +239,10 @@ and the parts inside it:
   <div reportPlaces></div>
 </div>
 ```
+
+`reportPalette` is Insert and its menu ([0109](../../docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)), and `reportPlaces` the
+place chooser: both float, so the element they stand in, or one around it, is
+`position: relative`, as the workbench's pane is.
 
 Each part is an attribute on the element it is, so the DOM has no wrapper
 elements the React builder lacks. The bars, the switch between languages,

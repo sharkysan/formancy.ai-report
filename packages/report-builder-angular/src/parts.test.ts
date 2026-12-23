@@ -209,7 +209,7 @@ async function fixHooks(): Promise<Set<string | null>> {
 
 /**
  * The hooks, and the states, of the builder while the page is edited on
- * itself (0108): a text's words open where they stand, data after them,
+ * itself (0108), and the insert menu open (0109): a text's words open where they stand, data after them,
  * and then a rectangle's edge drawn to another width.
  */
 async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; readonly states: Set<string> }> {
@@ -234,6 +234,9 @@ async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; read
       for (const name of element.getAttributeNames()) if (name.startsWith('data-')) states.add(name)
     }
   }
+  // The insert menu, which closes as something is selected (0109).
+  mounted.editor.dispatch({ type: 'openInsert' })
+  await gather()
   expect(mounted.editor.dispatch({ type: 'write', id: 'visit' })).toEqual({ ok: true })
   await gather()
   mounted.editor.dispatch({ type: 'select', id: 'wide' })

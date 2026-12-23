@@ -50,7 +50,6 @@ import { Data } from './data.js'
 import { Diagnostics } from './diagnostics.js'
 import { TRANSLATION_FOCUS, CHANGE_FOCUS, FIX_FOCUS, ASK, FIRST_FIELD, sourceOf } from './focus-after.js'
 import type { FocusAfter } from './focus-after.js'
-import { ImageChooser } from './image-chooser.js'
 import { ImageLibrary } from './image-library.js'
 import { Outline } from './outline.js'
 import { Palette } from './palette.js'
@@ -133,6 +132,10 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         // and the next Delete would delete what nobody chose.
         case 'selection':
           return (selectedRow() ?? tree.current)?.focus()
+        case 'insert':
+          return root.current?.querySelector<HTMLElement>('[data-report-part="insert"]')?.focus()
+        case 'inserting':
+          return root.current?.querySelector<HTMLElement>('[data-report-part="insert-menu"] [role="menuitem"]')?.focus()
         case 'writing':
           return root.current?.querySelector<HTMLElement>('[data-report-part="writing"] :is(input, textarea)')?.focus()
         case 'written':
@@ -151,7 +154,10 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         case 'opener': {
           const subject = closed.current
           const from =
-            opener.current ?? (subject === null ? null : root.current?.querySelector<HTMLElement>(sourceOf(subject))) ?? selectedRow() ?? tree.current
+            (opener.current?.isConnected === true ? opener.current : null) ??
+            (subject === null ? null : root.current?.querySelector<HTMLElement>(sourceOf(subject))) ??
+            selectedRow() ??
+            tree.current
           opener.current = null
           closed.current = null
           return from?.focus()
@@ -403,19 +409,10 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
             <>
               <header data-pane="outline">
                 <span>{t('pane.outline')}</span>
+                <Palette state={state} t={t} ids={ids} drag={drag} act={act} place={place} add={(file) => void editor.addImage(file)} />
                 {hide('outline', t('pane.outline'))}
               </header>
               <div className="wb-body" data-pane="outline">
-                <Palette
-                  state={state}
-                  t={t}
-                  ids={ids}
-                  drag={drag}
-                  place={place}
-                  chooser={
-                    <ImageChooser state={state} t={t} ids={ids} choose={() => act({ type: 'chooseImage' }).ok} add={(file) => void editor.addImage(file)} />
-                  }
-                />
                 <Outline state={state} t={t} ids={ids} tree={tree} drag={drag} act={act} />
               </div>
             </>

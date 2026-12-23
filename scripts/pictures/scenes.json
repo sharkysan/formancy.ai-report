@@ -70,6 +70,37 @@
     }
   },
   {
+    "id": "studio-insert",
+    "app": "studio",
+    "placement": "inline",
+    "title": "What a person inserts",
+    "caption": "“Insert” opened over the euro invoice's outline: every kind the format has, in four groups, “Text and images”, “Data”, “Layout” and “Codes and signatures”, an “EPC payment code” among them. An item opens the choice of a place, or is dragged there ([0109](./docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).",
+    "alt": "The React builder over the euro invoice: the menu under “Insert” in the outline pane's header, its items in four groups, the design view beside it, and the Preview, “Preview: printed.”.",
+    "quotes": {
+      "Insert": [
+        "Builder"
+      ],
+      "Text and images": [
+        "Builder"
+      ],
+      "Data": [
+        "Builder"
+      ],
+      "Layout": [
+        "Builder"
+      ],
+      "Codes and signatures": [
+        "Builder"
+      ],
+      "EPC payment code": [
+        "Builder"
+      ],
+      "Preview: printed.": [
+        "Preview"
+      ]
+    }
+  },
+  {
     "id": "studio-signing-place",
     "app": "studio",
     "placement": "inline",

@@ -90,10 +90,10 @@ import { ReportTranslation, ReportTranslationAnswer } from './translation'
         @if (shows('outline')) {
           <header data-pane="outline">
             <span>{{ t()('pane.outline') }}</span>
+            <div reportPalette></div>
             <button type="button" data-report-part="hide-pane" [attr.aria-label]="t()('action.hidePane', { pane: t()('pane.outline') })" (click)="root.hidePane('outline')">{{ t()('action.hide') }}</button>
           </header>
           <div class="wb-body" data-pane="outline">
-            <div reportPalette></div>
             <div reportOutline></div>
             @if (empty()) {
               <p data-report-part="outline-empty" [id]="root.outlineEmpty">{{ t()('outline.empty') }}</p>

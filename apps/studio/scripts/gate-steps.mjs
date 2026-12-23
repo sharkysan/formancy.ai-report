@@ -197,6 +197,15 @@ export async function setField(editor, name, value, { role = 'textbox', field = 
     .waitFor()
 }
 
+/** The insert menu's item named `name`, the outline shown and the menu opened from its button where it is closed (0109). */
+export async function insertItem(editor, name) {
+  const insert = await showing(editor, 'Outline', editor.getByRole('button', { name: said('pane.palette'), exact: true }))
+  if ((await insert.getAttribute('aria-expanded')) !== 'true') await insert.click()
+  const item = editor.getByRole('menu', { name: said('pane.palette'), exact: true }).getByRole('menuitem', { name, exact: true })
+  await item.waitFor()
+  return item
+}
+
 /** The outline shown, and null once its row named `name`, selected where `selected` says so, is there; or why not. */
 export async function rowThere(editor, name, selected) {
   const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))

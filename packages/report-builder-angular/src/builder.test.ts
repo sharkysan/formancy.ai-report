@@ -11,7 +11,7 @@ import { screen, within } from '@testing-library/angular'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder } from './test-mount'
 import { countingSession, scenarioSession } from './test-support'
-import { click, press } from './test-user'
+import { click, inserting, press } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -50,12 +50,12 @@ describe('a builder destroyed and made again', () => {
   // builder that opened it: a Studio that switches frameworks draws it in
   // the next builder, which never saw what opened it. Drawing it must leave
   // the keyboard where the person is, and Cancel in it must not drop the
-  // keyboard on the page: it goes to the palette entry of what was being
-  // placed, in the pane the chooser floated over.
-  test('drawing a chooser another builder opened, leaves focus alone, and Cancel lands on its palette entry', async () => {
+  // keyboard on the page: it goes to Insert, which what was being placed
+  // came from, in the pane the chooser floated over.
+  test('drawing a chooser another builder opened, leaves focus alone, and Cancel lands on Insert', async () => {
     const editor = createReportEditor(scenarioSession())
     const first = await mountBuilder(editor)
-    click(screen.getByRole('button', { name: 'Text' }))
+    click(inserting('Text'))
     await first.settle()
     first.fixture.destroy()
     TestBed.resetTestingModule()
@@ -69,7 +69,7 @@ describe('a builder destroyed and made again', () => {
     click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await second.settle()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Text' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Insert' }))
     elsewhere.remove()
   })
 

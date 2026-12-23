@@ -117,8 +117,10 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
   const button = (name: string): ScenarioQuery => ({ role: 'button', name })
   /** The live region: the one status with no name. */
   const said: ScenarioQuery = { role: 'status', name: '' }
-  const add = button(t('images.add'))
-  const image = button(t('kind.image'))
+  const add: ScenarioQuery = { role: 'menuitem', name: t('images.add') }
+  const image: ScenarioQuery = { role: 'menuitem', name: t('kind.image') }
+  /** Insert, whose menu holds both (0109). */
+  const menu: ScenarioStep = { do: 'click', ...button(t('pane.palette')) }
   const remove = (id: string): ScenarioQuery => button(t('images.removeOne', { id }))
   const drawn = t('label.kindDetail', { kind: t('kind.image'), detail: 'logo' })
   const refused = (name: string, reason: string): string => t('images.refused', { name, reason })
@@ -152,6 +154,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario(
       'add an image, insert it, and undo both',
       [
+        menu,
         { do: 'click', ...image },
         { expect: 'text', ...said, text: t('palette.addImageFirst', { add: t('images.add') }) },
         { do: 'upload', ...add, file: PNG_FILE },
@@ -174,6 +177,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
         { do: 'click', ...button(t('action.redo')) },
         { expect: 'present', ...remove('logo') },
         { expect: 'kept', says: 'the host was asked once, the redo needing no keep', check: (kept) => kept.length === 1 },
+        menu,
         { do: 'focus', ...image },
         { do: 'press', key: 'Enter' },
         { do: 'focus', ...button(t('target.inside', { where: t('region.reportHeader') })) },
@@ -191,6 +195,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario(
       'refuse a file that is no image the report prints, whatever its name',
       [
+        menu,
         { do: 'upload', ...add, file: GIF_FILE },
         { expect: 'text', ...said, text: refused('logo.png', t('images.reason.notImage')) },
         { expect: 'focused', ...add },
@@ -204,6 +209,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario(
       'add an SVG, cleaned of what never draws',
       [
+        menu,
         { do: 'upload', ...add, file: SVG_FILE },
         {
           expect: 'text',
@@ -230,6 +236,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
     scenario(
       'show the host’s refusal to keep an image, and change nothing',
       [
+        menu,
         { do: 'upload', ...add, file: PNG_FILE },
         { expect: 'text', ...said, text: refused('logo.png', SCENARIO_REFUSAL) },
         { expect: 'focused', ...add },
@@ -267,6 +274,7 @@ export function imageScenarios(locale: EditorLocale): readonly BuilderScenario[]
     // Where the host keeps no images there is no Add image…, and the
     // palette's Image says what the report must declare instead.
     scenario('offer no Add image… where the host keeps no images', [
+      menu,
       { expect: 'absent', ...add },
       { do: 'click', ...image },
       { expect: 'text', ...said, text: t('palette.needsImage') },

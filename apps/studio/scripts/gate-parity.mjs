@@ -77,7 +77,7 @@ import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
 import { changeAnswer } from './gate-carry.mjs'
-import { builder, designViewOf, editorOf, frames, open, said, showing } from './gate-steps.mjs'
+import { builder, designViewOf, editorOf, frames, insertItem, open, said, showing } from './gate-steps.mjs'
 import { answerTo } from './gate-translate.mjs'
 
 const FRAMEWORKS = ['React', 'Angular']
@@ -143,13 +143,13 @@ const STATES = [
     },
   },
   {
-    state: 'the place chooser open from the palette',
+    state: 'the insert menu open',
+    step: async ({ editor }) => void (await insertItem(editor, 'Text')),
+  },
+  {
+    state: 'the place chooser open from the insert menu',
     step: async ({ page, editor }) => {
-      const text = await showing(
-        editor,
-        'Outline',
-        editor.getByRole('group', { name: 'Insert', exact: true }).getByRole('button', { name: 'Text', exact: true }),
-      )
+      const text = await insertItem(editor, 'Text')
       await text.focus()
       await page.keyboard.press('Enter')
       await editor.getByRole('dialog', { name: 'Insert Text: choose a place', exact: true }).waitFor()

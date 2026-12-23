@@ -44,6 +44,10 @@ export type FocusAfter =
   | { readonly to: 'change' }
   /** From a problem's Fix that asked: the first of `FIX_FOCUS` (0097). */
   | { readonly to: 'fix' }
+  /** Into the insert menu just opened, onto its first item (0109). */
+  | { readonly to: 'inserting' }
+  /** From the insert menu closed, onto its button (0109). */
+  | { readonly to: 'insert' }
   /** Into the first word opened on the page (0108). */
   | { readonly to: 'writing' }
   /** From the words closed on the page: the selection's row, or the design view where a narrow screen shows no outline (0108). */
@@ -107,6 +111,12 @@ const CHANGE_FOCUS: readonly string[] = [
  * from to Copy.
  */
 const FIX_FOCUS: readonly string[] = ['[data-report-part="relay-copy"]', '[data-report-part="change-ask"]']
+
+/** The insert menu's first item, and its button (0109). */
+const INSERT_FOCUS = {
+  inserting: ['[data-report-part="insert-menu"] [role="menuitem"]'],
+  insert: ['[data-report-part="insert"]'],
+} as const
 
 /** The first word opened on the page (0108). */
 const WRITING_FOCUS: readonly string[] = ['[data-report-part="writing"] :is(input, textarea)']
@@ -253,7 +263,9 @@ export class ReportEditorRoot {
    */
   cancelPlacing(): void {
     const keyboard = this.state().drag?.via === 'keyboard'
-    const back = this.opener ?? (keyboard ? this.placedFrom() : null)
+    // An item of the insert menu went with the menu, closed as it was chosen (0109).
+    const opener = this.opener?.isConnected === true ? this.opener : null
+    const back = opener ?? (keyboard ? this.placedFrom() : null)
     this.opener = null
     // The chooser floats over the outline; a narrow screen goes back to the data the field was chosen from.
     const subject = this.state().drag?.subject
@@ -264,7 +276,7 @@ export class ReportEditorRoot {
   /**
    * Where a keyboard's chooser goes back to when this builder did not open
    * it -- the drag is the editor's and outlives a builder, so a Studio that
-   * switches frameworks draws it here: the palette entry or the field of the
+   * switches frameworks draws it here: Insert, or the field of the
    * data that is being placed, else the selected outline row, else the tree. Never nothing,
    * which would leave the keyboard on the page.
    */
@@ -275,9 +287,7 @@ export class ReportEditorRoot {
       subject === undefined || 'id' in subject
         ? null
         : root.querySelector<HTMLElement>(
-            'kind' in subject
-              ? `[data-report-part="palette-item"][data-kind="${subject.kind}"]`
-              : `[data-report-part="data-field"][data-field="${subject.dataset} ${subject.field}"]`,
+            'kind' in subject ? '[data-report-part="insert"]' : `[data-report-part="data-field"][data-field="${subject.dataset} ${subject.field}"]`,
           )
     return entry ?? root.querySelector<HTMLElement>(SELECTION_FOCUS.join(', '))
   }
@@ -392,15 +402,17 @@ export class ReportEditorRoot {
             : first(
                 focus.to === 'writing'
                   ? WRITING_FOCUS
-                  : focus.to === 'pane'
-                    ? PANE_FOCUS[focus.panel]
-                    : focus.to === 'translation'
-                      ? TRANSLATION_FOCUS
-                      : focus.to === 'change'
-                        ? CHANGE_FOCUS
-                        : focus.to === 'fix'
-                          ? FIX_FOCUS
-                          : SELECTION_FOCUS,
+                  : focus.to === 'inserting' || focus.to === 'insert'
+                    ? INSERT_FOCUS[focus.to]
+                    : focus.to === 'pane'
+                      ? PANE_FOCUS[focus.panel]
+                      : focus.to === 'translation'
+                        ? TRANSLATION_FOCUS
+                        : focus.to === 'change'
+                          ? CHANGE_FOCUS
+                          : focus.to === 'fix'
+                            ? FIX_FOCUS
+                            : SELECTION_FOCUS,
               )
     element?.focus()
     if (focus.to === 'written' && element !== document.activeElement) root.querySelector<HTMLElement>('[data-report-part="canvas"]')?.focus()

@@ -16,7 +16,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { createReportEditor, scenarioReport } from '@formancy/report-builder-core'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
 import { richSession, sessionOver } from './test-support'
-import { click } from './test-user'
+import { click, inserting } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -83,7 +83,7 @@ describe('the design view', () => {
     sheet.getBoundingClientRect = () => ({ left: 10, top: 10, right: 810, bottom: 1110, width: 800, height: 1100, x: 10, y: 10, toJSON: () => ({}) })
     Object.defineProperty(sheet, 'clientLeft', { value: 1 })
     Object.defineProperty(sheet, 'clientTop', { value: 1 })
-    screen.getByRole('button', { name: 'Text' }).dispatchEvent(dragEvent('dragstart'))
+    inserting('Text').dispatchEvent(dragEvent('dragstart'))
     await settle()
     const place = (label: string) =>
       editor.state().dropTargets.find((candidate) => candidate.label === label) as NonNullable<ReturnType<typeof editor.state>['dropTargets'][number]>
@@ -154,9 +154,11 @@ describe('the design view', () => {
   // place nearest it is the state's (`targetNear`), never this builder's.
   test('puts a palette kind dropped on the sheet at the place nearest the pointer', async () => {
     const { editor, settle } = await mountScenarioBuilder()
-    const text = screen.getByRole('button', { name: 'Text' })
+    const text = inserting('Text')
     text.dispatchEvent(dragEvent('dragstart'))
     await settle()
+    // The menu it is dragged out of stays, out of the pointer's way: a browser ends a drag whose source is gone.
+    expect(screen.getByRole('menu').getAttribute('data-dragging')).toBe('true')
     const target = editor.state().dropTargets.find((candidate) => candidate.label === 'Body, after Spacer')
     if (target === undefined) throw new Error('no place after the spacer')
     const at = { clientX: target.px.x + 4, clientY: target.px.y + target.px.height / 2 }
@@ -203,7 +205,7 @@ describe('the design view', () => {
   test('changes nothing when a drag ends anywhere but the sheet', async () => {
     const { editor, settle } = await mountScenarioBuilder()
     const before = editor.state().revision
-    const spacer = screen.getByRole('button', { name: 'Spacer' })
+    const spacer = inserting('Spacer')
     // One a script made, with no DataTransfer, drags all the same.
     spacer.dispatchEvent(dragEvent('dragstart', undefined, null))
     await settle()
@@ -212,6 +214,7 @@ describe('the design view', () => {
     await settle()
     expect(editor.state().drag).toBeNull()
     expect(editor.state().revision).toBe(before)
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   // A file dragged in from the desktop, or text from another page, is
@@ -234,7 +237,7 @@ describe('the design view', () => {
   // opened over places it could not go.
   test('picks up nothing, and opens no chooser, for a kind the report cannot hold yet', async () => {
     const { editor, settle } = await mountScenarioBuilder()
-    const image = screen.getByRole('button', { name: 'Image' })
+    const image = inserting('Image')
     const why = editor.state().palette.find((entry) => entry.kind === 'image')?.unavailable ?? ''
     expect(why).not.toBe('')
     expect(computeAccessibleDescription(image)).toBe(why)

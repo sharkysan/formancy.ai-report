@@ -69,7 +69,8 @@ export function dragActions(editing: DragEditing, t: EditorText) {
       if (entry === undefined || entry.component === null) return refuse('unavailable', entry?.unavailable ?? t('status.notFound', { name: subject.kind }))
     }
     const name = subjectName(now, subject, t)
-    setLocal({ drag: { subject, via, over: null }, ...announce(t('status.choosePlace', { name })) })
+    // The place chooser stands where the insert menu does. A pointer's drag keeps the menu, out of its way: a browser ends a drag whose source is gone.
+    setLocal({ drag: { subject, via, over: null }, ...(via === 'keyboard' ? { inserting: false } : {}), ...announce(t('status.choosePlace', { name })) })
     return DONE
   }
 
@@ -86,9 +87,11 @@ export function dragActions(editing: DragEditing, t: EditorText) {
     if (drag === null) return refuse('not-dragging', t('status.notMoved'))
     const target = drag.over === null ? undefined : targets()[drag.over]
     if (target === undefined) {
-      setLocal({ drag: null })
+      setLocal({ drag: null, inserting: false })
       return refuse('no-target', t('status.notMoved'))
     }
+    // What was dragged out of the insert menu is where it goes: the menu has done its work (0109).
+    setLocal({ inserting: false })
     if ('field' in drag.subject) return putField(drag.subject, target.location)
     // Only a field read once per row is offered a place among a table's columns.
     if (isColumnPlace(target.location)) return refuse('no-target', t('status.notMoved'))
@@ -112,7 +115,7 @@ export function dragActions(editing: DragEditing, t: EditorText) {
 
   function cancelDrag(): EditorOutcome {
     if (editing.local().drag === null) return refuse('not-dragging', t('status.notMoved'))
-    setLocal({ drag: null, ...announce(t('status.notMoved')) })
+    setLocal({ drag: null, inserting: false, ...announce(t('status.notMoved')) })
     return DONE
   }
 
