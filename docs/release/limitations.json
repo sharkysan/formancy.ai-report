@@ -4782,7 +4782,7 @@
       ]
     },
     "0105": {
-      "reviewed": "sha256:3fe58550e2bc3cd64856ae7c30c1866b6b47630401e66e173fdd00d6fe1b1453",
+      "reviewed": "sha256:2bdfe7ef9f481f1da7ff8d2a5b4c82b6802f3b0a190df9d2497e008be5364f2b",
       "none": "How this repository learns of its dependencies' advisories and updates: a published package changes only by what is merged, as before."
     },
     "0106": {
@@ -4844,6 +4844,10 @@
           "heldBy": "packages/report-builder-core/src/outline.test.ts"
         }
       ]
+    },
+    "0111": {
+      "reviewed": "sha256:7c7d598067baa4a359fabb8ca69099f4191e9e5e887f7c7da995d5f4ab90cca8",
+      "none": "How many of the bot's pull requests stand open at once in this repository: nothing a published package holds."
     }
   }
 }

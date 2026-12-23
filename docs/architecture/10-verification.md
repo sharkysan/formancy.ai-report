@@ -1133,8 +1133,9 @@ that describe the repository rather than a package. Among them:
 What Dependabot is asked to open pull requests for, and that one of them can
 be green here, is held by `scripts/dependabot.test.mjs`
 ([0105](../decisions/0105-dependabot-opens-the-pull-request-for-a-dependencys-advisory-and-merges-nothing.md)): the bot exempt from the CLA by its own address
-alone, no security fix ignored, and nothing a published package pins exactly
-in with the weekly updates.
+alone, no security fix ignored, nothing a published package pins exactly
+in with the weekly updates, and at most three open at a time for each
+ecosystem ([0111](../decisions/0111-dependabot-is-asked-for-at-most-three-open-pull-requests-an-ecosystem.md)).
 
 ## 10.4 The release gates
 
