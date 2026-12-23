@@ -4834,6 +4834,16 @@
           "heldBy": "packages/report-builder-core/src/insert-menu.test.ts"
         }
       ]
+    },
+    "0110": {
+      "reviewed": "sha256:f577e09c8f394fa3fb3d6fb6cd8703c7509ab4d7c266b79f9ff79f87c199d240",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "An outline row is one line, cut where the pane ends; the whole of its words is its title, which a pointer resting on it reads. A keyboard or a touch screen reads them in the properties, once the row is selected.",
+          "heldBy": "packages/report-builder-core/src/outline.test.ts"
+        }
+      ]
     }
   }
 }

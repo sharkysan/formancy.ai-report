@@ -13,6 +13,7 @@
  * it is to insert that image.
  */
 import type { ComponentKind } from '@formancy/report-spec'
+import { ADD_IMAGE_ICON } from './kind-icons.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { InsertGroup, InsertMenu, PaletteEntry } from './model.js'
@@ -46,6 +47,7 @@ export function insertMenu(palette: readonly PaletteEntry[], open: boolean, stor
   return {
     label: t('pane.palette'),
     open,
+    addIcon: ADD_IMAGE_ICON,
     groups: GROUPS.map((key) => ({
       key,
       label: t(`insert.${key}`),

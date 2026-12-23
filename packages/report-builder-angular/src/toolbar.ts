@@ -15,12 +15,14 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal } from '@angular/core'
 import { toolGroups } from '@formancy/report-builder-core'
 import type { Tool } from '@formancy/report-builder-core'
+import { ReportIcon } from './icon'
 import { injectOnePane } from './one-pane'
 import { ReportEditorRoot } from './root'
 
 @Component({
   selector: 'div[reportToolbar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportIcon],
   host: {
     role: 'toolbar',
     'data-report-part': 'toolbar',
@@ -41,18 +43,7 @@ import { ReportEditorRoot } from './root'
             [tabIndex]="tool.key === stop() ? 0 : -1"
             (focus)="stop.set(tool.key)"
             (click)="use(tool, $event)"
-          >@if (tool.icon === null) {{{ tool.label }}@if (tool.count; as count) {<span aria-hidden="true" data-report-part="badge" [attr.data-severity]="count.severity">{{ count.text }}</span>}} @else {<svg
-              aria-hidden="true"
-              data-report-part="tool-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            ><path [attr.d]="tool.icon" /></svg>}</button>
+          >@if (tool.icon === null) {{{ tool.label }}@if (tool.count; as count) {<span aria-hidden="true" data-report-part="badge" [attr.data-severity]="count.severity">{{ count.text }}</span>}} @else {<svg [reportIcon]="tool.icon"></svg>}</button>
           @if (first && group.readout !== null) {
             <!-- Between the zoom's two steps. The live region already says "Zoom 125%."; the readout does not say it twice. -->
             <output data-report-part="zoom" aria-live="off" [attr.aria-label]="t()('zoom.label')">{{ group.readout }}</output>

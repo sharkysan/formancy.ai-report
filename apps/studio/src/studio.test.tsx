@@ -52,6 +52,8 @@ const accountOf = vi.hoisted(
 const seen = vi.hoisted(() => ({
   /** Every preview the pane asked for, in order. */
   requests: [] as { readonly id: string; readonly mode: string; readonly title: string; readonly account: string | undefined }[],
+  /** What the next previews fail with, as a chunk that did not load does, or nothing. */
+  fails: null as Error | null,
   /** How each preview ended -- printed, refused with the runtime's codes, or not drawn with the renderer's -- and the assets its report declared. */
   outcomes: [] as { readonly assets: readonly string[]; readonly kind: string }[],
   /** The language each preview was asked to print in (0063), and how it ended, as `outcomes` says. */
@@ -66,6 +68,7 @@ vi.mock('./preview/pipeline.js', async (importOriginal) => {
     ...pipeline,
     preview: async (request: PreviewRequest, signal: AbortSignal, options?: { readonly maxPages?: number }): Promise<PreviewOutcome> => {
       seen.requests.push({ id: request.starter.id, mode: request.mode, title: request.report.title, account: accountOf(request.report) })
+      if (seen.fails !== null) throw seen.fails
       const outcome = await pipeline.preview(request, signal, options)
       const kind =
         outcome.kind === 'printed'
@@ -145,6 +148,7 @@ afterEach(() => {
   cleanup()
   workspace?.dispose()
   seen.requests.length = 0
+  seen.fails = null
   seen.outcomes.length = 0
   seen.languages.length = 0
   decided.clear()
@@ -330,7 +334,7 @@ describe('the Studio', () => {
       seen.outcomes.filter(({ kind }) => kind !== 'printed' && kind !== 'not drawn: cancelled').map(({ assets, kind }) => `${kind} (${assets.join()})`)
     const { user } = mount()
     await user.selectOptions(picker(), 'blank')
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await show(user, 'Angular')
     await user.click(within(editor()).getByRole('button', { name: t('pane.palette') }))
     const add = within(editor()).getByRole('menuitem', { name: t('images.add') })
@@ -379,7 +383,7 @@ describe('the Studio', () => {
   test('edits the invoice’s QR-bill in Angular, undoes in React and redoes in Angular, the bill selected throughout', async () => {
     const { workspace: opened, user } = mount()
     await user.selectOptions(picker(), 'invoice')
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const { session } = opened.open('invoice')
     const original = accountOf(session.document())
     const typed = 'CH58 3000 0000 0000 0000 0'
@@ -425,13 +429,13 @@ describe('the Studio', () => {
   test('previews the language the builder shows, across the framework switch', async () => {
     const { workspace: opened, user } = mount()
     await user.selectOptions(picker(), 'Quotation')
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const { session } = opened.open('quotation')
     act(() => {
       session.apply((report) => ({ ok: true, report: frenchBut(report, 'Offerte') }), { label: 'Write the quotation in French' })
     })
     await user.selectOptions(language(), 'fr-CH')
-    await screen.findByText(/^Preview: refused by the runtime/, undefined, { timeout: 5000 })
+    await screen.findByText(/^Preview: not printed/, undefined, { timeout: 5000 })
     expect(seen.languages.at(-1)).toMatchObject({ locale: 'fr-CH', kind: expect.stringMatching(/word-missing/) as string })
 
     await show(user, 'Angular')
@@ -441,7 +445,7 @@ describe('the Studio', () => {
     await user.type(title(), 'Offre')
     await user.tab()
     await waitFor(() => expect(seen.languages.at(-1)).toMatchObject({ locale: 'fr-CH', kind: 'printed' }), { timeout: 5000 })
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
 
     await user.selectOptions(language(), 'de-CH')
     await waitFor(() => expect(seen.languages.at(-1)).toMatchObject({ locale: 'de-CH', kind: 'printed' }), { timeout: 5000 })
@@ -459,7 +463,7 @@ describe('the Studio', () => {
   test('carries a model’s turn asked in React through Angular: the request copied, the answer pasted, reviewed, applied and printed', async () => {
     const { workspace: opened, user } = mount()
     await user.selectOptions(picker(), 'Quotation')
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const { session } = opened.open('quotation')
     const own = session.document().title
     act(() => {
@@ -537,7 +541,7 @@ describe('the Studio', () => {
     expect(diagnosed).toEqual(['warning example-payment-part'])
     const problems = within(within(editor()).getByRole('list', { name: 'Problems' })).getAllByRole('listitem')
     expect(problems.map((problem) => problem.textContent)).toEqual([expect.stringContaining(diagnose(invoice.report)[0]?.message ?? '(none)')])
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(seen.requests.map(({ id }) => id)).toEqual(seen.requests.map(() => 'invoice'))
     expect(seen.requests.at(-1)).toMatchObject({ id: 'invoice', mode: 'preview', title: invoice.report.title })
   })
@@ -588,12 +592,30 @@ describe('the Studio', () => {
   // which was printed.
   test('renders final when asked, and says so', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
-    await screen.findByText('Final render: printed.')
+    await screen.findByText('Final render: up to date.')
     expect(seen.requests.at(-1)?.mode).toBe('final')
+    // What the switch does, said where it stands and not only in the documents (0110).
+    const says = 'A final render refuses data that lacks anything; a preview prints it and says what it lacks.'
+    expect(screen.getByRole('checkbox', { name: 'Final', description: says })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Download PDF' }).getAttribute('download')).toBe('invoice.pdf')
     expect(await violations()).toEqual([])
+  })
+
+  // A render that fails, a chunk that did not load, leaves the pages of the
+  // report before the edit on the paper: a status that went on calling them
+  // up to date would have the person send them (0110).
+  test('calls the pages of a report whose latest render failed not up to date', async () => {
+    const { user } = mount()
+    await screen.findByText('Preview: up to date.')
+    seen.fails = new Error('the chunk did not load')
+    const title = within(editor()).getByRole('textbox', { name: 'Title' })
+    await user.type(title, ' 2')
+    await user.tab()
+    await screen.findByText('Preview: rendering the latest edit…')
+    await screen.findByText('Preview: not up to date.')
+    expect(screen.getByRole('alert').textContent).toContain('The preview failed: the chunk did not load')
   })
 
   // What printing found is named for the render it was found by: a final
@@ -602,15 +624,15 @@ describe('the Studio', () => {
   test('names what printing found by the mode that found it', async () => {
     const { user } = mount()
     await user.selectOptions(picker(), 'Grouped equipment')
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await user.click(within(editor()).getByRole('treeitem', { name: 'Book value' }))
     const condition = within(editor()).getByRole('textbox', { name: 'Show only when' })
     await user.type(condition, 'row.value > 1000')
     await user.tab()
-    await screen.findByText('Preview: refused by the runtime, 1 problem.')
+    await screen.findByText('Preview: not printed, 1 problem.')
     expect(screen.getByRole('list', { name: 'Why the preview was not printed' })).toBeTruthy()
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
-    await screen.findByText('Final render: refused by the runtime, 1 problem.')
+    await screen.findByText('Final render: not printed, 1 problem.')
     expect(screen.getByRole('list', { name: 'Why the final render was not printed' })).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'Why the preview was not printed' })).toBeNull()
   })
@@ -624,7 +646,7 @@ describe('the Studio', () => {
   test('makes what a render lacks one tab stop, so a keyboard scrolls it', async () => {
     const { user } = mount()
     await user.selectOptions(picker(), 'E-invoice (Factur-X)')
-    await screen.findByText('Preview: printed, with 1 warning.')
+    await screen.findByText('Preview: up to date, with 1 warning.')
     const lacks = screen.getByRole('list', { name: 'What the preview lacks' })
     expect(within(lacks).queryAllByRole('button')).toEqual([])
     act(() => screen.getByRole('checkbox', { name: 'Final' }).focus())
@@ -640,7 +662,7 @@ describe('the Studio', () => {
   // no id: the toggle names the Preview inside it.
   test('hides the Preview from the bar, and shows it again printing the latest edit', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const bar = toggle(true)
     const controlled = document.getElementById(bar.getAttribute('aria-controls') ?? '')
     expect(controlled).not.toBeNull()
@@ -656,7 +678,7 @@ describe('the Studio', () => {
     expect(seen.requests.length).toBe(asked)
     expect(await violations()).toEqual([])
     await user.click(bar)
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(seen.requests.at(-1)?.title).toBe('Hidden while edited')
     expect(toggle(true)).toBe(bar)
   })
@@ -670,7 +692,7 @@ describe('the Studio', () => {
     test(`stands the Preview in the design view’s place in ${framework}, and prints what is edited beside it`, async () => {
       const { user } = mount()
       if (framework === 'Angular') await show(user, 'Angular')
-      await screen.findByText('Preview: printed.')
+      await screen.findByText('Preview: up to date.')
       const preview = within(editor()).getByRole('region', { name: 'Preview' })
       expect(await within(preview).findByRole('link', { name: 'Download PDF' })).toBeTruthy()
       expect(designView()).toBeNull()
@@ -680,7 +702,7 @@ describe('the Studio', () => {
       await user.type(title(), 'Watched')
       await user.tab()
       await waitFor(() => expect(seen.requests.at(-1)?.title).toBe('Watched'))
-      await within(preview).findByText('Preview: printed.')
+      await within(preview).findByText('Preview: up to date.')
       expect(within(editor()).getByRole('region', { name: 'Preview' })).toBe(preview)
       expect(await violations()).toEqual([])
     })
@@ -693,7 +715,7 @@ describe('the Studio', () => {
   // says how to get the design view back.
   test('gives the design view its place back from the toolbar, and the PDF again from the bar', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await user.click(paneButton('Design view'))
     expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
     await waitFor(() => expect(document.activeElement).toBe(designView()))
@@ -709,7 +731,7 @@ describe('the Studio', () => {
     expect(document.activeElement).toBe(bar)
     expect(designView()).toBeNull()
     expect(within(editor()).getByText(t('status.hostViewShown', { view: 'Preview', pane: t('pane.canvas') }))).toBeTruthy()
-    await within(editor()).findByText('Preview: printed.')
+    await within(editor()).findByText('Preview: up to date.')
     expect(seen.requests.at(-1)?.title).toBe('Away')
   })
 
@@ -721,7 +743,7 @@ describe('the Studio', () => {
   test('stands the Preview beside the builder past 2052 pixels, and moves it as the window crosses', async () => {
     setWidth(2053)
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const beside = screen.getByRole('region', { name: 'Preview' })
     expect(editor().contains(beside)).toBe(false)
     expect(designView()).not.toBeNull()
@@ -732,15 +754,15 @@ describe('the Studio', () => {
     expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
     expect(designView()).not.toBeNull()
     await user.click(toggle(false))
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(editor().contains(screen.getByRole('region', { name: 'Preview' }))).toBe(false)
     act(() => setWidth(2052))
-    await within(editor()).findByText('Preview: printed.')
+    await within(editor()).findByText('Preview: up to date.')
     expect(editor().contains(screen.getByRole('region', { name: 'Preview' }))).toBe(true)
     expect(designView()).toBeNull()
     expect(toggle(true)).toBeTruthy()
     act(() => setWidth(2053))
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(editor().contains(screen.getByRole('region', { name: 'Preview' }))).toBe(false)
     expect(designView()).not.toBeNull()
   })
@@ -755,17 +777,17 @@ describe('the Studio', () => {
     setWidth(2052)
     const { user } = mount()
     await show(user, 'Angular')
-    await within(editor()).findByText('Preview: printed.')
+    await within(editor()).findByText('Preview: up to date.')
     act(() => setWidth(2053))
     expect(document.querySelectorAll('#studio-preview')).toHaveLength(1)
     await waitFor(() => expect(within(editor()).queryByRole('region', { name: 'Preview' })).toBeNull())
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const fit = within(screen.getByRole('region', { name: 'Preview' })).getByRole('button', { name: 'Fit width' })
     fit.focus()
     act(() => setWidth(2052))
     expect(document.querySelectorAll('#studio-preview').length).toBeLessThanOrEqual(1)
     await waitFor(() => expect(document.activeElement).toBe(within(editor()).getByRole('region', { name: 'Preview' })))
-    await within(editor()).findByText('Preview: printed.')
+    await within(editor()).findByText('Preview: up to date.')
   })
 
   // Whether the Preview is shown is the editor's, as its hidden panes are
@@ -773,12 +795,12 @@ describe('the Studio', () => {
   // shows its PDF whatever the starter before had.
   test('keeps whether each starter’s Preview is shown', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await user.click(toggle(true))
     await user.selectOptions(picker(), 'Quotation')
     await waitFor(() => expect(title().value).toBe('Offerte'))
     expect(toggle(true)).toBeTruthy()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     await user.selectOptions(picker(), 'Invoice')
     expect(toggle(false)).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
@@ -794,7 +816,7 @@ describe('the Studio', () => {
     try {
       setWidth(390)
       const { user } = mount()
-      await screen.findByText('Preview: printed.')
+      await screen.findByText('Preview: up to date.')
       const bar = toggle(true)
       const preview = (): HTMLElement | null => document.getElementById(bar.getAttribute('aria-controls') ?? '')
       expect(preview()?.checkVisibility()).toBe(true)
@@ -822,7 +844,7 @@ describe('the Studio', () => {
   // model fails here.
   test('writes an example change into the change’s box from the bar, in React and in Angular, the keyboard on the box and nothing asked', async () => {
     const { workspace: opened, user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const { editor: model } = opened.open('invoice')
     const [first, second] = changeExamples('invoice')
     if (first === undefined || second === undefined) throw new Error('the invoice offers fewer than two example changes')
@@ -864,7 +886,7 @@ describe('the Studio', () => {
     try {
       setWidth(390)
       const { user } = mount()
-      await screen.findByText('Preview: printed.')
+      await screen.findByText('Preview: up to date.')
       const [example] = changeExamples('invoice')
       if (example === undefined) throw new Error('the invoice offers no example change')
       expect(describing().checkVisibility()).toBe(false)
@@ -893,7 +915,7 @@ describe('the Studio', () => {
   // in the bar. axe over the page with it open.
   test('opens the example changes from one button, and closes them on Escape, a press elsewhere or the keyboard arriving elsewhere', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(examplesOpen()).toBe(false)
     const list = await examples(user)
     expect(examplesOpen()).toBe(true)
@@ -935,7 +957,7 @@ describe('the Studio', () => {
   // it: the press, the toggle's focus cleared, then the click.
   test('writes an example pressed where the press clears the keyboard from the toggle before the click', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const [example] = changeExamples('invoice')
     if (example === undefined) throw new Error('the invoice offers no example change')
     act(() => examplesButton().focus())
@@ -956,7 +978,7 @@ describe('the Studio', () => {
   // wherever the box is never reached.
   test('closes the example changes as one is pressed, before the keyboard moves', async () => {
     const { user } = mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     const [example] = changeExamples('invoice')
     if (example === undefined) throw new Error('the invoice offers no example change')
     fireEvent.click(within(await examples(user)).getByRole('button', { name: example }))
@@ -972,7 +994,7 @@ describe('the Studio', () => {
   test('offers no example changes for a starter decided to have none', async () => {
     decided.set('invoice', [])
     mount()
-    await screen.findByText('Preview: printed.')
+    await screen.findByText('Preview: up to date.')
     expect(screen.queryByRole('button', { name: 'Example changes' })).toBeNull()
     expect(screen.queryByText('Example changes')).toBeNull()
   })

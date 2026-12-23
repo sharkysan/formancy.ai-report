@@ -74,7 +74,7 @@ async function invoice(): Promise<{ readonly opened: Opened; readonly page: HTML
   workspace = createWorkspace(listed, { images: kept.store })
   const opened = workspace.open('invoice')
   render(<PreviewPane id="preview" place="beside" opened={opened} images={kept.resolve} select={() => undefined} />)
-  await screen.findByText('Preview: printed.')
+  await screen.findByText('Preview: up to date.')
   const page = await screen.findByRole('group', { name: 'Page 1 of 1' })
   return { opened, page, scale: Number(page.style.getPropertyValue('--total-scale-factor')) }
 }

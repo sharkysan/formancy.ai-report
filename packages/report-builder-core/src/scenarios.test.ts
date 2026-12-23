@@ -695,6 +695,8 @@ class Driver {
     // A problem's Fix, by the problem's sentence, as its entry's own button is (0097).
     const fixing = query.role === 'button' ? fixesOf(this.state).find((entry) => entry.fix?.label === query.name) : undefined
     if (fixing !== undefined) return fixing.message
+    // An outline row, by its kind where its label does not name it (0110).
+    if (query.role === 'treeitem') return nodes(this.state).find((node) => node.label === query.name)?.kindLabel ?? ''
     if (query.role !== 'img') {
       const { error, note } = this.field(query)
       return [error, note].filter((said) => said !== undefined).join(' ')

@@ -19,8 +19,8 @@ export const REPORT_PARTS = [
   'toolbar',
   /** One of the toolbar's groups, named, which one its `data-tools` (0103). */
   'tool-group',
-  /** A tool's icon, an `<svg>` outside the accessibility tree. */
-  'tool-icon',
+  /** An icon, an `<svg>` outside the accessibility tree: a tool's (0103), or a kind's in the insert menu and before an outline row's words (0110). */
+  'icon',
   /** The zoom readout, an `<output>` named "Zoom". */
   'zoom',
   /** Insert, and the menu it opens (0109): the button, the menu while it is open, and each of its groups with its name. */
@@ -34,6 +34,10 @@ export const REPORT_PARTS = [
   /** One region's group in the outline's tree. */
   'outline-region',
   'outline-item',
+  /** A row's label, on one line and cut where the pane ends, its `title` the whole of it (0110). */
+  'outline-label',
+  /** The sentence in a region that holds nothing (0110). */
+  'region-empty',
   /** The sentence beside an outline with no row, which describes the empty tree. */
   'outline-empty',
   /** The data the report reads (0106): its fields, by the dataset that gives them. */

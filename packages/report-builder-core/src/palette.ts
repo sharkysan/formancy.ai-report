@@ -26,6 +26,7 @@ import type {
   TextComponent,
 } from '@formancy/report-spec'
 import { freshSeries } from './chart-lists.js'
+import { KIND_ICONS } from './kind-icons.js'
 import { kindLabel } from './labels.js'
 import type { PaletteEntry } from './model.js'
 import { markCaption } from './signing-place-fields.js'
@@ -261,7 +262,7 @@ export function paletteEntries(report: ReportDefinition, t: EditorText, stored =
     const component = defaultComponent(report, kind, stored)
     const label = kindLabel(kind, t)
     return typeof component === 'string'
-      ? { kind, label, component: null, unavailable: t(component, { add: t('images.add'), count: MAX_SIGNING_PLACES }) }
-      : { kind, label, component }
+      ? { kind, icon: KIND_ICONS[kind], label, component: null, unavailable: t(component, { add: t('images.add'), count: MAX_SIGNING_PLACES }) }
+      : { kind, icon: KIND_ICONS[kind], label, component }
   })
 }

@@ -876,6 +876,10 @@ fields through the one `property-edits.ts`
 What a person inserts stands in a menu behind Insert, in the outline
 pane's header: `insert-menu.ts` puts every kind in one of four groups
 ([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).
+`kind-icons.ts` draws each kind one icon, before its item there and before
+its rows in the outline, a row one line, its kind said where its label does
+not name it and its words whole in its title
+([0110](docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
 `formancy-report-mcp`, an agent's client launches over stdio:

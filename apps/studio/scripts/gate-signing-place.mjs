@@ -66,7 +66,7 @@ import {
 const PAGES = 99
 
 /** What the Preview says once a final render has printed. */
-const FINAL = /^Final render: printed(, with \d+ warnings?)?\.$/
+const FINAL = /^Final render: up to date(, with \d+ warnings?)?\.$/
 
 /** The flat handover's date place by its row's name, its caption as the starter has it and as the gate types it. */
 const CAPTION = 'Datum der Übergabe'

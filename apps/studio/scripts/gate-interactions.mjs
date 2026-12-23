@@ -146,6 +146,9 @@ export async function interactions(gate, page, framework) {
   // is said, and nothing dragged.
   const outline = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
   const rows = await outline.getByRole('treeitem').count()
+  // One line a row, whatever it prints and however narrow the pane: a row of two lines among rows of one reads as two rows (0110).
+  const heights = await outline.getByRole('treeitem').evaluateAll((items) => [...new Set(items.map((item) => Math.round(item.getBoundingClientRect().height)))])
+  check(`${framework}: every row of the outline is one line high`, heights.length === 1 ? null : `rows of ${heights.join(' and ')} px`)
   const entry = await insertItem(editor, 'Spacer')
   const dragged = await drag(page, entry, outline.getByRole('treeitem').first(), { x: 24, y: 4 })
   const dropped = outline.getByRole('treeitem', { name: 'Spacer (spacer)', exact: true, selected: true })
@@ -200,7 +203,7 @@ export async function interactions(gate, page, framework) {
   await previewInView(page)
   const final = previewOf(page).getByRole('checkbox', { name: 'Final', exact: true })
   await final.check()
-  const finalPrinted = await settled(page, /^Final render: printed(, with \d+ warnings?)?\.$/).then(
+  const finalPrinted = await settled(page, /^Final render: up to date(, with \d+ warnings?)?\.$/).then(
     () => null,
     (error) => error.message,
   )

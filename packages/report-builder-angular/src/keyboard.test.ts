@@ -7,6 +7,7 @@
 import { TestBed } from '@angular/core/testing'
 import { createReportEditor, scenarioReport } from '@formancy/report-builder-core'
 import { fireEvent, screen, within } from '@testing-library/angular'
+import { computeAccessibleName } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
 import { sessionOver } from './test-support'
@@ -191,7 +192,7 @@ describe('the outline', () => {
   test('is one tab stop, on the selected row, with nesting said by aria-level', async () => {
     const { settle } = await mountScenarioBuilder()
     const rows = screen.getAllByRole('treeitem')
-    expect(rows.filter((row) => row.tabIndex === 0).map((row) => row.textContent)).toEqual(['Findings'])
+    expect(rows.filter((row) => row.tabIndex === 0).map((row) => computeAccessibleName(row))).toEqual(['Findings'])
     expect(screen.getByRole('treeitem', { name: 'Note' }).getAttribute('aria-level')).toBe('2')
     click(screen.getByRole('treeitem', { name: 'Note' }))
     await settle()
@@ -284,7 +285,7 @@ describe('the outline', () => {
     expect(
       within(body)
         .getAllByRole('treeitem')
-        .map((row) => row.textContent),
+        .map((row) => computeAccessibleName(row)),
     ).toEqual(['Findings', 'Introduction', 'Section', 'Note', 'Spacer'])
     expect(within(screen.getByRole('group', { name: 'Summary' })).queryAllByRole('treeitem')).toEqual([])
   })

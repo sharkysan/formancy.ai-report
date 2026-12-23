@@ -58,7 +58,7 @@ const ADDRESS = 'rechnung@zur-linde.example'
 const RATE = '16'
 
 /** The final PDF's status. */
-const FINAL = /^Final render: printed(, with \d+ warnings?)?\.$/
+const FINAL = /^Final render: up to date(, with \d+ warnings?)?\.$/
 
 /** Text with every space a formatter may write -- a no-break one, a narrow one -- as one space: what the page's and the gate's amounts are compared as. */
 const spaced = (text) => text.replaceAll(/[\u00a0\u202f\s]+/g, ' ')

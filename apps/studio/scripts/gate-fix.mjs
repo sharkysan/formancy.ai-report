@@ -100,8 +100,8 @@ const conditioned = (cel) => ({ command: 'updateComponent', args: [TITLE?.id, 't
 const ENLARGED = { command: 'putStyle', args: [TITLE?.style, { size: 22, bold: true }] }
 
 /** What the Preview says of a render the runtime refused, and of the report a review's accepted rows leave, printed. */
-const REFUSED = /^Preview: refused by the runtime, \d+ problems?\.$/
-const SAYS_CHANGED = /^Preview with the accepted changes, not applied: printed(, with \d+ warnings?)?\.$/
+const REFUSED = /^Preview: not printed, \d+ problems?\.$/
+const SAYS_CHANGED = /^Preview with the accepted changes, not applied: up to date(, with \d+ warnings?)?\.$/
 /** The Preview's two reports while a review is held, by their options' names. */
 const CHANGED = 'With the accepted changes'
 const AS_IT_IS = 'As it is'

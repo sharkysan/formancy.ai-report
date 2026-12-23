@@ -11,15 +11,17 @@
 import type { DiagnosticSeverity } from '@formancy/report-core'
 import { heldRegions, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
-import { columnKey, partLabel, regionLabel } from './labels.js'
+import { KIND_ICONS } from './kind-icons.js'
+import { columnKey, partLabel, regionLabel, unnamedKind } from './labels.js'
 import type { OutlineNode, OutlinePart, OutlineRegion, Selection } from './model.js'
 import { REPORT_LEVEL_PARTS } from './model.js'
 import { selected } from './selection.js'
 import type { EditorText } from './text.js'
 
-/** What the outline needs besides the report: the labels, what is selected, the diagnostics about each key, and what is wider than its place. */
+/** What the outline needs besides the report: the labels and the titles, what is selected, the diagnostics about each key, and what is wider than its place. */
 export interface OutlineInputs {
   readonly labels: ReadonlyMap<string, string>
+  readonly titles: ReadonlyMap<string, string>
   readonly selection: Selection | null
   readonly problems: ReadonlyMap<string, number>
   readonly severities: ReadonlyMap<string, DiagnosticSeverity>
@@ -46,11 +48,15 @@ export function buildOutline(report: ReportDefinition, inputs: OutlineInputs, t:
   const chosen = inputs.selection === null ? undefined : selectionKey(inputs.selection)
   const row = (key: string, id: string, kind: OutlineNode['kind'], depth: number): Building => {
     const severity = inputs.severities.get(key)
+    const label = inputs.labels.get(key) ?? key
     return {
       key,
       id,
       kind,
-      label: inputs.labels.get(key) ?? key,
+      icon: KIND_ICONS[kind],
+      label,
+      kindLabel: unnamedKind(kind, label, t),
+      title: inputs.titles.get(key) ?? label,
       depth,
       selected: key === chosen,
       problems: inputs.problems.get(key) ?? 0,
@@ -88,7 +94,15 @@ export function outlineParts(report: ReportDefinition, inputs: OutlineInputs, t:
     const key = selectionKey({ part })
     const severity = inputs.severities.get(key)
     const chosen = inputs.selection !== null && selectionKey(inputs.selection) === key
-    return { part, key, label: partLabel(part, t), selected: chosen, problems: inputs.problems.get(key) ?? 0, ...(severity === undefined ? {} : { severity }) }
+    return {
+      part,
+      key,
+      icon: KIND_ICONS[part],
+      label: partLabel(part, t),
+      selected: chosen,
+      problems: inputs.problems.get(key) ?? 0,
+      ...(severity === undefined ? {} : { severity }),
+    }
   })
 }
 

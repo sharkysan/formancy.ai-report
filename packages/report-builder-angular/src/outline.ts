@@ -23,6 +23,7 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core'
 import { targetBeside } from '@formancy/report-builder-core'
 import type { OutlineNode, OutlinePart } from '@formancy/report-builder-core'
+import { ReportIcon } from './icon'
 import { ReportEditorRoot } from './root'
 
 /** A node with its place among its siblings. */
@@ -44,6 +45,7 @@ function rows(nodes: readonly OutlineNode[], into: Row[] = []): Row[] {
 @Component({
   selector: 'div[reportOutline]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportIcon],
   host: {
     role: 'tree',
     'data-report-part': 'outline',
@@ -79,7 +81,7 @@ function rows(nodes: readonly OutlineNode[], into: Row[] = []): Row[] {
             (click)="select(row.node)"
             (dragstart)="drag(row.node, $event)"
             (dragend)="root.dragEnded()"
-          >{{ row.node.label }}@if (row.node.problems > 0) {
+          ><svg [reportIcon]="row.node.icon"></svg><span data-report-part="outline-label" [title]="row.node.title">{{ row.node.label }}</span>@if (row.node.kindLabel !== null) {<span [id]="kind(row.node)" hidden>{{ row.node.kindLabel }}</span>}@if (row.node.problems > 0) {
               <!-- The count is drawn, and said as the row's description: inside
                    the name it would make "Introduction" read "Introduction 1". -->
               <span data-report-part="badge" [attr.data-severity]="row.node.severity ?? null" aria-hidden="true">{{ row.node.problems }}</span>
@@ -90,7 +92,7 @@ function rows(nodes: readonly OutlineNode[], into: Row[] = []): Row[] {
               <span [id]="overflow(row.node)" hidden>{{ t()('canvas.overflow') }}</span>
             }</div>
         } @empty {
-          <span>{{ t()('outline.empty') }}</span>
+          <span data-report-part="region-empty">{{ t()('outline.empty') }}</span>
         }
       </div>
     }
@@ -106,7 +108,7 @@ function rows(nodes: readonly OutlineNode[], into: Row[] = []): Row[] {
         [tabIndex]="part.key === stop() ? 0 : -1"
         (focus)="focusedPart(part)"
         (click)="selectPart(part)"
-      >{{ part.label }}@if (part.problems > 0) {
+      ><svg [reportIcon]="part.icon"></svg><span data-report-part="outline-label">{{ part.label }}</span>@if (part.problems > 0) {
           <span data-report-part="badge" [attr.data-severity]="part.severity ?? null" aria-hidden="true">{{ part.problems }}</span>
           <span [id]="problems(part)" hidden>{{ t()('outline.problems', { count: part.problems }) }}</span>
         }</div>
@@ -139,9 +141,17 @@ export class ReportOutline {
     return `${this.root.id}-overflow-${node.key}`
   }
 
-  /** The ids of what describes a row: how many problems it has, and that it is wider than its place. */
+  protected kind(node: OutlineNode): string {
+    return `${this.root.id}-kind-${node.key}`
+  }
+
+  /** The ids of what describes a row: its kind where its label does not name it, how many problems it has, and that it is wider than its place. */
   protected described(node: OutlineNode): string | null {
-    const ids = [...(node.problems > 0 ? [this.problems(node)] : []), ...(node.overflows ? [this.overflow(node)] : [])]
+    const ids = [
+      ...(node.kindLabel === null ? [] : [this.kind(node)]),
+      ...(node.problems > 0 ? [this.problems(node)] : []),
+      ...(node.overflows ? [this.overflow(node)] : []),
+    ]
     return ids.length === 0 ? null : ids.join(' ')
   }
 

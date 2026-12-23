@@ -113,8 +113,8 @@ export const STEPS = [
 /** The Preview's two reports, by their options' names, and what its status says of each once printed. */
 const CHANGED = 'With the accepted changes'
 const AS_IT_IS = 'As it is'
-const SAYS_CHANGED = /^Preview with the accepted changes, not applied: printed(, with \d+ warnings?)?\.$/
-const SAYS_AS_IT_IS = /^Preview: printed(, with \d+ warnings?)?\.$/
+const SAYS_CHANGED = /^Preview with the accepted changes, not applied: up to date(, with \d+ warnings?)?\.$/
+const SAYS_AS_IT_IS = /^Preview: up to date(, with \d+ warnings?)?\.$/
 
 /** How far a run's height may be from its size, in points: the reader rounds a box to the hundredth. */
 const SIZE_TOLERANCE = 0.05

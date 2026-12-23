@@ -3,6 +3,7 @@ import { COMPONENT_KINDS, emptyReport, MAX_SIGNING_PLACES, mmToPt, validateRepor
 import type { Component, FieldContract, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { eInvoiceReport, recordingStore } from './image-test-support.js'
+import { KIND_ICONS } from './kind-icons.js'
 import { defaultComponent } from './palette.js'
 import { editorOver, richReport } from './test-support.js'
 import { contentLocale, EDITOR_LOCALES, editorText } from './text.js'
@@ -133,6 +134,7 @@ describe('the palette', () => {
     const said = editorText('en')('palette.signingInEInvoice')
     expect(editor.state().palette.find((entry) => entry.kind === 'signingPlace')).toEqual({
       kind: 'signingPlace',
+      icon: KIND_ICONS.signingPlace,
       label: 'Signing place',
       component: null,
       unavailable: said,

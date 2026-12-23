@@ -263,7 +263,7 @@ async function resizedAsItPrints(gate, page, framework, { onePane }) {
       (press) => {
         window.pressedAsPrinted = undefined
         const status = document.querySelector('.preview-status')
-        const done = /^Preview: printed(, with \d+ warnings?)?\.$/
+        const done = /^Preview: up to date(, with \d+ warnings?)?\.$/
         let was = status?.textContent ?? ''
         const observer = new MutationObserver(() => {
           const now = status?.textContent ?? ''

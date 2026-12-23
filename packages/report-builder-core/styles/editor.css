@@ -199,7 +199,7 @@
   background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
 }
 
-[data-report-part='tool-icon'] {
+[data-report-part='icon'] {
   flex: none;
   width: 1rem;
   height: 1rem;

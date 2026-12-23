@@ -82,11 +82,11 @@ const printedAs = (status) => ({
   },
 })
 
-const untilPrinted = (preview, status = 'Preview: printed.') =>
+const untilPrinted = (preview, status = 'Preview: up to date.') =>
   untilSnapshot(preview, printedAs(status), { within: WITHIN, what: `the preview printed as “${status}”, with every page’s text` })
 
 /** What the Preview's status says once Final is on and the render printed. */
-const FINAL = 'Final render: printed.'
+const FINAL = 'Final render: up to date.'
 
 /** The starter whose corpus id is `id`, opened from the picker. */
 async function open(page, id) {
@@ -155,7 +155,7 @@ const acts = {
     const parts = panels(page)
     await open(page, 'e-invoice-xrechnung')
     // A preview of an e-invoice prints with the runtime's warning that it writes no XML.
-    await untilPrinted(parts.Preview, 'Preview: printed, with 1 warning.')
+    await untilPrinted(parts.Preview, 'Preview: up to date, with 1 warning.')
     await select(parts.Builder, 'E-invoice')
     await final(page, true)
     // The caption: a final render offers the XML beside the PDF, and the Word file after it.
@@ -279,7 +279,7 @@ const acts = {
     const title = said('change.do.putStyle', { id: said('change.quoted', { text: TITLE.style }) })
     await review.getByRole('button', { name: said('change.acceptOne', { step: said('change.step', { n: 1 }), summary: title }), exact: true }).click()
     // The caption: the account's step said first and offered as no row, the title's accepted, and the Preview printing what it leaves.
-    await untilPrinted(Preview, 'Preview with the accepted changes, not applied: printed.')
+    await untilPrinted(Preview, 'Preview with the accepted changes, not applied: up to date.')
     // The answer whole in its pane, as a person reading the review brings it there: Problems hidden, which the status line
     // then says, and its first sentence scrolled to by the DOM's scrollIntoView, which the accessibility tree has no action for.
     await hideProblems(Builder)
@@ -303,7 +303,7 @@ const acts = {
     await Builder.getByRole('list', { name: said('pane.problems'), exact: true })
       .getByRole('button', { name: said('fix.askOne', { problem }), exact: true })
       .waitFor({ timeout: WITHIN })
-    await untilSnapshot(Preview, /- status: "Preview: refused by the runtime, 1 problem\."/, { within: WITHIN, what: 'the invoice refused' })
+    await untilSnapshot(Preview, /- status: "Preview: not printed, 1 problem\."/, { within: WITHIN, what: 'the invoice refused' })
     return { parts: { Builder, Preview } }
   },
 

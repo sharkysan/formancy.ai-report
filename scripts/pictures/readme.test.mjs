@@ -105,8 +105,8 @@ function scenes() {
       placement: 'hero',
       title: 'React',
       caption: `Down to “Total CHF 3'143.00” ([0010](${LINK})).`,
-      alt: 'The Studio, “Preview: printed.”',
-      quotes: { "Total CHF 3'143.00": ['Preview'], 'Preview: printed.': ['Preview'] },
+      alt: 'The Studio, “Preview: up to date.”',
+      quotes: { "Total CHF 3'143.00": ['Preview'], 'Preview: up to date.': ['Preview'] },
     },
     {
       id: 'studio-refusal',
@@ -149,7 +149,7 @@ function scenes() {
 }
 
 const TEXT = {
-  'studio-react': { Preview: '- region "Preview":\n  - status: "Preview: printed."\n  - group "Page 1 of 1": "Rundung CHF 0.00 Total CHF 3\'143.00"' },
+  'studio-react': { Preview: '- region "Preview":\n  - status: "Preview: up to date."\n  - group "Page 1 of 1": "Rundung CHF 0.00 Total CHF 3\'143.00"' },
   'studio-refusal': { Preview: '- region "Preview":\n  - button "Select Book value"' },
   'studio-narrow': { Preview: '- region "Preview":\n  - text: Page 1 of 2' },
   'studio-blank': { Builder: '- region "Report editor":\n  - text: the body holds nothing, so the report prints only its headers, footers and summary' },
@@ -257,7 +257,7 @@ describe('each check, on a small repository', () => {
     expect(Object.keys(render(list, record))).toEqual(['hero', 'studio', 'viewer'])
     expect(render(list, record).hero).toBe(
       [
-        '<img src="./docs/images/readme/studio-react.webp" width="1600" alt="The Studio, “Preview: printed.”">',
+        '<img src="./docs/images/readme/studio-react.webp" width="1600" alt="The Studio, “Preview: up to date.”">',
         '',
         `*Down to “Total CHF 3'143.00” ([0010](${LINK})).*`,
         '',

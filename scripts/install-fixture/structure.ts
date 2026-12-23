@@ -167,6 +167,12 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
   const attribute = (element: MarkupElement | undefined, name: string): string | undefined => element?.attributes.get(name)
   const parts = (part: ReportPart, within: MarkupElement = root): MarkupElement[] =>
     elementsIn(within).filter((element) => attribute(element, 'data-report-part') === part)
+  /** The path of the icon drawn in `element`, hidden from the tree: a tool's (0103) or a kind's (0110). */
+  const iconOf = (element: MarkupElement | undefined): string | undefined => {
+    const [drawn] = element === undefined ? [] : parts('icon', element)
+    const path = drawn === undefined ? undefined : elementsIn(drawn).find((inner) => inner.tag === 'path')
+    return attribute(drawn, 'aria-hidden') === 'true' ? attribute(path, 'd') : undefined
+  }
   const withRole = (role: string, within: MarkupElement = root): MarkupElement[] => elementsIn(within).filter((element) => attribute(element, 'role') === role)
   /**
    * The name assistive technology gives `element` from its attributes: the
@@ -347,6 +353,11 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
       `group ${group.label}`,
       [...group.entries.map((entry) => entry.label), ...(group.addsImage ? [t('images.add')] : [])].map((label) => `menuitem ${label}`),
     ])
+    const itemOf = (kind: string): MarkupElement | undefined => parts('palette-item', menu).find((item) => attribute(item, 'data-kind') === kind)
+    expect(
+      state.insert.groups.every((group) => group.entries.every((entry) => iconOf(itemOf(entry.kind)) === entry.icon)),
+      'an item of the insert menu has not its kind’s icon',
+    )
     expect(JSON.stringify(drawnMenu) === JSON.stringify(meantMenu), `the insert menu holds ${JSON.stringify(drawnMenu)}, not ${JSON.stringify(meantMenu)}`)
   } else expect(menu === undefined, 'the insert menu is drawn though it is closed')
   const inputs = palette === undefined ? [] : elementsIn(palette).filter((element) => element.tag === 'input' && attribute(element, 'type') === 'file')
@@ -369,12 +380,9 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
   // too few hides a component, or the bill, from a keyboard.
   const [tree] = withRole('tree')
   // Every node, a table's columns under it among them, in the tree's order: the e-invoice's report has a table (0044).
-  const walked = (list: EditorState['outline'][number]['nodes']): { readonly label: string; readonly selected: boolean }[] =>
-    list.flatMap((node) => [node, ...walked(node.children)])
-  const nodes: readonly { readonly label: string; readonly selected: boolean }[] = [
-    ...state.outline.flatMap((region) => walked(region.nodes)),
-    ...state.outlineParts,
-  ]
+  type Row = { readonly label: string; readonly selected: boolean; readonly icon: string; readonly title?: string }
+  const walked = (list: EditorState['outline'][number]['nodes']): Row[] => list.flatMap((node) => [node, ...walked(node.children)])
+  const nodes: readonly Row[] = [...state.outline.flatMap((region) => walked(region.nodes)), ...state.outlineParts]
   const rows = tree === undefined ? [] : withRole('treeitem', tree)
   expect(
     withRole('tree').length === 1 && nameOf(tree) === t('pane.outline') && attribute(tree, 'data-report-part') === 'outline',
@@ -388,6 +396,12 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
   expect(
     rows.length === nodes.length && nodes.every((node, at) => spokenText(rows[at] as MarkupElement) === node.label),
     'the tree has not a treeitem per outline node, by label',
+  )
+  // Before each row's words its kind's icon, hidden from the tree, and on
+  // the words a title that holds them whole (0110).
+  expect(
+    rows.every((row, at) => iconOf(row) === nodes[at]?.icon && attribute(parts('outline-label', row)[0], 'title') === nodes[at]?.title),
+    'a row has not its kind’s icon, or its words not their title',
   )
   expect(
     rows.every((row, at) => attribute(row, 'aria-selected') === String(nodes[at]?.selected)),

@@ -11,7 +11,7 @@
  */
 import { TestBed } from '@angular/core/testing'
 import { screen, within } from '@testing-library/angular'
-import { computeAccessibleDescription } from 'dom-accessibility-api'
+import { computeAccessibleDescription, computeAccessibleName } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
 import { createReportEditor, scenarioReport } from '@formancy/report-builder-core'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
@@ -122,7 +122,7 @@ describe('the design view', () => {
     expect(
       within(screen.getByRole('group', { name: 'Body' }))
         .getAllByRole('treeitem')
-        .map((row) => row.textContent),
+        .map((row) => computeAccessibleName(row)),
     ).toEqual(['Introduction', 'Findings', 'Section', 'Note', 'Spacer'])
     expect(document.activeElement).toBe(screen.getByRole('treeitem', { name: 'Findings', selected: true }))
 
@@ -176,7 +176,7 @@ describe('the design view', () => {
     expect(
       within(screen.getByRole('group', { name: 'Body' }))
         .getAllByRole('treeitem')
-        .map((row) => row.textContent),
+        .map((row) => computeAccessibleName(row)),
     ).toEqual(['Findings', 'Introduction', 'Section', 'Note', 'Spacer', 'New text'])
   })
 
@@ -196,7 +196,7 @@ describe('the design view', () => {
     expect(
       within(screen.getByRole('group', { name: 'Body' }))
         .getAllByRole('treeitem')
-        .map((row) => row.textContent),
+        .map((row) => computeAccessibleName(row)),
     ).toEqual(['Introduction', 'Section', 'Note', 'Findings', 'Spacer'])
   })
 
