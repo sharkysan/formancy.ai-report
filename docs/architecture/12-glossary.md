@@ -133,7 +133,8 @@ payload written into one is not an EPC QR code, and nothing says so
 [0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)).
 
 **"Palette"** is three things. The builders' palette is the list of kinds a
-person inserts from, each with its default; the room's palette is the
+person inserts from, each with its default, drawn as the insert menu's
+groups (0109); the room's palette is the
 colours formancy's `room.css` sets, which `scripts/palette.test.mjs`
 guards; and a chart's palette is the colours its series and a pie's
 slices are drawn in by place, report-spec's `CHART_PALETTE` or the chart's

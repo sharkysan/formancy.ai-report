@@ -9,7 +9,7 @@ import type { DragSubject, EditorPanel, PropertyAction } from '@formancy/report-
 /**
  * Where focus goes once the result of an action is drawn: the selection's
  * outline row, the place dialog this builder has just opened, the element
- * that opened it, a pane, where a group's button says (`then`): a button
+ * that opened it, the insert menu's first item or its button (0109), a pane, where a group's button says (`then`): a button
  * of the group with that key, or its first field; or, from a model's
  * translation whose button it stood on went, the first of `TRANSLATION_FOCUS`,
  * from a described change, the first of `CHANGE_FOCUS`, and from a
@@ -18,7 +18,18 @@ import type { DragSubject, EditorPanel, PropertyAction } from '@formancy/report-
  * where a narrow screen shows no outline (0108).
  */
 export type FocusAfter =
-  'selection' | 'writing' | 'written' | 'places' | 'opener' | 'translation' | 'change' | 'fix' | EditorPanel | NonNullable<PropertyAction['then']>
+  | 'selection'
+  | 'insert'
+  | 'inserting'
+  | 'writing'
+  | 'written'
+  | 'places'
+  | 'opener'
+  | 'translation'
+  | 'change'
+  | 'fix'
+  | EditorPanel
+  | NonNullable<PropertyAction['then']>
 
 /**
  * Where the keyboard goes from a model's translation once the button it
@@ -58,8 +69,8 @@ export const ASK = '[data-report-part="change-ask"], [data-report-part="translat
  */
 export const FIRST_FIELD = '[data-report-part="properties"] :is(input, select, textarea)'
 
-/** The button a drag of `subject` starts from, where one does: a palette's entry, or a field of the data. */
+/** The button a drag of `subject` starts from, where one does: Insert, whose menu closed as the kind was chosen (0109), or a field of the data. */
 export function sourceOf(subject: DragSubject): string {
   if ('field' in subject) return `[data-report-part="data-field"][data-field="${subject.dataset} ${subject.field}"]`
-  return 'kind' in subject ? `[data-report-part="palette-item"][data-kind="${subject.kind}"]` : '[aria-selected="true"]'
+  return 'kind' in subject ? '[data-report-part="insert"]' : '[aria-selected="true"]'
 }

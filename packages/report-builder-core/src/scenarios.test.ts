@@ -350,10 +350,8 @@ function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | 
   if (choosing !== null) {
     for (const target of state.dropTargets) found.set(target.label, { type: 'placeAt', index: target.index })
     found.set(t('places.cancel'), { type: 'cancelDrag' })
-  } else if (shown(state, 'outline')) {
-    for (const entry of state.palette) found.set(entry.label, { type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' })
-    if (state.images.store) found.set(t('images.add'), { type: 'chooseImage' })
   }
+  if (shown(state, 'outline')) found.set(state.insert.label, { type: state.insert.open ? 'closeInsert' : 'openInsert' })
   if (choosing === null && shown(state, 'data')) {
     for (const field of state.data.groups.flatMap((group) => group.fields))
       found.set(`${field.label} ${field.type}`, { type: 'startDrag', subject: { dataset: field.dataset, field: field.field }, via: 'keyboard' })
@@ -367,6 +365,17 @@ function buttons(t: EditorText, state: EditorState): Map<string, EditorAction | 
   // Under the report's own properties, a Remove for each of its images.
   if (state.selection === null && shown(state, 'properties'))
     for (const image of state.images.assets) found.set(image.removeLabel, { type: 'removeImage', asset: image.id })
+  return found
+}
+
+/** The items of the insert menu while it is open, in its order, by name, and what activating each dispatches (0109). */
+function menuItems(t: EditorText, state: EditorState): Map<string, EditorAction> {
+  const found = new Map<string, EditorAction>()
+  if (!state.insert.open || !shown(state, 'outline')) return found
+  for (const { entries, addsImage } of state.insert.groups) {
+    for (const entry of entries) found.set(entry.label, { type: 'startDrag', subject: { kind: entry.kind }, via: 'keyboard' })
+    if (addsImage) found.set(t('images.add'), { type: 'chooseImage' })
+  }
   return found
 }
 
@@ -578,8 +587,8 @@ class Driver {
   private activate(query: ScenarioQuery): EditorOutcome | undefined {
     if (query.role === 'treeitem') return void this.selectRow(query.name)
     if (query.role === 'img') return void this.clickPicture(query.name)
-    if (query.role !== 'button') throw new Error(`nothing to activate in a ${query.role}`)
-    const part = partButtons(this.state).find((button) => button.name === query.name)
+    if (query.role !== 'button' && query.role !== 'menuitem') throw new Error(`nothing to activate in a ${query.role}`)
+    const part = query.role === 'menuitem' ? undefined : partButtons(this.state).find((button) => button.name === query.name)
     if (part !== undefined) {
       this.focusPart(part)
       if (part.action !== undefined) return this.dispatch(part.action, part.name)
@@ -589,7 +598,10 @@ class Driver {
     }
     const fixing = fixesOf(this.state).find((entry) => entry.fix?.label === query.name)
     if (fixing !== undefined) return void this.fix(fixing)
-    const shown = buttons(this.t, this.state)
+    const items = menuItems(this.t, this.state)
+    const shown = query.role === 'menuitem' ? items : buttons(this.t, this.state)
+    // The menu closes as the keyboard leaves it for something else (0109); its own button closes it by what it dispatches.
+    if (items.size > 0 && query.role !== 'menuitem' && query.name !== this.state.insert.label) this.editor.dispatch({ type: 'closeInsert' })
     if (!shown.has(query.name))
       throw new Error(`no button ${query.name} among ${[...shown.keys(), ...partButtons(this.state).map((button) => button.name)].join(' | ')}`)
     const fromGroup = this.groupButton(query.name)
@@ -606,7 +618,9 @@ class Driver {
     // A pane shown from the toolbar takes the keyboard: the design view is a region; in another pane the driver does not follow it.
     else if (action?.type === 'openPanel') this.focused = action.panel === 'canvas' ? { role: 'region', name: this.middle() } : null
     else if (selects || (choosing && action?.type === 'cancelDrag')) this.focusSelection()
-    else if (action?.type === 'startDrag') this.focused = null
+    else if (action?.type === 'startDrag') this.focused = outcome.ok ? null : { role: query.role, name: query.name }
+    else if (action?.type === 'openInsert') this.focused = { role: 'menuitem', name: [...menuItems(this.t, this.state).keys()][0] ?? '' }
+    else if (action?.type === 'chooseImage') this.focused = { role: 'menuitem', name: query.name }
     else if (fromGroup !== undefined) this.afterGroupButton(fromGroup, outcome)
     else this.focused = { role: 'button', name: query.name }
     return outcome
@@ -658,7 +672,7 @@ class Driver {
    * says the file is being added, then what became of it.
    */
   private async upload(query: ScenarioQuery, file: ScenarioFile): Promise<void> {
-    if (buttons(this.t, this.state).get(query.name)?.type !== 'chooseImage') throw new Error(`${query.name} opens no file chooser`)
+    if (menuItems(this.t, this.state).get(query.name)?.type !== 'chooseImage') throw new Error(`${query.name} opens no file chooser`)
     const chosen = this.activate(query)
     if (chosen?.ok !== true) throw new Error(`${query.name} opened no file chooser`)
     const before = this.state.status.sequence
@@ -757,6 +771,8 @@ class Driver {
           changeOf(state)?.review?.heading === query.name ||
           relayOf(state)?.heading === query.name
         )
+      case 'menuitem':
+        return menuItems(this.t, state).has(query.name)
       case 'link':
         return relayOf(state)?.chat?.label === query.name
       case 'textbox':
@@ -813,6 +829,7 @@ class Driver {
         if (!this.present(step)) throw new Error(`nothing to focus: ${step.role} ${step.name}`)
         // The words open on the page close as the keyboard leaves them (0108).
         if (openWords(this.state).length > 0 && !openWords(this.state).some((word) => word.label === step.name)) this.editor.dispatch({ type: 'stopWriting' })
+        if (step.role !== 'menuitem' && this.state.insert.open) this.editor.dispatch({ type: 'closeInsert' })
         if (step.role === 'treeitem') return this.selectRow(step.name)
         if (step.role === 'button') {
           const part = partButtons(this.state).find((button) => button.name === step.name)

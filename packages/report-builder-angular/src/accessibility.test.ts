@@ -31,7 +31,7 @@ import { computeAccessibleName } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
 import { audit, richSession, sessionOver } from './test-support'
-import { click } from './test-user'
+import { click, inserting } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -109,10 +109,10 @@ describe('the accessible tree', () => {
 
   // An entry the report cannot hold yet is found, said to be unavailable,
   // and described by what to declare first, as React's is.
-  test('marks a palette entry the report cannot hold yet unavailable', async () => {
+  test('marks an item of the insert menu the report cannot hold yet unavailable', async () => {
     await mountScenarioBuilder()
-    expect(screen.getByRole('button', { name: 'Image' }).getAttribute('aria-disabled')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Text' }).getAttribute('aria-disabled')).toBeNull()
+    expect(inserting('Image').getAttribute('aria-disabled')).toBe('true')
+    expect(inserting('Text').getAttribute('aria-disabled')).toBeNull()
   })
 
   // Chromium puts a stylesheet's text-transform into a name it takes from

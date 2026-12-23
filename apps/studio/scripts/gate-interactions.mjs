@@ -33,12 +33,12 @@ import { imageChecks } from './gate-images.mjs'
 import { languageChecks } from './gate-languages.mjs'
 import { describeFocus } from './gate-measure.mjs'
 import { onPageChecks } from './gate-on-page.mjs'
-import { drawnPages } from './gate-page.mjs'
+import { drawnPages, measured } from './gate-page.mjs'
 import { paymentPartChecks } from './gate-payment-part.mjs'
 import { previewSelectChecks } from './gate-preview-select.mjs'
 import { roomChecks } from './gate-room.mjs'
 import { signingPlaceChecks } from './gate-signing-place.mjs'
-import { editorOf, open, present, previewInView, previewOf, settled, showing, WITHIN } from './gate-steps.mjs'
+import { editorOf, insertItem, open, present, previewInView, previewOf, settled, showing, WITHIN } from './gate-steps.mjs'
 
 /**
  * Run in the page, so self-contained: scrolls `from`, a drag's source, to
@@ -70,7 +70,11 @@ function reachable(from, [to, offset]) {
   const press = right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null
   const release = { x: onto.left + offset.x, y: onto.top + offset.y }
   const pressed = press === null ? null : document.elementFromPoint(press.x, press.y)
+  // The insert menu stands over the outline until something is dragged out of it, and then lets the pointer through (0109).
+  const menu = from.closest('[role="menu"]')
+  if (menu !== null) menu.style.pointerEvents = 'none'
   const released = document.elementFromPoint(release.x, release.y)
+  if (menu !== null) menu.style.pointerEvents = ''
   const named = (element) =>
     element === null
       ? 'nothing'
@@ -131,24 +135,25 @@ export async function interactions(gate, page, framework) {
   await open(page, 'service-inspection')
   await settled(page)
 
-  // A pointer: a palette entry dragged onto the upper half of an outline row
-  // lands before it. React binds pointer events, Angular HTML drag and drop
-  // (0012), and Playwright drives both as a mouse. The row is the outline's
-  // first, the report header's first component: the outline stands under
-  // the palette in the pane that scrolls them both, so its first row is the
-  // one nearest the entry, and the one a pane reaches together with the
-  // entry at its shortest. Its second, dragged onto before, stood past that
-  // reach once 0094's Signing place took the palette a row longer, on CI at
-  // 320 pixels with the web fonts refused. A pane scrolled between the press
-  // and the release is a drag Playwright makes and a person does not, so a
-  // pane too short even for the first row is said, and nothing dragged.
+  // A pointer: an item of the insert menu dragged onto the upper half of an
+  // outline row lands before it. React binds pointer events, Angular HTML drag
+  // and drop (0012), and Playwright drives both as a mouse. The row is the
+  // outline's first, the report header's first component, which the menu
+  // stands over until the drag begins: it lets the pointer through to it
+  // then, and a browser ends the drag where the menu is taken off the page
+  // (0109). A pane scrolled between the press and the release is a drag
+  // Playwright makes and a person does not, so a pane too short for both ends
+  // is said, and nothing dragged.
   const outline = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
   const rows = await outline.getByRole('treeitem').count()
-  const entry = editor.getByRole('group', { name: 'Insert', exact: true }).getByRole('button', { name: 'Spacer', exact: true })
+  const entry = await insertItem(editor, 'Spacer')
   const dragged = await drag(page, entry, outline.getByRole('treeitem').first(), { x: 24, y: 4 })
   const dropped = outline.getByRole('treeitem', { name: 'Spacer (spacer)', exact: true, selected: true })
   const inserted = dragged.dragged ? await present(dropped, 'selected row "Spacer (spacer)"') : 'nothing dragged'
-  check(`${framework}: a palette entry a pointer drags onto a row is inserted there, selected`, inserted === null ? null : `${inserted}: ${dragged.said}`)
+  check(
+    `${framework}: an item of the insert menu a pointer drags onto a row is inserted there, selected`,
+    inserted === null ? null : `${inserted}: ${dragged.said}`,
+  )
   const after = await outline.getByRole('treeitem').count()
   check(`${framework}: and nothing else is`, after === rows + 1 ? null : `${String(rows)} rows before, ${String(after)} after`)
   const onDropped = (await dropped.count()) === 1 && (await dropped.evaluate((element) => element === document.activeElement))
@@ -162,11 +167,22 @@ export async function interactions(gate, page, framework) {
   }
 
   // The place chooser, the keyboard's path for every drag (formancy.ai 0046).
-  const text = await showing(editor, 'Outline', editor.getByRole('group', { name: 'Insert', exact: true }).getByRole('button', { name: 'Text', exact: true }))
+  // Insert opened with the keyboard, on its first item, Text; and that chosen.
+  const insert = await showing(editor, 'Outline', editor.getByRole('button', { name: 'Insert', exact: true }))
+  await insert.focus()
+  await page.keyboard.press('Enter')
+  const text = editor.getByRole('menuitem', { name: 'Text', exact: true })
+  await text.waitFor()
+  check(
+    `${framework}: Enter on Insert opens its menu, the keyboard on its first item`,
+    (await text.evaluate((element) => element === document.activeElement)) ? null : `the focus is on ${await describeFocus(page)}`,
+  )
+  await measured(gate, page, `${framework}: the insert menu open`)
+  await insertItem(editor, 'Text')
   await text.focus()
   await page.keyboard.press('Enter')
   const chooser = editor.getByRole('dialog', { name: 'Insert Text: choose a place', exact: true })
-  check(`${framework}: Enter on a palette entry opens the place chooser`, await present(chooser, 'place chooser'))
+  check(`${framework}: Enter on an item of it opens the place chooser`, await present(chooser, 'place chooser'))
   const onFirst = (await chooser.count()) === 1 && (await chooser.evaluate((dialog) => dialog.querySelector('button') === document.activeElement))
   check(`${framework}: with the keyboard on its first place`, onFirst ? null : `the focus is on ${await describeFocus(page)}`)
   await page.keyboard.press('Escape')
@@ -176,8 +192,8 @@ export async function interactions(gate, page, framework) {
   )
   check(`${framework}: Escape closes it`, closed)
   check(
-    `${framework}: and puts the keyboard back on the palette entry`,
-    (await text.evaluate((element) => element === document.activeElement)) ? null : `the focus is on ${await describeFocus(page)}`,
+    `${framework}: and puts the keyboard back on Insert, whose menu closed as the item was chosen`,
+    (await insert.evaluate((element) => element === document.activeElement)) ? null : `the focus is on ${await describeFocus(page)}`,
   )
 
   // Final, and back: the switch reaches the runtime, and the status says which printed.

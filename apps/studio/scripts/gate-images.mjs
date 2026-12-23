@@ -10,7 +10,7 @@
 // itself, the one element found in the DOM: a hidden input has no role.
 //
 // On the quotation, in the builder `framework` names, at every pass of the
-// journey: Add image… reached by Tab from the palette's last kind and
+// journey: Add image… reached by the arrow down in the insert menu and
 // pressed with Enter, Playwright's file chooser answered with the
 // scenarios' PNG -- the press and the wait for the chooser started
 // together, since the chooser opens inside the press -- the keyboard still
@@ -43,7 +43,7 @@ import { SCENARIO_PNG } from '@formancy/report-builder-core'
 import { readPdf } from '@formancy/report-corpus'
 import { describeFocus } from './gate-measure.mjs'
 import { offeredPdf } from './gate-download.mjs'
-import { editorOf, open, previewInView, previewOf, said, settled, showing, WITHIN } from './gate-steps.mjs'
+import { editorOf, insertItem, open, previewInView, previewOf, said, settled, WITHIN } from './gate-steps.mjs'
 
 /** The quotation's left margin, where an image placed first in its report header starts: 20 mm, in points. */
 const MARGIN = 56.69
@@ -205,19 +205,18 @@ export async function imageChecks(gate, page, framework) {
   page.on('websocket', socket)
   const files = await choosers(page)
   try {
-    // Tab from the palette's last kind reaches Add image…, and Enter opens the chooser.
-    const palette = editor.getByRole('group', { name: said('pane.palette'), exact: true })
-    const last = await showing(editor, 'Outline', palette.getByRole('button', { name: said('kind.keepTogether'), exact: true }))
-    const add = palette.getByRole('button', { name: said('images.add'), exact: true })
-    await last.focus()
-    await page.keyboard.press('Tab')
-    check(`${framework}: Tab from the palette's last kind reaches ${said('images.add')}`, await onIt(page, add))
+    // Down from the insert menu's Image reaches Add image…, and Enter opens the chooser.
+    const before = await insertItem(editor, said('kind.image'))
+    const add = editor.getByRole('menuitem', { name: said('images.add'), exact: true })
+    await before.focus()
+    await page.keyboard.press('ArrowDown')
+    check(`${framework}: the arrow down from ${said('kind.image')} reaches ${said('images.add')}`, await onIt(page, add))
     check(`${framework}: Enter on it opens the file chooser`, await files.choose(() => page.keyboard.press('Enter'), PNG))
     const added = await announced(editor, said('images.added', { id: 'stamp', kind: said('kind.image') }))
     check(`${framework}: and the image chosen is added`, added)
     check(`${framework}: with the keyboard still on ${said('images.add')}`, await onIt(page, add))
     const left = await add.evaluate((button) => {
-      const input = button.parentElement?.querySelector('input[type="file"]')
+      const input = button.closest('[data-report-part="palette"]')?.querySelector('input[type="file"]')
       return input instanceof HTMLInputElement ? { value: input.value, files: input.files?.length ?? 0 } : null
     })
     check(
@@ -237,7 +236,7 @@ export async function imageChecks(gate, page, framework) {
     }
 
     // Placed with Insert's Image, which draws the image just added, and printed.
-    const image = palette.getByRole('button', { name: said('kind.image'), exact: true })
+    const image = await insertItem(editor, said('kind.image'))
     await image.focus()
     await page.keyboard.press('Enter')
     const places = editor.getByRole('dialog', { name: said('places.insert', { kind: said('kind.image') }), exact: true })
@@ -262,7 +261,7 @@ export async function imageChecks(gate, page, framework) {
     await untilImages(page, 0)
 
     // An SVG that holds text is refused, saying what to do; one with a script is added, cleaned, and taken back.
-    await showing(editor, 'Outline', add)
+    await insertItem(editor, said('images.add'))
     check(`${framework}: an SVG chosen`, await files.choose(() => add.click(), WORDS))
     check(
       `${framework}: an SVG of text is refused with what to do`,

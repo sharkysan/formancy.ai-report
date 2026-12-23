@@ -167,7 +167,13 @@ const editor = createReportEditor(opening.session, {
 - **`selection`**: a component, one column of a table, or a part of the
   report's own level, `{ part: 'paymentPart' }` or `{ part: 'eInvoice' }`
   (`REPORT_LEVEL_PARTS`).
-- **`palette`**: every kind the format has, with the default
+- **`insert`**: the insert menu ([0109](../../docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)): its `label`, whether it is
+  `open`, and its groups, each named, with the palette's entries that stand
+  in it, in order, and whether Add image… stands after them (`addsImage`).
+  `openInsert` and `closeInsert` open and close it; choosing a kind for a
+  place, a drop, a drag let go of and another selection close it too.
+  `menuStep` says where a key takes the keyboard in it.
+- **`palette`**: every kind the format has, in one list, with the default
   component inserting it would put in. A new image draws the report's newest asset,
   so the image a person just added is the one Image inserts, else the
   header's image field; with neither, the entry says to add an image with
@@ -956,8 +962,9 @@ so the choices are made here.
     switch between its languages while it declares more than one, and the
     toolbar;
   - the first column, whose `data-pane` is `data` while that is the panel
-    and `outline` otherwise: the outline half, the palette and then the
-    tree, and the data half, with the place chooser floating over them;
+    and `outline` otherwise: the outline half, Insert in its header and the
+    tree under it, and the data half, with the insert menu and the place
+    chooser floating over them;
   - the design view's pane (`data-pane="canvas"`, also `wb-canvas`), or,
     while the state's `view` is `'host'`, the host's view in its place;
   - the third column, whose `data-pane` is `diagnostics` while that is the
@@ -1044,28 +1051,41 @@ so the choices are made here.
   `label` and, in a `span`, its `type`; or a paragraph saying `empty`. A
   field with an `unavailable` sentence is `aria-disabled`, described by it,
   and still pressed through. Activating one starts a keyboard drag of it,
-  as a palette's entry does, and a pointer drags it. The place chooser
+  as an item of the insert menu does, and a pointer drags it. The place chooser
   shows the outline, which it floats over; Cancel shows the data again and
   puts the keyboard back on the field.
-- **The palette:** a group named `pane.palette`, with one button per entry
-  named by its label. An entry with no component is `aria-disabled` and
-  described by its `unavailable` sentence. Activating one starts a keyboard
-  drag of its kind. Where `images.store` is true, one more button stands
-  last in the group, named `images.add` by its text, with
-  `data-report-part="palette-item"` and no `data-kind`: Add image…, which
-  starts no drag. It is `aria-disabled` and described by
-  `images.unavailable` while `can.addImage` is false, and `aria-busy="true"`
-  while `images.adding` is set. Beside it stands an `<input type="file">`
-  with `hidden` and `accept` set to `images.accept`, outside the
-  accessibility tree, and never given focus. Activating the button
-  dispatches `chooseImage` and, when that is ok, calls the input's
-  `click()` at once, in the same activation, which opens the platform's
-  chooser; awaiting anything first would lose the activation. On the
-  input's `change`, the builder takes `files[0]` into a local first, then
-  clears the input's `value` -- in a browser, clearing it empties `files`
-  -- so that the same file can be chosen again, and hands the file to
-  `addImage`. A chooser closed without a file does nothing. Focus stays on
-  the button throughout.
+- **Insert, and its menu** ([0109](../../docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)): an element with
+  `data-report-part="palette"` and no role, in the outline half's header,
+  after its name. In it, a button showing `insert.label`, with
+  `data-report-part="insert"`, `aria-haspopup="menu"`, `aria-expanded` and,
+  while it is open, `aria-controls`; a press opens or closes the menu, and
+  ArrowDown opens it. While `insert.open`, a `menu` named as the button, with
+  `data-report-part="insert-menu"`: a `group` per group, named by its
+  `label`, which is drawn in a `span` hidden from the tree, and in it a
+  `menuitem` per entry, each a button with `tabindex="-1"` and
+  `data-report-part="palette-item"`. An entry with no component is
+  `aria-disabled` and described by its `unavailable` sentence. Activating one
+  starts a keyboard drag of its kind, and a pointer drags it; while a pointer
+  does, the menu has `data-dragging="true"` and stays, out of sight and out
+  of the pointer's way, since a browser ends a drag whose source is taken
+  off the page. The first item takes the keyboard as the menu opens, the
+  arrows, Home and End walk it (`menuStep`), Escape closes it onto the
+  button, and the keyboard leaving it closes it and stays where it went.
+  After a group's entries whose `addsImage` is true stands Add image…, a
+  `menuitem` of no `data-kind`, which starts no drag. It is `aria-disabled`
+  and described by `images.unavailable` while `can.addImage` is false, and
+  `aria-busy="true"` while `images.adding` is set. Beside the menu, open or
+  not, where `images.store` is true, stands an `<input type="file">` with
+  `hidden` and `accept` set to `images.accept`, outside the accessibility
+  tree, and never given focus. Activating the item dispatches `chooseImage`
+  and, when that is ok, calls the input's `click()` at once, in the same
+  activation, which opens the platform's chooser; awaiting anything first
+  would lose the activation. On the input's `change`, the builder takes
+  `files[0]` into a local first, then clears the input's `value` -- in a
+  browser, clearing it empties `files` -- so that the same file can be chosen
+  again, and hands the file to `addImage`. A chooser closed without a file
+  does nothing. The menu stays open and focus on the item throughout, so
+  that Image, beside it, can be chosen next.
 - **The place chooser:** while `drag.via` is `'keyboard'`, a dialog named
   `drag.title`, floating over the outline pane, which `openPanel` shows. It
   holds a button per drop target named by its label, and a Cancel button.
@@ -1076,8 +1096,8 @@ so the choices are made here.
   focus where it is. The place a button stands for is marked on the canvas
   while the button has focus. Choosing a place moves focus to the selected
   outline row; Cancel and Escape move it back to what opened the chooser,
-  or, when another builder opened it, to the palette entry of what is
-  being placed, else the selected outline row, else the tree.
+  or, when that is gone with the insert menu or another builder opened
+  it, to Insert for a kind and to the field for a field of the data, else the selected outline row, else the tree.
 - **The outline:** `role="tree"` named `pane.outline`, with a group per
   region named by its label. Each row is a `treeitem` named by its label,
   with `aria-level` set to depth + 1, `aria-posinset`, `aria-setsize` and

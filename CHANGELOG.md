@@ -10,6 +10,18 @@ later.
 
 ## Unreleased
 
+- **What a person inserts stands in a menu.** Fifteen tiles above the
+  outline, in the format's own order, left none of the invoice's rows in view
+  in a window of 1366 by 768; nine are now. A button in the pane's header,
+  Insert, opens a menu of the kinds in four groups: text and images, data,
+  layout, codes and signatures. An item opens the place chooser or is
+  dragged, as a tile was, and the arrows, Home, End and Escape work as in any
+  menu. For a builder or a host of your own:
+  `state.insert`, the actions `openInsert` and `closeInsert`, and `menuStep`;
+  `state.palette` is as it was. Angular's `reportPalette` is that button and
+  its menu, which floats: a host that places it itself stands it in an
+  element that is `position: relative`.
+  ([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md))
 - **A text is written, and a column made wider, on the page itself.** The
   design view could only be clicked: a word was changed in the properties and
   a width typed in millimetres. Now a double click on a box, or F2 on its

@@ -86,7 +86,8 @@ export function tablesScenarios(locale: EditorLocale): readonly BuilderScenario[
     // through the place chooser, over every row; its condition is one
     // field of its own, and each is one undo step.
     scenario('insert a second table into the summary by keyboard, give it a condition, and undo both', [
-      { do: 'focus', ...button(table) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'focus', role: 'menuitem', name: table },
       { do: 'press', key: 'Enter' },
       { expect: 'present', ...chooser },
       { do: 'focus', ...button(t('target.inside', { where: t('region.summary') })) },

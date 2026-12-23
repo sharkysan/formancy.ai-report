@@ -23,7 +23,12 @@ export const REPORT_PARTS = [
   'tool-icon',
   /** The zoom readout, an `<output>` named "Zoom". */
   'zoom',
+  /** Insert, and the menu it opens (0109): the button, the menu while it is open, and each of its groups with its name. */
   'palette',
+  'insert',
+  'insert-menu',
+  'insert-group',
+  'insert-label',
   'palette-item',
   'outline',
   /** One region's group in the outline's tree. */

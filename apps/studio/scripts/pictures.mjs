@@ -307,6 +307,18 @@ const acts = {
     return { parts: { Builder, Preview } }
   },
 
+  'studio-insert': async (page) => {
+    const parts = panels(page)
+    await final(page, false)
+    await open(page, 'euro-invoice')
+    await untilPrinted(parts.Preview)
+    // The caption: the menu open over the outline, its four groups and what stands in them (0109).
+    await parts.Builder.getByRole('button', { name: said('pane.palette'), exact: true }).click()
+    await parts.Builder.getByRole('menuitem', { name: said('kind.epcQrCode'), exact: true }).waitFor()
+    // The menu closes as the keyboard leaves it.
+    return { parts, keepFocus: true }
+  },
+
   'studio-signing-place': async (page) => {
     const { Builder, Preview } = panels(page)
     await open(page, 'flat-handover')

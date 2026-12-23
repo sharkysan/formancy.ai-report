@@ -106,7 +106,8 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
   // In the order the scenarios were written, which is the order every runner runs them in.
   return [
     scenario('insert a text into the body by keyboard', [
-      { do: 'focus', ...button(t('kind.text')) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'focus', role: 'menuitem', name: t('kind.text') },
       { do: 'press', key: 'Enter' },
       { expect: 'present', role: 'dialog', name: t('places.insert', { kind: t('kind.text') }) },
       { do: 'focus', ...button(t('target.after', { where: region, name: spacer })) },

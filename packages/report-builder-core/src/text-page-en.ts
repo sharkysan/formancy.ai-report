@@ -1,5 +1,9 @@
-/** The editor's words on the page itself, in English: text written where it stands, and a width drawn (0108). A part of text-en.ts's catalogue. */
+/** The editor's words on the page itself, in English: text written where it stands, a width drawn (0108), and the insert menu's groups (0109). A part of text-en.ts's catalogue. */
 export const PAGE_EN = {
+  'insert.content': 'Text and images',
+  'insert.data': 'Data',
+  'insert.layout': 'Layout',
+  'insert.codes': 'Codes and signatures',
   'canvas.writing': 'Write in {name}',
   'canvas.of': '{name}: {field}',
   'canvas.width': '{mm} mm',

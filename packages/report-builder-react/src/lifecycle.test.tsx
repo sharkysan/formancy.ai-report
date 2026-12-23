@@ -12,7 +12,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, test } from 'vitest'
 import { ReportBuilder } from './report-builder.js'
-import { sessionOver, violations } from './test-support.js'
+import { inserting, sessionOver, violations } from './test-support.js'
 
 afterEach(cleanup)
 
@@ -88,13 +88,13 @@ describe('two builders on one session', () => {
   // opened it: a Studio that switches frameworks draws it again in the next
   // builder, which never saw what opened it. Drawing it must not pull the
   // keyboard out of the control the person is using, and Escape in it must
-  // not drop the keyboard on the page: it goes to the palette entry of what
-  // was being placed, in the pane the dialog floated over.
-  test('drawn again, a place dialog leaves focus where it is, and Escape lands on its palette entry', async () => {
+  // not drop the keyboard on the page: it goes to Insert, which what was
+  // being placed came from, in the pane the dialog floated over.
+  test('drawn again, a place dialog leaves focus where it is, and Escape lands on Insert', async () => {
     const editor = createReportEditor(sessionOver(scenarioReport()))
     const user = userEvent.setup()
     const first = render(<ReportBuilder editor={editor} />)
-    await user.click(screen.getByRole('button', { name: en('kind.text') }))
+    await user.click(inserting(en('kind.text')))
     first.unmount()
 
     const elsewhere = document.body.appendChild(document.createElement('button'))
@@ -111,7 +111,7 @@ describe('two builders on one session', () => {
     )
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: en('kind.text') }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: en('pane.palette') }))
     elsewhere.remove()
   })
 

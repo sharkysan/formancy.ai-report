@@ -49,6 +49,7 @@ import { selectionKey } from './outline.js'
 import { partActions } from './part-actions.js'
 import { refusalMessage } from './properties.js'
 import { propertyActions } from './property-edits.js'
+import { insertActions } from './insert-menu.js'
 import { isReportLevelPart, selected } from './selection.js'
 import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
@@ -165,6 +166,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     change: null,
     writing: null,
     resizing: null,
+    inserting: false,
   }
   let derived: Derived | undefined
   let cached: EditorState | undefined
@@ -422,7 +424,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     if (selection !== null && selected(current().report, selection) === undefined)
       return refuse('not-found', t('status.notFound', { name: 'part' in selection ? partName(selection.part) : selection.id }))
     const same = selection === null ? local.selection === null : local.selection !== null && selectionKey(selection) === selectionKey(local.selection)
-    if (!same) setLocal({ selection, errors: new Map(), writing: null, resizing: null })
+    if (!same) setLocal({ selection, errors: new Map(), writing: null, resizing: null, inserting: false })
     return DONE
   }
 
@@ -506,6 +508,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     setZoom: (action) => views.zoom(action.zoom),
     zoomIn: () => views.zoomIn(),
     zoomOut: () => views.zoomOut(),
+    ...insertActions(setLocal),
     startDrag: (action) => dragging.startDrag(action.subject, action.via ?? 'pointer'),
     updateDrag: (action) => dragging.updateDrag(action.over),
     drop: () => dragging.drop(),

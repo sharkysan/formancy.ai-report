@@ -26,6 +26,8 @@ export type {
   OutlineNode,
   OutlinePart,
   OutlineRegion,
+  InsertGroup,
+  InsertMenu,
   PaletteEntry,
   PartKind,
   RegionSummary,
@@ -65,6 +67,9 @@ export { clampZoom, MAX_ZOOM, MIN_ZOOM, PX_PER_PT, zoomedIn, zoomedOut, ZOOM_STE
 export { targetBeside, targetNear } from './targets.js'
 // The toolbar's groups, which both builders draw (0103).
 export { ONE_PANE, toolGroups } from './toolbar.js'
+
+// Where a key takes the keyboard in the open insert menu, one answer for both builders (0109).
+export { menuStep } from './insert-menu.js'
 export type { Tool, ToolCount, ToolGroup, ToolUse } from './toolbar.js'
 export { actionForKey } from './keys.js'
 export type { KeyPress, KeyScope } from './keys.js'

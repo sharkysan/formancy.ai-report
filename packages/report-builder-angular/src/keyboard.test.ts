@@ -10,7 +10,7 @@ import { fireEvent, screen, within } from '@testing-library/angular'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
 import { sessionOver } from './test-support'
-import { click, press } from './test-user'
+import { click, inserting, press } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -26,8 +26,7 @@ describe('the place chooser', () => {
   // focus on cancelling would leave them at the top of the page.
   test('takes focus when it opens, and gives it back to what opened it on Escape', async () => {
     const { settle } = await mountScenarioBuilder()
-    const text = button('Text')
-    text.focus()
+    inserting('Text').focus()
     press('Enter')
     await settle()
     const chooser = dialog('Insert Text: choose a place')
@@ -36,7 +35,8 @@ describe('the place chooser', () => {
     press('Escape')
     await settle()
     expect(dialog('Insert Text: choose a place')).toBeNull()
-    expect(document.activeElement).toBe(text)
+    // On Insert: the item it was chosen from went with the menu.
+    expect(document.activeElement).toBe(button('Insert'))
     expect(announced()).toBe('Nothing was moved.')
   })
 
@@ -245,7 +245,7 @@ describe('the outline', () => {
   // findings nobody chose. It goes to the tree itself.
   test('keeps focus in the tree when undo takes away the focused row', async () => {
     const { settle } = await mountScenarioBuilder()
-    screen.getByRole('button', { name: 'Text' }).focus()
+    inserting('Text').focus()
     press('Enter')
     await settle()
     press('Enter')
@@ -379,5 +379,57 @@ describe('keys', () => {
     document.addEventListener('keydown', (event) => passed.push(!event.defaultPrevented), { once: true })
     press('Escape')
     expect(passed).toEqual([true])
+  })
+})
+
+describe('the insert menu', () => {
+  // One stop for fifteen things: a keyboard that had to Tab through them all
+  // to reach the outline would take the menu for a wall.
+  test('takes the keyboard as it opens, is walked with the arrows, and gives it back on Escape', async () => {
+    const { settle, editor } = await mountScenarioBuilder()
+    button('Insert').focus()
+    press('ArrowDown')
+    await settle()
+    expect(button('Insert').getAttribute('aria-expanded')).toBe('true')
+    const items = within(screen.getByRole('menu', { name: 'Insert' })).getAllByRole('menuitem')
+    expect(document.activeElement).toBe(items[0])
+    press('ArrowUp')
+    expect(document.activeElement).toBe(items.at(-1))
+    press('ArrowDown')
+    press('ArrowDown')
+    expect(document.activeElement).toBe(items[1])
+    press('End')
+    press('Home')
+    expect(document.activeElement).toBe(items[0])
+    press('Escape')
+    await settle()
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(button('Insert'))
+    expect(editor.state().insert.open).toBe(false)
+  })
+
+  // Left open behind the person, it would stand over the outline they went to.
+  test('closes as the keyboard leaves it, which stays where it went', async () => {
+    const { settle } = await mountScenarioBuilder()
+    click(button('Insert'))
+    await settle()
+    button('Zoom in').focus()
+    await settle()
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(button('Zoom in'))
+  })
+  // Closed because the keyboard left it, the menu has no claim on it: a
+  // press on Add QR-bill, which takes its own button away, was answered by
+  // the menu before the properties could take the keyboard to the IBAN.
+  test('left for a button that goes away as it is pressed, takes no keyboard back', async () => {
+    const { settle } = await mountScenarioBuilder()
+    inserting('Text').focus()
+    const add = button('Add QR-bill')
+    // Both before the one render that follows, as a press is.
+    add.focus()
+    add.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await settle()
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'IBAN' }))
   })
 })

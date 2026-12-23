@@ -23,14 +23,14 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder } from './test-mount'
 import type { Mounted } from './test-mount'
 import { sessionOver } from './test-support'
-import { click, fileInputOf, pick, press } from './test-user'
+import { click, fileInputOf, inserting, pick, press } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
 })
 
 const t = editorText('en')
-const addImage = (): HTMLElement => screen.getByRole('button', { name: t('images.add') })
+const addImage = (): HTMLElement => inserting(t('images.add'))
 const status = (): HTMLElement => screen.getByRole('status', { name: '' })
 const logo = (): File => new File([Uint8Array.from(SCENARIO_PNG)], 'logo.png', { type: 'image/png' })
 
@@ -189,7 +189,8 @@ describe('Add image…', () => {
   // and no input a script could still hand a file to.
   test('is not drawn, nor its input, where the host keeps no images', async () => {
     const { fixture } = await mounted()
-    expect(screen.queryByRole('button', { name: t('images.add') })).toBeNull()
+    expect(inserting(t('kind.image'))).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: t('images.add') })).toBeNull()
     expect((fixture.nativeElement as HTMLElement).querySelector('input[type="file"]')).toBeNull()
   })
 

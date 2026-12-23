@@ -27,7 +27,7 @@
  * Space's activation on key up -- no scenario relies on. Space on Add
  * image… is held in a browser, by the Studio's gate (gate-images.mjs).
  */
-import { fireEvent } from '@testing-library/angular'
+import { fireEvent, screen } from '@testing-library/angular'
 import { expect } from 'vitest'
 
 /** What a press holds down around its key. */
@@ -67,9 +67,15 @@ export function fill(field: HTMLElement, text: string): void {
   input.blur()
 }
 
+/** The insert menu's item named `name`, the menu opened first where it is closed (0109). */
+export function inserting(name: string): HTMLElement {
+  if (screen.queryByRole('menu') === null) click(screen.getByRole('button', { name: 'Insert' }))
+  return screen.getByRole('menuitem', { name })
+}
+
 /** The file input beside Add image…: the one element found by reading the DOM, since a hidden input has no role (0033). */
 export function fileInputOf(button: HTMLElement): HTMLInputElement {
-  const input = button.parentElement?.querySelector('input[type="file"]')
+  const input = button.closest('[data-report-part="palette"]')?.querySelector('input[type="file"]')
   if (!(input instanceof HTMLInputElement)) throw new Error(`no file input beside ${button.textContent ?? 'the button'}`)
   return input
 }

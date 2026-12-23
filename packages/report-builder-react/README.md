@@ -3,7 +3,7 @@
 Formancy Report Studio's report builder for React. It renders the three
 panes of the workbench over one
 [`report-builder-core`](../report-builder-core/README.md) editor: the
-palette and the outline, the design view, and the properties with the
+outline, with Insert in its header, the design view, and the properties with the
 problems. A toolbar sits above them and a status line below.
 
 It renders the editor's state and dispatches what the person did. It
@@ -72,7 +72,7 @@ unmounts it, and the editor's `showHostView` mounts it again.
 **Images a person adds need nothing of the builder.** A host that keeps
 them gives the editor its store (`createReportEditor`'s `images`,
 report-builder-core's *Images a person adds*), and the builder draws Add
-image… last in the palette, with a hidden file input beside it, and the
+image… after Image in the insert menu, with a hidden file input beside it, and the
 report's images, each with its Remove, under the report's own properties
 ([0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)). Add image… sends `chooseImage` and opens the platform's chooser
 in the same click; the file chosen is taken, the input cleared so the same
@@ -241,10 +241,14 @@ keyboard path came first.
 | Anywhere but a text field | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | Undoes, redoes. In the outline, focus goes to the selected row, else to the tree itself, never to a row nothing selected. |
 | Anywhere but a text field | Ctrl and +, −, 0 | Zooms in, out, to actual size. |
 | The toolbar | ← →, Home, End | Moves between tools. The toolbar is one tab stop. → is "next" in a left-to-right page and "previous" under `dir="rtl"`; with Ctrl, Alt or ⌘ held the arrow is the browser's. |
-| A palette entry, a field of the data, Move to… | Enter, Space | Opens the place dialog. Focus goes to its first place. |
-| Add image… | Enter, Space | Opens the platform's file chooser. Focus stays on the button while the image is added and after. |
+| Insert | Enter, Space, ↓ | Opens its menu (0109), the keyboard on its first item. |
+| The insert menu | ↑ ↓, Home, End | Walks its items, round from the last to the first. |
+| The insert menu | Escape | Closes it. Focus goes back to Insert. |
+| The insert menu | Tab | Leaves it, which closes it. |
+| An item of it, a field of the data, Move to… | Enter, Space | Opens the place dialog. Focus goes to its first place. |
+| Add image… | Enter, Space | Opens the platform's file chooser. The menu stays open and focus on the item while the image is added and after. |
 | The place dialog | Enter on a place | Inserts or moves there. Focus goes to the row. |
-| The place dialog | Escape, Cancel | Closes it. Focus goes back to what opened it; for a dialog another builder over the same editor opened, to the palette entry of what is placed, else the selected row, else the tree. |
+| The place dialog | Escape, Cancel | Closes it. Focus goes back to what opened it, or to Insert for a kind chosen from its menu, which closed; for a dialog another builder over the same editor opened, to Insert or the field of what is placed, else the selected row, else the tree. |
 | A single-line field | Enter | Commits the value, and stays in the field. |
 | A text field | Escape | Gives back what the report holds. |
 | The host's view | Any | The host's, and a portal's the host opens from it. The builder passes none of them on, so Ctrl+Z there undoes nothing of the report. |
@@ -269,7 +273,8 @@ out of the toolbar. Pressing such a tool says why nothing happened
 
 ## The pointer
 
-A palette entry, a box or an outline row can be dragged. It can be dropped
+An item of the insert menu, a box or an outline row can be dragged. The
+menu lets the pointer through to the rows under it while one is. It can be dropped
 on the canvas, at the nearest place in the list under the pointer
 (`targetNear`, read inside the sheet's border), or over an outline row,
 before or after it (`targetBeside`). The drag is the editor's state

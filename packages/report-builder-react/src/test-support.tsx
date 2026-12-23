@@ -134,12 +134,18 @@ function keys(key: string, modifiers: readonly string[] = []): string {
     .join('')}`
 }
 
+/** The insert menu's item named `name`, the menu opened first where it is closed (0109). */
+export function inserting(name: string): HTMLElement {
+  if (screen.queryByRole('menu') === null) fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+  return screen.getByRole('menuitem', { name })
+}
+
 /**
  * The file input Add image… opens: the one element found by reading the
- * DOM, beside the button, since a hidden input has no role (0033).
+ * DOM, beside the menu, since a hidden input has no role (0033).
  */
 export function fileInputOf(button: HTMLElement): HTMLInputElement {
-  const input = button.parentElement?.querySelector('input[type="file"]')
+  const input = button.closest('[data-report-part="palette"]')?.querySelector('input[type="file"]')
   if (!(input instanceof HTMLInputElement)) throw new Error(`no file input beside ${button.textContent ?? 'the button'}`)
   return input
 }

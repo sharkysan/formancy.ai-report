@@ -150,7 +150,8 @@ export function signingPlaceScenarios(locale: EditorLocale): readonly BuilderSce
   })
   /** Signing place from the palette, by keyboard, after the body's spacer. */
   const insert: readonly ScenarioStep[] = [
-    { do: 'focus', ...button(kind) },
+    { do: 'click', ...button(t('pane.palette')) },
+    { do: 'focus', role: 'menuitem', name: kind },
     { do: 'press', key: 'Enter' },
     { expect: 'present', role: 'dialog', name: t('places.insert', { kind }) },
     { do: 'focus', ...button(t('target.after', { where: t('region.body'), name: t('kind.spacer') })) },
@@ -166,7 +167,8 @@ export function signingPlaceScenarios(locale: EditorLocale): readonly BuilderSce
     // place chooser, which offers no region drawn on every page; the
     // default signs for the report's last role, and undo takes it away.
     scenario('insert a signing place from the palette by keyboard after the body’s last component, no page region offered, and undo it', signedReport, [
-      { do: 'focus', ...button(kind) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'focus', role: 'menuitem', name: kind },
       { do: 'press', key: 'Enter' },
       { expect: 'present', role: 'dialog', name: t('places.insert', { kind }) },
       { expect: 'absent', ...button(t('target.inside', { where: t('region.pageHeader') })) },
@@ -304,14 +306,16 @@ export function signingPlaceScenarios(locale: EditorLocale): readonly BuilderSce
     // No party of an invoice signs it: Signing place, pressed, says so,
     // and the report holds no place.
     scenario('say why a report that carries an e-invoice holds no signing place', invoicedScenarioReport, [
-      { do: 'click', ...button(kind) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'click', role: 'menuitem', name: kind },
       { expect: 'text', ...said, text: t('palette.signingInEInvoice') },
       { expect: 'document', says: 'the report holds no signing place', unchanged: true, check: (report) => placesIn(report) === 0 },
     ]),
     // A report holds at most so many places: pressed, Signing place says
     // so, the bound derived, and the report holds no more.
     scenario('say why a report that holds as many places as a report may takes no more', fullReport, [
-      { do: 'click', ...button(kind) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'click', role: 'menuitem', name: kind },
       { expect: 'text', ...said, text: t('palette.signingFull', { count: MAX_SIGNING_PLACES }) },
       {
         expect: 'document',

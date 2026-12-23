@@ -15,7 +15,7 @@
  * QR code SEPA, as a reader there meets the transfer. The PSA's words are
  * the PSA's: "Zahlen mit Code", the caption its frame prints. A Studio word
  * the page names, the starter "Euro invoice" under "Starter" and the
- * palette's "EPC payment code", is the Studio's, held to its recorded
+ * insert menu's "EPC payment code", is the Studio's, held to its recorded
  * pictures by checks/studio-words.ts (0056). No translation is reviewed by
  * a native speaker; the German is Switzerland's spelling, as every German
  * page's. Reviewed by a person, not a test, for meaning; the suite holds
@@ -193,7 +193,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Im Studio ist das deutsche Beispiel die Startvorlage Euro invoice: Wählen Sie sie unter Starter, und die Vorschau zeigt das PDF mit seinem EPC-QR-Code, so wie der Renderer es erzeugt hat. Die Builder des Studios sind englisch, und in ihrer Palette heisst der Code EPC payment code. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit EPC-QR-Code druckt. Wie ein Bericht seinen Code trägt und wie der Renderer ihn zeichnet, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
+        `Im Studio ist das deutsche Beispiel die Startvorlage Euro invoice: Wählen Sie sie unter Starter, und die Vorschau zeigt das PDF mit seinem EPC-QR-Code, so wie der Renderer es erzeugt hat. Die Builder des Studios sind englisch, und in ihrem Menü Insert heisst der Code EPC payment code. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit EPC-QR-Code druckt. Wie ein Bericht seinen Code trägt und wie der Renderer ihn zeichnet, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
       links: {
         studio: 'Das Studio öffnen',
         spec: 'Der EPC-QR-Code im Berichtsformat (report-spec, Englisch)',
@@ -288,7 +288,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, l'exemple allemand est le modèle de départ Euro invoice : choisissez-le sous Starter, et l'aperçu montre le PDF avec son QR code SEPA, tel que le moteur de rendu l'a produit. Les builders du Studio sont en anglais, et dans leur palette le code s'appelle EPC payment code. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec un QR code SEPA. La documentation sur GitHub, en anglais, explique comment un rapport porte son code et comment le moteur de rendu le dessine.`,
+        `Dans le Studio, l'exemple allemand est le modèle de départ Euro invoice : choisissez-le sous Starter, et l'aperçu montre le PDF avec son QR code SEPA, tel que le moteur de rendu l'a produit. Les builders du Studio sont en anglais, et dans leur menu Insert le code s'appelle EPC payment code. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec un QR code SEPA. La documentation sur GitHub, en anglais, explique comment un rapport porte son code et comment le moteur de rendu le dessine.`,
       links: {
         studio: 'Ouvrir le Studio',
         spec: 'Le QR code SEPA dans le format des rapports (report-spec, en anglais)',
@@ -383,7 +383,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Provarlo',
       text: (version) =>
-        `Nello Studio, l'esempio tedesco è il modello iniziale Euro invoice: sceglietelo sotto Starter, e l'anteprima mostra il PDF con il suo QR code SEPA, così come l'ha prodotto il renderer. I builder dello Studio sono in inglese, e nella loro palette il codice si chiama EPC payment code. La guida introduttiva installa ${version}, la versione più recente, che stampa un report con un QR code SEPA. La documentazione su GitHub, in inglese, spiega come un report porta il suo codice e come il renderer lo disegna.`,
+        `Nello Studio, l'esempio tedesco è il modello iniziale Euro invoice: sceglietelo sotto Starter, e l'anteprima mostra il PDF con il suo QR code SEPA, così come l'ha prodotto il renderer. I builder dello Studio sono in inglese, e nel loro menu Insert il codice si chiama EPC payment code. La guida introduttiva installa ${version}, la versione più recente, che stampa un report con un QR code SEPA. La documentazione su GitHub, in inglese, spiega come un report porta il suo codice e come il renderer lo disegna.`,
       links: {
         studio: 'Aprire lo Studio',
         spec: 'Il QR code SEPA nel formato dei report (report-spec, in inglese)',
@@ -477,7 +477,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Try it',
       text: (version) =>
-        `In the Studio, the German sample is the Euro invoice starter: choose it under Starter, and the preview shows the PDF with its EPC QR code as the renderer produced it. The Studio's builders are in English, and their palette calls the code EPC payment code. The getting-started guide installs ${version}, the newest release, which prints a report with an EPC QR code. The documentation on GitHub says how a report carries its code, and how the renderer draws it.`,
+        `In the Studio, the German sample is the Euro invoice starter: choose it under Starter, and the preview shows the PDF with its EPC QR code as the renderer produced it. The Studio's builders are in English, and their Insert menu calls the code EPC payment code. The getting-started guide installs ${version}, the newest release, which prints a report with an EPC QR code. The documentation on GitHub says how a report carries its code, and how the renderer draws it.`,
       links: {
         studio: 'Open the Studio',
         spec: 'The EPC QR code in the report format (report-spec)',

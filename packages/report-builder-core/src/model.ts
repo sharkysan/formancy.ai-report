@@ -121,6 +121,24 @@ export interface PaletteEntry {
   readonly unavailable?: string
 }
 
+/** One group of the insert menu: kinds a person is after for the same reason (0109). */
+export interface InsertGroup {
+  readonly key: 'content' | 'data' | 'layout' | 'codes'
+  /** Its name, drawn above its items: "Layout". */
+  readonly label: string
+  readonly entries: readonly PaletteEntry[]
+  /** Whether Add image… stands after them: in the first, where the host keeps images (0033). */
+  readonly addsImage: boolean
+}
+
+/** Insert, the button that opens it and the menu it opens. */
+export interface InsertMenu {
+  readonly label: string
+  /** While it is, a builder draws the menu; the button says so either way. */
+  readonly open: boolean
+  readonly groups: readonly InsertGroup[]
+}
+
 /** A diagnostic as the editor lists it, linked to what it is about. */
 export interface DiagnosticEntry {
   /**
@@ -300,7 +318,10 @@ export interface EditorState {
   readonly outline: readonly OutlineRegion[]
   /** The outline's rows for the parts of the report's own level, after its regions: its payment part, where it has one. */
   readonly outlineParts: readonly OutlinePart[]
+  /** Every kind the format has, in one list; `insert` holds the same in groups. */
   readonly palette: readonly PaletteEntry[]
+  /** The menu a builder draws them in (0109). */
+  readonly insert: InsertMenu
   /** The fields of the data the report reads, for a person to place (0106). */
   readonly data: DataFieldsState
   /** The report's images, and whether a builder offers Add image… (0033). */

@@ -1,7 +1,11 @@
 import type { PageWords } from './text-page-en.js'
 
-/** The editor's words on the page itself, in Swiss German: text written where it stands, and a width drawn (0108). A part of text-de-ch.ts's catalogue. */
+/** The editor's words on the page itself, in Swiss German: text written where it stands, a width drawn (0108), and the insert menu's groups (0109). A part of text-de-ch.ts's catalogue. */
 export const PAGE_DE_CH: PageWords = {
+  'insert.content': 'Text und Bilder',
+  'insert.data': 'Daten',
+  'insert.layout': 'Layout',
+  'insert.codes': 'Codes und Unterschriften',
   'canvas.writing': 'In {name} schreiben',
   'canvas.of': '{name}: {field}',
   'canvas.width': '{mm} mm',

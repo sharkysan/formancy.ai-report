@@ -100,7 +100,8 @@ export function paymentScenarios(locale: EditorLocale): readonly BuilderScenario
     // -- the BIC -- is added by typing it into its empty field, and removed
     // by emptying it, as every optional property is.
     scenario('insert an EPC payment code, and type its account', [
-      { do: 'focus', ...button(t('kind.epcQrCode')) },
+      { do: 'click', ...button(t('pane.palette')) },
+      { do: 'focus', role: 'menuitem', name: t('kind.epcQrCode') },
       { do: 'press', key: 'Enter' },
       { do: 'focus', ...button(t('target.after', { where: region, name: spacer })) },
       { do: 'press', key: 'Enter' },

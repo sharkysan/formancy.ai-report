@@ -481,15 +481,17 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   // Remove named after it.
   await user.selectOptions(picker, 'blank')
   await printed('blank', 'preview', 'Preview: printed.')
-  const add = within(editor()).getByRole('button', { name: words('images.add') })
+  await user.click(within(editor()).getByRole('button', { name: words('pane.palette') }))
+  await record(`Blank, the insert menu open, in ${framework}`)
+  const add = within(editor()).getByRole('menuitem', { name: words('images.add') })
   await user.click(add)
-  const input = add.parentElement?.querySelector('input[type="file"]')
+  const input = add.closest('[data-report-part="palette"]')?.querySelector('input[type="file"]')
   if (!(input instanceof HTMLInputElement)) throw new Error('no file input beside Add image…')
   fireEvent.change(input, { target: { files: [new File([Uint8Array.from(SCENARIO_PNG)], 'logo.png', { type: 'image/png' })] } })
   await waitFor(() =>
     expect(
       within(editor())
-        .getByRole('button', { name: words('images.add') })
+        .getByRole('menuitem', { name: words('images.add') })
         .getAttribute('aria-busy'),
     ).toBe('true'),
   )
@@ -574,7 +576,7 @@ describe('the journey', () => {
       },
       kept,
     )
-    expect(Object.keys(findings)).toHaveLength(studioStarters(starters).length * 4 + 13)
+    expect(Object.keys(findings)).toHaveLength(studioStarters(starters).length * 4 + 14)
     expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
   })
 

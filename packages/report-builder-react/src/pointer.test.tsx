@@ -13,7 +13,7 @@ import type { Box, ReportEditor } from '@formancy/report-builder-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { computeAccessibleDescription } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
-import { mount } from './test-support.js'
+import { inserting, mount } from './test-support.js'
 import type { Mounted } from './test-support.js'
 import type { ReportDefinition } from '@formancy/report-spec'
 
@@ -77,9 +77,11 @@ describe('a pointer drag', () => {
   // result the place dialog gives the keyboard.
   test('from the palette onto the canvas inserts there, and focuses the new row', async () => {
     const mounted = mount(scenarioReport())
-    await pickUp(mounted, screen.getByRole('button', { name: t('kind.text') }))
+    await pickUp(mounted, inserting(t('kind.text')))
     const place = t('target.after', { where: t('region.body'), name: 'Introduction' })
     await mounted.user.pointer({ target: canvas(), coords: centre(target(mounted.editor, place)) })
+    // The menu it was dragged out of is still there, and out of the pointer's way: a browser ends a drag whose source is gone.
+    expect(screen.getByRole('menu').getAttribute('data-dragging')).toBe('true')
     // The place under the pointer is marked, by the name the dialog gives it.
     expect(screen.getByRole('img', { name: place }).getAttribute('data-over')).toBe('true')
     await mounted.user.pointer({ keys: '[/MouseLeft]', target: canvas() })
@@ -117,7 +119,7 @@ describe('a pointer drag', () => {
     sheet.getBoundingClientRect = () => ({ left: 10, top: 10, right: 810, bottom: 1110, width: 800, height: 1100, x: 10, y: 10, toJSON: () => ({}) })
     Object.defineProperty(sheet, 'clientLeft', { value: 1 })
     Object.defineProperty(sheet, 'clientTop', { value: 1 })
-    await pickUp(mounted, screen.getByRole('button', { name: t('kind.text') }))
+    await pickUp(mounted, inserting(t('kind.text')))
     const before = target(mounted.editor, t('target.before', { where: t('region.body'), name: 'Findings' }))
     const after = target(mounted.editor, t('target.after', { where: t('region.body'), name: 'Findings' }))
     const middle = (before.y + before.height / 2 + after.y + after.height / 2) / 2
@@ -130,7 +132,7 @@ describe('a pointer drag', () => {
   // would announce "Nothing was moved." for a click.
   test('that hardly moves is a click', async () => {
     const mounted = mount(scenarioReport())
-    const text = screen.getByRole('button', { name: t('kind.text') })
+    const text = inserting(t('kind.text'))
     await mounted.user.pointer([
       { keys: '[MouseLeft>]', target: text, coords: { clientX: 10, clientY: 10 } },
       { target: text, coords: { clientX: 12, clientY: 11 } },
@@ -145,7 +147,7 @@ describe('a pointer drag', () => {
   // a drag ends in on the element it began on does not also activate it.
   test('let go over nothing changes nothing, and opens nothing', async () => {
     const mounted = mount(scenarioReport())
-    const text = screen.getByRole('button', { name: t('kind.text') })
+    const text = inserting(t('kind.text'))
     await pickUp(mounted, text)
     await mounted.user.pointer([
       { target: text, coords: { clientX: 0, clientY: 0 } },
@@ -154,8 +156,10 @@ describe('a pointer drag', () => {
     expect(body(mounted)).toBe('findings,intro,notes,gap')
     expect(screen.getByRole('status', { name: '' }).textContent).toBe(t('status.notMoved'))
     expect(screen.queryByRole('dialog')).toBeNull()
-    // The next click is a click again.
-    await mounted.user.click(text)
+    // The menu it came from closed with it, the keyboard on its button; and the next click is a click again.
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: t('pane.palette') }))
+    await mounted.user.click(inserting(t('kind.text')))
     expect(screen.getByRole('dialog', { name: t('places.insert', { kind: t('kind.text') }) })).toBeTruthy()
   })
 
@@ -166,12 +170,12 @@ describe('a pointer drag', () => {
   // press after a drop is a person's next act, not the drag's.
   test('dropped elsewhere, leaves the next keyboard press of an entry a press', async () => {
     const mounted = mount(scenarioReport())
-    await pickUp(mounted, screen.getByRole('button', { name: t('kind.spacer') }))
+    await pickUp(mounted, inserting(t('kind.spacer')))
     const place = t('target.after', { where: t('region.body'), name: 'Introduction' })
     await mounted.user.pointer({ target: canvas(), coords: centre(target(mounted.editor, place)) })
     await mounted.user.pointer({ keys: '[/MouseLeft]', target: canvas() })
     expect(body(mounted)).toBe('findings,intro,spacer,notes,gap')
-    screen.getByRole('button', { name: t('kind.text') }).focus()
+    inserting(t('kind.text')).focus()
     await mounted.user.keyboard('{Enter}')
     expect(screen.getByRole('dialog', { name: t('places.insert', { kind: t('kind.text') }) })).toBeTruthy()
   })
@@ -214,7 +218,7 @@ describe('a pointer drag', () => {
   // either; the editor says why, as it does for a click.
   test('of a kind the report cannot hold never starts, and says why', async () => {
     const mounted = mount(scenarioReport())
-    await pickUp(mounted, screen.getByRole('button', { name: t('kind.image') }))
+    await pickUp(mounted, inserting(t('kind.image')))
     expect(mounted.editor.state().drag).toBeNull()
     expect(screen.getByRole('status', { name: '' }).textContent).toBe(t('palette.needsImage'))
   })
