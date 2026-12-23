@@ -128,13 +128,9 @@ export async function onPageChecks(gate, page, framework) {
   check(`${framework}: let go of, the Download PDF prints the column as wide, as the runtime resolves it`, held.pdf)
   check(`${framework}: and so does the Download Word`, held.word)
   await undone(page, editor)
-  check(
-    `${framework}: and one undo gives the report back`,
-    (await editor
-      .getByRole('toolbar', { name: said('toolbar.label'), exact: true })
-      .getByRole('button', { name: said('action.undo'), exact: true })
-      .getAttribute('aria-disabled')) === 'true'
-      ? null
-      : 'there is more to undo',
-  )
+  // Waited for: Angular draws the toolbar after the click is over, and on a busy machine after this would have read it.
+  const nothing = editor
+    .getByRole('toolbar', { name: said('toolbar.label'), exact: true })
+    .getByRole('button', { name: said('action.undo'), exact: true, disabled: true })
+  check(`${framework}: and one undo gives the report back`, await present(nothing, 'Undo with nothing to undo'))
 }
