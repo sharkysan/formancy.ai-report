@@ -67,8 +67,18 @@ export interface OutlineNode {
   /** The column's id, for a table's column. */
   readonly column?: string
   readonly kind: PartKind
+  /** The path its kind's icon is drawn from before the label, in a 16 by 16 box: the insert menu's for that kind (0110). */
+  readonly icon: string
   /** What a person calls it: unique among the outline's labels, so it can be an accessible name. */
   readonly label: string
+  /**
+   * Its kind, where the label does not name it, as "Offerte" does not say
+   * it is a text: what a builder describes the row by, for whoever does not
+   * see the icon. Null where the label says it, "Image: logo".
+   */
+  readonly kindLabel: string | null
+  /** What a pointer resting on the label reads: its words whole, which the label cuts and a narrow pane cuts again, and its kind. */
+  readonly title: string
   /** 0 at a region's top level. `aria-level` is one more. */
   readonly depth: number
   /** For a component inside a columns block, which column it stands in, from 0. */
@@ -102,6 +112,8 @@ export interface OutlinePart {
   readonly part: ReportLevelPart
   /** Unique in the outline: no component's id holds a capital, nor a column's key. */
   readonly key: string
+  /** The path its icon is drawn from, as a component's row's is. */
+  readonly icon: string
   /** What a person calls it: the payment part as SIX names it, "Payment part"; the e-invoice, "E-invoice". */
   readonly label: string
   readonly selected: boolean
@@ -114,6 +126,8 @@ export interface OutlinePart {
 /** What the palette offers: a kind, and the component inserting it would put in, or why there is none. */
 export interface PaletteEntry {
   readonly kind: ComponentKind
+  /** The path the kind's icon is drawn from, in a 16 by 16 box: the one its rows in the outline have (0110). */
+  readonly icon: string
   readonly label: string
   /** The default component, with an id `nextComponentId` gave; null when the report lacks what one needs. */
   readonly component: Component | null
@@ -137,6 +151,8 @@ export interface InsertMenu {
   /** While it is, a builder draws the menu; the button says so either way. */
   readonly open: boolean
   readonly groups: readonly InsertGroup[]
+  /** The path Add image…'s icon is drawn from. */
+  readonly addIcon: string
 }
 
 /** A diagnostic as the editor lists it, linked to what it is about. */

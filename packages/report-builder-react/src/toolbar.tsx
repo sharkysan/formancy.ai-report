@@ -13,6 +13,7 @@ import { Fragment, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 import { toolGroups } from '@formancy/report-builder-core'
 import type { DragSubject, EditorAction, EditorPanel, EditorState, EditorText, Tool } from '@formancy/report-builder-core'
+import { Icon } from './icon.js'
 import { useOnePane } from './use-one-pane.js'
 
 export interface ToolbarProps {
@@ -97,20 +98,7 @@ export function Toolbar({ state, t, act, choosePlace, showPane }: ToolbarProps):
           )}
         </>
       ) : (
-        <svg
-          aria-hidden="true"
-          data-report-part="tool-icon"
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={tool.icon} />
-        </svg>
+        <Icon path={tool.icon} />
       )}
     </button>
   )

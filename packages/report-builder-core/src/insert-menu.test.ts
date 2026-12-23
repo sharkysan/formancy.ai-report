@@ -7,6 +7,7 @@ import { describe, expect, test } from 'vitest'
 import type { ReportEditor } from './editor.js'
 import type { ImageStore } from './image-store.js'
 import { menuStep } from './insert-menu.js'
+import { ADD_IMAGE_ICON, KIND_ICONS } from './kind-icons.js'
 import { SCENARIO_PNG } from './scenario-images.js'
 import { editorOver, richReport } from './test-support.js'
 import { EDITOR_LOCALES } from './text.js'
@@ -34,6 +35,17 @@ describe('the insert menu', () => {
     ])
     expect(groups.flatMap(({ entries }) => entries.map(({ kind }) => kind)).toSorted()).toEqual([...COMPONENT_KINDS].toSorted())
     expect(groups.every(({ entries }) => entries.every((entry) => editor.state().palette.includes(entry)))).toBe(true)
+  })
+
+  // The menu teaches the outline's icons: a kind drawn one way here and
+  // another there would teach nothing, and two kinds drawn alike would tell
+  // a person that a row is what it is not.
+  test('draws each kind by the icon its rows in the outline have, and no two alike', () => {
+    const { editor } = opened()
+    const { groups, addIcon } = menu(editor)
+    expect(groups.flatMap(({ entries }) => entries).every((entry) => entry.icon === KIND_ICONS[entry.kind])).toBe(true)
+    expect(addIcon).toBe(ADD_IMAGE_ICON)
+    expect(new Set([...Object.values(KIND_ICONS), ADD_IMAGE_ICON]).size).toBe(Object.keys(KIND_ICONS).length + 1)
   })
 
   test('names its groups in every language', () => {

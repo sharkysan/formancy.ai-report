@@ -218,7 +218,7 @@ const PICTURED = JSON.parse(readFileSync(join(repo, 'docs', 'images', 'pictures.
 const INVOICED = new Map(STARTERS.flatMap((starter) => (starter.report.eInvoice === undefined ? [] : [[starter.id, starter.report.eInvoice.kind]])))
 
 /** What the Preview says once a final render printed. */
-const FINAL = /^Final render: printed(, with \d+ warnings?)?\.$/
+const FINAL = /^Final render: up to date(, with \d+ warnings?)?\.$/
 
 /**
  * Enter on `pressed`, as a keyboard user presses it; then whether
@@ -429,7 +429,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
       await selectRow(editor, 'Book value')
       await setField(editor, 'Show only when', 'row.value > 1000')
     },
-    outcome: /^Preview: refused by the runtime, 1 problem\.$/,
+    outcome: /^Preview: not printed, 1 problem\.$/,
     away: 'Tag',
     button: 'Select Book value',
     target: 'Book value',
@@ -442,7 +442,7 @@ async function journey(gate, page, picker, { refuseFonts }) {
       await selectRow(editor, 'Tag')
       await setField(editor, 'Heading', 'Inventarnummernkennzeichnung')
     },
-    outcome: /^Preview: not drawn by the renderer\.$/,
+    outcome: /^Preview: not printed, 1 problem\.$/,
     away: 'Description',
     button: 'Select Table',
     target: 'Table',

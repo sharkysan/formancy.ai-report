@@ -276,6 +276,11 @@ render of an e-invoice wrote one, the XML the runtime wrote beside them, and
 Download Word the file the writer wrote of that document
 ```
 
+The status says which of these it was in a person's words, not in this
+drawing's: "up to date", "not printed" with how many problems, or, from the
+moment an edit commits until its render is on the paper, "rendering the
+latest edit…" ([0110](../decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)).
+
 The Preview makes the same two calls a host makes, with nothing decided in
 the Studio ([0013](../decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)).
 It prints in the language the builder shows, the editor's

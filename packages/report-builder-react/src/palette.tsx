@@ -23,6 +23,7 @@ import { menuStep } from '@formancy/report-builder-core'
 import type { EditorAction, EditorOutcome, EditorState, EditorText, PaletteEntry } from '@formancy/report-builder-core'
 import type { ComponentKind } from '@formancy/report-spec'
 import type { FocusAfter } from './focus-after.js'
+import { Icon } from './icon.js'
 import { AddImage, ImageInput } from './image-chooser.js'
 import type { PointerDrag } from './pointer-drag.js'
 
@@ -55,6 +56,7 @@ function Item({ entry, ids, drag, place }: { readonly entry: PaletteEntry } & Pi
         if (!drag.swallowClick()) place(entry.kind, event.currentTarget)
       }}
     >
+      <Icon path={entry.icon} />
       {entry.label}
       {entry.unavailable === undefined ? null : (
         <span id={why} hidden>

@@ -247,7 +247,7 @@ const wordOf = (id: string, mode: 'preview' | 'final'): 'written' | 'refused' =>
  * final render prints with none.
  */
 function previewStatus(id: string): string {
-  return starters.find((starter) => starter.id === id)?.report.eInvoice === undefined ? 'Preview: printed.' : 'Preview: printed, with 1 warning.'
+  return starters.find((starter) => starter.id === id)?.report.eInvoice === undefined ? 'Preview: up to date.' : 'Preview: up to date, with 1 warning.'
 }
 
 /**
@@ -359,7 +359,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
     await printed(id, 'preview', previewed)
     await record(`${name}, preview, in ${framework}`)
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
-    await printed(id, 'final', 'Final render: printed.')
+    await printed(id, 'final', 'Final render: up to date.')
     await record(`${name}, final, in ${framework}`)
     await user.click(within(within(editor()).getByRole('toolbar', { name: 'Report tools' })).getByRole('button', { name: 'Design view' }))
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull())
@@ -369,7 +369,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   }
 
   await user.selectOptions(picker, 'Quotation')
-  await printed('quotation', 'preview', 'Preview: printed.')
+  await printed('quotation', 'preview', 'Preview: up to date.')
   const { editor: model, session } = opened.open('quotation')
   const table = session.document().regions.body.find((component) => component.kind === 'table')
   const column = table !== undefined && 'columns' in table ? table.columns.at(-1) : undefined
@@ -389,14 +389,14 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   await user.clear(width)
   await user.type(width, '8')
   await user.tab()
-  await screen.findByText('Preview: not drawn by the renderer.')
+  await screen.findByText('Preview: not printed, 1 problem.')
   const [refusal, ...more] = within(screen.getByRole('list', { name: 'Why the preview was not printed' })).getAllByRole('listitem')
   expect(more).toEqual([])
   expect(refusal?.textContent).toMatch(/^render content-too-large /)
   await record(`Quotation, refused, in ${framework}`)
   framework = framework === 'React' ? 'Angular' : 'React'
   await show(user, framework)
-  await screen.findByText('Preview: not drawn by the renderer.')
+  await screen.findByText('Preview: not printed, 1 problem.')
   await record(`Quotation, refused, in ${framework}`)
 
   // Enter on the refusal's button, as a keyboard presses it: the table is
@@ -413,7 +413,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   // wrong typed into it, refused on the field; and the same in the other
   // builder, the refused value and its reason kept by the editor (0039).
   await user.selectOptions(picker, 'invoice')
-  await printed('invoice', 'preview', 'Preview: printed.')
+  await printed('invoice', 'preview', 'Preview: up to date.')
   await user.click(within(within(editor()).getByRole('toolbar', { name: 'Report tools' })).getByRole('button', { name: 'Design view' }))
   await user.click(within(editor()).getByRole('img', { name: words('canvas.paymentPart') }))
   await waitFor(() => expect(document.activeElement).toBe(within(editor()).getByRole('treeitem', { name: words('canvas.paymentPart'), selected: true })))
@@ -432,7 +432,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   await record(`Invoice, an IBAN refused, in ${framework}`)
   // The Preview back in the design view's place, from the bar, before the switch draws it in the other builder's middle.
   await user.click(screen.getByRole('button', { name: 'Preview', pressed: false }))
-  await printed('invoice', 'preview', 'Preview: printed.')
+  await printed('invoice', 'preview', 'Preview: up to date.')
   framework = framework === 'React' ? 'Angular' : 'React'
   await show(user, framework)
   await waitFor(() =>
@@ -480,7 +480,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   // keeps it, then the report's images listed under its properties, its
   // Remove named after it.
   await user.selectOptions(picker, 'blank')
-  await printed('blank', 'preview', 'Preview: printed.')
+  await printed('blank', 'preview', 'Preview: up to date.')
   await user.click(within(editor()).getByRole('button', { name: words('pane.palette') }))
   await record(`Blank, the insert menu open, in ${framework}`)
   const add = within(editor()).getByRole('menuitem', { name: words('images.add') })
@@ -498,7 +498,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   await record(`Blank, an image being added, in ${framework}`)
   images.release()
   await within(editor()).findByRole('button', { name: words('images.removeOne', { id: 'logo' }) })
-  await printed('blank', 'preview', 'Preview: printed.')
+  await printed('blank', 'preview', 'Preview: up to date.')
   await record(`Blank, its image listed, in ${framework}`)
 
   // A QR-bill added to the blank report from its own properties: SIX's
@@ -509,7 +509,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   expect(within(editor()).getByRole('treeitem', { name: words('canvas.paymentPart'), selected: true })).toBeTruthy()
   await within(editor()).findByRole('button', { name: words('problem.item', { severity: words('severity.warning'), where: words('canvas.paymentPart') }) })
   // Paid by a slip from here on: the blank report's Word file is written still, its slip on a page of its own (0075).
-  await printed('blank', 'preview', 'Preview: printed.')
+  await printed('blank', 'preview', 'Preview: up to date.')
   await record(`Blank, a QR-bill added, in ${framework}`)
 
   // A language added at the report's level and chosen in the bar: the
@@ -520,10 +520,10 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   await user.tab()
   const language = await within(editor()).findByRole('combobox', { name: words('language.label') })
   await user.selectOptions(language, 'fr-CH')
-  await screen.findByText(/^Preview: refused by the runtime, \d+ problems?\.$/)
+  await screen.findByText(/^Preview: not printed, \d+ problems?\.$/)
   await record(`Blank, a language added and shown, in ${framework}`)
   await user.selectOptions(language, 'en-GB')
-  await printed('blank', 'preview', 'Preview: printed.')
+  await printed('blank', 'preview', 'Preview: up to date.')
 }
 
 /**

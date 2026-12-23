@@ -15,6 +15,7 @@
  */
 import type { ReactElement, Ref } from 'react'
 import type { EditorAction, EditorState, EditorText, OutlineNode, OutlinePart } from '@formancy/report-builder-core'
+import { Icon } from './icon.js'
 import type { PointerDrag } from './pointer-drag.js'
 
 export interface OutlineProps {
@@ -41,9 +42,9 @@ function rows(nodes: readonly OutlineNode[], into: Row[] = []): Row[] {
   return into
 }
 
-/** The ids of what describes a row: how many problems it has, and that it is wider than its place. */
-function described(node: Pick<OutlineNode, 'problems'> & { readonly overflows?: boolean }, problems: string, overflow: string): string | undefined {
-  const ids = [...(node.problems > 0 ? [problems] : []), ...(node.overflows === true ? [overflow] : [])]
+/** The ids of what describes a row: its kind where its label does not name it, how many problems it has, and that it is wider than its place. */
+function described(node: OutlineNode, kind: string, problems: string, overflow: string): string | undefined {
+  const ids = [...(node.kindLabel === null ? [] : [kind]), ...(node.problems > 0 ? [problems] : []), ...(node.overflows ? [overflow] : [])]
   return ids.length === 0 ? undefined : ids.join(' ')
 }
 
@@ -112,10 +113,11 @@ export function Outline({ state, t, ids, tree, drag, act }: OutlineProps): React
             <span data-report-part="region-label" aria-hidden="true">
               {region.label}
             </span>
-            {list.length === 0 ? <span>{t('outline.empty')}</span> : null}
+            {list.length === 0 ? <span data-report-part="region-empty">{t('outline.empty')}</span> : null}
             {list.map(({ node, position, siblings }) => {
               const problems = `${ids}-problems-${node.key}`
               const overflow = `${ids}-overflow-${node.key}`
+              const kind = `${ids}-kind-${node.key}`
               return (
                 <div
                   key={node.key}
@@ -125,7 +127,7 @@ export function Outline({ state, t, ids, tree, drag, act }: OutlineProps): React
                   aria-posinset={position}
                   aria-setsize={siblings}
                   aria-selected={node.selected}
-                  aria-describedby={described(node, problems, overflow)}
+                  aria-describedby={described(node, kind, problems, overflow)}
                   tabIndex={node.key === stop ? 0 : -1}
                   data-report-part="outline-item"
                   data-kind={node.kind}
@@ -139,7 +141,15 @@ export function Outline({ state, t, ids, tree, drag, act }: OutlineProps): React
                     if (!drag.swallowClick()) act(selection(node))
                   }}
                 >
-                  {node.label}
+                  <Icon path={node.icon} />
+                  <span data-report-part="outline-label" title={node.title}>
+                    {node.label}
+                  </span>
+                  {node.kindLabel === null ? null : (
+                    <span id={kind} hidden>
+                      {node.kindLabel}
+                    </span>
+                  )}
                   <Problems row={node} id={problems} t={t} />
                   {/* What the canvas marks on a box too wide for its place,
                       said where a keyboard is: on its row. */}
@@ -192,7 +202,7 @@ function PartRow({
       aria-posinset={position}
       aria-setsize={siblings}
       aria-selected={part.selected}
-      aria-describedby={described(part, problems, '')}
+      aria-describedby={part.problems > 0 ? problems : undefined}
       tabIndex={tabbable ? 0 : -1}
       data-report-part="outline-item"
       onFocus={() => {
@@ -200,7 +210,8 @@ function PartRow({
       }}
       onClick={select}
     >
-      {part.label}
+      <Icon path={part.icon} />
+      <span data-report-part="outline-label">{part.label}</span>
       <Problems row={part} id={problems} t={t} />
     </div>
   )

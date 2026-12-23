@@ -24,13 +24,14 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core'
 import { menuStep } from '@formancy/report-builder-core'
 import type { PaletteEntry } from '@formancy/report-builder-core'
+import { ReportIcon } from './icon'
 import { ReportImageChooser } from './image-chooser'
 import { ReportEditorRoot } from './root'
 
 @Component({
   selector: 'div[reportPalette]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReportImageChooser],
+  imports: [ReportIcon, ReportImageChooser],
   host: {
     'data-report-part': 'palette',
     '(focusin)': 'held = true',
@@ -71,7 +72,7 @@ import { ReportEditorRoot } from './root'
                 (click)="choose(entry, $event)"
                 (dragstart)="drag(entry, $event)"
                 (dragend)="root.dragEnded()"
-              >{{ entry.label }}@if (entry.unavailable !== undefined) {<span [id]="why(entry)" hidden>{{ entry.unavailable }}</span>}</button>
+              ><svg [reportIcon]="entry.icon"></svg>{{ entry.label }}@if (entry.unavailable !== undefined) {<span [id]="why(entry)" hidden>{{ entry.unavailable }}</span>}</button>
             }
             @if (group.addsImage) {
               <button
@@ -83,7 +84,7 @@ import { ReportEditorRoot } from './root'
                 [attr.aria-describedby]="state().images.unavailable === undefined ? null : addWhy"
                 [attr.aria-busy]="state().images.adding === null ? null : 'true'"
                 (click)="file()?.open()"
-              >{{ t()('images.add') }}@if (state().images.unavailable !== undefined) {<span [id]="addWhy" hidden>{{ state().images.unavailable }}</span>}</button>
+              ><svg [reportIcon]="insert().addIcon"></svg>{{ t()('images.add') }}@if (state().images.unavailable !== undefined) {<span [id]="addWhy" hidden>{{ state().images.unavailable }}</span>}</button>
             }
           </div>
         }

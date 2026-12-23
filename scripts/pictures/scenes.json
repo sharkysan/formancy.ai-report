@@ -5,7 +5,7 @@
     "placement": "hero",
     "title": "The quotation in the React builder",
     "caption": "The quotation starter in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).",
-    "alt": "The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Image: logo” first in its outline, and the Preview, “Preview: printed.”, with the quotation on white paper.",
+    "alt": "The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Image: logo” first in its outline, and the Preview, “Preview: up to date.”, with the quotation on white paper.",
     "quotes": {
       "Image: logo": [
         "Builder"
@@ -13,7 +13,7 @@
       "Total CHF 3'143.00": [
         "Preview"
       ],
-      "Preview: printed.": [
+      "Preview: up to date.": [
         "Preview"
       ]
     }
@@ -23,7 +23,7 @@
     "app": "studio",
     "placement": "inline",
     "title": "A change described in words, under review",
-    "caption": "The invoice's title selected and a change described in words, “Make the title larger and the payment terms bold”. The model's turn is carried by hand to a chat; the answer pasted back here is the browser gate's own, not a model's. Its step that would set the account is said first and offered as no row, “which a described change never does”; the title's step accepted, “size: 16 → 22”, the Preview prints the invoice it leaves, “Preview with the accepted changes, not applied: printed.”, with “As it is” one press away. Nothing changes until “Apply the accepted steps: 1”, one undo step ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md), [0087](./docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).",
+    "caption": "The invoice's title selected and a change described in words, “Make the title larger and the payment terms bold”. The model's turn is carried by hand to a chat; the answer pasted back here is the browser gate's own, not a model's. Its step that would set the account is said first and offered as no row, “which a described change never does”; the title's step accepted, “size: 16 → 22”, the Preview prints the invoice it leaves, “Preview with the accepted changes, not applied: up to date.”, with “As it is” one press away. Nothing changes until “Apply the accepted steps: 1”, one undo step ([0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md), [0087](./docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).",
     "alt": "The builder with the invoice's title selected and a described change under review in its properties, its answer pasted by hand: the description, the step that would set the account said first, Step 1 accepted and Step 2 not, beside the Preview printing the invoice with the accepted step, “With the accepted changes” chosen.",
     "quotes": {
       "Make the title larger and the payment terms bold": [
@@ -35,7 +35,7 @@
       "size: 16 → 22": [
         "Builder"
       ],
-      "Preview with the accepted changes, not applied: printed.": [
+      "Preview with the accepted changes, not applied: up to date.": [
         "Preview"
       ],
       "As it is": [
@@ -54,10 +54,10 @@
     "app": "studio",
     "placement": "inline",
     "title": "A problem with its Fix",
-    "caption": "The invoice's title given the condition `header.numbr != \"\"`, a field its header does not have: the runtime refuses to print, “Preview: refused by the runtime, 1 problem.”, and the builder lists the problem, “header has no member \"numbr\": no field of the header dataset of the report has that id”, with “Fix” beside it. Fix asks a model for a change that mends it, as a described change is asked, and shows its steps only where they leave the problem gone and nothing new ([0097](./docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md), [0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).",
+    "caption": "The invoice's title given the condition `header.numbr != \"\"`, a field its header does not have: the runtime refuses to print, “Preview: not printed, 1 problem.”, and the builder lists the problem, “header has no member \"numbr\": no field of the header dataset of the report has that id”, with “Fix” beside it. Fix asks a model for a change that mends it, as a described change is asked, and shows its steps only where they leave the problem gone and nothing new ([0097](./docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md), [0095](./docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)).",
     "alt": "The builder with the invoice's title selected, its condition marked invalid and its error listed in Problems with a Fix button beside it, and the Preview refusing to print with the same reason.",
     "quotes": {
-      "Preview: refused by the runtime, 1 problem.": [
+      "Preview: not printed, 1 problem.": [
         "Preview"
       ],
       "header has no member \"numbr\": no field of the header dataset of the report has that id": [
@@ -75,7 +75,7 @@
     "placement": "inline",
     "title": "What a person inserts",
     "caption": "“Insert” opened over the euro invoice's outline: every kind the format has, in four groups, “Text and images”, “Data”, “Layout” and “Codes and signatures”, an “EPC payment code” among them. An item opens the choice of a place, or is dragged there ([0109](./docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).",
-    "alt": "The React builder over the euro invoice: the menu under “Insert” in the outline pane's header, its items in four groups, the design view beside it, and the Preview, “Preview: printed.”.",
+    "alt": "The React builder over the euro invoice: the menu under “Insert” in the outline pane's header, its items in four groups, the design view beside it, and the Preview, “Preview: up to date.”.",
     "quotes": {
       "Insert": [
         "Builder"
@@ -95,7 +95,7 @@
       "EPC payment code": [
         "Builder"
       ],
-      "Preview: printed.": [
+      "Preview: up to date.": [
         "Preview"
       ]
     }
@@ -105,7 +105,7 @@
     "app": "studio",
     "placement": "inline",
     "title": "A place to sign",
-    "caption": "The flat handover's place for the owner to date, “Date (owner): Datum”, selected from its outline row, each property a field: its “Signer’s role”, its mark, its box in millimetres and its caption. With Final on, “Final render: printed.”, the Preview's last page prints the owner's two places, a rule each with its caption under it, “Unterschrift Eigentümerin oder Eigentümer” and “Datum”: the resolved place names its signer in a final render alone, and there the renderer can also say where each landed, for the signing service your application sends the PDF to. The Word writer refuses a place, and the Preview says why: “a Word file's pages are laid out by Word” ([0094](./docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md), [0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).",
+    "caption": "The flat handover's place for the owner to date, “Date (owner): Datum”, selected from its outline row, each property a field: its “Signer’s role”, its mark, its box in millimetres and its caption. With Final on, “Final render: up to date.”, the Preview's last page prints the owner's two places, a rule each with its caption under it, “Unterschrift Eigentümerin oder Eigentümer” and “Datum”: the resolved place names its signer in a final render alone, and there the renderer can also say where each landed, for the signing service your application sends the PDF to. The Word writer refuses a place, and the Preview says why: “a Word file's pages are laid out by Word” ([0094](./docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md), [0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).",
     "alt": "The builder with the flat handover's date place selected in its outline and its properties shown above Problems, beside the Preview with Final on, scrolled to the foot of its last page, where the tenant's signature and the owner's two places to sign and date print.",
     "quotes": {
       "Date (owner): Datum": [
@@ -114,7 +114,7 @@
       "Signer’s role": [
         "Builder"
       ],
-      "Final render: printed.": [
+      "Final render: up to date.": [
         "Preview"
       ],
       "Unterschrift Eigentümerin oder Eigentümer": [
@@ -285,10 +285,10 @@
     "app": "studio",
     "placement": "more",
     "title": "A refusal linked to its component",
-    "caption": "The Book value column given the condition `row.value > 1000`: the runtime refuses to print rather than guess, “Preview: refused by the runtime, 1 problem.”, saying why, “row has a value only in a table's cells and what an aggregate reads from each row”, and “Select Book value” takes the keyboard to the column ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)).",
+    "caption": "The Book value column given the condition `row.value > 1000`: the runtime refuses to print rather than guess, “Preview: not printed, 1 problem.”, saying why, “row has a value only in a table's cells and what an aggregate reads from each row”, and “Select Book value” takes the keyboard to the column ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)).",
     "alt": "The builder with the Book value column selected and an error in its problems, beside the Preview refusing to print, with its reason and a button “Select Book value”.",
     "quotes": {
-      "Preview: refused by the runtime, 1 problem.": [
+      "Preview: not printed, 1 problem.": [
         "Preview"
       ],
       "row has a value only in a table's cells and what an aggregate reads from each row": [
@@ -307,12 +307,12 @@
     "title": "At a phone's width",
     "width": 390,
     "caption": "At 390 pixels wide, the Studio as it opens, on the invoice: one pane at a time, the Preview in the design view's place, “Page 1 of 1”. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0029](./docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).",
-    "alt": "The Studio at a phone's width: the picker and the builder switch a line each, the Preview's toggle beside Example changes, the picker on Invoice, and the builder showing the Preview as its one pane, “Preview: printed.”, with the invoice's page down to its total, its QR-bill below, out of the picture.",
+    "alt": "The Studio at a phone's width: the picker and the builder switch a line each, the Preview's toggle beside Example changes, the picker on Invoice, and the builder showing the Preview as its one pane, “Preview: up to date.”, with the invoice's page down to its total, its QR-bill below, out of the picture.",
     "quotes": {
       "Page 1 of 1": [
         "Builder"
       ],
-      "Preview: printed.": [
+      "Preview: up to date.": [
         "Builder"
       ]
     }

@@ -86,7 +86,7 @@ afterEach(() => {
 })
 
 /** A starter's Preview, beside where a builder would stand, over the Studio's own editor and relay, once it printed as `printed` says. */
-async function previewOf(id: string, printed = 'Preview: printed.') {
+async function previewOf(id: string, printed = 'Preview: up to date.') {
   const listed = studioStarters(starters)
   const kept = studioImages(images)
   workspace = createWorkspace(listed, { images: kept.store })
@@ -175,18 +175,18 @@ describe('the Preview of a change held for review', () => {
     expect(shown()).toBeNull()
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     expect(radio('With the accepted changes').checked).toBe(true)
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     expect(seen.requests.at(-1)).toMatchObject({ mode: 'preview', title: `${own} 2026-117` })
     expect(opened.session.document().title).toBe(own)
 
     act(() => radio('With the accepted changes').focus())
     await user.keyboard('{ArrowLeft}')
     expect(radio('As it is').checked).toBe(true)
-    expect(status()).toBe('Preview with the accepted changes, not applied: printed. Rendering the latest edit…')
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    expect(status()).toBe('Preview with the accepted changes, not applied: rendering the latest edit…')
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     expect(seen.requests.at(-1)).toMatchObject({ title: own })
     await user.keyboard('{ArrowRight}')
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     expect(seen.requests.at(-1)).toMatchObject({ title: `${own} 2026-117` })
     expect(await violations()).toEqual([])
   })
@@ -204,11 +204,11 @@ describe('the Preview of a change held for review', () => {
     const before = seen.requests.length
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     dispatch(opened.editor, { type: 'acceptChange', key: 's2', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     expect(seen.requests.slice(before)).toEqual([{ mode: 'preview', title: `${own} 2026-117`, margins: { ...page.margins, top: top + 10 } }])
 
     await user.click(radio('As it is'))
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: false })
     dispatch(opened.editor, { type: 'acceptChange', key: 's2', accepted: false })
     expect(shown()).toBeNull()
@@ -226,14 +226,14 @@ describe('the Preview of a change held for review', () => {
     const { opened, user, own } = await previewOf('quotation')
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
-    await waitFor(() => expect(status()).toBe('Final render with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Final render with the accepted changes, not applied: up to date.'))
     expect(seen.requests.at(-1)).toEqual({ mode: 'final', title: `${own} 2026-117`, margins: opened.session.document().page.margins })
     await waitFor(async () => expect(await wordTitle()).toBe(`${own} 2026-117`))
 
     await user.click(radio('As it is'))
-    await waitFor(() => expect(status()).toBe('Final render: printed.'))
+    await waitFor(() => expect(status()).toBe('Final render: up to date.'))
     await waitFor(async () => expect(await wordTitle()).toBe(own))
   })
 
@@ -245,14 +245,14 @@ describe('the Preview of a change held for review', () => {
   test('names what a render of the change lacks by the change, and writes an e-invoice’s change as its copy', async () => {
     const facturX = starters.find((starter) => starter.report.eInvoice?.kind === 'facturX')
     if (facturX === undefined) throw new Error('the corpus has no Factur-X starter')
-    const { opened, user, own } = await previewOf(facturX.id, 'Preview: printed, with 1 warning.')
+    const { opened, user, own } = await previewOf(facturX.id, 'Preview: up to date, with 1 warning.')
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed, with 1 warning.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date, with 1 warning.'))
     expect(screen.getByRole('list', { name: 'What the preview with the accepted changes lacks' })).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'What the preview lacks' })).toBeNull()
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
-    await waitFor(() => expect(status()).toBe('Final render with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Final render with the accepted changes, not applied: up to date.'))
     await waitFor(async () => expect(await wordTitle()).toBe(`${own} 2026-117`))
     expect(screen.getByRole('link', { name: 'Download XML' })).toBeTruthy()
   })
@@ -267,7 +267,7 @@ describe('the Preview of a change held for review', () => {
     const { left } = opened.session.document().page.margins
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     const before = seen.requests.length
     act(() => {
       const widened = opened.session.apply(
@@ -276,17 +276,17 @@ describe('the Preview of a change held for review', () => {
       )
       expect(widened.ok).toBe(true)
     })
-    const lacking = 'Preview with the accepted changes, not applied: printed. It lacks what was edited since the model answered.'
+    const lacking = 'Preview with the accepted changes, not applied: up to date. It lacks what was edited since the model answered.'
     await waitFor(() => expect(status()).toBe(lacking))
     expect(seen.requests.length).toBe(before)
     await user.click(radio('As it is'))
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     expect(seen.requests.at(-1)).toMatchObject({ title: own, margins: { left: left + 1 } })
     await user.click(radio('With the accepted changes'))
     await waitFor(() => expect(status()).toBe(lacking))
     const shownAgain = seen.requests.length
     dispatch(opened.editor, { type: 'undo' })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     expect(seen.requests.length).toBe(shownAgain)
   })
 
@@ -299,11 +299,11 @@ describe('the Preview of a change held for review', () => {
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     await user.click(radio('As it is'))
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     cleanup()
     render(drawn())
     expect(radio('With the accepted changes').checked).toBe(true)
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     expect(seen.requests.at(-1)).toMatchObject({ title: `${own} 2026-117` })
   })
 
@@ -317,7 +317,7 @@ describe('the Preview of a change held for review', () => {
     const { opened, user, own } = await previewOf('quotation')
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: up to date.'))
     await waitFor(async () => expect(await wordTitle()).toBe(`${own} 2026-117`))
     let open = (): void => undefined
     pdfjs.held = new Promise((resolve) => {
@@ -327,10 +327,10 @@ describe('the Preview of a change held for review', () => {
     await user.click(radio('As it is'))
     // The report as it is delivered, and handed to PDF.js, which has not opened it.
     await waitFor(() => expect(pdfjs.loads).toBe(loads + 1))
-    expect(status()).toBe('Preview with the accepted changes, not applied: printed. Rendering the latest edit…')
+    expect(status()).toBe('Preview with the accepted changes, not applied: rendering the latest edit…')
     expect(await wordTitle()).toBe(`${own} 2026-117`)
     act(() => open())
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     expect(await wordTitle()).toBe(own)
 
     pdfjs.held = new Promise((resolve) => {
@@ -338,9 +338,9 @@ describe('the Preview of a change held for review', () => {
     })
     await user.click(screen.getByRole('checkbox', { name: 'Final' }))
     await waitFor(() => expect(pdfjs.loads).toBe(loads + 2))
-    expect(status()).toBe('Preview: printed. Rendering the latest edit…')
+    expect(status()).toBe('Preview: rendering the latest edit…')
     act(() => open())
-    await waitFor(() => expect(status()).toBe('Final render: printed.'))
+    await waitFor(() => expect(status()).toBe('Final render: up to date.'))
   })
 
   // A render that printed nothing takes its PDF off the paper: the next
@@ -353,13 +353,13 @@ describe('the Preview of a change held for review', () => {
     const { opened, user } = await previewOf('quotation')
     await reviewed(opened, [step('updateColumn', 'positions', 'quantity', { width: 8 })])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
-    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: not drawn by the renderer.'))
+    await waitFor(() => expect(status()).toBe('Preview with the accepted changes, not applied: not printed, 1 problem.'))
     expect(screen.queryByRole('link', { name: 'Download PDF' })).toBeNull()
     pdfjs.held = new Promise(() => undefined)
     const loads = pdfjs.loads
     await user.click(radio('As it is'))
     await waitFor(() => expect(pdfjs.loads).toBe(loads + 1))
-    expect(status()).toBe('Preview: printed.')
+    expect(status()).toBe('Preview: up to date.')
   })
 
   // A change that goes -- applied, discarded, or every row left out --
@@ -371,17 +371,17 @@ describe('the Preview of a change held for review', () => {
   // never called not applied, which it is no longer.
   test('asks for the report as it stands at once when a change goes, and never says an applied one is not applied', async () => {
     const { opened, own } = await previewOf('quotation')
-    const notApplied = 'Preview with the accepted changes, not applied: printed.'
+    const notApplied = 'Preview with the accepted changes, not applied: up to date.'
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     await waitFor(() => expect(status()).toBe(notApplied))
     expect(await askedAtOnce(() => dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: false }))).toBe(true)
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
 
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
     await waitFor(() => expect(status()).toBe(notApplied))
     expect(await askedAtOnce(() => dispatch(opened.editor, { type: 'discardChange' }))).toBe(true)
-    await waitFor(() => expect(status()).toBe('Preview: printed.'))
+    await waitFor(() => expect(status()).toBe('Preview: up to date.'))
 
     await reviewed(opened, [step('setTitle', `${own} 2026-117`)])
     dispatch(opened.editor, { type: 'acceptChange', key: 's1', accepted: true })
@@ -389,7 +389,7 @@ describe('the Preview of a change held for review', () => {
     const heard = await statusesWhile(async () => {
       expect(await askedAtOnce(() => expect(dispatch(opened.editor, { type: 'applyChange' })).toEqual({ ok: true }))).toBe(true)
       expect(shown()).toBeNull()
-      await waitFor(() => expect(status()).toBe('Preview: printed.'))
+      await waitFor(() => expect(status()).toBe('Preview: up to date.'))
     })
     expect(heard.slice(1).filter((text) => text.includes('not applied'))).toEqual([])
     expect(seen.requests.at(-1)).toMatchObject({ title: `${own} 2026-117` })

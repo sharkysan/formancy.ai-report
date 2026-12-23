@@ -20,7 +20,7 @@ import type { Layout } from './geometry.js'
 import { addRefusal, imageLibrary } from './images.js'
 import type { Images } from './images.js'
 import { dataFields, fieldComponent, fieldLabel } from './data-fields.js'
-import { kindLabel, partLabel, regionLabel, reportLabels } from './labels.js'
+import { kindLabel, partLabel, regionLabel, reportLabels, reportTitles } from './labels.js'
 import type { DataFieldsState } from './model-data.js'
 import { languageName, languagesOf, missingKeys } from './languages.js'
 import type { Edited } from './languages.js'
@@ -102,6 +102,8 @@ export interface Derived {
   /** The keys of what prints a word the language edited lacks. */
   readonly missing: ReadonlySet<string>
   readonly labels: ReadonlyMap<string, string>
+  /** What a pointer reads on each outline row, by the key its label has. */
+  readonly titles: ReadonlyMap<string, string>
   readonly diagnostics: readonly Diagnostic[]
   readonly problems: ReadonlyMap<string, number>
   /** The worst diagnostic about each key that has one. */
@@ -158,7 +160,8 @@ export function derive(report: ReportDefinition, t: EditorText, stored: boolean,
   }
   const layout = layoutReport(written)
   const overflowing = new Set(layout.parts.filter((part) => part.overflows).map((part) => part.key))
-  const inputs = { labels, selection: null, problems, severities, overflowing }
+  const titles = reportTitles(written, t)
+  const inputs = { labels, titles, selection: null, problems, severities, overflowing }
   const order = outlineOrder(buildOutline(report, inputs, t), outlineParts(report, inputs, t))
   const missing = missingKeys(edited)
   return {
@@ -167,6 +170,7 @@ export function derive(report: ReportDefinition, t: EditorText, stored: boolean,
     written,
     missing,
     labels,
+    titles,
     diagnostics,
     problems,
     severities,
@@ -384,8 +388,8 @@ export function buildState(
   images: Images,
   models: { readonly translation: TranslationState | null; readonly change: ChangeState | null; readonly fixes: FixOffers | null },
 ): EditorState {
-  const { report, labels, problems, severities, overflowing } = derived
-  const inputs = { labels, selection: local.selection, problems, severities, overflowing }
+  const { report, labels, titles, problems, severities, overflowing } = derived
+  const inputs = { labels, titles, selection: local.selection, problems, severities, overflowing }
   // The editor keeps its selection one the document has, so this finds it.
   const panelTarget = propertyTarget(report, local.selection) ?? REPORT
   // A first page header is listed only where the report has one (0060).

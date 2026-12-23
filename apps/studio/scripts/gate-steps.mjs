@@ -129,7 +129,7 @@ export async function previewInView(page) {
 }
 
 /** What the Preview says once it has printed. */
-export const PRINTED = /^Preview: printed(, with \d+ warnings?)?\.$/
+export const PRINTED = /^Preview: up to date(, with \d+ warnings?)?\.$/
 
 /**
  * Until the Preview says `outcome` with nothing newer on its way, and, once
@@ -138,7 +138,7 @@ export const PRINTED = /^Preview: printed(, with \d+ warnings?)?\.$/
  */
 export async function printed(page, outcome = PRINTED) {
   await previewOf(page).getByRole('status').filter({ hasText: outcome }).waitFor()
-  if (!outcome.test('Preview: printed.')) return
+  if (!outcome.test('Preview: up to date.')) return
   await page.waitForFunction(
     () => {
       const paper = document.querySelector('.paper')

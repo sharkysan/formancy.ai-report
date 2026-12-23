@@ -28,7 +28,7 @@
   gap: 0.75rem;
   max-height: min(32rem, calc(100% - 3.5rem));
   overflow: auto;
-  padding: 0.75rem;
+  padding: 0.75rem 0.5rem;
   border: 1px solid var(--wb-rule);
   border-radius: 6px;
   background: var(--wb-surface);
@@ -45,13 +45,14 @@
 
 [data-report-part='insert-group'] {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* The longest name stands in the second column, an EPC payment code. */
+  grid-template-columns: 5fr 6fr;
   gap: 0.0625rem 0.25rem;
 }
 
 [data-report-part='insert-label'] {
   grid-column: 1 / -1;
-  padding: 0 0.5rem 0.125rem;
+  padding: 0 0.375rem 0.125rem;
   font: 600 0.6875rem/1.4 var(--wb-sans);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -61,7 +62,10 @@
 /* Rows of a menu, not tools: what is chosen is the word, so no frame is
    drawn around it until the pointer or the keyboard is on it. */
 [data-report-part='insert-menu'] [data-report-part='palette-item'] {
-  padding: 0.375rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem;
   border-color: transparent;
   border-radius: 4px;
   background: none;
@@ -92,7 +96,9 @@
   outline-offset: 2px;
 }
 
-[data-report-part='outline-empty'] {
+[data-report-part='outline-empty'],
+[data-report-part='region-empty'] {
+  display: block;
   margin: 0;
   padding: 0.25rem 0.5rem;
   font-size: 0.8125rem;
@@ -135,9 +141,19 @@
 [data-report-part='outline-item'][aria-level='5'] { padding-inline-start: 4.5rem; }
 [data-report-part='outline-item'][aria-level='6'] { padding-inline-start: 5.5rem; }
 
-[data-report-part='outline-item'][data-kind='tableColumn'] {
-  font-family: var(--wb-mono);
-  font-size: 0.75rem;
+/* A kind's icon says what a thing is, and the words beside it which one: the quieter of the two (0110). */
+[data-report-part='palette-item'] > [data-report-part='icon'],
+[data-report-part='outline-item'] > [data-report-part='icon'] {
+  color: var(--wb-muted);
+}
+
+/* One line a row, whatever it prints, cut where the pane ends: a row of two
+   lines among rows of one reads as two rows. Its title holds the whole. */
+[data-report-part='outline-label'] {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 [data-report-part='outline-item'][aria-selected='true'] {

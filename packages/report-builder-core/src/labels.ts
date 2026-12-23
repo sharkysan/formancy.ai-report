@@ -23,6 +23,12 @@ export const MARK_WORDS: { readonly [M in SigningMark]: MessageId } = { signatur
 /** Characters a label keeps before it is cut, so a paragraph does not become an outline row. */
 const LONGEST = 40
 
+/** Characters a row's title keeps: what a pointer reads of a row that was cut, a paragraph's start and not a page of it. */
+const LONGEST_TITLE = 400
+
+/** The kinds a label does not name: the words a text prints and a column is headed by, and a signing place's mark. */
+const UNNAMED: ReadonlySet<PartKind> = new Set<PartKind>(['text', 'tableColumn', 'signingPlace'])
+
 /** The key of a table's column: no component id holds a slash, so it never meets one. */
 export function columnKey(table: string, column: string): string {
   return `${table}/${column}`
@@ -67,52 +73,67 @@ export function runText(run: Inline, report: ReportDefinition, t: EditorText): s
   }
 }
 
-/** Spaces collapsed and the ends trimmed, cut at LONGEST characters with an ellipsis. */
-function tidy(text: string): string {
+/** Spaces collapsed and the ends trimmed, cut at `longest` characters with an ellipsis. */
+function tidy(text: string, longest: number): string {
   const collapsed = text.replace(/\s+/g, ' ').trim()
-  return collapsed.length > LONGEST ? `${collapsed.slice(0, LONGEST).trimEnd()}…` : collapsed
+  return collapsed.length > longest ? `${collapsed.slice(0, longest).trimEnd()}…` : collapsed
 }
 
 /** What a list of runs reads as, tidied: a text's content, a column's value. */
-export function printedText(content: readonly Inline[], report: ReportDefinition, t: EditorText): string {
-  return tidy(content.map((run) => runText(run, report, t)).join(''))
+export function printedText(content: readonly Inline[], report: ReportDefinition, t: EditorText, longest = LONGEST): string {
+  return tidy(content.map((run) => runText(run, report, t)).join(''), longest)
 }
 
-/** A component's label before it is made unique. */
-export function componentLabel(component: Component, report: ReportDefinition, t: EditorText): string {
+/** A component's label before it is made unique, its words cut at `longest` characters. */
+export function componentLabel(component: Component, report: ReportDefinition, t: EditorText, longest = LONGEST): string {
   const kind = kindLabel(component.kind, t)
   switch (component.kind) {
     case 'text':
-      return printedText(component.content, report, t) || kind
+      return printedText(component.content, report, t, longest) || kind
     case 'image': {
       const { source } = component
       const detail = source.kind === 'asset' ? source.asset : fieldLabel(report, source.field.dataset, source.field.field)
       return t('label.kindDetail', { kind, detail })
     }
     case 'qrCode': {
-      const detail = printedText(component.content, report, t)
+      const detail = printedText(component.content, report, t, longest)
       return detail === '' ? kind : t('label.kindDetail', { kind, detail })
     }
     // report-spec refuses a beneficiary of nothing but blanks, so there is always a name.
     case 'epcQrCode':
-      return t('label.kindDetail', { kind, detail: printedText(component.beneficiary, report, t) })
+      return t('label.kindDetail', { kind, detail: printedText(component.beneficiary, report, t, longest) })
     // A chart by its kind of chart and its title, else by what it groups by (0093).
     case 'chart': {
-      const detail = tidy(component.title ?? '') || fieldLabel(report, 'detail', component.category.field.field)
+      const detail = tidy(component.title ?? '', longest) || fieldLabel(report, 'detail', component.category.field.field)
       return t('label.kindDetail', { kind: t(`chart.${component.chart}`), detail })
     }
     // A signing place by what it is for, whose it is, and the words under it, which say who signs (0071, 0094).
     // report-spec refuses a caption of nothing but white space (0100), and a value reads as its name, so there is always a caption.
     case 'signingPlace':
-      return t('label.signingPlace', { mark: t(MARK_WORDS[component.mark]), signer: component.signer, caption: printedText(component.caption, report, t) })
+      return t('label.signingPlace', {
+        mark: t(MARK_WORDS[component.mark]),
+        signer: component.signer,
+        caption: printedText(component.caption, report, t, longest),
+      })
     default:
       return kind
   }
 }
 
 /** A table column's label before it is made unique: its heading, or its kind when the heading is empty. */
-function columnLabel(header: string, t: EditorText): string {
-  return tidy(header) || kindLabel('tableColumn', t)
+function columnLabel(header: string, t: EditorText, longest: number): string {
+  return tidy(header, longest) || kindLabel('tableColumn', t)
+}
+
+/**
+ * The kind of a thing whose label does not say it, in the editor's words:
+ * null where the label names it, "Image: logo", or is it, a text with no
+ * words. By the kind, never by looking for the word in the label, which a
+ * text may print.
+ */
+export function unnamedKind(kind: PartKind, label: string, t: EditorText): string | null {
+  const word = kindLabel(kind, t)
+  return UNNAMED.has(kind) && label !== word ? word : null
 }
 
 /** The labels that occur more than once among `labels`. */
@@ -123,22 +144,55 @@ function repeated(labels: readonly string[]): ReadonlySet<string> {
   return again
 }
 
+/** A component or a column, and what names it before that is made unique. */
+interface Named {
+  readonly key: string
+  readonly id: string
+  readonly kind: PartKind
+  readonly label: string
+}
+
+/** Every component and every table's column, in the walk's order, its words cut at `longest` characters. */
+function named(report: ReportDefinition, t: EditorText, longest: number): readonly Named[] {
+  return walkComponents(report).flatMap(({ component }) => [
+    { key: component.id, id: component.id, kind: component.kind, label: componentLabel(component, report, t, longest) },
+    ...(component.kind === 'table'
+      ? component.columns.map((column) => ({
+          key: columnKey(component.id, column.id),
+          id: column.id,
+          kind: 'tableColumn' as const,
+          label: columnLabel(column.header, t, longest),
+        }))
+      : []),
+  ])
+}
+
 /**
- * Every component's and every table column's label, by key, unique in the
- * report: where two would read the same, each is followed by its id. A
- * column's id is its table's alone, and a duplicated table keeps its
- * columns' (0062), so where a column's label and id still read as
- * another's, it is followed by its key, its table's id and its own.
+ * Each label by its key, unique: where two would read the same, each is
+ * followed by its id. A column's id is its table's alone, and a duplicated
+ * table keeps its columns' (0062), so where a column's label and id still
+ * read as another's, it is followed by its key, its table's id and its own.
  */
+function unique(all: readonly Named[], t: EditorText): ReadonlyMap<string, string> {
+  const twice = repeated(all.map(({ label }) => label))
+  const once = all.map((each) => ({ ...each, said: twice.has(each.label) ? t('outline.duplicate', { label: each.label, id: each.id }) : each.label }))
+  const still = repeated(once.map(({ said }) => said))
+  return new Map(once.map(({ key, id, label, said }) => [key, key !== id && still.has(said) ? t('outline.duplicate', { label, id: key }) : said]))
+}
+
+/** Every component's and every table column's label, by key, unique in the report. */
 export function reportLabels(report: ReportDefinition, t: EditorText): ReadonlyMap<string, string> {
-  const raw: (readonly [key: string, id: string, label: string])[] = []
-  for (const { component } of walkComponents(report)) {
-    raw.push([component.id, component.id, componentLabel(component, report, t)])
-    if (component.kind === 'table')
-      for (const column of component.columns) raw.push([columnKey(component.id, column.id), column.id, columnLabel(column.header, t)])
-  }
-  const twice = repeated(raw.map(([, , label]) => label))
-  const named = raw.map(([key, id, label]) => [key, id, label, twice.has(label) ? t('outline.duplicate', { label, id }) : label] as const)
-  const still = repeated(named.map(([, , , unique]) => unique))
-  return new Map(named.map(([key, id, label, unique]) => [key, key !== id && still.has(unique) ? t('outline.duplicate', { label, id: key }) : unique]))
+  return unique(named(report, t, LONGEST), t)
+}
+
+/**
+ * What a pointer resting on each row reads, by key: the label with its
+ * words whole, after the kind where the label does not name it (0110).
+ */
+export function reportTitles(report: ReportDefinition, t: EditorText): ReadonlyMap<string, string> {
+  const whole = named(report, t, LONGEST_TITLE).map((each) => {
+    const kind = unnamedKind(each.kind, each.label, t)
+    return kind === null ? each : { ...each, label: t('label.kindDetail', { kind, detail: each.label }) }
+  })
+  return unique(whole, t)
 }

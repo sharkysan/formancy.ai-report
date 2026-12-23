@@ -2,6 +2,7 @@ import { updateComponent } from '@formancy/report-core'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
+import { KIND_ICONS } from './kind-icons.js'
 import type { OutlineNode } from './model.js'
 import type { EditorOutcome } from './model-actions.js'
 import { editorOver, richReport } from './test-support.js'
@@ -370,5 +371,35 @@ describe('the outline', () => {
         .canvas.boxes.filter((box) => box.overflows)
         .map((box) => box.key),
     ).toEqual(['wide'])
+  })
+
+  // "Findings" is a text and "SKU" a table's column, and nothing in either
+  // word says so: a person who sees the row has its icon, and one who hears
+  // it its kind, said only where the label does not name it already (0110).
+  test('says each row’s kind, by its icon and, where the label does not name it, in words', () => {
+    const { editor } = editorOver(richReport(), { locale: 'de-CH' })
+    const rows = editor.state().outline.flatMap((region) => flat(region.nodes))
+    expect(rows.every((row) => row.icon === KIND_ICONS[row.kind])).toBe(true)
+    const said = new Map(rows.map((row) => [row.key, row.kindLabel]))
+    expect(said.get('intro')).toBe('Text')
+    expect(said.get('lines/sku')).toBe('Spalte')
+    // Named by its kind already.
+    expect(said.get('lines')).toBeNull()
+    // A text with nothing in it is called by its kind, and is not said twice.
+    const blank = rows.find((row) => row.key === 'blank')
+    expect(blank?.label.startsWith('Text') === true ? blank.kindLabel : null).toBeNull()
+  })
+
+  // A label is cut so that a paragraph is no outline row, and what was cut
+  // was nowhere to be read without selecting it. The title holds it whole,
+  // and tells two rows apart that read alike, as their labels do.
+  test('has a title that holds a long text whole, after its kind', () => {
+    const report = richReport()
+    const words = 'Payable within thirty days of the date of this invoice, without any deduction.'
+    const long = { id: 'terms', kind: 'text', content: [{ kind: 'text', text: words }] }
+    const { editor } = editorOver({ ...report, regions: { ...report.regions, summary: [long] } } as ReportDefinition)
+    const rows = new Map(editor.state().outline.flatMap((region) => flat(region.nodes).map((node) => [node.key, node])))
+    expect(rows.get('terms')).toMatchObject({ label: 'Payable within thirty days of the date o…', title: `Text: ${words}` })
+    expect(new Set([...rows.values()].map(({ title }) => title)).size).toBe(rows.size)
   })
 })

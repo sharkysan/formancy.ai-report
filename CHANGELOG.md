@@ -10,6 +10,18 @@ later.
 
 ## Unreleased
 
+- **The outline shows what each row is, and the Preview whether it is up to
+  date.** A text, a table and a table's column read alike in the outline.
+  Each row starts with its kind's icon now, the one the insert menu shows
+  beside the kind's name; a screen reader hears the kind where the label does
+  not name it; and a row is one line, its words whole in its title. The
+  Studio's Preview says "up to date", "rendering the latest edit…" or "not
+  printed, 1 problem", where it said "printed" even of pages an edit had left
+  behind, and Final says what it does. For a builder or a host of your own:
+  `icon`, `kindLabel` and `title` on an outline node, `icon` on a palette
+  entry and a part's row, and `insert.addIcon`; the toolbar's icons are drawn
+  with the same `data-report-part="icon"`.
+  ([0110](docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md))
 - **What a person inserts stands in a menu.** Fifteen tiles above the
   outline, in the format's own order, left none of the invoice's rows in view
   in a window of 1366 by 768; nine are now. A button in the pane's header,

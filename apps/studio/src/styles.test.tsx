@@ -211,7 +211,7 @@ async function studio(): Promise<HTMLElement> {
   const kept = studioImages(images)
   workspace = createWorkspace(listed, { images: kept.store })
   render(<Studio starters={listed} workspace={workspace} images={kept.resolve} />)
-  await screen.findByText('Preview: printed.')
+  await screen.findByText('Preview: up to date.')
   const view = within(screen.getByRole('region', { name: 'Report editor' })).getByRole('region', { name: 'Preview' })
   await waitFor(() => expect(view.querySelector('.paper-text span')).not.toBeNull())
   return view

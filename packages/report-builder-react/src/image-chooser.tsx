@@ -18,6 +18,7 @@
  */
 import type { ReactElement, Ref } from 'react'
 import type { EditorState, EditorText } from '@formancy/report-builder-core'
+import { Icon } from './icon.js'
 
 export interface AddImageProps {
   readonly state: EditorState
@@ -42,6 +43,7 @@ export function AddImage({ state, t, ids, open }: AddImageProps): ReactElement {
       aria-busy={images.adding === null ? undefined : true}
       onClick={open}
     >
+      <Icon path={state.insert.addIcon} />
       {t('images.add')}
       {images.unavailable === undefined ? null : (
         <span id={why} hidden>

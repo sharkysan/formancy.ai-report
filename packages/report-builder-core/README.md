@@ -156,7 +156,11 @@ const editor = createReportEditor(opening.session, {
   report, so each can be an accessible name; where two would read the
   same, each gets its id, and a column that still reads as another
   table's column, a duplicate's keeping its ids, gets its table's id
-  before its own ("Amount (lines-2/amount)", 0062).
+  before its own ("Amount (lines-2/amount)", 0062). Beside it, for a
+  builder to draw ([0110](../../docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)): `icon`,
+  the path of its kind's icon in a 16 by 16 box; `kindLabel`, the kind in
+  the editor's words where the label does not name it, else null; and
+  `title`, the label with its words whole, after that kind.
 - **`outlineParts`**: a row for each part of the report's own level, after
   the regions: a report's payment part, its Swiss QR-bill, named as SIX
   names the part ("Payment part", "Zahlteil", "Section paiement"), with
@@ -169,7 +173,8 @@ const editor = createReportEditor(opening.session, {
   (`REPORT_LEVEL_PARTS`).
 - **`insert`**: the insert menu ([0109](../../docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)): its `label`, whether it is
   `open`, and its groups, each named, with the palette's entries that stand
-  in it, in order, and whether Add image… stands after them (`addsImage`).
+  in it, in order, and whether Add image… stands after them (`addsImage`),
+  whose icon is `addIcon`, as each entry's is its `icon`, its kind's in the outline too (0110).
   `openInsert` and `closeInsert` open and close it; choosing a kind for a
   place, a drop, a drag let go of and another selection close it too.
   `menuStep` says where a key takes the keyboard in it.
@@ -1029,7 +1034,7 @@ so the choices are made here.
   draws each tool from what the group says of it and decides none of it:
   a button whose content is its `label`, or, where it has an `icon`, that
   path in a 16 by 16 `<svg>` hidden from the tree
-  (`data-report-part="tool-icon"`); its `title`, which names an icon, and
+  (`data-report-part="icon"`); its `title`, which names an icon, and
   its `ariaLabel`, there only where the title says more than the name, as
   Undo's does once there is an edit to undo; and its `use`, an action to
   dispatch, a subject to open the place chooser for, or a pane.
@@ -1063,7 +1068,7 @@ so the choices are made here.
   `data-report-part="insert-menu"`: a `group` per group, named by its
   `label`, which is drawn in a `span` hidden from the tree, and in it a
   `menuitem` per entry, each a button with `tabindex="-1"` and
-  `data-report-part="palette-item"`. An entry with no component is
+  `data-report-part="palette-item"`, its icon, as a tool's is drawn, before its name. An entry with no component is
   `aria-disabled` and described by its `unavailable` sentence. Activating one
   starts a keyboard drag of its kind, and a pointer drags it; while a pointer
   does, the menu has `data-dragging="true"` and stays, out of sight and out
@@ -1101,8 +1106,12 @@ so the choices are made here.
 - **The outline:** `role="tree"` named `pane.outline`, with a group per
   region named by its label. Each row is a `treeitem` named by its label,
   with `aria-level` set to depth + 1, `aria-posinset`, `aria-setsize` and
-  `aria-selected`, described by its problem count and, when it overflows,
-  by `canvas.overflow`. After the regions' groups, at the tree's top, a
+  `aria-selected`, described by its `kindLabel` where it has one, its
+  problem count and, when it overflows, by `canvas.overflow`. In it, its
+  `icon`, as a tool's is drawn, then its label in a `span` with
+  `data-report-part="outline-label"` and its `title`, on one line cut where
+  the pane ends (0110). A region that holds nothing says `outline.empty` in
+  a `span` with `data-report-part="region-empty"`. After the regions' groups, at the tree's top, a
   row for each of `outlineParts` -- the payment part -- at `aria-level` 1,
   its place among them its `aria-posinset` and `aria-setsize`, selected by
   focus or a click as a component's row is, dragged nowhere. One row is a

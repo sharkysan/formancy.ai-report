@@ -258,6 +258,16 @@ once it has done its work ([0109](../decisions/0109-what-a-person-inserts-stands
 | The packed packages, drawn on a server with the menu open | The install gate's `scripts/install-fixture/structure.ts` |
 | A real pointer dragging an item onto a row under the menu, the contrast and targets of the open menu, and the two builders' trees with it open | The browser gate's `apps/studio/scripts/gate-interactions.mjs` and `gate-parity.mjs` |
 
+**What a row of the outline is.** Its kind, seen, heard and looked up, and
+one line for each ([0110](../decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: an icon a kind and no two alike, the kind in words where the label does not name it, a title that holds a cut text whole | `report-builder-core/src/outline.test.ts`, `insert-menu.test.ts` |
+| Each builder: a text's row described by its kind | The scenarios, in both |
+| The packed packages, drawn on a server | The install gate's `scripts/install-fixture/structure.ts`: each row's icon and title, and each item's icon |
+| Every row one line high, in both builders at every pass | The browser gate's `apps/studio/scripts/gate-interactions.mjs` |
+
 **The page edited on itself.** Whose words open and which edges can be
 drawn, and that what comes of it prints ([0108](../decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)):
 

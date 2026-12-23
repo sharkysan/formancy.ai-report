@@ -3,6 +3,7 @@ import type { Inline, ReportDefinition, SwissQrBill } from '@formancy/report-spe
 import { describe, expect, test } from 'vitest'
 import { PX_PER_PT } from './geometry.js'
 import { eInvoiceReport } from './image-test-support.js'
+import { KIND_ICONS } from './kind-icons.js'
 import type { EditorState } from './model.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import type { PropertyField, PropertyGroup } from './model-properties.js'
@@ -203,7 +204,7 @@ describe('the payment part’s band', () => {
     ok(editor.dispatch({ type: 'select', part: 'paymentPart' }))
     expect(editor.state().canvas.paymentPart).toMatchObject({ selected: true, problems: 1, severity: 'warning' })
     expect(editor.state().outlineParts).toEqual([
-      { part: 'paymentPart', key: 'paymentPart', label: 'Payment part', selected: true, problems: 1, severity: 'warning' },
+      { part: 'paymentPart', key: 'paymentPart', icon: KIND_ICONS.paymentPart, label: 'Payment part', selected: true, problems: 1, severity: 'warning' },
     ])
     expect(editor.state().canvas.boxes.some((box) => box.selected)).toBe(false)
   })

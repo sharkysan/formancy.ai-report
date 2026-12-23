@@ -57,35 +57,33 @@ const REPORTS: ReadonlyArray<{ value: Report; label: string }> = [
   { value: 'changed', label: 'With the accepted changes' },
 ]
 
+/** What Final does, for a pointer resting on it and for whoever hears it: the one difference between the two that a person can come upon (0110). */
+const FINAL_SAYS = 'A final render refuses data that lacks anything; a preview prints it and says what it lacks.'
+
 /** The render shown, named: its mode, and whether it is of a change held for review. */
 function rendered(shown: Pick<Shown, 'mode' | 'changed'>, final: string, preview: string): string {
   return `${shown.mode === 'final' ? final : preview}${shown.changed ? ' with the accepted changes' : ''}`
 }
 
-/** How a render ended, and what it found. */
+/** Whether the pages shown are the report as it stands, and what printing it found: which package refused it is the list's to say, by its code. */
 function ended(outcome: Shown['outcome'], problems: number): string {
-  switch (outcome.kind) {
-    case 'printed':
-      return `printed${problems === 0 ? '' : `, with ${count(problems, 'warning', 'warnings')}`}`
-    case 'refused':
-      return `refused by the runtime, ${count(problems, 'problem', 'problems')}`
-    case 'not-drawn':
-      return 'not drawn by the renderer'
-  }
+  if (outcome.kind !== 'printed') return `not printed, ${count(problems, 'problem', 'problems')}`
+  return `up to date${problems === 0 ? '' : `, with ${count(problems, 'warning', 'warnings')}`}`
 }
 
 /**
- * What the status line says: what is shown, and whether a newer one is on
- * its way. `review`: the change held for review, if one is, which a render
- * of it is not applied by, and which, `stale`, is of a report the person
- * has edited since, which a render of it lacks.
+ * What the status line says of the render shown. `newer`: one on its way,
+ * or one that failed and left this on the paper, and either way this is not
+ * the report as it stands. `review`: the change held for review, if one is,
+ * which a render of it is not applied by, and which, `stale`, is of a
+ * report the person has edited since, which a render of it lacks.
  */
-function said(shown: Shown | null, rendering: boolean, problems: number, review: { readonly stale: boolean } | null): string {
-  if (shown === null) return rendering ? 'Rendering the preview…' : 'Nothing printed yet.'
+function said(shown: Shown | null, newer: 'rendering' | 'failed' | null, problems: number, review: { readonly stale: boolean } | null): string {
+  if (shown === null) return newer === 'rendering' ? 'Rendering the preview…' : 'Nothing printed yet.'
   const render = `${rendered(shown, 'Final render', 'Preview')}${shown.changed && review !== null ? ', not applied' : ''}`
   const lacks = shown.changed && review?.stale === true ? ' It lacks what was edited since the model answered.' : ''
-  const now = rendering ? ' Rendering the latest edit…' : ''
-  return `${render}: ${ended(shown.outcome, problems)}.${lacks}${now}`
+  const stands = newer === null ? `${ended(shown.outcome, problems)}.` : newer === 'failed' ? 'not up to date.' : 'rendering the latest edit…'
+  return `${render}: ${stands}${lacks}`
 }
 
 /** The name of the list of what printing found: what a printed render lacks, or why one was not printed. */
@@ -148,6 +146,7 @@ export function PreviewPane({
   const described = printed === null ? shown : (onPaper ?? printed)
   const heading = useId()
   const reports = useId()
+  const finalSays = useId()
 
   const outcome = described?.outcome
   const problems =
@@ -176,10 +175,18 @@ export function PreviewPane({
     <Pane id={id} className="studio-preview" data-place={place} aria-labelledby={place === 'beside' ? heading : undefined}>
       <header className="preview-head">
         <h2 id={heading}>{PREVIEW_NAME}</h2>
-        <label className="check">
-          <input type="checkbox" checked={mode === 'final'} onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')} />
+        <label className="check" title={FINAL_SAYS}>
+          <input
+            type="checkbox"
+            aria-describedby={finalSays}
+            checked={mode === 'final'}
+            onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')}
+          />
           Final
         </label>
+        <span id={finalSays} hidden>
+          {FINAL_SAYS}
+        </span>
         {after === null ? null : (
           <Segmented
             legend="Report shown"
@@ -191,7 +198,7 @@ export function PreviewPane({
           />
         )}
         <p role="status" className="preview-status" data-outcome={outcome?.kind ?? 'none'}>
-          {said(described, rendering || described !== shown, problems.length, review)}
+          {said(described, rendering || described !== shown ? 'rendering' : fault === null ? null : 'failed', problems.length, review)}
         </p>
       </header>
       {fault === null ? null : (

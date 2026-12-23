@@ -71,7 +71,7 @@ describe('quotations', () => {
   // A mark opened and never closed, or closed twice, would quote a run nobody
   // meant, or none, and the check would hold the caption to the wrong text.
   test('reads every “…” and refuses one left open or closed twice', () => {
-    expect(quotations('It says “Preview: printed.”, then “Final”.')).toEqual(['Preview: printed.', 'Final'])
+    expect(quotations('It says “Preview: up to date.”, then “Final”.')).toEqual(['Preview: up to date.', 'Final'])
     expect(() => quotations('It says “Saved.')).toThrow(/never closed/)
     expect(() => quotations('It says Saved.” twice.”')).toThrow(/never opened/)
     expect(() => quotations('“a “b” c”')).toThrow(/opened inside another/)
@@ -121,7 +121,7 @@ describe('the record an app script writes', () => {
   // A capture that wrote first and checked after would commit a picture its
   // caption misquotes; so would one that wrote a line nobody can decode.
   test('is refused when the caption would quote what the new text does not say', () => {
-    expect(() => withEntry({}, SCENES, 'studio-react', taken('studio-react', { Preview: '- region "Preview":\n  - status: "Preview: printed."' }))).toThrow(
+    expect(() => withEntry({}, SCENES, 'studio-react', taken('studio-react', { Preview: '- region "Preview":\n  - status: "Preview: up to date."' }))).toThrow(
       /studio-react was not written, because its caption or alt would not be true of it:\n {2}studio-react: “Total CHF 3’143.00” is not inside one name or value of what the part Preview says/,
     )
     expect(() => withEntry({}, SCENES, 'studio-react', taken('studio-react', { Preview: 'region "Preview"' }))).toThrow(

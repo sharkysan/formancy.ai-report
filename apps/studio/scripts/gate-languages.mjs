@@ -24,7 +24,7 @@ import { STARTERS } from '@formancy/report-corpus'
 import { editorOf, open, present, previewOf, said, settled, showing, untilLine } from './gate-steps.mjs'
 
 /** What the Preview says while the runtime refuses the language shown. */
-const REFUSED = /^Preview: refused by the runtime, \d+ problems?\.$/
+const REFUSED = /^Preview: not printed, \d+ problems?\.$/
 /** The language added, and the report's own: the invoice starter is Swiss German. */
 const ADDED = 'fr-CH'
 const OWN = 'de-CH'

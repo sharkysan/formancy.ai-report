@@ -29,7 +29,7 @@ describe('decode', () => {
   // Preview's status unquotable, and a \x escape a line it cannot read.
   test('reads a double-quoted value, with an escaped quotation mark and a \\x escape', () => {
     // studio-react, part Preview.
-    expect(decode('  - status: "Preview: printed."')).toEqual([{ depth: 1, role: 'status', name: undefined, value: 'Preview: printed.' }])
+    expect(decode('  - status: "Preview: up to date."')).toEqual([{ depth: 1, role: 'status', name: undefined, value: 'Preview: up to date.' }])
     // Made by hand: no pictured part has a straight quotation mark in a
     // quoted value, or a DEL character. The escaped backslash before "x41"
     // keeps that "x41" text, not an escape.
@@ -85,7 +85,7 @@ describe('occursIn', () => {
   const snapshot = [
     '- region "Preview":',
     '  - heading "Preview" [level=2]',
-    '  - status: "Preview: refused by the runtime, 1 problem."',
+    '  - status: "Preview: not printed, 1 problem."',
     '  - list "Why the preview was not printed":',
     '    - listitem:',
     '      - code: expressions expression-out-of-scope',
@@ -97,7 +97,7 @@ describe('occursIn', () => {
   // lines are read together is not something a person reads in one place.
   test('finds a quote inside one name or value, and not across two', () => {
     expect(occursIn('Select Book value', snapshot)).toBe(true)
-    expect(occursIn('refused by the runtime, 1 problem.', snapshot)).toBe(true)
+    expect(occursIn('not printed, 1 problem.', snapshot)).toBe(true)
     expect(occursIn('expression-out-of-scope', snapshot)).toBe(true)
     expect(occursIn('expression-out-of-scope row has a value', snapshot)).toBe(false)
   })

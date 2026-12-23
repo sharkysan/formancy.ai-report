@@ -129,6 +129,11 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
       { do: 'press', key: 'ArrowUp' },
       { expect: 'focused', ...tree('Introduction', true) },
     ]),
+    // The icon before a text's words is seen and not heard: its kind is said as the row's description (0110).
+    scenario('an outline row whose words do not name its kind is described by it', [
+      { expect: 'described', ...tree('Findings'), text: t('kind.text') },
+      { expect: 'described', ...tree('Note'), text: t('kind.text') },
+    ]),
     scenario('focus selects an outline row, and the arrows walk on from it', [
       { do: 'focus', ...tree('Findings') },
       { expect: 'focused', ...tree('Findings', true) },

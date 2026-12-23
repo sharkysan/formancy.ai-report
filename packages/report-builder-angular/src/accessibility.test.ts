@@ -98,7 +98,9 @@ describe('the accessible tree', () => {
   test('says where each row stands among its siblings', async () => {
     await mountScenarioBuilder()
     const rows = within(screen.getByRole('group', { name: 'Body' })).getAllByRole('treeitem')
-    expect(rows.map((row) => [row.textContent, row.getAttribute('aria-level'), row.getAttribute('aria-posinset'), row.getAttribute('aria-setsize')])).toEqual([
+    expect(
+      rows.map((row) => [computeAccessibleName(row), row.getAttribute('aria-level'), row.getAttribute('aria-posinset'), row.getAttribute('aria-setsize')]),
+    ).toEqual([
       ['Findings', '1', '1', '4'],
       ['Introduction', '1', '2', '4'],
       ['Section', '1', '3', '4'],
