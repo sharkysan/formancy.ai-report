@@ -101,6 +101,7 @@ describe('the Node each job runs (0107)', () => {
     Object.entries(workflow.jobs).map(([id, job]) => ({ name: `${file}: ${id}`, steps: job.steps ?? [] })),
   )
   const file = (path) => readFileSync(join(repo, path), 'utf8').trim()
+  const major = (path) => /^\^?(\d+)/.exec(file(path))?.[1]
   const runs = (job, pattern) => job.steps.some((step) => pattern.test(String(step.run ?? '')))
   const nodes = (job) => job.steps.filter((step) => String(step.uses ?? '').startsWith('actions/setup-node@')).map((step) => step.with)
 
@@ -111,13 +112,24 @@ describe('the Node each job runs (0107)', () => {
   // command of Node's, npm's or pnpm's that are asked, not the steps.
   test('is the image’s major, and in the install gate the lowest a host may run', () => {
     const image = [...file('packages/report-server/Dockerfile').matchAll(/^FROM node:(\d+)\./gm)].map((match) => match[1])
-    expect(new Set(image)).toEqual(new Set([file('.github/node-version')]))
+    expect(new Set(image)).toEqual(new Set([major('.github/node-version')]))
     expect(JSON.parse(file('package.json')).engines.node).toMatch(new RegExp(`^>=${file('.node-version')}\\.`))
     const running = jobs.filter((job) => runs(job, /(?:^|[\s;&|(`])(?:node|npm|npx|pnpm)(?:\s|$)/m))
     expect(running.length).toBeGreaterThan(0)
     expect(Object.fromEntries(running.map((job) => [job.name, nodes(job).map((given) => given['node-version-file'] ?? given)]))).toEqual(
       Object.fromEntries(running.map((job) => [job.name, [job.name === 'gates.yml: install' ? '.node-version' : '.github/node-version']])),
     )
+  })
+
+  // A bare major is whatever 26 the runner's image has cached, and it had
+  // 26.15.0 a week after 26.15.1 mended the critical flaw in JSON.parse
+  // (CVE-2026-143945): every job ran it, and the next release's would have
+  // (0112). The next flaw's release is written here and in the file.
+  test('is no release with a known critical flaw, and a later one of its major by itself', () => {
+    const asked = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(file('.github/node-version'))
+    expect(asked, 'the file names a lowest release, as ^26.15.1').not.toBeNull()
+    const [major, minor, patch] = asked.slice(1).map(Number)
+    expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(26_015_001)
   })
 
   // Node 25 and later ship no corepack. A job that took the newest pnpm in

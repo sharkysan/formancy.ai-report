@@ -1,6 +1,7 @@
 # 0107 — CI and the release run the image's Node 26, and the install gate the lowest major a host may run
 
-- **Status:** accepted
+- **Status:** accepted; what `.github/node-version` holds is narrowed by
+  [0112](0112-ci-names-the-lowest-node-26-it-may-run-and-not-the-major-alone.md)
 - **Date:** 2026-12-22
 - **Deciders:** Daniel Bacher
 - **Verified by:**

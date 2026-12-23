@@ -434,7 +434,7 @@ and every run ends in a release report
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | Node, the workspace |  | `>=22.13.0` |
-| Node, CI | 26, 22 |  |
+| Node, CI | ^26.15.1, 22 |  |
 | pnpm | 12.4.2, which CI installs with npm | `pnpm@12.4.2`, the root's `packageManager` |
 | Chromium | 156.0.8078.4, the chromium-headless-shell Playwright 1.64.1 pins (revision 1248) |  |
 | `typescript` | 6.0.3 | `~6.0.3` |
