@@ -4809,6 +4809,21 @@
           "heldBy": "scripts/workflows.test.mjs"
         }
       ]
+    },
+    "0108": {
+      "reviewed": "sha256:0cbbeb0978e649437326b37e34ef824a4cdfa718d9aebb717a05a13bc7939011",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "Words typed in the design view are the editor's own fields over their box, in no face or size of the report's, and only the words: a run's subscript, what it is bound to and its expression are edited in the properties.",
+          "heldBy": "packages/report-builder-core/src/writing.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A width is drawn in the design view by a mouse or a pen, of the selection alone, in half millimetres; a height is not, a touch draws none, and between two columns that both fill the rest after the first there is no edge to draw. The width's field in the properties takes any of them.",
+          "heldBy": "packages/report-builder-core/src/widths.test.ts"
+        }
+      ]
     }
   }
 }

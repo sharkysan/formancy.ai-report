@@ -20,7 +20,7 @@
   font-weight: 500;
 }
 
-[data-report-part='property'] :is(input, select, textarea) {
+:is([data-report-part='property'], [data-report-part='writing']) :is(input, select, textarea) {
   min-width: 0;
   padding: 0.1875rem 0.375rem;
   border: 1px solid var(--wb-rule);
@@ -46,7 +46,7 @@
   accent-color: var(--wb-signal);
 }
 
-[data-report-part='property'] :is(input, select, textarea):focus-visible {
+:is([data-report-part='property'], [data-report-part='writing']) :is(input, select, textarea):focus-visible {
   outline: 2px solid var(--wb-signal);
   outline-offset: 1px;
 }

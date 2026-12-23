@@ -49,7 +49,7 @@ const CHARACTER_WIDTH = 0.5
 /** Characters a bound run is estimated at: a value is not known while designing. */
 const BOUND_RUN = 12
 /** One table row: a line of the default font and a little padding. */
-const TABLE_ROW = DEFAULT_FONT_SIZE * LINE_HEIGHT + 4
+export const TABLE_ROW = DEFAULT_FONT_SIZE * LINE_HEIGHT + 4
 /** An empty region or container is drawn this tall, so it can be seen, and dropped into. */
 const EMPTY_LIST = 18
 /** Between two regions' bands, where a band's label sits. */

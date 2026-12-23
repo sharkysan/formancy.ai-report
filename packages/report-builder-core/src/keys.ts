@@ -5,7 +5,7 @@
  *
  * The outline follows the tree pattern -- Up and Down walk it, Left goes
  * to what holds the row and Right to the first thing it holds, Home and End
- * jump -- and adds the keyboard path for every drag (formancy.ai 0046): Alt
+ * jump, F2 opens the row's words on the page (0108) -- and adds the keyboard path for every drag (formancy.ai 0046): Alt
  * with an arrow moves within the list, into the container before, and out
  * of one. Undo, redo and zoom work anywhere in the editor. A text field keeps
  * its own keys and is never asked: its Ctrl+Z undoes typing, not the report.
@@ -33,6 +33,7 @@ const PLAIN: Readonly<Record<string, EditorAction>> = {
   End: { type: 'selectLast' },
   Delete: { type: 'delete' },
   Backspace: { type: 'delete' },
+  F2: { type: 'write' },
 }
 
 const WITH_ALT: Readonly<Record<string, EditorAction>> = {

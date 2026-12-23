@@ -239,17 +239,19 @@ jobs:
   # Pinned, not ubuntu-latest, for formancy.ai-data's reason: the fallback
   # fonts and the system libraries Chromium draws with are the image's, and a
   # label that moved would move what the gate measures with no change here.
-  # ubuntu-latest was ubuntu-24.04 on 2026-10-12 (formancy.ai-data). The
-  # forty-five minutes are measured on CI, from the steps' own times in the
-  # job's runs of 2026-12-12 to 2026-12-14: the ten that finished took 20.9
-  # to 29.1 minutes, the Studio's gate 19.3 to 27.1 of them, and thirty cut
-  # off both attempts of main's run of 2026-12-13, once in the pages' gate
-  # after the Studio's took 28.5, and once, every gate passed after the
-  # Studio's took 27.9, in the step that keeps the results. That attempt
-  # would have taken about thirty-one; forty-five is half again.
+  # ubuntu-latest was ubuntu-24.04 on 2026-10-12 (formancy.ai-data).
+  #
+  # The bound is measured on CI and is half again the slowest green run. From
+  # 2026-12-17 to 2026-12-22 the job of eleven pull requests took 25.7 to
+  # 44.7 minutes, the slowest nineteen seconds under the forty-five it had:
+  # the gate had grown, and one runner takes half as long again as another.
+  # On 2026-12-13 thirty had cut off two attempts whose gates had all passed.
+  # A bound that is raised again and again bounds nothing: this one stands
+  # until the gate's passes are split over two jobs
+  # (docs/architecture/11-risks-and-debt.md).
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 67
     steps:
       - uses: actions/checkout@v4
 

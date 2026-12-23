@@ -235,6 +235,9 @@ keyboard path came first.
 | The outline | Alt+→, Alt+← | Moves it into the container before it, or out of its own. |
 | The outline | Delete, Backspace | Deletes it. Focus goes to the next row, else the one before, else the tree. |
 | The outline | Ctrl+D (⌘D) | Duplicates it, and selects the copy. |
+| The outline | F2 | Opens its words on the page, where they stand, and puts the keyboard on the first (0108). |
+| Words open on the page | Ctrl+Enter (⌘Enter), Enter in a single line | Writes them and closes them. Focus goes to the row. |
+| Words open on the page | Escape | Closes them, writing nothing of the field it is pressed in. Focus goes to the row. |
 | Anywhere but a text field | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | Undoes, redoes. In the outline, focus goes to the selected row, else to the tree itself, never to a row nothing selected. |
 | Anywhere but a text field | Ctrl and +, −, 0 | Zooms in, out, to actual size. |
 | The toolbar | ← →, Home, End | Moves between tools. The toolbar is one tab stop. → is "next" in a left-to-right page and "previous" under `dir="rtl"`; with Ctrl, Alt or ⌘ held the arrow is the browser's. |

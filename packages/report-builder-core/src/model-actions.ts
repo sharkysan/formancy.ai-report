@@ -29,6 +29,14 @@ export type EditorAction =
   | { readonly type: 'insert'; readonly kind: ComponentKind; readonly target: Location }
   | { readonly type: 'move'; readonly id: string; readonly target: Location }
   | { readonly type: 'setProperty'; readonly key: string; readonly value: string | boolean }
+  /** Opens the words of the component or column on the page, where they stand, and selects it; without an id, of what is selected: F2 in the outline (0108). */
+  | { readonly type: 'write'; readonly id?: string; readonly column?: string }
+  | { readonly type: 'stopWriting' }
+  /** An edge of the selection drawn `by` CSS pixels to the right of where it stands: laid out so, and nothing committed (0108). */
+  | { readonly type: 'resize'; readonly edge: string; readonly by: number }
+  /** Commits the width drawn, in one undo step. */
+  | { readonly type: 'endResize' }
+  | { readonly type: 'cancelResize' }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
   | { readonly type: 'setZoom'; readonly zoom: number }

@@ -9,6 +9,7 @@
 import { CHANGE_EN } from './text-change-en.js'
 import { CHART_EN } from './text-chart-en.js'
 import { DATA_EN } from './text-data-en.js'
+import { PAGE_EN } from './text-page-en.js'
 import { MODEL_EN } from './text-model-en.js'
 
 export const EN = {
@@ -512,6 +513,7 @@ export const EN = {
   'status.notOptionalRun': '{name} is part of the text: it is edited in its field, never added or removed.',
   ...CHART_EN,
   ...DATA_EN,
+  ...PAGE_EN,
   ...MODEL_EN,
   ...CHANGE_EN,
 } as const

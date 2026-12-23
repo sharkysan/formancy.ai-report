@@ -73,6 +73,10 @@ What is Angular's own:
 - **The element is the editor's root.** `<report-builder>` carries the
   root's role, name, hooks and `data-panel` through a host directive,
   `ReportEditorRoot`.
+- **The page edited on itself** ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)) is drawn by
+  `ReportCanvas`, so a host that arranges the parts itself has it with the
+  design view: an edge follows the pointer on the window until it lets go,
+  and a word is written as its field is left.
 - **Focus moves after a render.** An action that moves focus asks the root,
   and the root moves it in `afterEveryRender`, once what the action changed
   is in the document. Every action comes from one of the builder's own

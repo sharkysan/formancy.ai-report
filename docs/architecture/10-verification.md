@@ -248,6 +248,15 @@ PDF it returned, and the Preview selects and outlines by them
 | A real pointer's click on the invoice's paper, in each builder | The browser gate's `apps/studio/scripts/gate-preview-select.mjs`, in each builder at every pass of the journey, in Chromium: the innermost component, a table's column and the slip clicked at the middle of the box the renderer under Node reports, each one's outline row selected and its mark there within a pixel, and a row selected in the outline marked too |
 | The packed packages | The install gate's `scripts/install-fixture/boxes.ts`: a letter's final render through `renderPdfWithBoxes` the bytes `renderPdf` draws, its heading inside its section one level down, `boxAt` selecting it at its middle and nothing in the page's corner |
 
+**The page edited on itself.** Whose words open and which edges can be
+drawn, and that what comes of it prints ([0108](../decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: the words of each kind and what stands between them, in the language edited, refused where there are none; the edges of a table's and a layout's columns, of an image and a code, each going where it is drawn, the page laid out so, one step at the end and none before | `report-builder-core/src/writing.test.ts`, `report-builder-core/src/widths.test.ts` |
+| Each builder: a double click, F2, Ctrl+Enter, Escape, the words left for another control and for nothing, one refused, and a pointer's drag | `report-builder-react/src/on-page.test.tsx`, `report-builder-angular/src/on-page.test.ts`; the scenarios in both |
+| A real mouse, the contrast of what is open, and the printed PDF | The browser gate's `apps/studio/scripts/gate-on-page.mjs`, in each builder: a text written on the page and a column drawn, each Download PDF and Download Word held to the document resolved under Node, and undone |
+
 **The data's fields, placed.** What is listed, what a field becomes, and
 that it prints ([0106](../decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)):
 

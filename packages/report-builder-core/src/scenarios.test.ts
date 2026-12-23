@@ -69,7 +69,7 @@ import type { DiagnosticEntry, EditorState, HideablePanel, OutlineNode, Selectio
 import type { ChangeState } from './model-change.js'
 import type { TranslationRelay, TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
-import type { PropertyGroup } from './model-properties.js'
+import type { PropertyField, PropertyGroup } from './model-properties.js'
 import { HIDEABLE_PANELS } from './model.js'
 import { PROPERTY_ROLES } from './model-properties.js'
 import { scenarioStore } from './scenario-images.js'
@@ -109,6 +109,11 @@ function rows(state: EditorState): { readonly label: string; readonly selected: 
     })),
     ...state.outlineParts.map((row) => ({ label: row.label, selected: row.selected, selection: { part: row.part } })),
   ]
+}
+
+/** The fields of the words open on the page, each by the name it has there (0108). */
+function openWords(state: EditorState): { readonly label: string; readonly field: PropertyField }[] {
+  return state.view === 'design' ? (state.canvas.writing?.parts ?? []).flatMap((part) => ('field' in part ? [part] : [])) : []
 }
 
 /** The groups the properties draw. */
@@ -721,7 +726,9 @@ class Driver {
   }
 
   private field(query: ScenarioQuery) {
-    const found = this.state.properties.fields.find((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role)
+    const found =
+      openWords(this.state).find((word) => word.label === query.name && query.role === 'textbox')?.field ??
+      this.state.properties.fields.find((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role)
     if (found === undefined) throw new Error(`no ${query.role} ${query.name} among ${this.state.properties.fields.map((field) => field.label).join(' | ')}`)
     return found
   }
@@ -740,7 +747,8 @@ class Driver {
           (shown(state, 'outline') && state.outline.some((region) => region.label === query.name)) ||
           (shown(state, 'properties') && propertyGroups(state).some((group) => group.label === query.name)) ||
           partOf(state)?.label === query.name ||
-          changeOf(state)?.label === query.name
+          changeOf(state)?.label === query.name ||
+          (state.view === 'design' && state.canvas.writing?.label === query.name)
         )
       case 'region':
         return (
@@ -755,6 +763,7 @@ class Driver {
         return (
           relayBox(state, query) !== undefined ||
           describeBox(state, query) !== undefined ||
+          openWords(state).some((word) => word.label === query.name) ||
           (shown(state, 'properties') && state.properties.fields.some((field) => field.label === query.name && PROPERTY_ROLES[field.kind] === query.role))
         )
       case 'img':
@@ -802,6 +811,8 @@ class Driver {
         return void this.activate(step)
       case 'focus':
         if (!this.present(step)) throw new Error(`nothing to focus: ${step.role} ${step.name}`)
+        // The words open on the page close as the keyboard leaves them (0108).
+        if (openWords(this.state).length > 0 && !openWords(this.state).some((word) => word.label === step.name)) this.editor.dispatch({ type: 'stopWriting' })
         if (step.role === 'treeitem') return this.selectRow(step.name)
         if (step.role === 'button') {
           const part = partButtons(this.state).find((button) => button.name === step.name)
@@ -813,6 +824,11 @@ class Driver {
         const modifiers = new Set(step.modifiers ?? [])
         // The host's view keeps its keys: the builder passes none of them on.
         if (this.focused !== null && this.focused.role === 'button' && this.hostControl(this.focused.name)) return
+        // A word is written as its field is left, and Ctrl+Enter leaves it for the selection's row (0108).
+        if (step.key === 'Enter' && openWords(this.state).some((word) => word.label === this.focused?.name)) {
+          this.editor.dispatch({ type: 'stopWriting' })
+          return this.focusSelection()
+        }
         if (step.key === 'Enter' && this.focused !== null) return void this.activate(this.focused)
         const where = this.focused?.role === 'treeitem' || this.focused?.role === 'tree' ? 'outline' : 'editor'
         const press = {
@@ -824,7 +840,9 @@ class Driver {
         }
         const onRemove = this.focused?.role === 'button' && this.state.images.assets.some((image) => image.removeLabel === this.focused?.name)
         this.dispatch(actionForKey(press, where, this.state.drag !== null), `the key ${step.key}`)
-        if (where === 'outline') this.focusSelection()
+        const [word] = openWords(this.state)
+        if (word !== undefined) this.focused = { role: 'textbox', name: word.label }
+        else if (where === 'outline') this.focusSelection()
         // A key that took away the image row the keyboard stood on -- an undo of the add, a redo of the remove -- leaves it on the first field, as a Remove that worked does.
         else if (onRemove && this.focused !== null && !this.present(this.focused)) this.focusFirstField()
         return

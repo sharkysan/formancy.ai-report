@@ -10,6 +10,18 @@ later.
 
 ## Unreleased
 
+- **A text is written, and a column made wider, on the page itself.** The
+  design view could only be clicked: a word was changed in the properties and
+  a width typed in millimetres. Now a double click on a box, or F2 on its
+  row, opens its words where they stand -- a text's, a caption's, a chart's
+  title, a column's heading -- with what prints data between them; and an
+  edge of what is selected is drawn to another width by a mouse, the page
+  following it and its width said beside it, one undo step at the end. Both
+  write the properties' own fields, so a translation, a refusal and an undo
+  are what they are there. For a builder or a host of your own:
+  `state.canvas.edges` and `state.canvas.writing`, and the actions `write`,
+  `stopWriting`, `resize`, `endResize` and `cancelResize`.
+  ([0108](docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md))
 - **CI and the release run Node 26, as the server's image does, and what a
   host needs stays Node 22.13.** The install gate, which packs, installs and
   runs the packages as a host does, runs Node 22, so that floor is still

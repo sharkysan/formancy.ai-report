@@ -167,9 +167,17 @@ export async function untilLine(page, line) {
   }
 }
 
-/** The outline row named `name`, shown and selected with a click. */
+/**
+ * The outline row named `name`, shown and selected with a click, and drawn
+ * so. Angular draws after the click is over, and draws the fields of the
+ * next selection anew, so that a value half typed never lands on it: a step
+ * that filled a field at once filled the last selection's where that has one
+ * of the same name, and what it typed went with it.
+ */
 export async function selectRow(editor, name) {
-  await (await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))).getByRole('treeitem', { name, exact: true }).click()
+  const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
+  await tree.getByRole('treeitem', { name, exact: true }).click()
+  await tree.getByRole('treeitem', { name, exact: true, selected: true }).waitFor()
 }
 
 /**
@@ -226,14 +234,26 @@ export function editedInNode(id, edit) {
   return { starter, report: opening.session.document(), given }
 }
 
-/** The starter whose corpus id is `id`, opened from the picker by its option's value. */
+/**
+ * The starter whose corpus id is `id`, opened from the picker by its
+ * option's value, and its builder drawn: the Studio draws another for each,
+ * and Angular's is bootstrapped after the choice. A step that read the page
+ * between the two found no Preview to bring into sight, and waited for one
+ * nobody then brought.
+ */
 export async function open(page, id) {
   await page.getByRole('combobox', { name: 'Starter', exact: true }).selectOption(id)
+  await drawn(page)
+}
+
+/** The builder there, whichever framework draws it: Angular's says that it is starting until it has. */
+async function drawn(page) {
+  await page.getByText('Starting the Angular builder…').waitFor({ state: 'hidden' })
+  await editorOf(page).waitFor()
 }
 
 /** The builder the switch names, once drawn: Angular's is bootstrapped after the click, and says so until it has started. */
 export async function builder(page, name) {
   await page.getByRole('group', { name: 'Builder', exact: true }).getByRole('radio', { name, exact: true }).check()
-  await page.getByText('Starting the Angular builder…').waitFor({ state: 'hidden' })
-  await editorOf(page).waitFor()
+  await drawn(page)
 }

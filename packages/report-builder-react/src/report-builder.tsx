@@ -133,6 +133,12 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         // and the next Delete would delete what nobody chose.
         case 'selection':
           return (selectedRow() ?? tree.current)?.focus()
+        case 'writing':
+          return root.current?.querySelector<HTMLElement>('[data-report-part="writing"] :is(input, textarea)')?.focus()
+        case 'written':
+          selectedRow()?.focus()
+          if (selectedRow() !== document.activeElement) canvas.current?.focus()
+          return
         // Shown from the toolbar: the tree's tab stop, as Tab would reach it.
         case 'outline':
           return (selectedRow() ?? tree.current?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ?? tree.current)?.focus()
@@ -274,7 +280,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
     if (action === undefined) return
     event.preventDefault()
     if (action.type === 'cancelDrag' && state.drag?.via === 'keyboard') return cancelPlaces()
-    act(action, inTree ? 'selection' : undefined)
+    act(action, action.type === 'write' ? 'writing' : inTree ? 'selection' : undefined)
   }
 
   /**
@@ -452,7 +458,17 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         <section key="design" className="wb-pane wb-canvas" data-pane="canvas">
           <header>{t('pane.canvas')}</header>
           <div className="wb-body">
-            <Canvas state={state} t={t} canvas={canvas} sheet={sheet} drag={drag} select={(action) => act(action, 'selection')} />
+            <Canvas
+              editor={editor}
+              ids={ids}
+              state={state}
+              t={t}
+              canvas={canvas}
+              sheet={sheet}
+              drag={drag}
+              select={(action) => act(action, 'selection')}
+              act={act}
+            />
           </div>
         </section>
       )}

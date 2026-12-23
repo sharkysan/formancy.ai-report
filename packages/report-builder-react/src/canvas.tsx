@@ -10,7 +10,8 @@
  * and breaks pages, and the preview shows what prints.
  *
  * Each box is a picture of where a component stands -- `role="img"`, named
- * by its label, so reading the view says what is on it. A click selects; a
+ * by its label, so reading the view says what is on it. A click selects,
+ * and a second one opens its words where they stand (on-page.tsx, 0108); a
  * box is not a tab stop, because the outline is the keyboard's way to every
  * box and two ways to the same place would double the tabbing. The payment
  * part's band is the same for the bill (0039). The view itself is one
@@ -19,10 +20,14 @@
  * the sentence that says so (0063).
  */
 import type { CSSProperties, ReactElement, Ref } from 'react'
-import type { Box, CanvasBox, EditorAction, EditorState, EditorText, RulerTick } from '@formancy/report-builder-core'
+import type { Box, CanvasBox, EditorAction, EditorState, EditorText, ReportEditor, RulerTick } from '@formancy/report-builder-core'
+import { Edges, Writing } from './on-page.js'
+import type { WritingProps } from './on-page.js'
 import type { PointerDrag } from './pointer-drag.js'
 
 export interface CanvasProps {
+  readonly editor: ReportEditor
+  readonly ids: string
   readonly state: EditorState
   readonly t: EditorText
   readonly canvas: Ref<HTMLElement>
@@ -30,6 +35,8 @@ export interface CanvasProps {
   readonly drag: PointerDrag
   /** Selects a box, focus to follow to its outline row. */
   readonly select: (action: EditorAction) => void
+  /** Dispatches what is written on the page (0108). */
+  readonly act: WritingProps['act']
 }
 
 /** A box's place on the sheet: physical left and top, because a page's coordinates run from its top-left whatever the language. */
@@ -66,11 +73,11 @@ function described(box: CanvasBox, t: EditorText): string | undefined {
   return said.length === 0 ? undefined : said.join('. ')
 }
 
-function selection(box: CanvasBox): EditorAction {
-  return box.column === undefined ? { type: 'select', id: box.id } : { type: 'select', id: box.id, column: box.column }
+function selection(box: CanvasBox) {
+  return { type: 'select', id: box.id, ...(box.column === undefined ? {} : { column: box.column }) } as const
 }
 
-export function Canvas({ state, t, canvas: canvasRef, sheet: sheetRef, drag, select }: CanvasProps): ReactElement {
+export function Canvas({ editor, ids, state, t, canvas: canvasRef, sheet: sheetRef, drag, select, act }: CanvasProps): ReactElement {
   const { canvas, drag: placing, dropTargets } = state
   const moving = placing !== null && 'id' in placing.subject ? placing.subject.id : undefined
   return (
@@ -103,6 +110,7 @@ export function Canvas({ state, t, canvas: canvasRef, sheet: sheetRef, drag, sel
             onClick={() => {
               if (!drag.swallowClick()) select(selection(box))
             }}
+            onDoubleClick={() => act({ ...selection(box), type: 'write' }, 'writing')}
           >
             <span data-report-part="box-label">{box.label}</span>
             {box.problems > 0 ? (
@@ -135,6 +143,8 @@ export function Canvas({ state, t, canvas: canvasRef, sheet: sheetRef, drag, sel
             ) : null}
           </div>
         )}
+        <Edges editor={editor} edges={canvas.edges} />
+        {canvas.writing === null ? null : <Writing key={canvas.writing.key} writing={canvas.writing} ids={ids} act={act} />}
         {/* Drawn only for the places the session accepts, named as the place
             dialog names them; the one under the pointer, or focused in the
             dialog, is marked. */}

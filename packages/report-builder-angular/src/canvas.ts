@@ -7,7 +7,8 @@
  * It is labelled as not the PDF, because it is not (plan 8). Each box is a
  * picture of where a component stands -- `role="img"`, named by its label,
  * so reading the view says what is on it. A click selects one, and focus
- * follows to its outline row; a box is not a tab stop, because the outline
+ * follows to its outline row, and a second one opens its words where they
+ * stand (`on-page.ts`, 0108); a box is not a tab stop, because the outline
  * is the keyboard's way to every box. The payment part's band is the same
  * for the bill (0039). The view itself is one stop, so a
  * keyboard can scroll a zoomed sheet. Dragging a palette button, a box or
@@ -20,10 +21,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 import { targetNear } from '@formancy/report-builder-core'
 import type { CanvasBox } from '@formancy/report-builder-core'
+import { ReportEdge, ReportWriting } from './on-page'
 import { ReportEditorRoot } from './root'
 
 @Component({
   selector: 'section[reportCanvas]',
+  imports: [ReportEdge, ReportWriting],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'data-report-part': 'canvas',
@@ -70,6 +73,7 @@ import { ReportEditorRoot } from './root'
           [style.width.px]="box.px.width"
           [style.height.px]="box.px.height"
           (click)="select(box)"
+          (dblclick)="write(box)"
           (dragstart)="drag(box, $event)"
           (dragend)="root.dragEnded()"
         ><span data-report-part="box-label">{{ box.label }}</span>@if (box.problems > 0) {<span data-report-part="badge" [attr.data-severity]="box.severity ?? null" aria-hidden="true">{{ box.problems }}</span>}</div>
@@ -91,6 +95,12 @@ import { ReportEditorRoot } from './root'
           [style.height.px]="band.px.height"
           (click)="selectBill()"
         ><span data-report-part="region-label">{{ band.label }}</span>@if (band.problems > 0) {<span data-report-part="badge" [attr.data-severity]="band.severity ?? null" aria-hidden="true">{{ band.problems }}</span>}</div>
+      }
+      @for (edge of canvas().edges; track edge.key) {
+        <div [reportEdge]="edge"></div>
+      }
+      @if (canvas().writing; as writing) {
+        <div [reportWriting]="writing"></div>
       }
       <!-- Drawn only for the places the session accepts, named as the place
            chooser names them; the one under the pointer, or focused in the
@@ -129,6 +139,11 @@ export class ReportCanvas {
 
   protected select(box: CanvasBox): void {
     this.root.dispatch({ type: 'select', id: box.id, ...(box.column === undefined ? {} : { column: box.column }) }, { to: 'selection' })
+  }
+
+  /** Opens the box's words where they stand (0108). */
+  protected write(box: CanvasBox): void {
+    this.root.attempt({ type: 'write', id: box.id, ...(box.column === undefined ? {} : { column: box.column }) }, { to: 'writing' })
   }
 
   protected selectBill(): void {

@@ -12,7 +12,9 @@
  * report or walk it. Its views -- the panes, the host's view and the zoom
  * -- are `views.ts`'s, its drag `dragging.ts`'s, its images `images.ts`'s,
  * what adds or removes a part or a group `part-actions.ts`'s, what sets
- * a run below or above the line `baselines.ts`'s, and a model's
+ * a run below or above the line `baselines.ts`'s, what writes a property
+ * `property-edits.ts`'s, words on the page `writing.ts`'s, a width drawn
+ * `widths.ts`'s, and a model's
  * `model-wiring.ts`'s -- its translation `translation-review.ts`'s, a
  * change described in words, a problem's fix among them,
  * `change-review.ts`'s, and a turn a person
@@ -33,7 +35,6 @@ import { setRunBaseline } from './baselines.js'
 import { dragActions } from './dragging.js'
 import { duplicate, indent, moveBy, outdent, remove } from './edits.js'
 import type { Edit, Planned } from './edits.js'
-import { fieldWords } from './field-specs.js'
 import { clampZoom } from './geometry.js'
 import { shownLabel, stepLabel } from './history.js'
 import type { ImageFile, ImageStore } from './image-store.js'
@@ -46,7 +47,8 @@ import type { EditorState, Selection } from './model.js'
 import type { EditorAction, EditorActionType, EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { selectionKey } from './outline.js'
 import { partActions } from './part-actions.js'
-import { fieldLabel, fieldsOf, pageRoomMessage, propertyChange, propertyTarget, refusalMessage } from './properties.js'
+import { refusalMessage } from './properties.js'
+import { propertyActions } from './property-edits.js'
 import { isReportLevelPart, selected } from './selection.js'
 import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
@@ -58,6 +60,8 @@ import type { EditorModel } from './model-wiring.js'
 import { translationWords } from './translation-words.js'
 import { hostViewOf, viewActions } from './views.js'
 import type { HostViewOptions } from './views.js'
+import { widthActions } from './widths.js'
+import { writingActions } from './writing.js'
 
 export interface ReportEditorOptions {
   /** The language of the editor's own words; English when absent. */
@@ -159,6 +163,8 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     relay: null,
     description: '',
     change: null,
+    writing: null,
+    resizing: null,
   }
   let derived: Derived | undefined
   let cached: EditorState | undefined
@@ -169,7 +175,6 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   let pending = false
   /** Errors from listeners of the session, after an edit this editor made had committed: thrown once the action is done. */
   const deferred: unknown[] = []
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
 
   function current(): Derived {
     const report = session.document()
@@ -259,6 +264,8 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
       selection: gone ? null : selection,
       errors: local.errors.size === 0 ? local.errors : new Map(),
       drag: drag === null || subjectGone ? null : { ...drag, over: null },
+      // A width drawn is of the report it was drawn on.
+      resizing: null,
       translation,
     }
     // A run its language took with it is stopped once the state no longer
@@ -415,7 +422,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     if (selection !== null && selected(current().report, selection) === undefined)
       return refuse('not-found', t('status.notFound', { name: 'part' in selection ? partName(selection.part) : selection.id }))
     const same = selection === null ? local.selection === null : local.selection !== null && selectionKey(selection) === selectionKey(local.selection)
-    if (!same) setLocal({ selection, errors: new Map() })
+    if (!same) setLocal({ selection, errors: new Map(), writing: null, resizing: null })
     return DONE
   }
 
@@ -444,40 +451,6 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     return applyEdit(edit, () => labelOf(id))
   }
 
-  function setProperty(key: string, value: string | boolean): EditorOutcome {
-    const report = current().report
-    // The editor keeps its selection one the document has, so there is a target.
-    const target = propertyTarget(report, local.selection) as NonNullable<ReturnType<typeof propertyTarget>>
-    const spec = fieldsOf(target, report, t, locale, current().edited).find((candidate) => candidate.key === key)
-    if (spec === undefined) return refuse('not-found', t('status.notFound', { name: key }))
-    const label = fieldLabel(spec, t)
-    const written = spec.write(value)
-    const keep = (message: string): Partial<Local> => ({ errors: new Map([...local.errors, [key, { input: value, message }]]) })
-    if (!written.ok) {
-      const message = t(written.message)
-      setLocal(keep(message))
-      return refuse('invalid-value', t('status.invalid', { field: label, reason: message }))
-    }
-    const forget = local.errors.has(key) ? new Map([...local.errors].filter(([field]) => field !== key)) : local.errors
-    if ('unchanged' in written) {
-      setLocal({ errors: forget })
-      return DONE
-    }
-    const at = written.at ?? key
-    // A word's translation, or a language added, is no property of the target's own (0063).
-    const change = spec.change?.(written.value) ?? propertyChange(report, target, at, written.value)
-    const outcome = commit(change.command, stepLabel(change.step ?? { do: 'change', field: spec.words }))
-    if (!outcome.ok) {
-      const path = `${target.path}${at}`
-      const message =
-        pageRoomMessage(outcome, path, { spec, value: written.value, report }, t, (value) => number.format(value)) ?? refusalMessage(outcome, path)
-      setLocal(keep(message))
-      return refuse('refused', t('status.invalid', { field: label, reason: message }), outcome)
-    }
-    setLocal({ errors: forget, ...announce(t(change.said ?? 'status.changed', { ...change.values, field: fieldWords(spec.words, t) })) })
-    return DONE
-  }
-
   function history(direction: 'undo' | 'redo'): EditorOutcome {
     const can = direction === 'undo' ? session.canUndo() : session.canRedo()
     if (!can) return refuse('no-history', t(direction === 'undo' ? 'status.nothingToUndo' : 'status.nothingToRedo'))
@@ -487,6 +460,9 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     return DONE
   }
 
+  const properties = propertyActions({ current, local: () => local, setLocal, announce, refuse, commit }, t, locale)
+  const widths = widthActions({ current, local: () => local, setLocal, refuse, write: properties.write, preview: properties.preview }, t)
+  const writing = writingActions({ current, local: () => local, setLocal, refuse, labelOf, select, showPage: () => void views.openPanel('canvas') }, t)
   const views = viewActions({ local: () => local, setLocal, announce, refuse }, t, locale)
   const dragging = dragActions({ current, local: () => local, setLocal, announce, refuse, labelOf, applyEdit, insert, move }, t)
   const imaging = imageActions(images, { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed })
@@ -518,7 +494,13 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     duplicate: () => structural(duplicate),
     insert: (action) => insert(action.kind, action.target),
     move: (action) => move(action.id, action.target),
-    setProperty: (action) => setProperty(action.key, action.value),
+    setProperty: (action) => properties.setProperty(action.key, action.value),
+    write: (action) =>
+      writing.write(action.id === undefined ? local.selection : action.column === undefined ? { id: action.id } : { id: action.id, column: action.column }),
+    stopWriting: () => writing.stopWriting(),
+    resize: (action) => widths.resize(action.edge, action.by),
+    endResize: () => widths.endResize(),
+    cancelResize: () => widths.cancelResize(),
     undo: () => history('undo'),
     redo: () => history('redo'),
     setZoom: (action) => views.zoom(action.zoom),
