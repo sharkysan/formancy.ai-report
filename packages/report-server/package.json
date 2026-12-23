@@ -43,7 +43,7 @@
     "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "jose": "6.2.13",
+    "jose": "6.3.1",
     "publint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
