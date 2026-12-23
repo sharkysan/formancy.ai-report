@@ -43,7 +43,7 @@ jobs:
       release: ${{ steps.mode.outputs.release }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -98,7 +98,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # For the file that names the Node, and nothing else.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -158,7 +158,7 @@ jobs:
       checked: ${{ steps.report-checked.outputs.checked }}
       sbom: ${{ steps.sbom-checked.outputs.checked }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Node alone: the checks below import nothing but Node's own modules,
       # and the workspace is not installed, so nothing reads it in place of
@@ -257,7 +257,7 @@ jobs:
       CHECKED_SBOM: ${{ needs.check.outputs.sbom }}
     steps:
       - id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - id: node
         uses: actions/setup-node@v4
