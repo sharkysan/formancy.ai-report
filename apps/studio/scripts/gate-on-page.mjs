@@ -111,6 +111,10 @@ export async function onPageChecks(gate, page, framework) {
   await (await box(drawn.given.column)).click()
   // A narrow screen's click shows the outline's row; the edge is the design view's.
   const edge = await showing(editor, 'Design view', designViewOf(page).getByRole('separator', { name: drawn.given.edge, exact: true }).first())
+  // The click scrolled the column into sight, and the note at the sheet's start with it: measured as the view opens.
+  await designViewOf(page).evaluate((view) => {
+    for (let pane = view; pane !== null; pane = pane.parentElement) pane.scrollLeft = 0
+  })
   await measured(gate, page, `${framework}: a column's edges drawn`)
   await edge.scrollIntoViewIfNeeded()
   const at = await edge.boundingBox()
