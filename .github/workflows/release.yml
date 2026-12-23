@@ -198,14 +198,14 @@ jobs:
           RELEASE: ${{ needs.tag.outputs.release }}
           VERSION: ${{ needs.tag.outputs.version }}
         run: |
-          mkdir "${RUNNER_TEMP}/formancy-report-sbom"
+          mkdir "${GITHUB_WORKSPACE}/release-sbom" "${RUNNER_TEMP}/formancy-report-sbom"
           cd "${RUNNER_TEMP}/formancy-report-sbom"
           printf '{ "name": "formancy-report", "version": "%s", "private": true }\n' "${VERSION}" > package.json
           npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund "${GITHUB_WORKSPACE}"/release-tarballs/*.tgz
           npx --yes @cyclonedx/cdxgen@12.8.4 \
             --type javascript \
             --required-only \
-            --output "${GITHUB_WORKSPACE}/formancy-report-${RELEASE}-sbom.cdx.json" \
+            --output "${GITHUB_WORKSPACE}/release-sbom/formancy-report-${RELEASE}-sbom.cdx.json" \
             --project-name formancy-report \
             --project-version "${VERSION}" \
             .
@@ -219,12 +219,12 @@ jobs:
         id: sbom-checked
         env:
           RELEASE: ${{ needs.tag.outputs.release }}
-        run: node scripts/release/pins.mjs sbom --report release-report "formancy-report-${RELEASE}-sbom.cdx.json" >> "$GITHUB_OUTPUT"
+        run: node scripts/release/pins.mjs sbom --report release-report "release-sbom/formancy-report-${RELEASE}-sbom.cdx.json" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: release-sbom
-          path: formancy-report-${{ needs.tag.outputs.release }}-sbom.cdx.json
+          path: release-sbom/formancy-report-${{ needs.tag.outputs.release }}-sbom.cdx.json
           if-no-files-found: error
           overwrite: true
 
@@ -235,7 +235,9 @@ jobs:
   # here; it publishes the tarballs `check` passed, and first refuses
   # anything it downloaded that is not what `check` pinned, and a report that
   # is not this run's, green and whole -- before anything is signed, and
-  # again in the step that holds the npm token.
+  # again in the step that holds the npm token. What it downloads goes into
+  # directories of its own: over the checkout, an artefact could replace the
+  # script that judges it.
   #
   # Ordered so that npm, whose version numbers nothing can delete, comes as
   # late as possible: signatures, then npm, then the GitHub release, which can
@@ -279,13 +281,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-sbom
-          path: .
+          path: release-sbom
 
       # Every file just downloaded is, byte for byte, one `check` pinned, and
       # the report is this run's, green and whole; or nothing is signed.
       - name: What was downloaded is what check checked
         id: downloads-checked
-        run: node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs "formancy-report-${RELEASE}-sbom.cdx.json"
+        run: node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs release-sbom
 
       - id: cosign
         uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
@@ -297,7 +299,7 @@ jobs:
         run: |
           cosign sign-blob --yes \
             --bundle "formancy-report-${RELEASE}-sbom.cdx.json.sigstore" \
-            "formancy-report-${RELEASE}-sbom.cdx.json"
+            "release-sbom/formancy-report-${RELEASE}-sbom.cdx.json"
 
       # The report of the run that gated this release, signed by the same
       # identity, so a customer can check it is the one this workflow made.
@@ -336,7 +338,7 @@ jobs:
         with:
           body_path: release-report/RELEASE_NOTES.md
           files: |
-            formancy-report-*-sbom.cdx.json
+            release-sbom/formancy-report-*-sbom.cdx.json
             formancy-report-*-sbom.cdx.json.sigstore
             formancy-report-*-release-report.md
             formancy-report-*-release-report.md.sigstore

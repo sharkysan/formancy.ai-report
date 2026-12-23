@@ -124,8 +124,9 @@ describe('the command line, as the release runs it', () => {
     writeFileSync(join(dir, 'release-report', 'release-report.md'), '# Release report\n')
     writeFileSync(join(dir, 'release-report', 'RELEASE_NOTES.md'), '## 0.1.0\n\nThe first.\n')
     writeFileSync(join(dir, 'release-tarballs', 'formancy-report-spec-0.1.0.tgz'), bytes)
+    mkdirSync(join(dir, 'release-sbom'))
     writeFileSync(
-      join(dir, 'sbom.cdx.json'),
+      join(dir, 'release-sbom', 'sbom.cdx.json'),
       JSON.stringify({ bomFormat: 'CycloneDX', components: [{ purl: 'pkg:npm/%40formancy/report-spec@0.1.0' }, { purl: 'pkg:npm/%40formancy/spec@0.5.0' }] }),
     )
     return dir
@@ -143,7 +144,7 @@ describe('the command line, as the release runs it', () => {
     )[1]
   const sbomPin = (dir) =>
     /^checked=(.+)$/m.exec(
-      execFileSync(process.execPath, [script, 'sbom', '--report', 'release-report', 'sbom.cdx.json'], {
+      execFileSync(process.execPath, [script, 'sbom', '--report', 'release-report', 'release-sbom/sbom.cdx.json'], {
         cwd: dir,
         encoding: 'utf8',
         env: { ...inherited, ...RUN },
@@ -160,7 +161,7 @@ describe('the command line, as the release runs it', () => {
       'release-report/release-report.md',
       'release-tarballs/formancy-report-spec-0.1.0.tgz',
     ])
-    expect(Object.keys(JSON.parse(sbomPin(dir)))).toEqual(['sbom.cdx.json'])
+    expect(Object.keys(JSON.parse(sbomPin(dir)))).toEqual(['release-sbom/sbom.cdx.json'])
   })
 
   // The check job refuses, pinning nothing, a report of another run -- a
@@ -186,11 +187,26 @@ describe('the command line, as the release runs it', () => {
   test('passes, at publish, exactly what check pinned, and refuses a file changed since', () => {
     const dir = release()
     const env = { CHECKED: checked(dir), CHECKED_SBOM: sbomPin(dir) }
-    const args = ['downloads', '--release', 'v0.1.0', '--version', '0.1.0', '--report', 'release-report', 'release-tarballs', 'sbom.cdx.json']
+    const args = ['downloads', '--release', 'v0.1.0', '--version', '0.1.0', '--report', 'release-report', 'release-tarballs', 'release-sbom']
     expect(run(dir, args, env).status).toBe(0)
     writeFileSync(join(dir, 'release-report', 'RELEASE_NOTES.md'), '## 0.1.0\n\nSomething else.\n')
     const changed = run(dir, args, env)
     expect(changed.status).toBe(1)
     expect(changed.stderr).toContain('release-report/RELEASE_NOTES.md is not the file the check job checked')
+  })
+
+  // The SBOM's artefact is read whole, as the others are: a file beside the
+  // SBOM that nobody asked about is one the release could go on to attach,
+  // and says the artefact is not the one check uploaded.
+  test('refuses, at publish, a file that came with the SBOM and was never pinned', () => {
+    const dir = release()
+    const env = { CHECKED: checked(dir), CHECKED_SBOM: sbomPin(dir) }
+    writeFileSync(join(dir, 'release-sbom', 'extra-sbom.cdx.json'), '{}')
+    mkdirSync(join(dir, 'release-sbom', 'scripts'))
+    writeFileSync(join(dir, 'release-sbom', 'scripts', 'pins.mjs'), 'process.exit(0)')
+    const extra = run(dir, ['downloads', '--release', 'v0.1.0', '--version', '0.1.0', '--report', 'release-report', 'release-tarballs', 'release-sbom'], env)
+    expect(extra.status).toBe(1)
+    expect(extra.stderr).toContain('release-sbom/extra-sbom.cdx.json was not checked by the check job')
+    expect(extra.stderr).toContain('release-sbom/scripts/pins.mjs was not checked by the check job')
   })
 })

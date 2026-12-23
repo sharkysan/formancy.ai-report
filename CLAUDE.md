@@ -1842,7 +1842,8 @@ exactly what CI does:
 - `verify` runs `pnpm lint` and `pnpm format:check` after the build and
   the typecheck and before the guards;
 - `release.yml` checks the report before it pins, publishes only what its
-  `check` job pinned, and signs and attaches the report beside the SBOM;
+  `check` job pinned, fetches no artefact over the checkout, and signs and
+  attaches the report beside the SBOM;
 - `check` makes the SBOM from the tarballs it pinned, installed by npm
   outside the checkout, and installs no workspace;
 - in `publish`, only the npm step holds the token or runs npm, and it comes

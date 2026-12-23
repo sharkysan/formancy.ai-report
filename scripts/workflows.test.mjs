@@ -276,6 +276,7 @@ describe('release.yml', () => {
     expect(at(/^cd "\$\{RUNNER_TEMP\}\//)).toBeLessThan(at(/^npm install /))
     expect(at(/^npm install /)).toBeLessThan(at(/cdxgen@/))
     expect(lines).toContain('--required-only \\')
+    expect(lines).toContain('--output "${GITHUB_WORKSPACE}/release-sbom/formancy-report-${RELEASE}-sbom.cdx.json" \\')
     expect(lines.at(-1)).toBe('.')
     expect(check.steps.filter((step) => /pnpm/.test(String(step.run)))).toEqual([])
   })
@@ -316,13 +317,25 @@ describe('release.yml', () => {
         .filter((step) => String(step.uses).startsWith('actions/download-artifact'))
         .map((step) => step.with.name),
     ).toEqual(['release-report', 'release-tarballs', 'release-sbom'])
-    expect(publish.steps[downloads].run).toContain(
-      'node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs ',
+    expect(publish.steps[downloads].run).toBe(
+      'node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs release-sbom',
     )
     expect(publish.steps.slice(downloads + 1).filter((step) => String(step.uses).startsWith('actions/download-artifact'))).toEqual([])
     expect(publish.steps.find((step) => step.id === 'npm-publish').run).toBe(
       'node scripts/release/publish.mjs --tarballs release-tarballs --report release-report',
     )
+  })
+
+  // Any job of a run can write any of its artefacts, with any file in it, and
+  // cdxgen, whose dependencies nothing locks, runs in the job that uploads the
+  // SBOM. One fetched over the checkout can bring its own pins.mjs, and is
+  // then judged by it: every check above passes, in the job that holds the npm
+  // token (formancy.ai-health 0036). So each goes into a directory of its own
+  // name, where nothing is run from.
+  test('fetches no artefact over the checkout whose scripts then judge it', () => {
+    const fetched = steps(release).filter(({ step }) => String(step.uses).startsWith('actions/download-artifact'))
+    expect(fetched.length).toBeGreaterThan(0)
+    expect(fetched.map(({ job, step }) => `${job}: ${String(step.with.path)}`)).toEqual(fetched.map(({ job, step }) => `${job}: ${String(step.with.name)}`))
   })
 
   // The release carries the report it was gated by, signed by the identity
@@ -341,7 +354,7 @@ describe('release.yml', () => {
       .map((line) => line.trim())
       .filter(Boolean)
     expect(files).toEqual([
-      'formancy-report-*-sbom.cdx.json',
+      'release-sbom/formancy-report-*-sbom.cdx.json',
       'formancy-report-*-sbom.cdx.json.sigstore',
       'formancy-report-*-release-report.md',
       'formancy-report-*-release-report.md.sigstore',
