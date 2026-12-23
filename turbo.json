@@ -21,6 +21,7 @@
     },
     "test:browser": {
       "dependsOn": ["build"],
+      "passThroughEnv": ["STUDIO_GATE_LANES"],
       "cache": false
     },
     "test:pictures": {

@@ -294,7 +294,11 @@ jobs:
       # turbo builds the packages the Studio imports and the Studio itself
       # first (turbo.json's `dependsOn`); the gate then builds and serves the
       # page it measures. Never cached: a replayed pass measured nothing.
+      # Two of its passes at a time, each a browser of its own: one kept the
+      # runner's four cores mostly idle and every pull request waiting.
       - run: pnpm exec turbo run test:browser --filter=@formancy/report-studio
+        env:
+          STUDIO_GATE_LANES: '2'
 
       # The pictures, walked on the page the gate measured. They were taken
       # on another machine; --check compares their text alone, with the web
