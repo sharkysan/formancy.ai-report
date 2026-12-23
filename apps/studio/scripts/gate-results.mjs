@@ -22,8 +22,14 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { launchedAs } from '../../../scripts/browsers.mjs'
 
-/** A recorder for the gate of `gate`, the app's directory (`apps/studio`), in `browser` (`chromium`), launched by `playwright` (its version). */
-export function gateRecorder(gate, { browser: asked, playwright = null, log = console.log, now = () => new Date() }) {
+/**
+ * A recorder for the gate of `gate`, the app's directory (`apps/studio`), in
+ * `browser` (`chromium`), launched by `playwright` (its version). `together`,
+ * the passes may be made at the same time: each pass's lines are then kept
+ * until it ends and printed whole, so that a run reads as one journey after
+ * another and not as two at once.
+ */
+export function gateRecorder(gate, { browser: asked, playwright = null, together = false, log = console.log, now = () => new Date() }) {
   const startedAt = now().toISOString()
   const failed = []
   const measurements = []
@@ -34,41 +40,63 @@ export function gateRecorder(gate, { browser: asked, playwright = null, log = co
   let axe = null
   let error = null
 
+  /** One check of `entry`'s, printed by `say`: `problem` null when it holds, a sentence when it does not. */
+  const checked = (entry, say, name, problem) => {
+    entry.checks.push(name)
+    if (problem === null) {
+      ok += 1
+      say(`  ok    ${name}`)
+      return
+    }
+    say(`  FAIL  ${name}\n          ${problem}`)
+    entry.failed.push(name)
+    failed.push(`${entry.label ?? 'before any pass'}: ${name}: ${problem}`)
+  }
+  /** A number observed on this machine, kept with its unit. */
+  const measure = ({ name, value, unit }) => {
+    measurements.push({ name, value, unit })
+  }
+  /** The axe-core version injected into the page, as the page reports it. */
+  const ranAxe = (version) => {
+    axe = version ?? null
+  }
+
   return {
-    /** One check: `problem` null when it holds, a sentence when it does not. Printed, and kept by name under the current pass. */
+    /** One check, kept by name under the pass that began last. */
     check(name, problem) {
       if (made.length === 0) made.push({ label: null, width: null, height: null, checks: [], failed: [] })
-      made.at(-1).checks.push(name)
-      if (problem === null) {
-        ok += 1
-        log(`  ok    ${name}`)
-        return
-      }
-      log(`  FAIL  ${name}\n          ${problem}`)
-      made.at(-1).failed.push(name)
-      failed.push(`${made.at(-1).label ?? 'before any pass'}: ${name}: ${problem}`)
+      checked(made.at(-1), log, name, problem)
     },
-    /** A number observed on this machine, kept with its unit. */
-    measure({ name, value, unit }) {
-      measurements.push({ name, value, unit })
-    },
+    measure,
     /** The browser launched, as it names itself, and how. */
     launched(instance, options) {
       browser = { ...launchedAs(instance, options), platform: process.platform, arch: process.arch }
       if (browser.name !== asked) throw new Error(`${gate} asked for ${asked}, and the launch gave ${browser.name} ${browser.version}`)
     },
-    /** The axe-core version injected into the page, as the page reports it. */
-    axe(version) {
-      axe = version ?? null
-    },
+    axe: ranAxe,
     /** The passes the gate means to make, before it makes one: what a pass not made is held against. */
     plan(passes) {
       planned = passes.map((entry) => entry.label)
     },
-    /** One pass of the gate, at a viewport: the checks after it are kept under it. */
+    /**
+     * One pass of the gate, at a viewport, and the recorder its own checks
+     * are kept by, whichever other pass began since; `end` prints what was
+     * held back while passes are made together.
+     */
     pass({ label, width, height }) {
-      made.push({ label, width, height, checks: [], failed: [] })
-      log(`\n${label} -- ${String(width)}x${String(height)}`)
+      const entry = { label, width, height, checks: [], failed: [] }
+      made.push(entry)
+      const held = []
+      const say = together ? (line) => void held.push(line) : log
+      say(`\n${label} -- ${String(width)}x${String(height)}`)
+      return {
+        check: (name, problem) => checked(entry, say, name, problem),
+        measure,
+        axe: ranAxe,
+        end() {
+          for (const line of held.splice(0)) log(line)
+        },
+      }
     },
     /** The failed checks so far, as sentences. */
     failures() {

@@ -241,17 +241,16 @@ jobs:
   # label that moved would move what the gate measures with no change here.
   # ubuntu-latest was ubuntu-24.04 on 2026-10-12 (formancy.ai-data).
   #
-  # The bound is measured on CI and is half again the slowest green run. From
-  # 2026-12-17 to 2026-12-22 the job of eleven pull requests took 25.7 to
-  # 44.7 minutes, the slowest nineteen seconds under the forty-five it had:
-  # the gate had grown, and one runner takes half as long again as another.
-  # On 2026-12-13 thirty had cut off two attempts whose gates had all passed.
-  # A bound that is raised again and again bounds nothing: this one stands
-  # until the gate's passes are split over two jobs
-  # (docs/architecture/11-risks-and-debt.md).
+  # The bound is measured on CI. Its passes made one by one, the job of
+  # eleven pull requests took 25.7 to 44.7 minutes from 2026-12-17 to
+  # 2026-12-22, the slowest nineteen seconds under the forty-five it had; two
+  # at a time it took 29.0 on 2026-12-23. One runner takes up to three
+  # quarters as long again as another, so sixty is room for the slowest and
+  # little more: a gate that comes near it is one whose journey has grown,
+  # and is to be shortened, not given more (docs/architecture/11-risks-and-debt.md).
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 67
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -294,7 +293,11 @@ jobs:
       # turbo builds the packages the Studio imports and the Studio itself
       # first (turbo.json's `dependsOn`); the gate then builds and serves the
       # page it measures. Never cached: a replayed pass measured nothing.
+      # Two of its passes at a time, each a browser of its own: one kept the
+      # runner's four cores mostly idle and every pull request waiting.
       - run: pnpm exec turbo run test:browser --filter=@formancy/report-studio
+        env:
+          STUDIO_GATE_LANES: '2'
 
       # The pictures, walked on the page the gate measured. They were taken
       # on another machine; --check compares their text alone, with the web

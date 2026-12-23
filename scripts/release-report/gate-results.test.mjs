@@ -55,6 +55,43 @@ describe('what the browser gate writes', () => {
     })
   })
 
+  // Two passes walked at once, each its own browser: kept under whichever
+  // began last, a check of one width would stand under another's, and a red
+  // run would send its reader to the wrong one. Their lines, printed as they
+  // came, would be two journeys read as one.
+  test('keeps each pass its own checks and its own lines while two are made at once', () => {
+    const lines = []
+    const gate = gateRecorder('apps/studio', { browser: 'chromium', together: true, log: (line) => lines.push(line) })
+    const [narrow, wide] = [
+      { label: 'reflow, 320', width: 320, height: 900 },
+      { label: 'laptop, 1440', width: 1440, height: 900 },
+    ].map((entry) => gate.pass(entry))
+    narrow.check('no sideways scroll', '8px of horizontal overflow')
+    wide.check('no sideways scroll', null)
+    narrow.axe('4.14.0')
+    wide.measure({ name: 'rereads', value: 0, unit: 'rereads' })
+    expect(lines).toEqual([])
+    wide.end()
+    narrow.end()
+    expect(lines.map((line) => line.trim().split('\n')[0])).toEqual([
+      'laptop, 1440 -- 1440x900',
+      'ok    no sideways scroll',
+      'reflow, 320 -- 320x900',
+      'FAIL  no sideways scroll',
+    ])
+    expect(gate.failures()).toEqual(['reflow, 320: no sideways scroll: 8px of horizontal overflow'])
+    expect(gate.write(temporary())).toMatchObject({
+      axe: '4.14.0',
+      passes: 2,
+      made: [
+        { label: 'reflow, 320', checks: ['no sideways scroll'], failed: ['no sideways scroll'] },
+        { label: 'laptop, 1440', checks: ['no sideways scroll'], failed: [] },
+      ],
+      checks: { ok: 1 },
+      measurements: [{ name: 'rereads', value: 0, unit: 'rereads' }],
+    })
+  })
+
   // Playwright pins Chromium's headless shell and its full browser at one
   // version, so how the browser was launched is what says which build ran;
   // the report holds it to LAUNCH_OPTIONS. Recorded by launchedAs(), which

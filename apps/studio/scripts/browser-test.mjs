@@ -185,6 +185,7 @@ import { demoBase, readDemoConfig } from '../../../scripts/demo.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { changeChecks } from './gate-change.mjs'
 import { offeredPdf, rereadsOn } from './gate-download.mjs'
+import { lanes, walk } from './gate-lanes.mjs'
 import { downloadXmlChecks } from './gate-e-invoice.mjs'
 import { fixChecks } from './gate-fix.mjs'
 import { interactions } from './gate-interactions.mjs'
@@ -466,7 +467,6 @@ async function journey(gate, page, picker, { refuseFonts }) {
  */
 async function pass(gate, browser, url, entry) {
   const { label, width, height, refuseFonts = false, parity = false, light = false } = entry
-  gate.pass({ label, width, height })
   const page = await browser.newPage({ viewport: { width, height } })
   page.setDefaultTimeout(WITHIN)
   // Every request outside the built Studio, its faces included: they are
@@ -532,9 +532,14 @@ async function pass(gate, browser, url, entry) {
 }
 
 async function main() {
-  const gate = gateRecorder('apps/studio', { browser: 'chromium', playwright: createRequire(import.meta.url)('playwright/package.json').version })
+  const together = lanes()
+  const gate = gateRecorder('apps/studio', {
+    browser: 'chromium',
+    playwright: createRequire(import.meta.url)('playwright/package.json').version,
+    together: together > 1,
+  })
   let server
-  let browser
+  const browsers = []
   try {
     const list = passes()
     gate.plan(list)
@@ -554,9 +559,11 @@ async function main() {
     if (url !== served) throw new Error(`vite preview serves the Studio at ${String(url)}, not ${served}, the address its headers were written for`)
     console.log(`the built Studio, served by vite preview at ${url}`)
     const options = { ...LAUNCH_OPTIONS }
-    browser = await chromium.launch(options)
-    gate.launched(browser, options)
-    for (const each of list) await pass(gate, browser, url, each)
+    for (let lane = 0; lane < together; lane += 1) {
+      browsers.push(await chromium.launch(options))
+      gate.launched(browsers.at(-1), options)
+    }
+    await walk(gate, browsers, list, (kept, browser, entry) => pass(kept, browser, url, entry))
     const failures = gate.failures()
     if (failures.length > 0) throw new Error(`${String(failures.length)} browser check(s) failed:\n  ${failures.join('\n  ')}`)
     console.log(
@@ -566,7 +573,7 @@ async function main() {
     gate.error(error)
     throw error
   } finally {
-    await browser?.close()
+    for (const browser of browsers) await browser.close()
     await server?.close()
     gate.write(app)
   }
