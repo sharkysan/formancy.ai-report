@@ -12,7 +12,7 @@ import { kindLabel } from './labels.js'
 import { languageName } from './languages.js'
 import type { PartKind } from './model.js'
 import type { MessageId } from './text.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 
 /** A command report-ai never offers because it changes the QR-bill, the e-invoice or the account they share. */
 type PartCommand = { readonly [N in keyof typeof CHANGE_COMMANDS]: (typeof CHANGE_COMMANDS)[N] extends 'parts' ? N : never }[keyof typeof CHANGE_COMMANDS]
@@ -33,7 +33,7 @@ const PART_WHAT: { readonly [C in PartCommand]: MessageId } = {
 }
 
 /** What a run that ended before it was asked says: a description blank or too long, a request past its bound, or accounts it could not read within theirs. */
-function notAsked(refusal: ChangeRefusal, { t, number }: TranslationWords): string {
+function notAsked(refusal: ChangeRefusal, { t, number }: EditorWords): string {
   switch (refusal.code) {
     case 'no-description':
       return t('change.status.blank')
@@ -51,7 +51,7 @@ function notAsked(refusal: ChangeRefusal, { t, number }: TranslationWords): stri
  * ending, so that one report-ai's run gains, and is given no sentence
  * here, does not compile (formancy.ai 0161).
  */
-export function changeEnded(result: Extract<ChangeResult, { readonly ok: false }>, words: TranslationWords): string {
+export function changeEnded(result: Extract<ChangeResult, { readonly ok: false }>, words: EditorWords): string {
   const { t } = words
   switch (result.ended) {
     case 'gave-up':
@@ -71,7 +71,7 @@ export function changeEnded(result: Extract<ChangeResult, { readonly ok: false }
 }
 
 /** How many rows are ready, and, where a toggle took accepted rows out with the one it left out, which: or, with no row, that none can be applied. */
-export function changeAnswered(proposal: ChangeProposal, fell: readonly string[], { t, list }: TranslationWords): string {
+export function changeAnswered(proposal: ChangeProposal, fell: readonly string[], { t, list }: EditorWords): string {
   if (proposal.rows.length === 0) return t('change.status.noneHeld')
   const ready = t('change.status.ready', { count: proposal.rows.length })
   if (fell.length === 0) return ready
@@ -87,7 +87,7 @@ const reaching = (refused: RefusedStep): boolean => refused.reason === 'reaching
  * label, `label` giving it where the report holds it, else by its kind and
  * its id -- and that a person changes it in its own fields.
  */
-export function changeReaching(refused: readonly RefusedStep[], label: (id: string) => string | undefined, words: TranslationWords): string[] {
+export function changeReaching(refused: readonly RefusedStep[], label: (id: string) => string | undefined, words: EditorWords): string[] {
   const { t, list } = words
   const name = (id: string, kind?: PartKind): string =>
     label(id) ?? (kind === undefined ? t('change.quoted', { text: id }) : t('change.unlabelled', { kind: kindLabel(kind, t), id }))
@@ -123,7 +123,7 @@ export function changeReaching(refused: readonly RefusedStep[], label: (id: stri
  * declares would lack with the accepted rows applied, `held` their hold,
  * counted as report-core's `missingWords` counts it.
  */
-export function changeNotes(proposal: ChangeProposal, held: ChangeProposal, words: TranslationWords): string[] {
+export function changeNotes(proposal: ChangeProposal, held: ChangeProposal, words: EditorWords): string[] {
   const { t, locale } = words
   const notes = proposal.refused
     .filter((refused) => !reaching(refused))

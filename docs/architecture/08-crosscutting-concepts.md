@@ -546,6 +546,12 @@ Several sets of words, and they are kept apart:
   scenarios run in all three. A session's undo labels are English sentences
   each editor puts back into its own language
   ([0012](../decisions/0012-the-builders-are-native-and-share-one-session.md)).
+  A host changes the language of an open editor, `setEditorLocale`: every
+  action reads its words, numbers and lists where it says them, from the one
+  `EditorWords` it is handed, and keeps none, so that nothing goes on in the
+  language before. The Studio opens in the browser's, says it in
+  `<html lang>`, and keeps its own words in three catalogues under
+  `apps/studio/src/text/` ([0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
   The validator's and the diagnostics' sentences are English: they are
   keyed by stable codes, and their translation is a later step. Why an
   added image was refused is the builders' own sentence for each code,

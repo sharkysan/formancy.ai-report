@@ -1,6 +1,6 @@
 export { createReportEditor } from './editor.js'
 export type { ReportEditor, ReportEditorOptions } from './editor.js'
-export type { HostViewOptions } from './views.js'
+export type { HostViewNames, HostViewOptions } from './views.js'
 
 export { EDITOR_PANELS, HIDEABLE_PANELS, HOST_VIEW_PLACES, REPORT_LEVEL_PARTS } from './model.js'
 export { EDITOR_REFUSAL_CODES } from './model-actions.js'

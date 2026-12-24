@@ -16,9 +16,8 @@ import type { ReportEditor } from './editor.js'
 import type { DragSubject } from './model.js'
 import type { ChangeReviewRow } from './model-change.js'
 import { richReport, sessionOver } from './test-support.js'
-import { editorText } from './text.js'
 import type { EditorLocale } from './text.js'
-import { translationWords } from './translation-words.js'
+import { editorWords } from './words.js'
 
 /** A step as the model writes it. */
 const step = (command: string, ...args: unknown[]) => ({ command, args })
@@ -184,7 +183,7 @@ describe('what a row changes', () => {
 })
 
 describe('a run that ended without an answer', () => {
-  const words = translationWords(editorText('en'), 'en')
+  const words = editorWords('en')
   const ended = (end: Partial<Extract<ChangeResult, { readonly ok: false }>>): string =>
     changeEnded({ ok: false, attempts: 3, problems: [], lastAnswer: '', ended: 'gave-up', ...end } as Extract<ChangeResult, { readonly ok: false }>, words)
 

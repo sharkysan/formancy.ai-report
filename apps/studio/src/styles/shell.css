@@ -63,6 +63,13 @@
   min-width: 0;
 }
 
+/* The language the page is in (0114), at the bar's end, where a site keeps
+   it: named to whoever does not see it, and to whoever does by the
+   language's own name, which needs no label of 68 pixels before it. */
+.language {
+  margin-inline-start: auto;
+}
+
 /* The starter's example changes (0095): one button on the controls' line,
    and its list, open, under the bar and over the builder, across the bar's
    width at every width, so it adds no line to a bar that a laptop's window

@@ -13,8 +13,15 @@ import type { EditorPanel, HideablePanel, HostView, HostViewPlace } from './mode
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { viewOf } from './state.js'
 import type { Local } from './state.js'
-import { formatZoom } from './text.js'
-import type { EditorLocale, EditorText } from './text.js'
+import { EDITOR_LOCALES, formatZoom } from './text.js'
+import type { EditorLocale } from './text.js'
+import type { EditorWords } from './words.js'
+
+/** A host's view's name in each of the editor's languages. */
+export type HostViewNames = { readonly [L in EditorLocale]: string }
+
+/** The view's name in `locale`. */
+const nameIn = (name: HostViewOptions['name'], locale: EditorLocale): string => (typeof name === 'string' ? name : name[locale])
 
 /**
  * A view of the host's own the editor makes room for -- the Studio's PDF
@@ -22,7 +29,8 @@ import type { EditorLocale, EditorText } from './text.js'
  * it says otherwise.
  */
 export interface HostViewOptions {
-  readonly name: string
+  /** What the builder calls the region it draws the view in: one name, or one in each language the editor speaks, for a host that changes it (0114). */
+  readonly name: string | HostViewNames
   readonly shown?: boolean
   readonly place?: HostViewPlace
 }
@@ -35,18 +43,21 @@ const PANE_NAMES = { outline: 'pane.outline', data: 'pane.data', properties: 'pa
 
 /**
  * The host's view as the editor keeps it: a copy of the option, never the
- * host's own object, which the frozen state would freeze. A view with no
- * name, or in a place nobody knows, is the host's mistake, refused when it
+ * host's own object, which the frozen state would freeze, its name the one
+ * in `locale`. A view with no name in a language, or in a place nobody knows, is the host's mistake, refused when it
  * is made rather than drawn as a nameless region later.
  */
-export function hostViewOf(option: HostViewOptions | undefined): HostView | null {
+export function hostViewOf(option: HostViewOptions | undefined, locale: EditorLocale): HostView | null {
   if (option === undefined) return null
-  if (typeof option.name !== 'string' || option.name.trim() === '')
-    throw new RangeError('A host’s view needs a name: a builder names the region it draws the view in by it.')
+  const named = (tag: EditorLocale): boolean => {
+    const name: unknown = typeof option.name === 'object' && option.name !== null ? option.name[tag] : option.name
+    return typeof name === 'string' && name.trim() !== ''
+  }
+  if (!EDITOR_LOCALES.every(named)) throw new RangeError('A host’s view needs a name: a builder names the region it draws the view in by it.')
   const place = option.place ?? 'middle'
   if (!(HOST_VIEW_PLACES as readonly string[]).includes(place))
     throw new RangeError(`A host’s view stands in one of ${HOST_VIEW_PLACES.join(', ')}, not ${String(place)}.`)
-  return { name: option.name, shown: option.shown === true, place }
+  return { name: nameIn(option.name, locale), shown: option.shown === true, place }
 }
 
 /** `host` with `next` in it: the same object when nothing changes, so a host that reads the view alone draws nothing again. */
@@ -61,11 +72,14 @@ export interface ViewEditing {
   readonly setLocal: (next: Partial<Local>) => void
   readonly announce: (text: string) => Partial<Local>
   readonly refuse: (code: EditorRefusalCode, text: string) => EditorOutcome
+  /** Changes the language of everything the editor says after, and lets go of what it had derived in the one before. */
+  readonly speak: (locale: EditorLocale) => void
 }
 
-/** The editor's view actions over `editing`, in the words of `t` and the numbers of `locale`. */
-export function viewActions(editing: ViewEditing, t: EditorText, locale: EditorLocale) {
+/** The editor's view actions over `editing`, in `words`. */
+export function viewActions(editing: ViewEditing, words: EditorWords, option: HostViewOptions | undefined) {
   const { setLocal, announce, refuse } = editing
+  const { t } = words
 
   /** A pane's name, as its tool in the toolbar says it. */
   function paneName(panel: HideablePanel): string {
@@ -100,11 +114,28 @@ export function viewActions(editing: ViewEditing, t: EditorText, locale: EditorL
     if (host !== null && viewOf(host) === 'host') return refuse('unavailable', t('status.zoomHidden', { view: host.name, pane: t('pane.canvas') }))
     if (!Number.isFinite(to)) return refuse('invalid-value', t('input.number'))
     const next = clampZoom(to)
-    setLocal({ zoom: next, ...announce(t('status.zoom', { zoom: formatZoom(next, locale) })) })
+    setLocal({ zoom: next, ...announce(t('status.zoom', { zoom: formatZoom(next, words.locale) })) })
+    return DONE
+  }
+
+  /**
+   * The language of the editor's own words (0114): never the report's,
+   * whose words `setLanguage` chooses. What a person has open stays; the
+   * reason a value was refused, a sentence of the language before, goes
+   * with the value.
+   */
+  function setEditorLocale(locale: EditorLocale): EditorOutcome {
+    if (!(EDITOR_LOCALES as readonly string[]).includes(locale)) return refuse('invalid-value', t('input.option'))
+    if (locale === words.locale) return DONE
+    editing.speak(locale)
+    const { host } = editing.local()
+    const named = host === null || option === undefined ? {} : { host: { ...host, name: nameIn(option.name, locale) } }
+    setLocal({ ...named, errors: new Map(), ...announce(t('status.editorLocale')) })
     return DONE
   }
 
   return {
+    setEditorLocale,
     zoom,
     zoomIn: () => zoom(zoomedIn(editing.local().zoom)),
     zoomOut: () => zoom(zoomedOut(editing.local().zoom)),

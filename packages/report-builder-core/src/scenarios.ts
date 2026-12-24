@@ -44,6 +44,7 @@ import { hostViewScenarios } from './scenario-host-view.js'
 import { imageScenarios } from './scenario-images.js'
 import { languageScenarios } from './scenario-languages.js'
 import { eInvoiceScenarios } from './scenario-e-invoice.js'
+import { editorLocaleScenarios } from './scenario-editor-locale.js'
 import { paymentPartScenarios } from './scenario-payment-part.js'
 import { paymentScenarios } from './scenario-payments.js'
 import { body, scenarioReport } from './scenario-report.js'
@@ -330,6 +331,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
       },
     ]),
     ...hostViewScenarios(locale),
+    ...editorLocaleScenarios(locale),
     ...imageScenarios(locale),
     ...tableGroupScenarios(locale),
     ...dataScenarios(locale),

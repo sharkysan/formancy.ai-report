@@ -14,13 +14,17 @@
  * from which the browser gate and the README pictures' camera read their
  * widths. styles.test.tsx fails when the two differ.
  */
-import type { HostViewPlace } from '@formancy/report-builder-core'
+import type { HostViewNames, HostViewPlace } from '@formancy/report-builder-core'
+import { STUDIO_TEXT } from './text/text.js'
 
 /** The window in which the Preview stands in the builder's middle. */
 export const MIDDLE = '(max-width: 128.25rem)'
 
-/** The Preview's name: its heading, and the region a builder draws it in. */
-export const PREVIEW_NAME = 'Preview'
+/** The Preview's name in each language: its heading, and the region a builder draws it in. */
+export const PREVIEW_NAMES: HostViewNames = { en: STUDIO_TEXT.en.preview, 'de-CH': STUDIO_TEXT['de-CH'].preview, 'fr-CH': STUDIO_TEXT['fr-CH'].preview }
+
+/** The Preview's name in English, the language a page opens in where nothing says otherwise. */
+export const PREVIEW_NAME = PREVIEW_NAMES.en
 
 /** Where the Preview stands while the window answers `MIDDLE` as `room` does. */
 export const placeIn = (room: Pick<MediaQueryList, 'matches'>): HostViewPlace => (room.matches ? 'middle' : 'beside')

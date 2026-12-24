@@ -40,7 +40,8 @@ import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { refusalMessage } from './properties.js'
 import type { Derived, Local } from './state.js'
-import type { EditorLocale, EditorText, MessageId } from './text.js'
+import type { MessageId } from './text.js'
+import type { EditorWords } from './words.js'
 
 /** The extensions a file chooser offers beside each type, as files of it are named. */
 const EXTENSIONS: { readonly [T in AssetMediaType]: readonly string[] } = { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/svg+xml': ['.svg'] }
@@ -88,36 +89,30 @@ interface HeldStore {
   readonly accept: string
 }
 
-/** What an editor knows of images that no edit changes: the host's store, held, and its words, numbers and lists in one language. */
+/** What an editor knows of images that no edit changes: the host's store, held, and the editor's words. */
 export interface Images {
   readonly held: HeldStore | null
-  readonly t: EditorText
-  readonly number: Intl.NumberFormat
-  readonly megabytes: Intl.NumberFormat
-  readonly list: Intl.ListFormat
+  readonly words: EditorWords
 }
+
+/** `bytes` as megabytes in the editor's language, rounded up, so that a file past the limit never reads as the limit itself. */
+const megabytes = (bytes: number, { locale }: EditorWords): string =>
+  new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1, roundingMode: 'ceil' }).format(bytes / MEGABYTE)
 
 /**
  * The store a host gave, held: a store with no way to keep, or one that
  * keeps no type the format draws, is the host's mistake, refused as a
  * RangeError when the editor is made rather than met by a person later.
  */
-export function imagesOf(store: ImageStore | undefined, locale: EditorLocale, t: EditorText): Images {
-  const words = {
-    t,
-    number: new Intl.NumberFormat(locale),
-    // Rounded up, so that a file past the limit never reads as the limit itself.
-    megabytes: new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1, roundingMode: 'ceil' }),
-    list: new Intl.ListFormat(locale, { type: 'conjunction' }),
-  }
-  if (store === undefined) return { ...words, held: null }
+export function imagesOf(store: ImageStore | undefined, words: EditorWords): Images {
+  if (store === undefined) return { words, held: null }
   if (typeof store?.keep !== 'function') throw new RangeError('An image store needs a keep function: the editor hands it every image a person adds.')
   const accept: readonly string[] = store.accept ?? ASSET_MEDIA_TYPES
   const unknown = Array.isArray(accept) ? accept.filter((type: string) => !(ASSET_MEDIA_TYPES as readonly string[]).includes(type)) : [String(accept)]
   if (unknown.length > 0 || accept.length === 0)
     throw new RangeError(`An image store keeps one or more of ${ASSET_MEDIA_TYPES.join(', ')}${unknown.length === 0 ? '' : `, not ${unknown.join(', ')}`}.`)
   const types = ASSET_MEDIA_TYPES.filter((type) => accept.includes(type))
-  return { ...words, held: { store, types, accept: types.flatMap((type) => [type, ...EXTENSIONS[type]]).join(',') } }
+  return { words, held: { store, types, accept: types.flatMap((type) => [type, ...EXTENSIONS[type]]).join(',') } }
 }
 
 /** Why Add image… takes no file now, or undefined when it does: no store, an image being added, or a report that holds all it may. */
@@ -126,10 +121,10 @@ export function addRefusal(
   adding: string | null,
   report: ReportDefinition,
 ): { readonly code: Extract<EditorRefusalCode, 'unavailable' | 'busy'>; readonly message: string } | undefined {
-  const { t } = images
+  const { t, number } = images.words
   if (images.held === null) return { code: 'unavailable', message: t('images.none') }
   if (adding !== null) return { code: 'busy', message: t('images.busy', { name: adding }) }
-  if (report.assets.length >= MAX_ASSETS) return { code: 'unavailable', message: t('images.full', { count: images.number.format(MAX_ASSETS) }) }
+  if (report.assets.length >= MAX_ASSETS) return { code: 'unavailable', message: t('images.full', { count: number.format(MAX_ASSETS) }) }
   return undefined
 }
 
@@ -147,7 +142,8 @@ function drawers(derived: Derived): ReadonlyMap<string, readonly string[]> {
 
 /** The library the state shows: the report's images, each with what draws it, and whether Add image… takes a file. */
 export function imageLibrary(images: Images, derived: Derived, adding: string | null): ImageLibrary {
-  const { t, held, list } = images
+  const { held } = images
+  const { t, list } = images.words
   const drawn = drawers(derived)
   // The image library lists image assets; a font asset a report maps is not a picture, and the builder's Fonts section is P08's.
   const assets = derived.report.assets
@@ -194,7 +190,8 @@ type Recognised =
 
 /** The editor's image actions over `editing`. */
 export function imageActions(images: Images, editing: ImageEditing) {
-  const { t, held, number } = images
+  const { words, held } = images
+  const { t } = words
   const disposed = (): EditorOutcome => ({ ok: false, code: 'disposed', message: t('status.disposed') })
   /**
    * Every id the host kept bytes under, and which bytes, by type and
@@ -219,8 +216,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return end({ ok: false, code, message, ...(refusal === undefined ? {} : { refusal }) }, message)
   }
 
-  const tooLarge = (size: number): string =>
-    t('images.reason.tooLarge', { size: images.megabytes.format(size / MEGABYTE), limit: images.megabytes.format(MAX_ASSET_BYTES / MEGABYTE) })
+  const tooLarge = (size: number): string => t('images.reason.tooLarge', { size: megabytes(size, words), limit: megabytes(MAX_ASSET_BYTES, words) })
 
   /** What cleaning removed, said: each name, the first cleanSvg lists, and how many more. */
   function cleanedOf(removed: readonly SvgRemoval[], more: number): string | undefined {
@@ -228,8 +224,8 @@ export function imageActions(images: Images, editing: ImageEditing) {
     const names = removed.map(({ kind, name }) =>
       (kind === 'element' || kind === 'attribute' || kind === 'property') && !name.includes(' ') ? name : t(UNNAMED[kind]),
     )
-    if (more > 0) names.push(t('images.cleanedMore', { count: number.format(more) }))
-    return t('images.cleaned', { names: images.list.format(names) })
+    if (more > 0) names.push(t('images.cleanedMore', { count: words.number.format(more) }))
+    return t('images.cleaned', { names: words.list.format(names) })
   }
 
   /** What `bytes` are as the report takes them, from the bytes alone, or why not. */
@@ -265,10 +261,14 @@ export function imageActions(images: Images, editing: ImageEditing) {
       case 'too-large':
         return {
           ok: false,
-          reason: t('images.reason.tooWide', { width: number.format(header.width), height: number.format(header.height), side: number.format(MAX_ASSET_SIDE) }),
+          reason: t('images.reason.tooWide', {
+            width: words.number.format(header.width),
+            height: words.number.format(header.height),
+            side: words.number.format(MAX_ASSET_SIDE),
+          }),
         }
       case 'no-pixels':
-        return { ok: false, reason: t('images.reason.noPixels', { width: number.format(header.width), height: number.format(header.height) }) }
+        return { ok: false, reason: t('images.reason.noPixels', { width: words.number.format(header.width), height: words.number.format(header.height) }) }
       case 'malformed':
       case 'not-raster':
         return { ok: false, reason: t('images.reason.malformed', { type: FORMATS[type] }) }
@@ -364,7 +364,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
       if (!derived.report.assets.some((asset) => asset.id === id)) return editing.refuse('not-found', t('status.notFound', { name: String(id) }))
       // The validator would refuse it too (`unknown-asset`), in words about a path, where the person needs what draws it.
       const by = drawers(derived).get(id)
-      if (by !== undefined) return editing.refuse('unavailable', t('images.inUse', { names: images.list.format(by) }))
+      if (by !== undefined) return editing.refuse('unavailable', t('images.inUse', { names: words.list.format(by) }))
       const outcome = editing.commit((report) => removeAsset(report, id), stepLabel({ do: 'removeImage' }))
       if (!outcome.ok) return editing.refuse('refused', t('status.refused', { name: id, reason: refusalMessage(outcome, '/assets') }), outcome)
       editing.setLocal(editing.announce(t('images.removed', { id })))

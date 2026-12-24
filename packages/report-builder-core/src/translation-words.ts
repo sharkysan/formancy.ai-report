@@ -10,26 +10,15 @@ import { MAX_WORDS, reportWords, wordExpressionSites } from '@formancy/report-sp
 import { columnKey } from './labels.js'
 import type { TranslationReviewRow } from './model-translation.js'
 import type { Derived } from './state.js'
-import type { EditorLocale, EditorText, MessageId } from './text.js'
-
-/** The editor's words, numbers and lists, in one language. */
-export interface TranslationWords {
-  readonly t: EditorText
-  readonly locale: EditorLocale
-  readonly number: Intl.NumberFormat
-  readonly list: Intl.ListFormat
-}
-
-export function translationWords(t: EditorText, locale: EditorLocale): TranslationWords {
-  return { t, locale, number: new Intl.NumberFormat(locale), list: new Intl.ListFormat(locale, { type: 'conjunction' }) }
-}
+import type { MessageId } from './text.js'
+import type { EditorWords } from './words.js'
 
 /**
  * What a run that ended without an answer says, `language` the one it was
  * for. A switch over every ending, so that one `askChecked` gains, and is
  * given no sentence here, does not compile (formancy.ai 0161).
  */
-export function endedSentence(result: Extract<TranslationResult, { readonly ok: false }>, language: string, { t, number }: TranslationWords): string {
+export function endedSentence(result: Extract<TranslationResult, { readonly ok: false }>, language: string, { t, number }: EditorWords): string {
   switch (result.ended) {
     case 'gave-up':
       return t('translation.status.gaveUp', { count: result.attempts, language })
@@ -53,7 +42,7 @@ export function endedSentence(result: Extract<TranslationResult, { readonly ok: 
  * asked, the model wrote nothing, or what it wrote cannot be applied --
  * three things a person does three things about.
  */
-export function answerSentence(proposal: TranslationProposal, answer: TranslationAnswer, language: string, { t }: TranslationWords): string {
+export function answerSentence(proposal: TranslationProposal, answer: TranslationAnswer, language: string, { t }: EditorWords): string {
   if (proposal.rows.length > 0) {
     const ready = t('translation.status.ready', { count: proposal.rows.length })
     const left = proposal.stillMissing.length
@@ -90,7 +79,7 @@ const DROPPED: { readonly [R in Exclude<DropReason, 'for-person'>]: MessageId } 
  * for more, so that a language with no room is never said as one that
  * lacks nothing (0085's `later` and `noRoom`).
  */
-export function notesOf(proposal: TranslationProposal, answer: TranslationAnswer, language: string, { t, number, list }: TranslationWords): string[] {
+export function notesOf(proposal: TranslationProposal, answer: TranslationAnswer, language: string, { t, number, list }: EditorWords): string[] {
   const quoted = (text: string): string => t('translation.quoted', { text })
   const sources = new Map(answer.written.map(({ key, source }) => [key, source]))
   const notes = proposal.refused.map(({ text, source, message }) => t('translation.refused', { text, source, reason: message }))
@@ -115,7 +104,7 @@ export function notesOf(proposal: TranslationProposal, answer: TranslationAnswer
  * its source. A row never stands in the payment part, whose words are a
  * person's, so a place outside every component is the title.
  */
-export function rowsOf(proposal: TranslationProposal, accepted: ReadonlySet<string>, derived: Derived, { t, list }: TranslationWords): TranslationReviewRow[] {
+export function rowsOf(proposal: TranslationProposal, accepted: ReadonlySet<string>, derived: Derived, { t, list }: EditorWords): TranslationReviewRow[] {
   const places = new Map<string, { readonly path: string; readonly componentId?: string; readonly columnId?: string }[]>()
   const at = (key: string, place: { readonly path: string; readonly componentId?: string; readonly columnId?: string }): void => {
     const known = places.get(key)

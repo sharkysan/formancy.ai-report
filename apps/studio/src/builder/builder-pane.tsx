@@ -16,6 +16,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReportEditor } from '@formancy/report-builder-core'
 import { ReportBuilder } from '@formancy/report-builder-react'
+import { useStudioText } from '../text/text.js'
 
 export type Framework = 'react' | 'angular'
 
@@ -33,6 +34,7 @@ export const FRAMEWORKS: ReadonlyArray<{ readonly value: Framework; readonly lab
  * itself down instead of leaving an application over the editor.
  */
 function AngularBuilder({ editor, hostView }: { editor: ReportEditor; hostView: ReactNode }): ReactElement {
+  const { t } = useStudioText()
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'starting' | 'started' | { readonly problem: string }>('starting')
   /** The element Angular's builder lends the host's view, while it stands in the builder's middle. */
@@ -76,11 +78,11 @@ function AngularBuilder({ editor, hostView }: { editor: ReportEditor; hostView: 
     <>
       {state === 'started' ? null : typeof state === 'string' ? (
         <p role="status" className="builder-note">
-          Starting the Angular builder…
+          {t('angular.starting')}
         </p>
       ) : (
         <p role="alert" className="problem-box">
-          The Angular builder did not start: {state.problem}
+          {t('angular.failed', { reason: state.problem })}
         </p>
       )}
       <div ref={host} className="builder-mount" />

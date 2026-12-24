@@ -25,7 +25,7 @@
  */
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
-import type { HostViewPlace, Selection } from '@formancy/report-builder-core'
+import type { EditorLocale, HostViewPlace, Selection } from '@formancy/report-builder-core'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { BuilderPane, FRAMEWORKS } from './builder/builder-pane.js'
 import type { Framework } from './builder/builder-pane.js'
@@ -35,8 +35,9 @@ import type { ProblemTarget } from './preview/problems.js'
 import { ChangeExamples } from './change-examples.js'
 import { Segmented } from './segmented.js'
 import type { StudioStarter } from './starters/codec.js'
-import { changeExamples, exampleActions } from './starters/examples.js'
-import { starterLabel } from './starters/starters.js'
+import { exampleActions } from './starters/examples.js'
+import { starterExamples, starterLabel, starterShows } from './starters/words.js'
+import { LANGUAGES, StudioLocale, studioText } from './text/text.js'
 import type { Workspace } from './workspace.js'
 
 /** The Preview's id, for the bar's toggle to say what it shows and hides. */
@@ -48,7 +49,20 @@ const DESCRIBE = '[data-report-part="change-describe"]'
 const same = (selection: Selection | null, target: ProblemTarget): boolean =>
   selection !== null && 'id' in selection && selection.id === target.id && selection.column === target.column
 
-export function Studio({ starters, workspace, images }: { starters: readonly StudioStarter[]; workspace: Workspace; images: ImageResolver }): ReactElement {
+export function Studio({
+  starters,
+  workspace,
+  images,
+  locale: opensIn = 'en',
+}: {
+  starters: readonly StudioStarter[]
+  workspace: Workspace
+  images: ImageResolver
+  /** The language the page opens in, the workspace's; English when absent. */
+  locale?: EditorLocale
+}): ReactElement {
+  const [locale, setLocale] = useState(opensIn)
+  const t = studioText(locale)
   // The first starter listed, where studioStarters puts the one the Studio opens on (0082).
   const [starterId, setStarterId] = useState(starters[0]?.id ?? '')
   const [framework, setFramework] = useState<Framework>('react')
@@ -71,6 +85,17 @@ export function Studio({ starters, workspace, images }: { starters: readonly Stu
     if (beside || !(last instanceof Node) || last.isConnected || !dropped) return
     focusWhenDrawn(() => builder.current?.querySelector<HTMLElement>('[data-report-part="view"]') ?? null)
   }, [beside])
+
+  // A screen reader pronounces the page as it says it is written.
+  useLayoutEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
+  /** The page, the Preview and every editor in `next` at once (0114). */
+  function speak(next: EditorLocale): void {
+    workspace.speak(next)
+    setLocale(next)
+  }
 
   /**
    * A problem's component, selected in the builder and the keyboard put on
@@ -122,47 +147,62 @@ export function Studio({ starters, workspace, images }: { starters: readonly Stu
   )
   const proves = `${starterId}-proves`
   return (
-    <div className="studio">
-      <a className="skip" href="#studio-main">
-        Skip to the builder
-      </a>
-      <header className="studio-bar">
-        <h1 className="wordmark">Formancy Report Studio</h1>
-        <div className="starter">
-          <label htmlFor="studio-starter" className="eyebrow">
-            Starter
-          </label>
-          <select id="studio-starter" value={starterId} aria-describedby={proves} onChange={(event) => setStarterId(event.target.value)}>
-            {starters.map((starter) => (
-              <option key={starter.id} value={starter.id}>
-                {starterLabel(starter)}
+    <StudioLocale value={locale}>
+      <div className="studio">
+        <a className="skip" href="#studio-main">
+          {t('skip')}
+        </a>
+        <header className="studio-bar">
+          <h1 className="wordmark">Formancy Report Studio</h1>
+          <div className="starter">
+            <label htmlFor="studio-starter" className="eyebrow">
+              {t('starter')}
+            </label>
+            <select id="studio-starter" value={starterId} aria-describedby={proves} onChange={(event) => setStarterId(event.target.value)}>
+              {starters.map((starter) => (
+                <option key={starter.id} value={starter.id}>
+                  {starterLabel(starter, locale)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Segmented legend={t('builder')} name="framework" className="framework" options={FRAMEWORKS} value={framework} onChange={setFramework} />
+          <button type="button" className="tool" aria-pressed={shown} aria-controls={shown ? PREVIEW : undefined} onClick={toggle}>
+            {t('preview')}
+          </button>
+          <ChangeExamples key={starterId} examples={starterExamples(starterId, locale)} describe={describe} />
+          <select
+            id="studio-language"
+            className="language"
+            aria-label={t('language')}
+            value={locale}
+            onChange={(event) => speak(event.target.value as EditorLocale)}
+          >
+            {LANGUAGES.map(({ locale: tag, name }) => (
+              <option key={tag} value={tag} lang={tag}>
+                {name}
               </option>
             ))}
           </select>
-        </div>
-        <Segmented legend="Builder" name="framework" className="framework" options={FRAMEWORKS} value={framework} onChange={setFramework} />
-        <button type="button" className="tool" aria-pressed={shown} aria-controls={shown ? PREVIEW : undefined} onClick={toggle}>
-          Preview
-        </button>
-        <ChangeExamples key={starterId} examples={changeExamples(starterId)} describe={describe} />
-        <p id={proves} className="proves">
-          Shows {opened.starter.proves}.
-        </p>
-      </header>
-      <main
-        id="studio-main"
-        tabIndex={-1}
-        className="studio-main"
-        data-preview={shown ? undefined : 'hidden'}
-        onFocus={(event) => {
-          lastFocused.current = event.target
-        }}
-      >
-        <div ref={builder} className="studio-builder">
-          <BuilderPane key={starterId} framework={framework} editor={editor} hostView={pane('middle')} />
-        </div>
-        {beside ? pane('beside') : null}
-      </main>
-    </div>
+          <p id={proves} className="proves">
+            {t('shows', { what: starterShows(opened.starter, locale) })}
+          </p>
+        </header>
+        <main
+          id="studio-main"
+          tabIndex={-1}
+          className="studio-main"
+          data-preview={shown ? undefined : 'hidden'}
+          onFocus={(event) => {
+            lastFocused.current = event.target
+          }}
+        >
+          <div ref={builder} className="studio-builder">
+            <BuilderPane key={starterId} framework={framework} editor={editor} hostView={pane('middle')} />
+          </div>
+          {beside ? pane('beside') : null}
+        </main>
+      </div>
+    </StudioLocale>
   )
 }

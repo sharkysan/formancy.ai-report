@@ -27,7 +27,7 @@ import type { RelayChat } from './relay-turn.js'
 import type { Derived, Local } from './state.js'
 import { translationActions } from './translation-review.js'
 import type { HeldTranslation } from './translation-review.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 
 /**
  * A model the editor may ask for the words a language lacks (0086), and
@@ -122,7 +122,7 @@ type ModelActionType =
 export type ModelHandlers = { readonly [T in ModelActionType]: (action: Extract<EditorAction, { readonly type: T }>) => EditorOutcome }
 
 /** The editor's model over `editor`, from what the host gave, `given`, in `words`. */
-export function modelActions(given: EditorModel | undefined, editor: EditorLent, words: TranslationWords) {
+export function modelActions(given: EditorModel | undefined, editor: EditorLent, words: EditorWords) {
   const model = modelOf(given)
   /** Where what the editor's listeners throw as the run in flight's turn arrives is kept, for it to throw once it ends. */
   let hearing: unknown[] | undefined

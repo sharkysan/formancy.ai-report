@@ -29,6 +29,7 @@ import type { EditorLanguages } from './model.js'
 import { selectionKey } from './outline.js'
 import type { Derived, Local } from './state.js'
 import type { EditorLocale, EditorText } from './text.js'
+import type { EditorWords } from './words.js'
 
 /**
  * A language's name in the editor's language, by Intl: "French
@@ -156,9 +157,10 @@ export interface LanguageActions {
   removeLanguage(locale: string): EditorOutcome
 }
 
-export function languageActions(lent: LanguageLent, t: EditorText, locale: EditorLocale): LanguageActions {
+export function languageActions(lent: LanguageLent, words: EditorWords): LanguageActions {
+  const { t } = words
   /** A locale as a person reads it, one a caller tsc never saw sent among them. */
-  const named = (tag: unknown): string => (typeof tag === 'string' ? languageName(tag, locale) : String(tag))
+  const named = (tag: unknown): string => (typeof tag === 'string' ? languageName(tag, words.locale) : String(tag))
   return {
     setLanguage(tag) {
       const { report } = lent.current()

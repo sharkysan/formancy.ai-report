@@ -29,13 +29,15 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, ReactElement } from 'react'
-import { formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formancy/report-builder-core'
+import { editorText, formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formancy/report-builder-core'
 import type { Selection } from '@formancy/report-builder-core'
 import { boxAt } from '@formancy/report-render-pdf/browser'
 import type { BoxSubject, DrawnBox } from '@formancy/report-render-pdf/browser'
 import type { LoadedPdf, PdfLoading } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
-import { billScroll, billZoom, fitZoom, pageOf, slipHeight } from './view.js'
+import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
+import type { StudioText } from '../text/text.js'
+import { billScroll, billZoom, fitZoom, slipHeight } from './view.js'
 
 interface Size {
   readonly width: number
@@ -62,8 +64,8 @@ interface Drawn {
   readonly pages: ReadonlySet<number>
 }
 
-/** The name of the paper: the region the pages lie in, which scrolls, so the keyboard can stop on it. */
-export const PAPER_NAME = 'PDF pages'
+/** The name of the paper in English: the region the pages lie in, which scrolls, so the keyboard can stop on it. */
+export const PAPER_NAME = STUDIO_TEXT.en['pdf.paper']
 
 /** No boxes: one array, so that a viewer given none does not open its PDF again at every render. */
 const NO_BOXES: readonly DrawnBox[] = []
@@ -87,9 +89,9 @@ const roomOf = (paper: HTMLElement): number => paper.clientWidth - 2 * parseFloa
 const paddingBelow = (paper: HTMLElement): number => parseFloat(getComputedStyle(paper).paddingBlockEnd || '0')
 
 /** Why a render has no Word file, in the writer's own sentence where it refused the report; nothing where it wrote one. */
-function noWordFile(word: WordFile): string | undefined {
+function noWordFile(word: WordFile, t: StudioText): string | undefined {
   if (word.kind === 'written') return undefined
-  return word.kind === 'refused' ? word.refusal.message : `the writer failed: ${word.message}`
+  return word.kind === 'refused' ? word.refusal.message : t('word.failed', { reason: word.message })
 }
 
 /** A button that keeps focus when it has nothing to do, and says so, as the builder's tools do. */
@@ -124,6 +126,7 @@ function Page({
   /** Told of a click on the page, at its point in points from the page's top-left corner. */
   point: (page: number, x: number, y: number) => void
 }): ReactElement {
+  const { locale } = useStudioText()
   const canvas = useRef<HTMLCanvasElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const size = loaded.sizes[number - 1] ?? { width: 0, height: 0 }
@@ -158,7 +161,7 @@ function Page({
   }
   return (
     // A pointer's way to select what printed; the keyboard's is the builder's outline (0102).
-    <div className="paper-page" role="group" aria-label={pageOf(number, loaded.sizes.length)} data-page={number} style={style} onClick={click}>
+    <div className="paper-page" role="group" aria-label={pageOf(locale, number, loaded.sizes.length)} data-page={number} style={style} onClick={click}>
       <canvas ref={canvas} aria-hidden="true" />
       {marks.map(({ box }, index) => (
         <div
@@ -228,6 +231,9 @@ export function PdfView({
   const [room, setRoom] = useState(0)
   const [current, setCurrent] = useState(1)
   const [drawn, setDrawn] = useState<Drawn>({ of: null, zoom: 0, pages: new Set() })
+  const { t, locale } = useStudioText()
+  /** The builder's words, for a tool it has too. */
+  const builder = editorText(locale)
   const paper = useRef<HTMLDivElement>(null)
   const note = useId()
   /** Whether the paper still opens as 0090 has it: until its first PDF is on it, or the person chooses a zoom before. */
@@ -324,7 +330,7 @@ export function PdfView({
     useMemo(() => docx?.slice().buffer, [docx]),
     DOCX,
   )
-  const noWord = loaded === null ? undefined : noWordFile(loaded.word)
+  const noWord = loaded === null ? undefined : noWordFile(loaded.word, t)
 
   const pages = loaded?.sizes.length ?? 0
   const widest = Math.max(0, ...(loaded?.sizes.map((size) => size.width) ?? []))
@@ -409,48 +415,48 @@ export function PdfView({
   return (
     <div className="viewer" data-stale={stale}>
       <div className="viewer-tools">
-        <div role="group" aria-label="Pages" className="tool-group">
-          <Tool label="Previous page" unavailable={current <= 1} onPress={() => go(current - 1)} />
-          <span className="tool-value">{pages === 0 ? '' : pageOf(current, pages)}</span>
-          <Tool label="Next page" unavailable={current >= pages} onPress={() => go(current + 1)} />
+        <div role="group" aria-label={t('pdf.pages')} className="tool-group">
+          <Tool label={t('pdf.previous')} unavailable={current <= 1} onPress={() => go(current - 1)} />
+          <span className="tool-value">{pages === 0 ? '' : pageOf(locale, current, pages)}</span>
+          <Tool label={t('pdf.next')} unavailable={current >= pages} onPress={() => go(current + 1)} />
         </div>
-        <div role="group" aria-label="Zoom" className="tool-group">
-          <Tool label="Zoom out" unavailable={zoomedOut(shown) === shown} onPress={() => choose(zoomedOut(shown))} />
-          <span className="tool-value">{formatZoom(shown, 'en')}</span>
-          <Tool label="Zoom in" unavailable={zoomedIn(shown) === shown} onPress={() => choose(zoomedIn(shown))} />
-          <Tool label="Fit width" pressed={zoom === 'fit'} onPress={() => choose('fit')} />
+        <div role="group" aria-label={t('pdf.zoom')} className="tool-group">
+          <Tool label={builder('action.zoomOut')} unavailable={zoomedOut(shown) === shown} onPress={() => choose(zoomedOut(shown))} />
+          <span className="tool-value">{formatZoom(shown, locale)}</span>
+          <Tool label={builder('action.zoomIn')} unavailable={zoomedIn(shown) === shown} onPress={() => choose(zoomedIn(shown))} />
+          <Tool label={t('pdf.fit')} pressed={zoom === 'fit'} onPress={() => choose('fit')} />
         </div>
         {url === undefined ? null : (
           <a className="tool download" href={url} download={`${name}.pdf`}>
-            Download PDF
+            {t('download.pdf')}
           </a>
         )}
         {url === undefined || xmlUrl === undefined ? null : (
           <a className="tool" href={xmlUrl} download={`${name}.xml`}>
-            Download XML
+            {t('download.xml')}
           </a>
         )}
         {url === undefined || wordUrl === undefined ? null : (
           <a className="tool" href={wordUrl} download={`${name}.docx`}>
-            Download Word
+            {t('download.word')}
           </a>
         )}
         {/* Named by its own words: a note takes no name from what it holds,
             and a test, the gate and a screen reader's list find it by one. */}
         {noWord === undefined ? null : (
           <p role="note" id={note} aria-labelledby={note} className="word-note">
-            No Word file: {noWord}
+            {t('word.none', { reason: noWord })}
           </p>
         )}
       </div>
       {failed === null ? null : (
         <p role="alert" className="problem-box">
-          PDF.js could not show this PDF: {failed}
+          {t('pdf.failed', { reason: failed })}
         </p>
       )}
       {/* A region, and a tab stop: the pages scroll inside it, and a
           keyboard scrolls what it can stop on (axe's scrollable-region-focusable). */}
-      <div ref={paper} className="paper" role="region" aria-label={PAPER_NAME} tabIndex={0} aria-busy={busy}>
+      <div ref={paper} className="paper" role="region" aria-label={t('pdf.paper')} tabIndex={0} aria-busy={busy}>
         {loaded === null
           ? null
           : loaded.sizes.map((_, index) => (

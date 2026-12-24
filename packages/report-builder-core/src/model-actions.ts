@@ -6,6 +6,7 @@
 import type { Location, Refusal } from '@formancy/report-core'
 import type { BaselineShift, ComponentKind } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
+import type { EditorLocale } from './text.js'
 
 /** What a builder asks of the editor. Every pointer gesture has one a keyboard reaches too. */
 export type EditorAction =
@@ -86,6 +87,8 @@ export type EditorAction =
   | { readonly type: 'moveItem'; readonly key: string; readonly to: number }
   /** Shows and edits the report's words in `locale`, its own or one a translation declares: the editor's own, never the report's (0063). */
   | { readonly type: 'setLanguage'; readonly locale: string }
+  /** Changes the language the editor itself speaks, its labels, its messages and its numbers (0114): never the report's, and no undo step. */
+  | { readonly type: 'setEditorLocale'; readonly locale: EditorLocale }
   /** Removes the report's translation into `locale`, with its words, in one undo step. A language is added by typing its tag into the report's Add language. */
   | { readonly type: 'removeLanguage'; readonly locale: string }
   /**

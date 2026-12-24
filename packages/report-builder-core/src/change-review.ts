@@ -64,7 +64,7 @@ import { refusalMessage } from './properties.js'
 import { diagnosticKeys, targetOf } from './state.js'
 import type { Derived } from './state.js'
 import type { MessageId } from './text.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 
 /** A run that ended without an answer, as report-ai ends one. */
 type Ended = Extract<ChangeResult, { readonly ok: false }>
@@ -108,7 +108,7 @@ function referent(selection: Selection | null): ChangeSelection | undefined {
 }
 
 /** The editor's change actions over `lent`, asking `model`. */
-export function changeActions(model: HeldModel | undefined, lent: ModelLent, words: TranslationWords) {
+export function changeActions(model: HeldModel | undefined, lent: ModelLent, words: EditorWords) {
   const { t } = words
   /** The stop of the run in flight: a run that finds another here, or none, was forgotten, and lands nothing. */
   let running: Stop | undefined

@@ -16,6 +16,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
+import { useStudioText } from './text/text.js'
 
 const TOGGLE = 'studio-examples-toggle'
 const LIST = 'studio-examples'
@@ -24,6 +25,7 @@ const LIST = 'studio-examples'
 const inside = (root: HTMLElement | null, node: EventTarget | null): boolean => node instanceof Node && root?.contains(node) === true
 
 export function ChangeExamples({ examples, describe }: { examples: readonly string[]; describe: (words: string) => void }): ReactElement | null {
+  const { t } = useStudioText()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -63,7 +65,7 @@ export function ChangeExamples({ examples, describe }: { examples: readonly stri
         aria-controls={open ? LIST : undefined}
         onClick={() => setOpen(!open)}
       >
-        Example changes
+        {t('examples')}
       </button>
       {open ? (
         <div id={LIST} role="group" aria-labelledby={TOGGLE} className="examples-list">

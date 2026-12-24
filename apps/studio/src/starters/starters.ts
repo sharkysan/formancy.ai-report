@@ -11,9 +11,6 @@
  * nothing.
  * The Studio opens on the invoice, which the picker lists first (0082).
  */
-import { editorText } from '@formancy/report-builder-core'
-import type { MessageId } from '@formancy/report-builder-core'
-import type { ReportDefinition } from '@formancy/report-runtime'
 import { emptyReport } from '@formancy/report-spec'
 import type { StudioStarter } from './codec.js'
 
@@ -47,23 +44,4 @@ export function studioStarters(corpus: readonly StudioStarter[]): readonly Studi
   const first = corpus.find((starter) => starter.id === OPENS_ON)
   if (first === undefined) throw new Error(`the Studio opens on the starter "${OPENS_ON}", and the corpus holds none of that id`)
   return [first, ...corpus.filter((starter) => starter !== first), BLANK]
-}
-
-/** The bar's words, which are English: the builder's, where it has the word. */
-const WORDS = editorText('en')
-
-/** The builder's word for each kind of e-invoice, as its heading names it: "Factur-X: E-invoice" (0044). */
-const KIND: Readonly<Record<NonNullable<ReportDefinition['eInvoice']>['kind'], MessageId>> = { facturX: 'kind.facturX', xrechnung: 'kind.xrechnung' }
-
-/**
- * What the picker calls a starter. An e-invoice, by its kind, in the
- * builder's words: "E-invoice (Factur-X)" and "E-invoice (XRechnung)",
- * one template in both kinds, each billing its own buyer (0065). Any other, from
- * its id: 'grouped-equipment' is "Grouped equipment".
- */
-export function starterLabel(starter: Pick<StudioStarter, 'id' | 'report'>): string {
-  const invoice = starter.report.eInvoice
-  if (invoice !== undefined) return `${WORDS('outline.eInvoice')} (${WORDS(KIND[invoice.kind])})`
-  const words = starter.id.split('-').join(' ')
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }

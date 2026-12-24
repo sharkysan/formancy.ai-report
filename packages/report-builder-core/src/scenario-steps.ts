@@ -80,11 +80,12 @@ export interface ScenarioFile {
 
 export type KeyModifier = 'Alt' | 'Control' | 'Meta' | 'Shift'
 
-/** What a host does to its view through the editor: what a `host` step may dispatch. */
-export type HostViewAction = Extract<EditorAction, { readonly type: 'showHostView' | 'hideHostView' | 'placeHostView' }>
+/** What a host does to its view through the editor, and to the language the editor speaks (0114): what a `host` step may dispatch. */
+export type HostViewAction = Extract<EditorAction, { readonly type: 'showHostView' | 'hideHostView' | 'placeHostView' | 'setEditorLocale' }>
 
 /** The host's view a scenario's editor is made with, and the one button the runner gives the builder as that view. */
 export interface ScenarioHost extends HostViewOptions {
+  readonly name: string
   readonly control: string
 }
 
