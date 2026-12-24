@@ -140,7 +140,7 @@ jobs:
         id: collect
         if: ${{ !cancelled() }}
         run: node scripts/release-report/collect.mjs --job verify
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
@@ -278,7 +278,7 @@ jobs:
         run: node scripts/release-report/collect.mjs --job test --package "$PACKAGE"
         env:
           PACKAGE: ${{ matrix.package }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
@@ -383,7 +383,7 @@ jobs:
         id: collect
         if: ${{ !cancelled() }}
         run: node scripts/release-report/collect.mjs --job browser
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
@@ -391,7 +391,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
       # The gates' and the check's own files, whole, for whoever reads a red run.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: browser-results
@@ -448,14 +448,14 @@ jobs:
         id: collect
         if: ${{ !cancelled() }}
         run: node scripts/release-report/collect.mjs --job install
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
           path: release-results/
           if-no-files-found: error
           overwrite: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-tarballs
           path: release-tarballs/
@@ -555,7 +555,7 @@ jobs:
         id: collect
         if: ${{ !cancelled() }}
         run: node scripts/release-report/collect.mjs --job e-invoice
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
@@ -564,7 +564,7 @@ jobs:
           overwrite: true
       # The results, the corpus as written -- the XML and the PDFs -- and
       # every tool's own output, whole, for whoever reads a red run.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: e-invoice-results
@@ -610,7 +610,7 @@ jobs:
         id: collect
         if: ${{ !cancelled() }}
         run: node scripts/release-report/collect.mjs --job container
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-results-${{ steps.collect.outputs.key }}
@@ -618,7 +618,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
       # The gate's record, whole, for whoever reads a red run.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: container-results
@@ -695,7 +695,7 @@ jobs:
       - name: The report, in the run's summary
         if: ${{ !cancelled() }}
         run: cat release-report/release-report.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-report
