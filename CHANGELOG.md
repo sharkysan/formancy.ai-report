@@ -10,6 +10,10 @@ later.
 
 ## Unreleased
 
+- **Dependency change: `@noble/hashes` 2.5.1, was 2.4.0,** in
+  `@formancy/report-spec` and `@formancy/report-ai`, which take every digest
+  with it. It hashes faster and answers the same: no report's hash and no
+  asset's digest changes.
 - **The outline shows what each row is, and the Preview whether it is up to
   date.** A text, a table and a table's column read alike in the outline.
   Each row starts with its kind's icon now, the one the insert menu shows

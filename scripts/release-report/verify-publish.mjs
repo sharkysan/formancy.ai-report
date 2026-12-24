@@ -134,7 +134,7 @@ export function sbomReportProblems(report, sbom) {
   // Each runtime dependency as the package that declares it is given it:
   // a consumer's tree can hold one name at two versions, the other a
   // dependency of a dependency that no suite's record names -- pdfkit's
-  // @noble/hashes 1.8.0 beside report-spec's 2.4.0.
+  // @noble/hashes 1.8.0 beside the one report-spec pins.
   const graph = dependencyGraph(sbom)
   for (const entry of runtime) {
     const given = (graph.get(`${entry.package}@${String(version)}`) ?? []).filter((to) => to.name === entry.name)
