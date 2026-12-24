@@ -357,7 +357,7 @@
       ]
     },
     "0014": {
-      "reviewed": "sha256:a8a2096e52a7164a351b054661f8401a16fe6dfcfad758279c8ac0f04fa9ae20",
+      "reviewed": "sha256:738121732249585b6678c1e27dc71881188583cb7767a958f000a6b6871eb053",
       "limitations": [
         {
           "area": "release",
@@ -414,7 +414,7 @@
       ]
     },
     "0017": {
-      "reviewed": "sha256:b4f8315cae3f91e38bf0507bcae20f5442f71d452b19f48ee6071420f13e27d1",
+      "reviewed": "sha256:022c7bf2ece0bd59e53393e68026ad3a9f70a5ac6bc8713b9cf250c3657245ff",
       "limitations": [
         {
           "area": "release",
@@ -4902,6 +4902,16 @@
         {
           "area": "editing",
           "says": "A diagnostic holds what it says twice, as English and as data, `sentence`, so a host that compares or stores whole diagnostics finds a member more than in 0.4.0."
+        }
+      ]
+    },
+    "0116": {
+      "reviewed": "sha256:29ce7a78f6ff734615325100b2f4c7549bb63de7faf968b84d352b2620462a83",
+      "limitations": [
+        {
+          "area": "release",
+          "says": "The SBOM leaves out the packages npm calls optional, which a machine they do not install on goes without: PDF.js's canvas and its builds for each system.",
+          "heldBy": "scripts/release-report/verify-publish.test.mjs"
         }
       ]
     },

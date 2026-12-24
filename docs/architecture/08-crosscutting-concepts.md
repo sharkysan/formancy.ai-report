@@ -516,7 +516,9 @@ A built app carries the licence and notice texts of everything it bundles
 (`scripts/third-party-notices.mjs`, after
 [formancy.ai-data 0046](https://github.com/sharkysan/formancy.ai-data/blob/main/docs/decisions/0046-a-built-app-carries-the-licence-and-notice-texts-of-everything-it-bundles.md)).
 The SBOM describes what a consumer installs, not the workspace
-([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md)).
+([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md)),
+and names no package npm does not install of the release
+([0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)).
 
 ## 8.8 Languages
 

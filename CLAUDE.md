@@ -1874,10 +1874,13 @@ exactly what CI does:
 - `verify` runs `pnpm lint` and `pnpm format:check` after the build and
   the typecheck and before the guards;
 - `release.yml` checks the report before it pins, publishes only what its
-  `check` job pinned, fetches no artefact over the checkout, and signs and
-  attaches the report beside the SBOM;
-- `check` makes the SBOM from the tarballs it pinned, installed by npm
-  outside the checkout, and installs no workspace;
+  `check` and `check-sbom` jobs pinned, fetches no artefact over the
+  checkout, and signs and attaches the report beside the SBOM;
+- cdxgen, whose dependencies nothing locks, runs in `sbom` alone, after
+  `check` has pinned the report and the tarballs; that job makes the SBOM
+  from those tarballs, installed by npm outside the checkout, and has no
+  output; `check-sbom` holds it to the report and to a lockfile npm writes
+  there, before pinning it (0116); none of the three installs the workspace;
 - in `publish`, only the npm step holds the token or runs npm, and it comes
   after both signatures;
 - nothing in a workflow a release runs sets `continue-on-error`, or runs a

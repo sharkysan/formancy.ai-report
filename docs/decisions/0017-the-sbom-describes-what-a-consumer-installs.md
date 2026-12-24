@@ -2,7 +2,9 @@
 
 - **Status:** accepted; changes how
   [0014](0014-a-release-report-is-derived-from-the-run-that-gated-it.md)'s
-  SBOM is made
+  SBOM is made; made in a job of its own, and held to npm's lockfile of the
+  same tarballs, by
+  [0116](0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)
 - **Date:** 2026-10-16
 - **Deciders:** Daniel Bacher
 - **Verified by:**

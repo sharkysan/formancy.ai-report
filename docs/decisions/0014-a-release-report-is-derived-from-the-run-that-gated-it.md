@@ -21,7 +21,9 @@
   whose PDF/A-2b format veraPDF alone judges, and by
   [0080](0080-a-release-body-carries-its-sections-summary-and-links-the-whole-section-where-the-section-folds-its-detail.md),
   under which a section that folds its detail is released as its summary
-  and a link to the whole section in CHANGELOG.md at the tag.
+  and a link to the whole section in CHANGELOG.md at the tag; and its
+  `check` job split in three by
+  [0116](0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md).
 - **Date:** 2026-10-16
 - **Deciders:** Daniel Bacher
 - **Verified by:** the `report` job in `.github/workflows/gates.yml`, which
