@@ -77,21 +77,70 @@ function foreignImports(file, seen = new Set()) {
   )
 }
 
+/**
+ * Whether a step installs the workspace: pnpm's install, or npm's in the
+ * checkout. The SBOM's npm install is of the tarballs, in a directory of
+ * its own under RUNNER_TEMP that the step changes into first, and installs
+ * nothing a script of the checkout resolves.
+ */
+function installsWorkspace(step) {
+  const lines = String(step.run ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+  const away = lines.findIndex((line) => /^cd "\$\{RUNNER_TEMP\}\//.test(line))
+  return lines.some((line, at) => /\bpnpm (?:install|i|add)\b|\bnpm ci\b/.test(line) || (/\bnpm install\b/.test(line) && (away === -1 || at < away)))
+}
+
+/** How the release installs its tarballs: as a consumer's npm does, with no lifecycle script run and the peers left to the host. */
+const AS_A_CONSUMER = '--ignore-scripts --legacy-peer-deps --no-audit --no-fund "${GITHUB_WORKSPACE}"/release-tarballs/*.tgz'
+
+/** The refusal of a report and tarballs that are not what `check` pinned. */
+const DOWNLOADS = 'node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs'
+
+/** The lines of a job's step that say something, trimmed. */
+const commands = (job, id) =>
+  String(job.steps.find((step) => step.id === id).run)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+
+/** What a job runs, in order: each action without its version, and each command. */
+const runs = (job) => job.steps.map((step) => String(step.uses ?? step.run).replace(/@.*/, ''))
+
 describe('the scripts that run without an install', () => {
-  // The release's publish job runs with Node and nothing installed: a script
-  // of its that imported a package would fail there and nowhere else -- at
-  // the first tag. And every gates job collects what it found even when its
-  // install failed, so the report says what failed rather than that nothing
-  // came. Each such script, and everything it imports from the repository,
-  // imports only Node's built-ins.
+  // The release's jobs after the gates run with Node and the workspace not
+  // installed: a script of theirs that imported a package would fail there
+  // and nowhere else -- at the first rehearsal or tag. And every gates job
+  // collects what it found even when its install failed, so the report says
+  // what failed rather than that nothing came. Each such script, and
+  // everything it imports from the repository, imports only Node's built-ins.
   test('import nothing but Node’s built-ins', () => {
     const scripts = []
     for (const [id, job] of Object.entries(release.jobs)) {
-      if (job.steps === undefined || job.steps.some((step) => /\b(?:pnpm|npm) (?:install|ci)\b/.test(String(step.run)))) continue
+      if (job.steps === undefined || job.steps.some(installsWorkspace)) continue
       for (const step of job.steps) for (const [, script] of String(step.run ?? '').matchAll(/\bnode (scripts\/\S+\.mjs)/g)) scripts.push({ id, script })
     }
-    expect(scripts.map(({ id, script }) => `${id}: ${script}`)).toEqual(['publish: scripts/release/pins.mjs', 'publish: scripts/release/publish.mjs'])
+    expect(scripts.map(({ id, script }) => `${id}: ${script}`)).toEqual([
+      'check: scripts/release/pins.mjs',
+      'check-sbom: scripts/release/pins.mjs',
+      'check-sbom: scripts/release/pins.mjs',
+      'publish: scripts/release/pins.mjs',
+      'publish: scripts/release/publish.mjs',
+    ])
     expect([...scripts.map(({ script }) => script), 'scripts/release-report/collect.mjs'].flatMap((script) => foreignImports(join(repo, script)))).toEqual([])
+  })
+
+  // A step is read as installing the workspace by pnpm, or by npm in the
+  // checkout; the SBOM's npm install, after its step changes into a
+  // directory under RUNNER_TEMP, is not, so the check-sbom job's scripts are
+  // held to Node's built-ins and not excused.
+  test('reads which steps install the workspace', () => {
+    expect(installsWorkspace({ run: 'pnpm install --frozen-lockfile' })).toBe(true)
+    expect(installsWorkspace({ run: 'npm ci' })).toBe(true)
+    expect(installsWorkspace({ run: 'npm install' })).toBe(true)
+    expect(installsWorkspace({ run: 'npm install --ignore-scripts x.tgz\ncd "${RUNNER_TEMP}/sbom"' })).toBe(true)
+    expect(installsWorkspace({ run: 'cd "${RUNNER_TEMP}/sbom"\nnpm install --ignore-scripts x.tgz' })).toBe(false)
+    expect(installsWorkspace({ run: 'node scripts/release/pins.mjs check' })).toBe(false)
   })
 })
 
@@ -160,8 +209,8 @@ describe('ci.yml', () => {
 describe('release.yml', () => {
   // A job added beside these would run with whatever it is given, outside
   // the order this file is about.
-  test('has exactly its five jobs, on a version tag and on a dispatch', () => {
-    expect(Object.keys(release.jobs)).toEqual(['tag', 'npm-token', 'gates', 'check', 'publish'])
+  test('has exactly its seven jobs, on a version tag and on a dispatch', () => {
+    expect(Object.keys(release.jobs)).toEqual(['tag', 'npm-token', 'gates', 'check', 'sbom', 'check-sbom', 'publish'])
     expect(release.on.push.tags).toEqual(['v*'])
     expect(Object.keys(release.on)).toEqual(['push', 'workflow_dispatch'])
     expect(release.permissions).toEqual({ contents: 'read' })
@@ -225,7 +274,7 @@ describe('release.yml', () => {
   // the GitHub release, which can be edited.
   test('publishes after every check, in one job, with npm second to last', () => {
     const publish = release.jobs.publish
-    expect(publish.needs).toEqual(expect.arrayContaining(['tag', 'npm-token', 'gates', 'check']))
+    expect(publish.needs).toEqual(expect.arrayContaining(['tag', 'npm-token', 'gates', 'check', 'check-sbom']))
     expect(publish.steps.filter((step) => step.if !== undefined).map((step) => step.id ?? step.name)).toEqual([])
     const ids = publish.steps.map((step) => step.id)
     const order = ['downloads-checked', 'sign-sbom', 'sign-report', 'npm-publish', 'github-release']
@@ -254,59 +303,103 @@ describe('release.yml', () => {
     expect(npmReach(early)).toEqual(['(the job’s env)', 'npm-publish'])
   })
 
-  // Every job of a run can write to its artefacts, `check` included, and
   // cdxgen reading the workspace named vitest and Playwright as required,
   // left out tslib, which the Angular builder installs, and named none of
   // the packages published: the v0.1.0 tag's run was refused for it. The
-  // SBOM describes what a consumer installs: the tarballs `check` pinned,
-  // installed by npm in a project outside the checkout, with no lifecycle
-  // script run and the peers left to the host; and the workspace is not
-  // installed in `check` at all, so nothing can read it by mistake.
-  test('makes the SBOM from the pinned tarballs, installed by npm outside the checkout', () => {
-    const check = release.jobs.check
-    const lines = String(check.steps.find((step) => step.id === 'sbom').run)
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line !== '')
+  // SBOM describes what a consumer installs: the tarballs, installed by npm
+  // in a project outside the checkout, with no lifecycle script run and the
+  // peers left to the host, under the product's name and the release's
+  // version; and the workspace is not installed in any of the three jobs, so
+  // nothing can read it by mistake.
+  test('makes the SBOM from the tarballs, installed by npm outside the checkout', () => {
+    const lines = commands(release.jobs.sbom, 'sbom')
     const at = (pattern) => lines.findIndex((line) => pattern.test(line))
-    expect(lines.find((line) => line.startsWith('npm install'))).toBe(
-      'npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund "${GITHUB_WORKSPACE}"/release-tarballs/*.tgz',
-    )
+    expect(lines.filter((line) => line.startsWith('npm install'))).toEqual([`npm install ${AS_A_CONSUMER}`])
     expect(at(/^cd "\$\{RUNNER_TEMP\}\//)).toBeGreaterThanOrEqual(0)
     expect(at(/^cd "\$\{RUNNER_TEMP\}\//)).toBeLessThan(at(/^npm install /))
     expect(at(/^npm install /)).toBeLessThan(at(/cdxgen@/))
     expect(lines).toContain('--required-only \\')
     expect(lines).toContain('--output "${GITHUB_WORKSPACE}/release-sbom/formancy-report-${RELEASE}-sbom.cdx.json" \\')
     expect(lines.at(-1)).toBe('.')
-    expect(check.steps.filter((step) => /pnpm/.test(String(step.run)))).toEqual([])
+    for (const id of ['check', 'sbom', 'check-sbom']) {
+      const { steps: all } = release.jobs[id]
+      expect(all.filter((step) => /\bpnpm\b/.test(String(step.run))).map((step) => step.id ?? step.name ?? step.run)).toEqual([])
+      expect(all.filter(installsWorkspace)).toEqual([])
+    }
   })
 
-  // cdxgen, which `check` runs, has dependencies nothing locks. So `check`
-  // holds the report to this run and pins it and the tarballs before cdxgen
-  // runs, the SBOM after it is checked against the report, and `publish`
+  // cdxgen could replace anything of the job it runs in: the script that
+  // judges its SBOM, npm's lockfile that SBOM is held to, or an output. So it
+  // runs in a job that hands on one artefact and no output, and `check-sbom`,
+  // a runner of its own, judges that artefact (0116). A step that ran cdxgen,
+  // or anything else npx fetches, in another job would bring it all back.
+  test('runs cdxgen in a job of its own, on whose word nothing rests', () => {
+    const fetching = steps(release).filter(({ step }) => /\bcdxgen\b|\bnpx\b|\b(?:npm|pnpm) (?:exec|dlx|x)\b/.test(String(step.run ?? '')))
+    expect(fetching.map(({ job, step }) => `${job}: ${String(step.id)}`)).toEqual(['sbom: sbom'])
+    const { sbom } = release.jobs
+    expect(sbom.needs).toEqual(['tag', 'check'])
+    expect(sbom.outputs).toBeUndefined()
+    expect(JSON.stringify(release)).not.toMatch(/needs\.sbom\b|needs\['sbom'\]/)
+    expect(
+      Object.entries(release.jobs)
+        .filter(([, job]) => [job.needs ?? []].flat().includes('sbom'))
+        .map(([id]) => id),
+    ).toEqual(['check-sbom'])
+    expect(sbom.steps.at(-1).with).toMatchObject({ name: 'release-sbom', 'if-no-files-found': 'error' })
+  })
+
+  // The SBOM is held to an install of the same tarballs, so a component that
+  // install does not hold is refused before the SBOM is pinned. The lockfile
+  // of the install cdxgen read is no use for that: cdxgen could have written
+  // it again to agree. So `check-sbom` asks npm for one of its own, by the
+  // same command, once the tarballs are held to the pin, and unpacks none of
+  // the packages.
+  test('holds the SBOM to a lockfile cdxgen never had, before pinning it', () => {
+    const job = release.jobs['check-sbom']
+    expect(job.needs).toEqual(['tag', 'check', 'sbom'])
+    expect(job.outputs).toEqual({ checked: '${{ steps.sbom-checked.outputs.checked }}' })
+    expect(job.env).toEqual({
+      RELEASE: '${{ needs.tag.outputs.release }}',
+      VERSION: '${{ needs.tag.outputs.version }}',
+      CHECKED: '${{ needs.check.outputs.checked }}',
+    })
+    const ids = job.steps.map((step) => step.id).filter((id) => id !== undefined)
+    expect(ids).toEqual(['downloads-checked', 'installed', 'sbom-checked'])
+    expect(job.steps.find((step) => step.id === 'downloads-checked').run).toBe(DOWNLOADS)
+    const lines = commands(job, 'installed')
+    const project = /^cd "(\$\{RUNNER_TEMP\}\/[^"]+)"$/.exec(lines.find((line) => line.startsWith('cd ')))[1]
+    expect(lines.at(-1)).toBe(`npm install --package-lock-only ${AS_A_CONSUMER}`)
+    expect(job.steps.find((step) => step.id === 'sbom-checked').run).toBe(
+      `node scripts/release/pins.mjs sbom --report release-report --installed "${project}/package-lock.json" release-sbom >> "$GITHUB_OUTPUT"`,
+    )
+  })
+
+  // Every job of a run can write to its artefacts, and cdxgen has dependencies
+  // nothing locks. So `check` holds the report to this run and pins it and
+  // the tarballs before cdxgen runs in any job; `check-sbom` pins the SBOM
+  // once it is checked against the report and an install; and `publish`
   // refuses, before it signs anything and again before npm, whatever it
   // downloads that is not what was pinned, or a report that is not this
   // run's, green and whole.
   test('pins the report and the tarballs before cdxgen runs, and publishes nothing else', () => {
     const check = release.jobs.check
-    expect(check.outputs).toEqual({ checked: '${{ steps.report-checked.outputs.checked }}', sbom: '${{ steps.sbom-checked.outputs.checked }}' })
-    const ids = check.steps.map((step) => step.id)
-    expect(ids.filter((id) => ['report-checked', 'sbom', 'sbom-checked'].includes(id))).toEqual(['report-checked', 'sbom', 'sbom-checked'])
-    expect(check.steps.slice(0, ids.indexOf('report-checked')).filter((step) => /cdxgen|npx/.test(String(step.run)))).toEqual([])
-    expect(
-      check.steps
-        .slice(0, ids.indexOf('report-checked'))
-        .filter((step) => String(step.uses).startsWith('actions/download-artifact'))
-        .map((step) => step.with.name),
-    ).toEqual(['release-report', 'release-tarballs'])
-    expect(check.steps.find((step) => step.id === 'report-checked').run).toBe(
+    expect(check.needs).toEqual(['tag', 'gates'])
+    expect(check.outputs).toEqual({ checked: '${{ steps.report-checked.outputs.checked }}' })
+    expect(runs(check)).toEqual([
+      'actions/checkout',
+      'actions/setup-node',
+      'actions/download-artifact',
+      'actions/download-artifact',
       'node scripts/release/pins.mjs check --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs >> "$GITHUB_OUTPUT"',
-    )
-    expect(check.steps.find((step) => step.id === 'sbom-checked').run).toContain('node scripts/release/pins.mjs sbom --report release-report ')
+    ])
+    expect(check.steps.filter((step) => String(step.uses).startsWith('actions/download-artifact')).map((step) => step.with.name)).toEqual([
+      'release-report',
+      'release-tarballs',
+    ])
     const publish = release.jobs.publish
     expect(publish.env).toMatchObject({
       CHECKED: '${{ needs.check.outputs.checked }}',
-      CHECKED_SBOM: '${{ needs.check.outputs.sbom }}',
+      CHECKED_SBOM: '${{ needs.check-sbom.outputs.checked }}',
       RELEASE: '${{ needs.tag.outputs.release }}',
       VERSION: '${{ needs.tag.outputs.version }}',
     })
@@ -317,9 +410,7 @@ describe('release.yml', () => {
         .filter((step) => String(step.uses).startsWith('actions/download-artifact'))
         .map((step) => step.with.name),
     ).toEqual(['release-report', 'release-tarballs', 'release-sbom'])
-    expect(publish.steps[downloads].run).toBe(
-      'node scripts/release/pins.mjs downloads --release "${RELEASE}" --version "${VERSION}" --report release-report release-tarballs release-sbom',
-    )
+    expect(publish.steps[downloads].run).toBe(`${DOWNLOADS} --sbom release-sbom`)
     expect(publish.steps.slice(downloads + 1).filter((step) => String(step.uses).startsWith('actions/download-artifact'))).toEqual([])
     expect(publish.steps.find((step) => step.id === 'npm-publish').run).toBe(
       'node scripts/release/publish.mjs --tarballs release-tarballs --report release-report',

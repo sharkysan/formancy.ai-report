@@ -141,16 +141,20 @@ commit, run, release or version, partial, local, or with problems -- a
 report directory holding anything but the report and the body, a tarball
 that is not byte for byte the one the report says the install gate
 installed, and a body that is missing or too long. It pins the report and
-the tarballs by sha256 before cdxgen runs. It makes the SBOM from those
+the tarballs by sha256 before cdxgen runs. The `sbom` job, which cdxgen has to
+itself, makes the SBOM from those
 tarballs, installed by npm outside the checkout with no lifecycle script and
 no peer
-([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md)),
-then refuses one that leaves out a published package at the release's
+([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md)).
+The `check-sbom` job, on a runner cdxgen never had, holds the report and the
+tarballs to those pins, then refuses an SBOM that leaves out a published package at the release's
 version or an upstream package a consumer's install brings, names an
 upstream package at another version than the suites loaded, or whose
 dependency graph does not give each published package each runtime
-dependency it declares at the version its suites loaded, and pins the
-SBOM. The
+dependency it declares at the version its suites loaded; or that names a
+package npm's lockfile of the same tarballs, written there, does not hold, or
+leaves out one it holds and npm does not call optional
+([0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)). It pins the SBOM. The
 `publish` job refuses anything it downloaded that is not what was pinned,
 each artefact in a directory of its own and none over the checkout whose
 scripts judge it, and the report again, before it signs the SBOM and the

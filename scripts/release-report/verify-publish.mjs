@@ -1,10 +1,10 @@
 // What a release checks of the report before anything permanent happens
 // (0014; formancy.ai-data 0035's verify-publish), in release.yml's `check`
-// job, which holds `contents: read` and no secret, and again in its
-// `publish` job, before anything is signed or sent. scripts/release/pins.mjs
-// runs these beside its own checks of the tarballs and the SBOM, and pins
-// what passed; scripts/release/publish.mjs runs reportProblems again in the
-// step that holds the npm token.
+// and `check-sbom` jobs, which hold `contents: read` and no secret, and again
+// in its `publish` job, before anything is signed or sent.
+// scripts/release/pins.mjs runs these beside its own checks of the tarballs
+// and the SBOM, and pins what passed; scripts/release/publish.mjs runs
+// reportProblems again in the step that holds the npm token.
 //
 // Refused, a sentence each: a report with problems, a partial or local one,
 // or one of another commit, run, release or version; a report directory
@@ -14,9 +14,12 @@
 // accepts; and an SBOM that leaves out an upstream package a published
 // package depends on or names one at another version than the suites
 // loaded, or whose dependency graph does not give a published package each
-// runtime dependency it declares at the version its suites loaded.
+// runtime dependency it declares at the version its suites loaded; or that
+// names a component the install it describes does not hold, or leaves out one
+// it holds and npm does not call optional, by npm's lockfile of the same
+// tarballs, written where cdxgen never ran (0116).
 //
-// Pure, and Node's built-ins only: the publish job installs nothing.
+// Pure, and Node's built-ins only: the jobs that run this install nothing.
 
 import { BODY_LIMIT } from '../release-notes.mjs'
 
@@ -150,5 +153,54 @@ export function sbomReportProblems(report, sbom) {
     if (versions !== undefined && !versions.has(component.version))
       problems.push(`the SBOM names ${component.name} ${component.version}, where the suites loaded ${[...versions].join(', ')}`)
   }
+  return problems
+}
+
+/**
+ * Every package an install holds, from npm's lockfile of it (its
+ * `packages` map, lockfileVersion 2 and 3): `[{ name, version, optional }]`,
+ * each as npm installed it, nested copies included, the project itself, a
+ * link and a dev dependency left out. `optional` is npm's own word for one
+ * that nothing but an optional dependency brings, so that a machine it does
+ * not install on goes without.
+ */
+export function lockedPackages(lockfile) {
+  return Object.entries(lockfile?.packages ?? {})
+    .filter(([path, entry]) => path !== '' && entry?.link !== true && entry?.dev !== true)
+    .map(([path, entry]) => ({
+      name: entry.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length),
+      version: entry.version,
+      optional: entry.optional === true,
+    }))
+}
+
+/**
+ * The SBOM against the install it describes, `lockfile` being npm's
+ * lockfile of the tarballs in a project of their own (0116): every
+ * component an npm package that install holds, at that version, and every
+ * package it holds a component, but one npm calls optional, which cdxgen's
+ * --required-only leaves out. The report says what the SBOM must name; this
+ * says it names nothing else -- no tool, no package of another tree.
+ */
+export function sbomInstallProblems(sbom, lockfile) {
+  const installed = lockedPackages(lockfile)
+  if (installed.length === 0) return ['the install the SBOM describes holds no package, so nothing it names can be held to it']
+  const key = ({ name, version }) => `${name} ${String(version)}`
+  const held = new Set(installed.map(key))
+  const required = new Set(installed.filter(({ optional }) => !optional).map(key))
+  const problems = []
+  const named = new Set()
+  for (const component of sbom?.components ?? []) {
+    const npm = npmPurl(component.purl)
+    if (npm === undefined) {
+      problems.push(
+        `the SBOM names ${String(component.name ?? component['bom-ref'] ?? 'a component')}, a component with no npm package URL, in an inventory of an npm install`,
+      )
+      continue
+    }
+    named.add(key(npm))
+    if (!held.has(key(npm))) problems.push(`the SBOM names ${key(npm)}, which the install it describes does not hold`)
+  }
+  for (const entry of required) if (!named.has(entry)) problems.push(`the SBOM leaves out ${entry}, which the install it describes holds`)
   return problems
 }

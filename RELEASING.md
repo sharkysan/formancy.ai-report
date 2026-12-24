@@ -2,12 +2,11 @@
 
 Releases are cut by [`.github/workflows/release.yml`](.github/workflows/release.yml)
 and nowhere else. A release built on a laptop cannot carry provenance — the
-attestation is a statement *by GitHub* about which workflow, at which commit,
+attestation is a statement _by GitHub_ about which workflow, at which commit,
 produced a tarball, and only the workflow can make it.
 
 The first release, 0.1.0, was cut on 16 October 2026, 0.2.0 on
-19 October 2026, 0.3.0 on 23 November 2026, and 0.4.0 on 21 December
-2026. The workflow follows
+19 October 2026, 0.3.0 on 23 November 2026, and 0.4.0 on 21 December 2026. The workflow follows
 Formancy Data's, release report included
 ([0014](docs/decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md),
 [`docs/release/`](docs/release/README.md)), without its server image: the
@@ -139,7 +138,10 @@ anything that cannot be taken back:
    release restores no Actions cache: a tag's run may restore one a
    main-branch run saved, and every job installs from the registry against
    the lockfile instead.
-4. **`check`, in a job that holds `contents: read` and no secret:**
+4. **`check`, `sbom` and `check-sbom`, one after the other, each a job that
+   holds `contents: read` and no secret**
+   ([0116](docs/decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)).
+   `check`:
    - It refuses a report that is not this run's, green and whole: of another
      commit, run, release or version, partial, local, or with problems; and
      a report directory holding anything but the report and the body.
@@ -149,25 +151,33 @@ anything that cannot be taken back:
      or that lack `LICENSE.md` or `NOTICE`. It refuses a body that is missing
      or too long.
    - It pins the sha256 of the report, the body and every tarball as its
-     outputs. Only then does it generate a CycloneDX SBOM, from those
-     tarballs installed by npm in a directory outside the checkout, with no
-     lifecycle script and no peer, so that it describes what a consumer
-     installs and not the workspace
-     ([0017](docs/decisions/0017-the-sbom-describes-what-a-consumer-installs.md)).
-     It refuses the SBOM unless it is one, names every published package at
-     the release's version and every upstream package their install brings,
-     each at a version the suites loaded, and gives each published package,
-     in its dependency graph, each runtime dependency it declares at the
-     version its suites loaded; and pins that too.
+     output.
 
-   This job is not one that can write nothing. Every job of a run can write
-   to the run's artefacts, this one uploads the SBOM, and cdxgen's own
-   dependencies are not locked. The pins are what tie what is published to
+   Only then does `sbom` generate a CycloneDX SBOM, from those tarballs
+   installed by npm in a directory outside the checkout, with no lifecycle
+   script and no peer, so that it describes what a consumer installs and not
+   the workspace
+   ([0017](docs/decisions/0017-the-sbom-describes-what-a-consumer-installs.md)).
+   cdxgen's own dependencies are not locked, so it has that job to itself, and
+   nothing else runs there.
+
+   `check-sbom` first refuses a report or a tarball that is not what `check`
+   pinned. It has npm write a lockfile of the same tarballs, and refuses the
+   SBOM unless it is one file and an SBOM, names every published package at
+   the release's version and every upstream package their install brings, each
+   at a version the suites loaded, gives each published package, in its
+   dependency graph, each runtime dependency it declares at the version its
+   suites loaded, and names what that lockfile holds and nothing else, leaving
+   out only what npm calls optional. Then it pins the SBOM.
+
+   None of the three is a job that can write nothing. Every job of a run can
+   write to the run's artefacts. The pins are what tie what is published to
    what was checked.
+
 5. **`publish`, only on a tag, the one job with write permissions and an OIDC
    identity.** In order:
-   1. It refuses any file it downloaded that `check` did not pin, or pinned
-      otherwise, and a report that is not this run's, green and whole. It
+   1. It refuses any file it downloaded that `check` or `check-sbom` did not
+      pin, or pinned otherwise, and a report that is not this run's, green and whole. It
       does this before signing anything, and again, with each tarball held to
       the report's record of it, in the step that holds the npm token. Each
       artefact goes into a directory of its own: over the checkout, one could
@@ -199,6 +209,7 @@ not marked private.
 Every run of the gates ends in one, a release's included, and a release
 attaches it signed ([`docs/release/`](docs/release/README.md) says what it
 holds and what fails it). In short:
+
 - which run it is;
 - what that run was tested on -- the runtime dependencies as published, as
   the suites loaded them and as a clean install resolved them; each
@@ -262,7 +273,8 @@ A release refuses a local report.
 ## Rehearsing
 
 `gh workflow run release.yml --ref <branch>`, or **Run workflow** on the
-Actions page, runs `tag`, `gates` and `check` on that branch: every gate, the
+Actions page, runs `tag`, `gates`, `check`, `sbom` and `check-sbom` on that
+branch: every gate, the
 release report, the release body, the SBOM and every check on the report and
 the tarballs, exactly as a tag would. It skips `npm-token` and `publish`, so it needs no secret and cannot
 publish or sign; its jobs hold `contents: read` and nothing else. It names
@@ -293,6 +305,12 @@ git tag -a v0.1.0 origin/main -m "Formancy Report 0.1.0"
 git push origin v0.1.0
 ```
 
+Where `check-sbom` alone is red, and says the SBOM and the install differ in
+the version of a package neither this repository nor formancy publishes, a
+release of that package came between the two times npm was asked. Run the
+`sbom` job again, which runs `check-sbom` after it; `check-sbom` by itself
+would judge the same SBOM again.
+
 0.1.0's first tag stopped in `check`, which refused the SBOM, and was moved
 to the commit that fixed it
 ([0017](docs/decisions/0017-the-sbom-describes-what-a-consumer-installs.md)).
@@ -307,12 +325,12 @@ same bytes, refuses one npm holds with other bytes, and the release is then
 created. Signatures are logged in Rekor before npm is reached, and those
 entries stay even when a release never happens.
 
-| Step | What cannot be taken back | Can fail on | Already done when it fails |
-|---|---|---|---|
-| `sign-sbom` | a Rekor log entry | Sigstore | nothing published |
-| `sign-report` | a Rekor log entry for each of the report's two files | Sigstore | the SBOM's signature |
-| `npm-publish` | each version number on npm, forever | the registry; any one of the packages | the signatures |
-| `github-release` | nothing: a release can be edited or deleted | the GitHub API | npm |
+| Step             | What cannot be taken back                            | Can fail on                           | Already done when it fails |
+| ---------------- | ---------------------------------------------------- | ------------------------------------- | -------------------------- |
+| `sign-sbom`      | a Rekor log entry                                    | Sigstore                              | nothing published          |
+| `sign-report`    | a Rekor log entry for each of the report's two files | Sigstore                              | the SBOM's signature       |
+| `npm-publish`    | each version number on npm, forever                  | the registry; any one of the packages | the signatures             |
+| `github-release` | nothing: a release can be edited or deleted          | the GitHub API                        | npm                        |
 
 The publish job has run four times, for 0.1.0, 0.2.0, 0.3.0 and 0.4.0, and
 every step of each succeeded.
@@ -339,6 +357,7 @@ they name a release from the moment its commit reaches `main`, before step
 6 has published it.
 
 `node scripts/demo.mjs` refuses:
+
 - a checkout with changes;
 - a Worker config in `apps/studio/wrangler.json` that is not the demo's;
 - a missing build, the Studio's or the pages';

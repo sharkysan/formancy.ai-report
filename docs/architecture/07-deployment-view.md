@@ -8,12 +8,12 @@ a service by this repository.
 
 ## What is published, and where
 
-| What | Where | Made by |
-|---|---|---|
-| Every workspace package not marked private | npm, under the `@formancy` scope, each with `LICENSE.md` and `NOTICE` inside, and a provenance attestation | `release.yml`'s `publish` job, on the push of a `v*` tag ([`RELEASING.md`](../../RELEASING.md)) |
-| A CycloneDX SBOM, signed with cosign | The GitHub release | `release.yml`'s `check` job, from the tarballs it pinned ([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md)) |
-| The release report, Markdown and JSON, signed | The GitHub release; on every pull request, the CI run's artefact and summary | The gates' `report` job ([0014](../decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md)) |
-| The Studio and the product's pages | https://formancy.ai/report/, from `main` | Cloudflare Workers Builds, on every push to `main` ([0018](../decisions/0018-the-studio-demo-is-served-at-formancy-ai-report.md), [0021](../decisions/0021-the-product-pages-are-static-html-in-four-languages-beside-the-studio.md)) |
+| What                                                                       | Where                                                                                                                           | Made by                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every workspace package not marked private                                 | npm, under the `@formancy` scope, each with `LICENSE.md` and `NOTICE` inside, and a provenance attestation                      | `release.yml`'s `publish` job, on the push of a `v*` tag ([`RELEASING.md`](../../RELEASING.md))                                                                                                                                                                             |
+| A CycloneDX SBOM, signed with cosign                                       | The GitHub release                                                                                                              | `release.yml`'s `sbom` job, from the tarballs `check` pinned, and judged in `check-sbom` ([0017](../decisions/0017-the-sbom-describes-what-a-consumer-installs.md), [0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md))              |
+| The release report, Markdown and JSON, signed                              | The GitHub release; on every pull request, the CI run's artefact and summary                                                    | The gates' `report` job ([0014](../decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md))                                                                                                                                                               |
+| The Studio and the product's pages                                         | https://formancy.ai/report/, from `main`                                                                                        | Cloudflare Workers Builds, on every push to `main` ([0018](../decisions/0018-the-studio-demo-is-served-at-formancy-ai-report.md), [0021](../decisions/0021-the-product-pages-are-static-html-in-four-languages-beside-the-studio.md))                                       |
 | Every starter's PDF and Word file, and each e-invoice's XML, with an index | [`samples/`](../../samples/README.md) in the repository, which GitHub serves from `main` like any file, and every clone carries | `node scripts/samples.mjs --write`, by hand, after `pnpm build`, committed; held to the build by `pnpm test:repo` ([0079](../decisions/0079-every-starters-pdf-and-word-file-are-committed-as-samples-held-to-the-build-and-the-readme-draws-every-package-in-a-sketch.md)) |
 
 One published package carries a program: `@formancy/report-mcp`'s `bin`,
@@ -87,6 +87,7 @@ container gate checks, until formancy releases its providers' adapters in
 a package of their own ([0084](../decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
 
 What it does not do, and what the operator therefore owns:
+
 - **One instance.** Nothing here shares a rate limit or a store between
   two instances; one instance behind the host's proxy, its store on a
   local volume, is the deployment. A save is decided by a hard link, which
@@ -153,8 +154,14 @@ a v* tag pushed
    ▼
 check              read-only, no secret: the report is this run's, green and whole;
    │               the tarballs are byte for byte the ones the install gate ran;
-   │               their sha256 pinned; the SBOM made from them, installed by npm
-   │               outside the checkout with no script and no peer; pinned too
+   │               their sha256 pinned
+   ▼
+sbom               read-only, no secret: cdxgen makes the SBOM from them, installed
+   │               by npm outside the checkout with no script and no peer
+   ▼
+check-sbom         read-only, no secret, and cdxgen never ran in it: the tarballs are
+   │               those pinned; the SBOM names what the report says and what npm
+   │               installs of them, and nothing else; its sha256 pinned
    ▼
 publish            only on a tag, the one job that can write: refuses anything not
                    pinned; signs the SBOM and the report; publishes the tarballs
@@ -162,8 +169,10 @@ publish            only on a tag, the one job that can write: refuses anything n
 ```
 
 A release passes exactly what CI passes, because both call `gates.yml`; it
-restores no cache, and nothing published is other than what `check` pinned
-([0014](../decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md)).
+restores no cache, and nothing published is other than what `check` and
+`check-sbom` pinned
+([0014](../decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md),
+[0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)).
 The GitHub release's body is the version's changelog section and the
 report's summary; a section that folds its detail into a `<details>`
 block, as 0.3.0's does, is carried as its summary and one line linking
@@ -174,7 +183,7 @@ the environment's policy is set is a repository setting nothing here can
 read ([`RELEASING.md`](../../RELEASING.md)).
 
 Before the tag, the same workflow is rehearsed: a `workflow_dispatch` on
-any branch runs `tag`, the gates and `check` as a tag would, names the
+any branch runs `tag`, the gates and the three checks as a tag would, names the
 release `dry-run`, and skips `npm-token` and `publish`, so it holds no
 secret and can neither sign nor publish. And a release commit has one step
 no gate writes for it: the start page says what the newest release holds
@@ -182,7 +191,7 @@ and what Formancy Report does not do yet, the QR-bill page and the EPC
 QR code page each say which release holds their code, and the invoices,
 Word files and report designer pages each say what the release holds of
 what they describe and what it does not do, so `pnpm build` and
-the pages' suite fail on the commit that renames *Unreleased* until each
+the pages' suite fail on the commit that renames _Unreleased_ until each
 page's status is written again, every such page named in one error, the
 start page's first
 ([0024](../decisions/0024-the-invoice-comes-in-four-languages-as-samples-and-a-qr-bill-page-shows-them.md),
@@ -191,7 +200,7 @@ start page's first
 [0081](../decisions/0081-the-start-page-names-pdf-and-word-pages-for-invoices-word-files-and-each-report-designer-join-it-and-every-package-names-keywords.md)).
 Every published package names the English start page as its homepage, so
 npm's link from each package leads to the pages (0081).
-The start page links *Unreleased* from its hero and its status, so the same
+The start page links _Unreleased_ from its hero and its status, so the same
 commit opens a new, empty `## Unreleased` above the release's heading, or
 the pages' link check refuses the site, as RELEASING.md's second step says.
 

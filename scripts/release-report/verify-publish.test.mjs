@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
 import { packageTarball } from '../release/test-archive.mjs'
-import { installedTarballProblems, notesProblems, npmPurl, reportFilesProblems, reportProblems, sbomReportProblems } from './verify-publish.mjs'
+import {
+  installedTarballProblems,
+  lockedPackages,
+  notesProblems,
+  npmPurl,
+  reportFilesProblems,
+  reportProblems,
+  sbomInstallProblems,
+  sbomReportProblems,
+} from './verify-publish.mjs'
 
 /**
  * What a release refuses of the report before anything permanent happens
@@ -212,6 +221,85 @@ describe('the SBOM', () => {
       components: sbom.components.map((component) => (component.purl.includes('report-spec') ? { purl: 'pkg:npm/%40formancy/report-spec@0.0.9' } : component)),
     }
     expect(sbomReportProblems(report, older)).toEqual(['the SBOM names no @formancy/report-spec 0.1.0, which this release publishes'])
+  })
+
+  // The report says what the SBOM must name, and nothing of what it may not:
+  // cdxgen reading the wrong directory, or one gone bad, would pass it with a
+  // package nobody installs in the inventory (0116). So every component is
+  // held to the install the SBOM describes, npm's lockfile of the tarballs in
+  // a project of their own: none it does not hold, and none it holds left out
+  // but what npm calls optional, which --required-only leaves out.
+  test('is refused for a component the install it describes does not hold, and for one it holds and leaves out', () => {
+    const { sbom } = green()
+    const lockfile = {
+      packages: {
+        '': { name: 'formancy-report', version: '0.1.0' },
+        ...Object.fromEntries(sbom.components.map(({ purl }) => npmPurl(purl)).map(({ name, version }) => [`node_modules/${name}`, { version }])),
+        // A second copy, nested, is a package the install holds too.
+        'node_modules/fontkit/node_modules/tslib': { version: '1.14.1' },
+        // One that a machine without its build installs without.
+        'node_modules/@napi-rs/canvas': { version: '1.2.1', optional: true },
+      },
+    }
+    const whole = { components: [...sbom.components, { purl: 'pkg:npm/tslib@1.14.1' }] }
+    expect(sbomInstallProblems(whole, lockfile)).toEqual([])
+    expect(sbomInstallProblems({ components: [...whole.components, { purl: 'pkg:npm/%40napi-rs/canvas@1.2.1' }] }, lockfile)).toEqual([])
+    expect(sbomInstallProblems({ components: [...whole.components, { purl: 'pkg:npm/%40napi-rs/canvas@1.2.0' }] }, lockfile)).toEqual([
+      'the SBOM names @napi-rs/canvas 1.2.0, which the install it describes does not hold',
+    ])
+    expect(sbomInstallProblems({ components: [...whole.components, { purl: 'pkg:npm/vitest@5.0.5' }] }, lockfile)).toEqual([
+      'the SBOM names vitest 5.0.5, which the install it describes does not hold',
+    ])
+    expect(sbomInstallProblems({ components: whole.components.filter(({ purl }) => !purl.includes('pdfmake')) }, lockfile)).toEqual([
+      'the SBOM leaves out pdfmake 0.3.11, which the install it describes holds',
+    ])
+    expect(sbomInstallProblems({ components: [...whole.components, { name: 'a-file', type: 'file' }] }, lockfile)).toEqual([
+      'the SBOM names a-file, a component with no npm package URL, in an inventory of an npm install',
+    ])
+    // An install that holds nothing holds the SBOM to nothing, and is no install of the tarballs.
+    expect(sbomInstallProblems(whole, { packages: { '': { name: 'formancy-report' } } })).toEqual([
+      'the install the SBOM describes holds no package, so nothing it names can be held to it',
+    ])
+  })
+
+  // One name at one version can stand in an install twice, once where only an
+  // optional package asks for it and once where a required one does: left out
+  // of the SBOM, it is the required one that is missing.
+  test('is refused for leaving out a package that one copy of is required', () => {
+    const lockfile = {
+      packages: {
+        'node_modules/a': { version: '1.0.0' },
+        'node_modules/b': { version: '1.0.0', optional: true },
+        'node_modules/a/node_modules/b': { version: '1.0.0' },
+      },
+    }
+    expect(sbomInstallProblems({ components: [{ purl: 'pkg:npm/a@1.0.0' }] }, lockfile)).toEqual([
+      'the SBOM leaves out b 1.0.0, which the install it describes holds',
+    ])
+  })
+
+  // The lockfile's own entry is the project, a link is a path and a dev
+  // dependency is no consumer's; each package is named as npm installed it,
+  // nested or not, under an alias or not.
+  test('reads the packages an install holds from npm’s lockfile', () => {
+    expect(
+      lockedPackages({
+        packages: {
+          '': { name: 'formancy-report', version: '0.1.0' },
+          'node_modules/@formancy/spec': { version: '0.5.0' },
+          'node_modules/@formancy/report-spec': { name: '@formancy/spec', version: '0.4.0' },
+          'node_modules/ajv/node_modules/fast-uri': { version: '3.1.8' },
+          'node_modules/@napi-rs/canvas': { version: '1.2.1', optional: true },
+          'node_modules/tool': { version: '1.0.0', dev: true },
+          'node_modules/linked': { resolved: '../linked', link: true },
+        },
+      }),
+    ).toEqual([
+      { name: '@formancy/spec', version: '0.5.0', optional: false },
+      { name: '@formancy/spec', version: '0.4.0', optional: false },
+      { name: 'fast-uri', version: '3.1.8', optional: false },
+      { name: '@napi-rs/canvas', version: '1.2.1', optional: true },
+    ])
   })
 
   // Both spellings a package URL gives a scoped name.

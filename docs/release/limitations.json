@@ -357,7 +357,7 @@
       ]
     },
     "0014": {
-      "reviewed": "sha256:a8a2096e52a7164a351b054661f8401a16fe6dfcfad758279c8ac0f04fa9ae20",
+      "reviewed": "sha256:92a2012b510058603d99dff611be0b56dcde32aa58741b44657ecd3afd79a5b3",
       "limitations": [
         {
           "area": "release",
@@ -414,7 +414,7 @@
       ]
     },
     "0017": {
-      "reviewed": "sha256:b4f8315cae3f91e38bf0507bcae20f5442f71d452b19f48ee6071420f13e27d1",
+      "reviewed": "sha256:d4963a38842a539b81e5e372c36c45841d89b83a0aa64b1e54822523e345fca5",
       "limitations": [
         {
           "area": "release",
@@ -4888,6 +4888,16 @@
           "area": "builders",
           "says": "The Studio does not keep the language a visitor chose: a reload opens it in the browser's again, and in English where the browser asks for none of English, German and French.",
           "heldBy": "apps/studio/src/text/text.test.ts"
+        }
+      ]
+    },
+    "0116": {
+      "reviewed": "sha256:29ce7a78f6ff734615325100b2f4c7549bb63de7faf968b84d352b2620462a83",
+      "limitations": [
+        {
+          "area": "release",
+          "says": "The SBOM leaves out the packages npm calls optional, which a machine they do not install on goes without: PDF.js's canvas and its builds for each system.",
+          "heldBy": "scripts/release-report/verify-publish.test.mjs"
         }
       ]
     }

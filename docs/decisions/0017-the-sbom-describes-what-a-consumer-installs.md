@@ -2,13 +2,15 @@
 
 - **Status:** accepted; changes how
   [0014](0014-a-release-report-is-derived-from-the-run-that-gated-it.md)'s
-  SBOM is made
+  SBOM is made; made in a job of its own, and held to npm's lockfile of the
+  same tarballs, by
+  [0116](0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)
 - **Date:** 2026-10-16
 - **Deciders:** Daniel Bacher
 - **Verified by:**
   - **`scripts/workflows.test.mjs`.** `release.yml`'s `check` job makes the
     SBOM from the tarballs it pinned. It installs them with `npm install
-    --ignore-scripts --legacy-peer-deps` in a directory under
+--ignore-scripts --legacy-peer-deps` in a directory under
     `RUNNER_TEMP`, then runs cdxgen with `--required-only` there. No step
     of the job runs pnpm, so the workspace is not installed. Watched
     failing against the workflow as the v0.1.0 tag ran it.
@@ -42,6 +44,7 @@ rehearsal ran before the tag, so the tag was the first time.
 
 Run again locally on the same commit, cdxgen 12.8.4 with `--required-only`
 over the pnpm workspace gave 52 components:
+
 - **What does not ship, marked required:** vitest, Playwright, ng-packagr,
   the Testing Library packages, `@angular/build` and a TypeScript
   `5.6.1-rc`.
@@ -61,13 +64,15 @@ refused for leaving it out.
 
 **The SBOM is made from the tarballs `check` pinned, installed as a
 consumer installs them.** The step:
+
 1. writes a `package.json` naming `formancy-report` at the release's
    version, in a directory under `RUNNER_TEMP`, outside the checkout;
 2. installs every tarball there with `npm install --ignore-scripts
-   --legacy-peer-deps`;
+--legacy-peer-deps`;
 3. runs cdxgen 12.8.4 with `--required-only` over that directory.
 
 What the SBOM says:
+
 - **Only what ships.** It lists the published packages, their
   dependencies and the dependencies' own closure, at the versions npm
   resolved during the run.
@@ -81,6 +86,7 @@ What the SBOM says:
 **The check asks for what a consumer installs.** The report marks each
 upstream package `shipped` when a published package's `dependencies` name
 it, or a shipped package's own do. The check requires:
+
 - every published package, at the release's version;
 - every runtime dependency;
 - every shipped upstream package.
@@ -102,6 +108,7 @@ an install brings (`scripts/release-report/verify-publish.mjs`).
 ## Consequences
 
 **What it buys.**
+
 - **An SBOM that describes the artefact.** A customer or an auditor reading
   it sees what an install brings, not the tools this repository tests
   with.
@@ -112,6 +119,7 @@ an install brings (`scripts/release-report/verify-publish.mjs`).
   no install script.
 
 **What it costs.**
+
 - **Versions resolved on the day.** A transitive dependency's version, such
   as fontkit under pdfmake, is the one npm resolved during the run. The
   check holds the report's runtime dependencies and upstream packages to
