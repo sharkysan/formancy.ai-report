@@ -301,6 +301,26 @@
     }
   },
   {
+    "id": "handbook-gap",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/wenn-eine-angabe-fehlt.md",
+    "title": "Die Warnung",
+    "caption": "Die Warnung unter den Problemen: Der Text druckt eine Lücke, wenn das Stockwerk fehlt.",
+    "alt": "Die Liste der Probleme mit einer Warnung zum Text mit Adresse und Stockwerk.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-answer",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/wenn-eine-angabe-fehlt.md",
+    "title": "Die Frage und ihre Antwort",
+    "caption": "Die Frage in den Eigenschaften, hier beantwortet mit einem anderen Text: Fehlt das Stockwerk, druckt der Bericht die Adresse allein.",
+    "alt": "Die Eigenschaften eines Textes mit der Frage, was gedruckt wird, wenn eine Angabe fehlt.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

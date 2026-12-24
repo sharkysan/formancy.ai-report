@@ -4904,6 +4904,16 @@
           "says": "A diagnostic holds what it says twice, as English and as data, `sentence`, so a host that compares or stores whole diagnostics finds a member more than in 0.4.0."
         }
       ]
+    },
+    "0116": {
+      "reviewed": "sha256:cff43e61cb3f393c32a8c1b47afa9ce39635e4d832f3418d49c3f09c77784d5d",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The handbook is in German alone, has one chapter, on a value that is missing, and is read in the repository: neither the Studio nor the product's pages link it.",
+          "heldBy": "apps/studio/src/handbook.test.ts"
+        }
+      ]
     }
   }
 }

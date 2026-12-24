@@ -551,7 +551,8 @@ Several sets of words, and they are kept apart:
   `EditorWords` it is handed, and keeps none, so that nothing goes on in the
   language before. The Studio opens in the browser's, says it in
   `<html lang>`, and keeps its own words in three catalogues under
-  `apps/studio/src/text/` ([0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
+  `apps/studio/src/text/`, which the handbook's words in bold are held to
+  ([0116](../decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md), [0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
   A problem's sentence is report-core's, carried by its diagnostic as data
   beside its English, and written in the editor's language from a table of
   the builder core's that holds every one ([0115](../decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).

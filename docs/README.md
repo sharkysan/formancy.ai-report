@@ -55,6 +55,12 @@ code names nothing the checkout holds
 What a section says about a record, and which layer a package stands in,
 are held by review.
 
+## Handbook
+
+The [handbook](handbook/README.md) is for the people who adapt a report, a short
+chapter for each question the editor asks, German first; its words are held to
+the screen ([0116](decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+
 ## Decisions
 
 The records in [`decisions/`](decisions/README.md) are numbered in the order
