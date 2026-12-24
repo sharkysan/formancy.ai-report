@@ -1,6 +1,6 @@
 # 0121 — The lines a paragraph prints in are said without rendering, by the renderer's rule, and measured in a browser as the PDF is
 
-- **Status:** accepted; extends [0005](0005-pdfmake-renders-reports-behind-one-adapter.md) (what the adapter knows of pdfmake's lines has an entry of its own) and [0043](0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md) (a host's face has its layout tables' records taken out, where they were given no length); extended by [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md) (what a page asks its lines with, said by the render)
+- **Status:** accepted; extends [0005](0005-pdfmake-renders-reports-behind-one-adapter.md) (what the adapter knows of pdfmake's lines has an entry of its own) and [0043](0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md) (a host's face has its layout tables' records taken out, where they were given no length); extended by [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md) (what a page asks its lines with, said by the render); extended by [0123](0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md) (what the lines are said for)
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**

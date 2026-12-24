@@ -426,6 +426,24 @@ const acts = {
     return { parts: { Customers: group } }
   },
 
+  // The handbook's chapter on writing on the page: the quotation's line on how long it is valid, as it came, opened on the paper
+  // and written on until it takes a second line.
+  'handbook-paper': async (page) => {
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('quotation')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    const preview = page.getByRole('region', { name: DE_CH.preview, exact: true })
+    // What the scenes before typed into it.
+    await builder.getByRole('button', { name: german('action.undo'), exact: true }).click()
+    await select(builder, VALIDITY)
+    await preview.getByText('Vorschau: aktuell.', { exact: true }).waitFor()
+    await preview.getByRole('button', { name: DE_CH['write.tool'], exact: true }).press('Enter')
+    const words = preview.getByRole('textbox', { name: /, auf der Seite$/ })
+    await words.waitFor()
+    await page.keyboard.press('ControlOrMeta+End')
+    await page.keyboard.type(' Haben Sie noch Fragen? Rufen Sie uns an, wir kommen gerne nochmals bei Ihnen vorbei.')
+    return { parts: { Page: preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true }) }, keepFocus: true }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()

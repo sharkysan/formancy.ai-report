@@ -1,6 +1,6 @@
 # 0122 — A render says where each paragraph stands and how it is set, and hands over the faces it prints in
 
-- **Status:** accepted; extends [0102](0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md) (what is read of the pages beside each component's box) and [0121](0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md) (the width, the runs and the faces its lines are asked with)
+- **Status:** accepted; extends [0102](0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md) (what is read of the pages beside each component's box) and [0121](0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md) (the width, the runs and the faces its lines are asked with); extended by [0123](0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md) (what the places and the faces are said for)
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**

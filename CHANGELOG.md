@@ -10,20 +10,29 @@ later.
 
 ## Unreleased
 
+- **A text is written on the page itself.** To change a word, a person found it
+  on the Preview, then its row in the outline, then its field in the
+  properties. In the Studio a double click opens it where it prints, in the
+  print's own face, its lines breaking as the PDF's do, a value shown as what
+  this customer reads. It is written on leaving it, in one undo step; the
+  viewer's "Write on the page" and Enter on the paper are the keyboard's way.
+  A table, a text over a page break and another language are written in the
+  properties, and the Preview says so. For a host of your own:
+  report-builder-react exports `Sentence`, which stands in the lines a
+  `setting` gives it, and report-builder-core `sentenceLines` and `pastBreak`.
+  ([0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md))
 - **A render says how each text is set.** For a page of your own that lays
   words over the print: `renderPdfWithBoxes` gives, beside the boxes, where
   each paragraph stands, how wide a line of it may be, each line's top, height
   and baseline, and each run's face, size and colour, with the faces
-  themselves, in the bytes the PDF embeds a subset of. Neither builder uses it
-  yet.
+  themselves, in the bytes the PDF embeds a subset of.
   ([0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md))
 - **The lines a paragraph prints in, without printing it.** A browser breaks
   a paragraph now and then elsewhere than the PDF does, so a page that shows a
   text as it prints could only guess. `@formancy/report-render-pdf/lines`
   says each line and where each word stands, by the rule the PDF is broken
   by, and Chromium, Firefox and WebKit measure for it to the font's own unit.
-  It loads no renderer. Nothing in either builder uses it yet: it is what
-  writing on the page will stand on. For a host of your own: a font you map is
+  It loads no renderer. Writing on the page, above, stands on it. For a host of your own: a font you map is
   embedded as before, and the renderer now depends on `linebreak` 1.1.0
   itself, which pdfmake brought already. A font crafted to keep a table in its
   own directory is refused now, where its bounds were read of other bytes than

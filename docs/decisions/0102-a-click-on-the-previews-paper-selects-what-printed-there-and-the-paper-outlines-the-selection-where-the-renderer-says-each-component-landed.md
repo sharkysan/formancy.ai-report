@@ -15,7 +15,7 @@
   reads a signing place, from the pages pdfmake drew, and extends
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)'s
   document by the id of the component each block prints;
-  extended by [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md) (each paragraph said beside the boxes)
+  extended by [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md) (each paragraph said beside the boxes); extended by [0123](0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md) (a double click writes there what a click selects)
 - **Date:** 2026-12-22
 - **Deciders:** Daniel Bacher
 - **Verified by:**

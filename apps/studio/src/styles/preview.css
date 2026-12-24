@@ -198,6 +198,106 @@
   pointer-events: none;
 }
 
+/* A text's words being written where they print (0123): the builder's own
+   sentence, set as the render says the print is -- its face, its size, its
+   colour, its lines -- on the ground it is printed on, which hides the old
+   words. The room's violet rings it, outside the room its lines have. */
+.paper-writing {
+  position: absolute;
+  z-index: 2;
+  box-sizing: content-box;
+  /* A face's letters reach a hair past the line they are set in, and so do the old words under them. */
+  margin: -1px;
+  padding: 1px;
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+  background: var(--print-ground);
+  caret-color: var(--client);
+}
+
+.paper-writing [data-report-part='sentence-text'] {
+  outline-width: 0;
+  min-height: var(--print-line);
+  padding: 0;
+  border-width: 0;
+  font: var(--print-size) / var(--print-line) var(--print-family);
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+  white-space: pre;
+}
+
+.paper-writing [data-report-part='sentence-line'] {
+  position: relative;
+  top: var(--print-drop);
+}
+
+/* A value among the words: what it prints, on the wash the builder gives every value, with nothing that takes room. */
+.paper-writing [data-report-part='sentence-value'] {
+  padding: 0;
+  border-width: 0;
+  border-radius: 2px;
+  white-space: pre;
+}
+
+.paper-writing :is(sub, sup) {
+  font-size: 0.58em;
+  line-height: 0;
+}
+
+.paper-writing sub {
+  vertical-align: -0.35em;
+}
+
+.paper-writing sup {
+  vertical-align: 0.75em;
+}
+
+/* Written, it waits for the page: no ring, nothing to press. */
+.paper-writing[data-written='true'] {
+  outline: none;
+}
+
+.paper-writing[data-written='true'] [data-report-part='sentence-insert'] {
+  display: none;
+}
+
+.paper-writing [data-report-part='sentence-insert'] {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  margin: 0;
+}
+
+/* The room's own button and menu, which stand over the page and are none of it. */
+.paper-writing :is(button, [role='menu']) {
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--text);
+  font: 600 0.8125rem/1.4 var(--sans);
+}
+
+.paper-writing button {
+  padding: 0.25rem 0.75rem;
+}
+
+.paper-writing [role='menu'] {
+  inset-block-start: calc(100% + 2.75rem);
+  width: max-content;
+  border-radius: 8px;
+}
+
+.paper-writing button:focus-visible {
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+}
+
+.write-refused {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
 /* Out of date while the latest edit renders: said by the status, and by a
    teal rule along the table's top edge -- the system at work -- never by
    dimming the page, which would show paper the PDF does not have. */

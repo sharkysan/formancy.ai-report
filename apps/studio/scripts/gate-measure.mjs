@@ -71,7 +71,8 @@ export async function audit(page, target) {
     const nodes = (list, id) => list.find((rule) => rule.id === id)?.nodes ?? []
     const why = (node) => node.any?.[0]?.data?.messageKey ?? node.any?.[0]?.message ?? 'no reason given'
     const elementOf = (node) => document.querySelector(String(node.target[0]))
-    const onThePaper = (node) => elementOf(node)?.closest('.paper-page') != null
+    // The words a person writes on the paper (0123) are the page's own, on a ground of their own.
+    const onThePaper = (node) => elementOf(node)?.closest('.paper-page') != null && elementOf(node)?.closest('.paper-writing') == null
     // Scrolled out of its pane, wholly or in part: its box cut by an ancestor that clips what overflows it.
     const clipped = (node) => {
       const element = elementOf(node)

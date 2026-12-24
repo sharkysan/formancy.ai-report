@@ -78,6 +78,9 @@ export {
   typedInto,
 } from './sentence-draft.js'
 export type { SentenceCopy, SentenceDraft, SentencePiece } from './sentence-draft.js'
+// The same sentence in the lines it prints in, for a page a person writes on (0123).
+export { pastBreak, sentenceLines } from './sentence-lines.js'
+export type { LaidLine, LaidPiece, SentenceRun, SentenceSetting, SetLine, SetPiece } from './sentence-lines.js'
 export type { Sentence, SentenceRange } from './sentence.js'
 
 // Where a host keeps the images a person adds, and the report's images as the state lists them (0033).

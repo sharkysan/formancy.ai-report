@@ -26,6 +26,7 @@ import type { ReportBuilderProps } from '@formancy/report-builder-react'
 import type { EditorState, ReportEditor } from '@formancy/report-builder-core'
 import { elementsIn, readMarkup, spokenText } from './markup.js'
 import type { MarkupElement } from './markup.js'
+import { sentenceOnAPage } from './sentence.js'
 import {
   editorToDraw,
   editorWithBill,
@@ -226,10 +227,14 @@ function Title({ editor: shown }: { readonly editor: ReportEditor }): ReactEleme
 const title = elementsIn(readMarkup(render(<Title editor={editor} />)))
 expect(title.length === 1 && spokenText(title[0] as MarkupElement) === state.document.title, 'useEditorState did not give a host the state')
 
+// A text's words on a page of the host's own, through the field the package exports (0123): last, since it selects the text.
+const words = elementsIn(readMarkup(render(sentenceOnAPage(editor)))).filter((element) => element.attributes.get('role') === 'textbox')
+expect(words.length === 1 && words[0]?.attributes.get('aria-label') === 'Words on the page', 'Sentence did not draw one text box by its name')
+
 // The host made the editor, so the host disposes of it; the builder never does.
 editor.dispose()
 if (wrong.length > 0) throw new Error(`the React builder, drawn on the server by React's ${build} build:\n- ${wrong.join('\n- ')}`)
 
 console.log(
-  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop, and with a described change held for review its part above the translation's, its live region, what it never changes, the review's region with a toggle a step, a refused one described by why, Apply, Review again and the notes, and with a change asked its Stop and its turn inside it, and with a problem offered Fix its Fix named for it, unavailable while the fix is asked; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state`,
+  `ok: React ${version}'s ${build} build drew the packed builder on the server, in Swiss German, as report-builder-core's README sets out: one region named by the catalogue, a toolbar that is one tab stop with a button per pane, a Hide in each side pane, a palette of ${String(state.palette.length)}, a tree with a group per region and a row per node, a design view of named pictures, a form named by its heading, the report's problems listed and counted, and the live region, and with a host's view the region it stands in instead of the design view, and with a host's store Add image… and its hidden input, and the report's images, each with its Remove, and in two languages the switch between them, the boxes marked missing and a field's note, and with a model's translation held for review the part above the properties, its live region, the review's region with a toggle a row named by both texts, Apply and the notes, and with a model asked its Stop, and with a described change held for review its part above the translation's, its live region, what it never changes, the review's region with a toggle a step, a refused one described by why, Apply, Review again and the notes, and with a change asked its Stop and its turn inside it, and with a problem offered Fix its Fix named for it, unavailable while the fix is asked; every data-report-part one REPORT_PARTS names; nothing said by React, nothing changed and no listener added (the server runs no effects, so it never subscribes); useEditorState gave a host the state, and Sentence the field of a text for a page of its own`,
 )

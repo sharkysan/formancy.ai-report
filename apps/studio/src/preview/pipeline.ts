@@ -33,9 +33,9 @@
  * selects by (0102).
  */
 import { renderPdfWithBoxes } from '@formancy/report-render-pdf/browser'
-import type { DrawnBox } from '@formancy/report-render-pdf/browser'
+import type { DrawnBox, DrawnFace, DrawnText, PdfWithBoxes } from '@formancy/report-render-pdf/browser'
 import { RenderRefusal, resolveReport } from '@formancy/report-runtime'
-import type { DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
+import type { Block, DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
 import type { StudioStarter } from '../starters/codec.js'
 
 /**
@@ -81,6 +81,11 @@ export type PreviewOutcome =
       readonly pdf: Uint8Array
       /** Where each component, table column and the QR-bill's slip landed on `pdf` (0102). */
       readonly boxes: readonly DrawnBox[]
+      /** Where each paragraph stands on `pdf` and how it is set, and the faces it prints in (0122). */
+      readonly texts: readonly DrawnText[]
+      readonly faces: ReadonlyMap<string, DrawnFace>
+      /** What each run of a component's paragraph says on `pdf`, in the runs' order; a page counter, which the renderer writes, says nothing here. */
+      readonly words: ReadonlyMap<string, readonly (string | undefined)[]>
       /** The e-invoice's XML the runtime wrote, as the resolved document holds it: a final render of an e-invoice's alone. */
       readonly xml: string | undefined
       /** The Word file of the document `pdf` was drawn from, or why there is none (0068). */
@@ -102,7 +107,7 @@ export async function preview(
   const options = { mode, parameters: starter.parameters, images, creationDate, ...(locale === undefined ? {} : { locale }) }
   const resolved = resolveReport(report, starter.data, options)
   if (!resolved.ok) return { kind: 'refused', errors: resolved.errors }
-  let drawn: { readonly pdf: Uint8Array; readonly boxes: readonly DrawnBox[] }
+  let drawn: PdfWithBoxes
   try {
     drawn = await renderPdfWithBoxes(resolved.document, { maxPages, signal })
   } catch (error) {
@@ -113,7 +118,34 @@ export async function preview(
   // An e-invoice's Word file is its copy's, resolved from the same request; any other document's is its own.
   const copy = document.eInvoice === undefined ? resolved : resolveReport(report, starter.data, { ...options, eInvoice: 'copy' })
   const word: WordFile = copy.ok ? await wordFile(copy.document) : { kind: 'refused', refusal: noCopy(copy.errors) }
-  return { kind: 'printed', ...drawn, xml: document.eInvoice?.xml, word, bill: document.paymentPart !== undefined, manifest, warnings }
+  return {
+    kind: 'printed',
+    ...drawn,
+    words: wordsOf(document),
+    xml: document.eInvoice?.xml,
+    word,
+    bill: document.paymentPart !== undefined,
+    manifest,
+    warnings,
+  }
+}
+
+/** Every paragraph of `document` that prints a component, by it: the words of each of its runs. */
+function wordsOf(document: ResolvedDocument): ReadonlyMap<string, readonly (string | undefined)[]> {
+  const words = new Map<string, readonly (string | undefined)[]>()
+  const walk = (blocks: readonly Block[]): void => {
+    for (const block of blocks) {
+      if (block.kind === 'paragraph' && block.id !== undefined)
+        words.set(
+          block.id,
+          block.runs.map((run) => ('text' in run ? run.text : undefined)),
+        )
+      else if (block.kind === 'section' || block.kind === 'keepTogether') walk(block.blocks)
+      else if (block.kind === 'columns') for (const column of block.columns) walk(column.blocks)
+    }
+  }
+  for (const region of [document.firstPageHeader ?? [], document.pageHeader, document.body, document.pageFooter]) walk(region)
+  return words
 }
 
 /** Why an e-invoice has no copy to write a Word file of, in the runtime's own sentences: a refusal of the Word file's alone, about the e-invoice. */

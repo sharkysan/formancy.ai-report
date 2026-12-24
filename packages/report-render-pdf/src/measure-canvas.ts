@@ -61,6 +61,7 @@ const partsOf = (text: string): readonly string[] => text.match(/[^ \u00a0]* |[^
 /** The width of a text in the face of its run, one of `faces`, in points, as `paragraphLines` asks for it. */
 export function measureOnCanvas(context: MeasuringContext, faces: readonly CanvasFace[]): (text: string, run: number) => number {
   return (text, run) => {
+    if (text === '') return 0
     const face = faces[run]
     if (face === undefined) throw new Error(`run ${run} has no face to measure it in`)
     const pixels = askedAt(face.unitsPerEm)
