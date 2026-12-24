@@ -141,7 +141,11 @@ const chart: Walker<'chart'> = (component: ChartComponent, path, into) => {
  * hold none; what a container holds is visited by the walk itself.
  */
 const WALKERS: { readonly [K in ComponentKind]: Walker<K> } = {
-  text: (component, path, into) => into.runs(component.content, `${path}/content`, { componentId: component.id }),
+  text: (component, path, into) => {
+    const owner = { componentId: component.id }
+    into.runs(component.content, `${path}/content`, owner)
+    if (component.whenMissing?.kind === 'replace') into.runs(component.whenMissing.content, `${path}/whenMissing/content`, owner)
+  },
   image: NONE,
   qrCode: NONE,
   epcQrCode: NONE,

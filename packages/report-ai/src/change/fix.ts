@@ -75,6 +75,7 @@ export const FIX_CODES = Object.freeze({
   'unused-aggregate': 'choice',
   'empty-body': 'choice',
   'empty-text': 'choice',
+  'gap-in-text': 'choice',
   'unused-translation': 'language',
   'example-payment-part': 'payment',
   'total-of-every-row': 'offered',

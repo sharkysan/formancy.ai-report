@@ -103,6 +103,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Angekommen um: ' },
           { kind: 'field', field: { dataset: 'header', field: 'arrivedAt' }, format: { kind: 'date', style: 'medium' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'line-4',
@@ -111,6 +112,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Begonnen um: ' },
           { kind: 'field', field: { dataset: 'header', field: 'startedAt' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'line-5',
@@ -119,6 +121,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Ergebnis: ' },
           { kind: 'field', field: { dataset: 'header', field: 'outcome' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'section-1',
@@ -132,6 +135,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Name: ' },
               { kind: 'field', field: { dataset: 'header', field: 'name' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-7',
@@ -140,6 +144,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Ausweis: ' },
               { kind: 'field', field: { dataset: 'header', field: 'licence' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -186,6 +191,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Sicherheit: ' },
               { kind: 'field', field: { dataset: 'header', field: 'condition_safety' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-12',
@@ -194,6 +200,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Sauberkeit: ' },
               { kind: 'field', field: { dataset: 'header', field: 'condition_cleanliness' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -232,6 +239,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Zusammenfassung: ' },
           { kind: 'field', field: { dataset: 'header', field: 'summary' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
     ],
     pageFooter: [{ id: 'page-number', style: 'footer', kind: 'text', content: [{ kind: 'pageNumber' }, { kind: 'text', text: ' / ' }, { kind: 'pageCount' }] }],

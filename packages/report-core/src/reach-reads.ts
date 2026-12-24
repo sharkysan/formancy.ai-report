@@ -7,7 +7,7 @@
  * reads its lines from and what the page prints of its totals.
  */
 import { E_INVOICE_LINE_COLUMNS, E_INVOICE_NAMES } from '@formancy/report-spec'
-import type { EInvoiceLineColumn, ReportDefinition } from '@formancy/report-spec'
+import type { Component, EInvoiceLineColumn, ReportDefinition } from '@formancy/report-spec'
 import { AGGREGATE_NAMES, expressionReads, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
 import type { Reads as Named } from './expressions/reads.js'
 import type { Held } from './reach-held.js'
@@ -165,6 +165,12 @@ function lineReads(report: ReportDefinition, components: Held): unknown {
   }
 }
 
+/** What may keep a text from printing its own runs where a value is missing (0113): its answer and all it reads; undefined where nothing does. */
+const waitsFor = (component: Component): unknown =>
+  component.kind === 'text' && component.whenMissing !== undefined && component.whenMissing.kind !== 'blank'
+    ? { whenMissing: component.whenMissing, content: component.content }
+    : undefined
+
 /**
  * What the page prints of an e-invoice's totals, by the component that
  * prints it: each value that reads `invoice`, `vatBasis` or `vatAmount`,
@@ -172,7 +178,9 @@ function lineReads(report: ReportDefinition, components: Held): unknown {
  * component holds on its columns, and its effective condition, so that
  * a total printed otherwise, printed again, taken away or kept from
  * printing by a condition, or by what a condition reads, is the e-invoice
- * reached, as 0027 holds the page to the XML. Not its style: a total
+ * reached, as 0027 holds the page to the XML. A text that is left out,
+ * waits or prints another where a value beside its total is missing (0113)
+ * is kept from printing by that value, so all it reads is compared too. Not its style: a total
  * restyled so that it cannot be read, white on white, is not compared
  * (0095's costs). A component that prints none is left out, and one
  * moved keeps what it prints. A code is
@@ -202,7 +210,7 @@ function printedTotals(components: Held): unknown {
       for (const [name, member] of Object.entries(record)) walk(member, value, `${path}/${name}`, name)
     }
     walk(component, undefined, '', '')
-    if (Object.keys(runs).length > 0) found[component.id] = { runs, conditions, condition }
+    if (Object.keys(runs).length > 0) found[component.id] = { runs, conditions, condition, waits: waitsFor(component) }
   }
   return found
 }

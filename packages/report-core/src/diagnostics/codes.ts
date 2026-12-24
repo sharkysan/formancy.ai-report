@@ -64,6 +64,8 @@ export const DIAGNOSTIC_SEVERITIES = {
   'empty-body': 'warning',
   /** A text that prints nothing: no runs, or only empty literal ones. */
   'empty-text': 'warning',
+  /** A text that prints words or values around a field that may be null, or a parameter a host may leave out, and says nothing of what prints when it is missing: a final render prints the gap (0113). */
+  'gap-in-text': 'warning',
   /** A translation of a word, or of an expression, the report no longer prints: kept for nothing, and never printed (0063). */
   'unused-translation': 'warning',
   /** A payment part that holds, written in the report, one of SIX's example accounts, or the creditor, the debtor or the QR reference a builder puts in from SIX's examples, which are no one's (0039). */

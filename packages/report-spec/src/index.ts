@@ -333,6 +333,8 @@ export type { FontEmbeddingRefusal, FontFormat, FontRefusal, FontRefusalCode } f
 
 export { reportHash } from './hash.js'
 export { emptyReport } from './empty.js'
+export { MISSING_KINDS } from './when-missing.js'
+export type { MissingKind, WhenMissing } from './when-missing.js'
 export { componentAt, heldRegions, walkComponents } from './walk.js'
 export type { ComponentLocation } from './walk.js'
 // NOT_WORDS: every string that prints as written in every language, by its

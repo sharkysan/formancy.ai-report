@@ -262,6 +262,9 @@ const text = (value: string) => ({ kind: 'text', text: value }) as const
 /** Hours to the hundredth, as the field's scale holds them: a quarter prints 0.25, and 2 prints 2.00. */
 const HOURS_FORMAT = { kind: 'number', scale: 2, grouping: false } as const
 
+/** What a line says of an answer nobody gave: its place stays empty, as on the form itself (0113). */
+const BLANK = { kind: 'blank' } as const
+
 /**
  * The report a site visit prints: the visit's answers in the header, its
  * findings one a row, in Swiss German. Each field says where the visit
@@ -332,18 +335,21 @@ export const SITE_VISIT_REPORT: ReportDefinition = {
           text(', begonnen um '),
           { kind: 'field', field: header('startedAt') },
         ],
+        whenMissing: BLANK,
       },
       {
         id: 'inspector',
         kind: 'text',
         content: [text('Inspektor: '), { kind: 'field', field: header('inspector') }, text(', Ausweis '), { kind: 'field', field: header('licence') }],
+        whenMissing: BLANK,
       },
       {
         id: 'outcome',
         kind: 'text',
         content: [text('Ergebnis: '), { kind: 'field', field: header('outcome') }, text(' ('), { kind: 'field', field: header('outcomeCode') }, text(')')],
+        whenMissing: BLANK,
       },
-      { id: 'safety', kind: 'text', content: [text('Sicherheit: '), { kind: 'field', field: header('safety') }] },
+      { id: 'safety', kind: 'text', content: [text('Sicherheit: '), { kind: 'field', field: header('safety') }], whenMissing: BLANK },
       {
         id: 'roof',
         kind: 'text',

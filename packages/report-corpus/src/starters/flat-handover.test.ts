@@ -52,6 +52,7 @@ describe('the flat handover', () => {
         { kind: 'text', text: ', ' },
         { kind: 'field', field: { dataset: 'header', field: 'floor' } },
       ],
+      whenMissing: { kind: 'replace', content: [{ kind: 'field', field: { dataset: 'header', field: 'address' } }] },
     })
     expect(regions.pageHeader).toEqual([
       {

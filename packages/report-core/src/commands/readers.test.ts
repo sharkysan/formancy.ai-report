@@ -49,6 +49,27 @@ describe('removeFieldWithReaders', () => {
     expect(report.datasets.header?.fields.map(({ id }) => id)).toEqual(['customer', 'currency', 'signature'])
   })
 
+  // A text whose other sentence, for when a value is missing (0113), reads
+  // the field still prints its own: taken whole, it would lose a line
+  // every other customer reads. Its answer goes, and the editor asks again.
+  test('removes the answer of a text whose other text alone reads it, and keeps the text', () => {
+    const report = unbilled()
+    const [intro, ...others] = report.regions.body
+    const whenMissing = {
+      kind: 'replace',
+      content: [
+        { kind: 'text', text: 'Signed ' },
+        { kind: 'expression', expression: { cel: 'header.currency' } },
+      ],
+    }
+    const answered = frozen({ ...report, regions: { ...report.regions, body: [{ ...intro, whenMissing }, ...others] } } as ReportDefinition)
+    const { report: next, removed: gone } = removed(answered, 'header', 'currency')
+    expect(gone).toEqual(['/regions/body/0/whenMissing', '/regions/body/2/columns/2', '/datasets/header/fields/2'])
+    expect(componentAt(next, 'intro')?.component).toEqual(componentAt(report, 'intro')?.component)
+    // Read by both, the text goes, as one without an answer does.
+    expect(removed(answered, 'header', 'orderedOn').removed).toEqual(['/regions/body/0', '/datasets/header/fields/1'])
+  })
+
   // A price printed in a currency the report no longer declares would
   // refuse every render: a field named only in a run's format is read by
   // that run, and the column holding it goes.

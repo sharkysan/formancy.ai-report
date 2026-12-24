@@ -10,6 +10,19 @@ later.
 
 ## Unreleased
 
+- **A sentence with a hole in it no longer prints unnoticed.** Where a value
+  was missing, "This offer is valid until 31 January." printed as "This offer
+  is valid until .", in a final render too, and nothing said so. A text that
+  reads a value which may be missing is warned of now, `gap-in-text`, until it
+  says what prints then: `whenMissing` refuses the final render until the
+  value is there (`no-text-value`, naming it), leaves the whole text out,
+  prints another text in its place, or leaves the place empty. Both builders
+  ask it under the text's words, "When a value is missing". A report that says
+  nothing prints as it did and shows the warning; a condition such as
+  `header.until != null` answers it as well. A report generated from a formancy
+  form leaves the place empty and says so, line by line. 0.4.0 refuses a report
+  that has the property, whole.
+  ([0113](docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md))
 - **Dependency change: `@noble/hashes` 2.5.1, was 2.4.0,** in
   `@formancy/report-spec` and `@formancy/report-ai`, which take every digest
   with it. It hashes faster and answers the same: no report's hash and no

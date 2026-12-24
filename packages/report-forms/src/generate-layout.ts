@@ -29,7 +29,7 @@
  * nothing printed is empty, so the editor warns of nothing in a draft.
  */
 import { MAX_TABLE_COLUMNS, printableArea } from '@formancy/report-spec'
-import type { Component, DatasetRole, Inline, Orientation, PageSettings, PrintStyle, Regions, TableColumn } from '@formancy/report-spec'
+import type { Component, DatasetRole, Inline, Orientation, PageSettings, PrintStyle, Regions, TableColumn, TextComponent } from '@formancy/report-spec'
 import type { Planned } from './generate-fields.js'
 import type { MediaBlock } from './generate-media.js'
 import type { Block } from './generate-walk.js'
@@ -105,6 +105,19 @@ function valueOf(planned: Planned, role: DatasetRole): Inline {
   return { kind: 'field', field: ref, format: { kind: 'number', scale: prints.scale, grouping: true } }
 }
 
+/**
+ * The line of the header's answer `planned`: its label, and its value. An
+ * answer that may be missing leaves its place empty, and says so
+ * (`whenMissing`, 0113): "Remarks:" with nothing after it is what a form
+ * nobody wrote in reads as, and what the author would otherwise be warned
+ * of, line by line. A box prints nothing itself where there is no answer.
+ */
+function answerLine(planned: Planned, id: string): TextComponent {
+  const value = valueOf(planned, 'header')
+  const blank = value.kind === 'field' && planned.field.nullable
+  return { id, kind: 'text', content: [text(labelled(planned.line)), value], ...(blank ? { whenMissing: { kind: 'blank' } } : {}) }
+}
+
 /** The highest a signature's mark is drawn, in points: about five lines, room for a hand's mark and no more (0070). */
 export const MAX_MARK_HEIGHT = 60
 
@@ -133,12 +146,7 @@ function imageOf(planned: Planned, size: { readonly width: number; readonly heig
 
 /** The components a signature or a file field of photos lays out as, on a line `width` wide. */
 function mediaComponents(block: MediaBlock, width: number, ids: Ids): Component[] {
-  const line = (planned: Planned): Component => ({
-    id: ids.of('line'),
-    kind: 'text',
-    keepWithNext: true,
-    content: [text(labelled(planned.line)), valueOf(planned, 'header')],
-  })
+  const line = (planned: Planned): Component => ({ ...answerLine(planned, ids.of('line')), keepWithNext: true })
   if (block.kind === 'signature')
     return [line(block.typed), imageOf(block.drawn, markBox(block.ratio, width), `header["${block.typed.field.id}"] == null`, ids, 'signature')]
   const side = Math.floor((room(width) - PHOTO_GAP * 100) / 2)
@@ -169,7 +177,7 @@ function componentsOf(blocks: readonly Block[], detail: readonly Planned[], widt
   return blocks.flatMap((block): Component[] => {
     switch (block.kind) {
       case 'line':
-        return [{ id: ids.of('line'), kind: 'text', content: [text(labelled(block.planned.line)), valueOf(block.planned, 'header')] }]
+        return [answerLine(block.planned, ids.of('line'))]
       case 'section': {
         if (block.flat) return [heading(block.heading), ...componentsOf(block.blocks, detail, width, ids)]
         const id = ids.of('section')

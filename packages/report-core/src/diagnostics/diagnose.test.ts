@@ -188,6 +188,17 @@ const CASES: { readonly [C in DiagnosticCode]: Case } = {
     expected: { path: '/regions/body' },
   },
   'empty-text': { edit: set('/regions/body/3/components/1/content', []), expected: { path: '/regions/body/3/components/1/content', componentId: 'note' } },
+  // A final render prints the words around a parameter left out, and a gap between them (0113).
+  'gap-in-text': {
+    edit: (report) => {
+      report.parameters.push({ id: 'remark', type: 'string', label: 'Remark', required: false })
+      set('/regions/body/3/components/1/content', [
+        { kind: 'text', text: 'Remark: ' },
+        { kind: 'parameter', parameter: 'remark' },
+      ])(report)
+    },
+    expected: { path: '/regions/body/3/components/1/whenMissing', componentId: 'note' },
+  },
   // A translation of a word the report no longer prints is kept for nothing.
   'unused-translation': {
     edit: inFrench((whole) => ({ ...whole, words: [...whole.words, { word: 'Nowhere', text: 'Nulle part' }] })),

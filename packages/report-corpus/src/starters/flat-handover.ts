@@ -58,7 +58,13 @@ export const HANDOVER_FINISH: readonly StepDescriptor[] = [
     command: 'insertComponent',
     args: [
       { region: 'firstPageHeader', index: 1 },
-      { id: 'flat', kind: 'text', content: [header('address'), text(', '), header('floor')] },
+      // A handover that names no floor prints its address alone, never one with a comma after it (0113).
+      {
+        id: 'flat',
+        kind: 'text',
+        content: [header('address'), text(', '), header('floor')],
+        whenMissing: { kind: 'replace', content: [header('address')] },
+      },
     ],
   },
   { command: 'putStyle', args: ['running', { size: 8, color: '#555555' }] },
@@ -179,6 +185,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Stockwerk: ' },
           { kind: 'field', field: { dataset: 'header', field: 'floor' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'line-3',
@@ -200,6 +207,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Name: ' },
               { kind: 'field', field: { dataset: 'header', field: 'agent' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-5',
@@ -208,6 +216,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Verwaltung: ' },
               { kind: 'field', field: { dataset: 'header', field: 'agency' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -223,6 +232,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Name: ' },
               { kind: 'field', field: { dataset: 'header', field: 'tenantName' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-7',
@@ -231,6 +241,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Neue Adresse: ' },
               { kind: 'field', field: { dataset: 'header', field: 'forwarding' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -241,6 +252,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Schlüssel zurückgegeben: ' },
           { kind: 'field', field: { dataset: 'header', field: 'keys' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'section-3',
@@ -254,6 +266,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Strom (kWh): ' },
               { kind: 'field', field: { dataset: 'header', field: 'electricity' }, format: { kind: 'number', scale: 1, grouping: true } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-10',
@@ -262,6 +275,7 @@ const REPORT: ReportDefinition = {
               { kind: 'text', text: 'Wasser (m³): ' },
               { kind: 'field', field: { dataset: 'header', field: 'water' }, format: { kind: 'number', scale: 1, grouping: true } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -302,6 +316,7 @@ const REPORT: ReportDefinition = {
           { kind: 'field', field: { dataset: 'header', field: 'photos' } },
         ],
         keepWithNext: true,
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'photos-1',
@@ -366,6 +381,7 @@ const REPORT: ReportDefinition = {
           { kind: 'field', field: { dataset: 'header', field: 'signature_typed' } },
         ],
         keepWithNext: true,
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'signature-1',
@@ -409,6 +425,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: 'Bemerkungen: ' },
           { kind: 'field', field: { dataset: 'header', field: 'remarks' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
     ],
     pageFooter: [{ id: 'page-number', style: 'footer', kind: 'text', content: [{ kind: 'pageNumber' }, { kind: 'text', text: ' / ' }, { kind: 'pageCount' }] }],
@@ -423,6 +440,7 @@ const REPORT: ReportDefinition = {
           { kind: 'text', text: ', ' },
           { kind: 'field', field: { dataset: 'header', field: 'floor' } },
         ],
+        whenMissing: { kind: 'replace', content: [{ kind: 'field', field: { dataset: 'header', field: 'address' } }] },
       },
     ],
   },

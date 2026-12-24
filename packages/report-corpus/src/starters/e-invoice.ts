@@ -310,6 +310,8 @@ const REPORT: ReportDefinition = {
                 kind: 'text',
                 visibleWhen: { cel: 'header.periodStart != null' },
                 content: [...dated('Leistungszeitraum: ', 'periodStart'), ...dated(' bis ', 'periodEnd')],
+                // An invoice that names a period waits for its end, and never prints "bis" with nothing after it (0113).
+                whenMissing: { kind: 'refuse' },
               },
               { id: 'due-on', kind: 'text', content: dated('Zahlbar bis: ', 'dueOn') },
             ],

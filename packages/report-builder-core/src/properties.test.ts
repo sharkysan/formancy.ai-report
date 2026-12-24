@@ -279,8 +279,9 @@ describe('a component’s properties', () => {
         .slice(0, -2)
     }
     expect(keys('intro')).toEqual(['/content/0/text', '/keepWithNext'])
-    expect(keys('title')).toEqual(['/content/0/text', '/content/1', '/keepWithNext'])
-    expect(keys('kept')).toEqual(['/content/0/expression', '/keepWithNext'])
+    // A text that reads a value is asked what prints when it is missing (0113); one that reads none is not.
+    expect(keys('title')).toEqual(['/content/0/text', '/content/1', '/whenMissing', '/keepWithNext'])
+    expect(keys('kept')).toEqual(['/content/0/expression', '/whenMissing', '/keepWithNext'])
     expect(keys('logo-image')).toEqual(['/source', '/width', '/height', '/fit'])
     expect(keys('order-code')).toEqual(['/content/0/text', '/content/1', '/size', '/errorCorrection'])
     expect(keys('pay-code')).toEqual([
@@ -339,6 +340,7 @@ describe('a component’s properties', () => {
     expect(fields.map((candidate) => [candidate.label, candidate.kind])).toEqual([
       ['Part 1: Text', 'multiline'],
       ['Part 2: Field', 'binding'],
+      ['When a value is missing', 'select'],
       ['Keep with next', 'boolean'],
       ['Style', 'style'],
       ['Show only when', 'expression'],
@@ -701,8 +703,20 @@ describe('a paragraph’s runs', () => {
       },
     ])
     // The fields are where they were, every one of them, so a field is found by its name as before.
-    expect(editor.state().properties.fields.map((one) => one.label)).toEqual(['Part 1: Text', 'Part 2: Field', 'Keep with next', 'Style', 'Show only when'])
-    expect(editor.state().properties.rows.flatMap((row) => ('field' in row ? [row.field.key] : []))).toEqual(['/keepWithNext', '/style', '/visibleWhen'])
+    expect(editor.state().properties.fields.map((one) => one.label)).toEqual([
+      'Part 1: Text',
+      'Part 2: Field',
+      'When a value is missing',
+      'Keep with next',
+      'Style',
+      'Show only when',
+    ])
+    expect(editor.state().properties.rows.flatMap((row) => ('field' in row ? [row.field.key] : []))).toEqual([
+      '/whenMissing',
+      '/keepWithNext',
+      '/style',
+      '/visibleWhen',
+    ])
   })
 
   // A lone run is named by what it is, and so are its buttons; a page

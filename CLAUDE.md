@@ -308,6 +308,21 @@ were selected in a run's field, or the whole run, in one undo step, the
 whole run alone from another language, each run a group with its Subscript
 and Superscript
 ([0061](docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)).
+A text says what prints when a value it reads is missing, `whenMissing`,
+one of report-spec's `MISSING_KINDS` (`when-missing.ts`): the runtime
+(`lower-text.ts`) refuses a final render as `no-text-value`, naming the
+value by its label, where a preview prints the gap and warns, leaves the
+text out, prints another text's runs in its place, or leaves the place
+empty, a field or a parameter of white space alone missing as a null is; a
+text that says nothing prints the gap as before, and report-core warns of
+it, `gap-in-text` (`diagnostics/gaps.ts`), unless a condition proves the
+value there (`expressions/present.ts`); a field its other text alone reads
+takes the answer with it and leaves the text (`commands/readers.ts`); both
+builders ask it under the words of a text that reads a value
+(builder-core's `missing-fields.ts`, `scenario-missing.ts`); and
+report-forms' generator writes `blank` on a line whose answer may be
+missing
+([0113](docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects

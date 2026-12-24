@@ -8,7 +8,7 @@
  * names, and `HELD` is typed over every key of `NOTES`, so a note added
  * without a case does not compile.
  */
-import { MAX_TABLES, reportWords, validateReport, walkComponents } from '@formancy/report-spec'
+import { MAX_TABLES, MISSING_KINDS, reportWords, validateReport, walkComponents } from '@formancy/report-spec'
 import type { Component, Inline, ReportDefinition, ValueScope } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { setPaymentAccount } from './commands/e-invoice.js'
@@ -113,6 +113,31 @@ const HELD = {
     expect(compiled('header.signature', 'report')).toContain('expression-unreadable-field')
     expect(compiled('now()', 'report')).toContain('expression-not-reproducible')
     expect(compiled('random()', 'report')).toContain('expression-not-reproducible')
+  },
+  // A text of two runs that reads a value which may be missing is warned
+  // of, and each answer the note writes out is one the validator takes and
+  // the warning is gone with: an answer misspelt here would be misspelt by
+  // every agent.
+  missing: () => {
+    const field: Inline = { kind: 'field', field: { dataset: 'header', field: 'orderedOn' } }
+    const answered = (whenMissing: object): unknown =>
+      sample((report) => {
+        const fields = (report.datasets.header?.fields ?? []).map((each) => ({ ...each, nullable: true }))
+        report.datasets = { ...report.datasets, header: { id: 'order', fields } }
+        report.regions = { ...report.regions, body: [...report.regions.body, { id: 'on', kind: 'text', content: [...said('On '), field], ...whenMissing }] }
+      })
+    const gaps = (report: unknown): string[] => {
+      const validation = validateReport(report)
+      if (!validation.valid) throw new Error(JSON.stringify(validation.errors))
+      return diagnose(validation.report)
+        .filter(({ code, componentId }) => code === 'gap-in-text' && componentId === 'on')
+        .map(({ path }) => path)
+    }
+    expect(gaps(answered({}))).toHaveLength(1)
+    const written = [...NOTES.missing.matchAll(/\{ kind: "(\w+)"(, content: \[runs\])? \}/g)]
+    expect(written.map(([, kind]) => kind)).toEqual([...MISSING_KINDS])
+    for (const [, kind, content] of written)
+      expect(gaps(answered({ whenMissing: { kind, ...(content ? { content: said('No date') } : {}) } })), kind).toEqual([])
   },
   // A word is translated by the text the report prints: one it prints is
   // taken, and a key of the agent's own is refused.

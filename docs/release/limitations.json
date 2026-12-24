@@ -108,7 +108,7 @@
       ]
     },
     "0007": {
-      "reviewed": "sha256:e215d23755da18f0f99f875505270364d65eb8f0869475beee1832aa63d3b5c7",
+      "reviewed": "sha256:2e729587500623b1f1a1284ec5d5268869860b3af5a7ce25fe37a4800cced049",
       "limitations": [
         {
           "area": "format",
@@ -212,7 +212,7 @@
       ]
     },
     "0010": {
-      "reviewed": "sha256:567ad544845d214fd05c3522c5a1af02b3ad401ba0837ccb3004d3e072dd32a2",
+      "reviewed": "sha256:5e7dff4e8917857a9ffd0e92447964c9f12ec082ee359389789272c98f0a3174",
       "limitations": [
         {
           "area": "runtime",
@@ -4852,6 +4852,30 @@
     "0112": {
       "reviewed": "sha256:e5b7bfb7a014ff293d60b71bd71c9f5ae9ea5ce41d6e286495456a897d335e13",
       "none": "Which Node this repository's own jobs run: a host's floor, and what a published package holds, are as before."
+    },
+    "0113": {
+      "reviewed": "sha256:f71cf3ce29d85ac78b7f5ffaf66758903c231201b011bca77f0d0fcd1275622f",
+      "limitations": [
+        {
+          "area": "release",
+          "says": "A text that prints a gap where a value may be missing is warned of as `gap-in-text` since 0113, so a report written before shows a warning for each such text until it says what prints or its condition proves the value there.",
+          "heldBy": "packages/report-core/src/diagnostics/gaps.test.ts"
+        },
+        {
+          "area": "release",
+          "says": "A report whose text says what prints when a value is missing is refused whole by 0.4.0 and before, as `unknown-property`."
+        },
+        {
+          "area": "format",
+          "says": "What prints when a value is missing is said once for a whole text, not for each value it reads, and only of a text: a table's cell, a group's header, a chart's title and a caption print a missing value as nothing, with no warning.",
+          "heldBy": "packages/report-spec/src/validate-when-missing.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "That a value is there is read only from conditions of the form `header.until != null` joined by `&&`, so a text guarded otherwise is warned of though it prints no gap, and an expression that joins words to a missing value is not warned of.",
+          "heldBy": "packages/report-core/src/expressions/present.test.ts"
+        }
+      ]
     }
   }
 }

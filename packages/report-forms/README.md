@@ -307,7 +307,10 @@ the hash computed of it -- and writes a report a person starts from:
 - **A line for each answer**: its label, from the version in `locale`,
   and its value, a date and an instant in the report's locale, a decimal
   to the places its step and its least value have, a yes or a no as a
-  box, `[x]` or `[ ]`. A label's white space is one space; one longer
+  box, `[x]` or `[ ]`. A line whose answer may be missing says that its
+  place stays empty then (`whenMissing`,
+  [0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)),
+  as an empty form does. A label's white space is one space; one longer
   than a field's label holds prints whole on its line, and the field is
   labelled shorter.
 - **A group is a section** headed by its label, as deep as the format

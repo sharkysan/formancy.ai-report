@@ -569,6 +569,23 @@ describe("what the page prints of the e-invoice's totals", () => {
     }
   })
 
+  // A text left out, or printing another, where a value beside its total
+  // is missing takes the total with it (0113): the XML would ask for an
+  // amount the page does not show. So is a value put in beside a total
+  // whose text already says so; one whose place stays empty hides nothing.
+  test('names the e-invoice, and the code that asks for its amount due, for a total its text leaves out where a value is missing', () => {
+    const omitting = valid(updateComponent(INVOICED, TOTALS, 'text', { whenMissing: { kind: 'omit' } }))
+    const beside: readonly Inline[] = [...content, ...said(' '), { kind: 'field', field: { dataset: 'header', field: 'customer' } }]
+    const reached: Reach[] = [{ reaches: 'eInvoice' }, { reaches: 'epcQrCode', id: CODE, change: 'terms' }]
+    expect(reachChanges(INVOICED, omitting)).toEqual(reached)
+    expect(reachChanges(INVOICED, valid(updateComponent(INVOICED, TOTALS, 'text', { whenMissing: { kind: 'replace', content: said('Folgt.') } })))).toEqual(
+      reached,
+    )
+    expect(reachChanges(omitting, valid(updateComponent(omitting, TOTALS, 'text', { content: beside })))).toEqual(reached)
+    expect(reachChanges(INVOICED, valid(updateComponent(INVOICED, TOTALS, 'text', { content: beside })))).toEqual([])
+    expect(reachChanges(INVOICED, valid(updateComponent(INVOICED, TOTALS, 'text', { whenMissing: { kind: 'blank' } })))).toEqual([])
+  })
+
   // A total printed on a condition prints where the condition holds: an
   // aggregate the condition reads declared anew prints the total where it
   // did not, with every member of the component as it was (0095's review).
@@ -683,6 +700,8 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(SAMPLE, PRINTING)).toEqual([named('inserted')])
     expect(reachChanges(PRINTING, valid(removeComponent(PRINTING, PAID)))).toEqual([named('removed')])
     expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { content: said(`IBAN ${SPACED}`) })))).toEqual([named('words')])
+    // Left out where a value is missing, the account is one a payer is no longer shown (0113).
+    expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { whenMissing: { kind: 'omit' } })))).toEqual([named('words')])
   })
 
   // Written as a person reads one, it is an account all the same, and a
@@ -702,6 +721,12 @@ describe('a component whose words hold an account', () => {
     ['as the number an expression prints', [computed('"DE" + string(89370400440532013000)')]],
     ['parked in its condition', said('Zahlbar wie vereinbart.'), { visibleWhen: { cel: `"${SPACED}" != ""` } }],
     ['spelled by escapes in its condition', said('Zahlbar wie vereinbart.'), { visibleWhen: { cel: '"\\x44E89 3704 0044 0532 0130 00" != ""' } }],
+    ['in the text printed when a value is missing (0113)', said('Zahlbar wie vereinbart.'), { whenMissing: { kind: 'replace', content: said(SPACED) } }],
+    [
+      'split there by a run that reads a field',
+      said('Zahlbar.'),
+      { whenMissing: { kind: 'replace', content: [...said('DE89 3704 00'), field, ...said('44 0532 0130 00')] } },
+    ],
     ['parked in a style rule', said('Zahlbar wie vereinbart.'), { styleWhen: [{ when: { cel: `"${SPACED}" != ""` }, style: 'small' }] }],
   ])('names a component that holds an account written %s, put in', (_name, content, with_) => {
     expect(reachChanges(SAMPLE, printed(SAMPLE, content, PAID, with_ ?? {}))).toEqual([named('inserted')])
