@@ -169,7 +169,9 @@ anything that cannot be taken back:
    1. It refuses any file it downloaded that `check` did not pin, or pinned
       otherwise, and a report that is not this run's, green and whole. It
       does this before signing anything, and again, with each tarball held to
-      the report's record of it, in the step that holds the npm token.
+      the report's record of it, in the step that holds the npm token. Each
+      artefact goes into a directory of its own: over the checkout, one could
+      replace the script that judges it.
    2. It signs the SBOM, and the report's Markdown and JSON, with cosign,
       keylessly.
    3. It publishes the tarballs `check` passed to npm, with provenance and in

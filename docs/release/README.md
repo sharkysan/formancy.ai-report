@@ -152,8 +152,10 @@ dependency graph does not give each published package each runtime
 dependency it declares at the version its suites loaded, and pins the
 SBOM. The
 `publish` job refuses anything it downloaded that is not what was pinned,
-and the report again, before it signs the SBOM and the report and before
-npm receives anything (`scripts/release/pins.mjs`, `publish.mjs`).
+each artefact in a directory of its own and none over the checkout whose
+scripts judge it, and the report again, before it signs the SBOM and the
+report and before npm receives anything (`scripts/release/pins.mjs`,
+`publish.mjs`).
 
 ## The two registers
 

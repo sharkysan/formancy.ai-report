@@ -144,7 +144,9 @@
     or a direct upstream package, or naming one at another version; a pin
     keyed by file name alone; check's command line handed a report of another
     run or a tarball the gate did not install; the downloads not holding the
-    report's directory to its pin; and the npm step not holding the report
+    report's directory to its pin; a file that came with the SBOM, in
+    whatever directory of its artefact (watched failing with the files
+    directly in it read alone); and the npm step not holding the report
     or each tarball to the install gate's record.
   - `scripts/workflows.test.mjs` -- the report's needs without `install` or
     `browser`, the browser job without its collect step, its pictures'
@@ -152,7 +154,8 @@
     `merge-multiple: true`, `--force` dropped, a collect step without its
     condition, `check` out of publish's needs, the report's signing step
     renamed, a report signature not attached, `check` not downloading the
-    report before it pins, `yaml` imported into `pins.mjs`, a step of
+    report before it pins, `yaml` imported into `pins.mjs`, the SBOM
+    fetched over the checkout, a step of
     `publish` before the signatures handed the npm token or running npm
     itself, the token in the job's env, and `continue-on-error` on a gates
     step, a gates job or a signing step.
@@ -259,6 +262,17 @@ then publishes exactly those tarballs, signs the report beside the SBOM and
 attaches both, all in one job that runs only on the push of a version tag
 and refuses anything it downloaded that is not what was pinned, or a report
 that is not this run's, green and whole.
+
+Each artefact is fetched into a directory of its own name and read whole. The
+SBOM's was fetched over the checkout until 23 December 2026: cdxgen, whose
+dependencies nothing locks, runs in the job that uploads it, and a
+`scripts/release/pins.mjs` beside the SBOM would have replaced the script that
+judges it, in the job that holds the npm token. Run on one machine that day,
+such an artefact passed that check with another SBOM; it is refused now. 0.1.0
+to 0.4.0 were released the old way. The SBOM's artefact of each, as GitHub
+still held it that day, was the SBOM and no other file, the same bytes as the
+one attached to the release
+([formancy.ai-health 0036](https://github.com/sharkysan/formancy.ai-health/blob/main/docs/decisions/0036-signing-npm-and-the-github-release-are-a-job-each.md)).
 
 ## Consequences
 

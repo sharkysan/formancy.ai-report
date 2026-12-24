@@ -10,12 +10,14 @@
 //
 //   node scripts/release/pins.mjs check --release <r> --version <x.y.z> --report <dir> <tarball dir>   >> "$GITHUB_OUTPUT"
 //   node scripts/release/pins.mjs sbom --report <dir> <sbom file>                                      >> "$GITHUB_OUTPUT"
-//   node scripts/release/pins.mjs downloads --release <r> --version <x.y.z> --report <dir> <tarball dir> <sbom file>
+//   node scripts/release/pins.mjs downloads --release <r> --version <x.y.z> --report <dir> <tarball dir> <sbom dir>
 //
 // with GITHUB_SHA and GITHUB_RUN_ID, which every step has, and, for
 // `downloads`, CHECKED and CHECKED_SBOM, what `check` pinned. `check` runs
 // before cdxgen, whose dependencies nothing locks, so what it pins is what
-// the gates uploaded. A pin is a file's path as both jobs download it.
+// the gates uploaded. A pin is a file's path as both jobs download it. Each
+// artefact is a directory of its own, read whole: fetched over the checkout,
+// one could replace this file, and be judged by what it brought.
 //
 // Node's built-ins and the repository's own scripts only: the publish job
 // installs nothing.
@@ -98,13 +100,13 @@ export function pinProblems(checked, files) {
   return problems
 }
 
-/** Every regular file directly in `dir`, as `{ path, bytes }`, its path as the workflow names it: relative to where the job runs, '/'-separated. */
+/** Every file in `dir`, whatever directory of it holds it, as `{ path, bytes }`, its path as the workflow names it: relative to where the job runs, '/'-separated. */
 export function filesIn(dir) {
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => entry.name)
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => join(entry.parentPath, entry.name))
     .sort()
-    .map((name) => ({ path: relative(process.cwd(), join(dir, name)).replaceAll('\\', '/'), bytes: readFileSync(join(dir, name)) }))
+    .map((file) => ({ path: relative(process.cwd(), file).replaceAll('\\', '/'), bytes: readFileSync(file) }))
 }
 
 /** The release report in `dir`, parsed. */
@@ -173,14 +175,14 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/release/pins.mjs'))
     )
     console.log(`checked=${JSON.stringify(pinsOf([{ path: relative(process.cwd(), file), bytes }]))}`)
   } else if (stage === 'downloads') {
-    const [tarballDir, sbom] = positional
-    if (tarballDir === undefined || sbom === undefined)
-      throw new Error('usage: pins.mjs downloads --release <r> --version <x.y.z> --report <dir> <tarball dir> <sbom file>')
+    const [tarballDir, sbomDir] = positional
+    if (tarballDir === undefined || sbomDir === undefined)
+      throw new Error('usage: pins.mjs downloads --release <r> --version <x.y.z> --report <dir> <tarball dir> <sbom dir>')
     const reportDir = need('report')
     settle(
       [
         ...pinProblems(process.env.CHECKED, [...filesIn(reportDir), ...filesIn(tarballDir)]),
-        ...pinProblems(process.env.CHECKED_SBOM, [{ path: relative(process.cwd(), sbom), bytes: readFileSync(sbom) }]),
+        ...pinProblems(process.env.CHECKED_SBOM, filesIn(sbomDir)),
         ...reportProblems(readReport(reportDir), thisRun(need('release'), need('version'))),
       ],
       'What was downloaded is not what the check job checked, or not this run’s; nothing is signed or published',
