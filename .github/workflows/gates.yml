@@ -621,7 +621,7 @@ jobs:
 
       # One directory per artefact, never merged: two jobs that wrote one key
       # stay two, and the report says so.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: release-results-*
           path: release-results
