@@ -60,6 +60,7 @@ import { insertMenu } from './insert-menu.js'
 import { canvasEdges } from './widths.js'
 import type { Resizing } from './widths.js'
 import { writingOf } from './writing.js'
+import { problemSaid } from './problem-words.js'
 
 /** What is the editor's own and never the report's: one person's view of it. */
 export interface Local {
@@ -307,7 +308,7 @@ function diagnosticEntries(derived: Derived, t: EditorText, locale: EditorLocale
       key: keys[at] as string,
       severity: diagnostic.severity,
       code: diagnostic.code,
-      message: diagnostic.message,
+      message: problemSaid(diagnostic, locale),
       where,
       label,
       target,
@@ -404,6 +405,7 @@ export function buildState(
     local.errors,
     fieldDiagnostics(derived),
     t,
+    locale,
   )
   return freeze({
     locale,

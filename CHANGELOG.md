@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **A problem is said in the editor's language.** A German or French builder
+  said its own words in its language and every problem in English. All of
+  report-core's sentences are written in German and French now, for the person
+  who edits: what is wrong, and what to do about it. For a host of your own:
+  a diagnostic has a member more, `sentence`, what it says as data, which
+  report-core's `writeSentence` writes in a language you give it; `message`
+  is the English it always was, word for word. What the expression compiler
+  says of its own, and the validator's refusals, are still English.
+  ([0115](docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md))
 - **The Studio speaks German and French.** The builders have had both since
   0.1.0, and nothing on the page offered them. The Studio opens in the first of
   the browser's languages it has, and a choice at the bar's end changes the
@@ -17,7 +26,7 @@ later.
   at once. For a host of your own: the action `setEditorLocale` changes the
   language of an open editor, with the undo history, the selection and an
   answer held for review as they were, and `hostView.name` may be a name for
-  each language. The problems' sentences are still English.
+  each language.
   ([0114](docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md))
 - **A sentence with a hole in it no longer prints unnoticed.** Where a value
   was missing, "This offer is valid until 31 January." printed as "This offer

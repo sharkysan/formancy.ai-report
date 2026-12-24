@@ -32,8 +32,9 @@
 import { reportWords, wordExpressionSites, writtenIn } from '@formancy/report-spec'
 import type { ReportDefinition, Translation, WordExpressionSite } from '@formancy/report-spec'
 import type { CompiledExpression } from '../expressions/compile-site.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
+import { sentence } from './sentences.js'
+import type { SentenceValue } from './sentences.js'
 import type { Diagnostic, Where } from './codes.js'
 import { diagnosis } from './diagnosis.js'
 import type { Diagnosis } from './diagnosis.js'
@@ -66,6 +67,9 @@ function readsOf(compiled: CompiledExpression): readonly string[] {
 /** A diagnostic's identity, to tell one the written report gives from one the report's own gives. */
 const keyOf = ({ code, path, message, position }: Diagnostic): string => `${code} ${path} ${message} ${position?.start ?? ''} ${position?.end ?? ''}`
 
+/** What an expression reads, listed, or that it reads nothing. */
+const orNothing = (reads: readonly string[]): SentenceValue => (reads.length === 0 ? { word: 'nothing' } : { items: reads, join: 'commas' })
+
 /** Where a diagnostic about a site points, in `language`, at `path`. */
 const atSite = (site: WordExpressionSite, path: string, language: string): Where => ({
   path,
@@ -80,21 +84,19 @@ function expressionDifferences(sites: readonly WordExpressionSite[], entry: stri
     const said = verdict(site, own)
     if (said.kind === 'unknown') return []
     if (said.kind === 'value') {
-      const message = `this expression prints ${said.type}, not words, and only an expression that prints words is translated: in ${language} it would print another value than in the report's own language`
-      return [diagnostic('translation-differs', message, atSite(site, entry, language))]
+      return [diagnostic('translation-differs', sentence('translatesNoWords', { type: said.type, language: { language } }), atSite(site, entry, language))]
     }
     const translation = written.compiled.expressions.get(site.path)
     // A translation the compiler refuses has the compiler's errors, given with the written report's.
     if (translation === undefined) return []
     const [source, theirs] = [said.compiled.program.resultType, translation.program.resultType]
     if (source !== theirs) {
-      const message = `the translation in ${language} gives ${theirs}, and the expression it translates gives ${source}: a translation prints what its expression prints, in other words`
-      return [diagnostic('translation-differs', message, atSite(site, entry, language))]
+      return [diagnostic('translation-differs', sentence('translatesType', { language: { language }, theirs, source }), atSite(site, entry, language))]
     }
     const [reads, translated] = [readsOf(said.compiled), readsOf(translation)]
     if (reads.join(' ') === translated.join(' ')) return []
-    const message = `the translation in ${language} reads ${translated.join(', ') || 'nothing'}, and the expression it translates reads ${reads.join(', ') || 'nothing'}: a translation reads exactly what its expression reads, so that what reads a field is the expression's alone`
-    return [diagnostic('translation-differs', message, atSite(site, entry, language))]
+    const differs = sentence('translatesReads', { language: { language }, theirs: orNothing(translated), source: orNothing(reads) })
+    return [diagnostic('translation-differs', differs, atSite(site, entry, language))]
   })
 }
 
@@ -104,16 +106,15 @@ function missing(report: ReportDefinition, translation: Translation, sites: read
   const words = new Set(translation.words.map(({ word }) => word))
   const expressions = new Set(translation.expressions.map(({ cel }) => cel))
   const said = new Set<string>()
-  const refused = `a render in ${language} is refused until it has one, and never prints it in another language`
   const literal = reportWords(report).flatMap((place): Diagnostic[] => {
     if (words.has(place.text) || said.has(place.text)) return []
     said.add(place.text)
-    return [diagnostic('word-missing', `${quote(place.text)} has no translation in ${language}: ${refused}`, { ...place, language })]
+    return [diagnostic('word-missing', sentence('wordMissing', { word: place.text, language: { language } }), { ...place, language })]
   })
   const computed = sites.flatMap((site): Diagnostic[] => {
     if (expressions.has(site.cel) || said.has(site.cel) || verdict(site, own).kind !== 'words') return []
     said.add(site.cel)
-    return [diagnostic('word-missing', `this expression prints words, and has no translation in ${language}: ${refused}`, atSite(site, site.path, language))]
+    return [diagnostic('word-missing', sentence('expressionMissing', { language: { language } }), atSite(site, site.path, language))]
   })
   return [...literal, ...computed]
 }
@@ -145,7 +146,13 @@ export function inLanguage(report: ReportDefinition, locale: string, own: Diagno
   const ownKeys = new Set(own.diagnostics.map(keyOf))
   const added = written.diagnostics
     .filter((found) => !ownKeys.has(keyOf(found)))
-    .map((found): Diagnostic => ({ ...found, path: translatedAt.get(found.path) ?? found.path, message: `in ${locale}, ${found.message}`, language: locale }))
+    .map(({ code, path, ...found }): Diagnostic =>
+      diagnostic(code, sentence('inLanguage', { language: { language: locale }, sentence: { sentence: found.sentence } }), {
+        ...found,
+        path: translatedAt.get(path) ?? path,
+        language: locale,
+      }),
+    )
   const printed = new Set(reportWords(report).map(({ text }) => text))
   const placed = new Set(sites.map(({ cel }) => cel))
   const unused = [
@@ -153,7 +160,7 @@ export function inLanguage(report: ReportDefinition, locale: string, own: Diagno
       printed.has(word)
         ? []
         : [
-            diagnostic('unused-translation', `the report prints no ${quote(word)} to translate: this translation is kept for nothing`, {
+            diagnostic('unused-translation', sentence('unusedWord', { word }), {
               path: `${base}/words/${entry}`,
               language: locale,
             }),
@@ -163,7 +170,7 @@ export function inLanguage(report: ReportDefinition, locale: string, own: Diagno
       placed.has(cel)
         ? []
         : [
-            diagnostic('unused-translation', 'the report prints this expression nowhere a word stands: this translation is kept for nothing', {
+            diagnostic('unused-translation', sentence('unusedExpression', {}), {
               path: `${base}/expressions/${entry}`,
               language: locale,
             }),

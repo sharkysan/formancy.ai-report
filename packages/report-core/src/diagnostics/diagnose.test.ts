@@ -3,7 +3,7 @@ import type { AggregateDef, ReportDefinition, Rounding, Translation } from '@for
 import { describe, expect, test } from 'vitest'
 import { thawed } from '../snapshot.js'
 import type { Mutable } from '../snapshot.js'
-import { eInvoiceSample, sampleReport, setAt } from '../test-support.js'
+import { eInvoiceSample, sampleReport, setAt, worded } from '../test-support.js'
 import { DIAGNOSTIC_CODES, DIAGNOSTIC_SEVERITIES } from './codes.js'
 import type { Diagnostic, DiagnosticCode } from './codes.js'
 import { diagnose } from './diagnose.js'
@@ -49,7 +49,7 @@ function inFrench(change: (translation: Translation) => Translation): Edit {
 /** One break of the sample, and the one diagnostic it gives. */
 interface Case {
   readonly edit: Edit
-  readonly expected: Omit<Diagnostic, 'severity' | 'code' | 'message'>
+  readonly expected: Omit<Diagnostic, 'severity' | 'code' | 'message' | 'sentence'>
 }
 
 /**
@@ -229,7 +229,7 @@ describe('diagnose', () => {
   test.each(DIAGNOSTIC_CODES)('gives %s for what it is about, and nothing else', (code) => {
     const { edit, expected } = CASES[code]
     const diagnostics = diagnose(edited(edit))
-    expect(diagnostics).toEqual([{ ...expected, code, severity: DIAGNOSTIC_SEVERITIES[code], message: expect.any(String) as string }])
+    expect(worded(diagnostics)).toEqual([{ ...expected, code, severity: DIAGNOSTIC_SEVERITIES[code], message: expect.any(String) as string }])
   })
 })
 
@@ -249,7 +249,9 @@ describe('font assets', () => {
   // the words a font deserves, not an image's.
   test('an unmapped font asset is unused, named as a font', () => {
     const report = edited((report) => report.assets.push({ id: 'brand', mediaType: 'font/ttf', digest: `sha256:${'c3'.repeat(32)}` }))
-    expect(diagnose(report)).toEqual([{ code: 'unused-asset', severity: 'warning', path: '/assets/2', message: 'font "brand" is mapped to no font token' }])
+    expect(worded(diagnose(report))).toEqual([
+      { code: 'unused-asset', severity: 'warning', path: '/assets/2', message: 'font "brand" is mapped to no font token' },
+    ])
   })
 })
 
@@ -573,7 +575,7 @@ describe("a QR-bill's amount", () => {
       ['params.draft', 'bool', false],
       ['timestamp("2026-01-01T00:00:00Z")', 'timestamp', false],
     ] as const) {
-      expect(diagnose(edited(set(AMOUNT, cel))), cel).toEqual([
+      expect(worded(diagnose(edited(set(AMOUNT, cel)))), cel).toEqual([
         {
           severity: 'error',
           code: 'expression-type',
@@ -609,7 +611,7 @@ describe("an EPC QR code's amount", () => {
   // otherwise send the author to the bill, and the editor could not open
   // the code's properties from the diagnostic.
   test('is refused as anything else, naming the code it is the amount of', () => {
-    expect(diagnose(edited(set(AMOUNT, 'params.copies')))).toEqual([
+    expect(worded(diagnose(edited(set(AMOUNT, 'params.copies'))))).toEqual([
       {
         severity: 'error',
         code: 'expression-type',

@@ -38,6 +38,11 @@ export interface ToolResult {
   readonly data: unknown
 }
 
+/** A diagnostic as an agent is told it: its English sentence, and not the same again as data, which an editor writes its own language from (0115). */
+type Told = Omit<Diagnostic, 'sentence'>
+
+const told = (found: readonly Diagnostic[]): readonly Told[] => found.map(({ sentence: _sentence, ...diagnostic }) => diagnostic)
+
 /** What a report the validator accepts is told: its hash, its size against the draft's bound, its own diagnostics, and each declared language's. */
 export interface Verdict {
   readonly valid: true
@@ -50,7 +55,7 @@ export interface Verdict {
    */
   readonly size: { readonly bytes: number; readonly max: number; readonly code?: 'report-too-large' }
   /** The report's own diagnostics: an error here refuses every render. */
-  readonly diagnostics: readonly Diagnostic[]
+  readonly diagnostics: readonly Told[]
   /** Each language the report's translations declare, in their order: an error here refuses a render in that language alone. */
   readonly languages: readonly LanguageVerdict[]
 }
@@ -58,7 +63,7 @@ export interface Verdict {
 /** A declared language's verdict: its diagnostics, and of what it lacks, what a person writes and no agent translates. */
 export interface LanguageVerdict {
   readonly locale: string
-  readonly diagnostics: readonly Diagnostic[]
+  readonly diagnostics: readonly Told[]
   /**
    * Each word or expression the language lacks, among its `word-missing`,
    * that stands anywhere in the payment part, by report-core's
@@ -91,7 +96,7 @@ export function asSent({ ok, applied, summary, data }: ToolResult): {
 }
 
 /** How many of `found` are errors, and how many warnings, in words. */
-function counted(found: readonly Diagnostic[]): string {
+function counted(found: readonly Told[]): string {
   const errors = found.filter(({ severity }) => severity === 'error').length
   return `${plural(errors, 'error')} and ${plural(found.length - errors, 'warning')}`
 }
@@ -99,7 +104,7 @@ function counted(found: readonly Diagnostic[]): string {
 /** `count` and `noun`, in the plural but for one. */
 export const plural = (count: number, noun: string): string => `${String(count)} ${noun}${count === 1 ? '' : 's'}`
 
-const hasError = (found: readonly Diagnostic[]): boolean => found.some(({ severity }) => severity === 'error')
+const hasError = (found: readonly Told[]): boolean => found.some(({ severity }) => severity === 'error')
 
 /** The UTF-8 length of `report`'s JSON: how report-spec states `MAX_REPORT_BYTES` is measured, and what a server counts of a draft's body. */
 export const bytesOf = (report: unknown): number => new TextEncoder().encode(JSON.stringify(report)).byteLength
@@ -139,8 +144,8 @@ function verdictOf(report: ReportDefinition): Verdict {
     valid: true,
     hash: reportHash(report),
     size: { bytes, max: MAX_REPORT_BYTES, ...(bytes > MAX_REPORT_BYTES ? { code: 'report-too-large' as const } : {}) },
-    diagnostics,
-    languages: languages.map(({ locale, diagnostics: found, missing }) => ({ locale, diagnostics: found, forPerson: missing.paymentPart })),
+    diagnostics: told(diagnostics),
+    languages: languages.map(({ locale, diagnostics: found, missing }) => ({ locale, diagnostics: told(found), forPerson: missing.paymentPart })),
   }
 }
 
@@ -229,7 +234,7 @@ export const E_INVOICE_DIAGNOSTICS: { readonly [C in EInvoiceCode]: 'page' | 'te
 const ofThePage = (code: DiagnosticCode): boolean => Object.hasOwn(E_INVOICE_DIAGNOSTICS, code) && E_INVOICE_DIAGNOSTICS[code as EInvoiceCode] === 'page'
 
 /** Whether `found`, a diagnostic of the report's own, is an error a person fixes: one in the payment part, or at one of the e-invoice's terms. */
-const forAPerson = ({ severity, code, path }: Diagnostic): boolean =>
+const forAPerson = ({ severity, code, path }: Told): boolean =>
   severity === 'error' && (inPaymentPart(path) || (path.startsWith(E_INVOICE) && !ofThePage(code)))
 
 /** The diagnostic a language gives for each word it lacks: an error of a draft being translated, which a save takes. */
@@ -259,8 +264,7 @@ export interface Lacking {
  */
 export function judgedForSave(
   report: unknown,
-):
-  { readonly refused: ToolResult; readonly personErrors: readonly Diagnostic[] } | { readonly report: ReportDefinition; readonly lacking: readonly Lacking[] } {
+): { readonly refused: ToolResult; readonly personErrors: readonly Told[] } | { readonly report: ReportDefinition; readonly lacking: readonly Lacking[] } {
   const { result, accepted } = judged(report)
   if (accepted === undefined) return { refused: result, personErrors: [] }
   const { verdict } = accepted

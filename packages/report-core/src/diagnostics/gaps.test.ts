@@ -3,6 +3,7 @@ import { emptyReport } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { diagnose } from './diagnose.js'
 import { gapDiagnostics } from './gaps.js'
+import { worded } from '../test-support.js'
 
 /**
  * A text that prints a gap where a value is missing (0113): where it is
@@ -38,7 +39,7 @@ describe('a text that may print a gap', () => {
   // A quotation whose date is missing prints "Gültig bis ." in a final
   // render, and nothing in the editor or the render says so.
   test('is warned of, naming the value, at the answer it lacks', () => {
-    expect(gapDiagnostics(report(text(VALID)))).toEqual([
+    expect(worded(gapDiagnostics(report(text(VALID))))).toEqual([
       {
         severity: 'warning',
         code: 'gap-in-text',

@@ -14,10 +14,10 @@
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { seriesType } from '../expressions/members.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
 import { unrounded } from './rounding.js'
+import { sentence } from './sentences.js'
 
 export function chartDiagnostics(report: ReportDefinition): Diagnostic[] {
   const found: Diagnostic[] = []
@@ -26,16 +26,16 @@ export function chartDiagnostics(report: ReportDefinition): Diagnostic[] {
     const printed = component.valueFormat.scale
     for (const [index, series] of component.series.entries()) {
       if (series.rounding === undefined) continue
-      const named = `series ${quote(series.id)} of chart ${quote(component.id)}`
+      const named = { series: series.id, chart: component.id }
       const what = unrounded(seriesType(report, series).type)
       if (what !== undefined) {
-        const said = `${named} declares a rounding, and computes ${what}, which has no places to round`
+        const said = sentence('seriesRounding', { ...named, gives: { word: what } })
         found.push(diagnostic('rounding-not-decimal', said, { path: `${path}/series/${index}/rounding`, componentId: component.id }))
         continue
       }
       const kept = series.rounding.scale
       if (printed >= kept) continue
-      const said = `${named} is rounded to ${kept} places as it declares, and printed at ${printed}, which rounds it again by another rule; print it at ${kept} places or declare its rounding at ${printed}`
+      const said = sentence('seriesFormat', { ...named, kept, printed })
       found.push(diagnostic('format-rounds-again', said, { path: `${path}/valueFormat`, componentId: component.id }))
     }
   }

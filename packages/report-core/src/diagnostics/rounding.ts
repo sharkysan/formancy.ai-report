@@ -17,18 +17,19 @@
  */
 import type { ReportDefinition } from '@formancy/report-spec'
 import type { ExpressionMember } from '../expressions/members.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
 import type { PrintedTotal } from './parts.js'
+import { sentence } from './sentences.js'
+import type { SentenceWord } from './sentences.js'
 
 /** The types a rounding has places in. */
 const ROUNDED = new Set(['decimal', 'dyn'])
 
 /** What a total of `type` is, said, where a rounding has no places in it; undefined where it has, or where the type is not known. A chart's series is held to it too (`chart.ts`). */
-export function unrounded(type: string | undefined): string | undefined {
+export function unrounded(type: string | undefined): SentenceWord | undefined {
   if (type === undefined || ROUNDED.has(type)) return undefined
-  return type === 'int' ? 'an integer' : type === 'timestamp' ? 'an instant' : 'a date or a text'
+  return type === 'int' ? 'anInteger' : type === 'timestamp' ? 'anInstant' : 'aDateOrText'
 }
 
 export function roundingDiagnostics(report: ReportDefinition, printed: readonly PrintedTotal[], totals: ReadonlyMap<string, ExpressionMember>): Diagnostic[] {
@@ -37,7 +38,7 @@ export function roundingDiagnostics(report: ReportDefinition, printed: readonly 
     const what = unrounded(totals.get(aggregate.id)?.type)
     if (aggregate.rounding === undefined || what === undefined) continue
     found.push(
-      diagnostic('rounding-not-decimal', `aggregate ${quote(aggregate.id)} declares a rounding, and computes ${what}, which has no places to round`, {
+      diagnostic('rounding-not-decimal', sentence('aggregateRounding', { id: aggregate.id, gives: { word: what } }), {
         path: `/aggregates/${index}/rounding`,
       }),
     )
@@ -45,7 +46,7 @@ export function roundingDiagnostics(report: ReportDefinition, printed: readonly 
   for (const total of printed) {
     const kept = report.aggregates.find(({ id }) => id === total.aggregate)?.rounding?.scale
     if (kept === undefined || total.scale >= kept) continue
-    const said = `aggregate ${quote(total.aggregate)} is rounded to ${kept} places as it declares, and printed at ${total.scale}, which rounds it again by another rule; declare its rounding at ${total.scale} places`
+    const said = sentence('aggregateFormat', { id: total.aggregate, kept, printed: total.scale })
     found.push(diagnostic('format-rounds-again', said, { path: total.path, componentId: total.componentId, columnId: total.columnId }))
   }
   return found

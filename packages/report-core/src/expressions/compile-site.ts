@@ -28,8 +28,9 @@ import { E_INVOICE_NAMES, EXPRESSION_NAMES, VALUE_SCOPES } from '@formancy/repor
 import type { ValueScope } from '@formancy/report-spec'
 import { diagnostic } from '../diagnostics/codes.js'
 import type { Diagnostic, DiagnosticCode, Where } from '../diagnostics/codes.js'
-import type { ExpressionSite } from '../diagnostics/parts.js'
-import { quote } from '../outcome.js'
+import type { ExpressionSite, PaymentAmount } from '../diagnostics/parts.js'
+import { sentence } from '../diagnostics/sentences.js'
+import type { Sentence, SentenceWord } from '../diagnostics/sentences.js'
 import { CALLS_OF_SPEC_VERSION } from './calls.js'
 import { invoiceRefusal, termBreak } from './e-invoice.js'
 import { inexactOperations, unboundedCalls } from './exactness.js'
@@ -79,25 +80,23 @@ const BY_KIND: { readonly [K in ExpressionErrorKind]: DiagnosticCode } = {
 }
 
 /** Where each scope's own names have a value, for a message. */
-const WHERE: { readonly [S in ValueScope]: string } = {
-  report: 'every part of the report',
-  table: "a table's total rows",
-  group: "a group's header and footer",
-  row: "a table's cells and what an aggregate reads from each row",
-}
+const WHERE: { readonly [S in ValueScope]: SentenceWord } = { report: 'everywhere', table: 'totalRows', group: 'groupRows', row: 'cells' }
 
 /** What each name's members are, for a message about one it lacks. */
-const MEMBERS_ARE: { readonly [N in ScopeName]: string } = {
+const MEMBERS_ARE: { readonly [N in ScopeName]: SentenceWord } = {
   params: 'parameter',
-  header: 'field of the header dataset',
-  row: 'field of the detail dataset',
+  header: 'headerField',
+  row: 'detailField',
   totals: 'aggregate',
   table: 'aggregate',
   group: 'aggregate',
-  invoice: 'total of the e-invoice',
-  vatBasis: 'VAT category of the e-invoice',
-  vatAmount: 'VAT category of the e-invoice',
+  invoice: 'invoiceTotal',
+  vatBasis: 'vatCategory',
+  vatAmount: 'vatCategory',
 }
+
+/** The payment code an amount is, as a sentence names it. */
+const CODE: { readonly [A in PaymentAmount]: SentenceWord } = { 'an EPC QR code': 'anEpcQrCode', 'a QR-bill': 'aQrBill' }
 
 /** A read path's parts: the name it starts with, the member a dot names after it, and anything else after that. */
 export interface PathParts {
@@ -134,16 +133,16 @@ function at(site: ExpressionSite, position?: SourceSpan, hint?: string): Where {
 }
 
 /** One diagnostic per place `source` reads `path`, or one with no place when the reads cannot be found. */
-function eachRead(site: ExpressionSite, path: string, code: DiagnosticCode, message: string): Diagnostic[] {
+function eachRead(site: ExpressionSite, path: string, code: DiagnosticCode, said: Sentence): Diagnostic[] {
   const spans = readSpans(site.cel, path)
-  return spans.length === 0 ? [diagnostic(code, message, at(site))] : spans.map((span) => diagnostic(code, message, at(site, span)))
+  return spans.length === 0 ? [diagnostic(code, said, at(site))] : spans.map((span) => diagnostic(code, said, at(site, span)))
 }
 
 /** What the expression at a site reads: the names its scope binds, and the e-invoice's where it may read them, or why it cannot. */
 interface Names {
   readonly names: readonly string[]
-  /** Why the e-invoice's names are not read here, said after the name; undefined where they are. */
-  readonly refusal: string | undefined
+  /** Why one of the e-invoice's names is not read here; undefined where they are. */
+  readonly refusal: ((name: string) => Sentence) | undefined
 }
 
 const INVOICE_NAMES: readonly string[] = E_INVOICE_NAMES
@@ -157,32 +156,32 @@ function namesAt(site: ExpressionSite, invoiced: boolean): Names {
 /** The diagnostics for a read of `path` that the site's names and their members do not allow; none for one they do. */
 function readProblems(site: ExpressionSite, path: string, members: Members, images: Images, { names, refusal }: Names): Diagnostic[] {
   const { name, member, rest } = pathParts(path)
-  if (refusal !== undefined && INVOICE_NAMES.includes(name)) return eachRead(site, name, 'expression-unknown-name', `${name} ${refusal}`)
+  if (refusal !== undefined && INVOICE_NAMES.includes(name)) return eachRead(site, name, 'expression-unknown-name', refusal(name))
   if (!names.includes(name)) {
     const scopes = VALUE_SCOPES.filter((scope) => EXPRESSION_NAMES[scope].includes(name))
     if (scopes.length > 0)
-      return eachRead(site, name, 'expression-out-of-scope', `${name} has a value only in ${scopes.map((scope) => WHERE[scope]).join(' and ')}`)
-    return eachRead(site, name, 'expression-unknown-name', `${quote(name)} is not a name an expression reads; here it reads ${names.join(', ')}`)
+      return eachRead(
+        site,
+        name,
+        'expression-out-of-scope',
+        sentence('outOfScope', { name, scopes: { items: scopes.map((scope) => ({ word: WHERE[scope] })), join: 'and' } }),
+      )
+    return eachRead(site, name, 'expression-unknown-name', sentence('unknownName', { name, names: { items: names, join: 'commas' } }))
   }
   // A whole read -- size(params) -- is found once every member read is
   // spliced, when what still reads the name reads it whole.
   if (rest === '' && member === undefined) return []
   const scoped = name as ScopeName
   if (member === undefined)
-    return eachRead(site, path, 'expression-unknown-name', `${name} has no member ${quote(rest)}: a ${MEMBERS_ARE[scoped]} is read by its id, as ${name}.<id>`)
+    return eachRead(site, path, 'expression-unknown-name', sentence('memberByKey', { name, key: rest, member: { word: MEMBERS_ARE[scoped] } }))
   const held = members[scoped].get(member)
   if (held === undefined && images[scoped]?.has(member) === true) {
-    return eachRead(
-      site,
-      path,
-      'expression-unreadable-field',
-      `${name}.${member} is an image field: an image component draws it, and nothing reads it as a value`,
-    )
+    return eachRead(site, path, 'expression-unreadable-field', sentence('imageRead', { read: `${name}.${member}` }))
   }
   if (held === undefined)
-    return eachRead(site, path, 'expression-unknown-name', `${name} has no member ${quote(member)}: no ${MEMBERS_ARE[scoped]} of the report has that id`)
+    return eachRead(site, path, 'expression-unknown-name', sentence('unknownMember', { name, id: member, member: { word: MEMBERS_ARE[scoped] } }))
   if (rest !== '')
-    return eachRead(site, path, 'expression-unknown-name', `${name}.${member} is a single value, and has no member ${quote(rest.replace(/^\./, ''))}`)
+    return eachRead(site, path, 'expression-unknown-name', sentence('memberOfValue', { read: `${name}.${member}`, rest: rest.replace(/^\./, '') }))
   return []
 }
 
@@ -204,11 +203,7 @@ function flattened(site: ExpressionSite, reads: readonly ExpressionRead[]): { re
   for (const read of reads) {
     const rewritten = rewritePath(source, `${read.name}.${read.member}`, read.variable)
     if (!rewritten.ok) {
-      return diagnostic(
-        BY_KIND[rewritten.error.kind],
-        `${read.variable} is the name ${read.name}.${read.member} is checked under, and this expression gives that name to a variable of its own; give the variable another`,
-        at(site),
-      )
+      return diagnostic(BY_KIND[rewritten.error.kind], sentence('nameTaken', { variable: read.variable, read: `${read.name}.${read.member}` }), at(site))
     }
     source = rewritten.source
   }
@@ -226,7 +221,11 @@ function authored(text: string | undefined, reads: readonly ExpressionRead[]): s
 /** The diagnostic for an error the compiler gave; its position kept only when the source it checked is the author's, character for character. */
 function refused(site: ExpressionSite, error: ExpressionError, source: string, reads: readonly ExpressionRead[]): Diagnostic {
   const position = source.length === site.cel.length ? error.position : undefined
-  return diagnostic(BY_KIND[error.kind], authored(error.message, reads) as string, at(site, position, authored(error.hint, reads)))
+  return diagnostic(
+    BY_KIND[error.kind],
+    sentence('compiler', { message: authored(error.message, reads) as string }),
+    at(site, position, authored(error.hint, reads)),
+  )
 }
 
 /**
@@ -243,7 +242,7 @@ function wholeReads(site: ExpressionSite, paths: readonly string[], source: stri
       readSpans(source, name).map((span) =>
         diagnostic(
           'expression-dynamic-read',
-          `${name} is read whole; an expression reads each ${MEMBERS_ARE[name as ScopeName]} by its id, as ${name}.<id>`,
+          sentence('wholeRead', { name, member: { word: MEMBERS_ARE[name as ScopeName] } }),
           at(site, exact ? span : undefined),
         ),
       ),
@@ -278,32 +277,26 @@ export function compileSite(site: ExpressionSite, held: Members, images: Images,
   const exact = flat.source.length === site.cel.length
   const calls = unreproducibleCalls(flat.source, site.kind, variables)
   if (calls.length > 0) {
-    const message = (name: string): string =>
-      `${name}() differs from one render to the next, and a report prints the same from the same data; a date the report needs is a parameter`
-    return failed(calls.map(({ name, span }) => diagnostic('expression-not-reproducible', message(name), at(site, exact ? span : undefined))))
+    return failed(
+      calls.map(({ name, span }) => diagnostic('expression-not-reproducible', sentence('notReproducible', { call: name }), at(site, exact ? span : undefined))),
+    )
   }
   const inexact = [
     ...inexactOperations(flat.source, site.kind, variables).map(({ kind, span }) =>
-      diagnostic('expression-inexact', INEXACT[kind].message, at(site, exact ? span : undefined, INEXACT[kind].hint)),
+      diagnostic('expression-inexact', sentence(INEXACT[kind].said, {}), at(site, exact ? span : undefined, INEXACT[kind].hint)),
     ),
     ...unboundedCalls(flat.source, site.kind, variables).map(({ name, span }) =>
-      diagnostic('expression-unbounded', UNBOUNDED(name), at(site, exact ? span : undefined)),
+      diagnostic('expression-unbounded', sentence('unbounded', { call: name }), at(site, exact ? span : undefined)),
     ),
   ].sort((a, b) => (a.position?.start ?? 0) - (b.position?.start ?? 0))
   if (inexact.length > 0) return failed(inexact)
   const type = compiled.program.resultType
   if (site.amount !== undefined && !AMOUNTS.has(type)) {
     const hint = type === 'int' || type === 'string' ? 'dec() makes a decimal of an integer, or of a string of digits' : undefined
-    return failed([
-      diagnostic(
-        'expression-type',
-        `${site.amount}'s amount is a decimal, or null to leave it for the payer, and this expression gives ${type}`,
-        at(site, undefined, hint),
-      ),
-    ])
+    return failed([diagnostic('expression-type', sentence('amountType', { code: { word: CODE[site.amount] }, type }), at(site, undefined, hint))])
   }
   const broken = termBreak(site, type)
-  if (broken !== undefined) return failed([diagnostic('expression-type', broken.message, at(site, undefined, broken.hint))])
+  if (broken !== undefined) return failed([diagnostic('expression-type', broken.said, at(site, undefined, broken.hint))])
   return { ok: true, compiled: { site, program: compiled.program, reads } }
 }
 
@@ -316,20 +309,17 @@ export function compileSite(site: ExpressionSite, held: Members, images: Images,
 const AMOUNTS: ReadonlySet<string> = new Set(['decimal', 'null', 'dyn'])
 
 /** What to say of each inexact operation, and what to write instead. */
-const INEXACT: { readonly [K in InexactKind]: { readonly message: string; readonly hint: string } } = {
+const INEXACT: { readonly [K in InexactKind]: { readonly said: 'doubleLiteral' | 'doubleCall' | 'integerDivision'; readonly hint: string } } = {
   'double-literal': {
-    message: 'a number written with a point or an exponent is a double, which is not exact: 0.1 + 0.2 is not 0.3, and int() of one drops what it lost',
+    said: 'doubleLiteral',
     hint: 'write it as a decimal, dec("100.0"), to keep it exact',
   },
   'double-call': {
-    message: 'double() makes a double, which is not exact: double("4.35") * 100.0 is 434.99999999999994, and int() of it is 434',
+    said: 'doubleCall',
     hint: 'compute with decimals instead: dec("4.35") * dec("100")',
   },
   'integer-division': {
-    message: '/ divides integers and drops the remainder, a rounding the report never declares: 3 / 2 is 1, and -3 / 2 is -1',
+    said: 'integerDivision',
     hint: 'divide(dec(a), dec(b), places) keeps it exact, and rounds half away from zero where it says',
   },
 }
-
-const UNBOUNDED = (name: string): string =>
-  `${name}() runs its pattern on a backtracking engine that a step budget cannot stop: one pattern can take minutes on a short text, and a render cannot be interrupted while it runs`

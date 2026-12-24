@@ -31,6 +31,7 @@ import { scenarioReport } from './scenario-report.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { editorText } from './text.js'
 import type { EditorLocale } from './text.js'
+import { problemSaid } from './problem-words.js'
 
 /** The id of the report the fix's scenarios open: what a test finds them by. */
 export const FIX_REPORT_ID = 'site-visit-fix'
@@ -143,7 +144,7 @@ export function fixScenarios(locale: EditorLocale): readonly BuilderScenario[] {
         // A parameter no longer read is the data's, a problem report-ai offers no fix: listed without one.
         { expect: 'present', ...button(warning(t('problem.report'))) },
         { expect: 'absent', ...fix(warning(t('problem.report'))) },
-        { expect: 'described', ...fixIntro, text: typoProblem().message },
+        { expect: 'described', ...fixIntro, text: problemSaid(typoProblem(), locale) },
         { do: 'click', ...findings },
         { do: 'click', ...fixIntro },
         // The problem's sentence and place in the box, its subject selected, and the keyboard, which the Fix put on Ask, on the answer's Apply once it came (0104).

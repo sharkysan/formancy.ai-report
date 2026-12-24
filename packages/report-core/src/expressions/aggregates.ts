@@ -14,7 +14,7 @@ import type { ReportDefinition } from '@formancy/report-spec'
 import { diagnostic } from '../diagnostics/codes.js'
 import type { Diagnostic } from '../diagnostics/codes.js'
 import type { ExpressionSite } from '../diagnostics/parts.js'
-import { quote } from '../outcome.js'
+import { sentence } from '../diagnostics/sentences.js'
 import { pathParts } from './compile-site.js'
 import { readSpans } from './spans.js'
 
@@ -74,8 +74,10 @@ function reaches(from: string, to: string, reads: ReadonlyMap<string, readonly s
 export function cycleDiagnostic(id: string, site: ExpressionSite, reads: ReadonlyMap<string, readonly string[]>, unordered: ReadonlySet<string>): Diagnostic {
   const blocker = readsOf(reads, id).find((read) => unordered.has(read)) as string
   const [position] = readSpans(site.cel, `totals.${blocker}`)
-  const message = reaches(id, id, reads, unordered)
-    ? `aggregate ${quote(id)} reads its own total${blocker === id ? '' : `, through ${quote(blocker)}`}, so it would have to be computed before itself and never can be`
-    : `aggregate ${quote(id)} reads ${quote(blocker)}, which reads its own total, so neither can be computed`
-  return diagnostic('aggregate-cycle', message, { path: site.path, position })
+  const said = !reaches(id, id, reads, unordered)
+    ? sentence('readsCircle', { id, through: blocker })
+    : blocker === id
+      ? sentence('readsItself', { id })
+      : sentence('readsItselfThrough', { id, through: blocker })
+  return diagnostic('aggregate-cycle', said, { path: site.path, position })
 }

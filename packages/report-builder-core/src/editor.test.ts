@@ -111,7 +111,13 @@ describe('state', () => {
   // says alike -- the same code at the same place -- are told apart by
   // their order, and the first keeps the key it would have alone.
   test('keys two diagnostics alike in what report-core says apart', () => {
-    const alike = { severity: 'warning', code: 'unused-style', message: 'The style "a" is not used.', path: '/styles/0' } as const
+    const alike = {
+      severity: 'warning',
+      code: 'unused-style',
+      message: 'The style "a" is not used.',
+      sentence: { id: 'unusedStyle', values: { id: 'a' } },
+      path: '/styles/0',
+    } as const
     const other = { ...alike, path: '/styles/1' }
     expect(diagnosticKeys([alike, other, alike])).toEqual([diagnosticKeys([alike])[0], diagnosticKeys([other])[0], `${String(diagnosticKeys([alike])[0])} 2`])
     expect(

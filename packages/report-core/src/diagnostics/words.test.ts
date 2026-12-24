@@ -10,7 +10,7 @@ import type { ReportDefinition, Translation } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { thawed } from '../snapshot.js'
 import type { Mutable } from '../snapshot.js'
-import { eInvoiceSample, sampleReport, setAt } from '../test-support.js'
+import { eInvoiceSample, sampleReport, setAt, worded } from '../test-support.js'
 import { diagnose } from './diagnose.js'
 import { inPaymentPart, languageDiagnostics, missingWords, wordExpressions } from './words.js'
 
@@ -83,7 +83,7 @@ describe('languageDiagnostics', () => {
       ...french(edited),
       words: french(edited).words.filter(({ word }) => word !== 'Qty' && word !== 'Orders by site'),
     }))
-    expect(languageDiagnostics(report, 'fr-CH')).toEqual([
+    expect(worded(languageDiagnostics(report, 'fr-CH'))).toEqual([
       { severity: 'error', code: 'word-missing', path: '/title', language: 'fr-CH', message: expect.stringContaining('"Orders by site"') as string },
       {
         severity: 'error',
@@ -114,7 +114,7 @@ describe('languageDiagnostics', () => {
   // French render.
   test('says an expression that prints text and holds a quote missing, where it stands', () => {
     const report = translated((edited) => french(edited, [GROUP, MESSAGE]))
-    expect(languageDiagnostics(report, 'fr-CH')).toEqual([
+    expect(worded(languageDiagnostics(report, 'fr-CH'))).toEqual([
       {
         severity: 'error',
         code: 'word-missing',
@@ -164,7 +164,7 @@ describe('languageDiagnostics', () => {
   // naming the language and where the source stands.
   test("gives a translated expression's errors at the translation, naming its language and the component its source stands in", () => {
     const report = translated((edited) => writing(french(edited), INTRO, 'header.customer + " x" + params.copies'))
-    expect(languageDiagnostics(report, 'fr-CH')).toEqual([
+    expect(worded(languageDiagnostics(report, 'fr-CH'))).toEqual([
       {
         severity: 'error',
         code: 'expression-type',
@@ -221,7 +221,7 @@ describe('languageDiagnostics', () => {
   // source reads, no member more and none fewer.
   test('refuses a translation that reads another member than its source, or fewer, as translation-differs', () => {
     const more = translated((edited) => writing(french(edited), MESSAGE, '" pour " + header.customer + header.currency'))
-    expect(languageDiagnostics(more, 'fr-CH')).toEqual([
+    expect(worded(languageDiagnostics(more, 'fr-CH'))).toEqual([
       {
         severity: 'error',
         code: 'translation-differs',
@@ -264,7 +264,7 @@ describe('languageDiagnostics', () => {
       ...french(edited),
       expressions: [...french(edited).expressions, { cel, expression: { cel: 'round(dec(row.quantity) * row.unit_price, 0)' } }],
     }))
-    expect(languageDiagnostics(report, 'fr-CH')).toEqual([
+    expect(worded(languageDiagnostics(report, 'fr-CH'))).toEqual([
       {
         severity: 'error',
         code: 'translation-differs',

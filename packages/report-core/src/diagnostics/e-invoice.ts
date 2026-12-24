@@ -34,17 +34,18 @@ import { parse, referencedPaths } from '@formancy/expressions'
 import { E_INVOICE_LINE_COLUMNS, E_INVOICE_NAMES, INVOICE_TOTALS, VAT_BREAKDOWN, walkComponents } from '@formancy/report-spec'
 import type { ComponentKind, EInvoice, Format, ReportDefinition, TableComponent } from '@formancy/report-spec'
 import { pathParts } from '../expressions/compile-site.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
 import type { ExpressionSite } from './parts.js'
+import { sentence } from './sentences.js'
+import type { Sentence, SentenceWord } from './sentences.js'
 
 /** The components whose runs print as text. */
 const PRINTS: ReadonlySet<ComponentKind> = new Set(['text', 'table'])
 
 /** A total the XML holds: what it is, where the e-invoice declares it, and the reads that print it. */
 interface Printable {
-  readonly what: string
+  readonly said: (reads: { readonly items: readonly string[]; readonly join: 'or' }) => Sentence
   readonly path: string
   readonly reads: readonly string[]
 }
@@ -73,19 +74,23 @@ function printingRuns(report: ReportDefinition, sites: readonly ExpressionSite[]
 
 /** Every e-invoice total no run of the page prints, one diagnostic each, at what it is a total of. */
 function unprintedTotals(invoice: EInvoice, runs: readonly PrintingRun[]): Diagnostic[] {
+  const whole =
+    (term: string): Printable['said'] =>
+    (reads) =>
+      sentence('totalUnprinted', { what: { term }, reads })
   const totals: Printable[] = [
-    { what: INVOICE_TOTALS.taxBasisTotal, path: '/eInvoice', reads: ['invoice.taxBasisTotal', 'invoice.lineTotal'] },
-    { what: INVOICE_TOTALS.taxTotal, path: '/eInvoice', reads: ['invoice.taxTotal'] },
-    { what: INVOICE_TOTALS.grandTotal, path: '/eInvoice', reads: ['invoice.grandTotal'] },
+    { said: whole(INVOICE_TOTALS.taxBasisTotal), path: '/eInvoice', reads: ['invoice.taxBasisTotal', 'invoice.lineTotal'] },
+    { said: whole(INVOICE_TOTALS.taxTotal), path: '/eInvoice', reads: ['invoice.taxTotal'] },
+    { said: whole(INVOICE_TOTALS.grandTotal), path: '/eInvoice', reads: ['invoice.grandTotal'] },
     ...(invoice.paid === undefined
       ? []
       : [
-          { what: INVOICE_TOTALS.paid, path: '/eInvoice', reads: ['invoice.paid'] },
-          { what: INVOICE_TOTALS.duePayable, path: '/eInvoice', reads: ['invoice.duePayable'] },
+          { said: whole(INVOICE_TOTALS.paid), path: '/eInvoice', reads: ['invoice.paid'] },
+          { said: whole(INVOICE_TOTALS.duePayable), path: '/eInvoice', reads: ['invoice.duePayable'] },
         ]),
     ...invoice.vat.flatMap(({ id }, index) =>
-      (['vatBasis', 'vatAmount'] as const).map((name) => ({
-        what: `${VAT_BREAKDOWN[name]} of the category ${quote(id)}`,
+      (['vatBasis', 'vatAmount'] as const).map((name): Printable => ({
+        said: (reads) => sentence('vatUnprinted', { what: { term: VAT_BREAKDOWN[name] }, category: id, reads }),
         path: `/eInvoice/vat/${index}`,
         reads: [`${name}.${id}`],
       })),
@@ -94,28 +99,28 @@ function unprintedTotals(invoice: EInvoice, runs: readonly PrintingRun[]): Diagn
   const printed = new Set(runs.flatMap(({ reads }) => reads))
   return totals
     .filter(({ reads }) => !reads.some((read) => printed.has(read)))
-    .map(({ what, path, reads }) =>
-      diagnostic(
-        'e-invoice-total-unprinted',
-        `${what} is in the e-invoice's XML, and no text or table of the page prints it: print it as ${reads.join(' or ')}, so the page shows the invoice it carries`,
-        { path },
-      ),
-    )
+    .map(({ said, path, reads }) => diagnostic('e-invoice-total-unprinted', said({ items: reads, join: 'or' }), { path }))
 }
 
-/** What a format that shows an amount at fewer places than the XML's two says, `by` naming what prints it; undefined where it shows them all. */
-function placesBreak(format: Format | undefined, by: string): string | undefined {
+/** An amount a sentence names: a total by the name it is read by, or a line's term. */
+type Amount = string | { readonly term: string }
+
+/** What prints an amount, as a sentence names it: a run, or a line's column. */
+type By = Extract<SentenceWord, 'thisRun' | 'itsColumn'>
+
+/** What a format that shows an amount at fewer places than the XML's two says of `what`, `by` naming what prints it; undefined where it shows them all. */
+function placesBreak(what: Amount, format: Format | undefined, by: By): Sentence | undefined {
   if ((format?.kind !== 'number' && format?.kind !== 'currency') || format.scale >= 2) return undefined
-  return `is an amount the XML holds to the cent, and ${by} prints it at ${format.scale} places, rounding it again: print it at two places or more`
+  return sentence('amountPlaces', { what, by: { word: by }, places: format.scale })
 }
 
-/** What a currency format that names another currency than the e-invoice's says, `by` naming what prints it; undefined where it names that one, or none. */
-function currencyBreak(format: Format | undefined, currency: string, by: string): string | undefined {
+/** What a currency format that names another currency than the e-invoice's says of `what`; undefined where it names that one, or none. */
+function currencyBreak(what: Amount, format: Format | undefined, currency: string, by: By): Sentence | undefined {
   if (format?.kind !== 'currency') return undefined
   const source = format.currency
   if (source.kind === 'code' && source.code === currency) return undefined
-  const shown = source.kind === 'code' ? source.code : `the currency a ${source.kind} gives`
-  return `is an amount in the e-invoice's currency, ${currency} (BT-5), and ${by} prints it in ${shown}: name ${currency} as its currency`
+  const shown = source.kind === 'code' ? source.code : ({ word: source.kind === 'field' ? 'currencyOfField' : 'currencyOfParameter' } as const)
+  return sentence('amountCurrency', { what, currency, by: { word: by }, shown })
 }
 
 /** The format a column's value is printed with, if any. */
@@ -127,10 +132,10 @@ function formatsThatDiffer(report: ReportDefinition, invoice: EInvoice, runs: re
   for (const { site, reads } of runs) {
     const total = reads.find((read) => (E_INVOICE_NAMES as readonly string[]).includes(read.split('.')[0] as string))
     if (total === undefined) continue
-    const broken = placesBreak(site.format, 'this run') ?? currencyBreak(site.format, invoice.currency, 'this run')
+    const broken = placesBreak(total, site.format, 'thisRun') ?? currencyBreak(total, site.format, invoice.currency, 'thisRun')
     if (broken !== undefined)
       found.push(
-        diagnostic('e-invoice-format-differs', `${total} ${broken}`, {
+        diagnostic('e-invoice-format-differs', broken, {
           path: site.path.replace(/\/expression\/cel$/, '/format'),
           componentId: site.componentId,
           columnId: site.columnId,
@@ -142,20 +147,22 @@ function formatsThatDiffer(report: ReportDefinition, invoice: EInvoice, runs: re
   if (located === undefined) return found
   const table = located.component as TableComponent
   const columnBreaks = {
-    name: (format: Format | undefined) =>
-      format?.kind === 'text' && format.transform !== undefined
-        ? `is written into the XML as the data gives it, and its column prints it in ${format.transform} case: print it without a transform`
-        : undefined,
-    netAmount: (format: Format | undefined) => placesBreak(format, 'its column') ?? currencyBreak(format, invoice.currency, 'its column'),
-    netPrice: (format: Format | undefined) => currencyBreak(format, invoice.currency, 'its column'),
+    name: (what: Amount, format: Format | undefined) =>
+      format?.kind === 'text' && format.transform !== undefined ? sentence('nameTransformed', { what, transform: { word: format.transform } }) : undefined,
+    netAmount: (what: Amount, format: Format | undefined) =>
+      placesBreak(what, format, 'itsColumn') ?? currencyBreak(what, format, invoice.currency, 'itsColumn'),
+    netPrice: (what: Amount, format: Format | undefined) => currencyBreak(what, format, invoice.currency, 'itsColumn'),
   } as const
-  for (const [key, broken] of Object.entries(columnBreaks) as [keyof typeof columnBreaks, (format: Format | undefined) => string | undefined][]) {
+  for (const [key, broken] of Object.entries(columnBreaks) as [
+    keyof typeof columnBreaks,
+    (what: Amount, format: Format | undefined) => Sentence | undefined,
+  ][]) {
     const index = table.columns.findIndex(({ id }) => id === invoice.lines[key])
     const column = table.columns[index]
-    const said = column === undefined ? undefined : broken(formatOf(column.value))
+    const said = column === undefined ? undefined : broken({ term: E_INVOICE_LINE_COLUMNS[key].what }, formatOf(column.value))
     if (column !== undefined && said !== undefined) {
       found.push(
-        diagnostic('e-invoice-format-differs', `${E_INVOICE_LINE_COLUMNS[key].what} ${said}`, {
+        diagnostic('e-invoice-format-differs', said, {
           path: `${located.path}/columns/${index}/value/format`,
           componentId: table.id,
           columnId: column.id,

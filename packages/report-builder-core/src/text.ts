@@ -6,9 +6,9 @@
  * one is drift nobody would find, because nothing compares them; one
  * catalogue makes the comparison unnecessary, as formancy's builder does
  * (formancy.ai 0114). These are the editor talking to the person editing --
- * not the report's own text, which prints as written, and not
- * report-spec's or report-core's sentences, which those packages word in
- * English and which a later step translates by their codes.
+ * not the report's own text, which prints as written, not report-core's
+ * sentences, which `problem-words.ts` writes in each language (0115), and
+ * not report-spec's, which that package words in English.
  *
  * Placeholders are `{name}`, filled once from the values given; one with no
  * value stays visible, so "Deleted {name}." shows a missing name where

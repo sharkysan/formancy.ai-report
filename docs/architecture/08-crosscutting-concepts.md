@@ -552,8 +552,10 @@ Several sets of words, and they are kept apart:
   language before. The Studio opens in the browser's, says it in
   `<html lang>`, and keeps its own words in three catalogues under
   `apps/studio/src/text/` ([0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
-  The validator's and the diagnostics' sentences are English: they are
-  keyed by stable codes, and their translation is a later step. Why an
+  A problem's sentence is report-core's, carried by its diagnostic as data
+  beside its English, and written in the editor's language from a table of
+  the builder core's that holds every one ([0115](../decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).
+  The validator's are English, keyed by stable codes. Why an
   added image was refused is the builders' own sentence for each code,
   report-spec's and 0030's, in the three languages, and the host's
   refusal is shown in the host's words ([0033](../decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)).
