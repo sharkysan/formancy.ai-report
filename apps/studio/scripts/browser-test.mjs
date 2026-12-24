@@ -116,7 +116,8 @@
 //     (gate-signing-place.mjs, 0094); each undone, and nothing sent;
 //   - in each builder, a line of the order confirmation typed as one
 //     sentence, values reached, put in, cut and pasted by real keys, and
-//     each Download held to the document (gate-sentence.mjs, 0118); and
+//     each Download held to the document (gate-sentence.mjs, 0118); one
+//     written on the paper, its lines the PDF's (gate-on-paper.mjs, 0123);
 //     what the flat handover's sample customers read of a line, the page
 //     of the one who lacks a value printed so (gate-samples.mjs, 0119);
 //   - in each builder, a model's turn carried by hand on the invoice:

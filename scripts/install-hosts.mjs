@@ -235,7 +235,7 @@ export const HOSTS = {
       file: 'tsconfig.react.json',
       content: {
         compilerOptions: { ...STRICT, ...BROWSER, target: 'ES2023', module: 'NodeNext', moduleResolution: 'nodenext', jsx: 'react-jsx', noEmit: true },
-        include: ['react.tsx'],
+        include: ['react.tsx', 'sentence.tsx'],
       },
     },
     steps: [

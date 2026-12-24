@@ -8,12 +8,14 @@
  * stands in, which characters are values, and what is drawn lowered.
  */
 import { scenarioReport } from '@formancy/report-builder-core'
-import type { EditorAction } from '@formancy/report-builder-core'
+import type { EditorAction, LaidPiece, SentenceSetting } from '@formancy/report-builder-core'
 import { setTitle } from '@formancy/report-core'
 import { componentAt } from '@formancy/report-spec'
-import type { ReportDefinition, TextComponent } from '@formancy/report-spec'
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import type { Inline, ReportDefinition, TextComponent } from '@formancy/report-spec'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
+import { Sentence } from './sentence.js'
+import type { SentenceProps } from './sentence.js'
 import { mount, selectInSentence, valueOf } from './test-support.js'
 
 afterEach(cleanup)
@@ -227,5 +229,118 @@ describe('a sentence', () => {
     expect(document.activeElement).toBe(box())
     await leave()
     expect(content(session.document())).toEqual([VISITOR, { kind: 'text', text: 'Dear ' }, CUSTOMER])
+  })
+})
+
+/**
+ * A field of the introduction's words, set in lines of twelve characters
+ * and written nowhere but in `written`: a page a person writes on gives it
+ * the renderer's lines (0123), which the Studio's gate holds to the print.
+ */
+function setInLines(content: TextComponent['content'], printed: (run: Inline) => string | undefined = () => 'Mia Frei') {
+  const report = addressed()
+  const body = report.regions.body.map((component) => (component.id === 'intro' && component.kind === 'text' ? { ...component, content } : component))
+  const { editor } = mount({ ...report, regions: { ...report.regions, body } })
+  act(() => void editor.dispatch({ type: 'select', id: 'intro' }))
+  const field = editor.state().properties.fields.find(({ key }) => key === '/content')
+  cleanup()
+  const written: string[] = []
+  const lay: SentenceSetting['lay'] = (runs) => {
+    const words = runs.flatMap(({ text }, run) => [...text.matchAll(/[^ \n]* |[^ \n]+|\n/gu)].map((match) => ({ run, start: match.index, text: match[0] })))
+    const lines: { pieces: LaidPiece[]; ended: boolean }[] = [{ pieces: [], ended: false }]
+    let x = 0
+    for (const { run, start, text } of words) {
+      if (text === '\n') lines.at(-1)!.ended = true
+      if (text === '\n' || (x > 0 && x + text.trimEnd().length > 12)) {
+        lines.push({ pieces: [], ended: false })
+        x = 0
+      }
+      if (text === '\n') continue
+      lines.at(-1)!.pieces.push({ run, start, end: start + text.length, text, x, width: text.length })
+      x += text.length
+    }
+    if (lines.length > 1 && lines.at(-1)!.pieces.length === 0) lines.pop()
+    return lines.map((line) => ({ ...line, x: 3, height: 20 }))
+  }
+  render(
+    <>
+      <Sentence
+        field={field as SentenceProps['field']}
+        id="words"
+        validity={{ 'aria-label': 'Text' }}
+        setting={{ printed, lay }}
+        commit={(value) => written.push(value)}
+      />
+      <button type="button">Elsewhere</button>
+    </>,
+  )
+  act(() => box().focus())
+  return { written, leave: () => act(() => screen.getByRole('button', { name: 'Elsewhere' }).focus()) }
+}
+const linesOf = (): string[] => [...box().children].map((line) => line.textContent ?? '')
+/** How many characters of the sentence stand before the caret: a value is one, and none where it goes on from the line before. */
+function caret(): number {
+  const { focusNode, focusOffset } = document.getSelection()!
+  const before = document.createRange()
+  before.selectNodeContents(box())
+  before.setEnd(focusNode!, focusOffset)
+  const words = before.cloneContents()
+  for (const chip of words.querySelectorAll('[data-report-part="sentence-value"]')) chip.replaceWith(chip.hasAttribute('data-letter') ? '.' : '')
+  return words.textContent.length
+}
+
+describe('a sentence set in the lines it prints in', () => {
+  // What a person reads there is the print: a name on two lines, though it
+  // is one value; and what they write is the sentence, whose value it is.
+  test('shows what each value prints, over two lines where it does, and is the same sentence', () => {
+    const { written, leave } = setInLines([{ kind: 'text', text: 'We thank ' }, CUSTOMER, { kind: 'text', text: ' again' }])
+    expect(linesOf()).toEqual(['We thank Mia ', 'Frei again'])
+    expect(box().querySelectorAll('[data-letter]')).toHaveLength(1)
+    const last = box().lastElementChild!.lastElementChild!.firstChild as Text
+    document.getSelection()?.collapse(last, 5)
+    expect(caret()).toBe(16)
+    // Read back from the page, the second half of the name is no word of the text.
+    last.data = 'again!'
+    document.getSelection()?.collapse(last, 6)
+    fireEvent.input(box())
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    leave()
+    expect(written).toEqual([expect.stringMatching(/^We thank [\uE000-\uF8FF] again!\n$/u)])
+  })
+
+  test('breaks anew as it is typed, the caret with what was typed', () => {
+    setInLines([{ kind: 'text', text: 'One two three' }])
+    expect(linesOf()).toEqual(['One two ', 'three'])
+    box().firstElementChild!.firstElementChild!.textContent = 'One whole '
+    const typed = box().firstElementChild!.firstElementChild!.firstChild!
+    document.getSelection()?.collapse(typed, 10)
+    fireEvent.input(box())
+    expect(linesOf()).toEqual(['One whole ', 'two three'])
+    expect(caret()).toBe(10)
+    expect(box().children[1]!.contains(document.getSelection()!.anchorNode)).toBe(true)
+  })
+
+  // One place in the text is two on the page there: the arrow took two
+  // presses, and Backspace took the line's end, which was drawn again.
+  test('goes past the end of a line in one press, and takes the space there with Backspace', () => {
+    setInLines([{ kind: 'text', text: 'One two threes' }])
+    selectText(box(), 7, 7)
+    expect(fireEvent.keyDown(box(), { key: 'ArrowRight' })).toBe(false)
+    expect(caret()).toBe(8)
+    expect(fireEvent.keyDown(box(), { key: 'ArrowLeft' })).toBe(false)
+    expect(caret()).toBe(7)
+    selectText(box(), 8, 8)
+    expect(fireEvent.keyDown(box(), { key: 'Backspace' })).toBe(false)
+    expect(linesOf()).toEqual(['One ', 'twothrees'])
+  })
+
+  test('gives a line to type on after a break at the end', () => {
+    setInLines([{ kind: 'text', text: 'One' }])
+    selectText(box(), 3, 3)
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect(linesOf()).toEqual(['One\n', ''])
+    // A browser gives a line with nothing on it no height, and no caret, without a break.
+    expect(box().lastElementChild!.firstElementChild?.tagName).toBe('BR')
+    expect(box().lastElementChild!.contains(document.getSelection()!.anchorNode)).toBe(true)
   })
 })

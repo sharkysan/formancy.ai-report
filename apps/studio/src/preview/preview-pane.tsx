@@ -50,6 +50,8 @@ import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
 import { usePreview } from './use-preview.js'
 import type { Shown } from './use-preview.js'
+import type { PaperWriter } from './use-paper-writing.js'
+import { printsFor, sentenceIn } from './writable.js'
 
 /** The render shown, by its mode and whether it is of a change held for review: what the lists of what printing found are named for. */
 const renderOf = (shown: Pick<Shown, 'mode' | 'changed'>) => (shown.changed ? (`${shown.mode}Changed` as const) : shown.mode)
@@ -127,7 +129,7 @@ export function PreviewPane({
   const [customer, setCustomer] = useState(0)
   const { starter } = opened
   const printing = useMemo(() => forCustomer(starter, starter.customers?.[customer]), [starter, customer])
-  const { outline, change, selection } = useEditorState(opened.editor)
+  const { outline, change, selection, properties, languages } = useEditorState(opened.editor)
   const review = change?.review ?? null
   const after = review?.after ?? null
   // A change offered again, once no row was accepted, shows first, whatever the person chose before it went.
@@ -165,6 +167,34 @@ export function PreviewPane({
     const target = targetOf(outline, subject.component, subject.column)
     if (target !== null)
       opened.editor.dispatch(target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column })
+  }
+
+  /** What the paper is lent for the words of the text selected to be written on it (0123). */
+  const component = selection !== null && 'id' in selection && selection.column === undefined ? selection.id : null
+  const field = sentenceIn(properties.fields)
+  const writer: PaperWriter = {
+    component,
+    name: properties.heading,
+    field,
+    why:
+      component === null
+        ? selection === null
+          ? 'nothing'
+          : 'noText'
+        : printed?.changed === true
+          ? 'change'
+          : field !== undefined
+            ? undefined
+            : opened.session.document().locale === languages.edited
+              ? 'noText'
+              : 'language',
+    prints: (id) =>
+      printsFor(
+        id,
+        { report: opened.session.document(), starter: printing, images, locale: languages.edited },
+        printed?.outcome.kind === 'printed' ? printed.outcome.words.get(id) : undefined,
+      ),
+    commit: (value) => opened.editor.dispatch({ type: 'setProperty', key: '/content', value }).ok,
   }
 
   // In the middle, the builder's region is the Preview's: one of the same name inside it would be said twice.
@@ -230,8 +260,11 @@ export function PreviewPane({
         <PdfView
           pdf={printed.outcome.pdf}
           boxes={printed.outcome.boxes}
+          texts={printed.outcome.texts}
+          faces={printed.outcome.faces}
           selected={selection}
           pick={pick}
+          writer={writer}
           xml={printed.outcome.xml}
           word={printed.outcome.word}
           bill={printed.outcome.bill}

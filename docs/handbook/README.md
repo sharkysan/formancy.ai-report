@@ -12,9 +12,10 @@ Whoever builds Report into an application starts at
 
 ## Deutsch
 
-1. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
-2. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
-3. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
+1. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
+2. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
+3. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
+4. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

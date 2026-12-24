@@ -361,6 +361,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-paper",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/auf-der-seite-schreiben.md",
+    "title": "Der Text auf der Seite",
+    "caption": "Der Text zur Gültigkeit, offen auf der Seite: Er steht, wo er gedruckt wird, und das Datum aus den Daten ist hell unterlegt.",
+    "alt": "Eine Offerte auf weissem Papier, unten der Text zur Gültigkeit in einem violetten Rahmen, über zwei Zeilen geschrieben, das Datum darin hell unterlegt.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

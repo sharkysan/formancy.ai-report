@@ -303,8 +303,19 @@ renderer embeds, a host's as `withoutLayoutTables` gives them; and
 `texts.ts`, which `renderPdfWithBoxes` reads beside the boxes, says where each
 paragraph stands on each page, the width a line of it may take and how each
 run prints, and hands over the faces, held to the PDF by `texts.test.ts`
-([0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md));
-nothing in either builder reads either yet
+([0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md)).
+The Studio's Preview writes a text on its paper by the three, a double
+click, Enter on the paper or the viewer's tool opening the properties' own
+sentence over the print: report-builder-core's `sentence-lines.ts` turns the
+lines a host lays a sentence out in back into its pieces, and says where a
+key goes at a line's end; report-builder-react's `Sentence`, exported, is
+set in them where it is given a `setting`, which neither builder gives it;
+and the Studio's `preview/writable.ts`, `use-paper-writing.tsx` and
+`paper-writing.tsx` say which text is written there, open it and cover the
+old words until the page has the new, held to the PDF by the browser gate's
+`gate-on-paper.mjs`
+([0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md);
+the lines
 ([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 A run of a paragraph may be set below or above the line, in any character
 its face draws: report-spec's `BASELINE_SHIFTS` on a run of literal text,
@@ -1502,7 +1513,9 @@ as Formancy Data's apps are, not a new one
   paper, and no rule of the room's reaches it but the workbench's `.wb *`,
   which turns transitions off under reduced motion, and the selection's
   mark, `.paper-mark`, which lies over PDF.js's drawing, takes no click and
-  is in no PDF (0102). Where the window has no
+  is in no PDF (0102), and a text's words being written on it,
+  `.paper-writing`, set as they print, over the drawing and in no PDF either
+  ([0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md)). Where the window has no
   room for it beside the builder, it stands in the design view's place
   ([0029](docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md)).
 - **Keyboard first, accessible name only.** Every drag has a keyboard path

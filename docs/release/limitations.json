@@ -4719,7 +4719,7 @@
       "none": "Reversed: CodeRabbit is taken out of this repository, and its settings and their guard are removed. It only ever met a contributor's pull request; nothing in a published package, a release or the Studio changed with it."
     },
     "0102": {
-      "reviewed": "sha256:7fae3eb6e1bd05d66d67c7235c51ac0b9cb90c53dcc98983ba68ca27c0696385",
+      "reviewed": "sha256:4bbafa5a7dbcab461deda56b7cf2c904910947247d949b6b1c2c9b3077750aa5",
       "limitations": [
         {
           "area": "rendering",
@@ -4926,7 +4926,7 @@
       ]
     },
     "0118": {
-      "reviewed": "sha256:667b159fb07a2493750ba5b6bb63ab46d7b3b5af4f75d3c03b81d5549a059d68",
+      "reviewed": "sha256:8a7724276ddc80652acf27bca9cd3e30d3ce6a2c8c4572bfceb753c4f769677e",
       "limitations": [
         {
           "area": "builders",
@@ -4985,7 +4985,7 @@
       ]
     },
     "0121": {
-      "reviewed": "sha256:d96554a62321c89c0ef6be228dde29dfad2881a4add7ce915b7e826a2a9e8738",
+      "reviewed": "sha256:264e40e9a3fc204d714c9fce950bf275b75cb642c19b8fc992a376c68a45f020",
       "limitations": [
         {
           "area": "rendering",
@@ -5000,7 +5000,7 @@
       ]
     },
     "0122": {
-      "reviewed": "sha256:ea7dbcfb22ad2bab731d7bdd54934b803ec62ca863ea2e43d5d194319b17283a",
+      "reviewed": "sha256:dee51cc33cd11157083b3bc6c28cb63c3c4c7bab362376aa387dae2a6b96ae00",
       "limitations": [
         {
           "area": "rendering",
@@ -5011,6 +5011,26 @@
           "area": "rendering",
           "says": "The faces `renderPdfWithBoxes` hands over are whole font files, a customer's own among them, in the page that asked: whether that page's visitors may have them is the font's licence to say, and nothing here reads it.",
           "heldBy": "packages/report-render-pdf/src/texts.test.ts"
+        }
+      ]
+    },
+    "0123": {
+      "reviewed": "sha256:44a4cbee00ca73da9de8111ba7a2e2f289fac624ef085c3fc8420cced29671bc",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "On the Studio's Preview only a text of the report's own language is written, one that stands whole on a page and that the customer shown reads in its own words; a table, a caption, a text over a page break and a translation are written in the properties.",
+          "heldBy": "apps/studio/src/preview/writable.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A text that takes another line while it is written on the page lies over what stands below it until the page is drawn again, about a second after it is left.",
+          "heldBy": "apps/studio/src/preview/on-paper.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "Only report-builder-react's sentence can be set in the lines a page prints: an Angular application of your own that lets people write on its page has no such part.",
+          "heldBy": "packages/report-builder-react/src/sentence.test.tsx"
         }
       ]
     }

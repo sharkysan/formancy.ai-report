@@ -15,7 +15,10 @@
  * back what the report holds.
  *
  * The Angular builder's `sentence.ts` is the same half of the same
- * behaviour, and `BUILDER_SCENARIOS` holds both.
+ * behaviour, and `BUILDER_SCENARIOS` holds both. What it has besides is a
+ * `setting` (0123): given one, the words stand in the lines and at the
+ * places they print, a value as what it prints, for a page a person writes
+ * on. No builder gives one: a host does, over the paper it draws.
  */
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { AriaAttributes, ClipboardEvent, FocusEvent, FormEvent, KeyboardEvent, ReactElement } from 'react'
@@ -24,34 +27,93 @@ import {
   heldIn,
   madeAgain,
   menuStep,
+  pastBreak,
   pastValue,
   pastedSentence,
   putInto,
   selectedIn,
   sentenceDraft,
+  sentenceLines,
   sentencePieces,
   takenBack,
   typedInto,
 } from '@formancy/report-builder-core'
-import type { FieldSelection, PropertyField, SentenceCopy, SentenceDraft, SentenceParts, SentencePiece, SentenceRange } from '@formancy/report-builder-core'
+import type {
+  FieldSelection,
+  PropertyField,
+  SentenceCopy,
+  SentenceDraft,
+  SentenceParts,
+  SentencePiece,
+  SentenceRange,
+  SentenceSetting,
+  SetLine,
+  SetPiece,
+} from '@formancy/report-builder-core'
 
 const SET = { subscript: 'sub', superscript: 'sup' } as const
 
-function nodeOf(piece: SentencePiece): Node {
-  let node: Node
-  if ('text' in piece) node = document.createTextNode(piece.text)
-  else {
-    const chip = document.createElement('span')
-    chip.setAttribute('contenteditable', 'false')
-    chip.setAttribute('data-report-part', 'sentence-value')
-    chip.setAttribute('data-letter', piece.letter)
-    chip.textContent = piece.label
-    node = chip
-  }
-  if (piece.baseline === undefined) return node
-  const set = document.createElement(SET[piece.baseline])
+/** `node` as it stands against the line. */
+function against(node: Node, baseline: SentencePiece['baseline']): Node {
+  if (baseline === undefined) return node
+  const set = document.createElement(SET[baseline])
   set.append(node)
   return set
+}
+
+function element(part: string, text = ''): HTMLElement {
+  const made = document.createElement('span')
+  made.setAttribute('data-report-part', part)
+  made.textContent = text
+  return made
+}
+
+/** A value drawn as `text`, whole to the browser: the letter it is, or none where it only goes on from a line before. */
+function chipOf(letter: string | undefined, text: string): HTMLElement {
+  const chip = element('sentence-value', text)
+  chip.setAttribute('contenteditable', 'false')
+  if (letter !== undefined) chip.setAttribute('data-letter', letter)
+  return chip
+}
+
+const nodeOf = (piece: SentencePiece): Node =>
+  against('text' in piece ? document.createTextNode(piece.text) : chipOf(piece.letter, piece.label), piece.baseline)
+
+/** A piece as wide as it prints: `spaced` gives it what the browser's own width of it lacks. */
+function placedOf(piece: SetPiece): Node {
+  if ('break' in piece) return document.createTextNode('\n')
+  const word = 'letter' in piece ? chipOf(piece.goesOn ? undefined : piece.letter, piece.text) : element('sentence-word', piece.text)
+  word.dataset['width'] = String(piece.width)
+  return against(word, piece.baseline)
+}
+
+function lineOf({ x, height, pieces }: SetLine): HTMLElement {
+  const line = element('sentence-line')
+  line.style.display = 'block'
+  line.style.height = `${height}px`
+  // No padding, of which WebKit drops what is less than a pixel.
+  line.style.marginLeft = `${x}px`
+  line.append(...pieces.map(placedOf))
+  // A browser gives a line with nothing on it no room unless a break follows.
+  if (pieces.length === 0) line.append(document.createElement('br'))
+  return line
+}
+
+/** What was last drawn in lines in each sentence, and how it stood then: what is there still is not drawn again. */
+const setAs = new WeakMap<HTMLElement, { readonly lines: string; readonly html: string }>()
+
+/** `lines` drawn in `box`, each word where it prints, unless they stand there so: whether anything was. */
+function drawLines(box: HTMLElement, lines: readonly SetLine[]): boolean {
+  const next = JSON.stringify(lines)
+  const last = setAs.get(box)
+  if (last?.lines === next && last.html === box.innerHTML) return false
+  box.replaceChildren(...lines.map(lineOf))
+  // The browser kerns across a space and rounds a width as the print does not: each word is given what it lacks, so that the next starts where it prints.
+  const words = [...box.querySelectorAll<HTMLElement>('[data-width]')]
+  const lacks = words.map((word) => Number(word.dataset['width']) - word.getBoundingClientRect().width)
+  for (const [index, word] of words.entries()) word.style.marginRight = `${lacks[index]}px`
+  setAs.set(box, { lines: next, html: box.innerHTML })
+  return true
 }
 
 /** `text` drawn in `box`, unless it stands there so: whether anything was. */
@@ -67,13 +129,16 @@ function draw(box: HTMLElement, text: string, parts: SentenceParts): boolean {
 
 const letterOf = (node: Node): string | undefined => (node instanceof HTMLElement ? node.dataset['letter'] : undefined)
 
+/** Whether `node` is a value's chip: one that goes on from the line before is of no letter, and nothing of the text. */
+const isChip = (node: Node): boolean => node instanceof HTMLElement && node.dataset['reportPart'] === 'sentence-value'
+
 /** The string `node` holds, whatever the browser made of it: a chip is its letter, a break or a block a line, but for the last break, which only gives a line room. */
 function textIn(node: Node): string {
   let text = ''
   for (const child of node.childNodes) {
     if (child instanceof Text) text += child.data
     else if (child.nodeName === 'BR') text += child.nextSibling === null ? '' : '\n'
-    else if (letterOf(child) !== undefined) text += String(letterOf(child))
+    else if (isChip(child)) text += letterOf(child) ?? ''
     else text += (/^(?:DIV|P)$/.test(child.nodeName) && text !== '' && !text.endsWith('\n') ? '\n' : '') + textIn(child)
   }
   return text
@@ -82,7 +147,8 @@ function textIn(node: Node): string {
 const indexOf = (node: Node): number => [...(node.parentNode as Node).childNodes].indexOf(node as ChildNode)
 
 /** The chip a selection's end stands in, where a browser put it in one. */
-const chipAt = (node: Node): HTMLElement | null => (node instanceof HTMLElement ? node : node.parentElement)?.closest<HTMLElement>('[data-letter]') ?? null
+const chipAt = (node: Node): HTMLElement | null =>
+  (node instanceof HTMLElement ? node : node.parentElement)?.closest<HTMLElement>('[data-report-part="sentence-value"]') ?? null
 
 /** How far into `box`'s string a selection's end at `offset` in `node` stands, a value one unit. */
 function offsetIn(box: HTMLElement, node: Node, offset: number): number {
@@ -111,23 +177,28 @@ function selectionIn(box: HTMLElement): SentenceRange | null {
 function leaves(node: Node, found: Node[] = []): Node[] {
   for (const child of node.childNodes) {
     if (child instanceof Text || letterOf(child) !== undefined) found.push(child)
-    else leaves(child, found)
+    else if (!isChip(child)) leaves(child, found)
   }
   return found
 }
 
 /** Selects from `start` to `end` in `box`, which has the keyboard; the other way round, from its end. */
 function select(box: HTMLElement, { start, end }: SentenceRange): void {
+  const lastLine = box.lastElementChild
+  // Where the words stand in lines, the end of one is the start of the next in the text, and what is typed there goes to the next.
+  const inLines = lastLine instanceof HTMLElement && lastLine.dataset['reportPart'] === 'sentence-line'
   const at = (offset: number): readonly [Node, number] => {
     let left = offset
-    for (const leaf of leaves(box)) {
+    const all = leaves(box)
+    for (const [index, leaf] of all.entries()) {
       if (leaf instanceof Text) {
-        if (left <= leaf.data.length) return [leaf, left]
+        if (left < leaf.data.length || (left === leaf.data.length && (!inLines || (index === all.length - 1 && !leaf.data.endsWith('\n'))))) return [leaf, left]
         left -= leaf.data.length
       } else if (left === 0) return [leaf.parentNode as Node, indexOf(leaf)]
       else left -= 1
     }
-    return [box, box.childNodes.length - (box.lastChild?.nodeName === 'BR' ? 1 : 0)]
+    const end = inLines ? lastLine : box
+    return [end, end.childNodes.length - (end.lastChild?.nodeName === 'BR' ? 1 : 0)]
   }
   document.getSelection()?.setBaseAndExtent(...at(start), ...at(end))
 }
@@ -151,10 +222,12 @@ export interface SentenceProps {
   readonly validity: Pick<AriaAttributes, 'aria-label' | 'aria-invalid' | 'aria-describedby'>
   /** The menu's name, where it is not the field's own: on the page (0108). */
   readonly insert?: string
+  /** The lines and the places its words print at, where it is drawn over the print (0123). */
+  readonly setting?: SentenceSetting
   readonly commit: (value: string) => void
 }
 
-export function Sentence({ field, id, validity, insert, commit }: SentenceProps): ReactElement {
+export function Sentence({ field, id, validity, insert, setting, commit }: SentenceProps): ReactElement {
   const { sentence: parts } = field
   const held = String(field.value)
   const menu = useId()
@@ -165,13 +238,21 @@ export function Sentence({ field, id, validity, insert, commit }: SentenceProps)
   const was = useRef(held)
   /** Whether an input method composes, whose text is the browser's until it is done. */
   const composing = useRef(false)
+  /** The lines it stands in, where it is set in any. */
+  const set = useRef<readonly SetLine[]>([])
   const [open, setOpen] = useState(false)
 
+  /** Draws `text`, in the lines it prints in where it is set in them: whether anything was drawn. */
+  function drawn(element: HTMLElement, text: string): boolean {
+    if (setting === undefined) return draw(element, text, parts)
+    set.current = sentenceLines(text, parts, setting)
+    return drawLines(element, set.current)
+  }
   /** Draws what is typed, the caret where it belongs while the keyboard is here. */
   function show(next: SentenceDraft): void {
     typed.current = next
     const element = box.current
-    if (element !== null && !composing.current && draw(element, next.text, parts) && element === document.activeElement) select(element, next)
+    if (element !== null && !composing.current && drawn(element, next.text) && element === document.activeElement) select(element, next)
   }
   /** What is typed, with what is selected in it now. */
   function now(): SentenceDraft {
@@ -214,11 +295,11 @@ export function Sentence({ field, id, validity, insert, commit }: SentenceProps)
     const text = textIn(event.currentTarget)
     show(typedInto(typed.current, text, selectionIn(event.currentTarget)?.end ?? text.length))
   }
-  /** An arrow, Backspace or Delete beside a value: past it, or with it, in one press. Whether it was. */
-  function besideValue(element: HTMLElement, { key, shiftKey }: KeyboardEvent): boolean {
+  /** An arrow, Backspace or Delete beside a value, or where one line ends and the next begins: past it, or with it, in one press. Whether it was. */
+  function stepped(element: HTMLElement, { key, shiftKey }: KeyboardEvent): boolean {
     const ends = endsIn(element)
     if (ends === null || (ends.anchor !== ends.focus && (!shiftKey || !key.startsWith('Arrow')))) return false
-    const to = pastValue(typed.current.text, ends.focus, key, parts)
+    const to = pastValue(typed.current.text, ends.focus, key, parts) ?? pastBreak(typed.current.text, ends.focus, key, set.current)
     if (to === undefined) return false
     if (key.startsWith('Arrow')) select(element, { start: shiftKey ? ends.anchor : to, end: to })
     else show(putInto(selectedIn(typed.current, { start: Math.min(ends.focus, to), end: Math.max(ends.focus, to) }), ''))
@@ -227,7 +308,7 @@ export function Sentence({ field, id, validity, insert, commit }: SentenceProps)
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
     if (event.nativeEvent.isComposing || event.altKey) return
     const command = event.ctrlKey || event.metaKey
-    if (!command && besideValue(event.currentTarget, event)) return event.preventDefault()
+    if (!command && stepped(event.currentTarget, event)) return event.preventDefault()
     const key = event.key.toLowerCase()
     if (key === 'escape') show(sentenceDraft(held))
     else if (key === 'enter' && !command) {

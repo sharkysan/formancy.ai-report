@@ -20,7 +20,9 @@
  * renderer's `boxAt` chooses, a few pixels of play around a thin rule
  * inside what the point is on, never around the line beside it. A
  * click that ends a selection of text selects nothing; the keyboard's way
- * to a component is the builder's outline, as ever.
+ * to a component is the builder's outline, as ever. A double click opens a
+ * text's words where they print (0123, `use-paper-writing.tsx`), as Enter on
+ * the paper and the viewer's tool do of the text selected.
  *
  * It opens at fit width, at the top of the first page; a document that
  * carries a QR-bill opens with its slip in view, at the foot of its last
@@ -32,11 +34,13 @@ import type { CSSProperties, MouseEvent, ReactElement } from 'react'
 import { editorText, formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formancy/report-builder-core'
 import type { Selection } from '@formancy/report-builder-core'
 import { boxAt } from '@formancy/report-render-pdf/browser'
-import type { BoxSubject, DrawnBox } from '@formancy/report-render-pdf/browser'
+import type { BoxSubject, DrawnBox, DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
 import type { LoadedPdf, PdfLoading } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
 import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
+import { usePaperWriting } from './use-paper-writing.js'
+import type { PaperWriter } from './use-paper-writing.js'
 import { billScroll, billZoom, fitZoom, slipHeight } from './view.js'
 
 interface Size {
@@ -51,6 +55,9 @@ interface Loaded {
   readonly from: Uint8Array
   /** Where each component landed on `from`, as the render that drew it says: what a click selects by, and the selection is outlined by. */
   readonly boxes: readonly DrawnBox[]
+  /** Where each paragraph stands on `from`, and the faces it prints in: what its words are written over it by (0123). */
+  readonly texts: readonly DrawnText[]
+  readonly faces: ReadonlyMap<string, DrawnFace>
   /** The e-invoice's XML the render of `from` wrote, if it wrote one: what Download XML gives. */
   readonly xml: string | undefined
   /** The Word file the render of `from` wrote, or why it wrote none: what Download Word gives, or the note in its place says. */
@@ -69,6 +76,8 @@ export const PAPER_NAME = STUDIO_TEXT.en['pdf.paper']
 
 /** No boxes: one array, so that a viewer given none does not open its PDF again at every render. */
 const NO_BOXES: readonly DrawnBox[] = []
+const NO_TEXTS: readonly DrawnText[] = []
+const NO_FACES: ReadonlyMap<string, DrawnFace> = new Map()
 
 /** The CSS pixels of play a click has around a box: a rule a point thick, at fit width on a phone, is under half a pixel high. */
 const PICK_SLOP = 4
@@ -95,13 +104,26 @@ function noWordFile(word: WordFile, t: StudioText): string | undefined {
 }
 
 /** A button that keeps focus when it has nothing to do, and says so, as the builder's tools do. */
-function Tool({ label, onPress, unavailable, pressed }: { label: string; onPress: () => void; unavailable?: boolean; pressed?: boolean }): ReactElement {
+function Tool({
+  label,
+  onPress,
+  unavailable,
+  pressed,
+  describedBy,
+}: {
+  label: string
+  onPress: () => void
+  unavailable?: boolean
+  pressed?: boolean
+  describedBy?: string | undefined
+}): ReactElement {
   return (
     <button
       type="button"
       className="tool"
       aria-disabled={unavailable === true ? true : undefined}
       aria-pressed={pressed}
+      aria-describedby={describedBy}
       onClick={() => (unavailable === true ? undefined : onPress())}
     >
       {label}
@@ -116,6 +138,8 @@ function Page({
   drawn,
   marks,
   point,
+  write,
+  over,
 }: {
   loaded: Loaded
   number: number
@@ -125,6 +149,10 @@ function Page({
   marks: readonly DrawnBox[]
   /** Told of a click on the page, at its point in points from the page's top-left corner. */
   point: (page: number, x: number, y: number) => void
+  /** Told of a double click, at the same point. */
+  write: (page: number, x: number, y: number) => void
+  /** What lies over the page: a text's words, being written. */
+  over: ReactElement | null
 }): ReactElement {
   const { locale } = useStudioText()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -154,14 +182,25 @@ function Page({
     '--scale-round-y': '1px',
   } as CSSProperties
   // A click that ends a selection of the page's text is that selection's, not a pick.
+  const at = (event: MouseEvent<HTMLElement>): readonly [number, number] => {
+    const corner = event.currentTarget.getBoundingClientRect()
+    return [(event.clientX - corner.left) / scale, (event.clientY - corner.top) / scale]
+  }
   const click = (event: MouseEvent<HTMLElement>): void => {
     if (document.getSelection()?.isCollapsed === false) return
-    const corner = event.currentTarget.getBoundingClientRect()
-    point(number, (event.clientX - corner.left) / scale, (event.clientY - corner.top) / scale)
+    point(number, ...at(event))
   }
   return (
     // A pointer's way to select what printed; the keyboard's is the builder's outline (0102).
-    <div className="paper-page" role="group" aria-label={pageOf(locale, number, loaded.sizes.length)} data-page={number} style={style} onClick={click}>
+    <div
+      className="paper-page"
+      role="group"
+      aria-label={pageOf(locale, number, loaded.sizes.length)}
+      data-page={number}
+      style={style}
+      onClick={click}
+      onDoubleClick={(event) => write(number, ...at(event))}
+    >
       <canvas ref={canvas} aria-hidden="true" />
       {marks.map(({ box }, index) => (
         <div
@@ -177,6 +216,7 @@ function Page({
         />
       ))}
       <div ref={text} className="paper-text" />
+      {over}
     </div>
   )
 }
@@ -196,7 +236,10 @@ function useObjectUrl(content: BlobPart | undefined, type: string): string | und
  * `bill` says the document carries a QR-bill, which the paper opens at.
  * `boxes` are where each component landed on `pdf`, from the render
  * that drew it: `selected`, the builder's selection, is outlined where it
- * landed, and `pick` is told of what a click on a page selects.
+ * landed, and `pick` is told of what a click on a page selects; `texts` and
+ * `faces` are where its paragraphs stand and what they print in, and
+ * `writer` what the builder lends for the selected one's words to be
+ * written there (0123).
  * `onLoaded` is told of each PDF, by its bytes, once PDF.js has opened it
  * and it is the one the pages and every download hold, so that what the
  * host says of the paper is said of that PDF and not of a newer one still
@@ -210,14 +253,20 @@ export function PdfView({
   stale,
   bill = false,
   boxes = NO_BOXES,
+  texts = NO_TEXTS,
+  faces = NO_FACES,
   selected = null,
   pick,
+  writer,
   onLoaded,
 }: {
   pdf: Uint8Array
   boxes?: readonly DrawnBox[]
+  texts?: readonly DrawnText[]
+  faces?: ReadonlyMap<string, DrawnFace>
   selected?: Selection | null
   pick?: (subject: BoxSubject) => void
+  writer?: PaperWriter
   xml?: string | undefined
   word: WordFile
   name: string
@@ -236,6 +285,7 @@ export function PdfView({
   const builder = editorText(locale)
   const paper = useRef<HTMLDivElement>(null)
   const note = useId()
+  const cannot = useId()
   /** Whether the paper still opens as 0090 has it: until its first PDF is on it, or the person chooses a zoom before. */
   const opening = useRef(true)
   /** Set as the first PDF of a document with a QR-bill arrives: the paper opens at the slip once that PDF is laid out, and never again. */
@@ -244,6 +294,10 @@ export function PdfView({
     opening.current = false
     setZoom(next)
   }
+  const enlarge = useCallback((to: number): void => {
+    opening.current = false
+    setZoom(to)
+  }, [])
   /**
    * The PDF.js document on the paper, let go of only once a newer one is
    * there in its place, or the paper goes. Until then the paper redraws it
@@ -283,7 +337,7 @@ export function PdfView({
         onPaper.current = loading ?? null
         toBill.current = opening.current && bill
         opening.current = false
-        setLoaded({ pdf: document, sizes, from: pdf, boxes, xml, word })
+        setLoaded({ pdf: document, sizes, from: pdf, boxes, texts, faces, xml, word })
         setFailed(null)
         setCurrent((page) => Math.min(page, sizes.length))
         told.current?.(pdf)
@@ -298,7 +352,7 @@ export function PdfView({
       // One still loading is let go of; the one on the paper stays there until another replaces it.
       if (loading !== onPaper.current) loading?.destroy()
     }
-  }, [pdf, boxes, xml, word, bill])
+  }, [pdf, boxes, texts, faces, xml, word, bill])
 
   // The paper's width, for Fit width: measured once laid out, and again
   // whenever the pane changes size.
@@ -399,13 +453,27 @@ export function PdfView({
 
   // The boxes of the PDF on the paper, not of a newer one PDF.js is still opening.
   const marked = loaded === null || selected === null ? [] : loaded.boxes.filter(({ subject }) => isSelected(subject, selected))
+  const at = useCallback(
+    (page: number, x: number, y: number): BoxSubject | undefined =>
+      loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))?.subject,
+    [loaded, shown],
+  )
   const point = useCallback(
     (page: number, x: number, y: number): void => {
-      const found = loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))
-      if (found !== undefined) pick?.(found.subject)
+      const subject = at(page, x, y)
+      if (subject !== undefined) pick?.(subject)
     },
-    [loaded, shown, pick],
+    [at, pick],
   )
+  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge })
+  // The first click of the two selected it, unless it ended a selection of the page's text, as the second always does.
+  const write = (page: number, x: number, y: number): void => {
+    const subject = at(page, x, y)
+    if (subject === undefined || !('component' in subject) || subject.column !== undefined) return
+    pick?.(subject)
+    writing.ask(subject.component, page, { x, y })
+  }
+  const whyNot = writing.refused ?? writing.why
 
   function go(page: number): void {
     setCurrent(page)
@@ -426,6 +494,25 @@ export function PdfView({
           <Tool label={builder('action.zoomIn')} unavailable={zoomedIn(shown) === shown} onPress={() => choose(zoomedIn(shown))} />
           <Tool label={t('pdf.fit')} pressed={zoom === 'fit'} onPress={() => choose('fit')} />
         </div>
+        {writer === undefined ? null : (
+          <div className="tool-group">
+            <Tool
+              label={t('write.tool')}
+              unavailable={writing.why !== undefined}
+              describedBy={whyNot === undefined ? undefined : cannot}
+              onPress={() => (writer.component === null ? undefined : writing.ask(writer.component, current))}
+            />
+            <span id={cannot} hidden>
+              {whyNot === undefined ? '' : t(`write.${whyNot}`)}
+            </span>
+            {/* Said where words were asked for that are not written here. */}
+            {writing.refused === null ? null : (
+              <p role="alert" className="write-refused">
+                {t(`write.${writing.refused}`)}
+              </p>
+            )}
+          </div>
+        )}
         {url === undefined ? null : (
           <a className="tool download" href={url} download={`${name}.pdf`}>
             {t('download.pdf')}
@@ -456,7 +543,19 @@ export function PdfView({
       )}
       {/* A region, and a tab stop: the pages scroll inside it, and a
           keyboard scrolls what it can stop on (axe's scrollable-region-focusable). */}
-      <div ref={paper} className="paper" role="region" aria-label={t('pdf.paper')} tabIndex={0} aria-busy={busy}>
+      <div
+        ref={paper}
+        className="paper"
+        role="region"
+        aria-label={t('pdf.paper')}
+        tabIndex={0}
+        aria-busy={busy}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.target !== event.currentTarget || writer?.component == null) return
+          event.preventDefault()
+          writing.ask(writer.component, current)
+        }}
+      >
         {loaded === null
           ? null
           : loaded.sizes.map((_, index) => (
@@ -466,8 +565,11 @@ export function PdfView({
                 number={index + 1}
                 zoom={shown}
                 drawn={pageDrawn}
-                marks={marked.filter(({ page }) => page === index + 1)}
+                // Its words open, the text is ringed by them.
+                marks={marked.filter(({ page }) => page === index + 1 && page !== writing.open?.page)}
                 point={point}
+                write={write}
+                over={writing.over(index + 1)}
               />
             ))}
       </div>

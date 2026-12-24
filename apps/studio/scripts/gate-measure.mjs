@@ -67,11 +67,15 @@ export async function audit(page, target) {
   if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(AXE)
   const subject = target ?? (await page.evaluateHandle(() => document))
   return subject.evaluate(async (context) => {
+    // PDF.js's text layer is asked no contrast: its text is transparent, its colours the document's. And a line of it that ends at
+    // the very edge of what the paper shows throws in axe 4.14.1, which then measures no other text of the page.
+    window.axe.configure({ rules: [{ id: 'color-contrast', selector: ':not(.paper-text *)' }] })
     const results = await window.axe.run(context, { rules: { 'target-size': { enabled: true } } })
     const nodes = (list, id) => list.find((rule) => rule.id === id)?.nodes ?? []
     const why = (node) => node.any?.[0]?.data?.messageKey ?? node.any?.[0]?.message ?? 'no reason given'
     const elementOf = (node) => document.querySelector(String(node.target[0]))
-    const onThePaper = (node) => elementOf(node)?.closest('.paper-page') != null
+    // The words a person writes on the paper (0123) are the page's own, on a ground of their own.
+    const onThePaper = (node) => elementOf(node)?.closest('.paper-page') != null && elementOf(node)?.closest('.paper-writing') == null
     // Scrolled out of its pane, wholly or in part: its box cut by an ancestor that clips what overflows it.
     const clipped = (node) => {
       const element = elementOf(node)

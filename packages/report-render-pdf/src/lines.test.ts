@@ -194,6 +194,13 @@ describe('the lines a paragraph prints in, said without rendering', () => {
     expect(own.resolve('linebreak')).toBe(createRequire(own.resolve('pdfmake')).resolve('linebreak'))
   })
 
+  // A text emptied while it is typed has no run, and so no face: its one
+  // line is one to type on, not an error in the middle of a word.
+  test('a paragraph of nothing is one empty line, in no face', () => {
+    const measure = measureOnCanvas({ font: '', fontKerning: '', textRendering: '', measureText: () => ({ width: 1 }) }, [])
+    expect(paragraphLines([], 100, 'right', measure)).toEqual([{ pieces: [], x: 100, width: 0, ended: false }])
+  })
+
   // Safari on a Mac sets its text by another engine than the WebKit a test
   // here can launch: an answer a hair beside a unit is that unit's, or a
   // full line would break by the noise of one browser.

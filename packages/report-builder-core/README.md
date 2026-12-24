@@ -258,7 +258,12 @@ const editor = createReportEditor(opening.session, {
   own. What is typed there is written back as runs, a letter the run it
   stood for with its format and its baseline. Under it each value has a
   group of its own, named as its field is ("Part 2: Field"), for what it
-  reads. The sentence's group, "Text", and each value's hold two buttons,
+  reads. For a page of a host's own that sets the words where they print,
+  `sentenceLines` gives the sentence in the lines the host lays it out in, a
+  value one letter however many of them it stands on, and `pastBreak` where a
+  key goes at a line's end
+  ([0123](../../docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md)).
+  The sentence's group, "Text", and each value's hold two buttons,
   Subscript and Superscript, each showing its own word and named after its
   group ("Text, subscript"), so that two groups' are never one name. The
   sentence's act on what is selected in it, or on all of it, and take back

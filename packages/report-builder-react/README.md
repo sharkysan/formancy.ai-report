@@ -227,6 +227,18 @@ it, the design view -- or the host's view in its place --
 the properties and the problems sharing the third column, and a bar below
 with the live region.
 
+## A text written on a page of your own
+
+`Sentence` is the field a text's words are typed in, exported for a page that
+lays it over the print. Give it the `/content` field of the editor's state and,
+as `setting`, what each value prints and the lines the words are laid out in,
+which `@formancy/report-render-pdf/lines` says; `commit` is handed what was
+typed when the keyboard leaves it, for `setProperty`. A line is drawn as an
+element with `data-report-part="sentence-line"`, whose look is the page's. The
+Studio's Preview is written on so
+([0123](../../docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md)).
+report-builder-angular has no such part yet.
+
 ## The keyboard
 
 Every pointer action has a keyboard path (formancy.ai 0046), and the
