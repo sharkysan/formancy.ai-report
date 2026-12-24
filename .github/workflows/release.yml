@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
 
@@ -100,7 +100,7 @@ jobs:
       # For the file that names the Node, and nothing else.
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
           registry-url: https://registry.npmjs.org
@@ -166,7 +166,7 @@ jobs:
       # Node alone: the checks below import nothing but Node's own modules,
       # and the workspace is not installed, so nothing reads it in place of
       # what ships.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
 
@@ -201,7 +201,7 @@ jobs:
       # For the file that names the Node, and nothing else.
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
 
@@ -262,7 +262,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
 
@@ -342,7 +342,7 @@ jobs:
         uses: actions/checkout@v7
 
       - id: node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
           registry-url: https://registry.npmjs.org
