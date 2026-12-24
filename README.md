@@ -413,7 +413,7 @@ and every run ends in a release report
 | `@formancy/spec` (transitive) | 0.13.0 |  |
 | `@formancy/spec` | 0.15.0 | `0.15.0` |
 | `@formancy/themes` | 0.15.0 | `0.15.0` |
-| `@noble/hashes`, by `@formancy/report-ai` | 2.4.0 | `2.4.0` |
+| `@noble/hashes`, by `@formancy/report-ai` | 2.5.1 | `2.5.1` |
 | `tslib`, by `@formancy/report-builder-angular` | 2.9.1 | `^2.8.0` |
 | `@pdfme/pdf-lib`, by `@formancy/report-documents` | 6.2.4 | `6.2.4` |
 | `pako`, by `@formancy/report-documents` | 3.0.2 | `3.0.2` |
@@ -429,7 +429,7 @@ and every run ends in a release report
 | `uqr`, by `@formancy/report-runtime` | 0.1.3 | `0.1.3` |
 | `@fastify/rate-limit`, by `@formancy/report-server` | 11.2.1 | `11.2.1` |
 | `fastify`, by `@formancy/report-server` | 5.12.7 | `5.12.7` |
-| `@noble/hashes`, by `@formancy/report-spec` | 2.4.0 | `2.4.0` |
+| `@noble/hashes`, by `@formancy/report-spec` | 2.5.1 | `2.5.1` |
 | `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.2.2, in its suites | `^22.0.0` |
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
