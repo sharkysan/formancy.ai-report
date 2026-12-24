@@ -274,7 +274,11 @@ const NOTHING = (): void => undefined
  * compile. What a container holds is visited by the walk itself.
  */
 const READERS: { readonly [K in ComponentKind]: Reader<K> } = {
-  text: (text, path, into) => into.inlines(text.content, `${path}/content`, 'report', { componentId: text.id }),
+  text: (text, path, into) => {
+    const owner = { componentId: text.id }
+    into.inlines(text.content, `${path}/content`, 'report', owner)
+    if (text.whenMissing?.kind === 'replace') into.inlines(text.whenMissing.content, `${path}/whenMissing/content`, 'report', owner)
+  },
   image: (image, path, into) => {
     if (image.source.kind === 'asset') into.assets.push(image.source.asset)
     else into.field(image.source.field, `${path}/source`, { componentId: image.id })

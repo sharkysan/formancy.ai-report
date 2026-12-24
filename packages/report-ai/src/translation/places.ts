@@ -26,7 +26,15 @@ const NONE: Placer = () => undefined
 /** A run of a paragraph: literal text or an expression run where a word stands. */
 const RUN = /^\/content\/\d+\/(?:text|expression\/cel)$/
 
-const text: Placer = (rest, id) => (RUN.test(rest) ? `a run of text in paragraph '${id}'` : undefined)
+/** What stands before a run's pointer in the text that prints where a value is missing (0113). */
+const WHEN_MISSING = '/whenMissing'
+
+const text: Placer = (rest, id) => {
+  if (RUN.test(rest)) return `a run of text in paragraph '${id}'`
+  if (rest.startsWith(WHEN_MISSING) && RUN.test(rest.slice(WHEN_MISSING.length)))
+    return `a run of the text printed instead of paragraph '${id}' when a value it reads is missing`
+  return undefined
+}
 
 const table: Placer = (rest, id, column) => {
   if (/^\/columns\/\d+\/header$/.test(rest)) return `the header of column '${column ?? ''}' in table '${id}'`

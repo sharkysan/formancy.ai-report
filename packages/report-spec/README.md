@@ -602,6 +602,37 @@ What it does not do:
   anything EN 16931's terms here do not hold.
 - That a Leitweg-ID belongs to a buyer, or that a portal takes the file.
 
+## What prints when a value is missing
+
+A field that may be null prints nothing where it is, and a sentence around it
+prints with a gap: "valid until .". A text component's optional `whenMissing`
+says what happens then
+([0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)).
+
+```ts
+import { MISSING_KINDS } from '@formancy/report-spec'
+
+MISSING_KINDS // ['refuse', 'omit', 'replace', 'blank']
+const valid = {
+  id: 'valid', kind: 'text',
+  content: [
+    { kind: 'text', text: 'This offer is valid until ' },
+    { kind: 'field', field: { dataset: 'header', field: 'until' } },
+    { kind: 'text', text: '.' },
+  ],
+  whenMissing: { kind: 'replace', content: [{ kind: 'text', text: 'This offer is valid on request.' }] },
+} as const
+```
+
+- **`refuse`** refuses a final render until the value is there, **`omit`**
+  leaves the whole text out, **`replace`** prints its `content` instead, at
+  least one run, held to the rules of the text's own, and **`blank`** leaves
+  the value's place empty.
+- **Absent, the gap prints**, as it did before the property, and report-core
+  warns of it.
+- **The other text's words are the report's words**: every language it
+  declares is asked for them.
+
 ## A run below or above the line
 
 A run of a text's paragraph may be set below the line, a formula's digit,

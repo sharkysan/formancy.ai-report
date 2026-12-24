@@ -139,6 +139,11 @@ export function captionFields(caption: readonly Inline[], context: FieldContext)
   return editable(runsFields(caption, '/caption', context, 'field.caption', 'multiline', 'words'))
 }
 
+/** The text that prints where a value of a text is missing (0113): its runs, named by it, where words stand. */
+export function otherTextFields(content: readonly Inline[], context: FieldContext): FieldSpec[] {
+  return editable(runsFields(content, '/whenMissing/content', context, 'field.otherText', 'multiline', 'words'))
+}
+
 /** What each of a run's two buttons is named by, and shows. */
 const SHIFT_WORDS = {
   subscript: { name: 'action.subscriptOf', text: 'action.subscript' },

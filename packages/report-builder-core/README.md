@@ -258,6 +258,13 @@ const editor = createReportEditor(opening.session, {
   content is edited run by run as a text's is, with no buttons, as the
   format refuses a baseline in what a code encodes, and each of its levels
   of error correction says the share of the code it restores.
+  A text that reads a value is asked what prints when it is missing, "When a
+  value is missing" (`missing-fields.ts`,
+  [0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)):
+  not decided, which prints a gap and carries report-core's `gap-in-text`,
+  or one of report-spec's `MISSING_KINDS`, and where another text prints
+  then, that text's runs, a field each. A text that reads none is not
+  asked.
   A table's condition, "Show rows only when", is an expression edited as
   a component's condition is: the detail rows the table prints, orders,
   groups and totals. Every table has the field, an e-invoice's lines'

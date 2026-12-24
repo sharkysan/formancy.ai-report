@@ -9,6 +9,7 @@ import type { Component, ComponentKind, QrErrorCorrection, TableColumn } from '@
 import { chartFields } from './chart-fields.js'
 import { booleanField, choiceField, colorField, countField, expressionField, lengthField, pointsField, styleField, textField, value } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
+import { missingFields } from './missing-fields.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
 import { contentFields, codeTextFields, optionalCodeTextFields, paragraphRuns, refToken, runField } from './run-fields.js'
 import { signingPlaceFields } from './signing-place-fields.js'
@@ -44,6 +45,7 @@ type Fields<C> = (component: C, context: FieldContext) => PanelSpec[]
 const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { kind: K }>> } = {
   text: (component, context) => [
     ...paragraphRuns(component.content, context),
+    ...missingFields(component, context),
     booleanField('/keepWithNext', { id: 'field.keepWithNext' }, component.keepWithNext),
   ],
   image: (component, { report, t }) => {

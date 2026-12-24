@@ -12,6 +12,7 @@ import type { Diagnostic } from './codes.js'
 import { contentDiagnostics } from './content.js'
 import { eInvoiceDiagnostics } from './e-invoice.js'
 import { examplePaymentPartDiagnostics } from './example-payment-part.js'
+import { gapDiagnostics } from './gaps.js'
 import { reportParts } from './parts.js'
 import type { ReportParts } from './parts.js'
 import { roundingDiagnostics } from './rounding.js'
@@ -30,9 +31,9 @@ export interface Diagnosis {
  * unread: expressions first, in document order, the aggregates' last, then
  * roundings, then a chart's series' roundings, then a total of every row
  * under a table that selects its rows, then the e-invoice's unprinted
- * totals, then content, then a bill that holds SIX's examples,
- * then unused declarations in the order they are declared. The
- * expressions' are `compileReport`'s, so the editor reports exactly what
+ * totals, then content, then a text that may print a gap, then a bill
+ * that holds SIX's examples, then unused declarations in the order they
+ * are declared. The expressions' are `compileReport`'s, so the editor reports exactly what
  * the runtime refuses.
  */
 export function diagnosis(report: ReportDefinition): Diagnosis {
@@ -45,6 +46,7 @@ export function diagnosis(report: ReportDefinition): Diagnosis {
     ...tableDiagnostics(report),
     ...eInvoiceDiagnostics(report, parts.expressions),
     ...contentDiagnostics(report),
+    ...gapDiagnostics(report),
     ...examplePaymentPartDiagnostics(report),
     ...unusedDiagnostics(report, parts),
   ]

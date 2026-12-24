@@ -21,6 +21,7 @@ import { encodedText, runOf } from './inlines.js'
 import { chartBlock } from './lower-chart.js'
 import { epcQrCodeBlock } from './lower-epc-qr-code.js'
 import { tableBlock } from './lower-table.js'
+import { textBlock } from './lower-text.js'
 import { holds, reportScope } from './render-context.js'
 import type { Render, Scope } from './render-context.js'
 import { styled } from './styles.js'
@@ -48,10 +49,7 @@ type Lowerer<K extends ComponentKind> = (component: Extract<Component, { kind: K
 const optional = <K extends string, V>(key: K, value: V | undefined): { [P in K]?: V } => (value === undefined ? {} : ({ [key]: value } as { [P in K]: V }))
 
 const LOWER: { readonly [K in ComponentKind]: Lowerer<K> } = {
-  text: (text, { render, scope, path, style }) => {
-    const runs = text.content.flatMap((inline, index) => runOf(render, scope, inline, `${path}/content/${index}`, { componentId: text.id }) ?? [])
-    return { kind: 'paragraph', runs, ...optional('style', style), ...(text.keepWithNext === true ? { keepWithNext: true } : {}) }
-  },
+  text: (text, { render, scope, path, style }) => textBlock(render, scope, text, path, style),
   image: (image, { render, path }) => imageBlock(render, image, path),
   qrCode: (code, { render, scope, path }) => {
     const text = encodedText(render, scope, code.content, path, code.id)

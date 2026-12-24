@@ -94,6 +94,7 @@ export const handover: ReportDefinition = {
           { kind: 'text', text: 'Stockwerk: ' },
           { kind: 'field', field: { dataset: 'header', field: 'floor' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'line-3',
@@ -115,6 +116,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Name: ' },
               { kind: 'field', field: { dataset: 'header', field: 'agent' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-5',
@@ -123,6 +125,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Verwaltung: ' },
               { kind: 'field', field: { dataset: 'header', field: 'agency' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -138,6 +141,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Name: ' },
               { kind: 'field', field: { dataset: 'header', field: 'tenantName' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-7',
@@ -146,6 +150,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Neue Adresse: ' },
               { kind: 'field', field: { dataset: 'header', field: 'forwarding' } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -156,6 +161,7 @@ export const handover: ReportDefinition = {
           { kind: 'text', text: 'Schlüssel zurückgegeben: ' },
           { kind: 'field', field: { dataset: 'header', field: 'keys' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'section-3',
@@ -169,6 +175,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Strom (kWh): ' },
               { kind: 'field', field: { dataset: 'header', field: 'electricity' }, format: { kind: 'number', scale: 1, grouping: true } },
             ],
+            whenMissing: { kind: 'blank' },
           },
           {
             id: 'line-10',
@@ -177,6 +184,7 @@ export const handover: ReportDefinition = {
               { kind: 'text', text: 'Wasser (m³): ' },
               { kind: 'field', field: { dataset: 'header', field: 'water' }, format: { kind: 'number', scale: 1, grouping: true } },
             ],
+            whenMissing: { kind: 'blank' },
           },
         ],
       },
@@ -217,6 +225,7 @@ export const handover: ReportDefinition = {
           { kind: 'field', field: { dataset: 'header', field: 'photos' } },
         ],
         keepWithNext: true,
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'photos-1',
@@ -281,6 +290,7 @@ export const handover: ReportDefinition = {
           { kind: 'field', field: { dataset: 'header', field: 'signature_typed' } },
         ],
         keepWithNext: true,
+        whenMissing: { kind: 'blank' },
       },
       {
         id: 'signature-1',
@@ -324,6 +334,7 @@ export const handover: ReportDefinition = {
           { kind: 'text', text: 'Bemerkungen: ' },
           { kind: 'field', field: { dataset: 'header', field: 'remarks' } },
         ],
+        whenMissing: { kind: 'blank' },
       },
     ],
     pageFooter: [{ id: 'page-number', style: 'footer', kind: 'text', content: [{ kind: 'pageNumber' }, { kind: 'text', text: ' / ' }, { kind: 'pageCount' }] }],
@@ -338,6 +349,7 @@ export const handover: ReportDefinition = {
           { kind: 'text', text: ', ' },
           { kind: 'field', field: { dataset: 'header', field: 'floor' } },
         ],
+        whenMissing: { kind: 'replace', content: [{ kind: 'field', field: { dataset: 'header', field: 'address' } }] },
       },
     ],
   },

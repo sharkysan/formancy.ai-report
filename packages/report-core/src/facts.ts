@@ -24,6 +24,7 @@ import {
   FONT_FAMILIES,
   FORMAT_KINDS,
   INLINE_KINDS,
+  MISSING_KINDS,
   MAX_AGGREGATES,
   MAX_ASSETS,
   MAX_CHART_SERIES,
@@ -69,7 +70,16 @@ import {
   REPORT_SPEC_VERSION,
   ROUNDING_MODES,
 } from '@formancy/report-spec'
-import type { ComponentKind, DatasetRole, ReportDefinition, TranslatedExpression, TranslatedWord, Translation } from '@formancy/report-spec'
+import type {
+  ComponentKind,
+  DatasetRole,
+  MissingKind,
+  ReportDefinition,
+  TextComponent,
+  TranslatedExpression,
+  TranslatedWord,
+  Translation,
+} from '@formancy/report-spec'
 import type { CommandName } from './commands/registry.js'
 import { DIAGNOSTIC_SEVERITIES } from './diagnostics/codes.js'
 import { EXPRESSION_TYPES, SCOPE_NAMES } from './expressions/members.js'
@@ -133,6 +143,8 @@ const DETAIL = 'detail' satisfies DatasetRole
 const EPC_QR_CODE = 'epcQrCode' satisfies ComponentKind
 const UPDATE_E_INVOICE = 'updateEInvoice' satisfies CommandName
 const SET_PAYMENT_ACCOUNT = 'setPaymentAccount' satisfies CommandName
+const WHEN_MISSING = 'whenMissing' satisfies keyof TextComponent
+const REPLACE = 'replace' satisfies MissingKind
 const READ = (['params', 'header', 'row', 'totals', 'table', 'group'] as const satisfies readonly ScopeName[]).map((name) => `${name}.<id>`)
 const TRANSLATION = `{ ${'locale' satisfies keyof Translation}, ${'words' satisfies keyof Translation}: [{ ${'word' satisfies keyof TranslatedWord}, ${'text' satisfies keyof TranslatedWord} }], ${'expressions' satisfies keyof Translation}: [{ ${'cel' satisfies keyof TranslatedExpression}, ${'expression' satisfies keyof TranslatedExpression} }] }`
 
@@ -149,6 +161,7 @@ export const NOTES = {
     'Exact values travel as strings with their type, never as JSON numbers: a decimal or integer parameter’s default is "12.50" or "3". In an expression an exact number is dec("12.50"), and a division divide(a, b, places) of two decimals, as divide(row.amount, dec("3"), 2); a double, as 1.5, is refused as inexact, and `/` is refused, as inexact on integers, whose remainder it drops, and as no operation on decimals.',
   datasets: `A report reads at most two datasets, ${HEADER}, a single row, and ${DETAIL}, its rows; every table, chart and aggregate over rows reads the ${DETAIL} dataset, and a report holds at most ${String(MAX_TABLES)} tables over it.`,
   reads: `An expression reads a member by its id, ${READ.join(', ')}, only where its place binds that name, and never a name whole or by a key computed as it renders, as size(params) or row[header.field]; an image field is drawn and never read, and the clock and random draws are refused.`,
+  missing: `A text that reads a value which may be missing prints a gap where it is, unless its ${WHEN_MISSING} says otherwise: ${MISSING_KINDS.map((kind) => (kind === REPLACE ? `{ kind: "${kind}", content: [runs] }` : `{ kind: "${kind}" }`)).join(', ')}.`,
   words: `A word is translated by its exact text in the report’s own language: each of ${TRANSLATIONS} is ${TRANSLATION}, a word keyed by the text the report prints and an expression by its source, never by a key of your own.`,
   qrBill: `A Swiss QR-bill is the report’s ${PAYMENT_PART}, at most one, printed at the foot of its last page, and never a component of a region; an EPC QR code is a component, ${EPC_QR_CODE}.`,
   eInvoice: `An e-invoice is the report’s ${E_INVOICE}, held to EN 16931 term by term: change one with ${UPDATE_E_INVOICE}, and the account it shares with its QR-bill and every EPC QR code with ${SET_PAYMENT_ACCOUNT}, which writes it in all of them.`,

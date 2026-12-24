@@ -114,7 +114,13 @@ them. Every value is held to its field's type before anything reads it:
 
 A field the report does not declare is refused: a report never carries what
 it does not print. Null prints as nothing; a field the data lacks is an
-error in a final render, never an empty cell. A code is the exception: a
+error in a final render, never an empty cell. A text may say otherwise of a
+null, and of a field or a parameter of white space alone (`whenMissing`,
+[0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)):
+it is left out, prints another text, or refuses a final render until the
+value is there (`no-text-value`, at the run, naming the value by its label
+and never the data), where a preview prints the gap and warns. A code is
+stricter: a
 final render refuses a value that is null in a QR code's content or in a
 QR-bill's or an EPC QR code's text (`no-qr-value`) -- but in an EPC QR
 code's optional text that prints nothing else, which is that text left

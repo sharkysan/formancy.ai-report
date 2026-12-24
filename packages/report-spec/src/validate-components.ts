@@ -41,6 +41,8 @@ import type { Ctx } from './validate-context.js'
 import { readExpression, readFieldRef, readInlines, readStyleRef, readStyleRules } from './validate-inline.js'
 import { checkFixedWidths, readTable, TABLE_OPTIONAL, TABLE_REQUIRED } from './validate-table.js'
 import type { Inline } from './values.js'
+import { MISSING_KINDS } from './when-missing.js'
+import type { WhenMissing } from './when-missing.js'
 
 export interface ComponentScope {
   readonly region: RegionName
@@ -170,14 +172,27 @@ function readBorder(c: Ctx, value: unknown, path: string): Border | undefined {
   return thickness === undefined || color === undefined ? undefined : { thickness, color }
 }
 
+/** What a text says prints when a value is missing (0113): another text is read as the text's own runs are, and holds one at least, since `omit` is how a text says nothing prints. */
+function readWhenMissing(c: Ctx, value: unknown, path: string, region: RegionName): WhenMissing | undefined {
+  if (value === undefined) return undefined
+  const o = readObject(c.f, value, path)
+  const kind = o && kindOf(c.f, o, path, MISSING_KINDS)
+  if (o === undefined || kind === undefined) return undefined
+  strictKeys(c.f, o, path, kind === 'replace' ? ['kind', 'content'] : ['kind'])
+  if (kind !== 'replace') return { kind }
+  const content = readInlines(c, o.content, at(path, 'content'), { region, reads: 'report', paragraph: true }, 1)
+  return content && { kind, content }
+}
+
 const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind: K }>> } = {
   text: {
     required: ['content'],
-    optional: ['keepWithNext'],
+    optional: ['whenMissing', 'keepWithNext'],
     read: (c, o, path, scope, base) => {
       const content = readInlines(c, o.content, at(path, 'content'), { region: scope.region, reads: 'report', paragraph: true })
+      const whenMissing = readWhenMissing(c, o.whenMissing, at(path, 'whenMissing'), scope.region)
       const keepWithNext = flag(c.f, o.keepWithNext, at(path, 'keepWithNext'))
-      return base && content && { ...base, kind: 'text', content, ...optional('keepWithNext', keepWithNext) }
+      return base && content && { ...base, kind: 'text', content, ...optional('whenMissing', whenMissing), ...optional('keepWithNext', keepWithNext) }
     },
   },
   image: {

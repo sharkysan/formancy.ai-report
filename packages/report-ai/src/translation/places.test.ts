@@ -29,6 +29,13 @@ describe('the place a word stands in', () => {
       "a run of text in paragraph 'running-head', in the page header, on every page",
     ],
     [`${pathOf('sender')}/content/0/text`, 'sender', undefined, "a run of text in paragraph 'sender', in the first page's own page header"],
+    // Told as the paragraph's own run, it would read as a second sentence beside the first, where one prints in the other's place (0113).
+    [
+      `${pathOf('title')}/whenMissing/content/0/text`,
+      'title',
+      undefined,
+      "a run of the text printed instead of paragraph 'title' when a value it reads is missing, in the report header, before the body",
+    ],
     [`${pathOf('lines')}/columns/2/header`, 'lines', 'region', "the header of column 'region' in table 'lines', in the body"],
     [`${pathOf('lines')}/columns/2/value/text`, 'lines', 'region', "what each row prints in column 'region' of table 'lines', in the body"],
     [`${pathOf('lines')}/columns/2/value/expression/cel`, 'lines', 'region', "what each row prints in column 'region' of table 'lines', in the body"],

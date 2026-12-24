@@ -364,7 +364,11 @@ one.
   A quantity's and a price's places are the data's, and the runtime holds
   them row by row.
 - **Warnings:** an unused style, asset, parameter, field or aggregate, an
-  empty body, a text that prints nothing, a total of every detail row in
+  empty body, a text that prints nothing, a text that prints a gap where a
+  field that may be null, or a parameter a host may leave out, has no value,
+  and says nothing of it, unless its condition, or that of what it stands
+  in, holds `!= null` for the value (`gap-in-text`, on `/whenMissing`,
+  [0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)), a total of every detail row in
   the total rows of a table that selects its rows -- an aggregate run
   `over: 'report'`, or an expression that reads `totals` and not
   `table` -- since printed there it reads as those rows'

@@ -11,6 +11,7 @@ import type { SigningPlaceComponent } from './signing-place.js'
 import type { StyleRule } from './styles.js'
 import type { TableComponent } from './table.js'
 import type { Expression, Inline } from './values.js'
+import type { WhenMissing } from './when-missing.js'
 
 /** What every component has: a stable id, and optionally a condition and print styles. */
 export interface ComponentBase {
@@ -24,6 +25,8 @@ export interface ComponentBase {
 export interface TextComponent extends ComponentBase {
   readonly kind: 'text'
   readonly content: readonly Inline[]
+  /** What happens when a value the content reads is missing; without it, the text prints with a gap. */
+  readonly whenMissing?: WhenMissing
   /** Never the last block on a page when something follows it: a heading moves with what it heads. */
   readonly keepWithNext?: boolean
 }

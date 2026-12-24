@@ -118,10 +118,10 @@ export const MAX_ASSET_BYTES = 20 * 1024 * 1024
  * parses anything, so a route can bound its body by this one constant.
  * 256 KiB, the least power of two that is at least sixteen times the
  * largest report definition the corpus exports, starters, samples and the
- * site visit's report among them. That is the XRechnung sample, 16,254
+ * site visit's report among them. That is the XRechnung sample, 16,286
  * bytes, an e-invoice being the report with the most terms to state; the
- * next is 16,027 and the smallest 3,956 (measured on 2026-10-28 on an
- * Apple M2 under Node 22.23.3, as
+ * next is 16,059 and the smallest 3,957 (measured on 2026-12-24 under
+ * Node 26.15.1, as
  * `new TextEncoder().encode(JSON.stringify(report)).byteLength`). A
  * report sixteen times the richest one is a document that should be
  * several, and the limit is a quarter of the mebibyte Fastify reads by

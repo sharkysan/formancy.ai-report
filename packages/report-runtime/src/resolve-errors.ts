@@ -34,6 +34,13 @@ export const RESOLVE_ERROR_CODES = [
   'aggregate-value-type',
   /** In a final render, a run of a QR code's content, or of a QR-bill's or an EPC QR code's text, whose value is null: the code would scan as less than its content, and nothing on the page would say so. */
   'no-qr-value',
+  /**
+   * A text that says it prints only with its values (`whenMissing`), or
+   * that its other text prints, and a value of the one that would print is
+   * missing: an error in a final render, and a warning in a preview, which
+   * prints the gap (0113).
+   */
+  'no-text-value',
   /** In a final render, a QR code whose content prints nothing: a symbol of no data, which a scanner reads as no code. */
   'empty-qr-code',
   /**

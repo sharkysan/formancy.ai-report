@@ -15,9 +15,11 @@
  * what; a footer cell, and its row where no cell of it is left; a sort
  * key, and the sort with its last; the group, for its key or its header;
  * an aggregate, and then every reader of that aggregate in turn, to the
- * end of the chain; a chart's series, alone. A table whose every column
- * goes, and a chart whose every series goes, goes whole, and
- * whatever stands inside a component that goes goes with it, once.
+ * end of the chain; a chart's series, alone; what a text says prints when
+ * a value is missing (0113), alone, where only its other text reads it. A
+ * table whose every column goes, and a chart whose every series goes, goes
+ * whole, and whatever stands inside a component that goes goes with it,
+ * once.
  *
  * The payment part and the e-invoice change by their own commands alone
  * (0039, `PART_COMMANDS`): a field either of them reads, directly or
@@ -61,6 +63,7 @@ type Holder =
   | { readonly kind: 'sort'; readonly table: string; readonly index: number }
   | { readonly kind: 'group'; readonly table: string }
   | { readonly kind: 'series'; readonly chart: string; readonly series: string }
+  | { readonly kind: 'otherText'; readonly text: string }
 
 const PART = /^\/(paymentPart|eInvoice)(?:\/|$)/
 const AGGREGATE = /^\/aggregates\/(\d+)\//
@@ -68,6 +71,7 @@ const RULE = /\/styleWhen\/(\d+)\/when\/cel$/
 const CELL = /^\/(totals|group\/footer)\/(\d+)\/cells\/(\d+)\//
 const SORT = /^\/sort\/(\d+)$/
 const SERIES = /^\/series\/(\d+)\/of$/
+const OTHER_TEXT = /^\/whenMissing\/content\//
 
 /** What holds a read of a chart at `rest`, its pointer inside the chart: the series that totals the field, and the chart itself for anything else. */
 function chartHolder(chart: ChartComponent, rest: string): Holder {
@@ -106,8 +110,10 @@ function holderOf(placed: Placed, place: Place): Holder {
   if (rule !== null)
     return { kind: 'rule', component: found.component.id, ...(place.columnId === undefined ? {} : { column: place.columnId }), index: Number(rule[1]) }
   if (found.component.kind === 'chart') return chartHolder(found.component, place.path.slice(found.path.length))
+  const rest = place.path.slice(found.path.length)
+  if (found.component.kind === 'text' && OTHER_TEXT.test(rest)) return { kind: 'otherText', text: found.component.id }
   if (found.component.kind !== 'table') return { kind: 'component', id: found.component.id }
-  return tableHolder(found.component, place.path.slice(found.path.length), place.columnId)
+  return tableHolder(found.component, rest, place.columnId)
 }
 
 /** One walk of a report: what it names where, each expression with what it reads, each component where it stands. */
@@ -156,6 +162,7 @@ function gathered(holders: readonly Exclude<Holder, { kind: 'part' }>[]) {
   const tables = new Map<string, TableParts>()
   const aggregates = new Set<number>()
   const charts = new Map<string, Set<string>>()
+  const otherTexts = new Set<string>()
   const of = (table: string): TableParts =>
     tables.get(table) ?? (tables.set(table, { columns: new Set(), cells: new Map(), sort: new Set(), group: false }).get(table) as TableParts)
   for (const holder of holders) {
@@ -167,10 +174,11 @@ function gathered(holders: readonly Exclude<Holder, { kind: 'part' }>[]) {
     } else if (holder.kind === 'column') of(holder.table).columns.add(holder.column)
     else if (holder.kind === 'cell') of(holder.table).cells.set(`${holder.footer} ${holder.row} ${holder.column}`, holder)
     else if (holder.kind === 'series') charts.set(holder.chart, (charts.get(holder.chart) ?? new Set()).add(holder.series))
+    else if (holder.kind === 'otherText') otherTexts.add(holder.text)
     else if (holder.kind === 'sort') of(holder.table).sort.add(holder.index)
     else of(holder.table).group = true
   }
-  return { components, rules, tables, aggregates, charts }
+  return { components, rules, tables, aggregates, charts, otherTexts }
 }
 
 /** The key the style rules of a component, or of a column of a table, are gathered by. */
@@ -301,7 +309,7 @@ function removal(walk: Walk, slot: DatasetRole, fieldId: string): CommandOutcome
       { path: part.path },
     )
   }
-  const { components, rules, tables, aggregates, charts } = gathered(holders as Exclude<Holder, { kind: 'part' }>[])
+  const { components, rules, tables, aggregates, charts, otherTexts } = gathered(holders as Exclude<Holder, { kind: 'part' }>[])
   // A table that loses every column holds nothing to print, and goes whole.
   for (const [id, parts] of tables)
     if ((placed.get(id)?.component as TableComponent).columns.every((column) => parts.columns.has(column.id))) components.add(id)
@@ -328,6 +336,9 @@ function removal(walk: Walk, slot: DatasetRole, fieldId: string): CommandOutcome
     const series = component.kind === 'chart' ? chartRemoval(component, path, charts.get(component.id)) : { pointers: [], edits: [] }
     removed.push(...own.pointers, ...table.pointers, ...series.pointers)
     edits.push(...own.edits, ...table.edits, ...series.edits)
+    if (!otherTexts.has(component.id)) continue
+    removed.push(`${path}/whenMissing`)
+    edits.push((working) => updateComponent(working, component.id, 'text', { whenMissing: null }))
   }
   for (const at of [...aggregates].sort((a, b) => a - b)) {
     removed.push(`/aggregates/${at}`)
@@ -394,9 +405,9 @@ export function fieldReaders(report: ReportDefinition): FieldReaders {
 
 /**
  * The field `fieldId` of the dataset in `slot` removed, with every
- * component, column, style rule, footer cell and row, sort key, group and
- * aggregate that reads it, and every reader of such an aggregate, as one
- * edit; and what went, as JSON Pointers into the report before it, in
+ * component, column, style rule, footer cell and row, sort key, group,
+ * other text of a text (0113) and aggregate that reads it, and every
+ * reader of such an aggregate, as one edit; and what went, as JSON Pointers into the report before it, in
  * document order, the aggregates and the field last. Refused as
  * `not-found` for a field the dataset does not declare, and as
  * `read-by-part` for one the payment part or the e-invoice reads.

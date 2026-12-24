@@ -22,7 +22,7 @@
  * it (`e-invoice-lines.ts`); the table prints the value kept then, never
  * one read again, so that the page and the XML hold one evaluation.
  */
-import { paymentHeader, paymentHeaderSaid } from '@formancy/report-spec'
+import { blankText, paymentHeader, paymentHeaderSaid } from '@formancy/report-spec'
 import type { AggregateScope, Inline as ReportInline } from '@formancy/report-spec'
 import type { Inline } from './document.js'
 import type { TypedValue } from './format.js'
@@ -120,11 +120,30 @@ function printed(
  * one.
  */
 export function runOf(render: Render, scope: Scope, inline: ReportInline, path: string, owner: Owner): Inline | undefined {
-  if (inline.kind === 'pageNumber' || inline.kind === 'pageCount') return { field: inline.kind }
+  return readRun(render, scope, inline, path, owner)?.run
+}
+
+/**
+ * `inline` as `runOf` gives it, and whether the value it reads is missing
+ * (0113): null, or, of a field or a parameter, white space alone, which
+ * prints the same gap. An expression's empty text is what it was written
+ * to give, and a literal run and a page counter read no value to miss.
+ */
+export function readRun(
+  render: Render,
+  scope: Scope,
+  inline: ReportInline,
+  path: string,
+  owner: Owner,
+): { readonly run: Inline; readonly missing: boolean } | undefined {
+  if (inline.kind === 'pageNumber' || inline.kind === 'pageCount') return { run: { field: inline.kind }, missing: false }
   const shift = inline.baseline === undefined ? {} : { baseline: inline.baseline }
-  if (inline.kind === 'text') return { text: inline.text, ...shift }
-  const run = printed(render, scope, inline, path, owner)
-  return run && { text: run.text, ...shift }
+  if (inline.kind === 'text') return { run: { text: inline.text, ...shift }, missing: false }
+  const read = printed(render, scope, inline, path, owner)
+  if (read === undefined) return undefined
+  const given = inline.kind === 'field' || inline.kind === 'parameter'
+  const missing = read.value === null || (given && read.value.type === 'string' && blankText(read.value.value))
+  return { run: { text: read.text, ...shift }, missing }
 }
 
 /** What holds runs a code encodes, as an error names it: a QR code's or an EPC QR code's component, or the payment part. */

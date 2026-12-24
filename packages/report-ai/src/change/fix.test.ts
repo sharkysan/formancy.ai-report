@@ -112,10 +112,10 @@ describe('the problems a fix is offered for', () => {
   // the person's; an asset, a field and a parameter are the host's
   // contract, which no change declares or removes.
   test("offer none that is a person's choice, an asset or the data", () => {
-    const groups = ['unused-style', 'unused-aggregate', 'empty-body', 'empty-text', 'unused-asset', 'unused-parameter', 'unused-field'].map(
+    const groups = ['unused-style', 'unused-aggregate', 'empty-body', 'empty-text', 'gap-in-text', 'unused-asset', 'unused-parameter', 'unused-field'].map(
       (code) => FIX_CODES[code as keyof typeof FIX_CODES],
     )
-    expect(groups).toEqual(['choice', 'choice', 'choice', 'choice', 'assets', 'data', 'data'])
+    expect(groups).toEqual(['choice', 'choice', 'choice', 'choice', 'choice', 'assets', 'data', 'data'])
     for (const group of new Set(Object.values(FIX_CODES))) if (group !== 'offered') expect(NOT_FIXABLE[group], group).toMatch(/\w/)
   })
 
