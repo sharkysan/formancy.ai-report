@@ -160,7 +160,7 @@ describe('the outline', () => {
     expect(label('customer-signs')).toBe('Date (owner): Signed for [Customer]')
     // A place inserted after it signs for its role, and its word, emptied, is refused and still names it.
     ok(editor.dispatch({ type: 'insert', kind: 'signingPlace', target: { region: 'summary', index: 0 } }))
-    expect(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: '' })).toMatchObject({ ok: false, code: 'refused' })
+    expect(editor.dispatch({ type: 'setProperty', key: '/caption', value: '' })).toMatchObject({ ok: false, code: 'refused' })
     expect(label('signing-place')).toBe('Signature (owner): Unterschrift')
   })
 

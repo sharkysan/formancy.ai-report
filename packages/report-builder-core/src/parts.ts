@@ -78,6 +78,13 @@ export const REPORT_PARTS = [
   /** The selection's words, open on the page: a group of their fields and, between them, what prints data (0108). */
   'writing',
   'writing-text',
+  /** A text's words and values typed in one field (0118): the field, each value a chip in it, which one its `data-letter`, and the button and the menu of what may be put in, an item a value. */
+  'sentence',
+  'sentence-text',
+  'sentence-value',
+  'sentence-insert',
+  'sentence-menu',
+  'sentence-item',
   'drop-indicator',
   /** The dialog a keyboard chooses a place from, and each place in it. */
   'places',
@@ -198,6 +205,8 @@ export const REPORT_ATTRIBUTES = [
   'data-pane',
   /** On each field of the data: its key, across both datasets. */
   'data-field',
+  /** On each value in a sentence: the character it is in the field's text (0118). */
+  'data-letter',
   /** On each of the toolbar's groups: which one it is, a `ToolGroup`'s key. */
   'data-tools',
   // The tree's own ARIA, which the stylesheet reads rather than a copy of

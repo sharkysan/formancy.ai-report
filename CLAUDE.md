@@ -304,9 +304,9 @@ line printing a character as `unsupported`, and one wider than its line as
 `content-too-large` (`shifted.ts`); the corpus's `lines.ts` reads such a
 run into its line and `shiftedRuns` holds its size and its move on the
 PDF; and builder-core's `baselines.ts` sets the characters a builder says
-were selected in a run's field, or the whole run, in one undo step, the
-whole run alone from another language, each run a group with its Subscript
-and Superscript
+were selected in a text's sentence, or all of it, or a value, or in another
+language a run, whole, in one undo step, each a group with its Subscript
+and Superscript (0118)
 ([0061](docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)).
 A text says what prints when a value it reads is missing, `whenMissing`,
 one of report-spec's `MISSING_KINDS` (`when-missing.ts`): the runtime
@@ -888,6 +888,13 @@ drawn to another width by a pointer (`widths.ts`), the page laid out so and
 the report as it was until it is let go of; both write the properties' own
 fields through the one `property-edits.ts`
 ([0108](docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)).
+A text's words and the values among them are one field, there and in the
+properties: `sentence.ts` writes its runs as a string, each value one
+private-use character, and the string back as runs, `sentence-draft.ts`
+says what a key, a paste or a value put in makes of it, and each builder's
+`sentence.tsx` or `sentence.ts` draws it in an element the browser edits;
+in another language a field a run
+([0118](docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)).
 What a person inserts stands in a menu behind Insert, in the outline
 pane's header: `insert-menu.ts` puts every kind in one of four groups
 ([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).
@@ -1574,6 +1581,10 @@ What holds this section:
   writer's sentence there, and undone, nothing sent
   (`gate-signing-place.mjs`,
   [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)),
+  a line of the order confirmation typed as one sentence in each builder, a
+  value put in from its menu and one cut and pasted by real keys, each
+  Download held to the document resolved under Node (`gate-sentence.mjs`,
+  [0118](docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)),
   a change described in words on the invoice in each builder, its turn
   carried by hand, the request read back from the clipboard holding none
   of the values of its data or its QR-bill, its account among them, the

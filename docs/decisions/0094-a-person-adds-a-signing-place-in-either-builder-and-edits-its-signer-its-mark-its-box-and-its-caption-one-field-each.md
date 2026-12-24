@@ -1,6 +1,6 @@
 # 0094 — A person adds a signing place in either builder and edits its signer, its mark, its box and its caption, one field each; the palette offers it wherever the validator takes one and says why where it takes none; every edit is report-core's `updateComponent`
 
-- **Status:** accepted, on the owner's "resume" of 13 December 2026 to
+- **Status:** accepted, on the owner's "resume" of 13 December 2026 to; extended by [0118](0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md), which makes the caption one field, its value among its words
   the proposal of nine recommendations, which takes every one of them:
   each is the owner's decision, under *Decided at the build*. Proposed
   on the owner's "ok" of 12 December 2026 to the proposal "let people add

@@ -223,7 +223,15 @@ async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; read
       { kind: 'field', field: { dataset: 'header', field: 'site' } },
     ],
   }
-  const mounted = await mountBuilder(createReportEditor(sessionOver({ ...report, regions: { ...report.regions, body: [...report.regions.body, visit] } })))
+  const mounted = await mountBuilder(
+    createReportEditor(
+      sessionOver({
+        ...report,
+        translations: [{ locale: 'fr-CH', words: [], expressions: [] }],
+        regions: { ...report.regions, body: [...report.regions.body, visit] },
+      }),
+    ),
+  )
   const root = mounted.fixture.nativeElement as HTMLElement
   const parts = new Set<string | null>()
   const states = new Set<string>()
@@ -239,6 +247,13 @@ async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; read
   await gather()
   expect(mounted.editor.dispatch({ type: 'write', id: 'visit' })).toEqual({ ok: true })
   await gather()
+  // The menu of the values its words may hold (0118), and, in another language, what prints data between them.
+  click(within(screen.getByRole('group', { name: /^Write in/ })).getByRole('button', { name: /^Insert a value/ }))
+  await gather()
+  mounted.editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' })
+  expect(mounted.editor.dispatch({ type: 'write', id: 'visit' })).toEqual({ ok: true })
+  await gather()
+  mounted.editor.dispatch({ type: 'setLanguage', locale: report.locale })
   mounted.editor.dispatch({ type: 'select', id: 'wide' })
   expect(mounted.editor.dispatch({ type: 'resize', edge: mounted.editor.state().canvas.edges[0]?.key ?? '', by: 40 })).toEqual({ ok: true })
   await gather()

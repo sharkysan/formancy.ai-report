@@ -21,11 +21,12 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core'
 import type { PropertyField } from '@formancy/report-builder-core'
 import { ReportEditorRoot } from './root'
+import { ReportSentence } from './sentence'
 
 /** The native control for a role: a textbox is a text input, a spinbutton a number input. */
 export const CONTROLS = { textbox: 'text', spinbutton: 'number', combobox: 'select', checkbox: 'checkbox' } as const
 
-export type Control = (typeof CONTROLS)[keyof typeof CONTROLS] | 'textarea'
+export type Control = (typeof CONTROLS)[keyof typeof CONTROLS] | 'textarea' | 'sentence'
 
 /** A field as the properties draw it: with its control and its ids. */
 export interface Shown {
@@ -42,14 +43,29 @@ export interface Shown {
 @Component({
   selector: 'div[reportPropertyRow]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportSentence],
   host: {
     'data-report-part': 'property',
     '[attr.data-kind]': 'shown().field.kind',
     '[attr.data-missing]': "shown().field.missing === true ? 'true' : null",
   },
   template: `
-    <label [attr.for]="shown().id">{{ shown().field.label }}</label>
+    @if (shown().control === 'sentence') {
+      <!-- A sentence is no control a label can name: it says its name itself, and a press on the one drawn is taken there by hand. -->
+      <span aria-hidden="true" (click)="reach()">{{ shown().field.label }}</span>
+    } @else {
+      <label [attr.for]="shown().id">{{ shown().field.label }}</label>
+    }
     @switch (shown().control) {
+      @case ('sentence') {
+        <div
+          [reportSentence]="shown().field"
+          [controlId]="shown().id"
+          [label]="shown().field.label"
+          [describedBy]="shown().describedBy"
+          (written)="commit(shown().field, $event)"
+        ></div>
+      }
       @case ('textarea') {
         <textarea
           [id]="shown().id"
@@ -112,6 +128,10 @@ export interface Shown {
 export class ReportPropertyRow {
   private readonly root = inject(ReportEditorRoot)
   readonly shown = input.required<Shown>()
+
+  protected reach(): void {
+    document.getElementById(this.shown().id)?.focus()
+  }
 
   /** The field as the editor has it now. */
   private now(field: PropertyField): PropertyField | undefined {

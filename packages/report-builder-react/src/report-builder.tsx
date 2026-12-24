@@ -81,7 +81,8 @@ export interface ReportBuilderProps {
 /** A field that keeps its own keys: Ctrl+Z in it undoes typing, not the report, and its arrows move its caret. A checkbox has no typing to undo. */
 function keepsItsKeys(element: EventTarget): boolean {
   if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
-  return element instanceof HTMLInputElement && element.type !== 'checkbox'
+  if (element instanceof HTMLInputElement) return element.type !== 'checkbox'
+  return element instanceof HTMLElement && element.closest('[contenteditable="true"]') !== null
 }
 
 export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactElement {
@@ -122,7 +123,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         const element = fields.current?.querySelectorAll<HTMLElement>('[data-report-part="property-group"]')[groups.indexOf(where.group)]
         return (
           where.button === undefined
-            ? element?.querySelector<HTMLElement>('input, select, textarea')
+            ? element?.querySelector<HTMLElement>('input, select, textarea, [role="textbox"]')
             : element?.querySelectorAll<HTMLElement>(':scope > button')[where.button]
         )?.focus()
       }
@@ -137,7 +138,7 @@ export function ReportBuilder({ editor, hostView }: ReportBuilderProps): ReactEl
         case 'inserting':
           return root.current?.querySelector<HTMLElement>('[data-report-part="insert-menu"] [role="menuitem"]')?.focus()
         case 'writing':
-          return root.current?.querySelector<HTMLElement>('[data-report-part="writing"] :is(input, textarea)')?.focus()
+          return root.current?.querySelector<HTMLElement>('[data-report-part="writing"] :is(input, textarea, [role="textbox"])')?.focus()
         case 'written':
           selectedRow()?.focus()
           if (selectedRow() !== document.activeElement) canvas.current?.focus()

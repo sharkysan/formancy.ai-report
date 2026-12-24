@@ -4,7 +4,8 @@
  * by its label, and the rules for when a field commits.
  */
 import { TestBed } from '@angular/core/testing'
-import { createReportEditor, editorText, PROPERTY_KINDS, PROPERTY_ROLES, scenarioReport } from '@formancy/report-builder-core'
+import { createReportEditor, editorText, PROPERTY_KINDS, PROPERTY_ROLES, scenarioReport, sentencePieces } from '@formancy/report-builder-core'
+import type { SentenceParts } from '@formancy/report-builder-core'
 import { COMPONENT_KINDS, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { fireEvent, screen, within } from '@testing-library/angular'
@@ -12,7 +13,7 @@ import { computeAccessibleDescription } from 'dom-accessibility-api'
 import { afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder, mountScenarioBuilder } from './test-mount'
 import { audit, richSession, sessionOver } from './test-support'
-import { click, fill, press } from './test-user'
+import { click, fill, press, valueOf } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -35,6 +36,12 @@ function twoImages(): ReportDefinition {
     },
   }
 }
+
+/** A sentence's text as its field shows it, each value its label in brackets (0118). */
+const readOut = (text: string, parts: SentenceParts): string =>
+  sentencePieces(text, parts)
+    .map((piece) => ('text' in piece ? piece.text : `[${piece.label}]`))
+    .join('')
 
 describe('the report’s images', () => {
   // Listed with the report's own properties, each by its id and kind; an
@@ -84,7 +91,7 @@ describe('the properties pane', () => {
         kinds.add(field.kind)
         const control = screen.getByRole(PROPERTY_ROLES[field.kind], { name: field.label })
         if (field.kind === 'boolean') expect((control as HTMLInputElement).checked, field.label).toBe(field.value)
-        else expect((control as HTMLInputElement).value, field.label).toBe(field.value)
+        else expect(valueOf(control), field.label).toBe(field.sentence === undefined ? field.value : readOut(String(field.value), field.sentence))
       }
       const drawn = editor
         .state()

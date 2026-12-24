@@ -59,11 +59,18 @@ describe('what prints when a value is missing', () => {
   test('has the other text written in its own field, and keeps it when its answer is chosen again', () => {
     const { editor, session } = selecting('valid')
     ok(editor.dispatch({ type: 'setProperty', key: '/whenMissing', value: 'replace' }))
-    expect(field(editor.state(), t('field.otherText'))).toMatchObject({ key: '/whenMissing/content/0/text', value: '' })
-    ok(editor.dispatch({ type: 'setProperty', key: '/whenMissing/content/0/text', value: 'Valid on request.' }))
+    expect(field(editor.state(), t('field.otherText'))).toMatchObject({ key: '/whenMissing/content', kind: 'sentence', value: '' })
+    ok(editor.dispatch({ type: 'setProperty', key: '/whenMissing/content', value: 'Valid on request.' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/whenMissing', value: 'replace' }))
     expect(answer(session.document())).toEqual({ kind: 'replace', content: [{ kind: 'text', text: 'Valid on request.' }] })
     expect(reportWords(session.document()).map(({ text }) => text)).toContain('Valid on request.')
+    // A value alone in it: named as the text it is all of, it would be a second field of that name.
+    const letter = field(editor.state(), t('field.otherText'))?.sentence?.insert?.offered[0]?.letter
+    ok(editor.dispatch({ type: 'setProperty', key: '/whenMissing/content', value: String(letter) }))
+    expect(editor.state().properties.fields.flatMap((one) => (one.key.startsWith('/whenMissing/') ? [one.label] : []))).toEqual([
+      'Other text',
+      'Other text, part 1: Field',
+    ])
   })
 
   // A warning that led to the text and not to the question would leave a

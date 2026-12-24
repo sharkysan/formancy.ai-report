@@ -17,7 +17,8 @@
  * - choosing an option sets the select and fires its change;
  * - selecting characters of a text field focuses it and selects them with
  *   its own `setSelectionRange`, which is what a person's Shift and arrows
- *   leave behind and what a run's button reads (0061).
+ *   leave behind and what a run's button reads (0061); of a sentence, with
+ *   the document's selection, a value one unit (0118).
  *
  * - a file chosen in the chooser a file input opened sets the input's
  *   files and fires its input and change events, as a browser does once
@@ -35,6 +36,38 @@ export type Modifier = 'Alt' | 'Control' | 'Meta' | 'Shift'
 
 /** What has focus: the body when nothing else does, as in a browser. */
 const focused = (): HTMLElement => document.activeElement as HTMLElement
+
+/** The texts and the values in a sentence, in their order (0118): read from the DOM, since the tree gives a value its label and not that it is one. */
+function unitsOf(node: Node): (Text | HTMLElement)[] {
+  return [...node.childNodes].flatMap((child) => {
+    if (child instanceof Text) return [child]
+    return child instanceof HTMLElement && child.dataset['reportPart'] === 'sentence-value' ? [child] : unitsOf(child)
+  })
+}
+
+/** Selects from `start` to `end` in a sentence, a value one unit, with the document's selection, as Shift with the arrows leaves it. */
+function selectInSentence(element: HTMLElement, start: number, end: number): void {
+  const at = (offset: number): readonly [Node, number] => {
+    let left = offset
+    for (const unit of unitsOf(element)) {
+      const length = unit instanceof Text ? unit.data.length : 1
+      if (unit instanceof Text && left <= length) return [unit, left]
+      if (left === 0) return [unit.parentNode as Node, [...(unit.parentNode as Node).childNodes].indexOf(unit)]
+      left -= length
+    }
+    return [element, element.childNodes.length]
+  }
+  element.focus()
+  document.getSelection()?.setBaseAndExtent(...at(start), ...at(end))
+}
+
+/** What a control holds: its value, or a sentence's words with each value's label in brackets. */
+export function valueOf(element: HTMLElement): string {
+  if (element.dataset['reportPart'] !== 'sentence-text') return (element as HTMLInputElement).value
+  return unitsOf(element)
+    .map((unit) => (unit instanceof Text ? unit.data : `[${unit.textContent}]`))
+    .join('')
+}
 
 export function click(element: Element): void {
   fireEvent.pointerDown(element)
@@ -60,6 +93,16 @@ export function press(key: string, modifiers: readonly Modifier[] = []): void {
 
 /** Types `text` over what `field` holds -- a new value, which is all a scenario types -- and leaves it, which fires its change. */
 export function fill(field: HTMLElement, text: string): void {
+  if (field.dataset['reportPart'] === 'sentence-text') {
+    field.focus()
+    field.textContent = text
+    // Where typing leaves the caret.
+    document.getSelection()?.selectAllChildren(field)
+    document.getSelection()?.collapseToEnd()
+    fireEvent.input(field)
+    field.blur()
+    return
+  }
   const input = field as HTMLInputElement
   input.focus()
   fireEvent.input(input, { target: { value: text } })
@@ -88,6 +131,7 @@ export function pick(input: HTMLInputElement, file: File): void {
 
 /** The characters from `start` to `end` of `field`'s text selected, the field focused, as Shift with the arrows leaves it. */
 export function selectText(field: HTMLElement, start: number, end: number): void {
+  if (field.dataset['reportPart'] === 'sentence-text') return selectInSentence(field, start, end)
   if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) throw new Error(`a ${field.tagName} holds no text to select`)
   field.focus()
   field.setSelectionRange(start, end)

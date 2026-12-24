@@ -134,7 +134,9 @@ export function propertyPanel(
     const own = `${target.path}${spec.key}`
     const { diagnosed } = spec
     const shows = (path: string): boolean =>
-      within(path, own) || (diagnosed !== undefined && within(path, diagnosed) && !keys.some((key) => key !== own && within(path, key)))
+      // What stands in a sentence at a value's own field is that field's to say.
+      (within(path, own) && (spec.kind !== 'sentence' || !keys.some((key) => key !== own && within(path, key)))) ||
+      (diagnosed !== undefined && within(path, diagnosed) && !keys.some((key) => key !== own && within(path, key)))
     const problem = error === undefined ? diagnostics.find((diagnostic) => shows(diagnostic.path)) : undefined
     const about = error?.message ?? (problem === undefined ? undefined : problemSaid(problem, locale))
     // At a word in another language: empty until written, the report's own word shown in its place.
@@ -146,6 +148,7 @@ export function propertyPanel(
       kind: spec.kind,
       value: error?.input ?? spec.read(),
       ...(spec.options === undefined ? {} : { options: spec.options }),
+      ...(spec.sentence === undefined ? {} : { sentence: spec.sentence }),
       ...(placeholder === undefined ? {} : { placeholder }),
       required: spec.required,
       ...(about === undefined ? {} : { error: about }),

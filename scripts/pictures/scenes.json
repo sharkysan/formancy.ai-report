@@ -321,6 +321,26 @@
     "quotes": {}
   },
   {
+    "id": "handbook-sentence",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-angabe-in-einen-satz-setzen.md",
+    "title": "Ein Satz mit einer Angabe",
+    "caption": "Der Satz unter «Text»: die Worte, und darin die Angabe «Gültig bis» in einem Rahmen.",
+    "alt": "Die Eigenschaften des Satzes zur Gültigkeit der Offerte, mit der Angabe Gültig bis als Kästchen zwischen den Worten.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-insert",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-angabe-in-einen-satz-setzen.md",
+    "title": "Angabe einfügen",
+    "caption": "Die Liste unter «Angabe einfügen»: Ein Klick setzt die Angabe an die Stelle des Cursors.",
+    "alt": "Das Textfeld mit dem begonnenen Satz und darunter die offene Liste der Angaben, Nummer, Datum, Gültig bis und Kunde zuoberst.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

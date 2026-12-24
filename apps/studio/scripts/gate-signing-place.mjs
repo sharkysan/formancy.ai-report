@@ -189,11 +189,11 @@ async function dateEdited(gate, page, framework) {
   }
   const captioned = editedInNode('flat-handover', (node, done) => {
     owned(node, done)
-    done(node.dispatch({ type: 'setProperty', key: '/caption/0/text', value: CAPTION }))
+    done(node.dispatch({ type: 'setProperty', key: '/caption', value: CAPTION }))
   })
   const widened = editedInNode('flat-handover', (node, done) => {
     owned(node, done)
-    done(node.dispatch({ type: 'setProperty', key: '/caption/0/text', value: CAPTION }))
+    done(node.dispatch({ type: 'setProperty', key: '/caption', value: CAPTION }))
     done(node.dispatch({ type: 'setProperty', key: '/width', value: WIDER }))
   })
   await selectRow(editor, placeName('Datum'))

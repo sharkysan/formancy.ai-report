@@ -191,6 +191,8 @@ export async function setField(editor, name, value, { role = 'textbox', field = 
   const control = await showing(editor, 'Properties', editor.getByRole(role, { name, exact: true }))
   await control.fill(value)
   await control.press('Tab')
+  // A sentence's menu of values is part of it, and what was typed is written once the keyboard leaves both (0118).
+  if ((await control.getAttribute('aria-multiline')) === 'true') await editor.page().keyboard.press('Tab')
   await editor
     .getByRole('status')
     .filter({ hasText: said('status.changed', { field }) })

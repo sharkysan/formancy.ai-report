@@ -30,7 +30,9 @@
  *   `start` to `end`, in UTF-16 code units, with the field's own
  *   `setSelectionRange`: a DOM write, since jsdom's keyboard selects
  *   nothing with Shift and an arrow, and what a builder reads from the
- *   field when a run's button is pressed is that selection (0061).
+ *   field when a run's button is pressed is that selection (0061). In a
+ *   sentence, which is an element the browser edits, with the document's
+ *   selection, a value one unit (0118).
  * - `choose`: selects the option with that label in the combobox.
  * - `host`: dispatches the action to the editor, as the host's own control
  *   for its view does -- the Studio's Preview, in its bar.
@@ -41,7 +43,8 @@
  *   never took it -- a chooser that never reached the editor.
  * - `present`, `absent`, `focused`: the element is there, is not, has focus.
  *   A query that says `pressed` finds a button only in that state.
- * - `value`: the control's value. `text`: the element's text content holds
+ * - `value`: the control's value; a sentence's, its words with the label of
+ *   each value in brackets where it stands (0118). `text`: the element's text content holds
  *   it. The live region is the status with no name; the problems' count is
  *   the status named by the problems pane.
  * - `invalid`: `aria-invalid="true"`, and an accessible description saying why.

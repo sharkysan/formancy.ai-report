@@ -490,7 +490,8 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
     drawnGroups.length === fieldGroups.length &&
       fieldGroups.every((group, at) => {
         const drawn = drawnGroups[at] as MarkupElement
-        const buttons = elementsIn(drawn).filter((element) => element.tag === 'button')
+        // A sentence's menu of values is its field's, not the group's (0118).
+        const buttons = elementsIn(drawn).filter((element) => element.tag === 'button' && attribute(element, 'data-report-part') !== 'sentence-insert')
         return (
           attribute(drawn, 'role') === 'group' &&
           nameOf(drawn) === group.label &&
@@ -509,6 +510,39 @@ export function structureProblems(root: MarkupElement, state: EditorState): stri
         )
       }),
     'the properties have not a group per group of fields, named by its label, with its rows and its buttons, each named, unavailable and pressed where the state says',
+  )
+
+  // A text's words and values are one text box a person edits, named by its
+  // field, and the menu of values under it a button that says it opens one
+  // (0118). What stands in the box is drawn in a browser alone, by hand, so
+  // a server's page holds none of it.
+  const sentences = state.properties.fields.filter((field) => field.kind === 'sentence')
+  const boxes = form === undefined ? [] : parts('sentence-text', form)
+  const menus = form === undefined ? [] : parts('sentence-insert', form)
+  const offers = sentences.flatMap((field) => (field.sentence?.insert == null ? [] : [field.sentence.insert]))
+  expect(
+    boxes.length === sentences.length &&
+      sentences.every((field, at) => {
+        const box = boxes[at] as MarkupElement
+        return (
+          attribute(box, 'role') === 'textbox' &&
+          nameOf(box) === field.label &&
+          // React writes it in its own case, which HTML reads as either.
+          (attribute(box, 'contenteditable') ?? attribute(box, 'contentEditable')) === 'true' &&
+          attribute(box, 'tabindex') === '0'
+        )
+      }) &&
+      menus.length === offers.length &&
+      offers.every((insert, at) => {
+        const button = menus[at] as MarkupElement
+        return (
+          nameOf(button) === insert.label &&
+          spokenText(button) === insert.text &&
+          attribute(button, 'aria-haspopup') === 'menu' &&
+          attribute(button, 'aria-expanded') === 'false'
+        )
+      }),
+    "the properties have not a text box per sentence, named by its field and edited by the browser, with its menu's button under it",
   )
 
   const [library] = form === undefined ? [] : withRole('group', form).filter((group) => nameOf(group) === t('images.heading'))

@@ -51,7 +51,7 @@ export function missingScenarios(locale: EditorLocale): readonly BuilderScenario
   const t = editorText(locale)
   const tree = (name: string): ScenarioQuery => ({ role: 'treeitem', name })
   const question: ScenarioQuery = { role: PROPERTY_ROLES.select, name: t('field.whenMissing') }
-  const other: ScenarioQuery = { role: PROPERTY_ROLES.multiline, name: t('field.otherText') }
+  const other: ScenarioQuery = { role: PROPERTY_ROLES.sentence, name: t('field.otherText') }
   const sentence = 'This offer is valid until [Valid until].'
   const said = (says: string, answer: WhenMissing | undefined): ScenarioStep => ({ expect: 'document', says, check: (report) => answers(report, answer) })
   const replaced: WhenMissing = { kind: 'replace', content: [{ kind: 'text', text: 'This offer is valid on request.' }] }

@@ -718,7 +718,7 @@ describe('undo and redo', () => {
     expect(session.undoLabel()).toBe('Delete Spacer')
     expect(editor.state().history.undoLabel).toBe(editorText('fr-CH')('history.delete', { kind: editorText('fr-CH')('kind.spacer') }))
     ok(editor.dispatch({ type: 'select', id: 'intro' }))
-    ok(editor.dispatch({ type: 'setProperty', key: '/content/0/text', value: 'Einleitung' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/content', value: 'Einleitung' }))
     expect(session.undoLabel()).toBe('Change Text')
     const french = editorText('fr-CH')
     expect(editor.state().history.undoLabel).toBe(french('history.change', { field: french('field.text') }))

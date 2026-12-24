@@ -18,9 +18,12 @@
  * translation's text prints at.
  */
 import { BASELINE_SHIFTS, isWord } from '@formancy/report-spec'
-import type { FieldRef, Inline } from '@formancy/report-spec'
+import type { BaselineShift, FieldRef, Inline } from '@formancy/report-spec'
 import type { PropertyOption } from './model-properties.js'
-import { choiceField, expressionField, refused, textField, UNCHANGED, value } from './field-specs.js'
+import { choiceField, expressionField, fieldWords, refused, textField, UNCHANGED, value } from './field-specs.js'
+import { runText } from './labels.js'
+import { runsOf, sentenceOf } from './sentence.js'
+import type { Sentence } from './sentence.js'
 import type { FieldSpec, FieldWords } from './field-specs.js'
 import type { FieldContext, GroupButton, GroupSpec, TextName } from './property-fields.js'
 import type { MessageId } from './text.js'
@@ -93,8 +96,8 @@ export function runField(
 /**
  * The runs of a text at `key`, the field of each at its place, none for a
  * page counter. A lone run is named by what it is, or by `name`, the
- * text's own where it has one; one of several by its place and kind, after
- * the text's name.
+ * text's own where it has one; one of several, or one that stands beside
+ * the field of its sentence, by its place and kind, after the text's name.
  */
 function runsFields(
   runs: readonly Inline[],
@@ -103,8 +106,8 @@ function runsFields(
   name?: TextName,
   lines?: 'text' | 'multiline',
   standing: Standing = 'code',
+  single = runs.length === 1,
 ): (FieldSpec | undefined)[] {
-  const single = runs.length === 1
   const id = typeof name === 'object' ? name.id : name
   const item = typeof name === 'object' ? { item: name.item } : {}
   return runs.map((run, index) => {
@@ -116,6 +119,58 @@ function runsFields(
         : { id: 'field.textPart', of: id, ...part, ...item }
     return runField(run, `${key}/${index}`, words, context, lines, standing)
   })
+}
+
+/** The sentence `content` is where words are written in the report's own language: its values, and every field and parameter that may be put in. */
+export const sentenceIn = (content: readonly Inline[], context: FieldContext): Sentence =>
+  sentenceOf(
+    content,
+    bindings(context).map(({ stored }) => stored),
+  )
+
+/** The words of `content` and the values among them as one field, named by `words` (0118). What a value reads is a field of its own. */
+function sentenceField(content: readonly Inline[], key: string, words: FieldWords, context: FieldContext): FieldSpec {
+  const { report, t } = context
+  const sentence = sentenceIn(content, context)
+  const offered = bindings(context)
+  const own = [...sentence.values].slice(0, sentence.values.size - offered.length)
+  return {
+    key,
+    words,
+    kind: 'sentence',
+    required: true,
+    sentence: {
+      held: sentence,
+      // Drawn as the outline names it, without the brackets that tell it from words there: here it is a chip.
+      values: own.map(([letter, run]) => ({ letter, label: runText(run, report, t).replace(/^\[(.*)\]$/u, '$1') })),
+      insert:
+        offered.length === 0
+          ? null
+          : {
+              label: t('field.insertValue', { name: fieldWords(words, t) }),
+              text: t('action.insertValue'),
+              offered: offered.map(({ label }, index) => ({ letter: sentence.offered[index] as string, label })),
+            },
+    },
+    read: () => sentence.text,
+    write: (input) => {
+      if (typeof input !== 'string') return refused('input.option')
+      const next = runsOf(input, sentence)
+      return next === content ? UNCHANGED : value(next)
+    },
+  }
+}
+
+/**
+ * The fields of runs that stand where words do: in the report's own
+ * language their sentence, then a field for what each value of it reads,
+ * as `runsFields` names it; in another language a field a run, since a
+ * translation is of each run's words and moves no value (0063, 0118).
+ */
+function wordsFields(content: readonly Inline[], key: string, context: FieldContext, name?: MessageId): (FieldSpec | undefined)[] {
+  if (translating(context)) return runsFields(content, key, context, name, 'multiline', 'words')
+  const fields = runsFields(content, key, context, name, 'multiline', 'words', false)
+  return [sentenceField(content, key, { id: name ?? 'field.text' }, context), ...fields.filter((_, index) => content[index]?.kind !== 'text')]
 }
 
 /** The fields of the runs that have one. */
@@ -136,12 +191,12 @@ export function contentFields(content: readonly Inline[], context: FieldContext)
  * removed, as no text's is.
  */
 export function captionFields(caption: readonly Inline[], context: FieldContext): FieldSpec[] {
-  return editable(runsFields(caption, '/caption', context, 'field.caption', 'multiline', 'words'))
+  return editable(wordsFields(caption, '/caption', context, 'field.caption'))
 }
 
 /** The text that prints where a value of a text is missing (0113): its runs, named by it, where words stand. */
 export function otherTextFields(content: readonly Inline[], context: FieldContext): FieldSpec[] {
-  return editable(runsFields(content, '/whenMissing/content', context, 'field.otherText', 'multiline', 'words'))
+  return editable(wordsFields(content, '/whenMissing/content', context, 'field.otherText'))
 }
 
 /** What each of a run's two buttons is named by, and shows. */
@@ -150,28 +205,43 @@ const SHIFT_WORDS = {
   superscript: { name: 'action.superscriptOf', text: 'action.superscript' },
 } as const
 
+/** The two buttons that set `field`'s characters off the line, `key` what they are pressed for, each pressed while `stands` says all of it is set so. */
+const shiftButtons = (field: FieldSpec, key: string, stands: BaselineShift | undefined, back: boolean): GroupButton[] =>
+  BASELINE_SHIFTS.map((shift) => ({
+    words: SHIFT_WORDS[shift].name,
+    of: field.words,
+    text: SHIFT_WORDS[shift].text,
+    action: { type: 'setBaseline', key, baseline: back && stands === shift ? null : shift },
+    available: true,
+    pressed: stands === shift,
+  }))
+
+/** Which baseline every run of `content` that takes one is on, or undefined where they differ or stand on the line. */
+function wholeShift(content: readonly Inline[]): BaselineShift | undefined {
+  const [first, ...rest] = new Set(content.flatMap((run) => (run.kind === 'pageNumber' || run.kind === 'pageCount' ? [] : [run.baseline])))
+  return rest.length === 0 ? first : undefined
+}
+
 /**
- * A paragraph's runs, which stand where words do, each a group of its own
- * named as its field is, holding that field and its two buttons, Subscript
- * and Superscript, each named after the run and pressed while the run is
- * set so: pressed, it sets the run back on the line (0061). A page
- * counter, which has nothing to edit and takes no baseline, has none.
+ * A paragraph's words and values, each group holding a field and its two
+ * buttons, Subscript and Superscript (0061): its sentence, whose buttons
+ * act on what is selected in it, or on all of it, and take back what
+ * stands so already; then a group for each value, whose own set it whole,
+ * and are pressed while it is. In another language a group a run, as its
+ * fields are. A page counter, which has nothing to edit and takes no
+ * baseline, has none.
  */
 export function paragraphRuns(content: readonly Inline[], context: FieldContext): GroupSpec[] {
-  return runsFields(content, '/content', context, undefined, undefined, 'words').flatMap((field, index): GroupSpec[] => {
+  const own = !translating(context)
+  const runs = runsFields(content, '/content', context, undefined, undefined, 'words').flatMap((field, index): GroupSpec[] => {
     const run = content[index]
-    if (field === undefined || run === undefined || run.kind === 'pageNumber' || run.kind === 'pageCount') return []
+    if (field === undefined || run === undefined || run.kind === 'pageNumber' || run.kind === 'pageCount' || (own && run.kind === 'text')) return []
     const key = `/content/${String(index)}`
-    const buttons = BASELINE_SHIFTS.map((shift): GroupButton => ({
-      words: SHIFT_WORDS[shift].name,
-      of: field.words,
-      text: SHIFT_WORDS[shift].text,
-      action: { type: 'setBaseline', key, baseline: run.baseline === shift ? null : shift },
-      available: true,
-      pressed: run.baseline === shift,
-    }))
-    return [{ key, words: field.words, fields: [field], buttons }]
+    return [{ key, words: field.words, fields: [field], buttons: shiftButtons(field, key, run.baseline, true) }]
   })
+  if (!own) return runs
+  const field = sentenceField(content, '/content', { id: 'field.text' }, context)
+  return [{ key: '/content', words: field.words, fields: [field], buttons: shiftButtons(field, '/content', wholeShift(content), false) }, ...runs]
 }
 
 /**

@@ -1,6 +1,6 @@
 // The page edited on itself, in a real browser (0108), in each builder: a
 // text of the order confirmation opened by a double click and written where
-// it stands, the data in it standing between its words, and Escape giving
+// it stands, the data in it a value among its words, and Escape giving
 // back what was typed; and an edge of the equipment register's table drawn
 // to another width by a real mouse, the width said beside it on the way.
 // Each Download PDF is held by the corpus's `verify`, and each Download Word
@@ -32,13 +32,14 @@ const writtenInNode = () =>
   editedInNode(WRITTEN, (node, done) => {
     const mixed = node.state().canvas.boxes.find((box) => {
       if (box.kind !== 'text' || !node.dispatch({ type: 'write', id: box.id }).ok) return false
-      const parts = node.state().canvas.writing?.parts ?? []
-      return parts.length > 1 && 'field' in parts[0] && parts.some((part) => 'text' in part)
+      const [part] = node.state().canvas.writing?.parts ?? []
+      const sentence = part?.field?.sentence
+      return sentence?.values.length > 0 && part.field.value.indexOf(sentence.values[0].letter) > 0
     })
     if (mixed === undefined) throw new Error(`under Node, no text of the ${WRITTEN} has a word before what it prints of the data`)
     const { label, parts } = node.state().canvas.writing
     done(node.dispatch({ type: 'setProperty', key: parts[0].field.key, value: WORDS }))
-    return { box: mixed.label, frame: label, word: parts[0].label, data: parts.find((part) => 'text' in part).text }
+    return { box: mixed.label, frame: label, word: parts[0].label, data: parts[0].field.sentence.values[0].label }
   })
 
 /** The edit under Node: the first edge of the first table's first column drawn. */
@@ -69,7 +70,10 @@ export async function onPageChecks(gate, page, framework) {
   await (await box(written.given.box)).dblclick()
   check(`${framework}: a double click on "${written.given.box}" opens its words where they stand`, await present(frame, 'words'))
   check(`${framework}: and the keyboard is on the first`, (await focused(word)) ? null : 'it is elsewhere')
-  check(`${framework}: and ${written.given.data} stands between them, to be read`, await present(frame.getByText(written.given.data, { exact: true }), 'data'))
+  check(
+    `${framework}: and ${written.given.data} stands among them, a value by its name`,
+    await present(frame.getByText(written.given.data, { exact: true }), 'data'),
+  )
   // Not `measured`, which takes the keyboard off what it stands on: the words would close. And the contrast of
   // what they are written in alone, since the labels of the boxes they stand over are covered, as they should be.
   const around = await audit(page)

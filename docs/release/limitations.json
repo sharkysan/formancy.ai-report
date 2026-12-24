@@ -2744,7 +2744,7 @@
       ]
     },
     "0061": {
-      "reviewed": "sha256:451ab5fe113a6810aa047435c76a5e3e3cb7d22415fd4f696ec2b5485e374eb2",
+      "reviewed": "sha256:54810383029ee127aacb2b8c635c2c02ef1950016f71ace82519be77f9505202",
       "limitations": [
         {
           "area": "format",
@@ -4373,7 +4373,7 @@
       ]
     },
     "0094": {
-      "reviewed": "sha256:0f372570834e206ea9b732e93b909040ee39dfbde5eede4f6f98363466fc283c",
+      "reviewed": "sha256:f9bdc059c3e7710021c70b0f00814190d853c02df33c767b6f4e8fe06947985d",
       "limitations": [
         {
           "area": "builders",
@@ -4382,7 +4382,7 @@
         },
         {
           "area": "builders",
-          "says": "A new signing place signs for the role of the report's last place, else `signer`, and is captioned with the report's language's word for a signature, one literal run: a person types its words and rebinds a caption's field or parameter, and cannot give the palette's place a field to read, which a starter, a host or an agent writes.",
+          "says": "A new signing place signs for the role of the report's last place, else `signer`, and is captioned with the report's language's word for a signature, one literal run: a person types its words and puts in the values it reads.",
           "heldBy": "packages/report-builder-core/src/palette.test.ts"
         },
         {
@@ -4811,11 +4811,11 @@
       ]
     },
     "0108": {
-      "reviewed": "sha256:0cbbeb0978e649437326b37e34ef824a4cdfa718d9aebb717a05a13bc7939011",
+      "reviewed": "sha256:9155d90f08126f1de21432502e38fd0b989dab3af72eb3b2db5ef9831ab0ddfc",
       "limitations": [
         {
           "area": "builders",
-          "says": "Words typed in the design view are the editor's own fields over their box, in no face or size of the report's, and only the words: a run's subscript, what it is bound to and its expression are edited in the properties.",
+          "says": "Words typed in the design view are the editor's own fields over their box, in no face or size of the report's, and only the words and where a value stands among them: what is set below the line and what a value reads are edited in the properties.",
           "heldBy": "packages/report-builder-core/src/writing.test.ts"
         },
         {
@@ -4854,7 +4854,7 @@
       "none": "Which Node this repository's own jobs run: a host's floor, and what a published package holds, are as before."
     },
     "0113": {
-      "reviewed": "sha256:f71cf3ce29d85ac78b7f5ffaf66758903c231201b011bca77f0d0fcd1275622f",
+      "reviewed": "sha256:f7b0216587a2e418138bc118c57c30d82224faf9ce56d99583ddb33ddcbb1b48",
       "limitations": [
         {
           "area": "release",
@@ -4910,8 +4910,33 @@
       "limitations": [
         {
           "area": "builders",
-          "says": "The handbook is in German alone, has one chapter, on a value that is missing, and is read in the repository: neither the Studio nor the product's pages link it.",
+          "says": "The handbook is in German alone, has two chapters, on a value that is missing and on a value put into a text, and is read in the repository: neither the Studio nor the product's pages link it.",
           "heldBy": "apps/studio/src/handbook.test.ts"
+        }
+      ]
+    },
+    "0118": {
+      "reviewed": "sha256:8d2ddef74e048fa00ad48fee9515a891b33c5a311ed29e1ba1429bc0eb33a7fc",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A text's words and values are typed in an element the browser edits, which Chromium, Firefox and WebKit's test builds were tried with and the browser gate drives in Chromium alone: Safari on a Mac, Android's keyboards and a screen reader were not tried, and a value is read there by its name without being said to be one.",
+          "heldBy": "packages/report-builder-core/src/sentence-draft.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A value pasted into another text stays a value only where that text may hold it as it is, a field or a parameter with no format of its own: a total, an expression or a formatted value becomes its name in brackets, and in another program a value is its name. Nothing is dragged into a text or out of it.",
+          "heldBy": "packages/report-builder-core/src/sentence-draft.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "In a language besides the report's own a text is still a field a part, and a value is moved, added or removed only in the report's own language.",
+          "heldBy": "packages/report-builder-core/src/writing.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "`setProperty` takes a text's words at `/content`, a caption's at `/caption` and another text's at `/whenMissing/content`, whole and with a character for each value: a host that wrote one run at `/content/0/text` in the report's own language is refused as `not-found`, and a builder of a host's own meets a field of the kind `sentence`, which it has no control for.",
+          "heldBy": "packages/report-builder-core/src/properties.test.ts"
         }
       ]
     }

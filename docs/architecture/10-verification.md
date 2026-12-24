@@ -213,7 +213,7 @@ is read from pdfmake's own words, never decided again
 | The runtime: the baseline carried, no key where none is set, the geometry and report-spec's names; a translation's text at the run's baseline, and a word so set that the language lacks refused as `word-missing` (0063) | `report-runtime/src/lower.test.ts`, `languages.test.ts` |
 | The renderer, on the PDF it produced: the size and the move in Roboto and Liberation Serif, a wrapped paragraph overlapping no other line, a line that holds a lowered run given room below for a raised run on the next and every other line its face's, page 1's own header's runs drawn and refused as the body's and page 1's body below its lowered line's room (0060), a translated word at its run's baseline (0063), and each refusal naming its block | `report-render-pdf/src/shifted.test.ts`; the least height, `bounds.test.ts`; pdfmake's words where the renderer reads them, `pdfmake.test.ts` |
 | The reader: a run so set read into its line, a charge after its count among them, and one read so that the document does not set failed, over every fixture; page 1 held to its own header's runs, and every later page to the page header's (0060) | `report-corpus/src/lines.test.ts`, `check-text.test.ts`; `SHIFTED_FIXTURES` and every other fixture through `report-render-pdf/src/corpus.test.ts` |
-| The builders: the split, the join and the action; each run's group and its buttons; the scenarios in both builders | `report-builder-core/src/baselines.test.ts`, `properties.test.ts`, `scenario-baselines.ts`'s scenarios run by each builder |
+| The builders: what is selected in a sentence set and taken back, a value or a run whole, the join and the action; each group and its buttons; the scenarios in both builders | `report-builder-core/src/baselines.test.ts`, `properties.test.ts`, `scenario-baselines.ts`'s scenarios run by each builder |
 | The packed packages | The install gate's `scripts/install-fixture/shifted.ts`, through the packed runtime, renderer and editor, and `structure.ts`, the buttons both builders draw on a server |
 
 **A signing place, where the PDF drew it.** The place the renderer
@@ -277,6 +277,16 @@ drawn, and that what comes of it prints ([0108](../decisions/0108-a-texts-words-
 | The core: the words of each kind and what stands between them, in the language edited, refused where there are none; the edges of a table's and a layout's columns, of an image and a code, each going where it is drawn, the page laid out so, one step at the end and none before | `report-builder-core/src/writing.test.ts`, `report-builder-core/src/widths.test.ts` |
 | Each builder: a double click, F2, Ctrl+Enter, Escape, the words left for another control and for nothing, one refused, and a pointer's drag | `report-builder-react/src/on-page.test.tsx`, `report-builder-angular/src/on-page.test.ts`; the scenarios in both |
 | A real mouse, the contrast of what is open, and the printed PDF | The browser gate's `apps/studio/scripts/gate-on-page.mjs`, in each builder: a text written on the page and a column drawn, each Download PDF and Download Word held to the document resolved under Node, and undone |
+
+**A text's words and values, typed as one sentence.** That the string is the
+runs it came from, and that what a browser does to an element it edits is
+read as what a person typed ([0118](../decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)):
+
+| Where | What holds it |
+|---|---|
+| The core: runs to a string and back, values moved, repeated and gone, words set off the line kept so, two runs written apart left two; what Ctrl+Z gives back, a paste of a value and of anything else, a key beside a value, the pieces drawn | `report-builder-core/src/sentence.test.ts`, `sentence-draft.test.ts` |
+| Each builder: what a browser leaves in the element, Enter, the clipboard, an input method, a state that changes meanwhile, and a digit lowered at once after a value was put in | `report-builder-react/src/sentence.test.tsx`, `report-builder-angular/src/sentence.test.ts`; `scenario-sentence.ts`'s scenarios in both |
+| Real keys, the browser's own clipboard, and the printed PDF | The browser gate's `apps/studio/scripts/gate-sentence.mjs`, in each builder, in Chromium alone, each Download PDF and Download Word held to the document resolved under Node, and undone |
 
 **The data's fields, placed.** What is listed, what a field becomes, and
 that it prints ([0106](../decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)):

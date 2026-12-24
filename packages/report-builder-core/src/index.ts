@@ -48,7 +48,34 @@ export type {
   Size,
   WritingPart,
 } from './model-canvas.js'
-export type { PropertyAction, PropertyField, PropertyGroup, PropertyKind, PropertyOption, PropertyPanel, PropertyRow } from './model-properties.js'
+export type {
+  PropertyAction,
+  PropertyField,
+  PropertyGroup,
+  PropertyKind,
+  PropertyOption,
+  PropertyPanel,
+  PropertyRow,
+  SentenceLetter,
+  SentenceParts,
+} from './model-properties.js'
+
+// What a person types into a sentence's field before leaving it, and the pieces a builder draws of it (0118).
+export {
+  copiedSentence,
+  heldIn,
+  madeAgain,
+  pastValue,
+  pastedSentence,
+  putInto,
+  selectedIn,
+  sentenceDraft,
+  sentencePieces,
+  takenBack,
+  typedInto,
+} from './sentence-draft.js'
+export type { SentenceCopy, SentenceDraft, SentencePiece } from './sentence-draft.js'
+export type { Sentence, SentenceRange } from './sentence.js'
 
 // Where a host keeps the images a person adds, and the report's images as the state lists them (0033).
 export type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'

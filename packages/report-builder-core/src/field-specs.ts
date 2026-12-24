@@ -11,7 +11,7 @@
  */
 import { mmToPt, ptToMm } from '@formancy/report-spec'
 import type { Inline, PrintStyle } from '@formancy/report-spec'
-import type { PropertyKind, PropertyOption } from './model-properties.js'
+import type { PropertyKind, PropertyOption, SentenceParts } from './model-properties.js'
 import type { PropertyChange } from './properties.js'
 import type { EditorText, MessageId } from './text.js'
 
@@ -52,6 +52,8 @@ export interface FieldSpec {
   readonly required: boolean
   readonly placeholder?: MessageId
   readonly options?: readonly PropertyOption[]
+  /** For a `sentence`, what its letters are (0118). */
+  readonly sentence?: SentenceParts
   readonly read: () => string | boolean
   readonly write: (input: string | boolean) => Written
   /** Where the field writes a word in a language besides the report's own (0063). */

@@ -35,9 +35,11 @@ async function open() {
 }
 
 const frame = (): HTMLElement | null => screen.queryByRole('group', { name: /^Write in/ })
-const firstWord = (): HTMLTextAreaElement => within(frame() as HTMLElement).getAllByRole('textbox')[0] as HTMLTextAreaElement
-const typeInto = (field: HTMLTextAreaElement, text: string): void => {
-  field.value = text
+const firstWord = (): HTMLElement => within(frame() as HTMLElement).getAllByRole('textbox')[0] as HTMLElement
+/** `text` typed over what `field` holds: a sentence's words, which the browser edits (0118), or a column's header in its input. */
+const typeInto = (field: HTMLElement, text: string): void => {
+  if (field instanceof HTMLInputElement) field.value = text
+  else field.textContent = text
   fireEvent.input(field)
 }
 const wordsOf = (report: ReportDefinition, id: string): unknown => {

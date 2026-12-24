@@ -58,6 +58,8 @@ const EDITED = 'Zahlbar innert 10 Tagen netto.'
 /** The builder's words in German, for the handbook's scenes, and the flat handover's text that prints the address and the floor. */
 const german = editorText('de-CH')
 const HANDOVER_FLAT = '[Adresse], [Stockwerk]'
+/** The quotation's line on how long it is valid, as its row shows it, cut where a row's words end. */
+const VALIDITY = 'Diese Offerte ist gültig bis [Gültig bis…'
 /** The condition Book value is given: a column's condition has no row to read. */
 const CONDITION = 'row.value > 1000'
 
@@ -212,6 +214,8 @@ const acts = {
     const text = parts.Builder.getByRole('textbox', { name: 'Text', exact: true })
     await text.fill(EDITED)
     await text.press('Tab')
+    // Past the sentence's menu of values, which is part of it (0118): what was typed is written.
+    await page.keyboard.press('Tab')
     await untilSnapshot(parts.Preview, new RegExp(EDITED.replaceAll('.', '\\.')), { within: WITHIN, what: 'the edited line in the PDF' })
     await builder(page, 'Angular')
     // The caption: Angular's builder shows the edit selected, and offers its Undo.
@@ -367,10 +371,7 @@ const acts = {
     const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
     // The answer the starter gives, back with one undo: another text, which prints the address alone.
     await builder.getByRole('button', { name: german('action.undo'), exact: true }).click()
-    await builder
-      .getByRole('combobox', { name: german('field.otherText'), exact: false })
-      .first()
-      .waitFor()
+    await builder.getByRole('textbox', { name: german('field.otherText'), exact: true }).waitFor()
     // Problems hidden, so that the question and its answer stand in the pane together, scrolled to its end; the pane is found by the
     // builders' hook for it, since the element that scrolls has no role.
     await builder.getByRole('button', { name: german('action.hidePane', { pane: german('pane.problems') }), exact: true }).click()
@@ -379,6 +380,30 @@ const acts = {
       element.scrollTop = element.scrollHeight
     })
     return { parts: { Properties: pane } }
+  },
+
+  // The handbook's chapter on a value in a sentence: the quotation's line on how long it is valid, as it stands and with a value
+  // about to be put in.
+  'handbook-sentence': async (page) => {
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('quotation')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    await select(builder, VALIDITY)
+    return { parts: { Text: builder.getByRole('group', { name: german('field.text'), exact: true }) } }
+  },
+
+  'handbook-insert': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    const name = german('field.text')
+    const sentence = builder.getByRole('textbox', { name, exact: true })
+    await sentence.press('ControlOrMeta+End')
+    await sentence.press('Backspace')
+    await page.keyboard.type(' für ')
+    await builder.getByRole('button', { name: german('field.insertValue', { name }), exact: true }).press('Enter')
+    const menu = builder.getByRole('menu', { name: german('field.insertValue', { name }), exact: true })
+    await menu.waitFor()
+    // The pane the text and its menu stand in, found by the builders' hook for it, since the element that scrolls has no role.
+    // The menu closes as the keyboard leaves it.
+    return { parts: { Properties: builder.locator(".wb-body[data-pane='properties']") }, keepFocus: true }
   },
 
   'studio-narrow': async (page) => {

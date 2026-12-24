@@ -92,10 +92,11 @@ export type EditorAction =
   /** Removes the report's translation into `locale`, with its words, in one undo step. A language is added by typing its tag into the report's Add language. */
   | { readonly type: 'removeLanguage'; readonly locale: string }
   /**
-   * Sets the run at `key` of the selected text -- "/content/1" -- below or
-   * above the line, or back on it with `null`, in one undo step (0061): the
-   * characters `selected` in its field, where a builder adds the field's
-   * selection, else the whole run.
+   * Sets what stands at `key` of the selected text below or above the
+   * line, in one undo step (0061): of its sentence, "/content", the
+   * characters `selected` in it, else all of it, and back on the line where
+   * they stand so already (0118); or, at "/content/1", a value, or a run in
+   * another language, whole, and back on the line with `null`.
    */
   | { readonly type: 'setBaseline'; readonly key: string; readonly baseline: BaselineShift | null; readonly selected?: FieldSelection }
   /**
@@ -146,10 +147,11 @@ export type EditorAction =
   | { readonly type: 'copyRelay'; readonly text: string; readonly copied: boolean }
 
 /**
- * What a builder reads from a run's field when one of its buttons is
- * pressed, the one thing the DOM knows and the editor does not: the
- * selection's start and end, in UTF-16 code units as a text field counts
- * them, and the text the field showed, which the selection is of (0061).
+ * What a builder reads from a group's field when its Subscript or
+ * Superscript is pressed, the one thing the DOM knows and the editor does
+ * not: the selection's start and end, in UTF-16 code units as a text field
+ * counts them, a value in a sentence one of them (0118), and the text the
+ * field showed, which the selection is of (0061).
  */
 export interface FieldSelection {
   readonly start: number
@@ -227,7 +229,7 @@ export type EditorRefusalCode = (typeof EDITOR_REFUSAL_CODES)[number]
 /**
  * What became of an action: done, and, where it decided where the keyboard
  * goes only once it was done, there (`then`) -- a run's button after a
- * split moved the run it set (0061); or refused, and why.
+ * join moved the run it set (0061); or refused, and why.
  */
 export type EditorOutcome =
   | { readonly ok: true; readonly then?: GroupFocus }
