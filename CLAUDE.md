@@ -1620,7 +1620,7 @@ What holds this section:
 - **The handbook's words**, `apps/studio/src/handbook.test.ts`: what a
   chapter of `docs/handbook/` writes in bold is what the screen says in
   that language; its pictures are scenes whose placement is `page`
-  ([0116](docs/decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+  ([0117](docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
 - **The README's pictures**, `scripts/pictures/readme.test.mjs` in
   `pnpm test:repo` and the Studio's `pictures.mjs --check` as
   `test:pictures` in the same CI job: every picture is whole parts of a

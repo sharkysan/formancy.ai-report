@@ -10,7 +10,7 @@ import { starterLabel } from './starters/words.js'
 import { LANGUAGES, STUDIO_TEXT } from './text/text.js'
 
 /**
- * The handbook (0116), held to the screen it describes: what a chapter
+ * The handbook (0117), held to the screen it describes: what a chapter
  * writes in bold is what its reader looks for, so every word in bold is one
  * the builder, the Studio or the picker shows in that language, and the
  * index lists each chapter there is. Its pictures are held by the README

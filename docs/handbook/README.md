@@ -6,7 +6,7 @@ chapter for each, with the words the screen has.
 
 What a chapter writes in bold is what stands on the screen, and a test fails when
 it no longer does. Its pictures are taken from the Studio by a script
-([0116](../decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+([0117](../decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
 Whoever builds Report into an application starts at
 [Getting started](../getting-started.md).
 

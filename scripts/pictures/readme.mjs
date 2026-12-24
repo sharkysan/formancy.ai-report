@@ -6,7 +6,7 @@
 // them in `pnpm test:repo` without a browser:
 //
 // - **Render.** A `page` scene is drawn in the document its `page` names, a
-//   chapter of the handbook (0116), in a region named by its id, so that the
+//   chapter of the handbook (0117), in a region named by its id, so that the
 //   chapter's own text stands between its pictures; what follows is said of
 //   the rest. README.md carries one generated region per placement: `hero`
 //   for the hero scene, the picture the README opens with, and one per app

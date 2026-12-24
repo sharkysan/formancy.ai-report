@@ -59,7 +59,7 @@ are held by review.
 
 The [handbook](handbook/README.md) is for the people who adapt a report, a short
 chapter for each question the editor asks, German first; its words are held to
-the screen ([0116](decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+the screen ([0117](decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
 
 ## Decisions
 

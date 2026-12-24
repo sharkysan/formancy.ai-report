@@ -14,7 +14,7 @@ later.
   German, is on what prints when a value is missing: what each answer does, and
   which to take when in doubt. What it writes in bold is held to the words on the
   screen by a test. French, Italian and English follow.
-  ([0116](docs/decisions/0116-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md))
+  ([0117](docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md))
 - **A problem is said in the editor's language.** A German or French builder
   said its own words in its language and every problem in English. All of
   report-core's sentences are written in German and French now, for the person
