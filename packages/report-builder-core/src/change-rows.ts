@@ -22,7 +22,7 @@ import { FIRST_PAGE_HEADER } from './report-fields.js'
 import type { Derived } from './state.js'
 import { placeLabel } from './targets.js'
 import type { MessageId } from './text.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 
 /** A command's arguments after the report, as report-core types them. */
 type Args<C extends OfferedCommand> = Extract<StepDescriptor, { readonly command: C }>['args']
@@ -36,7 +36,7 @@ type Subject =
 
 /** What a row is read with: the editor's words, and the name of a component or column by its key, from the report the row found or left. */
 interface Reading {
-  readonly words: TranslationWords
+  readonly words: EditorWords
   readonly row: ChangeRow
   readonly name: (key: string) => string
 }
@@ -150,7 +150,7 @@ function valueAt(value: unknown, pointer: string): unknown {
 const within = (path: string, at: string): boolean => path === at || path.startsWith(`${at}/`)
 
 /** What a field shows of what it holds: an option by its label, a switch by yes or no, nothing by none. */
-function shown(spec: FieldSpec | undefined, { t }: TranslationWords): string {
+function shown(spec: FieldSpec | undefined, { t }: EditorWords): string {
   const value = spec?.read()
   if (value === undefined) return t('change.none')
   if (typeof value === 'boolean') return t(value ? 'change.yes' : 'change.no')
@@ -158,19 +158,19 @@ function shown(spec: FieldSpec | undefined, { t }: TranslationWords): string {
 }
 
 /** A value no field shows, as a person reads it: a text quoted, a switch by yes or no, anything else as JSON writes it. */
-function written(value: unknown, { t }: TranslationWords): string {
+function written(value: unknown, { t }: EditorWords): string {
   if (value === undefined) return t('change.none')
   if (typeof value === 'boolean') return t(value ? 'change.yes' : 'change.no')
   return typeof value === 'string' ? t('change.quoted', { text: value }) : JSON.stringify(value)
 }
 
 /** A line of a row: `label`, and what it held before and holds after. */
-function lineOf(label: string, before: string, after: string, { t }: TranslationWords): ChangeLine {
+function lineOf(label: string, before: string, after: string, { t }: EditorWords): ChangeLine {
   return { label, before, after, text: t('change.line', { label, before, after }) }
 }
 
 /** Each pointer at which `before` and `after` differ, from `at`, said by its key, as the report writes it, from the subject: a property no field shows. */
-function keyLines(before: unknown, after: unknown, at: string, label: (key: string) => string, words: TranslationWords): ChangeLine[] {
+function keyLines(before: unknown, after: unknown, at: string, label: (key: string) => string, words: EditorWords): ChangeLine[] {
   return differing(valueAt(before, at), valueAt(after, at), at, []).map((path) =>
     lineOf(label(path.slice(1)), written(valueAt(before, path), words), written(valueAt(after, path), words), words),
   )
@@ -203,7 +203,7 @@ function standing(report: ReportDefinition, subject: Subject): { readonly value:
  * holds, a currency's source "A code" whichever code it is. None for a
  * subject put in or taken away, whose summary says it whole.
  */
-function changesOf(row: ChangeRow, subject: Subject, words: TranslationWords): ChangeLine[] {
+function changesOf(row: ChangeRow, subject: Subject, words: EditorWords): ChangeLine[] {
   const [was, is] = [standing(row.before, subject), standing(row.after, subject)]
   if (was === undefined || is === undefined) return []
   const specs = (report: ReportDefinition, target: PropertyTarget | undefined): readonly FieldSpec[] =>
@@ -290,7 +290,7 @@ export function changeRowsOf(
   accepted: ReadonlySet<string>,
   refused: ReadonlyMap<string, string>,
   derived: Derived,
-  words: TranslationWords,
+  words: EditorWords,
 ): ChangeReviewRow[] {
   const { t } = words
   const read = new WeakMap<ReportDefinition, ReadonlyMap<string, string>>()

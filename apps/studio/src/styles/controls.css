@@ -47,8 +47,9 @@
   background: color-mix(in srgb, var(--client) 18%, transparent);
 }
 
-/* The starter picker: the Studio's one select. */
-.starter select {
+/* The starter picker and the language the page is in: the bar's two selects. */
+.starter select,
+select.language {
   min-width: 0;
   min-height: 2.5rem;
   padding: 0.375rem 2rem 0.375rem 0.75rem;
@@ -60,7 +61,8 @@
   font-size: 0.9375rem;
 }
 
-.starter select:focus-visible {
+.starter select:focus-visible,
+select.language:focus-visible {
   outline: none;
   border-color: var(--client);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--client) 22%, transparent);

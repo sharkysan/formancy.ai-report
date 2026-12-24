@@ -47,6 +47,10 @@
 //     by the writer's sentence, at an e-invoice's final render too; each
 //     state measured with the link, or the note, on screen
 //     (gate-word.mjs);
+//   - the page in German and in French, chosen from the bar's end, in each
+//     builder: the Preview's status and the page's language in it, the
+//     layout, the colours and the targets as in English, and the page no
+//     further down past the window's foot (gate-editor-locale.mjs, 0114);
 //   - the framework switch keeps the document and its history: an edit made
 //     in React is in the Angular builder with its Undo, undone there the PDF
 //     follows, and back in React the Redo is offered; and the first moment
@@ -187,6 +191,7 @@ import { changeChecks } from './gate-change.mjs'
 import { offeredPdf, rereadsOn } from './gate-download.mjs'
 import { lanes, walk } from './gate-lanes.mjs'
 import { downloadXmlChecks } from './gate-e-invoice.mjs'
+import { editorLocaleChecks } from './gate-editor-locale.mjs'
 import { fixChecks } from './gate-fix.mjs'
 import { interactions } from './gate-interactions.mjs'
 import { audit, connectionHints, describeFocus, fontProblem, fromTheTop, listenForRefusals, paletteProblem, refusalsOf } from './gate-measure.mjs'
@@ -494,6 +499,8 @@ async function pass(gate, browser, url, entry) {
     for (const framework of ['React', 'Angular']) {
       await builder(page, framework)
       await placeChecks(gate, page, framework, entry, { measured })
+      // Once in a light pass: what differs between the builders there is measured in the whole ones.
+      if (!light || framework === 'React') await editorLocaleChecks(gate, page, framework, entry, { measured })
     }
     if (!light) starters = await journey(gate, page, picker, { refuseFonts })
     // The connection hints, which no request listener hears: read from the page as it ends.

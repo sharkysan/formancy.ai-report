@@ -62,7 +62,7 @@ import { relayView } from './relay-turn.js'
 import type { HeldRelay } from './relay-turn.js'
 import type { Derived } from './state.js'
 import { answerSentence, endedSentence, notesOf, rowsOf } from './translation-words.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 import type { MessageId } from './text.js'
 
 /** A run that ended without an answer, as report-ai ends one. */
@@ -102,7 +102,7 @@ function elsewhere(held: HeldTranslation, derived: Derived): boolean {
 }
 
 /** Whether a run waits or a review is held, for any language: what makes Ask busy, of either kind, in the sentence that says which. */
-function busyWith(held: HeldTranslation | null, { t, locale }: TranslationWords): Refused | undefined {
+function busyWith(held: HeldTranslation | null, { t, locale }: EditorWords): Refused | undefined {
   if (held?.state === 'asking') return { code: 'busy', message: t('translation.waiting', { language: languageName(held.locale, locale) }) }
   return reviewable(held) ? { code: 'busy', message: t('translation.held', { language: languageName(held.locale, locale) }) } : undefined
 }
@@ -118,7 +118,7 @@ function askRefusal(
   model: HeldModel | undefined,
   derived: Derived,
   held: HeldTranslation | null,
-  words: TranslationWords,
+  words: EditorWords,
   other: () => Refused | undefined,
 ): Refused | undefined {
   const { t } = words
@@ -141,7 +141,7 @@ function translationState(
   model: HeldModel | undefined,
   derived: Derived,
   held: HeldTranslation | null,
-  words: TranslationWords,
+  words: EditorWords,
   rows: (proposal: TranslationProposal, accepted: ReadonlySet<string>) => readonly TranslationReviewRow[],
   relayed: (language: string) => TranslationRelay | null,
   other: () => Refused | undefined,
@@ -200,8 +200,8 @@ const NONE: ReadonlySet<string> = new Set()
 type Forgotten = 'discarded' | 'removed' | 'disposed'
 
 /** The editor's translation actions over `lent`, asking `model`. */
-export function translationActions(model: HeldModel | undefined, lent: ModelLent, words: TranslationWords) {
-  const { t, locale } = words
+export function translationActions(model: HeldModel | undefined, lent: ModelLent, words: EditorWords) {
+  const { t } = words
   /** The stop of the run in flight: a run that finds another here, or none, was forgotten, and lands nothing. */
   let running: Stop | undefined
   /** Why each run no longer in flight was forgotten, by its stop. */
@@ -215,7 +215,7 @@ export function translationActions(model: HeldModel | undefined, lent: ModelLent
         readonly rows: readonly TranslationReviewRow[]
       }
     | undefined
-  const named = (tag: string): string => languageName(tag, locale)
+  const named = (tag: string): string => languageName(tag, words.locale)
 
   /**
    * Forgets the run in flight, and tells its model: whatever it answers

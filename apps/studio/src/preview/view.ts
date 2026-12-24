@@ -1,24 +1,9 @@
 /**
- * The viewer's numbers, each derived and said through Intl in the Studio's
- * language (English, as the editors it holds are opened in); and where the
- * paper opens on a document that carries a QR-bill (0090).
+ * The viewer's zooms, each derived, and where the paper opens on a document
+ * that carries a QR-bill (0090).
  */
 import { clampZoom, PX_PER_PT } from '@formancy/report-builder-core'
 import { QR_BILL_SIZE } from '@formancy/report-spec'
-
-const LOCALE = 'en'
-const plural = new Intl.PluralRules(LOCALE)
-const number = new Intl.NumberFormat(LOCALE)
-
-/** "1 page", "2 pages". */
-export function count(n: number, one: string, other: string): string {
-  return `${number.format(n)} ${plural.select(n) === 'one' ? one : other}`
-}
-
-/** "Page 2 of 12". */
-export function pageOf(page: number, pages: number): string {
-  return `Page ${number.format(page)} of ${number.format(pages)}`
-}
 
 /**
  * The zoom at which a page `width` points wide fills `room` CSS pixels and

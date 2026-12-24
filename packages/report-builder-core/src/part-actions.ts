@@ -27,7 +27,7 @@ import { groupName, isGroup } from './property-fields.js'
 import type { GroupSpec, ListSpec } from './property-fields.js'
 import { isReportLevelPart } from './selection.js'
 import type { Derived, Local } from './state.js'
-import type { EditorLocale, EditorText } from './text.js'
+import type { EditorWords } from './words.js'
 
 /** What the part actions are lent of the editor. */
 export interface PartLent {
@@ -70,12 +70,13 @@ const ADDED: { readonly [P in ReportLevelPart]: (report: ReportDefinition) => Ed
   eInvoice: () => 'status.eInvoiceNotMade',
 }
 
-export function partActions(lent: PartLent, t: EditorText, locale: EditorLocale): PartActions {
+export function partActions(lent: PartLent, words: EditorWords): PartActions {
+  const { t } = words
   /** What the panel edits and the groups it shows, for the selection the editor keeps, one the document has. */
   function panel(): { readonly target: PropertyTarget; readonly groups: readonly GroupSpec[]; readonly report: ReportDefinition } {
     const { report } = lent.current()
     const target = propertyTarget(report, lent.local().selection) as PropertyTarget
-    return { target, groups: specsOf(target, report, t, locale, lent.current().edited).filter(isGroup), report }
+    return { target, groups: specsOf(target, report, t, words.locale, lent.current().edited).filter(isGroup), report }
   }
 
   /**

@@ -15,7 +15,7 @@ import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { fieldLabel, fieldsOf, pageRoomMessage, propertyChange, propertyTarget, refusalMessage } from './properties.js'
 import type { PropertyTarget } from './properties.js'
 import type { Derived, Local } from './state.js'
-import type { EditorLocale, EditorText } from './text.js'
+import type { EditorWords } from './words.js'
 
 /** What the editor lends an edit of a property: its document and its own state, and its way of committing and of saying. */
 export interface PropertyEditing {
@@ -27,14 +27,16 @@ export interface PropertyEditing {
   readonly commit: (command: Command<object>, label: string) => CommandOutcome
 }
 
-/** The editor's edits of a property over `editing`, in the words of `t`. */
-export function propertyActions(editing: PropertyEditing, t: EditorText, locale: EditorLocale) {
+/** The editor's edits of a property over `editing`, in `words`. */
+export function propertyActions(editing: PropertyEditing, words: EditorWords) {
   const { setLocal, announce, refuse, commit } = editing
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
+  const { t } = words
+  /** A length in the message that refuses it. */
+  const length = (value: number): string => new Intl.NumberFormat(words.locale, { maximumFractionDigits: 2 }).format(value)
 
   /** The field of `target` keyed `key`, as `report` has it. */
   function fieldOf(target: PropertyTarget, report: ReportDefinition, key: string): FieldSpec | undefined {
-    return fieldsOf(target, report, t, locale, editing.current().edited).find((candidate) => candidate.key === key)
+    return fieldsOf(target, report, t, words.locale, editing.current().edited).find((candidate) => candidate.key === key)
   }
 
   function setProperty(key: string, value: string | boolean): EditorOutcome {
@@ -68,8 +70,7 @@ export function propertyActions(editing: PropertyEditing, t: EditorText, locale:
     const outcome = commit(change.command, stepLabel(change.step ?? { do: 'change', field: spec.words }))
     if (!outcome.ok) {
       const path = `${target.path}${at}`
-      const message =
-        pageRoomMessage(outcome, path, { spec, value: written.value, report }, t, (value) => number.format(value)) ?? refusalMessage(outcome, path)
+      const message = pageRoomMessage(outcome, path, { spec, value: written.value, report }, t, length) ?? refusalMessage(outcome, path)
       setLocal(keep(message))
       return refuse('refused', t('status.invalid', { field: label, reason: message }), outcome)
     }

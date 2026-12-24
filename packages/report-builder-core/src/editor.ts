@@ -54,18 +54,17 @@ import { isReportLevelPart, selected } from './selection.js'
 import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
-import { editorText } from './text.js'
 import type { EditorLocale } from './text.js'
 import { modelActions } from './model-wiring.js'
 import type { EditorModel } from './model-wiring.js'
-import { translationWords } from './translation-words.js'
 import { hostViewOf, viewActions } from './views.js'
 import type { HostViewOptions } from './views.js'
 import { widthActions } from './widths.js'
+import { spokenWords } from './words.js'
 import { writingActions } from './writing.js'
 
 export interface ReportEditorOptions {
-  /** The language of the editor's own words; English when absent. */
+  /** The language of the editor's own words, until `setEditorLocale` changes it; English when absent. */
   readonly locale?: EditorLocale
   /** The zoom to start at, clamped to the range; 100 % when absent. */
   readonly zoom?: number
@@ -137,16 +136,16 @@ export interface ReportEditor {
 type Handlers = { readonly [T in EditorActionType]: (action: Extract<EditorAction, { readonly type: T }>) => EditorOutcome }
 
 export function createReportEditor(session: ReportSession, options: ReportEditorOptions = {}): ReportEditor {
-  const locale = options.locale ?? 'en'
-  const t = editorText(locale)
+  const { words, speak } = spokenWords(options.locale ?? 'en')
+  const { t } = words
   const start = options.zoom
-  const host = hostViewOf(options.hostView)
-  const images = imagesOf(options.images, locale, t)
+  const host = hostViewOf(options.hostView, words.locale)
+  const images = imagesOf(options.images, words)
   // Checked before the editor subscribes to anything: a host's mistake in its model throws here.
   const models = modelActions(
     options.model,
     { current, local: () => local, setLocal, announce, refuse, commit, hash: session.hash, act, raise, disposed: () => disposed, show },
-    translationWords(t, locale),
+    words,
   )
   let local: Local = {
     selection: null,
@@ -183,9 +182,15 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     if (derived?.report !== report || derived.edited.chosen !== local.language) {
       // Another language of the same document has the same diagnostics: they are every language's.
       const known = derived?.report === report ? derived.diagnostics : undefined
-      derived = derive(report, t, images.held !== null, editedLanguage(report, local.language, locale), known)
+      derived = derive(report, t, images.held !== null, editedLanguage(report, local.language, words.locale), known)
     }
     return derived
+  }
+
+  /** What was derived names things in the language before. */
+  function spoken(locale: EditorLocale): void {
+    speak(locale)
+    derived = undefined
   }
 
   /** Calls every listener, one that throws or not, and gives what they threw. */
@@ -456,20 +461,20 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   function history(direction: 'undo' | 'redo'): EditorOutcome {
     const can = direction === 'undo' ? session.canUndo() : session.canRedo()
     if (!can) return refuse('no-history', t(direction === 'undo' ? 'status.nothingToUndo' : 'status.nothingToRedo'))
-    const label = shownLabel(direction === 'undo' ? session.undoLabel() : session.redoLabel(), t, locale) ?? ''
+    const label = shownLabel(direction === 'undo' ? session.undoLabel() : session.redoLabel(), t, words.locale) ?? ''
     travel(direction)
     setLocal(announce(t(direction === 'undo' ? 'status.undone' : 'status.redone', { label })))
     return DONE
   }
 
-  const properties = propertyActions({ current, local: () => local, setLocal, announce, refuse, commit }, t, locale)
+  const properties = propertyActions({ current, local: () => local, setLocal, announce, refuse, commit }, words)
   const widths = widthActions({ current, local: () => local, setLocal, refuse, write: properties.write, preview: properties.preview }, t)
   const writing = writingActions({ current, local: () => local, setLocal, refuse, labelOf, select, showPage: () => void views.openPanel('canvas') }, t)
-  const views = viewActions({ local: () => local, setLocal, announce, refuse }, t, locale)
+  const views = viewActions({ local: () => local, setLocal, announce, refuse, speak: spoken }, words, options.hostView)
   const dragging = dragActions({ current, local: () => local, setLocal, announce, refuse, labelOf, applyEdit, insert, move }, t)
   const imaging = imageActions(images, { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed })
-  const parts = partActions({ current, local: () => local, refuse, applyEdit }, t, locale)
-  const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, t, locale)
+  const parts = partActions({ current, local: () => local, refuse, applyEdit }, words)
+  const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
 
   const handlers: Handlers = {
     select: (action) =>
@@ -527,9 +532,10 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     addItem: (action) => parts.addItem(action.key),
     removeItem: (action) => parts.removeItem(action.key),
     moveItem: (action) => parts.moveItem(action.key, action.to),
+    setEditorLocale: (action) => views.setEditorLocale(action.locale),
     setLanguage: (action) => languages.setLanguage(action.locale),
     removeLanguage: (action) => languages.removeLanguage(action.locale),
-    setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, locale, action.key, action.baseline, action.selected),
+    setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, words.locale, action.key, action.baseline, action.selected),
     ...models.handlers,
   }
 
@@ -540,10 +546,10 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
         const history = {
           canUndo: session.canUndo(),
           canRedo: session.canRedo(),
-          undoLabel: shownLabel(session.undoLabel(), t, locale),
-          redoLabel: shownLabel(session.redoLabel(), t, locale),
+          undoLabel: shownLabel(session.undoLabel(), t, words.locale),
+          redoLabel: shownLabel(session.redoLabel(), t, words.locale),
         }
-        cached = buildState(now, { revision: session.revision(), history }, local, locale, t, dragging.targets, images, models.view(now))
+        cached = buildState(now, { revision: session.revision(), history }, local, words.locale, t, dragging.targets, images, models.view(now))
       }
       return cached
     },

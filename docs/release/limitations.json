@@ -4876,6 +4876,20 @@
           "heldBy": "packages/report-core/src/expressions/present.test.ts"
         }
       ]
+    },
+    "0114": {
+      "reviewed": "sha256:564fb146f9635d3ec9d51f7b90ab060d99934767f86ca5df44ef15a68e3f6b8d",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "An editor in German or French still says in English what the packages below it word: the problems, the validator's refusals, and in the Studio the runtime's list under the Preview and the note of why there is no Word file."
+        },
+        {
+          "area": "builders",
+          "says": "The Studio does not keep the language a visitor chose: a reload opens it in the browser's again, and in English where the browser asks for none of English, German and French.",
+          "heldBy": "apps/studio/src/text/text.test.ts"
+        }
+      ]
     }
   }
 }

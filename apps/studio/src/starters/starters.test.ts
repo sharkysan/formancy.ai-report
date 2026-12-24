@@ -3,7 +3,8 @@ import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { resolveReport } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { encodeStarters, decodeStarters } from './codec.js'
-import { BLANK, OPENS_ON, starterLabel, studioStarters } from './starters.js'
+import { BLANK, OPENS_ON, studioStarters } from './starters.js'
+import { starterLabel } from './words.js'
 
 const decoded = decodeStarters(encodeStarters(STARTERS, STARTER_IMAGES))
 
@@ -19,7 +20,7 @@ describe("the Studio's starters", () => {
   test('are the invoice first, then the corpus’s others in its order, and a blank report last', () => {
     const listed = studioStarters(decoded.starters)
     expect(listed.map((starter) => starter.id)).toEqual(['invoice', ...STARTERS.map((starter) => starter.id).filter((id) => id !== 'invoice'), 'blank'])
-    expect(listed.map(starterLabel)).toEqual([
+    expect(listed.map((starter) => starterLabel(starter))).toEqual([
       'Invoice',
       'Service inspection',
       'Quotation',
@@ -63,7 +64,7 @@ describe("the Studio's starters", () => {
       ['facturX', `${words('outline.eInvoice')} (${words('kind.facturX')})`],
       ['xrechnung', `${words('outline.eInvoice')} (${words('kind.xrechnung')})`],
     ])
-    expect(new Set(listed.map(starterLabel)).size).toBe(listed.length)
+    expect(new Set(listed.map((starter) => starterLabel(starter))).size).toBe(listed.length)
   })
 
   // A blank report with no datasets still previews: an empty A4 page, not a

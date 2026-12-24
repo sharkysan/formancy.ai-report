@@ -22,7 +22,7 @@ import type { ChangeProposal, FixVerdict } from '@formancy/report-ai'
 import type { Diagnostic } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
 import type { Derived } from './state.js'
-import type { TranslationWords } from './translation-words.js'
+import type { EditorWords } from './words.js'
 
 /** The problem a fix was asked of, a diagnostic of `report`: the report it was asked over, or the one the review holds it against. */
 export interface HeldFix {
@@ -74,7 +74,7 @@ export function fixJudged(fix: HeldFix, held: ChangeProposal): FixVerdict | null
 }
 
 /** What a verdict that is no fix says: the problem still there, or the problem the rows would give, report-core's sentence. */
-function notFixed(verdict: Extract<FixVerdict, { readonly fixed: false }>, there: 'fix.status.there' | 'fix.status.notFixed', { t }: TranslationWords): string {
+function notFixed(verdict: Extract<FixVerdict, { readonly fixed: false }>, there: 'fix.status.there' | 'fix.status.notFixed', { t }: EditorWords): string {
   if (verdict.why === 'still-there') return t(there)
   return t(there === 'fix.status.there' ? 'fix.status.another' : 'fix.status.notFixedAnother', { problem: verdict.diagnostic.message })
 }
@@ -86,7 +86,7 @@ function notFixed(verdict: Extract<FixVerdict, { readonly fixed: false }>, there
  * otherwise what the rows accepted leave -- every row's verdict while none
  * is accepted.
  */
-export function fixSaid(review: FixReview, words: TranslationWords): { readonly instead?: string; readonly after?: string } {
+export function fixSaid(review: FixReview, words: EditorWords): { readonly instead?: string; readonly after?: string } {
   const { whole, accepted } = review
   if (whole === null) return {}
   if (!whole.fixed) return { instead: notFixed(whole, 'fix.status.notFixed', words) }

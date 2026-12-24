@@ -36,60 +36,50 @@
  */
 import { useId, useState } from 'react'
 import type { ReactElement } from 'react'
-import type { HostViewPlace } from '@formancy/report-builder-core'
+import type { EditorLocale, HostViewPlace } from '@formancy/report-builder-core'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
 import { useEditorState } from '@formancy/report-builder-react'
 import type { DataMode, ImageResolver } from '@formancy/report-runtime'
-import { PREVIEW_NAME } from '../layout.js'
 import { Segmented } from '../segmented.js'
+import { counted, useStudioText } from '../text/text.js'
+import type { StudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
 import { usePreview } from './use-preview.js'
 import type { Shown } from './use-preview.js'
-import { count } from './view.js'
 
-/** The two reports a held change offers, the report as it is first, as before comes before after. */
-type Report = 'as-it-is' | 'changed'
-const REPORTS: ReadonlyArray<{ value: Report; label: string }> = [
-  { value: 'as-it-is', label: 'As it is' },
-  { value: 'changed', label: 'With the accepted changes' },
-]
-
-/** What Final does, for a pointer resting on it and for whoever hears it: the one difference between the two that a person can come upon (0110). */
-const FINAL_SAYS = 'A final render refuses data that lacks anything; a preview prints it and says what it lacks.'
-
-/** The render shown, named: its mode, and whether it is of a change held for review. */
-function rendered(shown: Pick<Shown, 'mode' | 'changed'>, final: string, preview: string): string {
-  return `${shown.mode === 'final' ? final : preview}${shown.changed ? ' with the accepted changes' : ''}`
-}
-
-/** Whether the pages shown are the report as it stands, and what printing it found: which package refused it is the list's to say, by its code. */
-function ended(outcome: Shown['outcome'], problems: number): string {
-  if (outcome.kind !== 'printed') return `not printed, ${count(problems, 'problem', 'problems')}`
-  return `up to date${problems === 0 ? '' : `, with ${count(problems, 'warning', 'warnings')}`}`
-}
+/** The render shown, by its mode and whether it is of a change held for review: what the lists of what printing found are named for. */
+const renderOf = (shown: Pick<Shown, 'mode' | 'changed'>) => (shown.changed ? (`${shown.mode}Changed` as const) : shown.mode)
 
 /**
  * What the status line says of the render shown. `newer`: one on its way,
  * or one that failed and left this on the paper, and either way this is not
  * the report as it stands. `review`: the change held for review, if one is,
  * which a render of it is not applied by, and which, `stale`, is of a
- * report the person has edited since, which a render of it lacks.
+ * report the person has edited since, which a render of it lacks. Which
+ * package refused is the list's to say, by its code (0110).
  */
-function said(shown: Shown | null, newer: 'rendering' | 'failed' | null, problems: number, review: { readonly stale: boolean } | null): string {
-  if (shown === null) return newer === 'rendering' ? 'Rendering the preview…' : 'Nothing printed yet.'
-  const render = `${rendered(shown, 'Final render', 'Preview')}${shown.changed && review !== null ? ', not applied' : ''}`
-  const lacks = shown.changed && review?.stale === true ? ' It lacks what was edited since the model answered.' : ''
-  const stands = newer === null ? `${ended(shown.outcome, problems)}.` : newer === 'failed' ? 'not up to date.' : 'rendering the latest edit…'
-  return `${render}: ${stands}${lacks}`
-}
-
-/** The name of the list of what printing found: what a printed render lacks, or why one was not printed. */
-function listName(shown: Pick<Shown, 'mode' | 'changed'>, printed: boolean): string {
-  const render = rendered(shown, 'the final render', 'the preview')
-  return printed ? `What ${render} lacks` : `Why ${render} was not printed`
+function said(
+  shown: Shown | null,
+  newer: 'rendering' | 'failed' | null,
+  problems: number,
+  review: { readonly stale: boolean } | null,
+  { t, locale }: { readonly t: StudioText; readonly locale: EditorLocale },
+): string {
+  if (shown === null) return t(newer === 'rendering' ? 'status.first' : 'status.none')
+  // A change that was applied leaves its render on the paper until the next: it is not called unapplied.
+  const render = t(shown.changed && review === null ? `render.${shown.mode}Leaving` : `render.${renderOf(shown)}`)
+  const ended =
+    shown.outcome.kind !== 'printed'
+      ? counted(locale, 'status.refused', problems)
+      : problems === 0
+        ? t('status.upToDate')
+        : counted(locale, 'status.warnings', problems)
+  const stands = newer === null ? ended : t(newer === 'failed' ? 'status.failed' : 'status.rendering')
+  const says = t('status.says', { render, stands })
+  return shown.changed && review?.stale === true ? `${says} ${t('status.lacks')}` : says
 }
 
 /**
@@ -98,6 +88,7 @@ function listName(shown: Pick<Shown, 'mode' | 'changed'>, printed: boolean): str
  * e-invoice's preview lists its one warning and nothing to select (0044).
  */
 function Problems({ problems, label, select }: { problems: readonly PreviewProblem[]; label: string; select: (target: ProblemTarget) => void }): ReactElement {
+  const { t } = useStudioText()
   return (
     <ul className="problems" aria-label={label} tabIndex={0}>
       {problems.map((problem) => (
@@ -105,7 +96,7 @@ function Problems({ problems, label, select }: { problems: readonly PreviewProbl
           <code>{problem.code}</code> <span>{problem.message}</span>
           {problem.target === null ? null : (
             <button type="button" className="quiet" onClick={() => select(problem.target as ProblemTarget)}>
-              Select {problem.target.label}
+              {t('problem.select', { name: problem.target.label })}
             </button>
           )}
         </li>
@@ -127,6 +118,8 @@ export function PreviewPane({
   images: ImageResolver
   select: (target: ProblemTarget) => void
 }): ReactElement {
+  const words = useStudioText()
+  const { t } = words
   const [mode, setMode] = useState<DataMode>('preview')
   const [asIs, setAsIs] = useState(false)
   const { outline, change, selection } = useEditorState(opened.editor)
@@ -174,43 +167,47 @@ export function PreviewPane({
   return (
     <Pane id={id} className="studio-preview" data-place={place} aria-labelledby={place === 'beside' ? heading : undefined}>
       <header className="preview-head">
-        <h2 id={heading}>{PREVIEW_NAME}</h2>
-        <label className="check" title={FINAL_SAYS}>
+        <h2 id={heading}>{t('preview')}</h2>
+        <label className="check" title={t('final.says')}>
           <input
             type="checkbox"
             aria-describedby={finalSays}
             checked={mode === 'final'}
             onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')}
           />
-          Final
+          {t('final')}
         </label>
         <span id={finalSays} hidden>
-          {FINAL_SAYS}
+          {t('final.says')}
         </span>
         {after === null ? null : (
           <Segmented
-            legend="Report shown"
+            legend={t('report.label')}
             name={reports}
             className="report-shown"
-            options={REPORTS}
+            options={[
+              // The report as it is first, as before comes before after.
+              { value: 'as-it-is', label: t('report.asItIs') },
+              { value: 'changed', label: t('report.changed') },
+            ]}
             value={asIs ? 'as-it-is' : 'changed'}
             onChange={(report) => setAsIs(report === 'as-it-is')}
           />
         )}
         <p role="status" className="preview-status" data-outcome={outcome?.kind ?? 'none'}>
-          {said(described, rendering || described !== shown ? 'rendering' : fault === null ? null : 'failed', problems.length, review)}
+          {said(described, rendering || described !== shown ? 'rendering' : fault === null ? null : 'failed', problems.length, review, words)}
         </p>
       </header>
       {fault === null ? null : (
         <p role="alert" className="problem-box">
-          The preview failed: {fault}
+          {t('preview.failed', { reason: fault })}
         </p>
       )}
       {/* Named apart from the builder's own "Problems", which are the
           editor's diagnostics: these are what printing found, named for
           the render that found them. */}
       {problems.length === 0 || described === null ? null : (
-        <Problems problems={problems} label={listName(described, outcome?.kind === 'printed')} select={select} />
+        <Problems problems={problems} label={t(`${outcome?.kind === 'printed' ? 'lacks' : 'refused'}.${renderOf(described)}`)} select={select} />
       )}
       {printed?.outcome.kind === 'printed' ? (
         <PdfView

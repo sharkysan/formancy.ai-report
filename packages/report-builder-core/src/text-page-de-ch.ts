@@ -9,5 +9,6 @@ export const PAGE_DE_CH: PageWords = {
   'canvas.writing': 'In {name} schreiben',
   'canvas.of': '{name}: {field}',
   'canvas.width': '{mm} mm',
+  'status.editorLocale': 'Der Editor ist auf Deutsch.',
   'status.noWords': '{name} hat hier keinen eigenen Text. Die Eigenschaften zeigen, was gedruckt wird.',
 }

@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **The Studio speaks German and French.** The builders have had both since
+  0.1.0, and nothing on the page offered them. The Studio opens in the first of
+  the browser's languages it has, and a choice at the bar's end changes the
+  bar, the Preview, the starters' names, their example changes and the builder
+  at once. For a host of your own: the action `setEditorLocale` changes the
+  language of an open editor, with the undo history, the selection and an
+  answer held for review as they were, and `hostView.name` may be a name for
+  each language. The problems' sentences are still English.
+  ([0114](docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md))
 - **A sentence with a hole in it no longer prints unnoticed.** Where a value
   was missing, "This offer is valid until 31 January." printed as "This offer
   is valid until .", in a final render too, and nothing said so. A text that

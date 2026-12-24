@@ -895,6 +895,13 @@ pane's header: `insert-menu.ts` puts every kind in one of four groups
 its rows in the outline, a row one line, its kind said where its label does
 not name it and its words whole in its title
 ([0110](docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)).
+The language the editor speaks is changed while it is open by
+`setEditorLocale`: every action is handed one `EditorWords` (`words.ts`)
+and reads `locale`, `number` and `list` where it says something, never
+once, held by `scenarios.test.ts`, which runs every scenario over an
+editor made in another language beside one made in this; the Studio opens
+in the browser's, its own words in `apps/studio/src/text/`
+([0114](docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
 `@formancy/report-mcp` gives a coding agent Report's checks over the
 Model Context Protocol, a published package whose bin,
 `formancy-report-mcp`, an agent's client launches over stdio:

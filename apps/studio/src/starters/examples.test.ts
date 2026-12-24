@@ -1,10 +1,12 @@
 import { changeRequest } from '@formancy/report-ai'
+import { EDITOR_LOCALES } from '@formancy/report-builder-core'
 import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { FONT_FAMILIES } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { decodeStarters, encodeStarters } from './codec.js'
 import { CHANGE_EXAMPLES, changeExamples, exampleActions } from './examples.js'
 import { studioStarters } from './starters.js'
+import { starterExamples } from './words.js'
 
 /**
  * The example changes the Studio's bar offers for each starter, held to
@@ -15,6 +17,9 @@ import { studioStarters } from './starters.js'
  */
 
 const listed = studioStarters(decodeStarters(encodeStarters(STARTERS, STARTER_IMAGES)).starters)
+
+/** A starter's examples in every language the bar offers them in (0114). */
+const examplesOf = (id: string): readonly string[] => EDITOR_LOCALES.flatMap((locale) => starterExamples(id, locale))
 
 describe("the Studio's example changes", () => {
   // Every starter the picker lists is decided: examples, or an empty list
@@ -36,7 +41,7 @@ describe("the Studio's example changes", () => {
   // An example's words are its button's name and its key in the bar: two
   // alike would be two buttons a person cannot tell apart.
   test('are distinct within each starter', () => {
-    for (const starter of listed) expect(new Set(changeExamples(starter.id)).size, starter.id).toBe(changeExamples(starter.id).length)
+    for (const starter of listed) expect(new Set(examplesOf(starter.id)).size, starter.id).toBe(examplesOf(starter.id).length)
   })
 
   // A family other than sans prints only where the report maps it to a
@@ -49,8 +54,7 @@ describe("the Studio's example changes", () => {
     for (const starter of listed) {
       const printed = new Set(['sans', ...Object.keys(starter.report.fonts ?? {})])
       for (const family of FONT_FAMILIES.filter((token) => !printed.has(token)))
-        for (const example of changeExamples(starter.id))
-          expect(example, `${starter.id} asks for ${family}`).not.toMatch(new RegExp(String.raw`\b${family}`, 'i'))
+        for (const example of examplesOf(starter.id)) expect(example, `${starter.id} asks for ${family}`).not.toMatch(new RegExp(String.raw`\b${family}`, 'i'))
     }
   })
 
@@ -75,7 +79,7 @@ describe("the Studio's example changes", () => {
     // report's title, which report-ai shows a model behind its marker
     // wherever its detector finds an account, it is shown as written.
     test(`${starter.id}: each is asked as written of its report by report-ai, and holds no account`, () => {
-      for (const example of changeExamples(starter.id)) {
+      for (const example of examplesOf(starter.id)) {
         expect(changeRequest(starter.report, example), example).toMatchObject({ ok: true, request: { description: example } })
         const titled = changeRequest({ ...starter.report, title: example }, example)
         if (!titled.ok) throw new Error(`report-ai refuses "${example}" asked of the report it titles: ${titled.refusal.code}`)

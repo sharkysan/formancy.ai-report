@@ -28,7 +28,7 @@ import { createReportEditor } from '@formancy/report-builder-core'
 import type { EditorLocale, ImageStore, RelayChat, ReportEditor } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
-import { MIDDLE, placeIn, PREVIEW_NAME } from './layout.js'
+import { MIDDLE, placeIn, PREVIEW_NAMES } from './layout.js'
 import type { StudioStarter } from './starters/codec.js'
 
 /**
@@ -52,12 +52,14 @@ export interface Opened {
 export interface Workspace {
   /** The starter's session and editor, made the first time it is opened. */
   open(id: string): Opened
+  /** The language every editor speaks from now on, those open and those opened later (0114). */
+  speak(locale: EditorLocale): void
   /** Disposes every editor it made, and stops following the window. */
   dispose(): void
 }
 
 export interface WorkspaceOptions {
-  /** The language of the editors' own words; English when absent. */
+  /** The language of the editors' own words until `speak` changes it; English when absent. */
   readonly locale?: EditorLocale
   /** The window's answer to `MIDDLE`, which says where the Preview has room; the window's own when absent. */
   readonly room?: MediaQueryList
@@ -67,9 +69,10 @@ export interface WorkspaceOptions {
 
 export function createWorkspace(
   starters: readonly StudioStarter[],
-  { locale = 'en', room = window.matchMedia(MIDDLE), images }: WorkspaceOptions = {},
+  { locale: start = 'en', room = window.matchMedia(MIDDLE), images }: WorkspaceOptions = {},
 ): Workspace {
   const opened = new Map<string, Opened>()
+  let locale = start
   // Every editor is told, not only the one shown: a starter picked again
   // after the window crossed the width draws its Preview where there is
   // room for it now, from its first frame.
@@ -89,13 +92,17 @@ export function createWorkspace(
       // Each starter opens with its PDF in sight, where the window has room for it, and asks a relay of its own.
       const editor = createReportEditor(opening.session, {
         locale,
-        hostView: { name: PREVIEW_NAME, shown: true, place: placeIn(room) },
+        hostView: { name: PREVIEW_NAMES, shown: true, place: placeIn(room) },
         ...(images === undefined ? {} : { images }),
         model: { relay: createRelay<RequestKind>(), chat: STUDIO_CHAT },
       })
       const made = { starter, session: opening.session, editor }
       opened.set(id, made)
       return made
+    },
+    speak(next) {
+      locale = next
+      for (const { editor } of opened.values()) editor.dispatch({ type: 'setEditorLocale', locale })
     },
     dispose() {
       room.removeEventListener('change', follow)

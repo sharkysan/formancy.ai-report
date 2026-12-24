@@ -82,7 +82,7 @@ import { SCENARIO_ACTIONS, SCENARIO_EXPECTATIONS } from './scenario-steps.js'
 import type { BuilderScenario, ScenarioFile, ScenarioHost, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { BUILDER_SCENARIOS, builderScenarios } from './scenarios.js'
 import { EDITOR_LOCALES, editorText } from './text.js'
-import type { EditorText } from './text.js'
+import type { EditorLocale, EditorText } from './text.js'
 import { sessionOver } from './test-support.js'
 import { toolGroups } from './toolbar.js'
 import type { Tool } from './toolbar.js'
@@ -396,7 +396,6 @@ function statusText(t: EditorText, state: EditorState, name: string): string | u
 class Driver {
   readonly session: ReportSession
   readonly editor: ReportEditor
-  readonly t: EditorText
   readonly host: ScenarioHost | undefined
   readonly images: ScenarioStore | undefined
   readonly script: ScenarioScript | undefined
@@ -409,7 +408,7 @@ class Driver {
   private onGroup: { readonly key: string; readonly button: number } | null = null
   /** The characters a `selectText` step selected in a field, by its name, and what the field showed: a browser keeps them until the field's value changes. */
   private selections = new Map<string, { readonly start: number; readonly end: number; readonly value: string | boolean }>()
-  constructor(scenario: BuilderScenario) {
+  constructor(scenario: BuilderScenario, madeIn: EditorLocale = scenario.locale) {
     this.session = sessionOver(scenario.report())
     this.host = scenario.host
     this.images = scenarioStore(scenario)
@@ -417,12 +416,18 @@ class Driver {
     const images = this.images === undefined ? {} : { images: this.images.store }
     const model = this.script === undefined ? {} : { model: this.script.model }
     this.editor = createReportEditor(this.session, {
-      locale: scenario.locale,
+      locale: madeIn,
       ...(scenario.host === undefined ? {} : { hostView: scenario.host }),
       ...images,
       ...model,
     })
-    this.t = editorText(scenario.locale)
+    // Made in another language, the editor is told the scenario's before its first step (0114).
+    if (madeIn !== scenario.locale) this.editor.dispatch({ type: 'setEditorLocale', locale: scenario.locale })
+  }
+
+  /** The words a builder names its own elements by: those of the language the state says, which a host may change (0114). */
+  get t(): EditorText {
+    return editorText(this.state.locale)
   }
 
   get state(): EditorState {
@@ -939,6 +944,12 @@ class Driver {
   }
 }
 
+/** All a state says, but for the change of language itself: which announcement this one is, and the sentence that announced it, while nothing has been said since. */
+const told = ({ status, ...state }: EditorState): unknown => ({
+  ...state,
+  status: status.text === editorText(state.locale)('status.editorLocale') ? '' : status.text,
+})
+
 describe('the builder scenarios', () => {
   // Each scenario, every step, against the model in every language: a name
   // a scenario looks for that the state never gives would fail a framework
@@ -948,6 +959,18 @@ describe('the builder scenarios', () => {
       test(`${locale}: ${scenario.name}`, async () => {
         const driver = new Driver(scenario)
         for (const step of scenario.steps) await driver.step(step)
+      })
+      // The same steps over an editor made in the language after this one and told this one (0114), held after each to
+      // one made in this: an action that kept the words, the numbers or the names of the language it was made in
+      // says at that step what the other does not.
+      test(`${locale}, chosen while the editor is open: ${scenario.name}`, async () => {
+        const other = EDITOR_LOCALES[(EDITOR_LOCALES.indexOf(locale) + 1) % EDITOR_LOCALES.length] as EditorLocale
+        const [changed, made] = [new Driver(scenario, other), new Driver(scenario)]
+        for (const step of scenario.steps) {
+          await changed.step(step)
+          await made.step(step)
+          expect(told(changed.state), JSON.stringify(step)).toEqual(told(made.state))
+        }
       })
     }
   }
