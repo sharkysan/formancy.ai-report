@@ -167,11 +167,11 @@ jobs:
         with:
           node-version-file: .github/node-version
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-report
           path: release-report
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-tarballs
           path: release-tarballs
@@ -268,17 +268,17 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - id: report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-report
           path: release-report
       - id: tarballs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-tarballs
           path: release-tarballs
       - id: sbom
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-sbom
           path: release-sbom
