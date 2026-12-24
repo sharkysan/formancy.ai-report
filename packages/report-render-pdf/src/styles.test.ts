@@ -1,5 +1,5 @@
 import { readPdf, type ReadPdf } from '@formancy/report-corpus'
-import type { Block, ResolvedDocument, Table, TableRow, TextStyle } from '@formancy/report-runtime'
+import type { ResolvedDocument, Table, TableRow, TextStyle } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { renderPdf } from './node.js'
 import { PADDING_X } from './table.js'
@@ -69,7 +69,7 @@ describe('the face text is drawn in', () => {
     ['a table header in mono', [{ ...ledger('codes', details(1, 2)), headerStyle: { font: 'mono' } }], 'codes'],
     ['a table cell in serif', [ledger('codes', [{ kind: 'detail', cells: ['A', 'B', 'C'], cellStyles: [null, { font: 'serif' }, null] }])], 'codes'],
   ] as const)('refuses %s', async (_, body, subject) => {
-    await expect(renderPdf(bareDocument('Font', body as readonly Block[]), { maxPages: 5 })).rejects.toMatchObject({
+    await expect(renderPdf(bareDocument('Font', body), { maxPages: 5 })).rejects.toMatchObject({
       code: 'unsupported',
       subject,
       message: expect.stringContaining('Roboto'),

@@ -270,7 +270,7 @@ describe('a chart checked before anything is laid out', () => {
       ],
       [[{ kind: 'section', padding: 4, border: { thickness: 1, color: '#000000' }, blocks: [wide(510)] }], 510, PRINTABLE_WIDTH - 10],
     ] as const) {
-      expect(await refusal(documentOf('Chart', blocks as readonly Block[]))).toMatchObject({
+      expect(await refusal(documentOf('Chart', blocks))).toMatchObject({
         code: 'content-too-large',
         subject: 'sales',
         message: `the chart sales is ${width} pt wide; it stands ${room.toFixed(2)} pt wide`,

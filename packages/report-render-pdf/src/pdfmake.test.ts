@@ -899,7 +899,7 @@ describe('reading the PDF out of PDFKit', () => {
     const stream = new PassThrough()
     stream.write(Buffer.from('%PDF-'))
     stream.write(Buffer.from('1.3'))
-    expect(new TextDecoder().decode(await collect(stream as unknown as PdfStream))).toBe('%PDF-1.3')
+    expect(new TextDecoder().decode(await collect(stream))).toBe('%PDF-1.3')
   })
 })
 

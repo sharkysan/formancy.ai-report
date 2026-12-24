@@ -427,7 +427,7 @@ describe('what a QR code refuses', () => {
     ['wider than the padding of its frame leaves', [{ kind: 'section', padding: 20, blocks: [qr('A', PRINTABLE_WIDTH - 20)] }], PAGE],
     ['taller than the body of a landscape page', [qr('A', 500)], { ...PAGE, orientation: 'landscape' }],
   ] as const)('refuses a code %s', async (_, body, page) => {
-    expect(await refusal({ ...documentOf('Too large', body as readonly Block[]), page })).toMatchObject({ code: 'content-too-large', subject: 'payment-code' })
+    expect(await refusal({ ...documentOf('Too large', body), page })).toMatchObject({ code: 'content-too-large', subject: 'payment-code' })
   })
 
   // What no encoder can draw as written: a square of no size, a level the
