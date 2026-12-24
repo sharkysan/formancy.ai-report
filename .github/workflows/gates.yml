@@ -62,7 +62,7 @@ jobs:
       # image has. pnpm's install script is let run, by name because npm 12
       # runs none unasked: it puts the program where npm put a script, which
       # Turborepo cannot start.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
@@ -168,7 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
@@ -314,7 +314,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
@@ -420,7 +420,7 @@ jobs:
       # image's: what a host installs is installed, typechecked and run here,
       # so what 26 has and 22 has not fails here (0107). Cloudflare builds the
       # demo on the same file.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
@@ -504,7 +504,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
@@ -600,7 +600,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
 
@@ -657,7 +657,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .github/node-version
       - run: npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
