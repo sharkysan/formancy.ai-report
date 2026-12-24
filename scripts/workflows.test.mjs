@@ -672,6 +672,23 @@ describe('gates.yml', () => {
     expect(run.env).toEqual({ PACKAGE: '${{ matrix.package }}' })
   })
 
+  // The renderer's suite launches every engine its lines are measured in
+  // (0121). One the leg does not install fails there, late and as a test;
+  // installed for every package, twenty jobs would each wait for apt.
+  test('installs the browsers the lines are measured in, in the renderer’s leg alone and before its suite', () => {
+    const { steps } = gates.jobs.test
+    const suite = readFileSync(join(repo, 'packages/report-render-pdf/src/lines-in-browsers.test.ts'), 'utf8')
+    const launched = /import \{ ([\w, ]+) \} from 'playwright'/.exec(suite)[1].split(', ')
+    const install = steps.findIndex((step) => String(step.run).includes('playwright install '))
+    expect(steps[install].run).toBe(`pnpm --filter @formancy/report-render-pdf exec playwright install ${launched.join(' ')}`)
+    const run = steps.findIndex((step) => String(step.run).includes('turbo run test:coverage'))
+    const libraries = steps.findIndex((step) => String(step.run).includes('playwright install-deps webkit'))
+    expect(install).toBeLessThan(run)
+    expect(libraries).toBeLessThan(run)
+    for (const step of steps.filter((each) => /playwright|webkit|apt/i.test(JSON.stringify(each))))
+      expect(step.if, step.name).toContain("matrix.package == '@formancy/report-render-pdf'")
+  })
+
   // continue-on-error turns a failed step green. On a gate, a check the
   // report cannot see -- typecheck, check:pkg, the licences -- fails and
   // the job succeeds; on a signature, npm publishes unsigned and the GitHub
@@ -730,9 +747,11 @@ describe('gates.yml', () => {
   // its caches; a release or a rehearsal installs from the registry against
   // the lockfile.
   test('restores no cache in a release or a rehearsal', () => {
+    // A step for one package's leg names it too, and only ever narrows: an `||` could let a release in.
+    const outsideRelease = (condition) => /^inputs\.release == ''(?: && [^|]+)?$/.test(String(condition))
     const caches = steps(gates).filter(({ step }) => String(step.uses).startsWith('actions/cache'))
     expect(caches.length).toBeGreaterThan(0)
-    expect(caches.filter(({ step }) => step.if !== "inputs.release == ''").map(({ job, step }) => `${job}: ${step.name ?? step.with?.path}`)).toEqual([])
+    expect(caches.filter(({ step }) => !outsideRelease(step.if)).map(({ job, step }) => `${job}: ${step.name ?? step.with?.path}`)).toEqual([])
     expect(
       steps(release)
         .filter(({ step }) => String(step.uses).startsWith('actions/cache'))

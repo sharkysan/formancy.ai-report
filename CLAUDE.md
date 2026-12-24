@@ -290,6 +290,18 @@ the one walk that lays them out (`styledRows`), and refuses a face the
 family does not map and a character the face lacks, a page field's digits
 included; the QR-bill's slip and the EPC caption keep Liberation Sans
 ([0043](docs/decisions/0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md)).
+The lines a paragraph prints in are said without rendering by the renderer's
+third entry, `@formancy/report-render-pdf/lines`, which loads neither pdfmake
+nor PDFKit: `lines.ts`'s `paragraphLines` is pdfmake 0.3.11's rule written
+again over `linebreak` at exactly 1.1.0, held by `lines.test.ts` to every line
+pdfmake laid out over the corpus and by a case to the PDF; and
+`measure-canvas.ts`'s `measureOnCanvas` a text's width on a browser's canvas,
+taken in the font's own units so that it is PDFKit's number, held in Chromium,
+Firefox and WebKit by `lines-in-browsers.test.ts`, the one suite that launches
+a browser and the one place the last two run, in faces of the bytes the
+renderer embeds, a host's as `withoutLayoutTables` gives them; nothing in
+either builder reads it yet
+([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 A run of a paragraph may be set below or above the line, in any character
 its face draws: report-spec's `BASELINE_SHIFTS` on a run of literal text,
 a field, a parameter, an expression or an aggregate in a text component
@@ -1657,7 +1669,8 @@ What holds this section:
 What nothing holds yet, said: `builder.css`'s geometry, and the colours
 admin.css's rules type that the room does not carry, are copied from
 `admin.css` by hand, and nothing fails when upstream's move; the gates run
-Chromium alone, where Formancy Data's run Firefox and WebKit too; and what
+Chromium alone, where Formancy Data's run Firefox and WebKit too, but for
+the renderer's suite, which measures text in all three (0121); and what
 a product page or a README picture looks like, and whether a caption's
 quote is painted in its picture rather than scrolled out of its part,
 which review alone holds.

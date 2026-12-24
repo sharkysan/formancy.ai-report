@@ -4,8 +4,9 @@ import { fontAsBase64 } from './font-plugin.ts'
 export default defineConfig({
   // Two entries over one renderer: Node's, which reads pdfmake's font files,
   // and the browser's, which uses pdfmake's browser build and its virtual
-  // file system (README, "Node and the browser").
-  entry: ['src/index.ts', 'src/browser.ts'],
+  // file system (README, "Node and the browser"). And the lines a paragraph
+  // prints in, said without a renderer (0121), which loads neither.
+  entry: ['src/index.ts', 'src/browser.ts', 'src/lines.ts'],
   format: ['esm'],
   dts: true,
   clean: true,

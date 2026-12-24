@@ -153,14 +153,18 @@ export function planFonts(fonts: ResolvedFonts | undefined, roboto: Glyphs): Ren
       }
       return known
     }
-    const font = readFont(asset.bytes)
+    // Read as it is embedded, and never as it came: a table a font keeps in
+    // its own directory is other bytes once the layout tables' records are
+    // out, and the bounds the reader holds are to be of what fontkit reads.
+    const stripped = withoutLayoutTables(asset.bytes)
+    const font = readFont(stripped)
     if (!font.ok) throw new RenderRefusal('invalid-asset', `the font asset ${asset.id} ${font.message}`, asset.id)
     const host = { asset, postScriptNames: font.names.postScriptNames }
     const own = drawnAs(host, hosts)
     hosts.push(host)
     const { ascender, descender, unitsPerEm } = font.metrics
     const file = `formancy-report-render-pdf/font/${render}/${read.size}.ttf`
-    const embedded = own === undefined ? withoutLayoutTables(asset.bytes) : asset.bytes
+    const embedded = own === undefined ? stripped : asset.bytes
     let digest: string | undefined
     const made = {
       bytes: asset.bytes,

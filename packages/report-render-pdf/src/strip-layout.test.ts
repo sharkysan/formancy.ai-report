@@ -1,7 +1,7 @@
 import { readFont } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { LAYOUT_TABLES, withoutLayoutTables } from './strip-layout.js'
-import { FONTKIT_VERSION, fontkit, LIBERATION_REGULAR, layOutInWorker, NEVER_ADVANCING, THROWING } from './testing/fonts.js'
+import { FONTKIT_VERSION, fontkit, LIBERATION_REGULAR, layOutInWorker, NEVER_ADVANCING, tableOf, THROWING } from './testing/fonts.js'
 
 /**
  * The layout tables stripped from a host face before the renderer embeds it
@@ -19,6 +19,12 @@ import { FONTKIT_VERSION, fontkit, LIBERATION_REGULAR, layOutInWorker, NEVER_ADV
  * worker included, on 22 October 2026 (an Intel i9-10900K, shared with
  * two other workflows' builds); one that finishes has ten.
  */
+
+/** The tags of a font's directory, in its order. */
+const tagsOf = (bytes: Uint8Array): string[] =>
+  Array.from({ length: new DataView(bytes.buffer, bytes.byteOffset).getUint16(4) }, (_, index) =>
+    String.fromCharCode(...bytes.subarray(12 + 16 * index, 16 + 16 * index)),
+  )
 
 const ids = (run: readonly { readonly id: number }[]): number[] => run.map((glyph) => glyph.id)
 
@@ -69,6 +75,19 @@ describe('withoutLayoutTables', () => {
     const before = Uint8Array.from(LIBERATION_REGULAR)
     expect(readFont(withoutLayoutTables(LIBERATION_REGULAR)).ok).toBe(true)
     expect(Buffer.from(LIBERATION_REGULAR).equals(Buffer.from(before))).toBe(true)
+  })
+
+  // A page sets its text in the face as it is embedded (0121), and Chromium
+  // and Firefox refuse a font whose directory records a table of no length,
+  // which the strip once left: every record left is one the font had, and
+  // the header counts them.
+  test('leaves a directory of the tables the font keeps, each as it was, and no other', () => {
+    const stripped = withoutLayoutTables(LIBERATION_REGULAR)
+    const kept = tagsOf(LIBERATION_REGULAR).filter((tag) => !LAYOUT_TABLES.includes(tag))
+    expect(tagsOf(stripped)).toEqual(kept)
+    expect(kept.map((tag) => tableOf(stripped, tag)).map(({ offset, length }) => [offset, length])).toEqual(
+      kept.map((tag) => tableOf(LIBERATION_REGULAR, tag)).map(({ offset, length }) => [offset, length]),
+    )
   })
 
   // The strip reads a directory only where the bytes hold it: bytes too

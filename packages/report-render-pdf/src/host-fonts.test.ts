@@ -1,11 +1,20 @@
 import pdfmake from 'pdfmake'
 import { readPdf } from '@formancy/report-corpus'
-import { assetDigest, MAX_FONT_LINE, MIN_FONT_LINE, RenderRefusal, type ResolvedDocument, type ResolvedFonts, type Table } from '@formancy/report-runtime'
+import {
+  assetDigest,
+  MAX_FONT_LINE,
+  MIN_FONT_LINE,
+  readFont,
+  RenderRefusal,
+  type ResolvedDocument,
+  type ResolvedFonts,
+  type Table,
+} from '@formancy/report-runtime'
 import { describe, expect, test, vi } from 'vitest'
 import type { Glyphs } from './glyphs.js'
 import { planFonts } from './host-fonts.js'
 import { renderPdf } from './node.js'
-import { LAYOUT_TABLES } from './strip-layout.js'
+import { LAYOUT_TABLES, withoutLayoutTables } from './strip-layout.js'
 import { LINE_FACTOR } from './style.js'
 import { bareBillDocument, GERMAN, resolvedBill } from './testing/bills.js'
 import { bareDocument, documentOf, paragraph, TIMEOUT } from './testing/documents.js'
@@ -16,6 +25,7 @@ import {
   layOutInWorker,
   LIBERATION_BOLD,
   LIBERATION_REGULAR,
+  named,
   NEVER_ADVANCING,
   retag,
   ROBOTO_REGULAR,
@@ -23,6 +33,7 @@ import {
   THROWING,
   withCharacters,
   withEms,
+  withHeaderInDirectory,
   withFsType,
   withLine,
 } from './testing/fonts.js'
@@ -691,24 +702,24 @@ describe('a font the renderer cannot read', () => {
 describe('a crafted layout table at print', () => {
   const fonts: ResolvedFonts = { serif: { normal: face('looping', NEVER_ADVANCING), bold: face('throwing', THROWING) } }
 
-  // What the engine embeds is the face with every layout table fontkit
-  // reads zeroed in its directory: the strip is on the render's path, not
-  // beside it.
-  test('hands the engine each face with its layout tables zeroed', () => {
+  // What the engine embeds is the face with no layout table fontkit reads
+  // left in its directory: the strip is on the render's path, not beside it.
+  test('hands the engine each face without its layout tables', () => {
     const { files } = planFonts(fonts, ROBOTO).engine
     expect(files.size).toBe(2)
-    for (const bytes of files.values()) {
-      for (const tag of LAYOUT_TABLES) {
-        const found = (() => {
-          try {
-            return tableOf(bytes, tag)
-          } catch {
-            return undefined
-          }
-        })()
-        if (found !== undefined) expect(found.length, tag).toBe(0)
-      }
-    }
+    for (const bytes of files.values()) for (const tag of LAYOUT_TABLES) expect(() => tableOf(bytes, tag), tag).toThrow()
+  })
+
+  // A font may put a table into its own directory, which taking the layout
+  // tables' records out closes up: read before that and embedded after, the
+  // bounds the reader holds a font to are held of bytes nobody embeds.
+  test('reads each face as it is embedded, and refuses one the strip leaves broken', () => {
+    const crafted = withHeaderInDirectory(named(LIBERATION_REGULAR, 'HostFolds'))
+    expect(readFont(crafted).ok).toBe(true)
+    expect(readFont(withoutLayoutTables(crafted)).ok).toBe(false)
+    expect(() => planFonts({ serif: { normal: face('folding', crafted) } }, ROBOTO)).toThrow(
+      expect.objectContaining({ code: 'invalid-asset', subject: 'folding' }),
+    )
   })
 
   // The two faces strip-layout.test.ts holds to hang and to throw before the

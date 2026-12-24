@@ -122,6 +122,18 @@ group of the element's own size, and a callback for links, would be
 svg-to-pdfkit's to add; neither has been asked of it
 ([0030](../decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
 
+### pdfmake's rule for a line stands twice
+
+Which lines a paragraph prints in is said by `report-render-pdf/src/lines.ts`,
+pdfmake's rule written again, since pdfmake exports none of it. The two agree
+over the corpus and over random paragraphs, word by word, and a release of
+pdfmake that broke a line otherwise would fail `lines.test.ts`, to be written
+again by hand. Texts are measured on a canvas as PDFKit measures them, in
+Playwright's Chromium, Firefox and WebKit; no test runs Safari on a Mac. And
+nothing holds a host's page to loading the faces the renderer embeds: one
+that has not measures in another, and its lines are then another font's
+([0121](../decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
+
 ### The renderer leans on ECharts' and zrender's internals, and on pdfmake's detached nodes
 
 A chart is laid out by Apache ECharts 6.1.0, which draws through zrender
@@ -538,7 +550,8 @@ pdfmake with an error rather than a refusal, or never let it end -- a morx
 table of one state that never advances, in a font the reader accepts, kept
 PDFKit laying out one letter until it was stopped after 20 seconds -- and a
 pass cannot be interrupted. 0043 closes that for a host face by stripping
-the records those tables sit in before it embeds the face, so fontkit runs
+the records those tables sit in before it reads and embeds the face, which
+0121 made one and the same bytes, so fontkit runs
 neither an advanced engine nor the kern processor; the ligatures, kerning
 and contextual shaping they drive are lost, which the Latin, Greek and
 Cyrillic a report prints does not need, and every other script, which

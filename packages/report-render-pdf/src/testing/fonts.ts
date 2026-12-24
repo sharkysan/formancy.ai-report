@@ -176,6 +176,44 @@ export function withEms(bytes: Uint8Array, ems: number): Uint8Array {
   return withLine(bytes, Math.round(ems * units) + descender, descender)
 }
 
+/** `bytes` counting `units` to the em, its advances and outlines as they are: a font drawn small, whose units are that much finer. */
+export function withUnits(bytes: Uint8Array, units: number): Uint8Array {
+  const out = Uint8Array.from(bytes)
+  new DataView(out.buffer).setUint16(tableOf(out, 'head').offset + 18, units)
+  return out
+}
+
+/**
+ * `bytes` with its horizontal header, `hhea`, moved into its own table
+ * directory, where three records of no table's name spell it, after a
+ * layout table's record: a font every reader reads, whose header is other
+ * bytes once the layout tables' records are taken out and the rest close up.
+ */
+export function withHeaderInDirectory(bytes: Uint8Array): Uint8Array {
+  const count = new DataView(bytes.buffer, bytes.byteOffset).getUint16(4)
+  const [records, spelt] = [Array.from({ length: count }, (_, index) => bytes.slice(12 + 16 * index, 28 + 16 * index)), 3]
+  const grown = 16 * spelt
+  const header = new Uint8Array(grown)
+  const { offset } = tableOf(bytes, 'hhea')
+  header.set(bytes.subarray(offset, offset + 36))
+  // Read as records: the line gap and the widest advance are the first one's offset, two bearings nobody reads its length.
+  header.set([0, 0], 8)
+  header.set([0, 0, 0, 16], 12)
+  const directory = 12 + 16 * count
+  for (const record of records) {
+    const view = new DataView(record.buffer)
+    if (tagOf(record, 0) === 'hhea') view.setUint32(8, directory)
+    else view.setUint32(8, view.getUint32(8) + grown)
+  }
+  const out = new Uint8Array(bytes.length + grown)
+  out.set(bytes.subarray(0, 12))
+  records.forEach((record, index) => out.set(record, 12 + 16 * index))
+  out.set(header, directory)
+  out.set(bytes.subarray(directory), directory + grown)
+  new DataView(out.buffer).setUint16(4, count + spelt)
+  return out
+}
+
 /** `bytes` with the record tagged `from` tagged `to`, so a reader finds a table of the new kind where the old one is. */
 export function retag(bytes: Uint8Array, from: string, to: string): Uint8Array {
   const out = Uint8Array.from(bytes)

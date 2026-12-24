@@ -30,6 +30,10 @@
     "./browser": {
       "types": "./dist/browser.d.mts",
       "default": "./dist/browser.mjs"
+    },
+    "./lines": {
+      "types": "./dist/lines.d.mts",
+      "default": "./dist/lines.mjs"
     }
   },
   "files": [
@@ -48,6 +52,7 @@
   "dependencies": {
     "@formancy/report-runtime": "workspace:*",
     "echarts": "6.1.0",
+    "linebreak": "1.1.0",
     "pdfkit": "0.19.1",
     "pdfmake": "0.3.11",
     "zrender": "6.1.0"
@@ -58,6 +63,7 @@
     "@types/node": "catalog:",
     "@types/pdfmake": "0.3.3",
     "@vitest/coverage-v8": "catalog:",
+    "playwright": "catalog:",
     "publint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",

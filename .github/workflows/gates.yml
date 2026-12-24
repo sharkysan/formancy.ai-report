@@ -153,10 +153,13 @@ jobs:
   # that takes two seconds alone. scripts/ci-test-jobs.test.mjs fails when
   # this list and the workspace's packages with a `test:coverage` script
   # disagree, so a new package cannot go untested in CI by being left off it.
+  #
+  # Thirty minutes, for the renderer's leg alone, whose suite took under five
+  # on 2026-12-24: it may wait twelve for WebKit's libraries first.
   test:
     name: test (${{ matrix.package }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       # Every suite reports, rather than the first failure cancelling the rest.
       fail-fast: false
@@ -183,6 +186,63 @@ jobs:
           restore-keys: pnpm-${{ runner.os }}-
 
       - run: pnpm install --frozen-lockfile
+
+      # The renderer's suite measures text in the three engines a person's
+      # browser is one of (0121, lines-in-browsers.test.ts), so its leg, and
+      # no other, installs them. No `--with-deps`, for the browser job's
+      # reason; WebKit alone wants libraries the runner's image has not.
+      - name: Cache the browsers' download
+        if: inputs.release == '' && matrix.package == '@formancy/report-render-pdf'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-three-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: The browsers the lines are measured in
+        if: matrix.package == '@formancy/report-render-pdf'
+        run: pnpm --filter @formancy/report-render-pdf exec playwright install chromium firefox webkit
+        timeout-minutes: 5
+      # Formancy Data's way (its 0058 and gates.yml, which measured it): the
+      # packages apt fetches are kept between runs and put back where apt
+      # looks before it downloads, since no time limit mends a mirror that
+      # crawls. apt takes a kept one only at the checksum the fresh index
+      # names. Its step took 36 seconds so on 2026-12-24, and up to 274
+      # without; never kept in a release, which restores no cache.
+      - name: Restore WebKit's system packages
+        id: webkit-debs
+        if: inputs.release == '' && matrix.package == '@formancy/report-render-pdf'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/webkit-debs
+          key: webkit-debs-${{ runner.os }}
+          restore-keys: webkit-debs-${{ runner.os }}-
+      - name: Put them where apt looks first
+        if: inputs.release == '' && matrix.package == '@formancy/report-render-pdf'
+        run: |
+          if [ -d "$HOME/webkit-debs" ]; then
+            find "$HOME/webkit-debs" -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
+          fi
+      - name: WebKit's system libraries
+        if: matrix.package == '@formancy/report-render-pdf'
+        run: pnpm --filter @formancy/report-render-pdf exec playwright install-deps webkit
+        timeout-minutes: 12
+      # Named by the packages it holds, so a run that fetched a newer one
+      # saves a new cache and one that fetched nothing saves none.
+      - name: Keep the packages apt used
+        id: webkit-kept
+        if: inputs.release == '' && matrix.package == '@formancy/report-render-pdf'
+        run: |
+          sudo apt-get autoclean
+          mkdir -p "$HOME/webkit-debs"
+          rm -f "$HOME"/webkit-debs/*.deb
+          find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -t "$HOME/webkit-debs" {} +
+          held=$(ls "$HOME/webkit-debs" | sha256sum | cut -c1-16)
+          echo "key=webkit-debs-${RUNNER_OS}-${held}" >> "$GITHUB_OUTPUT"
+      - name: Save WebKit's system packages
+        if: inputs.release == '' && matrix.package == '@formancy/report-render-pdf' && steps.webkit-kept.outputs.key != steps.webkit-debs.outputs.cache-matched-key
+        uses: actions/cache/save@v6
+        with:
+          path: ~/webkit-debs
+          key: ${{ steps.webkit-kept.outputs.key }}
 
       # turbo builds what the package depends on first (`^build`), then runs
       # its suite and nothing else's. `--force` makes "this job did not replay

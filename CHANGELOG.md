@@ -10,6 +10,18 @@ later.
 
 ## Unreleased
 
+- **The lines a paragraph prints in, without printing it.** A browser breaks
+  a paragraph now and then elsewhere than the PDF does, so a page that shows a
+  text as it prints could only guess. `@formancy/report-render-pdf/lines`
+  says each line and where each word stands, by the rule the PDF is broken
+  by, and Chromium, Firefox and WebKit measure for it to the font's own unit.
+  It loads no renderer. Nothing in either builder uses it yet: it is what
+  writing on the page will stand on. For a host of your own: a font you map is
+  embedded as before, and the renderer now depends on `linebreak` 1.1.0
+  itself, which pdfmake brought already. A font crafted to keep a table in its
+  own directory is refused now, where its bounds were read of other bytes than
+  were embedded.
+  ([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md))
 - **A customer's name typed by hand is noticed.** "Dear Mia Frei" reads right
   on her page and greets every other tenant as her. Where a text holds what a
   value prints for one of your sample customers, the editor says that every
