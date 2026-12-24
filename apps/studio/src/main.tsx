@@ -37,6 +37,11 @@ const locale = localeOf(navigator.languages)
 
 createRoot(root).render(
   <StrictMode>
-    <Studio starters={listed} workspace={createWorkspace(listed, { locale, images: images.store })} images={images.resolve} locale={locale} />
+    <Studio
+      starters={listed}
+      workspace={createWorkspace(listed, { locale, images: images.store, assets: images.resolve })}
+      images={images.resolve}
+      locale={locale}
+    />
   </StrictMode>,
 )

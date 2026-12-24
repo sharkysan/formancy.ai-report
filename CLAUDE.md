@@ -895,6 +895,13 @@ says what a key, a paste or a value put in makes of it, and each builder's
 `sentence.tsx` or `sentence.ts` draws it in an element the browser edits;
 in another language a field a run
 ([0118](docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)).
+Under it stands what each of a host's sample customers reads: the runtime's
+`readTexts` hears from `lower-text.ts` what becomes of every text for one data
+set, builder-core's `samples.ts` is given a name and a reader each, never
+their data and never for a model, and the corpus's `starters/customers.ts`
+has three for each starter, whose page the Studio's Preview prints where
+chosen
+([0119](docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)).
 What a person inserts stands in a menu behind Insert, in the outline
 pane's header: `insert-menu.ts` puts every kind in one of four groups
 ([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).

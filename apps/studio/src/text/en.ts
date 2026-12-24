@@ -17,6 +17,7 @@ export const EN = {
   'report.label': 'Report shown',
   'report.asItIs': 'As it is',
   'report.changed': 'With the accepted changes',
+  customer: 'Example',
   final: 'Final',
   'final.says': 'A final render refuses data that lacks anything; a preview prints it and says what it lacks.',
   'render.preview': 'Preview',

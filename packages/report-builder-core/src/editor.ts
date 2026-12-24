@@ -50,6 +50,8 @@ import { partActions } from './part-actions.js'
 import { refusalMessage } from './properties.js'
 import { propertyActions } from './property-edits.js'
 import { insertActions } from './insert-menu.js'
+import { samplesOf } from './samples.js'
+import type { SampleCustomer } from './samples.js'
 import { isReportLevelPart, selected } from './selection.js'
 import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
@@ -81,6 +83,8 @@ export interface ReportEditorOptions {
    * draw nothing of them.
    */
   readonly model?: EditorModel
+  /** Sample customers, each with a reader of the report's texts, for a person to see what each will read of the one they write (0119). */
+  readonly samples?: readonly SampleCustomer[]
 }
 
 export interface ReportEditor {
@@ -141,6 +145,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   const start = options.zoom
   const host = hostViewOf(options.hostView, words.locale)
   const images = imagesOf(options.images, words)
+  const samples = samplesOf(options.samples)
   // Checked before the editor subscribes to anything: a host's mistake in its model throws here.
   const models = modelActions(
     options.model,
@@ -549,7 +554,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
           undoLabel: shownLabel(session.undoLabel(), t, words.locale),
           redoLabel: shownLabel(session.redoLabel(), t, words.locale),
         }
-        cached = buildState(now, { revision: session.revision(), history }, local, words.locale, t, dragging.targets, images, models.view(now))
+        cached = buildState(now, { revision: session.revision(), history }, local, words.locale, t, dragging.targets, images, models.view(now), samples)
       }
       return cached
     },

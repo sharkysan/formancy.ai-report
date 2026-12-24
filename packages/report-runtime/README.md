@@ -98,6 +98,24 @@ decided here once, so that no engine prints a band of nothing over its
 rows: code that reads a resolved table's `header` takes one without it
 ([0078](../../docs/decisions/0078-a-table-whose-every-column-title-prints-nothing-has-no-header-row.md)).
 
+## What a text reads
+
+`readTexts(report, data, options)` gives every text of a report, by its
+component's id, as `data` has it printed, for an editor that shows what each
+of several customers will read
+([0119](../../docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)).
+It is a preview's resolution with a listener, so the options are
+`resolveReport`'s but for `mode`, and it refuses what a preview is refused
+for. A reading is the `text`, a page's number and their count "…"; `missing`,
+what is missing by its label; and its `kind`:
+
+- `printed`: its words and values, nothing missing.
+- `gap`, `replaced`, `omitted`: a value is missing, and the text prints
+  without it, prints its other text, or is left out (0113).
+- `refused`: a final render is refused until the value is there; `text` is
+  what the preview prints.
+- `hidden`: a condition of its own, or of what holds it, does not hold.
+
 ## The data
 
 One header record and one detail list, with what the provider says about

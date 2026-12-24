@@ -14,6 +14,7 @@ export const DE_CH: StudioWords = {
   'report.label': 'Gezeigter Bericht',
   'report.asItIs': 'Unverändert',
   'report.changed': 'Mit den angenommenen Änderungen',
+  customer: 'Beispiel',
   final: 'Endfassung',
   'final.says': 'Eine Endfassung wird nicht gedruckt, wenn in den Daten etwas fehlt; eine Vorschau wird es, und sagt, was fehlt.',
   'render.preview': 'Vorschau',

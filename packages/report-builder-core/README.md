@@ -409,6 +409,17 @@ const editor = createReportEditor(opening.session, {
   A caption emptied or typed as white space is refused on its field in
   the validator's sentence, so every place's name holds its words
   ([0100](../../docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md)).
+  `properties.samples` is what a host's sample customers read of the text
+  selected, for an editor made with `samples` -- a `name` each, and `read`,
+  which gives the report's texts for them in a language: report-runtime's
+  `readTexts` over the host's own data, so that this package holds none
+  ([0119](../../docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)).
+  It has a `label`, a line each with the name, the `text`, its `kind` and a
+  `note` on what is missing, one line where all of them read the same, and
+  `after`, how many of the `rows` stand before it; `unread` stands in the
+  lines' place where no customer's could be read. A reader is asked while a
+  text is selected, once for each report and language, and nothing of it is in
+  what a model is asked.
 - **`canvas`**: the design view. It is one sheet as wide as the page, with
   the regions the report holds as bands, an empty one a band still, and
   each component's flow box in its band, in points
@@ -1196,6 +1207,12 @@ so the choices are made here.
   where the element holds something
   else, and never while an input method composes. It commits when focus
   leaves it and its menu.
+  After `samples.after` rows stands a `group` named by `samples.label`,
+  `data-report-part="samples"`, its label drawn in a `span` hidden from the
+  tree and a list of its lines, each `data-report-part="sample"` with its
+  `kind` as `data-kind`, holding the name, the text where there is one and the
+  note where there is one, `sample-name`, `sample-text` and `sample-note`; or
+  a paragraph saying `unread` (0119).
   Add QR-bill takes its own button away with the report's properties, and
   the keyboard goes to the first field, the bill's IBAN, as it does when a
   Remove takes its row. While nothing is selected and

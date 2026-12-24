@@ -235,3 +235,5 @@ export type {
   StarterImage,
 } from './starters/index.js'
 export type { PdfAttachment, PdfBox, PdfCurve, PdfFont, PdfPage, PdfPaint, PdfPath, PdfTextItem, ReadPdf } from './read-pdf.js'
+export { dataOf, STARTER_CUSTOMERS } from './starters/customers.js'
+export type { StarterCustomer } from './starters/customers.js'

@@ -12,6 +12,12 @@
  */
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 
+/** One of a starter's sample customers: their name, and what differs in the header's data for them (0119). */
+export interface StudioCustomer {
+  readonly name: string
+  readonly header: Readonly<Record<string, unknown>>
+}
+
 /** A starter as the corpus has it, and as the page uses it. */
 export interface StudioStarter {
   readonly id: string
@@ -21,6 +27,13 @@ export interface StudioStarter {
   readonly report: ReportDefinition
   readonly data: ReportData
   readonly parameters: Readonly<Record<string, unknown>>
+  /** Its sample customers, the first the one its data is of; none for a report that reads no data. */
+  readonly customers?: readonly StudioCustomer[]
+}
+
+/** `starter` with its data as `customer` has it: what the Preview prints, and the editor reads the texts of, for them. */
+export function forCustomer(starter: StudioStarter, customer: StudioCustomer | undefined): StudioStarter {
+  return customer === undefined ? starter : { ...starter, data: { ...starter.data, header: { ...starter.data.header, ...customer.header } } }
 }
 
 /** An approved asset a starter's data or template names -- the inspection's photo, the firm's mark -- and its bytes. */
@@ -54,7 +67,15 @@ export function fromBase64(text: string): Uint8Array {
 
 export function encodeStarters(starters: readonly StudioStarter[], images: readonly StudioImage[]): EncodedStarters {
   return {
-    starters: starters.map(({ id, title, proves, report, data, parameters }) => ({ id, title, proves, report, data, parameters })),
+    starters: starters.map(({ id, title, proves, report, data, parameters, customers }) => ({
+      id,
+      title,
+      proves,
+      report,
+      data,
+      parameters,
+      ...(customers === undefined ? {} : { customers }),
+    })),
     images: images.map(({ asset, digest, mediaType, bytes }) => ({ asset, digest, mediaType, base64: toBase64(bytes) })),
   }
 }

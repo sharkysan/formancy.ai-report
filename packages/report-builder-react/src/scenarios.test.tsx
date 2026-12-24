@@ -30,7 +30,7 @@ describe('the builder scenarios, in React', () => {
     for (const scenario of builderScenarios(locale)) {
       test(`${locale}: ${scenario.name}`, async () => {
         const images = scenarioStore(scenario)
-        const mounted = mount(scenario.report(), scenario.locale, scenario.host, images?.store, scenarioModel(scenario))
+        const mounted = mount(scenario.report(), scenario.locale, scenario.host, images?.store, scenarioModel(scenario), scenario.samples)
         for (const step of scenario.steps) await runStep(step, mounted, images?.kept)
         expect(await violations()).toEqual([])
         ran.add(`${locale}: ${scenario.name}`)

@@ -31,11 +31,12 @@
  */
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 import { PROPERTY_ROLES } from '@formancy/report-builder-core'
-import type { EditorAction, PropertyAction, PropertyField } from '@formancy/report-builder-core'
+import type { EditorAction, PropertyAction, PropertyField, SampleLines } from '@formancy/report-builder-core'
 import { ReportImageLibrary } from './image-library'
 import { CONTROLS, ReportPropertyRow } from './property-row'
 import type { Control, Shown } from './property-row'
 import { ReportEditorRoot } from './root'
+import { ReportSamples } from './samples'
 import { sentenceSelection } from './sentence'
 
 /**
@@ -72,7 +73,7 @@ interface Row {
 @Component({
   selector: 'form[reportProperties]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReportImageLibrary, ReportPropertyRow],
+  imports: [ReportImageLibrary, ReportPropertyRow, ReportSamples],
   host: {
     'data-report-part': 'properties',
     '[attr.aria-label]': 'root.state().properties.heading',
@@ -80,7 +81,10 @@ interface Row {
     '(submit)': '$event.preventDefault()',
   },
   template: `
-    @for (row of rows(); track row.key) {
+    @if (samplesAfter(0); as samples) {
+      <div [reportSamples]="samples"></div>
+    }
+    @for (row of rows(); track row.key; let at = $index) {
       @if (row.group; as group) {
         <div #element role="group" data-report-part="property-group" [attr.aria-label]="group.label">
           <span aria-hidden="true">{{ group.label }}</span>
@@ -99,6 +103,9 @@ interface Row {
         </div>
       } @else {
         <div reportPropertyRow [shown]="fieldOf(row)"></div>
+      }
+      @if (samplesAfter(at + 1); as samples) {
+        <div [reportSamples]="samples"></div>
       }
     }
     @if (root.state().selection === null && root.state().images.assets.length > 0) {
@@ -142,6 +149,12 @@ export class ReportProperties {
       }
     })
   })
+
+  /** The sample customers' lines, where they stand after `rows` rows (0119). */
+  protected samplesAfter(rows: number): SampleLines | null {
+    const { samples } = this.root.state().properties
+    return samples?.after === rows ? samples : null
+  }
 
   /** The field of a row that is no group. */
   protected fieldOf(row: Row): Shown {

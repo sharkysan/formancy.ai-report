@@ -21,14 +21,22 @@
  * editor, so that a turn waiting on one starter never makes another's
  * busy, and a turn asked in React waits in Angular, since the editor
  * outlives the switch.
+ *
+ * And each with its starter's sample customers, read by report-runtime
+ * from the data the Preview prints for them (0119): what stands under a
+ * sentence is what the page beside it says. They are the corpus's, and
+ * nobody's.
  */
 import { createRelay } from '@formancy/report-ai'
 import type { RequestKind } from '@formancy/report-ai'
 import { createReportEditor } from '@formancy/report-builder-core'
-import type { EditorLocale, ImageStore, RelayChat, ReportEditor } from '@formancy/report-builder-core'
+import type { EditorLocale, ImageStore, RelayChat, ReportEditor, SampleCustomer } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
 import { MIDDLE, placeIn, PREVIEW_NAMES } from './layout.js'
+import { readTexts } from '@formancy/report-runtime'
+import type { ImageResolver } from '@formancy/report-runtime'
+import { forCustomer } from './starters/codec.js'
 import type { StudioStarter } from './starters/codec.js'
 
 /**
@@ -65,11 +73,24 @@ export interface WorkspaceOptions {
   readonly room?: MediaQueryList
   /** Where an image a person adds is kept: the page's (`images/image-store.ts`); none, and no Add image…, when absent. */
   readonly images?: ImageStore
+  /** The page's lookup of an image's bytes, which the texts are read with, as the Preview prints with it (0119). */
+  readonly assets?: ImageResolver
 }
+
+/** The starter's sample customers, each with report-runtime's reading of the report's texts for their data (0119). */
+const customersOf = (starter: StudioStarter, images: ImageResolver | undefined): readonly SampleCustomer[] =>
+  (starter.customers ?? []).map((customer) => {
+    const { data, parameters } = forCustomer(starter, customer)
+    return {
+      name: customer.name,
+      read: (report, locale) =>
+        readTexts(report, data, { parameters, locale, creationDate: new Date().toISOString(), ...(images === undefined ? {} : { images }) }),
+    }
+  })
 
 export function createWorkspace(
   starters: readonly StudioStarter[],
-  { locale: start = 'en', room = window.matchMedia(MIDDLE), images }: WorkspaceOptions = {},
+  { locale: start = 'en', room = window.matchMedia(MIDDLE), images, assets }: WorkspaceOptions = {},
 ): Workspace {
   const opened = new Map<string, Opened>()
   let locale = start
@@ -95,6 +116,7 @@ export function createWorkspace(
         hostView: { name: PREVIEW_NAMES, shown: true, place: placeIn(room) },
         ...(images === undefined ? {} : { images }),
         model: { relay: createRelay<RequestKind>(), chat: STUDIO_CHAT },
+        samples: customersOf(starter, assets),
       })
       const made = { starter, session: opening.session, editor }
       opened.set(id, made)

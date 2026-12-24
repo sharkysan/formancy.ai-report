@@ -406,6 +406,14 @@ const acts = {
     return { parts: { Properties: builder.locator(".wb-body[data-pane='properties']") }, keepFocus: true }
   },
 
+  // The handbook's chapter on what each customer reads: the flat handover's line of the address and the floor, which one of them lacks.
+  'handbook-customers': async (page) => {
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('flat-handover')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    await select(builder, HANDOVER_FLAT)
+    return { parts: { Customers: builder.getByRole('group', { name: german('samples.label'), exact: true }) } }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()

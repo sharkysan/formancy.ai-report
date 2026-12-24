@@ -22,6 +22,7 @@ import type {
   EditorLocale,
   ImageStore,
   ReportEditor,
+  SampleCustomer,
   ScenarioFile,
   ScenarioHost,
   ScenarioQuery,
@@ -61,13 +62,21 @@ export interface Mounted {
  * given, as the view, the one button the scenario names; with `images`,
  * its editor made with that store; with `script`, with its model.
  */
-export function mount(report: ReportDefinition, locale: EditorLocale = 'en', host?: ScenarioHost, images?: ImageStore, script?: ScenarioScript): Mounted {
+export function mount(
+  report: ReportDefinition,
+  locale: EditorLocale = 'en',
+  host?: ScenarioHost,
+  images?: ImageStore,
+  script?: ScenarioScript,
+  samples?: readonly SampleCustomer[],
+): Mounted {
   const session = sessionOver(report)
   const editor = createReportEditor(session, {
     locale,
     ...(host === undefined ? {} : { hostView: host }),
     ...(images === undefined ? {} : { images }),
     ...(script === undefined ? {} : { model: script.model }),
+    ...(samples === undefined ? {} : { samples }),
   })
   const user = userEvent.setup()
   const view = render(

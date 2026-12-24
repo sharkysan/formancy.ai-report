@@ -49,6 +49,8 @@ import { buildOutline, outlineOrder, outlineParts, selectionKey } from './outlin
 import { paletteEntries } from './palette.js'
 import { propertyHeading, propertyPanel, propertyTarget, specsOf } from './properties.js'
 import type { FieldError } from './properties.js'
+import { sampleLines } from './samples.js'
+import type { Samples } from './samples.js'
 import { selected } from './selection.js'
 import type { EditorLocale, EditorText } from './text.js'
 import { formatZoom } from './text.js'
@@ -388,6 +390,7 @@ export function buildState(
   targets: () => readonly DropTarget[],
   images: Images,
   models: { readonly translation: TranslationState | null; readonly change: ChangeState | null; readonly fixes: FixOffers | null },
+  samples: Samples,
 ): EditorState {
   const { report, labels, titles, problems, severities, overflowing } = derived
   const inputs = { labels, titles, selection: local.selection, problems, severities, overflowing }
@@ -398,7 +401,7 @@ export function buildState(
   for (const { region } of walkComponents(report)) counts.set(region, (counts.get(region) ?? 0) + 1)
   const placing = dragOf(derived, local, t, targets)
   const library = imageLibrary(images, derived, local.adding)
-  const properties = propertyPanel(
+  const panel = propertyPanel(
     panelTarget,
     specsOf(panelTarget, report, t, locale, derived.edited),
     propertyHeading(panelTarget, labels, t),
@@ -407,6 +410,10 @@ export function buildState(
     t,
     locale,
   )
+  // Read for the text selected alone: a customer's reading resolves the whole report.
+  const text = panelTarget.kind === 'component' && panelTarget.component.kind === 'text' ? panelTarget.component.id : undefined
+  const read = text === undefined ? undefined : sampleLines(samples(report, derived.edited.locale), text, panel.rows, t, locale)
+  const properties = read === undefined ? panel : { ...panel, samples: read }
   return freeze({
     locale,
     revision: session.revision,

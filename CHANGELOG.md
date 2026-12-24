@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **What your customers read stands under the sentence.** A person writing
+  "[Address], [Floor]" saw one customer's page, the one with every value.
+  Give the editor a few sample customers, and under a text stands what each
+  of them reads, with what a missing value does: "Prints the other text.
+  Missing: Floor". For a host of your own: `samples` in the editor's options,
+  a name and a function each, one line over report-runtime's new `readTexts`;
+  no model is told a word of them. The Studio's starters have three each, and
+  its Preview prints the page of the one you choose.
+  ([0119](docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md))
 - **A sentence is written as one.** "This offer is valid until [date]." was
   three fields, a part each, and a value could be neither moved nor added. A
   text's words and values are one field now, each value a chip among the

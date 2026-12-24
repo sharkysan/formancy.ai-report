@@ -4920,7 +4920,7 @@
       "limitations": [
         {
           "area": "builders",
-          "says": "The handbook is in German alone, has two chapters, on a value that is missing and on a value put into a text, and is read in the repository: neither the Studio nor the product's pages link it.",
+          "says": "The handbook is in German alone, has three chapters, on a value that is missing, on a value put into a text and on what each sample customer reads, and is read in the repository: neither the Studio nor the product's pages link it.",
           "heldBy": "apps/studio/src/handbook.test.ts"
         }
       ]
@@ -4947,6 +4947,25 @@
           "area": "builders",
           "says": "`setProperty` takes a text's words at `/content`, a caption's at `/caption` and another text's at `/whenMissing/content`, whole and with a character for each value: a host that wrote one run at `/content/0/text` in the report's own language is refused as `not-found`, and a builder of a host's own meets a field of the kind `sentence`, which it has no control for.",
           "heldBy": "packages/report-builder-core/src/properties.test.ts"
+        }
+      ]
+    },
+    "0119": {
+      "reviewed": "sha256:b41ed113f82eac48cdb00636f26b68abc29ec56143a80783573eded699b3cef0",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "What a sample customer reads stands under a text alone, as it was last written: a caption, a table's cell, a heading and a chart's title have no lines, a page's number is \"…\", and an error anywhere in the report hides every line.",
+          "heldBy": "packages/report-runtime/src/read-texts.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Your application decides whose records it hands the editor as samples, and whoever edits the template reads them: nothing in Report checks that they may. No model's request holds them.",
+          "heldBy": "packages/report-builder-core/src/samples.test.ts"
+        },
+        {
+          "area": "runtime",
+          "says": "Each sample customer's lines resolve the whole report after each edit while a text is selected, 5 to 26 ms each over the starters and 171 ms at 50,000 detail rows under Node on one machine, and nothing bounds how many your application gives."
         }
       ]
     }

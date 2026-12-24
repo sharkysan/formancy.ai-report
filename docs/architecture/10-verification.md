@@ -288,6 +288,16 @@ read as what a person typed ([0118](../decisions/0118-a-texts-words-and-the-valu
 | Each builder: what a browser leaves in the element, Enter, the clipboard, an input method, a state that changes meanwhile, and a digit lowered at once after a value was put in | `report-builder-react/src/sentence.test.tsx`, `report-builder-angular/src/sentence.test.ts`; `scenario-sentence.ts`'s scenarios in both |
 | Real keys, the browser's own clipboard, and the printed PDF | The browser gate's `apps/studio/scripts/gate-sentence.mjs`, in each builder, in Chromium alone, each Download PDF and Download Word held to the document resolved under Node, and undone |
 
+**What a sample customer reads.** That a line under a text is what their page
+prints ([0119](../decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)):
+
+| Where | What holds it |
+|---|---|
+| The runtime: a text by each answer to a missing value, hidden, translated, and as a preview of the same data prints it | `report-runtime/src/read-texts.test.ts` |
+| The core: the lines, when a reader is asked, and that a model's request holds none of it | `report-builder-core/src/samples.test.ts`; `scenario-samples.ts`'s scenario in both builders |
+| Every starter's three customers, resolved and printed | `report-corpus/src/starters/customers.test.ts`, `report-render-pdf/src/customers.test.ts` |
+| The Studio: the lines, and the chosen customer's Download PDF holding hers word for word | `apps/studio/src/preview/customers.test.tsx`; the browser gate's `apps/studio/scripts/gate-samples.mjs`, in each builder |
+
 **The data's fields, placed.** What is listed, what a field becomes, and
 that it prints ([0106](../decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md)):
 

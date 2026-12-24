@@ -341,6 +341,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-customers",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/sehen-was-jeder-kunde-liest.md",
+    "title": "Was jeder Beispielkunde liest",
+    "caption": "Drei Kunden, ein Satz: Bei Mia Frei fehlt das Stockwerk, darum druckt der Bericht den anderen Text.",
+    "alt": "Drei Beispielkunden mit dem Satz, den jeder liest, und bei Mia Frei der Hinweis, dass das Stockwerk fehlt.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

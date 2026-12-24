@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { DataMode, ImageResolver } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-spec'
+import type { StudioStarter } from '../starters/codec.js'
 import type { Opened } from '../workspace.js'
 import { latest } from './latest.js'
 import type { Latest } from './latest.js'
@@ -50,20 +51,28 @@ export interface PreviewState {
 }
 
 /**
- * `after`: the report a change held for review would leave, null while
+ * `starter`: the one opened, with the data of the sample customer whose
+ * page is printed (0119). `after`: the report a change held for review would leave, null while
  * none is held with a row accepted; printed in the document's place unless
  * `asIs`, the person's choice of the report as it is.
  */
-export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode, after: ReportDefinition | null, asIs: boolean): PreviewState {
-  const { session, starter, editor } = opened
+export function usePreview(
+  opened: Opened,
+  starter: StudioStarter,
+  images: ImageResolver,
+  mode: DataMode,
+  after: ReportDefinition | null,
+  asIs: boolean,
+): PreviewState {
+  const { session, editor } = opened
   const document = useSyncExternalStore(session.subscribe, session.document)
   const locale = useSyncExternalStore(editor.subscribe, () => editor.state().languages.edited)
   const changed = after !== null && !asIs
   const report = changed ? after : document
   const [state, setState] = useState<PreviewState>({ shown: null, rendering: true, fault: null })
   const renders = useRef<Latest<Asked> | null>(null)
-  /** What the last render asked for was of: its mode, whether it was of a change, and the person's choice. */
-  const asked = useRef<{ readonly mode: DataMode; readonly changed: boolean; readonly asIs: boolean } | null>(null)
+  /** What the last render asked for was of: whose data, its mode, whether it was of a change, and the person's choice. */
+  const asked = useRef<{ readonly starter: StudioStarter; readonly mode: DataMode; readonly changed: boolean; readonly asIs: boolean } | null>(null)
 
   useEffect(() => {
     const made = latest<Asked, Shown>({
@@ -86,7 +95,8 @@ export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode
   }, [])
 
   useEffect(() => {
-    // The first render, a switch between preview and final, and the report
+    // The first render, a switch between preview and final, another
+    // customer's page, and the report
     // as it stands once a change shown goes -- applied, discarded, or its
     // last row left out -- run at once: nothing follows them to wait for.
     // An edit waits for the next, and so do a row accepted or left out
@@ -94,8 +104,8 @@ export function usePreview(opened: Opened, images: ImageResolver, mode: DataMode
     // with the accepted changes, whose arrows move the choice: passed
     // through and back, it renders once.
     const was = asked.current
-    const now = was === null || was.mode !== mode || (was.changed && !changed && was.asIs === asIs)
-    asked.current = { mode, changed, asIs }
+    const now = was === null || was.mode !== mode || was.starter !== starter || (was.changed && !changed && was.asIs === asIs)
+    asked.current = { starter, mode, changed, asIs }
     setState((then) => (then.rendering ? then : { ...then, rendering: true }))
     renders.current?.request({ request: { report, starter, mode, images, creationDate: new Date().toISOString(), locale }, changed }, { now })
   }, [report, changed, asIs, starter, mode, images, locale])
