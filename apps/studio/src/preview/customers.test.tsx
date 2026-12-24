@@ -1,4 +1,6 @@
 import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
+import type { EditorAction } from '@formancy/report-builder-core'
+import { walkComponents } from '@formancy/report-spec'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
@@ -89,6 +91,31 @@ describe('the sample customers', () => {
     const { unread, lines } = editor.state().properties.samples ?? {}
     expect(unread).toBeNull()
     expect(lines?.filter(({ kind }) => kind === 'unread')).toEqual([])
+  })
+
+  // Every starter binds its customers' values: one said to be typed there
+  // is a false alarm, a sender's town among them, and a person who meets
+  // three of those reads no fourth (0120).
+  test.each(starters.map(({ id }) => id))('are never said to be typed in %s, whose texts read them', (id) => {
+    const { editor, session } = opened(id)
+    const said = walkComponents(session.document()).flatMap(({ component }) => {
+      if (component.kind !== 'text') return []
+      editor.dispatch({ type: 'select', id: component.id })
+      return (editor.state().properties.samples?.typed ?? []).map(({ says }) => `${component.id}: ${says}`)
+    })
+    expect(said).toEqual([])
+  })
+
+  // What the runtime prints is what is looked for: a date in a customer's
+  // letter is typed as that letter has it.
+  test('are noticed where one is typed, a date and an amount among them', () => {
+    const { editor } = opened('quotation')
+    editor.dispatch({ type: 'select', id: 'validity' })
+    editor.dispatch({ type: 'setProperty', key: '/content', value: 'Gültig bis 14. November 2026 für Restaurant Sonne' })
+    const typed = editor.state().properties.samples?.typed ?? []
+    expect(typed.map(({ use }) => use.label)).toEqual(['Use the value “Gültig bis”', 'Use the value “Kunde”'])
+    editor.dispatch(typed[0]?.use.action as EditorAction)
+    expect(editor.state().properties.samples?.lines[1]?.text).toBe('Gültig bis 17. Januar 2027 für Restaurant Sonne')
   })
 
   test('are a choice of whose page the Preview prints, said by name, at once', async () => {

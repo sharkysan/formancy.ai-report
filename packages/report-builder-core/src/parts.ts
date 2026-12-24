@@ -91,6 +91,8 @@ export const REPORT_PARTS = [
   'sample-name',
   'sample-text',
   'sample-note',
+  /** A sample customer's value typed by hand: what there is to say, and the button that puts the value there (0120). */
+  'sample-typed',
   'drop-indicator',
   /** The dialog a keyboard chooses a place from, and each place in it. */
   'places',

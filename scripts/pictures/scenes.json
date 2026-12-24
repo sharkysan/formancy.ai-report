@@ -351,6 +351,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-typed",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/sehen-was-jeder-kunde-liest.md",
+    "title": "Ein getippter Name",
+    "caption": "«Mia Frei» steht fest im Satz: Alle drei lesen ihren Namen, und der Knopf setzt die Angabe ein.",
+    "alt": "Drei Beispielkunden, die alle den Namen Mia Frei lesen, darunter der Hinweis, dass er fest getippt ist, und der Knopf, der die Angabe einsetzt.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

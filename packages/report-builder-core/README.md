@@ -419,7 +419,12 @@ const editor = createReportEditor(opening.session, {
   `after`, how many of the `rows` stand before it; `unread` stands in the
   lines' place where no customer's could be read. A reader is asked while a
   text is selected, once for each report and language, and nothing of it is in
-  what a model is asked.
+  what a model is asked. Where `read` gives `values` too, `readValues`'s,
+  `typed` holds what the text has typed of them: a piece of its words that is
+  what a value prints for one customer and not for another, two words, five
+  characters with a digit or eight, at most three, each with what it `says`
+  and `use`, the button that puts the value there
+  ([0120](../../docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)).
 - **`canvas`**: the design view. It is one sheet as wide as the page, with
   the regions the report holds as bands, an empty one a band still, and
   each component's flow box in its band, in points
@@ -546,6 +551,7 @@ session's do.
 | `setEditorLocale(locale)` | Changes the language the editor itself speaks, one of `EDITOR_LOCALES`: every label, message, number and list from then on, and the host's view's name where it has one for each. What a person has open stays, the history among it; a refused value goes, with its reason. No undo step. Refused (`invalid-value`) for a language the editor has no words in ([0114](../../docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)). |
 | `setLanguage(locale)` | Shows and edits the words of `locale`, the report's own or one a translation declares; the editor's own, never the report's, kept as the zoom is. Refused (`not-found`) for a language the report is not written in. |
 | `removeLanguage(locale)` | Removes the report's translation into `locale`, with its words, in one step, "Remove language", and shows the report's own words if it was the one edited. Refused (`not-found`) for a language the report has no translation in. |
+| `useValue(sentence, start, end, value)` | Puts `value` in the place of what stands from `start` to `end` of the selected text's sentence, in one step, "Use a value for typed text": the action the state gives whole where a sample customer's value was typed ([0120](../../docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)). Refused (`invalid-value`) where the text says something else by now, and (`not-found`) with no text selected. |
 | `setBaseline(key, baseline, selected?)` | Sets what stands at `key` of the selected text below or above the line (`'subscript'`, `'superscript'`), in one step, "Set below the line". At `/content`, its sentence (0118): the characters `selected` in its field -- their start and end in UTF-16 code units, a value one of them, and the text the field showed -- widened to whole graphemes by `Intl.Segmenter`, or all of it where none are, and back on the line where every one stands so already; a line broken by CR LF or by CR alone reads as LF there. At `/content/1`, a value, or in another language a run: whole, `null` setting it back, and joined to the literal runs beside it on its baseline. Its outcome's `then` is the pressed button of the group that holds it now, which a join may have moved. Refused (`invalid-value`) for a selection of other text than the report holds -- a refused value left typed in the field, with nothing selected in it too -- and a baseline the format lacks, as none of the options, (`not-found`) for a key that names nothing with a baseline to set, (`unavailable`) for a press that would change nothing, a text with nothing to set and part of a run in another language, and by the validator past `MAX_INLINES`, the report unchanged ([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)). |
 | `stopTranslation` | Stops the model's run waiting under the language edited: it ends as stopped, its model told. Refused (`unavailable`) with none waiting there, and under another language in the sentence the state says there. |
 | `acceptTranslation(key, accepted)`, `acceptAllTranslations` | Accepts a row of the review held under the language edited by its key, or takes it back, or accepts every row; a toggle sent where it is already changes nothing and tells no listener. Refused (`not-found`) for a key that names no row, and (`unavailable`) with no review held there. |
@@ -1212,7 +1218,9 @@ so the choices are made here.
   tree and a list of its lines, each `data-report-part="sample"` with its
   `kind` as `data-kind`, holding the name, the text where there is one and the
   note where there is one, `sample-name`, `sample-text` and `sample-note`; or
-  a paragraph saying `unread` (0119).
+  a paragraph saying `unread` (0119). After them each of `typed`,
+  `data-report-part="sample-typed"`, a paragraph and its button, whose `then`
+  the keyboard follows (0120).
   Add QR-bill takes its own button away with the report's properties, and
   the keyboard goes to the first field, the bill's IBAN, as it does when a
   Remove takes its row. While nothing is selected and

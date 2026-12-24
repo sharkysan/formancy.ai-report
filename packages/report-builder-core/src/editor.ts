@@ -57,6 +57,7 @@ import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import type { EditorLocale } from './text.js'
+import { useValue } from './typed-values.js'
 import { modelActions } from './model-wiring.js'
 import type { EditorModel } from './model-wiring.js'
 import { hostViewOf, viewActions } from './views.js'
@@ -541,6 +542,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     setLanguage: (action) => languages.setLanguage(action.locale),
     removeLanguage: (action) => languages.removeLanguage(action.locale),
     setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, words.locale, action.key, action.baseline, action.selected),
+    useValue: (action) => useValue({ current, local: () => local, refuse, applyEdit }, t, action),
     ...models.handlers,
   }
 

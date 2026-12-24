@@ -21,7 +21,11 @@ import type {
   FieldContract,
   FieldInline,
   FieldType,
+  Format,
   ImageSource,
+  Inline,
+  ParameterDef,
+  ParameterType,
   ReportDefinition,
   TextComponent,
 } from '@formancy/report-spec'
@@ -121,10 +125,17 @@ function imageBody(report: ReportDefinition, source: ImageSource) {
  * it is. Without a format a date prints as the data writes it, 2026-12-22.
  */
 export function printedField(dataset: DatasetRole, field: FieldContract): FieldInline {
-  const read = { kind: 'field', field: { dataset, field: field.id } } as const
-  if (field.type === 'date' || field.type === 'datetime' || field.type === 'instant') return { ...read, format: { kind: 'date', style: 'medium' } }
-  if (field.type === 'decimal' && field.scale !== undefined) return { ...read, format: { kind: 'number', scale: field.scale, grouping: true } }
-  return read
+  return { kind: 'field', field: { dataset, field: field.id }, ...printedAs(field.type, field.scale) }
+}
+
+/** A parameter's value where a person puts it, as a field's of its type is. */
+export function printedParameter({ id, type }: ParameterDef): Inline {
+  return { kind: 'parameter', parameter: id, ...printedAs(type, undefined) }
+}
+
+function printedAs(type: FieldType | ParameterType, scale: number | undefined): { readonly format?: Format } {
+  if (type === 'date' || type === 'datetime' || type === 'instant') return { format: { kind: 'date', style: 'medium' } }
+  return type === 'decimal' && scale !== undefined ? { format: { kind: 'number', scale, grouping: true } } : {}
 }
 
 /** A new table's body: one column, of `field`, and what it prints with no rows. */

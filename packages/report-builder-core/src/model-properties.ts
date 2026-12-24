@@ -156,12 +156,20 @@ export interface SampleLine {
   readonly note: string | null
 }
 
+/** A value typed by hand: what there is to say, and the button that puts the value in its place. */
+export interface TypedValue {
+  readonly says: string
+  readonly use: PropertyAction
+}
+
 export interface SampleLines {
   /** The list's name, "What your sample customers read". */
   readonly label: string
   /** How many of the panel's rows stand before it. */
   readonly after: number
   readonly lines: readonly SampleLine[]
+  /** What was typed in the text and is a value of one of theirs, so that every customer reads it (0120). */
+  readonly typed: readonly TypedValue[]
   /** In the lines' place where no customer's could be read: why. */
   readonly unread: string | null
 }

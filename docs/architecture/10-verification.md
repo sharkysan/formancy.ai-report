@@ -294,7 +294,8 @@ prints ([0119](../decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample
 | Where | What holds it |
 |---|---|
 | The runtime: a text by each answer to a missing value, hidden, translated, and as a preview of the same data prints it | `report-runtime/src/read-texts.test.ts` |
-| The core: the lines, when a reader is asked, and that a model's request holds none of it | `report-builder-core/src/samples.test.ts`; `scenario-samples.ts`'s scenario in both builders |
+| The core: the lines, when a reader is asked, and that a model's request holds none of it | `report-builder-core/src/samples.test.ts`; `scenario-samples.ts`'s scenarios in both builders |
+| A value of theirs typed by hand ([0120](../decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)): what each prints, found and exchanged, and no false alarm in a starter | `report-runtime/src/read-values.test.ts`, `report-builder-core/src/typed-values.test.ts`, `apps/studio/src/preview/customers.test.tsx` |
 | Every starter's three customers, resolved and printed | `report-corpus/src/starters/customers.test.ts`, `report-render-pdf/src/customers.test.ts` |
 | The Studio: the lines, and the chosen customer's Download PDF holding hers word for word | `apps/studio/src/preview/customers.test.tsx`; the browser gate's `apps/studio/scripts/gate-samples.mjs`, in each builder |
 

@@ -6,7 +6,7 @@
  * `readTexts`, which this package does not depend on.
  */
 import type { Inline, ReportDefinition } from '@formancy/report-spec'
-import { walkComponents } from '@formancy/report-spec'
+import { componentAt, walkComponents } from '@formancy/report-spec'
 import { PROPERTY_ROLES } from './model-properties.js'
 import type { SampleCustomer, SampleReading } from './samples.js'
 import { scenarioReport } from './scenario-report.js'
@@ -22,6 +22,8 @@ function lettersReport(): ReportDefinition {
   }
 }
 
+const CUSTOMER: Inline = { kind: 'field', field: { dataset: 'header', field: 'customer' } }
+
 /** The text `content` for a customer whose name in the data is `named`, or who has none there. */
 const printed = (content: readonly Inline[], named: string | null): string => content.map((run) => (run.kind === 'text' ? run.text : (named ?? ''))).join('')
 
@@ -36,7 +38,7 @@ const customer = (name: string, named: string | null): SampleCustomer => ({
       const omitted = component.whenMissing?.kind === 'omit'
       return [[component.id, { kind: omitted ? 'omitted' : 'gap', text: omitted ? '' : printed(component.content, named), missing: ['Customer'] }]]
     })
-    return { ok: true, texts: new Map(texts) }
+    return { ok: true, texts: new Map(texts), values: named === null ? [] : [{ run: CUSTOMER, text: named }] }
   },
 })
 
@@ -71,6 +73,39 @@ export function sampleScenarios(locale: EditorLocale): readonly BuilderScenario[
         says(t('sample.gap', missing)),
         { do: 'click', ...tree(t('kind.spacer')) },
         { expect: 'absent', ...read },
+      ],
+    },
+    {
+      name: 'type a customer’s name by hand, be told, and put the value in its place',
+      locale,
+      report: lettersReport,
+      samples: [customer('Ada', 'Ada Keller'), customer('Bo', 'Bo Lang')],
+      steps: [
+        { do: 'click', ...tree('Introduction') },
+        { do: 'fill', ...sentence, text: 'Dear Ada Keller, welcome' },
+        says(t('typed.says', { text: 'Ada Keller' })),
+        { do: 'click', role: 'button', name: t('typed.use', { label: 'Customer' }) },
+        { expect: 'focused', ...sentence },
+        { expect: 'value', ...sentence, value: 'Dear [Customer], welcome' },
+        {
+          expect: 'document',
+          says: 'the value stands where the name was typed',
+          check: (report) => {
+            const intro = componentAt(report, 'intro')?.component
+            const [before, value, after] = intro?.kind === 'text' ? intro.content : []
+            return (
+              before?.kind === 'text' &&
+              before.text === 'Dear ' &&
+              JSON.stringify(value) === JSON.stringify(CUSTOMER) &&
+              after?.kind === 'text' &&
+              after.text === ', welcome'
+            )
+          },
+        },
+        says('Dear Bo Lang, welcome'),
+        { expect: 'absent', role: 'button', name: t('typed.use', { label: 'Customer' }) },
+        { do: 'click', role: 'button', name: t('action.undo') },
+        { expect: 'value', ...sentence, value: 'Dear Ada Keller, welcome' },
       ],
     },
   ]

@@ -60,6 +60,7 @@ export type {
   SampleLines,
   SentenceLetter,
   SentenceParts,
+  TypedValue,
 } from './model-properties.js'
 
 // What a person types into a sentence's field before leaving it, and the pieces a builder draws of it (0118).
@@ -127,4 +128,4 @@ export type { ColumnPlace, DataField, DataFieldGroup, DataFieldsState, FieldSubj
 
 // A host's sample customers, whose reading of a text stands under its words (0119).
 export { SAMPLE_KINDS } from './samples.js'
-export type { SampleCustomer, SampleReading, SampleTexts } from './samples.js'
+export type { SampleCustomer, SampleReading, SampleTexts, SampleValue } from './samples.js'

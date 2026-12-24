@@ -99,6 +99,8 @@ export type { ReportCheck } from './report-check.js'
 export { RESOLVE_ERROR_CODES } from './resolve-errors.js'
 export { readTexts, TEXT_READING_KINDS } from './read-texts.js'
 export type { TextReading, TextReadingKind, TextsRead } from './read-texts.js'
+export { readValues } from './read-values.js'
+export type { PrintedValue } from './read-values.js'
 export type { ResolveErrorCode, RuntimeError, RuntimeStage } from './resolve-errors.js'
 export type { AssetResolver, ImageBytes, ImageRef, ImageResolver } from './render-context.js'
 /** The definition `resolveReport` reads, so that a caller of the runtime names it without depending on report-spec itself. */

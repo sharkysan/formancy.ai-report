@@ -411,8 +411,9 @@ export function buildState(
     locale,
   )
   // Read for the text selected alone: a customer's reading resolves the whole report.
-  const text = panelTarget.kind === 'component' && panelTarget.component.kind === 'text' ? panelTarget.component.id : undefined
-  const read = text === undefined ? undefined : sampleLines(samples(report, derived.edited.locale), text, panel.rows, t, locale)
+  const component = panelTarget.kind === 'component' && panelTarget.component.kind === 'text' ? panelTarget.component : undefined
+  const place = component === undefined ? undefined : { report, component, rows: panel.rows, own: derived.edited.chosen === null }
+  const read = place === undefined ? undefined : sampleLines(samples(report, derived.edited.locale), place, t, locale)
   const properties = read === undefined ? panel : { ...panel, samples: read }
   return freeze({
     locale,

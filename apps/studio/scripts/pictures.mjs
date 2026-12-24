@@ -414,6 +414,18 @@ const acts = {
     return { parts: { Customers: builder.getByRole('group', { name: german('samples.label'), exact: true }) } }
   },
 
+  // The same chapter, on a name typed by hand: the last line of the scene before, written anew with one customer's name in it.
+  'handbook-typed': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    const name = german('field.text')
+    await builder.getByRole('textbox', { name, exact: true }).fill('Guten Tag Mia Frei')
+    await builder.getByRole('button', { name: german('field.insertValue', { name }), exact: true }).focus()
+    await page.keyboard.press('Tab')
+    const group = builder.getByRole('group', { name: german('samples.label'), exact: true })
+    await group.getByText(german('typed.says', { text: 'Mia Frei' }), { exact: true }).waitFor()
+    return { parts: { Customers: group } }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()

@@ -1,6 +1,6 @@
 # 0119 — Under a text stands what each of a host's sample customers reads, as the runtime prints it, and no model is told
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0120](0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md), whose readers give a customer's values too
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**
