@@ -208,9 +208,14 @@ async function fixHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+const SITE = { kind: 'field', field: { dataset: 'header', field: 'site' } } as const
+
 /** A host's sample customers: one who reads the text whole and one who lacks a value, whose line has a note (0119). */
 const SAMPLES: readonly SampleCustomer[] = [
-  { name: 'Ada', read: () => ({ ok: true, texts: new Map([['visit', { kind: 'printed', text: 'Visit to Bern', missing: [] }]]) }) },
+  {
+    name: 'Ada',
+    read: () => ({ ok: true, texts: new Map([['visit', { kind: 'printed', text: 'Visit to Bern', missing: [] }]]), values: [{ run: SITE, text: 'Visit to' }] }),
+  },
   { name: 'Bo', read: () => ({ ok: true, texts: new Map([['visit', { kind: 'gap', text: 'Visit to ', missing: ['Site'] }]]) }) },
 ]
 

@@ -1,6 +1,6 @@
 # 0106 — The data a report reads is a pane of its fields, and one placed is a text, an image or a column that prints it
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0120](0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md), which puts a value into a sentence in the format one placed from the data has
 - **Date:** 2026-12-22
 - **Deciders:** Daniel Bacher
 - **Verified by:**

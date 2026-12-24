@@ -40,6 +40,7 @@ describe('what the sample customers read', () => {
         { name: 'Ada', kind: 'printed', text: 'Orders for Ada', note: null },
         { name: 'Bo', kind: 'printed', text: 'Orders for Bo', note: null },
       ],
+      typed: [],
       unread: null,
     })
     expect(editor.state().properties.rows[0]).toMatchObject({ group: { key: '/content' } })

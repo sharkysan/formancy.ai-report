@@ -666,6 +666,13 @@ class Driver {
 
   private activate(query: ScenarioQuery): EditorOutcome | undefined {
     if (this.activateValues(query)) return undefined
+    const use = query.role === 'button' ? samplesOf(this.state)?.typed.find((typed) => typed.use.label === query.name)?.use : undefined
+    if (use !== undefined) {
+      const outcome = this.dispatch(use.action, query.name)
+      // The button goes with what it exchanged, and the keyboard to the sentence, its group's first field.
+      this.focused = { role: 'textbox', name: this.t('field.text') }
+      return outcome
+    }
     if (query.role === 'treeitem') return void this.selectRow(query.name)
     if (query.role === 'img') return void this.clickPicture(query.name)
     if (query.role !== 'button' && query.role !== 'menuitem') throw new Error(`nothing to activate in a ${query.role}`)
@@ -794,7 +801,9 @@ class Driver {
     if (query.role === 'status') return statusText(this.t, this.state, query.name)
     const samples = samplesOf(this.state)
     if (query.role === 'group' && samples?.label === query.name)
-      return [samples.unread, ...samples.lines.flatMap(({ name, text, note }) => [name, text, note])].filter((said) => said !== null && said !== '').join(' ')
+      return [samples.unread, ...samples.lines.flatMap(({ name, text, note }) => [name, text, note]), ...samples.typed.map(({ says }) => says)]
+        .filter((said) => said !== null && said !== '')
+        .join(' ')
     const part = partOf(this.state)
     if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
     const change = changeOf(this.state)
@@ -879,7 +888,8 @@ class Driver {
           partButtons(state).some((button) => button.name === query.name && (query.pressed === undefined || button.pressed === query.pressed)) ||
           (query.pressed === undefined && fixesOf(state).some((entry) => entry.fix?.label === query.name)) ||
           this.hostControl(query.name) ||
-          this.sentence(query.name)?.sentence.insert?.label === query.name
+          this.sentence(query.name)?.sentence.insert?.label === query.name ||
+          samplesOf(state)?.typed.some(({ use }) => use.label === query.name) === true
         )
       case 'status':
         return statusText(this.t, state, query.name) !== undefined

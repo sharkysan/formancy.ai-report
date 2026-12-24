@@ -34,7 +34,7 @@ import type { EditorLocale, ImageStore, RelayChat, ReportEditor, SampleCustomer 
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
 import { MIDDLE, placeIn, PREVIEW_NAMES } from './layout.js'
-import { readTexts } from '@formancy/report-runtime'
+import { readTexts, readValues } from '@formancy/report-runtime'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { forCustomer } from './starters/codec.js'
 import type { StudioStarter } from './starters/codec.js'
@@ -77,14 +77,17 @@ export interface WorkspaceOptions {
   readonly assets?: ImageResolver
 }
 
-/** The starter's sample customers, each with report-runtime's reading of the report's texts for their data (0119). */
+/** The starter's sample customers, each with report-runtime's reading of the report's texts for their data (0119), and of its values, by which one typed is noticed (0120). */
 const customersOf = (starter: StudioStarter, images: ImageResolver | undefined): readonly SampleCustomer[] =>
   (starter.customers ?? []).map((customer) => {
     const { data, parameters } = forCustomer(starter, customer)
     return {
       name: customer.name,
-      read: (report, locale) =>
-        readTexts(report, data, { parameters, locale, creationDate: new Date().toISOString(), ...(images === undefined ? {} : { images }) }),
+      read: (report, locale) => {
+        const options = { parameters, locale, creationDate: new Date().toISOString(), ...(images === undefined ? {} : { images }) }
+        const read = readTexts(report, data, options)
+        return read.ok ? { ...read, values: readValues(report, data, options) } : read
+      },
     }
   })
 

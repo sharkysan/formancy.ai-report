@@ -232,8 +232,8 @@ function Group({
   )
 }
 
-/** What the host's sample customers read of the text selected (0119): a line each, its note where something is missing or nothing prints. */
-function Samples({ samples }: { readonly samples: SampleLines }): ReactElement {
+/** What the host's sample customers read of the text selected (0119): a line each, its note where something is missing or nothing prints; and what was typed of a value of theirs, with the button that puts the value there (0120). */
+function Samples({ samples, press }: { readonly samples: SampleLines; readonly press: PropertiesProps['press'] }): ReactElement {
   return (
     <div role="group" aria-label={samples.label} data-report-part="samples">
       <span aria-hidden="true">{samples.label}</span>
@@ -250,6 +250,14 @@ function Samples({ samples }: { readonly samples: SampleLines }): ReactElement {
       ) : (
         <p data-report-part="sample-note">{samples.unread}</p>
       )}
+      {samples.typed.map(({ says, use }, at) => (
+        <div key={at} data-report-part="sample-typed">
+          <p>{says}</p>
+          <button type="button" onClick={() => press(use)}>
+            {use.label}
+          </button>
+        </div>
+      ))}
     </div>
   )
 }
@@ -273,7 +281,7 @@ export function Properties({ state, ids, act, press, library }: PropertiesProps)
     // which a stylesheet sets in capitals that Chromium would put in the name.
     <form aria-label={state.properties.heading} data-report-part="properties" onSubmit={(event) => event.preventDefault()}>
       {drawn.slice(0, samples?.after)}
-      {samples === undefined ? null : <Samples samples={samples} />}
+      {samples === undefined ? null : <Samples samples={samples} press={press} />}
       {samples === undefined ? null : drawn.slice(samples.after)}
       {library}
     </form>

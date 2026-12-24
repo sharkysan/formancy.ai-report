@@ -4,7 +4,7 @@
  * `model.ts`'s state because actions change for reasons of their own.
  */
 import type { Location, Refusal } from '@formancy/report-core'
-import type { BaselineShift, ComponentKind } from '@formancy/report-spec'
+import type { BaselineShift, ComponentKind, Inline } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
 import type { EditorLocale } from './text.js'
 
@@ -91,6 +91,13 @@ export type EditorAction =
   | { readonly type: 'setEditorLocale'; readonly locale: EditorLocale }
   /** Removes the report's translation into `locale`, with its words, in one undo step. A language is added by typing its tag into the report's Add language. */
   | { readonly type: 'removeLanguage'; readonly locale: string }
+  /**
+   * Puts `value` in the place of what was typed from `start` to `end` of
+   * the selected text's `sentence`, its words with a character for each
+   * value (0118), in one undo step (0120). The state gives each such
+   * action whole, where a typed text is a sample customer's value.
+   */
+  | { readonly type: 'useValue'; readonly sentence: string; readonly start: number; readonly end: number; readonly value: Inline }
   /**
    * Sets what stands at `key` of the selected text below or above the
    * line, in one undo step (0061): of its sentence, "/content", the

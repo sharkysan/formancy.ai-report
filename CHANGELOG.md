@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **A customer's name typed by hand is noticed.** "Dear Mia Frei" reads right
+  on her page and greets every other tenant as her. Where a text holds what a
+  value prints for one of your sample customers, the editor says that every
+  customer reads it, and one press puts the value there, a date or an amount
+  in the format it was typed in. A value put into a sentence from its menu now
+  prints as one placed from the data does, a date in the report's language
+  rather than 2026-12-24. For a host of your own: a sample customer's `read`
+  may give `values` beside the texts, report-runtime's new `readValues`.
+  ([0120](docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md))
 - **What your customers read stands under the sentence.** A person writing
   "[Address], [Floor]" saw one customer's page, the one with every value.
   Give the editor a few sample customers, and under a text stands what each

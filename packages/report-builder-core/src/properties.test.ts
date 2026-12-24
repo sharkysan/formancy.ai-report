@@ -1,5 +1,5 @@
 import { COMPONENT_KINDS, componentAt, emptyReport, MAX_KEEP_WITH_ROWS, mmToPt, ptToMm, validateReport } from '@formancy/report-spec'
-import type { Component, ComponentKind, PageSettings, QrCodeComponent, ReportDefinition, TableComponent } from '@formancy/report-spec'
+import type { Component, ComponentKind, PageSettings, QrCodeComponent, ReportDefinition, TableComponent, TextComponent } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { EditorOutcome } from './model-actions.js'
 import type { PropertyField } from './model-properties.js'
@@ -386,10 +386,27 @@ describe('a component’s properties', () => {
       keepWithNext: true,
       content: [
         { kind: 'text', text: 'Orders for ' },
-        { kind: 'parameter', parameter: 'from' },
+        // A date, put in as one placed from the data prints (0106): as the data writes it, a letter would say 2026-12-24.
+        { kind: 'parameter', parameter: 'from', format: { kind: 'date', style: 'medium' } },
       ],
     })
     expect(editor.dispatch({ type: 'setProperty', key: '/content/1', value: 'parameter:nope' })).toMatchObject({ ok: false, code: 'invalid-value' })
+  })
+
+  // A format is kept where it shows the value chosen: a date's kept for a
+  // name, the choice itself would be refused and the person told of a
+  // format they never set.
+  test('keep a value’s format where it shows the one chosen, and take that one’s own where it does not', () => {
+    const report = richReport()
+    const dated = { id: 'intro', kind: 'text', content: [{ kind: 'parameter', parameter: 'from', format: { kind: 'date', style: 'long' } }] } as const
+    const body = report.regions.body.map((component) => (component.id === 'intro' ? dated : component))
+    const { editor, session } = editorOver({ ...report, regions: { ...report.regions, body } })
+    const run = () => (componentAt(session.document(), 'intro')?.component as TextComponent).content[0]
+    ok(editor.dispatch({ type: 'select', id: 'intro' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/content/0', value: 'field:header:customer' }))
+    expect(run()).toEqual({ kind: 'field', field: { dataset: 'header', field: 'customer' } })
+    ok(editor.dispatch({ type: 'setProperty', key: '/content/0', value: 'parameter:from' }))
+    expect(run()).toEqual({ kind: 'parameter', parameter: 'from', format: { kind: 'date', style: 'medium' } })
   })
 
   // An optional property emptied is removed, so it is the renderer's

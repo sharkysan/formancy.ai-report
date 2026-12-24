@@ -902,6 +902,9 @@ their data and never for a model, and the corpus's `starters/customers.ts`
 has three for each starter, whose page the Studio's Preview prints where
 chosen
 ([0119](docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)).
+A value of theirs typed by hand is said to be, and `typed-values.ts` puts the
+value there that prints it, by the runtime's `readValues`
+([0120](docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)).
 What a person inserts stands in a menu behind Insert, in the outline
 pane's header: `insert-menu.ts` puts every kind in one of four groups
 ([0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md)).

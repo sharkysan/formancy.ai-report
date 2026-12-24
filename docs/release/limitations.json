@@ -4786,7 +4786,7 @@
       "none": "How this repository learns of its dependencies' advisories and updates: a published package changes only by what is merged, as before."
     },
     "0106": {
-      "reviewed": "sha256:b4d2711d3fbac3760dddfa93c3d5af43b77a47dad17e42de7abd4020f324d6d7",
+      "reviewed": "sha256:a4dbde8999a57c63a8e85b114588a3a00d9aa721330cbcb28a564b39f9a81c10",
       "limitations": [
         {
           "area": "builders",
@@ -4926,7 +4926,7 @@
       ]
     },
     "0118": {
-      "reviewed": "sha256:8d2ddef74e048fa00ad48fee9515a891b33c5a311ed29e1ba1429bc0eb33a7fc",
+      "reviewed": "sha256:667b159fb07a2493750ba5b6bb63ab46d7b3b5af4f75d3c03b81d5549a059d68",
       "limitations": [
         {
           "area": "builders",
@@ -4951,7 +4951,7 @@
       ]
     },
     "0119": {
-      "reviewed": "sha256:b41ed113f82eac48cdb00636f26b68abc29ec56143a80783573eded699b3cef0",
+      "reviewed": "sha256:df281b5481ccd5f7d068b87c4c58b2c1609939ce8ff04fbe5805c6183aeb38f9",
       "limitations": [
         {
           "area": "builders",
@@ -4966,6 +4966,21 @@
         {
           "area": "runtime",
           "says": "Each sample customer's lines resolve the whole report after each edit while a text is selected, 5 to 26 ms each over the starters and 171 ms at 50,000 detail rows under Node on one machine, and nothing bounds how many your application gives."
+        }
+      ]
+    },
+    "0120": {
+      "reviewed": "sha256:2cae313574211f456bc2a8188f485075c1cf871cde4f4fba0b6363063d181e39",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A value typed by hand is noticed only where one of the sample customers your application gives has it, word for word as it prints, and another has it otherwise, while the text is selected and in the report's own language: any other customer's name typed into a template prints for everyone, unsaid.",
+          "heldBy": "packages/report-builder-core/src/typed-values.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A customer's town or street of eight letters or more that is also the sender's is said to be typed by hand, a false alarm; the shorter ones are never said.",
+          "heldBy": "packages/report-builder-core/src/typed-values.test.ts"
         }
       ]
     }

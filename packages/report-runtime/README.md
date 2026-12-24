@@ -116,6 +116,15 @@ what is missing by its label; and its `kind`:
   what the preview prints.
 - `hidden`: a condition of its own, or of what holds it, does not hold.
 
+`readValues(report, data, options)` gives each value a text may hold as `data`
+has it printed, the `run` a text would hold and its `text`, for an editor to
+notice one typed by hand
+([0120](../../docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)):
+the header's fields and the parameters, a date in each of its styles, a number
+as it is and grouped, and what the report's texts print already, in their
+formats. None is missing or blank, and a report or data that is refused has
+none.
+
 ## The data
 
 One header record and one detail list, with what the provider says about

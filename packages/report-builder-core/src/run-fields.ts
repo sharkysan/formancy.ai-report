@@ -17,16 +17,18 @@
  * language and in every other: a baseline is the run's, which a
  * translation's text prints at.
  */
-import { BASELINE_SHIFTS, isWord } from '@formancy/report-spec'
-import type { BaselineShift, FieldRef, Inline } from '@formancy/report-spec'
+import { BASELINE_SHIFTS, FORMAT_DISPLAYS, isWord } from '@formancy/report-spec'
+import type { BaselineShift, FieldRef, FieldType, Format, Inline, ParameterType, ReportDefinition } from '@formancy/report-spec'
 import type { PropertyOption } from './model-properties.js'
 import { choiceField, expressionField, fieldWords, refused, textField, UNCHANGED, value } from './field-specs.js'
+import { fieldLabel } from './data-fields.js'
 import { runText } from './labels.js'
+import { printedField, printedParameter } from './palette.js'
 import { runsOf, sentenceOf } from './sentence.js'
 import type { Sentence } from './sentence.js'
 import type { FieldSpec, FieldWords } from './field-specs.js'
 import type { FieldContext, GroupButton, GroupSpec, TextName } from './property-fields.js'
-import type { MessageId } from './text.js'
+import type { EditorText, MessageId } from './text.js'
 import { translating, wordExpressionField, wordField } from './word-fields.js'
 
 /** Whether runs stand where words do, or in a code a scanner reads. */
@@ -34,8 +36,14 @@ type Standing = 'words' | 'code'
 
 export const refToken = (ref: FieldRef): string => `field:${ref.dataset}:${ref.field}`
 
+/** Whether `format` shows a value of `type`, by report-spec's own table. */
+function displays(format: Format, type: FieldType | ParameterType): boolean {
+  const shows: readonly string[] | 'any' = FORMAT_DISPLAYS[format.kind]
+  return shows === 'any' || shows.includes(type)
+}
+
 /** The fields and parameters a run can be bound to where it stands: detail fields only in a row. */
-type Binding = PropertyOption & { readonly stored: Inline }
+type Binding = PropertyOption & { readonly stored: Inline; readonly type: FieldType | ParameterType }
 
 function bindings(context: FieldContext): Binding[] {
   const { report, t } = context
@@ -44,13 +52,16 @@ function bindings(context: FieldContext): Binding[] {
       .filter((field) => field.type !== 'image')
       .map((field): Binding => ({
         value: refToken({ dataset, field: field.id }),
-        label: field.label,
-        stored: { kind: 'field', field: { dataset, field: field.id } },
+        // Two of one name are told apart by their ids, as the data's pane tells them (0106).
+        label: fieldLabel(report, { dataset, field: field.id }),
+        stored: printedField(dataset, field),
+        type: field.type,
       }))
   const parameters = report.parameters.map((parameter): Binding => ({
     value: `parameter:${parameter.id}`,
     label: t('option.parameter', { label: parameter.label }),
-    stored: { kind: 'parameter', parameter: parameter.id },
+    stored: printedParameter(parameter),
+    type: parameter.type,
   }))
   return [...(context.row ? fields('detail') : []), ...fields('header'), ...parameters]
 }
@@ -75,9 +86,12 @@ export function runField(
       return textField(`${key}/text`, words, lines, () => run.text)
     case 'field':
     case 'parameter': {
-      // Rebound, a run keeps how it is displayed and where it stands against its line (0061).
-      const kept = { ...(run.format === undefined ? {} : { format: run.format }), ...(run.baseline === undefined ? {} : { baseline: run.baseline }) }
-      const options = bindings(context).map((option) => ({ ...option, stored: { ...option.stored, ...kept } }))
+      // Rebound, a run keeps where it stands against its line (0061), and how it is displayed where the format shows a value of that type.
+      const { format, baseline } = run
+      const options = bindings(context).map(({ type, stored, ...option }) => ({
+        ...option,
+        stored: { ...stored, ...(format !== undefined && displays(format, type) ? { format } : {}), ...(baseline === undefined ? {} : { baseline }) },
+      }))
       return choiceField(key, words, 'binding', options, run.kind === 'field' ? refToken(run.field) : `parameter:${run.parameter}`)
     }
     case 'expression':
@@ -128,6 +142,10 @@ export const sentenceIn = (content: readonly Inline[], context: FieldContext): S
     bindings(context).map(({ stored }) => stored),
   )
 
+/** What a value in a sentence is called: a field as the data's pane calls it, any other as the outline names it, without the brackets that tell it from words there. */
+export const valueLabel = (run: Inline, report: ReportDefinition, t: EditorText): string =>
+  run.kind === 'field' ? fieldLabel(report, run.field) : runText(run, report, t).replace(/^\[(.*)\]$/u, '$1')
+
 /** The words of `content` and the values among them as one field, named by `words` (0118). What a value reads is a field of its own. */
 function sentenceField(content: readonly Inline[], key: string, words: FieldWords, context: FieldContext): FieldSpec {
   const { report, t } = context
@@ -141,8 +159,7 @@ function sentenceField(content: readonly Inline[], key: string, words: FieldWord
     required: true,
     sentence: {
       held: sentence,
-      // Drawn as the outline names it, without the brackets that tell it from words there: here it is a chip.
-      values: own.map(([letter, run]) => ({ letter, label: runText(run, report, t).replace(/^\[(.*)\]$/u, '$1') })),
+      values: own.map(([letter, run]) => ({ letter, label: valueLabel(run, report, t) })),
       insert:
         offered.length === 0
           ? null
