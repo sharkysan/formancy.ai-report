@@ -1,6 +1,7 @@
 export { renderPdf, renderPdfWithBoxes, renderPdfWithPlaces } from './node.js'
 export type { RenderOptions } from './options.js'
 export { boxAt, type BoxSubject, type DrawnBox, type PdfWithBoxes } from './boxes.js'
+export type { DrawnFace, DrawnLine, DrawnRun, DrawnText, DrawnTexts } from './texts.js'
 export type { PdfWithPlaces, PlaceOnPage } from './places.js'
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
 export type { RefusalCode, ResolvedDocument } from '@formancy/report-runtime'

@@ -4719,7 +4719,7 @@
       "none": "Reversed: CodeRabbit is taken out of this repository, and its settings and their guard are removed. It only ever met a contributor's pull request; nothing in a published package, a release or the Studio changed with it."
     },
     "0102": {
-      "reviewed": "sha256:b136bd95aa6cb816824ff433ba475feb02e9db327ba3bdd0eec7f8cae9333615",
+      "reviewed": "sha256:7fae3eb6e1bd05d66d67c7235c51ac0b9cb90c53dcc98983ba68ca27c0696385",
       "limitations": [
         {
           "area": "rendering",
@@ -4985,7 +4985,7 @@
       ]
     },
     "0121": {
-      "reviewed": "sha256:803d0968c078c4c57c98150110f1eca11d3245d34b070856ee1c0383530e6578",
+      "reviewed": "sha256:d96554a62321c89c0ef6be228dde29dfad2881a4add7ce915b7e826a2a9e8738",
       "limitations": [
         {
           "area": "rendering",
@@ -4996,6 +4996,21 @@
           "area": "rendering",
           "says": "In a browser a word that goes from one script to another with no space between, and one with a soft hyphen after a capital, measures a few hundredths of its size wider than it prints, so a full line may break there a word early; Chromium, Firefox and Playwright's WebKit are measured, and Safari on a Mac is not.",
           "heldBy": "packages/report-render-pdf/src/lines-in-browsers.test.ts"
+        }
+      ]
+    },
+    "0122": {
+      "reviewed": "sha256:ea7dbcfb22ad2bab731d7bdd54934b803ec62ca863ea2e43d5d194319b17283a",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "`renderPdfWithBoxes` says where a paragraph stands and how it is set, and nothing of a table's cells, a heading of one, a chart's words or a QR-bill's slip.",
+          "heldBy": "packages/report-render-pdf/src/texts.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "The faces `renderPdfWithBoxes` hands over are whole font files, a customer's own among them, in the page that asked: whether that page's visitors may have them is the font's licence to say, and nothing here reads it.",
+          "heldBy": "packages/report-render-pdf/src/texts.test.ts"
         }
       ]
     }

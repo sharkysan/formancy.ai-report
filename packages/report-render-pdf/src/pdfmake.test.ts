@@ -15,11 +15,13 @@ import { renderPdf } from './node.js'
 import type { RenderOptions } from './options.js'
 import { PDF_A_3B, type PdfKitDocument, type PdfKitFileOptions } from './pdfa.js'
 import { converterOptions } from './svg-content.js'
+import { ROBOTO_ASCENT } from './style.js'
 import { TABLE_LAYOUT, UNSEEN_LAYOUT } from './table.js'
 import { fixture } from './testing/documents.js'
 import { readDrawing, type DrawnPage } from './testing/drawing.js'
 import { dataUrl, DECODED, imageOrder, SIDE } from './testing/decoding.js'
 import { invoiced } from './testing/e-invoice.js'
+import { ROBOTO_REGULAR } from './testing/fonts.js'
 import { encodePng } from './testing/images.js'
 import { colourAt, MARK, svg, svgAsset } from './testing/svg.js'
 
@@ -538,6 +540,37 @@ describe("pdfmake's pages, which a signing place is read from (0071)", () => {
       .getBuffer()
     const start = Math.round((20 + 30 + LINE_10 + 80) * 1000) / 1000
     expect(seen).toEqual({ 'rule 1': [1, 20], First: [1, 20], Above: [1, start], 'rule 2': [1, start], Caption: [2, start] })
+  })
+
+  // What a text's place and look are read from (0122): each line on those
+  // pages has the width it was given and says how wide, how tall and how
+  // far down its baseline it is, and each word of it keeps the run's own
+  // properties beside its size, its colour and the face PDFKit opened, whose
+  // fontkit font has the file's bytes whole.
+  test('draws a line that keeps the width it had and its words’ runs, sizes, colours and faces', async () => {
+    await renderPdf(fixture('one-row').document, { maxPages: 5 })
+    const content = [{ text: [{ text: 'One two', reportRun: 1 }], alignment: 'right' as const, fontSize: 10, color: '#b00020' }]
+    const document = (await pdfmake.createPdf({ content, pageSize: { width: 200, height: 200 }, pageMargins: 20 }).getStream()) as unknown as PdfStream & {
+      readonly _pdfMakePages: readonly {
+        readonly items: readonly {
+          readonly type: string
+          readonly item: Record<string, unknown> & { getWidth(): number; getHeight(): number; getAscenderHeight(): number }
+        }[]
+      }[]
+    }
+    const [{ type, item }] = document._pdfMakePages[0]!.items as [{ type: string; item: (typeof document)['_pdfMakePages'][number]['items'][number]['item'] }]
+    expect([type, item['maxWidth'], item['y']]).toEqual(['line', 160, 20])
+    expect(item['x']).toBeCloseTo(180 - item.getWidth(), 9)
+    expect([item.getHeight(), item.getAscenderHeight()]).toEqual([expect.closeTo(LINE_10, 9), expect.closeTo(ROBOTO_ASCENT * 10, 9)])
+    const words = item['inlines'] as readonly (Record<string, unknown> & {
+      readonly font: { readonly font: { readonly postscriptName: string; readonly stream: { readonly buffer: Uint8Array } } }
+    })[]
+    expect(words.map(({ text, reportRun, fontSize, color, alignment }) => [text, reportRun, fontSize, color, alignment])).toEqual([
+      ['One ', 1, 10, '#b00020', 'right'],
+      ['two', 1, 10, '#b00020', 'right'],
+    ])
+    expect(words[0]!.font.font.postscriptName).toBe('Roboto-Regular')
+    expect(Buffer.from(words[0]!.font.font.stream.buffer).equals(Buffer.from(ROBOTO_REGULAR))).toBe(true)
   })
 
   // What a signing place is read from instead: pdfmake hands PDFKit's

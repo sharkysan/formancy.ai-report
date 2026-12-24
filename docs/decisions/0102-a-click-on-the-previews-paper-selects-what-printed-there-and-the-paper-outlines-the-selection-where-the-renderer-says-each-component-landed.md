@@ -14,7 +14,8 @@
   [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)
   reads a signing place, from the pages pdfmake drew, and extends
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)'s
-  document by the id of the component each block prints
+  document by the id of the component each block prints;
+  extended by [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md) (each paragraph said beside the boxes)
 - **Date:** 2026-12-22
 - **Deciders:** Daniel Bacher
 - **Verified by:**

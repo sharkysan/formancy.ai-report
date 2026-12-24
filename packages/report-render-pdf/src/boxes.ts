@@ -1,4 +1,5 @@
 import { RenderRefusal } from '@formancy/report-runtime'
+import { markParagraph, PARAGRAPH, type DrawnTexts } from './texts.js'
 
 /**
  * Where each component landed (0102), read as a signing place is (0071,
@@ -43,8 +44,8 @@ export interface DrawnBox {
   readonly box: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 }
 
-/** What `renderPdfWithBoxes` gives: the PDF `renderPdf` gives, and where each subject landed on it. */
-export interface PdfWithBoxes {
+/** What `renderPdfWithBoxes` gives: the PDF `renderPdf` gives, where each subject landed on it, and where each paragraph stands and how it is set (0122). */
+export interface PdfWithBoxes extends DrawnTexts {
   readonly pdf: Uint8Array
   readonly boxes: readonly DrawnBox[]
 }
@@ -77,6 +78,8 @@ export function markBoxes(content: unknown, outer: Chain = []): void {
   if (chain.length > 0) {
     if (typeof text === 'string' && text !== '') content['text'] = [{ text, [BOX_MARK]: chain }]
     else if (Array.isArray(text)) markRuns(text, chain)
+    const [nearest] = chain
+    if (content[PARAGRAPH] === true && Array.isArray(text) && nearest !== undefined && 'component' in nearest) markParagraph(text, nearest.component)
     if ('image' in content || 'svg' in content) content[BOX_MARK] = chain
     const canvas = content['canvas']
     if (Array.isArray(canvas)) for (const vector of canvas) if (isNode(vector)) vector[BOX_MARK] = chain
