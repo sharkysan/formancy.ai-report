@@ -17,7 +17,14 @@ describe('compileSite', () => {
     expect(outcome).toEqual({
       ok: false,
       diagnostics: [
-        { severity: 'error', code: 'expression-unknown-name', message: expect.stringContaining('nope') as string, path: '/x/cel', componentId: 'lines' },
+        {
+          severity: 'error',
+          code: 'expression-unknown-name',
+          message: expect.stringContaining('nope') as string,
+          sentence: { id: 'unknownMember', values: { name: 'row', id: 'nope', member: { word: 'detailField' } } },
+          path: '/x/cel',
+          componentId: 'lines',
+        },
       ],
     })
   })

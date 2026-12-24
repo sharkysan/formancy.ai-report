@@ -16,7 +16,7 @@ import { diagnostic } from '../diagnostics/codes.js'
 import type { Diagnostic } from '../diagnostics/codes.js'
 import { expressionSites } from '../diagnostics/parts.js'
 import type { ExpressionSite } from '../diagnostics/parts.js'
-import { quote } from '../outcome.js'
+import { sentence } from '../diagnostics/sentences.js'
 import { aggregateOrder, aggregateReads, cycleDiagnostic } from './aggregates.js'
 import { compileSite } from './compile-site.js'
 import type { CompiledExpression, Images, SiteOutcome } from './compile-site.js'
@@ -89,7 +89,12 @@ export function compiledSites(report: ReportDefinition, sites: readonly Expressi
     const result = outcome.compiled.program.resultType
     const takes = TOTALS[aggregate.fn]
     if (takes === 'any' || takes.has(result)) return COMPUTES[aggregate.fn](SCALARS.has(result) ? (result as DeclaredType) : undefined)
-    const said = `aggregate ${quote(aggregate.id)} is a ${aggregate.fn} of what its expression gives, ${result}, and a ${aggregate.fn} takes ${[...takes].filter((type) => type !== 'dyn').join(', ')}`
+    const said = sentence('aggregateType', {
+      id: aggregate.id,
+      fn: aggregate.fn,
+      type: result,
+      takes: { items: [...takes].filter((type) => type !== 'dyn'), join: 'commas' },
+    })
     outcomes.set(site.path, { ok: false, diagnostics: [diagnostic('expression-aggregate-type', said, { path: site.path })] })
     return COMPUTES[aggregate.fn](undefined)
   }

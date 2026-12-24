@@ -12,9 +12,9 @@
  */
 import { walkComponents } from '@formancy/report-spec'
 import type { Inline, ReportDefinition } from '@formancy/report-spec'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
+import { sentence } from './sentences.js'
 
 /** Whether `content` is no run, or blank literal ones alone. */
 const printsNothing = (content: readonly Inline[]): boolean => content.every((inline) => inline.kind === 'text' && inline.text.trim() === '')
@@ -22,16 +22,16 @@ const printsNothing = (content: readonly Inline[]): boolean => content.every((in
 export function contentDiagnostics(report: ReportDefinition): Diagnostic[] {
   const found: Diagnostic[] = []
   if (report.regions.body.length === 0) {
-    found.push(diagnostic('empty-body', 'the body holds nothing, so the report prints only its headers, footers and summary', { path: '/regions/body' }))
+    found.push(diagnostic('empty-body', sentence('emptyBody', {}), { path: '/regions/body' }))
   }
   for (const { component, path } of walkComponents(report)) {
     if (component.kind !== 'text') continue
     if (printsNothing(component.content)) {
-      found.push(diagnostic('empty-text', `text ${quote(component.id)} prints nothing`, { path: `${path}/content`, componentId: component.id }))
+      found.push(diagnostic('empty-text', sentence('emptyText', { id: component.id }), { path: `${path}/content`, componentId: component.id }))
     }
     if (component.whenMissing?.kind === 'replace' && printsNothing(component.whenMissing.content)) {
-      const message = `text ${quote(component.id)} prints nothing where a value is missing: its other text is empty`
-      found.push(diagnostic('empty-text', message, { path: `${path}/whenMissing/content`, componentId: component.id }))
+      const said = sentence('emptyOtherText', { id: component.id })
+      found.push(diagnostic('empty-text', said, { path: `${path}/whenMissing/content`, componentId: component.id }))
     }
   }
   return found

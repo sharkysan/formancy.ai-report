@@ -22,6 +22,8 @@ import { checkQrBillAccount, checkQrBillReference, QR_BILL_EXAMPLE, QR_BILL_EXAM
 import type { Inline, PaymentPart, QrBillAddress, ReportDefinition } from '@formancy/report-spec'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
+import { sentence } from './sentences.js'
+import type { SentenceWord } from './sentences.js'
 
 const ACCOUNTS: ReadonlySet<string> = new Set(QR_BILL_EXAMPLE_ACCOUNTS)
 
@@ -46,7 +48,7 @@ function isExample(address: QrBillAddress | undefined, example: { readonly [P in
 }
 
 /** Each term a bill may hold an example of, in the order the code holds them, and whether it does. */
-const TERMS: readonly (readonly [term: string, held: (bill: PaymentPart) => boolean])[] = [
+const TERMS: readonly (readonly [term: SentenceWord, held: (bill: PaymentPart) => boolean])[] = [
   [
     'account',
     (bill) => {
@@ -60,15 +62,11 @@ const TERMS: readonly (readonly [term: string, held: (bill: PaymentPart) => bool
   ['reference', (bill) => referenceOf(written(bill.reference)) === EXAMPLE_REFERENCE],
 ]
 
-/** "account", "account and creditor", "account, creditor and debtor". */
-const listed = (terms: readonly string[]): string => (terms.length < 2 ? terms.join('') : `${terms.slice(0, -1).join(', ')} and ${terms.at(-1) as string}`)
-
 export function examplePaymentPartDiagnostics(report: ReportDefinition): Diagnostic[] {
   const bill = report.paymentPart
   if (bill === undefined) return []
   const held = TERMS.filter(([, holds]) => holds(bill)).map(([term]) => term)
   if (held.length === 0) return []
-  const one = held.length === 1
-  const message = `the payment part's ${listed(held)} ${one ? "is SIX's example" : "are SIX's examples"} (IG 2.4, Annex A), no one's: replace ${one ? 'it' : 'them'} before the bill is sent`
-  return [diagnostic('example-payment-part', message, { path: '/paymentPart' })]
+  const said = sentence(held.length === 1 ? 'exampleTerm' : 'exampleTerms', { terms: { items: held.map((word) => ({ word })), join: 'series' } })
+  return [diagnostic('example-payment-part', said, { path: '/paymentPart' })]
 }

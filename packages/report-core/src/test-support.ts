@@ -16,6 +16,7 @@
 import { validateReport } from '@formancy/report-spec'
 import type { ChartComponent, Component, DatasetContract, FacturXInvoice, FieldRef, Inline, ReportDefinition, XRechnungInvoice } from '@formancy/report-spec'
 import type { CommandOutcome, Refusal } from './outcome.js'
+import type { Diagnostic } from './diagnostics/codes.js'
 
 const header = (field: string): FieldRef => ({ dataset: 'header', field })
 const detail = (field: string): FieldRef => ({ dataset: 'detail', field })
@@ -573,3 +574,6 @@ export function setAt(document: unknown, pointer: string, value: unknown): void 
   const parent = parts.slice(0, -1).reduce<unknown>((current, segment) => (current as Record<string, unknown>)[segment], document) as Record<string, unknown>
   parent[parts.at(-1) as string] = value
 }
+
+/** `diagnostics` as a person reads them: without the sentence as data, which `message` is the English of (`sentences.test.ts`). */
+export const worded = (diagnostics: readonly Diagnostic[]): Omit<Diagnostic, 'sentence'>[] => diagnostics.map(({ sentence: _sentence, ...said }) => said)

@@ -4,7 +4,7 @@
   nothing compares the two builders' accessible trees, it describes the
   register before that comparison: since it was added later that day
   ([0012](0012-the-builders-are-native-and-share-one-session.md)'s
-  _Verified by_), G3 rests on its evidence alone, and no gate of the
+  *Verified by*), G3 rests on its evidence alone, and no gate of the
   register is partly evidenced. Its SBOM is no longer cdxgen's reading of
   the workspace, which the v0.1.0 tag's run refused for leaving out tslib:
   it is made from the published tarballs as npm installs them, and held to
@@ -279,7 +279,6 @@ one attached to the release
 ## Consequences
 
 **What it buys.**
-
 - **A release names what it was tested on, from the run that tested it.**
   0004's tuple, typed until now, is derived: the upstream versions, the
   React and Angular each host ran, Node, pnpm and TypeScript.

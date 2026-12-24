@@ -895,6 +895,12 @@ pane's header: `insert-menu.ts` puts every kind in one of four groups
 its rows in the outline, a row one line, its kind said where its label does
 not name it and its words whole in its title
 ([0110](docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)).
+A diagnostic says what is wrong as data, `sentence`, one of report-core's
+`SENTENCES` with its values (`diagnostics/sentences.ts`), its `message`
+the English of it; report-builder-core's `problem-words.ts` writes it in
+the editor's language from `text-problems-*.ts`, tables over every
+sentence, and report-mcp answers the English alone
+([0115](docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).
 The language the editor speaks is changed while it is open by
 `setEditorLocale`: every action is handed one `EditorWords` (`words.ts`)
 and reads `locale`, `number` and `list` where it says something, never
@@ -1267,8 +1273,8 @@ A change is not done until the documents that describe it say so. Update them
 in the same pull request as the code, not in a follow-up:
 
 - **`README.md`** when behaviour, a package or a command changes — including
-  the _Status_ paragraph, which describes one point in time and no other.
-- **`CHANGELOG.md`** — a line under _Unreleased_ for anything a user or
+  the *Status* paragraph, which describes one point in time and no other.
+- **`CHANGELOG.md`** — a line under *Unreleased* for anything a user or
   integrator would notice, with the reason attached, not only the what. A bump
   of an upstream `@formancy/*` version is always noticed.
 - **Decision records** (`docs/decisions/`) — a new record for every decision
@@ -1572,7 +1578,7 @@ What holds this section:
   carried by hand, the request read back from the clipboard holding none
   of the values of its data or its QR-bill, its account among them, the
   answer pasted, the step that sets the account offered as no row, a row
-  accepted, the Preview's _With the accepted changes_ and _As it is_ each
+  accepted, the Preview's *With the accepted changes* and *As it is* each
   held by the corpus's `verify` to the document resolved under Node, the
   switch's options inside its track at every pass, every row accepted,
   applied as one step and undone in one, nothing sent and no window
@@ -1583,8 +1589,8 @@ What holds this section:
   example account without, Fix pressed and its turn carried by hand, the
   request holding report-core's sentence and none of the values of its
   data or its QR-bill, its account among them, an answer that leaves the
-  problem said with no row, the mend's row accepted, _With the accepted
-  changes_ held by the corpus's `verify` while _As it is_ is refused,
+  problem said with no row, the mend's row accepted, *With the accepted
+  changes* held by the corpus's `verify` while *As it is* is refused,
   applied, the problem gone with its Fix, two undos back to the invoice
   as it was, nothing sent and no window opened (`gate-fix.mjs`,
   [0097](docs/decisions/0097-a-problem-report-core-finds-is-fixed-by-a-model-as-a-described-change-asked-only-where-its-place-is-shown-and-shown-only-where-its-rows-leave-it-gone-and-nothing-new.md)), and
@@ -1764,12 +1770,12 @@ exactly what CI does:
   measure first, then the product pages' browser gate, `test:browser` for
   `@formancy/report-pages`, even when the steps before it failed (0053).
   Locally, `pnpm build`, `pnpm --filter
-@formancy/report-studio exec playwright install chromium` once, then
+  @formancy/report-studio exec playwright install chromium` once, then
   `pnpm --filter @formancy/report-studio test:browser` and `test:pictures`,
   and `pnpm --filter @formancy/report-pages test:browser`, which needs the
   Studio's install but not its build.
   A change to what a picture shows is retaken with `node
-scripts/pictures.mjs`, never by hand.
+  scripts/pictures.mjs`, never by hand.
 - **`install`** runs `pnpm test:e2e:install`.
 - **`container`** runs `node scripts/container.mjs`: the server's image
   built from the checkout on the runner's Docker and run -- unconfigured it
@@ -1856,7 +1862,6 @@ scripts/pictures.mjs`, never by hand.
   run in.
 
 `scripts/workflows.test.mjs` holds the workflows to their shape:
-
 - every third-party action is pinned to a commit;
 - no `${{ }}` appears inside a script;
 - a release restores no cache;
@@ -1880,7 +1885,6 @@ scripts/pictures.mjs`, never by hand.
 Locally, run the same commands for what you changed.
 
 `pnpm test:repo` also fails until these are done:
-
 - After `LICENSE.md` changes, run `node scripts/licence-status.mjs --write`.
 - After a package is added, run `node scripts/codecov-config.mjs --write`, and
   add the package to the `test` job's matrix.
@@ -1903,7 +1907,6 @@ Locally, run the same commands for what you changed.
   drawn by hand below every package that depends on it (0079).
 
 `test:e2e:install` is the only gate that looks at the packages from outside:
-
 - it packs them;
 - installs the tarballs into plain npm projects, one per kind of host, each
   holding only what that host has, and each builder at the newest and the
@@ -1947,7 +1950,7 @@ Locally, run the same commands for what you changed.
   client bundled for a browser;
 - compiles and runs `docs/getting-started.md` (0015): every block of code in
   the guide names its host in its fence (`ts guide=node`, `tsx guide=react
-file=main.tsx`), and the gate writes the blocks into that host's project
+  file=main.tsx`), and the gate writes the blocks into that host's project
   -- `node`, the `react-app` hosts, `angular` -- type-checks them, runs the
   Node program against the output the guide shows, draws the pages on a
   server and bundles them for a browser. `scripts/getting-started.test.mjs`

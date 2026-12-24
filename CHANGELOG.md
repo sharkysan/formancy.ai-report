@@ -5,7 +5,7 @@ number. The versions of the upstream `@formancy/*` packages this repository
 depends on are a separate line, and a change to one is called out explicitly.
 
 Loosely [Keep a Changelog](https://keepachangelog.com), with reasons attached —
-a line that says only _what_ changed is rarely the line you need six months
+a line that says only *what* changed is rarely the line you need six months
 later.
 
 ## Unreleased
@@ -16,6 +16,15 @@ later.
   now, in a job the tool that makes it never runs in. 0.4.0's holds to it. What
   npm calls optional, PDF.js's canvas and its builds, it still leaves out.
   ([0116](docs/decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md))
+- **A problem is said in the editor's language.** A German or French builder
+  said its own words in its language and every problem in English. All of
+  report-core's sentences are written in German and French now, for the person
+  who edits: what is wrong, and what to do about it. For a host of your own:
+  a diagnostic has a member more, `sentence`, what it says as data, which
+  report-core's `writeSentence` writes in a language you give it; `message`
+  is the English it always was, word for word. What the expression compiler
+  says of its own, and the validator's refusals, are still English.
+  ([0115](docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md))
 - **The Studio speaks German and French.** The builders have had both since
   0.1.0, and nothing on the page offered them. The Studio opens in the first of
   the browser's languages it has, and a choice at the bar's end changes the
@@ -23,7 +32,7 @@ later.
   at once. For a host of your own: the action `setEditorLocale` changes the
   language of an open editor, with the undo history, the selection and an
   answer held for review as they were, and `hostView.name` may be a name for
-  each language. The problems' sentences are still English.
+  each language.
   ([0114](docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md))
 - **A sentence with a hole in it no longer prints unnoticed.** Where a value
   was missing, "This offer is valid until 31 January." printed as "This offer
@@ -186,13 +195,13 @@ later.
   refused, whatever it names; two records whose words the lexer reads as a mail link now
   write those addresses as code
   ([0098](docs/decisions/0098-a-reader-who-would-run-report-in-production-is-asked-to-request-a-licence-its-price-on-request-from-the-readmes-top-and-the-start-pages-hero.md)).
-- **The README's _What it does_ is shorter,** a line or two a bullet
+- **The README's *What it does* is shorter,** a line or two a bullet
   saying what a person or an application gets, each with its records and
   what it does not do where that is the point; the signing service the
-  envelope is written for is named in _Render a report_, where the
+  envelope is written for is named in *Render a report*, where the
   envelope is.
 - **The README shows what 0.4.0 added to the Studio,** in three pictures
-  first under _The Studio_, taken by the picture script and held to the
+  first under *The Studio*, taken by the picture script and held to the
   text they show as every other: a change described in words under
   review, its accepted step printed by the Preview, with the answer the
   browser gate pastes and no model's; a problem listed with its Fix; and
@@ -523,8 +532,8 @@ the QR-bill's example account is listed without one; the request read
 back from the clipboard, holding report-core's sentence and none of the
 values of the invoice's data or its QR-bill, its account among them; an
 answer that leaves the problem there said, with no row; the mend's row
-accepted, _With the accepted changes_ held by the corpus's `verify` to
-the document resolved under Node while _As it is_ says the runtime
+accepted, *With the accepted changes* held by the corpus's `verify` to
+the document resolved under Node while *As it is* says the runtime
 refused the invoice; applied, the problem gone with its Fix, and two
 undos back to the invoice as it was; and nothing sent and no window
 opened. The parity gate compares both builders' trees in Chromium with
@@ -644,7 +653,7 @@ The Studio's Preview prints the report a change's accepted rows would
 leave, first, said as not applied, with the report as it is one press
 away.
 While an editor holds a change a person described for review with a row
-accepted, the Preview offers _As it is_ and _With the accepted changes_,
+accepted, the Preview offers *As it is* and *With the accepted changes*,
 shows the second first, and renders the one shown through the same
 scheduler and pipeline as every render, so a row accepted or left out,
 like an edit, renders once the toggles stop, and Download PDF and
@@ -663,7 +672,7 @@ change; and once a change shown goes -- applied, discarded, or its last
 row left out -- the report as it stands is asked for at once, and an
 applied change is never said to be not applied.
 
-The switch between the two, _As it is_ and _With the accepted changes_,
+The switch between the two, *As it is* and *With the accepted changes*,
 needs 287 pixels on one line, and its second option stood past its
 track wherever the Preview had less: 277 in a window 320 pixels wide,
 and 54 in the builder's middle at 769, both measured in Chromium on
@@ -691,7 +700,7 @@ The Studio's bar offers a few example changes for each starter, which
 a visitor presses rather than types.
 The box a change is described in met every visitor empty, with nothing
 to show what a description looks like or what the feature is for.
-They stand behind one button, _Example changes_, whose list opens under
+They stand behind one button, *Example changes*, whose list opens under
 the bar and over the builder: drawn as a line of the bar's own, they
 made the bar 133.5 pixels high where a window of 1366 by 657 leaves it
 120.5 above the builder's floor, and the page scrolled 13 pixels, 32 on
@@ -706,7 +715,7 @@ Pressed, an example's words are written into that box by the editor's
 own `editChangeDescription`, so either builder shows them, the
 properties, where the box stands, are shown -- a phone's one pane among
 them -- and the keyboard goes to the box once it is in sight; nothing is
-asked until the visitor presses _Ask a model_ and carries the turn
+asked until the visitor presses *Ask a model* and carries the turn
 ([0087](docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 A press replaces whatever the visitor had typed in the box.
 Each is written for what its starter prints -- its title, its tables,
@@ -737,15 +746,15 @@ the e-invoice or the account they share, and where a person changes it;
 then a row for each step that stands, none accepted to begin with, its
 summary naming its subject as the outline does and a place as the place
 chooser does, and each property it changes before and after as its
-field shows it. Accepting a row, leaving one out, _Accept all_ and
-_Review again_ hold the rows wanted again with report-ai's
+field shows it. Accepting a row, leaving one out, *Accept all* and
+*Review again* hold the rows wanted again with report-ai's
 `holdChange`, and what it keeps is what is accepted, what `after` shows
-and what _Apply_ applies, as one undo step against the proposal's hash,
+and what *Apply* applies, as one undo step against the proposal's hash,
 so that a row that stood on one refused or left out never lands: a row
 that cannot stand alone is refused its toggle in report-core's words,
 and one left out takes with it what stood on it, said. While the person
 edits the report the review says it is stale, by the session's hash
-against the proposal's, Apply unavailable and _Review again_ offered,
+against the proposal's, Apply unavailable and *Review again* offered,
 and an undo back to the report the model answered makes it current
 again, so that a Preview of `after` is never taken for the report with
 the edit. A field that shows the same on both sides of a step says
@@ -1056,7 +1065,6 @@ finished by commands**
 where a report is signed, and no starter printed either; the one starter
 from a form, the site visit, is the generator's draft as it stands, so a
 person never saw a draft finished. Every existing starter is unchanged.
-
 - **The form**, the corpus's `forms/flat-handover.ts`: a handover of an
   invented flat in two versions, the second renaming the room `space`,
   declared, and adding a photo to each defect's row; a submission of each,
@@ -1795,7 +1803,7 @@ could not read its records through the provider.
   form, which carries no `bulk`
   ([formancy.ai-data 0108](https://github.com/sharkysan/formancy.ai-data/blob/v0.5.0/docs/decisions/0108-a-forms-list-pages-after-the-last-row-it-showed-found-again-by-its-key.md),
   [0173](https://github.com/sharkysan/formancy.ai-data/blob/v0.5.0/docs/decisions/0173-chosen-records-are-deleted-each-on-its-own-with-one-answer-per-record.md)).
-  Upgrade the Data server first, walking every _Upgrade from_ section of
+  Upgrade the Data server first, walking every *Upgrade from* section of
   [Data's changelog](https://github.com/sharkysan/formancy.ai-data/blob/v0.5.0/CHANGELOG.md) from the release it
   runs up to 0.5.0, then Report.
   The host moves its own `@formancy/data-client` to exactly 0.5.0 too,
@@ -2016,7 +2024,6 @@ empty. Such a table printed a band of nothing above its rows, a line tall
 with the table's one black rule under it, repeated on every page, and its
 Word file marked a row of nothing as the one Word repeats. It was asked
 that the band go.
-
 - **What a host notices.** A table every column of which a render shows
   is titled with nothing, or with white space alone, prints no header row
   in the PDF and in the Word file: its first row stands under its top
@@ -2052,7 +2059,6 @@ a Word file is neither. It was asked that a Word file hold the
 e-invoice too, and, asked how, the person who decides chose a labelled
 copy; this is the last of four changes. No PDF and no XML changed, and
 nothing depends on anything new.
-
 - **What a host notices.** `resolveReport` takes one option more,
   `eInvoice: 'copy'`. A final render resolved with it is the invoice's
   page with a label at the top of every header and no `eInvoice`, and
@@ -2115,7 +2121,6 @@ It was asked that a Word file hold the slip, and, asked where, the person
 who decides chose a page of its own at the end of the file; this is the
 third of four changes. No PDF changed, and the writer depends on nothing
 new.
-
 - **What a host notices.** `renderDocx` writes a report with a payment
   part where it threw `unsupported` naming it: the invoice, its samples
   and the payment reminder have a Word file, in each language, and the
@@ -2187,7 +2192,6 @@ chart out and only the PDF renderer may depend on it. It was asked that a
 Word file hold a report's chart as a chart Word draws, not as a picture
 of the PDF's; this is the second of four changes.
 No PDF changed, and the writer depends on nothing new.
-
 - **What a host notices.** `renderDocx` writes a report with a chart
   where it threw `unsupported` naming the chart: the sales report has a
   Word file, and the Studio's Preview offers it. A chart with something
@@ -2251,7 +2255,6 @@ it. pdfmake writes the page each repetition of a table's column header
 stands on into the header's cells, and the heading was kept with the
 header's first cell, so the table read as starting on the last page it
 reached. 0064 found it and left it for a change of its own.
-
 - **A heading is kept with the table's first row under its header**, and
   with its header only where no row prints. A table whose rows print
   nothing still takes its heading to the next page where it runs past its
@@ -2293,7 +2296,6 @@ on the build before and after and compared by its SHA-256, once, by
 hand, each the same. What holds it from here is what held the PDFs
 before: the renderer's suites of codes, not a line of them changed, the
 pictures' check, and the browser gate's drawings of each Download PDF.
-
 - **`@formancy/report-runtime` holds the rule.** `qrSymbol(code, width)`
   and `epcSymbol(code, width)` give a code's symbol where it stands so
   wide, or throw the `RenderRefusal` an engine refuses with, and
@@ -2373,7 +2375,6 @@ under a table, a paragraph before it is sent -- had a PDF, which is not
 written in. The roadmap had Word after Excel; it was asked for first.
 Every report prints the PDF it printed: no PDF's bytes, no recorded digest
 and no picture of a page changed.
-
 - **`@formancy/report-render-docx`**, a new package beside the PDF
   renderer: `renderDocx(document)` takes the document `resolveReport`
   returns and gives a `.docx`'s bytes, or throws the runtime's
@@ -2491,7 +2492,6 @@ draws one since 0058, but no starter held one: the Studio never showed a
 chart, the README pictured none, and that a chart and the table beside it
 print the same total was held of the runtime's blocks, never on a page a
 person reads. Every existing starter is unchanged.
-
 - **The sales report**, `SALES_REPORT`, the firm's sales of November 2026
   in Swiss German: 42 lines in four product lines and five regions, two
   of them credit notes; a bar chart of each product line's sales and a
@@ -2523,7 +2523,6 @@ page's own header and a report in four languages, each in a document of
 its own, and none a letter a Swiss firm sends that needs them together; no
 starter printed a slip under page 1's own header, or one whose headings
 follow the language a render names. Every existing starter is unchanged.
-
 - **The payment reminder**, `PAYMENT_REMINDER`, "Mahnung", in Swiss German
   with its words in French, Italian and English: the customer's open
   items as one list, printed as two tables picked by their kind with
@@ -2551,7 +2550,6 @@ A person trying the Studio met the Factur-X invoice alone, and its XML
 only inside the PDF/A-3b, where a PDF tool had to dig it out; the
 XRechnung, which the e-invoice gate judges and both builders edit since
 0044, was no starter. Neither starter's report or data changed.
-
 - **The XRechnung sample is a starter**, `STARTERS`' seventh, after the
   e-invoice: the e-invoice's template made an XRechnung 3.0, billing an
   invented federal office by KoSIT's test Leitweg-ID: one template in
@@ -2582,7 +2580,6 @@ prints its own header. Both are letters of the corpus's one invented
 firm, under its mark; every existing starter is unchanged, and the
 e-invoice gate, recorded again, holds every PDF it drew before at the
 digest it had.
-
 - **The order confirmation**, `ORDER_CONFIRMATION`, in Swiss German: one
   list of order lines printed as three tables, the goods, the services
   and the returns, each picking its lines by their `kind` with `rowsWhen`
@@ -2643,7 +2640,6 @@ preview, the Factur-X and the XRechnung among them, resolved by the changed
 runtime and drawn, had the inflated digest it had before, and the e-invoice
 gate, run without `--record`, judged every XML and PDF it draws as its
 recording holds them.
-
 - **report-spec: a table's `rowsWhen`**, optional, an expression read once a
   detail row, in the row's scope, that selects the rows the table prints;
   absent, every row. A report holds at most `MAX_TABLES`, eight, chosen and
@@ -2741,7 +2737,6 @@ are digits, a few signs and a handful of letters, and fewer in any one
 face: Roboto has no lowered letter and Liberation Serif no raised zero or
 sign, so a formula printed in one face was refused in another. Now a run
 is set so, in the paragraph's own face, at pdfmake's own size and move.
-
 - **report-spec's `baseline`**, `subscript` or `superscript`
   (`BASELINE_SHIFTS`), on a run of literal text, a field, a parameter, an
   expression or an aggregate, in a text component alone, in any region; a
@@ -2809,7 +2804,6 @@ from page 2 on, each page's body starting below the header that page prints.
 A report that does not use it resolves and prints exactly as before: every
 PDF the e-invoice gate records, drawn again by the changed renderer, has the
 digest it had.
-
 - **report-spec's sixth region, `firstPageHeader`**, optional, between the
   report header and the page header in `REGION_NAMES`, which now lists six
   names a report may hold five of; `OPTIONAL_REGIONS` names it, and
@@ -2901,7 +2895,6 @@ could start a group at the foot of a page with its heading and one line, and the
 group on the next; nothing in the format could ask for more. A report that states no count
 resolves to the same document and prints to the same bytes: every corpus fixture, starter and
 invoice sample was compared byte for byte on the day the renderer changed.
-
 - **report-spec's `TableGroup.keepWithRows`**, a whole number from 1 to `MAX_KEEP_WITH_ROWS`,
   32, chosen and not measured, on the group so that each level states its own once groups nest.
   Absent, it is 1, the rule every header already had. 0 and 33 are refused as `out-of-range`,
@@ -2925,7 +2918,7 @@ invoice sample was compared byte for byte on the day the renderer changed.
   pages, and is refused as `too-many-pages` where that passes the host's limit. A count on a row
   that is no group header, outside 2 to the bound, or past the detail rows under its header is
   refused as `unsupported`, naming the table.
-- **Both builders show _Rows kept with each group header_** on a grouped table's properties, a
+- **Both builders show *Rows kept with each group header*** on a grouped table's properties, a
   number reading 1 where none is stated; 1, or nothing, is written as the member's absence, and
   a count given back as it reads is no edit. The Angular builder now gives a typed field back
   what it reads once a commit is taken as no edit, as the React builder already did.
@@ -2974,7 +2967,6 @@ does not. The PDF is part 2 at level b, the one level in reach: no
 structure tree, so no tagged, accessible PDF. Its pages are the plain
 render's, it embeds nothing, and PDFKit writes its XMP and its sRGB output
 intent as it does an e-invoice's.
-
 - **What a PDF/A-3b refuses, a PDF/A-2b refuses**, as `unsupported` and
   before pdfmake runs: a CMYK JPEG, an SVG whose numbers could pass
   2,147,483,647 or that nests deeper than 28 graphics states, and a title
@@ -3125,7 +3117,6 @@ out, and pdfmake draws it: its marks through pdfmake's SVG converter, as
 vectors, and each word as pdfmake's text where ECharts placed it, in the
 report's own faces. ECharts decides nothing a reader reads, unless a host
 registers on it (below).
-
 - **What prints.** A bar, line or pie chart in its box: its title, its axes'
   titles, its category labels across, its ticks, every tick a gridline and
   every k-th labelled from the lowest, k the least that sets the labels a
@@ -3250,7 +3241,6 @@ resolved by the runtime's own rules into a `chart` block, which holds
 every number and every word it prints; a renderer is handed strings to
 print and the digits of each coordinate, which the renderer draws
 (above).
-
 - **Its categories are grouped where a table's rows are**: sorted, by the
   table's own order, or in the order the data first gives each, one key
   each, so that 1.0 and 1.00 are one category and grouping costs what a
@@ -3306,7 +3296,6 @@ chart arrives a stage at a time, the format and the editing core first,
 the runtime resolving it and the renderer drawing it (above), and a stage
 that does not handle one yet refuses it rather than print the report
 without it: **neither builder offers one yet**.
-
 - **report-spec's `chart` component.** `chart` is `bar`, `line` or `pie`
   (`CHART_KINDS`), a property, so a bar chart becomes a line chart in
   place; `dataset` is `'detail'`; `width` and `height` are a box of at
@@ -3379,7 +3368,6 @@ name. This package is the one reader every later stage is to read a PDF
 through, and it is the first stage: the format, the runtime, the renderer
 and the builders learn of documents in later releases, so no report holds
 one yet.
-
 - **`readDocument(bytes)`** reads a PDF's pages in order, as a viewer
   shows them, every object they draw with, and a count of what does not
   survive printing -- links, JavaScript, actions, attachments, form
@@ -3453,11 +3441,10 @@ manifest to exact `@formancy/*` versions too, which it did not read.
 Publication, versions and render jobs all start from a draft the server
 holds, and two authors saving one template must never silently lose each
 other's work, so the draft comes first, kept by compare-and-swap.
-
 - **Five routes**, each taking the action of its name in the actions
   table: `GET /v1/templates`, the tenant's templates with each newest
   draft's revision and title; `GET` and `PUT
-/v1/templates/{template}/draft`; and `PUT` and `GET /v1/assets/{digest}`.
+  /v1/templates/{template}/draft`; and `PUT` and `GET /v1/assets/{digest}`.
   A template is named by its report's own `id`, so there is one id and it
   is already lower case, and comes into being with its first save. One
   draft per template of a tenant, shared by its authors.
@@ -3684,7 +3671,6 @@ none of the submissions of a form authored since.
 The 0.3.0 server slice -- drafts, publication, render jobs, artifacts --
 needs, before any of it, a server that knows which person of which tenant
 is asking and what they may do. Two new packages:
-
 - `@formancy/report-server-core`, with no Node and no framework: the
   actions table -- three capacities, author, publisher and administrator,
   which the operator gives to the host's roles, and every action with the
@@ -3783,7 +3769,6 @@ reads, until its author reviews the change**
 The bridge refused such a version per render (0042), and nothing lifted
 the refusal but the report changed by hand -- which, reading the new
 path, broke every older version's submissions.
-
 - `reviewFormVersion(report, { form, formHash?, versions })` in
   `@formancy/report-forms` compares a new version, through formancy's
   `diffSchemas`, with every version the report names -- the one its
@@ -3840,7 +3825,7 @@ path, broke every older version's submissions.
   now names the review that would lift it. A report with an override is
   refused whole by 0.2.0, as `unknown-property`.
 - **report-core gains two commands and a reader.** `batch(report,
-steps)`, a descriptor `{ command: 'batch', args: [steps] }`, runs
+  steps)`, a descriptor `{ command: 'batch', args: [steps] }`, runs
   several descriptors as one command, validated once at its end and
   refused whole with the first refusal: a transaction written down, so a
   resolution of several commands travels as data and is one undo step.
@@ -4035,7 +4020,6 @@ version it was made from**
 The bridge could read a form's submissions into a report (0042), and
 nothing wrote that report: its binding, field by field, was written by
 hand. `@formancy/report-forms` now generates one.
-
 - `generateReport(form, { id, locale, detail? })` reads the version as a
   submission's is read -- validated by the pinned `@formancy/spec`, named
   by the hash computed of it -- and writes a first draft in the form's
@@ -4044,7 +4028,7 @@ hand. `@formancy/report-forms` now generates one.
   section for each group, a matrix and ticked boxes, nothing for a page,
   which is a step of filling the form in and never a page break, the
   table over the repeater `detail` names, `{ kind: 'repeater',
-repeater }`, or one row per submission, `{ kind: 'submissions' }`, and
+  repeater }`, or one row per submission, `{ kind: 'submissions' }`, and
   the pages counted in the footer. A yes or a no prints as a box, `[x]`
   or `[ ]`: the format has no word for yes in a report's language, and
   the generator invents none. A date prints in the report's locale, a
@@ -4127,11 +4111,10 @@ refusal when a later version moved a field the report prints. The new
 package `@formancy/report-forms` reads them, fetching nothing: the host
 hands over the version and the submission, since formancy 0.7.0's server
 serves its current version's schema alone.
-
 - `readSubmission(report, { form, formHash?, submission: { id, data } })`
   reads a report of one submission, its answers in the header and one
   repeater's rows in the detail; `readSubmissions(report, { forms,
-submissions, complete })` one row per submission, each paired with
+  submissions, complete })` one row per submission, each paired with
   its version by its hash. The data is `host-captured`, since a stored
   submission is one document written at one moment, and its source names
   each submission, the form's id and the version's hash, which the
@@ -4308,7 +4291,6 @@ not, how consistent, final or a preview -- and nothing of where from: a
 PDF kept for years could not say which form version collected its answers,
 or which submission it printed. `ReportData` takes an optional `source`,
 which `resolveReport`'s manifest carries as `source`:
-
 - `{ provider: 'formancy-form', submissions: [{ id, form, formHash }] }`:
   each submission the data was read from, with the form's id and the
   `schemaHash` of the version that collected it, one for a report of one
@@ -4532,7 +4514,6 @@ Formancy Report Source-Available Licence, which no lawyer has reviewed yet
 ([0001](docs/decisions/0001-a-paid-module-in-its-own-repository.md)).
 
 They depend on these packages, each at an exact version but one:
-
 - formancy's `@formancy/spec` 0.6.0, for report-spec's report hash, and
   `@formancy/expressions` 0.6.0, for report-core and report-runtime; 0.1.0
   took both at 0.5.0
@@ -4635,7 +4616,6 @@ written against 0.1.0 that switches over one of them to `never`, or keys a
 members.
 
 Not in this release:
-
 - **What release gates G4 to G7 ask for.** That is a complete Data
   snapshot, a report server, the AI proposal workflow, and a paid pilot.
 - **A consistent read from Formancy Data.** The provider's data is
@@ -5097,7 +5077,8 @@ still not claimed.
   - The browser entry draws an e-invoice's every object as the Node entry
     does, each stream inflated, which a test now holds; not its bytes,
     since pdfmake's browser build deflates with a zlib of its own: 37,307
-    bytes of the first sample against Node's 37,578, measured on 18 October 2026.
+    bytes of the first sample against Node's 37,578, measured on 18 October
+    2026.
   - The samples are 8,497 to 8,564 bytes larger as PDF/A-3b than plain, and
     were no slower beyond the noise of a busy machine, measured on 18
     October 2026 (0031 says how).
@@ -5141,7 +5122,8 @@ still not claimed.
   at 1.30.3 alone, and a floor of 1.30.2 keeps it and the copy inside
   Mustang past CVE-2026-54078 and CVE-2026-54079. The downloads are now
   86,368,974 bytes, and a run from the cache took 103 s on Zulu 25 and
-  130 s on Temurin 17, beside other work on one workstation on 18 October 2026. A change to what a starter draws now fails the job until the gate
+  130 s on Temurin 17, beside other work on one workstation on 18 October
+  2026. A change to what a starter draws now fails the job until the gate
   is recorded again with `--record`. The release report judges each file
   by the tools of its format, XML or PDF, with a veraPDF column, shows a
   variant as one, and fails a run that ran a veraPDF below the floor, its
@@ -5527,7 +5509,7 @@ that pays someone else.
     `size`; `beneficiary` and `iban`, runs; an optional `bic`, `reference`
     or `text` -- never both -- and `information`, runs; `amount`, an
     expression; `purpose`, four capital letters; and `caption:
-'zahlenMitCode'`, Austria's frame. Each text is read as a paragraph's
+    'zahlenMitCode'`, Austria's frame. Each text is read as a paragraph's
     in the report's scope, and a page number or count is refused in every
     one, since all are encoded before there are pages.
   - The EPC's rules, as functions over text: `checkEpcIban`,
@@ -6000,7 +5982,6 @@ Formancy Report Source-Available Licence, which no lawyer has reviewed yet
 ([0001](docs/decisions/0001-a-paid-module-in-its-own-repository.md)).
 
 They depend on three packages at exact versions:
-
 - formancy's `@formancy/expressions` 0.5.0;
 - pdfmake 0.3.11;
 - Formancy Data's `@formancy/data-client` 0.1.0, for the Data provider
@@ -6023,7 +6004,6 @@ it under `/report/` as formancy.ai does
 ([0018](docs/decisions/0018-the-studio-demo-is-served-at-formancy-ai-report.md)).
 
 Not in this release:
-
 - **A consistent read from Formancy Data.** The provider's data is
   best-effort until Data has a snapshot export
   ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
@@ -6047,7 +6027,6 @@ token. It reads the header's one record, the detail rows fifty a page, and
 each lookup's label.
 
 Before it reads a record, it checks:
-
 - the binding;
 - the fields the person may read;
 - the list;
@@ -6291,16 +6270,16 @@ independently of every package version, and a document says its version
 inside itself. A release records the tuple it supports; the one this release
 is built for:
 
-| Line                   | Supported                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Upstream `@formancy/*` | 0.5.0, exact: `@formancy/spec`, for the report hash; `@formancy/expressions`, for every expression                                                                                    |
-| formancy form spec     | none read yet; 1 to 4, as `@formancy/spec` 0.5.0 accepts them, when forms are                                                                                                         |
-| `reportSpecVersion`    | "0", the draft                                                                                                                                                                        |
-| Formancy Data          | 0.1.0, exact: `@formancy/data-client`, depended on by `@formancy/report-data-provider` alone ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)) |
-| Node                   | 22.13 or later                                                                                                                                                                        |
-| TypeScript             | `~6.0.3`                                                                                                                                                                              |
-| Angular, React         | `@angular/core` ^22 and `react`/`react-dom` ^19, as peers of the builders; tested against 22.2.2 and 19.3.1                                                                           |
-| pnpm                   | 12.4.2                                                                                                                                                                                |
+| Line | Supported |
+|---|---|
+| Upstream `@formancy/*` | 0.5.0, exact: `@formancy/spec`, for the report hash; `@formancy/expressions`, for every expression |
+| formancy form spec | none read yet; 1 to 4, as `@formancy/spec` 0.5.0 accepts them, when forms are |
+| `reportSpecVersion` | "0", the draft |
+| Formancy Data | 0.1.0, exact: `@formancy/data-client`, depended on by `@formancy/report-data-provider` alone ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)) |
+| Node | 22.13 or later |
+| TypeScript | `~6.0.3` |
+| Angular, React | `@angular/core` ^22 and `react`/`react-dom` ^19, as peers of the builders; tested against 22.2.2 and 19.3.1 |
+| pnpm | 12.4.2 |
 
 **Node 22.13 or later, up from 22.12.** `pdfjs-dist` 6.4.299, which reads
 every PDF the checks judge, declares `>=22.13.0 || >=24`. `engine-strict` is

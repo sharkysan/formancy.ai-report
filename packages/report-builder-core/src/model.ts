@@ -167,7 +167,7 @@ export interface DiagnosticEntry {
   readonly key: string
   readonly severity: DiagnosticSeverity
   readonly code: DiagnosticCode
-  /** report-core's sentence, in the author's terms. */
+  /** What is wrong, in the author's terms: report-core's sentence in the editor's language (0115). */
   readonly message: string
   /** What it is about: a component's outline label, or the report. */
   readonly where: string

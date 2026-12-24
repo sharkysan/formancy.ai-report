@@ -23,6 +23,7 @@ import type { Diagnostic } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
 import type { Derived } from './state.js'
 import type { EditorWords } from './words.js'
+import { problemSaid } from './problem-words.js'
 
 /** The problem a fix was asked of, a diagnostic of `report`: the report it was asked over, or the one the review holds it against. */
 export interface HeldFix {
@@ -73,10 +74,14 @@ export function fixJudged(fix: HeldFix, held: ChangeProposal): FixVerdict | null
   return held.rows.length === 0 ? null : fixVerdict(fix.report, held.after, fix.problem)
 }
 
-/** What a verdict that is no fix says: the problem still there, or the problem the rows would give, report-core's sentence. */
-function notFixed(verdict: Extract<FixVerdict, { readonly fixed: false }>, there: 'fix.status.there' | 'fix.status.notFixed', { t }: EditorWords): string {
+/** What a verdict that is no fix says: the problem still there, or the problem the rows would give, report-core's sentence in the editor's language. */
+function notFixed(
+  verdict: Extract<FixVerdict, { readonly fixed: false }>,
+  there: 'fix.status.there' | 'fix.status.notFixed',
+  { t, locale }: EditorWords,
+): string {
   if (verdict.why === 'still-there') return t(there)
-  return t(there === 'fix.status.there' ? 'fix.status.another' : 'fix.status.notFixedAnother', { problem: verdict.diagnostic.message })
+  return t(there === 'fix.status.there' ? 'fix.status.another' : 'fix.status.notFixedAnother', { problem: problemSaid(verdict.diagnostic, locale) })
 }
 
 /**

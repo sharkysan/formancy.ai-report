@@ -78,5 +78,7 @@ export { inPaymentPart, languageDiagnostics, missingWords, wordExpressions } fro
 export type { MissingWord, MissingWords } from './diagnostics/words.js'
 export { DIAGNOSTIC_CODES, DIAGNOSTIC_SEVERITIES } from './diagnostics/codes.js'
 export type { Diagnostic, DiagnosticCode, DiagnosticSeverity } from './diagnostics/codes.js'
+export { SENTENCE_WORDS, SENTENCES, writeSentence } from './diagnostics/sentences.js'
+export type { Sentence, SentenceId, SentenceJoin, SentenceLanguage, SentenceValue, SentenceWord } from './diagnostics/sentences.js'
 export { expressionSites, printedCurrencies } from './diagnostics/parts.js'
 export type { ExpressionSite, PrintedCurrency } from './diagnostics/parts.js'

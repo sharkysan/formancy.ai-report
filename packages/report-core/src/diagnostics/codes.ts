@@ -10,6 +10,9 @@
  * renders as written.
  */
 import type { SourceSpan } from '@formancy/expressions'
+import { quote } from '../outcome.js'
+import { SENTENCE_WORDS, SENTENCES, writeSentence } from './sentences.js'
+import type { Sentence, SentenceLanguage } from './sentences.js'
 
 export const DIAGNOSTIC_SEVERITIES = {
   /** An expression that does not parse. */
@@ -83,8 +86,10 @@ export const DIAGNOSTIC_CODES = Object.keys(DIAGNOSTIC_SEVERITIES) as readonly D
 export interface Diagnostic {
   readonly severity: DiagnosticSeverity
   readonly code: DiagnosticCode
-  /** For a person: what is wrong, in the author's terms. */
+  /** For a person: what is wrong, in the author's terms, in English. */
   readonly message: string
+  /** The same as data, for an editor that says it in another language (0115). */
+  readonly sentence: Sentence
   /** A JSON Pointer to what it is about: an expression's `cel`, a declaration, a list. */
   readonly path: string
   /** The innermost component it is about, when it is about one. */
@@ -109,11 +114,25 @@ export interface Where {
   readonly language?: string | undefined
 }
 
-export function diagnostic(code: DiagnosticCode, message: string, where: Where): Diagnostic {
+/** English, as `message` has it. */
+const ENGLISH: SentenceLanguage = {
+  sentences: SENTENCES,
+  words: SENTENCE_WORDS,
+  quote,
+  join: (items, how) => {
+    if (how === 'series' && items.length > 2) return `${items.slice(0, -1).join(', ')} and ${items.at(-1) as string}`
+    return items.join(how === 'or' ? ' or ' : how === 'commas' ? ', ' : ' and ')
+  },
+  language: (tag) => tag,
+  term: (what) => what,
+}
+
+export function diagnostic(code: DiagnosticCode, sentence: Sentence, where: Where): Diagnostic {
   return {
     severity: DIAGNOSTIC_SEVERITIES[code],
     code,
-    message,
+    message: writeSentence(sentence, ENGLISH),
+    sentence,
     path: where.path,
     ...(where.componentId === undefined ? {} : { componentId: where.componentId }),
     ...(where.columnId === undefined ? {} : { columnId: where.columnId }),

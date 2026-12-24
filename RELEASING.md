@@ -2,11 +2,12 @@
 
 Releases are cut by [`.github/workflows/release.yml`](.github/workflows/release.yml)
 and nowhere else. A release built on a laptop cannot carry provenance — the
-attestation is a statement _by GitHub_ about which workflow, at which commit,
+attestation is a statement *by GitHub* about which workflow, at which commit,
 produced a tarball, and only the workflow can make it.
 
 The first release, 0.1.0, was cut on 16 October 2026, 0.2.0 on
-19 October 2026, 0.3.0 on 23 November 2026, and 0.4.0 on 21 December 2026. The workflow follows
+19 October 2026, 0.3.0 on 23 November 2026, and 0.4.0 on 21 December
+2026. The workflow follows
 Formancy Data's, release report included
 ([0014](docs/decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md),
 [`docs/release/`](docs/release/README.md)), without its server image: the
@@ -173,7 +174,6 @@ anything that cannot be taken back:
    None of the three is a job that can write nothing. Every job of a run can
    write to the run's artefacts. The pins are what tie what is published to
    what was checked.
-
 5. **`publish`, only on a tag, the one job with write permissions and an OIDC
    identity.** In order:
    1. It refuses any file it downloaded that `check` or `check-sbom` did not
@@ -209,7 +209,6 @@ not marked private.
 Every run of the gates ends in one, a release's included, and a release
 attaches it signed ([`docs/release/`](docs/release/README.md) says what it
 holds and what fails it). In short:
-
 - which run it is;
 - what that run was tested on -- the runtime dependencies as published, as
   the suites loaded them and as a clean install resolved them; each
@@ -325,12 +324,12 @@ same bytes, refuses one npm holds with other bytes, and the release is then
 created. Signatures are logged in Rekor before npm is reached, and those
 entries stay even when a release never happens.
 
-| Step             | What cannot be taken back                            | Can fail on                           | Already done when it fails |
-| ---------------- | ---------------------------------------------------- | ------------------------------------- | -------------------------- |
-| `sign-sbom`      | a Rekor log entry                                    | Sigstore                              | nothing published          |
-| `sign-report`    | a Rekor log entry for each of the report's two files | Sigstore                              | the SBOM's signature       |
-| `npm-publish`    | each version number on npm, forever                  | the registry; any one of the packages | the signatures             |
-| `github-release` | nothing: a release can be edited or deleted          | the GitHub API                        | npm                        |
+| Step | What cannot be taken back | Can fail on | Already done when it fails |
+|---|---|---|---|
+| `sign-sbom` | a Rekor log entry | Sigstore | nothing published |
+| `sign-report` | a Rekor log entry for each of the report's two files | Sigstore | the SBOM's signature |
+| `npm-publish` | each version number on npm, forever | the registry; any one of the packages | the signatures |
+| `github-release` | nothing: a release can be edited or deleted | the GitHub API | npm |
 
 The publish job has run four times, for 0.1.0, 0.2.0, 0.3.0 and 0.4.0, and
 every step of each succeeded.
@@ -357,7 +356,6 @@ they name a release from the moment its commit reaches `main`, before step
 6 has published it.
 
 `node scripts/demo.mjs` refuses:
-
 - a checkout with changes;
 - a Worker config in `apps/studio/wrangler.json` that is not the demo's;
 - a missing build, the Studio's or the pages';
