@@ -10,6 +10,13 @@ later.
 
 ## Unreleased
 
+- **A render says how each text is set.** For a page of your own that lays
+  words over the print: `renderPdfWithBoxes` gives, beside the boxes, where
+  each paragraph stands, how wide a line of it may be, each line's top, height
+  and baseline, and each run's face, size and colour, with the faces
+  themselves, in the bytes the PDF embeds a subset of. Neither builder uses it
+  yet.
+  ([0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md))
 - **The lines a paragraph prints in, without printing it.** A browser breaks
   a paragraph now and then elsewhere than the PDF does, so a page that shows a
   text as it prints could only guess. `@formancy/report-render-pdf/lines`

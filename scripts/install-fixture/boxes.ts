@@ -10,7 +10,9 @@
  *   heading inside its section, one subject deeper, and the section around
  *   it;
  * - its boxAt selects the heading at its middle, the innermost box there,
- *   and nothing beside the page's text.
+ *   and nothing beside the page's text;
+ * - and it says how wide the heading may be and in what it prints, and hands
+ *   the face over whole (0122): a TrueType font a page loads as it is.
  */
 import type { ReportDefinition } from '@formancy/report-spec'
 import { resolveReport } from '@formancy/report-runtime'
@@ -56,7 +58,7 @@ export async function boxesReported(): Promise<string> {
   const resolution = resolveReport(letter, data, { mode: 'final', parameters: {}, creationDate: '2026-12-22T08:00:00Z' })
   if (!resolution.ok) throw new Error(`the letter was refused: ${resolution.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`)
   const { document } = resolution
-  const { pdf, boxes } = await renderPdfWithBoxes(document, { maxPages: 5 })
+  const { pdf, boxes, texts, faces } = await renderPdfWithBoxes(document, { maxPages: 5 })
   const drawn = await renderPdf(document, { maxPages: 5 })
   if (pdf.length !== drawn.length || pdf.some((byte, index) => byte !== drawn[index])) throw new Error('renderPdfWithBoxes drew other bytes than renderPdf')
   const heading = of(boxes, 'heading')
@@ -67,5 +69,11 @@ export async function boxesReported(): Promise<string> {
   const middle = boxAt(boxes, 1, heading.box.left + heading.box.width / 2, heading.box.top + heading.box.height / 2)
   if (middle !== heading) throw new Error(`boxAt did not select the heading at its middle: ${JSON.stringify(middle)}`)
   if (boxAt(boxes, 1, 2, 2) !== undefined) throw new Error("boxAt selected something in the page's corner, where nothing is printed")
-  return `a letter's final render was drawn through renderPdfWithBoxes to the ${String(pdf.length)} bytes renderPdf draws of it, its heading reported one subject inside its section, and boxAt selected the heading at its middle and nothing in the page's corner`
+  const text = texts.find(({ component }) => component === 'heading')
+  const face = faces.get(text?.runs[0]?.face ?? '')
+  if (text === undefined || text.left !== 40 || Math.abs(text.width - 515.28) > 0.001 || text.lines.length !== 1)
+    throw new Error(`the heading is not said to stand on one line of the page's width: ${JSON.stringify(text)}`)
+  if (face === undefined || face.unitsPerEm !== 2048 || face.bytes[1] !== 1)
+    throw new Error(`the heading's face was not handed over: ${JSON.stringify([...faces.keys()])}`)
+  return `a letter's final render was drawn through renderPdfWithBoxes to the ${String(pdf.length)} bytes renderPdf draws of it, its heading reported one subject inside its section, boxAt selected the heading at its middle and nothing in the page's corner, and the heading's line was said with the face it prints in`
 }

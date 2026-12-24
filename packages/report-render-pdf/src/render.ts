@@ -24,6 +24,7 @@ import type { RenderOptions } from './options.js'
 import { embedEInvoice, type PdfKitDocument } from './pdfa.js'
 import { readPlaces, type PlaceOnPage } from './places.js'
 import { readBoxes, type DrawnBox } from './boxes.js'
+import { readTexts, type DrawnTexts } from './texts.js'
 import { ABOVE_SLIP, informationContent, PAYMENT_PART, RECEIPT } from './slip.js'
 import { UNSEEN_HEADER } from './table.js'
 
@@ -79,6 +80,7 @@ export interface Rendered {
   readonly pdf: Uint8Array
   readonly places: readonly PlaceOnPage[]
   readonly boxes: readonly DrawnBox[]
+  readonly drawn: DrawnTexts
 }
 
 /** What a render is asked to read of the pages it drew, besides the PDF. */
@@ -119,11 +121,13 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   const embed = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
   let places: readonly PlaceOnPage[] = []
   let boxes: readonly DrawnBox[] = []
+  let texts: DrawnTexts = { texts: [], faces: new Map() }
   const finish =
     read === 'boxes'
       ? (pdf: PdfKitDocument): void => {
           embed?.(pdf)
           boxes = readBoxes(pdf)
+          texts = readTexts(pdf)
         }
       : read !== 'places' || checked.places.length === 0
         ? embed
@@ -133,7 +137,7 @@ export async function render(engine: Engine, document: ResolvedDocument, options
           }
   const pdf = await engine.run(layoutDefinition(document, drawn, regions, plans, fonts, maxPages, bill, read === 'boxes'), fonts.engine, finish)
   await stopIfCancelledSoon(signal)
-  return { pdf, places, boxes }
+  return { pdf, places, boxes, drawn: texts }
 }
 
 /** How much taller than its section a slip's information may lay out and still fit: rounding, not layout. */

@@ -10,6 +10,7 @@ import { PLACE_MARK } from './places.js'
 import { qrContent } from './qr.js'
 import { isShifted, loweredLineHeight } from './shifted.js'
 import { DEFAULT_SIZE, textProperties } from './style.js'
+import { PARAGRAPH } from './texts.js'
 import { svgContent } from './svg-content.js'
 import { tableContent } from './table.js'
 import { columnWidths } from './widths.js'
@@ -263,6 +264,7 @@ function drawnContent(block: Block, build: Build, scope: Scope): Content {
 function paragraphContent(paragraph: Paragraph, build: Build, scope: Scope): Content {
   const style = paragraph.style ?? {}
   const content = {
+    [PARAGRAPH]: true,
     text: paragraph.runs.length === 0 ? '' : paragraph.runs.map((run) => inline(run, scope.fields, () => build.lineOf(runFace(paragraph.style, run)))),
     alignment: style.align ?? 'left',
     ...textProperties(style, { size: DEFAULT_SIZE }, build.familyOf),
@@ -287,6 +289,7 @@ function signingPlaceContent(place: SigningPlace, build: Build, scope: Scope): C
   const style = place.style ?? {}
   const half = SIGNING_RULE / 2
   const caption = {
+    [PARAGRAPH]: true,
     text: place.caption.map((run) => inline(run, undefined, () => build.lineOf(runFace(place.style, run)))),
     alignment: style.align ?? 'left',
     ...textProperties(style, { size: DEFAULT_SIZE }, build.familyOf),

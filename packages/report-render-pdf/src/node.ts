@@ -37,6 +37,6 @@ export async function renderPdfWithPlaces(document: ResolvedDocument, options: R
  * last pass read as the PDF is written.
  */
 export async function renderPdfWithBoxes(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithBoxes> {
-  const { pdf, boxes } = await render(engine, document, options, 'boxes')
-  return { pdf, boxes }
+  const { pdf, boxes, drawn } = await render(engine, document, options, 'boxes')
+  return { pdf, boxes, ...drawn }
 }

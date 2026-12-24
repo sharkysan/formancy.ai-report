@@ -299,8 +299,12 @@ pdfmake laid out over the corpus and by a case to the PDF; and
 taken in the font's own units so that it is PDFKit's number, held in Chromium,
 Firefox and WebKit by `lines-in-browsers.test.ts`, the one suite that launches
 a browser and the one place the last two run, in faces of the bytes the
-renderer embeds, a host's as `withoutLayoutTables` gives them; nothing in
-either builder reads it yet
+renderer embeds, a host's as `withoutLayoutTables` gives them; and
+`texts.ts`, which `renderPdfWithBoxes` reads beside the boxes, says where each
+paragraph stands on each page, the width a line of it may take and how each
+run prints, and hands over the faces, held to the PDF by `texts.test.ts`
+([0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md));
+nothing in either builder reads either yet
 ([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 A run of a paragraph may be set below or above the line, in any character
 its face draws: report-spec's `BASELINE_SHIFTS` on a run of literal text,

@@ -25,6 +25,8 @@
     "vitest.repo.config.mts",
     "vitest.results.ts",
     "packages/report-render-pdf/font-plugin.ts",
-    "packages/report-render-pdf/scripts/readme-pictures.ts"
+    // It imports the renderer's source, and with it a package that publishes no types.
+    "packages/report-render-pdf/scripts/readme-pictures.ts",
+    "packages/report-render-pdf/src/linebreak.d.ts"
   ]
 }

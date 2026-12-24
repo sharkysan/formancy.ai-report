@@ -129,6 +129,11 @@ const lines = paragraphLines(
   are a few hundredths of their size wider than they print: one that goes from
   one script to another with no space between, and a capital before a soft
   hyphen.
+- **What to ask it with** is a render's: `renderPdfWithBoxes` gives, beside each
+  component's box, `texts`, where each paragraph stands on each page, the width
+  a line of it may take, each line's top, height and baseline, and each run's
+  face, size and colour; and `faces`, by PostScript name, the bytes to load
+  ([0122](../../docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md)).
 - **Lines, not pages:** no line's height, no table and no page break
   ([0121](../../docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 
