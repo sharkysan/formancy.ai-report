@@ -168,7 +168,7 @@ describe('what is too large for where it stands', () => {
     ],
     ['a section whose padding leaves nothing', [{ kind: 'section', padding: PRINTABLE_WIDTH / 2, blocks: [paragraph('Squeezed')] }], 'body[0]'],
   ] as const)('%s', async (_, body, subject) => {
-    expect(await refusal(documentOf('Too large', body as readonly Block[]))).toMatchObject({ code: 'content-too-large', subject })
+    expect(await refusal(documentOf('Too large', body))).toMatchObject({ code: 'content-too-large', subject })
   })
 
   // A line no page's body holds, which pdfmake drops whole without a word:
@@ -290,7 +290,7 @@ describe('what is malformed', () => {
       'linked',
     ],
   ] as const)('%s', async (_, body, subject) => {
-    expect(await refusal(documentOf('Malformed', body as readonly Block[]))).toMatchObject({ code: 'unsupported', subject })
+    expect(await refusal(documentOf('Malformed', body))).toMatchObject({ code: 'unsupported', subject })
   })
 
   // A page field from a runtime that knows one this renderer does not: in a

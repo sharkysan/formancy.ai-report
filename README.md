@@ -430,19 +430,19 @@ and every run ends in a release report
 | `@fastify/rate-limit`, by `@formancy/report-server` | 11.2.1 | `11.2.1` |
 | `fastify`, by `@formancy/report-server` | 5.12.7 | `5.12.7` |
 | `@noble/hashes`, by `@formancy/report-spec` | 2.5.1 | `2.5.1` |
-| `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.2.2, in its suites | `^22.0.0` |
+| `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.3.3, in its suites | `^22.0.0` |
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | Node, the workspace |  | `>=22.13.0` |
 | Node, CI | ^26.15.1, 22 |  |
 | pnpm | 12.4.2, which CI installs with npm | `pnpm@12.4.2`, the root's `packageManager` |
-| Chromium | 156.0.8078.4, the chromium-headless-shell Playwright 1.64.1 pins (revision 1248) |  |
+| Chromium | 160.0.8195.19, the chromium-headless-shell Playwright 1.66.0 pins (revision 1259) |  |
 | `typescript` | 6.0.3 | `~6.0.3` |
-| `vitest` | 5.0.4 | `^5.0.1` |
+| `vitest` | 5.1.2 | `^5.0.1` |
 | `pdfjs-dist` | 6.4.299 | `6.4.299` |
 | `jsdom` | 30.1.2 |  |
-| `axe-core` | 4.14.0 |  |
-| `playwright` | 1.64.1 | `^1.63.0` |
+| `axe-core` | 4.14.1 |  |
+| `playwright` | 1.66.0 | `^1.63.0` |
 
 What a run actually ran -- the Node of each job, the React and Angular each install host resolved at both ends of the builders’ peer ranges, and the Chromium the browser gates launched -- is in the release report every CI run produces and every release attaches, signed.
 

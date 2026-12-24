@@ -484,7 +484,7 @@ describe('what an EPC QR code refuses', () => {
     ],
     ['taller than the body of a landscape page', [epc(V1, 500)], { ...PAGE, orientation: 'landscape' }],
   ] as const)('refuses a code %s', async (_, body, page) => {
-    expect(await refusal({ ...documentOf('Too large', body as readonly Block[]), page })).toMatchObject({ code: 'content-too-large', subject: 'pay-code' })
+    expect(await refusal({ ...documentOf('Too large', body), page })).toMatchObject({ code: 'content-too-large', subject: 'pay-code' })
   })
 
   // What no encoder can draw as written: a square of no size, a caption

@@ -100,7 +100,7 @@ describe('the palette', () => {
       caption: [{ kind: 'text', text: editorText('fr-CH')('default.signingCaption') }],
     })
     expect(refusalsWith(report, place)).toEqual([])
-    const regions = new Set(validLocations(richReport(), defaultComponent(richReport(), 'signingPlace') as Component).map(({ region }) => region))
+    const regions = new Set(validLocations(richReport(), defaultComponent(richReport(), 'signingPlace')).map(({ region }) => region))
     expect([...regions].sort()).toEqual(['body', 'reportHeader', 'summary'])
   })
 

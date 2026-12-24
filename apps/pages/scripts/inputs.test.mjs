@@ -236,10 +236,9 @@ describe('the inputs as the repository holds them', () => {
         'docs/images/starter-quotation.png',
       ]),
     )
-    expect(inputs.notices).toContain('@fontsource/ibm-plex-sans 5.3.0')
     // The room's text is served too, so its package's notice travels with it (0034).
-    const themes = JSON.parse(readFileSync(join(repo, 'apps', 'pages', 'package.json'), 'utf8')).dependencies['@formancy/themes']
-    expect(inputs.notices).toContain(`@formancy/themes ${themes}`)
+    const { dependencies } = JSON.parse(readFileSync(join(repo, 'apps', 'pages', 'package.json'), 'utf8'))
+    for (const name of ['@fontsource/ibm-plex-sans', '@formancy/themes']) expect(inputs.notices).toContain(`${name} ${dependencies[name]}`)
   })
 
   // The invoice samples' pictures are recorded in docs/images/samples.json,

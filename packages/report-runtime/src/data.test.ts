@@ -157,8 +157,8 @@ describe('checkData', () => {
     expect(outcome.ok && where(outcome.warnings)).toEqual(['missing-dataset /header'])
     expect(checked(outcome).header).toEqual({})
     const { detail: _detail, ...noDetail } = sampleData([])
-    expect(where(errors(checkData(sampleReport(), noDetail as ReportData, final)))).toEqual(['missing-dataset /detail'])
-    expect(checked(checkData(sampleReport(), noDetail as ReportData, preview)).detail).toEqual([])
+    expect(where(errors(checkData(sampleReport(), noDetail, final)))).toEqual(['missing-dataset /detail'])
+    expect(checked(checkData(sampleReport(), noDetail, preview)).detail).toEqual([])
   })
 
   // Data for a dataset the report does not declare is refused, for the same
@@ -242,10 +242,10 @@ describe('checkData', () => {
     const { header: _header, ...detailOnly } = sampleReport().datasets
     const report: ReportDefinition = { ...sampleReport(), datasets: detailOnly }
     const { header: _data, ...noHeader } = sampleData()
-    expect(checked(checkData(report, noHeader as ReportData, final)).header).toBeUndefined()
+    expect(checked(checkData(report, noHeader, final)).header).toBeUndefined()
     const { detail: _detail, ...headerOnly } = sampleReport().datasets
     const { detail: _rows, ...noDetail } = sampleData([])
-    expect(checked(checkData({ ...sampleReport(), datasets: headerOnly }, noDetail as ReportData, final)).detail).toEqual([])
+    expect(checked(checkData({ ...sampleReport(), datasets: headerOnly }, noDetail, final)).detail).toEqual([])
     const counted = { ...noDetail, completeness: { complete: true, captured: 1 } } as ReportData
     expect(where(errors(checkData({ ...sampleReport(), datasets: headerOnly }, counted, final)))).toEqual(['completeness-mismatch /completeness/captured'])
   })
