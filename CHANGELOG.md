@@ -10,6 +10,19 @@ later.
 
 ## Unreleased
 
+- **A sentence is written as one.** "This offer is valid until [date]." was
+  three fields, a part each, and a value could be neither moved nor added. A
+  text's words and values are one field now, each value a chip among the
+  words: the caret goes past it in one press, Backspace takes it, and cutting
+  and pasting moves it. "Insert a value" puts one in where the caret is, and
+  Subscript and Superscript act on what is selected. So are a signature's
+  caption, the text that prints in another's place and the words opened on the
+  page; in another language each part keeps its field. For a host of your own:
+  `setProperty` takes the whole sentence at `/content`, `/caption` or
+  `/whenMissing/content`, not a run at `/content/0/text`; a field of the kind
+  `sentence` says what each character is; and a builder of your own draws it
+  with `sentencePieces` and the functions beside it.
+  ([0118](docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md))
 - **A handbook, for the people who adapt a report.** Its first chapter, in
   German, is on what prints when a value is missing: what each answer does, and
   which to take when in doubt. What it writes in bold is held to the words on the

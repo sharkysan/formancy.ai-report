@@ -387,12 +387,13 @@ describe('every part of the builder', () => {
     expect(await violations()).toEqual([])
   })
 
-  // A run's two buttons show only the word they set, and are named after
-  // the run, so that two runs' are never one name and a screen reader
-  // hears which text a button sets; each says whether it is on (0061). A
-  // button that showed its whole name would crowd the pane, and one named
-  // only by its word would be one of two of that name.
-  test('names each run’s buttons after the run, shows each its own word, and says whether it is pressed', async () => {
+  // The sentence's two buttons, and each value's, show only the word they
+  // set, and are named after what they set, so that two groups' are never
+  // one name and a screen reader hears which text a button sets; each says
+  // whether it is on (0061, 0118). A button that showed its whole name
+  // would crowd the pane, and one named only by its word would be one of
+  // two of that name.
+  test('names each group’s buttons after it, shows each its own word, and says whether it is pressed', async () => {
     const report = scenarioReport()
     const formula = {
       id: 'intro',
@@ -400,30 +401,31 @@ describe('every part of the builder', () => {
       content: [
         { kind: 'text', text: 'H' },
         { kind: 'text', text: '2', baseline: 'subscript' },
-        { kind: 'text', text: 'O' },
+        { kind: 'text', text: 'O ' },
+        { kind: 'parameter', parameter: 'charge', baseline: 'superscript' },
       ],
     } as const
     const { user } = mount({
       ...report,
+      parameters: [{ id: 'charge', type: 'string', label: 'Charge', required: true }],
       regions: { ...report.regions, body: report.regions.body.map((component) => (component.id === 'intro' ? formula : component)) },
     })
-    await user.click(screen.getByRole('treeitem', { name: 'H2O' }))
-    for (const [n, lowered] of [
-      [1, false],
-      [2, true],
-      [3, false],
+    await user.click(screen.getByRole('treeitem', { name: 'H2O [Charge]' }))
+    for (const [name, role, raised] of [
+      [t('field.text'), 'textbox', false],
+      [t('field.part', { n: 4, kind: t('run.parameter') }), 'combobox', true],
     ] as const) {
-      const name = t('field.part', { n, kind: t('run.text') })
       const drawn = screen.getByRole('group', { name })
-      expect(within(drawn).getByRole('textbox', { name })).toBeTruthy()
+      expect(within(drawn).getByRole(role, { name })).toBeTruthy()
       expect(
         within(drawn)
           .getAllByRole('button')
+          .filter((button) => button.hasAttribute('aria-pressed'))
           .map((button) => [button.textContent, computeAccessibleName(button), button.getAttribute('aria-pressed')]),
         name,
       ).toEqual([
-        [t('action.subscript'), t('action.subscriptOf', { name }), String(lowered)],
-        [t('action.superscript'), t('action.superscriptOf', { name }), 'false'],
+        [t('action.subscript'), t('action.subscriptOf', { name }), 'false'],
+        [t('action.superscript'), t('action.superscriptOf', { name }), String(raised)],
       ])
     }
     expect(await violations()).toEqual([])

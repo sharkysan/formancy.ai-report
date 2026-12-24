@@ -518,7 +518,7 @@ export const EN = {
   'status.baselineUnchanged': '{name} is set so already.',
   'status.baselineInOwnLanguage':
     "Part of {name} is set below or above the line in the report's own language: switch to it, or select nothing to set all of {name}.",
-  'status.notOptionalRun': '{name} is part of the text: it is edited in its field, never added or removed.',
+  'status.notOptionalRun': '{name} is part of the text: it is added and removed in the text itself.',
   ...CHART_EN,
   ...DATA_EN,
   ...PAGE_EN,

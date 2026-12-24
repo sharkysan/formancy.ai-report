@@ -59,7 +59,7 @@ let roots = 0
 function keepsItsKeys(element: Element): boolean {
   if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
   if (element instanceof HTMLInputElement) return !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(element.type)
-  return element instanceof HTMLElement && element.isContentEditable
+  return element.closest('[contenteditable="true"]') !== null
 }
 
 /**
@@ -72,7 +72,7 @@ const PANE_FOCUS: Readonly<Record<EditorPanel, readonly string[]>> = {
   outline: ['[role="treeitem"][aria-selected="true"]', '[role="treeitem"][tabindex="0"]', '[role="tree"]'],
   data: ['[data-report-part="data-field"]'],
   canvas: ['[data-report-part="canvas"]', '[data-report-part="view"]'],
-  properties: ['[data-report-part="properties"] :is(input, select, textarea)'],
+  properties: ['[data-report-part="properties"] :is(input, select, textarea, [role="textbox"])'],
   diagnostics: ['[data-report-part="diagnostics"]'],
 }
 
@@ -119,7 +119,7 @@ const INSERT_FOCUS = {
 } as const
 
 /** The first word opened on the page (0108). */
-const WRITING_FOCUS: readonly string[] = ['[data-report-part="writing"] :is(input, textarea)']
+const WRITING_FOCUS: readonly string[] = ['[data-report-part="writing"] :is(input, textarea, [role="textbox"])']
 
 /** Either part's Ask, which the keyboard leaves for an answer that arrives while it stands there (0104). */
 const ASK = '[data-report-part="change-ask"], [data-report-part="translation-ask"]'
@@ -425,7 +425,7 @@ export class ReportEditorRoot {
     const element = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-report-part="property-group"]')[groups.indexOf(key)]
     if (element === undefined) return null
     return button === undefined
-      ? element.querySelector<HTMLElement>('input, select, textarea')
+      ? element.querySelector<HTMLElement>('input, select, textarea, [role="textbox"]')
       : (element.querySelectorAll<HTMLElement>(':scope > button')[button] ?? null)
   }
 }

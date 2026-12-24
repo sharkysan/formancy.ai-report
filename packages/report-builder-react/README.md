@@ -110,16 +110,21 @@ own, a field at a word writes its translation, its note drawn under it
 and describing it, and a box or a field whose word is missing there is
 marked `data-missing`, the box described as missing by its `title`.
 
-**A run of a paragraph is set below or above the line from its group**
-([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)): each run is a group with two buttons, Subscript and
-Superscript, each showing its word, named after the run by `aria-label`
-("Part 2: Text, subscript") and `aria-pressed` as the run is set.
-Pressed, one reads the selection of its group's text field and the text it
-is of from the element, the one thing it reads from the DOM to send, and
-adds them to the action; the editor decides what it sets, and the
-keyboard goes where the outcome's `then` says, the pressed button of the
-run that holds the text now. A run bound to a value is a select, and is
-set whole.
+**A text's words and values are one field** (`sentence.tsx`,
+[0118](../../docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)): an
+element the browser edits, each value in it a chip, and a menu of the values
+that may be put in. The builder reads the string from the DOM after each
+input and says where the caret is; what a key, a paste or a value makes of it
+is report-builder-core's.
+
+**What is selected is set below or above the line from its group**
+([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)): the sentence and each value are a group with two buttons,
+Subscript and Superscript, each showing its word, named after its group by
+`aria-label` ("Text, subscript") and `aria-pressed` as it is set. Pressed,
+one adds what its group's field has selected and the text it is of to the
+action; the editor decides what it sets, and the keyboard goes where the
+outcome's `then` says. A value's field is a select, and the value is set
+whole.
 
 **A change described in words, reviewed step by step** ([0095](../../docs/decisions/0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md)),
 where the host gives the editor a model: at the foot of the properties
@@ -311,8 +316,9 @@ jsdom with Testing Library and user-event:
 - **Every one of `BUILDER_SCENARIOS`, in all three languages.** Each
   scenario runs step by step, with axe over its end state. A last test
   fails when a scenario was skipped or lost. A `selectText` step selects
-  characters with the field's own `setSelectionRange`, since user-event's
-  keyboard extends no selection with Shift and an arrow (0061).
+  characters with the field's own `setSelectionRange`, or a sentence's with
+  the document's selection, since user-event's keyboard extends no selection
+  with Shift and an arrow (0061, 0118).
 - **axe** holds the builder to WCAG 2.2 AA by its tags (`wcag2a` through
   `wcag22aa`). `best-practice` is left out, as formancy.ai's builders leave
   it out. Two rules are off because jsdom cannot decide them:

@@ -110,7 +110,14 @@ export interface CanvasEdge {
  * word it is, "Introduction: Text", since the properties hold the same field
  * by its own name; or what stands between, as it is read: "[Customer]".
  */
-export type WritingPart = { readonly field: PropertyField; readonly label: string } | { readonly text: string }
+export type WritingPart =
+  | {
+      readonly field: PropertyField
+      readonly label: string
+      /** The name of a sentence's menu of values here, where the properties draw the same one under its own (0118). */
+      readonly insert?: string
+    }
+  | { readonly text: string }
 
 /** The words of the selection, open where they stand (0108). */
 export interface CanvasWriting {

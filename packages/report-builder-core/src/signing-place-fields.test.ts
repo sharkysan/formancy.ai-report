@@ -65,14 +65,14 @@ describe('a signing place’s fields', () => {
   // order the record gives, each of the control it needs: one missing is
   // a property only JSON edits, and a role offered as a choice would be a
   // host's signers the builders do not know.
-  test('are its role, its mark, its box in millimetres and its caption a field a run, then style and condition', () => {
+  test('are its role, its mark, its box in millimetres and its caption, then style and condition', () => {
     const { editor } = selectedPlace()
     expect(editor.state().properties.fields.map((candidate) => [candidate.key, candidate.label, candidate.kind, candidate.value, candidate.required])).toEqual([
       ['/signer', 'Signer’s role', 'text', 'customer', true],
       ['/mark', 'Mark', 'select', 'signature', true],
       ['/width', 'Width (mm)', 'length', '70.56', true],
       ['/height', 'Height (mm)', 'length', '12.7', true],
-      ['/caption/0/text', 'Caption, part 1: Text', 'multiline', 'Signed for ', true],
+      ['/caption', 'Caption', 'sentence', 'Signed for \uE000', true],
       ['/caption/1', 'Caption, part 2: Field', 'binding', 'field:header:customer', true],
       ['/style', 'Style', 'style', '', false],
       ['/visibleWhen', 'Show only when', 'expression', '', false],
@@ -96,15 +96,15 @@ describe('a signing place’s fields', () => {
   })
 
   // A caption prints on the line under its rule, where a run set off it
-  // is refused (0061): its runs, a literal one and a field among them, are
-  // fields alone, with no Subscript or Superscript to press and be
-  // refused, where a text's runs are each a group with both.
-  test('give a caption’s runs no Subscript or Superscript', () => {
+  // is refused (0061): its words and what its value reads are fields
+  // alone, with no Subscript or Superscript to press and be refused, where
+  // a text's are groups with both.
+  test('give a caption no Subscript or Superscript', () => {
     const { editor, place } = selectedPlace()
     expect(place().caption.map((run) => run.kind)).toEqual(['text', 'field'])
     const rows = editor.state().properties.rows
-    expect(rows.filter((row) => 'field' in row && row.field.key.startsWith('/caption/')).map((row) => ('field' in row ? row.field.key : ''))).toEqual([
-      '/caption/0/text',
+    expect(rows.filter((row) => 'field' in row && row.field.key.startsWith('/caption')).map((row) => ('field' in row ? row.field.key : ''))).toEqual([
+      '/caption',
       '/caption/1',
     ])
     expect(rows.every((row) => 'field' in row)).toBe(true)
@@ -116,7 +116,7 @@ describe('a signing place’s fields', () => {
     const { editor, session, place } = selectedPlace()
     ok(editor.dispatch({ type: 'setProperty', key: '/signer', value: 'tenant' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/width', value: '60' }))
-    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: 'Signed by ' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption', value: 'Signed by \uE000' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/caption/1', value: 'parameter:from' }))
     expect(place()).toMatchObject({
       signer: 'tenant',
@@ -157,11 +157,11 @@ describe('a signing place’s mark', () => {
   // in another language than the report's are kept.
   test('keeps a caption a person wrote, one that reads a field, and another language’s word', () => {
     const { editor, place } = insertedPlace()
-    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: 'Unterschrift Mieterin' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption', value: 'Unterschrift Mieterin' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/mark', value: 'date' }))
     expect(place()).toMatchObject({ mark: 'date', caption: [{ kind: 'text', text: 'Unterschrift Mieterin' }] })
     expect(editor.state().status.text).toBe('Changed Mark.')
-    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: editorText('en')('default.signingDateCaption') }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption', value: editorText('en')('default.signingDateCaption') }))
     ok(editor.dispatch({ type: 'setProperty', key: '/mark', value: 'signature' }))
     expect(place().caption).toEqual([{ kind: 'text', text: 'Date' }])
     const read = selectedPlace()
@@ -225,14 +225,14 @@ describe('a signing place refused', () => {
     const { editor, session, place } = insertedPlace()
     const before = place()
     for (const value of ['', '   ']) {
-      expect(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value }), JSON.stringify(value)).toMatchObject({ ok: false, code: 'refused' })
+      expect(editor.dispatch({ type: 'setProperty', key: '/caption', value }), JSON.stringify(value)).toMatchObject({ ok: false, code: 'refused' })
       expect(field(editor.state(), 'Caption')).toMatchObject({
         value,
         error: validatorSays(session.document(), 'signing-place', { caption: [{ kind: 'text', text: value }] }, 'caption'),
       })
       expect(place()).toEqual(before)
     }
-    ok(editor.dispatch({ type: 'setProperty', key: '/caption/0/text', value: 'Tenant' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/caption', value: 'Tenant' }))
     expect(place().caption).toEqual([{ kind: 'text', text: 'Tenant' }])
     for (const locale of ['en', 'de-CH', 'fr-CH'] as const) {
       const fresh = insertedPlace(locale, { ...richReport(), locale })

@@ -1,6 +1,6 @@
 # 0108 — A text's words are typed, and a width is drawn, in the design view, through the properties' own fields
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0118](0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md), which makes the words opened on the page one field, its values among them
 - **Date:** 2026-12-23
 - **Deciders:** Daniel Bacher
 - **Verified by:**

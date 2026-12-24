@@ -471,7 +471,7 @@ export const DE_CH: Catalogue = {
   'status.baselineUnchanged': '{name} ist schon so gesetzt.',
   'status.baselineInOwnLanguage':
     'Einen Teil von {name} stellen Sie in der eigenen Sprache des Berichts tief oder hoch: Wechseln Sie zu ihr, oder wählen Sie nichts aus, um {name} ganz zu setzen.',
-  'status.notOptionalRun': '{name} gehört zum Text: Er wird in seinem Feld bearbeitet, nie hinzugefügt oder entfernt.',
+  'status.notOptionalRun': '{name} gehört zum Text: Hinzugefügt und entfernt wird im Text selbst.',
   ...CHART_DE_CH,
   ...DATA_DE_CH,
   ...PAGE_DE_CH,

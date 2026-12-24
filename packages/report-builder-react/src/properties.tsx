@@ -25,18 +25,19 @@
  * takes its own button away, and the keyboard goes to the first field, the
  * bill's IBAN, as it does when a Remove takes its row.
  *
- * Each run of a paragraph is such a group, its buttons Subscript and
- * Superscript, each named after the run, showing only its own word, and
- * `aria-pressed` as the run is set (0061). Pressed, one sends the
- * selection of its group's text field -- its start, its end and the text
- * it is of -- read from the element as the button is pressed: the one
- * thing only the DOM knows, which the editor applies to the text the
- * report holds and to nothing else. The keyboard then goes where the
- * editor's outcome says, the run that holds the text now.
+ * A paragraph's words and values are such a group, its field one sentence
+ * (`sentence.tsx`, 0118), and so is each value, their buttons Subscript and
+ * Superscript, each named after its group, showing only its own word, and
+ * `aria-pressed` as what it is of is set (0061). Pressed, one sends what
+ * its group's field has selected -- its start, its end and the text it is
+ * of: the one thing only the DOM knows, which the editor applies to the
+ * text the report holds and to nothing else. The keyboard then goes where
+ * the editor's outcome says.
  */
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { EditorAction, EditorState, PropertyAction, PropertyField, PropertyGroup } from '@formancy/report-builder-core'
+import { Sentence, sentenceSelection } from './sentence.js'
 
 export interface PropertiesProps {
   readonly state: EditorState
@@ -60,10 +61,17 @@ interface ControlProps {
   readonly id: string
   readonly validity: Validity
   readonly commit: (value: string | boolean) => void
+  /** The name of a sentence's menu of values, where it is not the field's own (0118). */
+  readonly insert?: string
 }
 
-/** A text, a colour, an expression, a number or a length: typed, then committed. */
-export function Typed({ field, id, validity, commit }: ControlProps): ReactElement {
+/** A text, a sentence, a colour, an expression, a number or a length: typed, then committed. */
+export function Typed(props: ControlProps): ReactElement {
+  const { sentence } = props.field
+  return sentence === undefined ? <Input {...props} /> : <Sentence {...props} field={{ ...props.field, sentence }} />
+}
+
+function Input({ field, id, validity, commit }: ControlProps): ReactElement {
   const held = String(field.value)
   const [draft, setDraft] = useState<string | null>(null)
   const finish = (): void => {
@@ -140,12 +148,20 @@ function Row({
   // Described by why it was refused, and by what its note says of the language it writes.
   const described = [field.error === undefined ? null : error, field.note === undefined ? null : note].filter((part) => part !== null).join(' ')
   const validity: Validity = {
+    ...(field.sentence === undefined ? {} : { 'aria-label': field.label }),
     ...(field.error === undefined ? {} : { 'aria-invalid': true }),
     ...(described === '' ? {} : { 'aria-describedby': described }),
   }
   return (
     <div data-report-part="property" data-kind={field.kind} data-missing={field.missing === true ? 'true' : undefined}>
-      <label htmlFor={id}>{field.label}</label>
+      {field.sentence === undefined ? (
+        <label htmlFor={id}>{field.label}</label>
+      ) : (
+        // A sentence is no control a label can name: it says its name itself, and a press on the one drawn is taken there by hand.
+        <span aria-hidden="true" onClick={() => document.getElementById(id)?.focus()}>
+          {field.label}
+        </span>
+      )}
       <Control field={field} id={id} validity={validity} commit={(value) => act({ type: 'setProperty', key: field.key, value })} />
       {field.error === undefined ? null : (
         <p id={error} data-report-part="property-error">
@@ -162,13 +178,16 @@ function Row({
 }
 
 /**
- * What a group's button sends: a run's `setBaseline` with what its group's
- * text field has selected, read from the element now, as only the DOM
- * knows it (0061); any other action as the state gives it. A field bound
- * to a value is a select, and has no selection: its run is set whole.
+ * What a group's button sends: a `setBaseline` with what its group's
+ * sentence, or a run's text field in another language, has selected, as
+ * only the DOM knows it (0061); any other action as the state gives it. A
+ * field bound to a value is a select, and has no selection: its run is set
+ * whole.
  */
 function sent(action: PropertyAction, group: HTMLElement | null): PropertyAction {
   if (action.action.type !== 'setBaseline') return action
+  const selected = sentenceSelection(group)
+  if (selected !== undefined) return { ...action, action: { ...action.action, selected } }
   const field = group?.querySelector('input, textarea')
   if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.selectionStart === null || field.selectionEnd === null)
     return action

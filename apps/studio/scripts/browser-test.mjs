@@ -114,6 +114,11 @@
 //     place inserted into the order confirmation, each final PDF's places
 //     found by `verify` and the Word file's refusal noted in its place
 //     (gate-signing-place.mjs, 0094); each undone, and nothing sent;
+//   - in each builder, a line of the order confirmation typed as one
+//     sentence: a value past the caret in one press, one put in from the
+//     menu by the keyboard, one cut and pasted and given back by Ctrl+Z, a
+//     digit set above the line, and each Download held to the runtime's
+//     document of the same edit under Node (gate-sentence.mjs, 0118);
 //   - in each builder, a model's turn carried by hand on the invoice:
 //     French added, the bill's message written by hand, a model asked for
 //     the rest and the keyboard on Copy, the request copied and read back

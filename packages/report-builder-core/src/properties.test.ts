@@ -278,10 +278,11 @@ describe('a component’s properties', () => {
         .properties.fields.map((candidate) => candidate.key)
         .slice(0, -2)
     }
-    expect(keys('intro')).toEqual(['/content/0/text', '/keepWithNext'])
+    expect(keys('intro')).toEqual(['/content', '/keepWithNext'])
     // A text that reads a value is asked what prints when it is missing (0113); one that reads none is not.
-    expect(keys('title')).toEqual(['/content/0/text', '/content/1', '/whenMissing', '/keepWithNext'])
-    expect(keys('kept')).toEqual(['/content/0/expression', '/whenMissing', '/keepWithNext'])
+    // Its words and values are one field, and what each value reads one of its own (0118).
+    expect(keys('title')).toEqual(['/content', '/content/1', '/whenMissing', '/keepWithNext'])
+    expect(keys('kept')).toEqual(['/content', '/content/0/expression', '/whenMissing', '/keepWithNext'])
     expect(keys('logo-image')).toEqual(['/source', '/width', '/height', '/fit'])
     expect(keys('order-code')).toEqual(['/content/0/text', '/content/1', '/size', '/errorCorrection'])
     expect(keys('pay-code')).toEqual([
@@ -325,8 +326,8 @@ describe('a component’s properties', () => {
       '/emptyText',
       '/valueLabels',
     ])
-    // A signing place's own, every one it has (0094): its role, its mark, its box and its caption a field a run.
-    expect(keys('customer-signs')).toEqual(['/signer', '/mark', '/width', '/height', '/caption/0/text', '/caption/1'])
+    // A signing place's own, every one it has (0094): its role, its mark, its box and its caption, as a text's words are.
+    expect(keys('customer-signs')).toEqual(['/signer', '/mark', '/width', '/height', '/caption', '/caption/1'])
     expect(keys('break')).toEqual([])
     expect(keys('keep')).toEqual([])
   })
@@ -338,7 +339,7 @@ describe('a component’s properties', () => {
     ok(editor.dispatch({ type: 'select', id: 'title' }))
     const fields = editor.state().properties.fields
     expect(fields.map((candidate) => [candidate.label, candidate.kind])).toEqual([
-      ['Part 1: Text', 'multiline'],
+      ['Text', 'sentence'],
       ['Part 2: Field', 'binding'],
       ['When a value is missing', 'select'],
       ['Keep with next', 'boolean'],
@@ -673,23 +674,23 @@ describe('a paragraph’s runs', () => {
         : [],
     )
 
-  // Each run of a paragraph is a group named as its field is, holding the
-  // field and its two buttons, named after the run so that two runs' are
-  // never one name, showing only what they set, and pressed while the run
-  // is set so: one button for the whole text would act on a field a
-  // screen reader's user can no longer see named (0061). Pressed, a button
-  // sets the run back on the line.
-  test('are each a group with its field and its two buttons, pressed as the run is set', () => {
+  // The words and values are one group, and each value another, named as
+  // its field is and holding the field and its two buttons, named after it
+  // so that two groups' are never one name, showing only what they set
+  // (0061, 0118). A value's is pressed while the value is set so, and
+  // pressed, sets it back on the line; the sentence's act on what is
+  // selected in it, which the editor asks when one is pressed.
+  test('are one sentence and a group a value, each with its field and its two buttons', () => {
     const { editor } = editorOver(raisedTitle())
     ok(editor.dispatch({ type: 'select', id: 'title' }))
     expect(groupsOf(editor)).toEqual([
       {
-        key: '/content/0',
-        label: 'Part 1: Text',
-        fields: ['/content/0/text'],
+        key: '/content',
+        label: 'Text',
+        fields: ['/content'],
         buttons: [
-          ['Part 1: Text, subscript', 'Subscript', false, { type: 'setBaseline', key: '/content/0', baseline: 'subscript' }],
-          ['Part 1: Text, superscript', 'Superscript', false, { type: 'setBaseline', key: '/content/0', baseline: 'superscript' }],
+          ['Text, subscript', 'Subscript', false, { type: 'setBaseline', key: '/content', baseline: 'subscript' }],
+          ['Text, superscript', 'Superscript', false, { type: 'setBaseline', key: '/content', baseline: 'superscript' }],
         ],
       },
       {
@@ -704,7 +705,7 @@ describe('a paragraph’s runs', () => {
     ])
     // The fields are where they were, every one of them, so a field is found by its name as before.
     expect(editor.state().properties.fields.map((one) => one.label)).toEqual([
-      'Part 1: Text',
+      'Text',
       'Part 2: Field',
       'When a value is missing',
       'Keep with next',
@@ -719,20 +720,17 @@ describe('a paragraph’s runs', () => {
     ])
   })
 
-  // A lone run is named by what it is, and so are its buttons; a page
-  // counter, which takes no baseline and has nothing to edit, has no group,
-  // and the runs around it keep their places.
-  test('name a lone run by what it is, and give a page counter none', () => {
+  // A page counter, which takes no baseline and has nothing to choose,
+  // has no group of its own: it stands in the sentence, and is moved and
+  // removed there.
+  test('give words and page counters no group beside the sentence’s', () => {
     const { editor } = editorOver()
     ok(editor.dispatch({ type: 'select', id: 'intro' }))
     expect(groupsOf(editor).map((group) => [group.key, group.label, group.buttons.map(([label]) => label)])).toEqual([
-      ['/content/0', 'Text', ['Text, subscript', 'Text, superscript']],
+      ['/content', 'Text', ['Text, subscript', 'Text, superscript']],
     ])
     ok(editor.dispatch({ type: 'select', id: 'page-of' }))
-    expect(groupsOf(editor).map((group) => [group.key, group.label])).toEqual([
-      ['/content/0', 'Part 1: Text'],
-      ['/content/2', 'Part 3: Text'],
-    ])
+    expect(groupsOf(editor).map((group) => [group.key, group.label])).toEqual([['/content', 'Text']])
   })
 
   // The buttons in the editor's other languages, from their catalogues.

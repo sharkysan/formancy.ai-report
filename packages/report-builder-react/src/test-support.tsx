@@ -120,9 +120,37 @@ function query(step: ScenarioQuery): HTMLElement | null {
   return screen.queryByRole(step.role, options(step))
 }
 
-/** What a control holds: an input's, a textarea's or a select's value. */
-function valueOf(element: HTMLElement): string {
+/** The texts and the values in a sentence, in their order (0118): read from the DOM, since the tree gives a value its label and not that it is one. */
+function unitsOf(node: Node): (Text | HTMLElement)[] {
+  return [...node.childNodes].flatMap((child) => {
+    if (child instanceof Text) return [child]
+    return child instanceof HTMLElement && child.dataset['reportPart'] === 'sentence-value' ? [child] : unitsOf(child)
+  })
+}
+
+/** Selects from `start` to `end` in a sentence, a value one unit, with the document's selection, as Shift with the arrows leaves it. */
+export function selectInSentence(element: HTMLElement, start: number, end: number): void {
+  const at = (offset: number): readonly [Node, number] => {
+    let left = offset
+    for (const unit of unitsOf(element)) {
+      const length = unit instanceof Text ? unit.data.length : 1
+      if (unit instanceof Text && left <= length) return [unit, left]
+      if (left === 0) return [unit.parentNode as Node, [...(unit.parentNode as Node).childNodes].indexOf(unit)]
+      left -= length
+    }
+    return [element, element.childNodes.length]
+  }
+  element.focus()
+  document.getSelection()?.setBaseAndExtent(...at(start), ...at(end))
+}
+
+/** What a control holds: an input's, a textarea's or a select's value; a sentence's, its words with each value's label in brackets. */
+export function valueOf(element: HTMLElement): string {
   if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return element.value
+  if (element.dataset['reportPart'] === 'sentence-text')
+    return unitsOf(element)
+      .map((unit) => (unit instanceof Text ? unit.data : `[${unit.textContent}]`))
+      .join('')
   throw new Error(`a ${element.tagName} has no value`)
 }
 
@@ -226,10 +254,14 @@ async function stepOnce(step: ScenarioStep, { user, session, editor }: Mounted, 
             element,
             step.text.replace(/[{[]/g, (opening) => opening.repeat(2)),
           )
-        return user.tab()
+        await user.tab()
+        // A sentence's menu of values is part of it: the keyboard leaves both, and what was typed is written (0118).
+        if (element.parentElement?.dataset['reportPart'] === 'sentence' && element.parentElement.contains(document.activeElement)) await user.tab()
+        return
       }
       case 'selectText': {
         const element = find(step)
+        if (element.dataset['reportPart'] === 'sentence-text') return act(() => selectInSentence(element, step.start, step.end))
         if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) throw new Error(`a ${element.tagName} holds no text to select`)
         act(() => {
           element.focus()

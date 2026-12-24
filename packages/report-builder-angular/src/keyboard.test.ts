@@ -264,17 +264,17 @@ describe('the outline', () => {
   // owed until the next change instead, it would be pulled out of the field
   // the person has moved on to by the first edit made there.
   test('does not take focus back later for a click that changed nothing', async () => {
-    const { settle } = await mountScenarioBuilder()
+    const { editor, settle } = await mountScenarioBuilder()
     click(screen.getByRole('treeitem', { name: 'Introduction' }))
     await settle()
     click(screen.getByRole('treeitem', { name: 'Introduction' }))
     await settle()
-    const text = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Text' })
-    text.focus()
-    fireEvent.change(text, { target: { value: 'Introduction, revised' } })
+    const keep = screen.getByRole('checkbox', { name: 'Keep with next' })
+    keep.focus()
+    fireEvent.click(keep)
     await settle()
-    expect(screen.getByRole('treeitem', { name: 'Introduction, revised' })).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Text' }))
+    expect(editor.state().history.canUndo).toBe(true)
+    expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: 'Keep with next' }))
   })
 
   // Each region is a group named by its label, so a screen reader says

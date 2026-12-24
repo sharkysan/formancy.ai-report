@@ -14,11 +14,12 @@
  *   but such runs, naming the paragraph, as it would be drawn into the
  *   line before;
  * - the packed editor sets the characters a builder says were selected in
- *   a run's field below the line, in one step, its outcome saying where the
- *   keyboard goes, and the run's button pressed, its public types naming
- *   what a builder sends and is told.
+ *   a text's sentence below the line, in one step, its outcome saying where
+ *   the keyboard goes, and the pieces a builder draws of the sentence
+ *   holding the digit so (0118), its public types naming what a builder
+ *   sends and is told.
  */
-import { createReportEditor } from '@formancy/report-builder-core'
+import { createReportEditor, sentencePieces } from '@formancy/report-builder-core'
 import type { FieldSelection, GroupFocus } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import { BASELINE_SHIFTS, validateReport } from '@formancy/report-spec'
@@ -110,22 +111,19 @@ export async function shiftedRendered(): Promise<string> {
   const editor = createReportEditor(opening.session)
   const selected: FieldSelection = { start: 1, end: 2, text: 'H2O' }
   const pressed = editor.dispatch({ type: 'select', id: 'water' }).ok
-    ? editor.dispatch({ type: 'setBaseline', key: '/content/0', baseline: 'subscript', selected })
+    ? editor.dispatch({ type: 'setBaseline', key: '/content', baseline: 'subscript', selected })
     : undefined
   const then: GroupFocus | undefined = pressed?.ok === true ? pressed.then : undefined
-  const on = editor
-    .state()
-    .properties.rows.flatMap((row) => ('group' in row ? row.group.actions : []))
-    .filter((action) => action.pressed === true)
-    .map((action) => action.label)
+  const field = editor.state().properties.fields.find((each) => each.key === '/content')
+  const drawn = field?.sentence === undefined ? [] : sentencePieces(String(field.value), field.sentence)
   const written = JSON.stringify(opening.session.document().regions.reportHeader[0])
   editor.dispose()
   if (
-    then?.group !== '/content/1' ||
+    then?.group !== '/content' ||
     then.button !== 0 ||
-    JSON.stringify(on) !== JSON.stringify(['Part 2: Text, subscript']) ||
+    JSON.stringify(drawn) !== JSON.stringify([{ text: 'H' }, { text: '2', baseline: 'subscript' }, { text: 'O' }]) ||
     opening.session.undoLabel() !== 'Set below the line'
   )
     throw new Error(`the editor did not set the selected digit below the line in one step: ${written}, the keyboard sent to ${JSON.stringify(then)}`)
-  return `a formula's digit set below the line and a unit's power above it resolved with their baselines and rendered to a ${pdf.length}-byte PDF, the runtime stating ${SHIFTED_SIZE} of the paragraph's size for such a run, and a word of nothing but such a run was refused, naming its paragraph; the editor set a digit selected in its field below the line in one step, its button pressed and the keyboard sent to it`
+  return `a formula's digit set below the line and a unit's power above it resolved with their baselines and rendered to a ${pdf.length}-byte PDF, the runtime stating ${SHIFTED_SIZE} of the paragraph's size for such a run, and a word of nothing but such a run was refused, naming its paragraph; the editor set a digit selected in its sentence below the line in one step, drawn so, the keyboard kept on the button`
 }

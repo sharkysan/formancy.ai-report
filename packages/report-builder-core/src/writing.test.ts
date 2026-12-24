@@ -13,16 +13,19 @@ const read = (parts: readonly WritingPart[] = []): string[] =>
   parts.map((part) => ('field' in part ? `${part.field.key}=${String(part.field.value)}` : part.text))
 
 describe('the words of a component, opened on the page', () => {
-  // The value of a field is the data's: a person who typed over "[Customer]"
-  // would think they had written the customer's name.
+  // The value of a field is the data's, one character of the sentence that
+  // no typing changes (0118): a person who typed over "[Customer]" would
+  // think they had written the customer's name.
   test.each([
-    { id: 'intro', expected: ['/content/0/text=Introduction'] },
-    { id: 'title', expected: ['/content/0/text=Orders for ', '[Customer]'] },
-    { id: 'page-of', expected: ['/content/0/text=Page ', '[page]', '/content/2/text= of ', '[pages]'] },
-    { id: 'customer-signs', expected: ['/caption/0/text=Signed for ', '[Customer]'] },
+    { id: 'intro', expected: ['/content=Introduction'] },
+    { id: 'title', expected: ['/content=Orders for \uE000'] },
+    { id: 'page-of', expected: ['/content=Page \uE000 of \uE001'] },
+    { id: 'customer-signs', expected: ['/caption=Signed for \uE000'] },
+    // A text of a value alone may have words written around it.
+    { id: 'kept', expected: ['/content=\uE000'] },
     { id: 'lines', column: 'sku', expected: ['/header=SKU'] },
     { id: 'sales', expected: ['/title='] },
-  ])('of $id are its fields, and what prints data between them', ({ id, column, expected }) => {
+  ])('of $id are its one field, the properties’ own', ({ id, column, expected }) => {
     const { editor } = editorOver()
     expect(editor.dispatch({ type: 'write', id, ...(column === undefined ? {} : { column }) })).toEqual({ ok: true })
     const open = writing(editor)
@@ -31,9 +34,19 @@ describe('the words of a component, opened on the page', () => {
     expect(open?.label).toContain('Write in ')
   })
 
+  // Drawn twice, here and in the properties, a menu needs two names: one
+  // for both is one a screen reader's user cannot tell apart.
+  test('name the menu of values after whose words they are, where there is one', () => {
+    const { editor } = editorOver()
+    editor.dispatch({ type: 'write', id: 'intro' })
+    expect(writing(editor)?.parts).toMatchObject([{ label: 'Introduction: Text', insert: 'Insert a value into Introduction: Text' }])
+    editor.dispatch({ type: 'write', id: 'lines', column: 'sku' })
+    expect(writing(editor)?.parts[0]).not.toHaveProperty('insert')
+  })
+
   // A box with nothing to type, opened, would be an empty frame that takes
   // the keyboard.
-  test.each(['running', 'kept', 'rule', 'lines', 'order-code'])('is refused, and said why, for %s, which it selects', (id) => {
+  test.each(['rule', 'lines', 'order-code'])('is refused, and said why, for %s, which it selects', (id) => {
     const { editor } = editorOver()
     expect(editor.dispatch({ type: 'write', id })).toMatchObject({ ok: false, code: 'unavailable' })
     expect(writing(editor)).toBeNull()
@@ -58,8 +71,8 @@ describe('the words of a component, opened on the page', () => {
     editor.dispatch({ type: 'write', id: 'title' })
     const [part] = writing(editor)?.parts ?? []
     expect(part !== undefined && 'field' in part && editor.state().properties.fields.includes(part.field)).toBe(true)
-    editor.dispatch({ type: 'setProperty', key: '/content/0/text', value: 'Order of ' })
-    expect(read(writing(editor)?.parts)).toEqual(['/content/0/text=Order of ', '[Customer]'])
+    editor.dispatch({ type: 'setProperty', key: '/content', value: 'Order of \uE000' })
+    expect(read(writing(editor)?.parts)).toEqual(['/content=Order of \uE000'])
     editor.dispatch({ type: 'undo' })
     expect(session.document()).toEqual(before)
   })
@@ -75,6 +88,9 @@ describe('the words of a component, opened on the page', () => {
     expect(read(writing(editor)?.parts)).toEqual(['/content/0/text=Présentation'])
     editor.dispatch({ type: 'setProperty', key: '/content/0/text', value: 'Avant-propos' })
     expect(session.document().translations?.[0]?.words).toEqual([{ word: 'Introduction', text: 'Avant-propos' }])
+    // A translation is of each run's words, so a value stands between their fields as what it is.
+    editor.dispatch({ type: 'write', id: 'title' })
+    expect(read(writing(editor)?.parts)).toEqual(['/content/0/text=', '[Customer]'])
   })
 
   // Left open under another selection, the frame would write into what is no longer selected.

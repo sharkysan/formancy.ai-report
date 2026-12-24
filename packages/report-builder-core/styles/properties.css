@@ -55,6 +55,87 @@
   border-color: var(--wb-invalid);
 }
 
+/* A sentence (0118): words typed into an element the browser edits, each
+   value among them a chip by its name, whole to the caret and to the eye,
+   and the menu of what may be put in under it. On the page too. */
+[data-report-part='sentence'] {
+  position: relative;
+  grid-column: 1 / -1;
+}
+
+[data-report-part='sentence-text'] {
+  box-sizing: border-box;
+  min-height: 4rem;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid var(--wb-rule);
+  border-radius: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--wb-ink);
+  background: var(--wb-surface);
+}
+
+[data-report-part='sentence-text']:focus-visible {
+  outline: 2px solid var(--wb-signal);
+  outline-offset: 1px;
+}
+
+[data-report-part='sentence-value'] {
+  padding: 0.0625rem 0.3125rem;
+  border: 1px solid color-mix(in srgb, var(--wb-signal) 45%, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+  white-space: nowrap;
+}
+
+/* In its group, whose name is drawn above it, the sentence draws none of
+   its own: it says it to a screen reader itself. */
+[data-report-part='property-group'] > [data-report-part='property'][data-kind='sentence'] {
+  padding-block-start: 0.375rem;
+  border-block-start: 0;
+}
+
+[data-report-part='property-group'] > [data-report-part='property'][data-kind='sentence'] > span {
+  display: none;
+}
+
+[data-report-part='sentence-insert'] {
+  margin-block-start: 0.375rem;
+}
+
+[data-report-part='sentence-menu'] {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-width: 100%;
+  max-height: 16rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--wb-rule);
+  border-radius: 6px;
+  background: var(--wb-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent);
+}
+
+[data-report-part='sentence-menu'] [data-report-part='sentence-item'] {
+  padding: 0.375rem;
+  border-color: transparent;
+  border-radius: 4px;
+  background: none;
+  text-align: start;
+}
+
+[data-report-part='sentence-menu'] [data-report-part='sentence-item']:hover,
+[data-report-part='sentence-menu'] [data-report-part='sentence-item']:focus-visible {
+  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+}
+
 /* A group of fields -- a QR-bill's creditor or debtor, an e-invoice's
    party or VAT category, a paragraph's run -- named above its rows, as the
    outline names a region above its rows, and its buttons after them, Add

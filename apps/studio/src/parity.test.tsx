@@ -405,7 +405,7 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
   const place = rows(editor.state()).find((node) => node.id === placedPlace)
   if (place !== undefined) {
     await dispatch(select(place), 'a signing place selected', () => selectedId() === place.id && field('/signer') !== undefined)
-    const word = field('/caption/0/text')?.value
+    const word = field('/caption')?.value
     await dispatch(
       { type: 'setProperty', key: '/signer', value: 'the tenant' },
       'a role that is no field key, refused on its field',
@@ -414,14 +414,14 @@ async function walk({ editor, react, angular, app, release, session }: Mounted, 
     await dispatch(
       { type: 'setProperty', key: '/mark', value: 'date' },
       'Date chosen for the place',
-      () => field('/mark')?.value === 'date' && word !== undefined && field('/caption/0/text')?.value !== word,
+      () => field('/mark')?.value === 'date' && word !== undefined && field('/caption')?.value !== word,
     )
     await dispatch(
       { type: 'setProperty', key: '/height', value: '3' },
       'a side under the least, refused on its field',
       () => field('/height')?.error !== undefined,
     )
-    await dispatch({ type: 'undo' }, 'the place’s mark undone', () => field('/mark')?.value === 'signature' && field('/caption/0/text')?.value === word)
+    await dispatch({ type: 'undo' }, 'the place’s mark undone', () => field('/mark')?.value === 'signature' && field('/caption')?.value === word)
   }
   await dispatch(select(null), 'the report selected')
   // Page 1 given a header of its own from the report's properties, which

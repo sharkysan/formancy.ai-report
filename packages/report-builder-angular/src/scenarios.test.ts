@@ -37,7 +37,7 @@ import { afterAll, afterEach, describe, expect, test } from 'vitest'
 import { mountBuilder, mountWithHostView } from './test-mount'
 import type { Mounted } from './test-mount'
 import { audit, sessionOver } from './test-support'
-import { choose, click, fileInputOf, fill, pick, press, selectText } from './test-user'
+import { choose, click, fileInputOf, fill, pick, press, selectText, valueOf } from './test-user'
 
 afterEach(() => {
   TestBed.resetTestingModule()
@@ -146,7 +146,7 @@ async function run(
     case 'focused':
       return void expect(document.activeElement).toBe(find(step))
     case 'value':
-      return void expect((find(step) as HTMLInputElement).value).toBe(step.value)
+      return void expect(valueOf(find(step))).toBe(step.value)
     case 'text':
       return void expect(find(step).textContent).toContain(step.text)
     case 'invalid': {

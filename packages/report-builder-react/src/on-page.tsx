@@ -91,11 +91,13 @@ export interface WritingProps {
 function Word({
   field,
   label,
+  insert,
   id,
   commit,
 }: {
   readonly field: PropertyField
   readonly label: string
+  readonly insert: string | undefined
   readonly id: string
   readonly commit: (value: string | boolean) => void
 }): ReactElement {
@@ -107,6 +109,7 @@ function Word({
         id={id}
         validity={{ 'aria-label': label, ...(field.error === undefined ? {} : { 'aria-invalid': true, 'aria-describedby': error }) }}
         commit={commit}
+        {...(insert === undefined ? {} : { insert })}
       />
       {field.error === undefined ? null : (
         <p id={error} data-report-part="property-error">
@@ -165,7 +168,7 @@ export function Writing({ writing, ids, act }: WritingProps): ReactElement {
     >
       {writing.parts.map((part, index) =>
         'field' in part ? (
-          <Word key={part.field.key} field={part.field} label={part.label} id={`${ids}-word-${index}`} commit={commit(part.field.key)} />
+          <Word key={part.field.key} field={part.field} label={part.label} insert={part.insert} id={`${ids}-word-${index}`} commit={commit(part.field.key)} />
         ) : (
           <span key={index} data-report-part="writing-text">
             {part.text}

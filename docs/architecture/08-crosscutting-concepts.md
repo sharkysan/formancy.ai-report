@@ -657,7 +657,9 @@ template does. An EPC QR code's caption is text, which a reader finds
 ([0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md)).
 A run set below or above the line is text a reader finds as it was typed,
 on the line: "H2O", not "H₂O", and nothing in an untagged PDF says where
-it was set (0061).
+it was set (0061). In a builder, a value among a text's words is read by its
+name and is not said to be one; the values stand by name under the words
+([0118](../decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)).
 
 ## 8.10 The room
 

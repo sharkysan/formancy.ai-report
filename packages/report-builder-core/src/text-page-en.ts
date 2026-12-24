@@ -7,6 +7,9 @@ export const PAGE_EN = {
   'canvas.writing': 'Write in {name}',
   'canvas.of': '{name}: {field}',
   'canvas.width': '{mm} mm',
+  'field.insertValue': 'Insert a value into {name}',
+  'status.nothingToSet': '{name} holds nothing that can be set below or above the line.',
+  'action.insertValue': 'Insert a value',
   'status.editorLocale': 'The editor is in English.',
   'status.noWords': '{name} has no words of its own to write here. Its properties say what it prints.',
 } as const

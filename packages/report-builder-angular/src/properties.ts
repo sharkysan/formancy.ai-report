@@ -20,14 +20,14 @@
  * bill's IBAN, as it does when a Remove takes its row.
  * Under the report's own fields, its images (`image-library.ts`, 0033).
  *
- * Each run of a paragraph is such a group, its buttons Subscript and
- * Superscript, each named after the run, showing only its own word, and
- * `aria-pressed` as the run is set (0061). Pressed, one sends the
- * selection of its group's text field -- its start, its end and the text
- * it is of -- read from the element as the button is pressed: the one
- * thing only the DOM knows, which the editor applies to the text the
- * report holds and to nothing else. The keyboard then goes where the
- * editor's outcome says, the run that holds the text now.
+ * A paragraph's words and values are such a group, its field one sentence
+ * (`sentence.ts`, 0118), and so is each value, their buttons Subscript and
+ * Superscript, each named after its group, showing only its own word, and
+ * `aria-pressed` as what it is of is set (0061). Pressed, one sends what
+ * its group's field has selected -- its start, its end and the text it is
+ * of: the one thing only the DOM knows, which the editor applies to the
+ * text the report holds and to nothing else. The keyboard then goes where
+ * the editor's outcome says.
  */
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 import { PROPERTY_ROLES } from '@formancy/report-builder-core'
@@ -36,15 +36,19 @@ import { ReportImageLibrary } from './image-library'
 import { CONTROLS, ReportPropertyRow } from './property-row'
 import type { Control, Shown } from './property-row'
 import { ReportEditorRoot } from './root'
+import { sentenceSelection } from './sentence'
 
 /**
- * What a group's button sends: a run's `setBaseline` with what its group's
- * text field has selected, read from the element now, as only the DOM
- * knows it (0061); any other action as the state gives it. A field bound
- * to a value is a select, and has no selection: its run is set whole.
+ * What a group's button sends: a `setBaseline` with what its group's
+ * sentence, or a run's text field in another language, has selected, as
+ * only the DOM knows it (0061); any other action as the state gives it. A
+ * field bound to a value is a select, and has no selection: its run is set
+ * whole.
  */
 function sent(action: EditorAction, group: HTMLElement): EditorAction {
   if (action.type !== 'setBaseline') return action
+  const selected = sentenceSelection(group)
+  if (selected !== undefined) return { ...action, selected }
   const field = group.querySelector('input, textarea')
   if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.selectionStart === null || field.selectionEnd === null)
     return action
@@ -119,7 +123,7 @@ export class ReportProperties {
     const shown = (field: PropertyField): Shown => {
       const id = `${this.root.id}-${owner}-${String(index)}`
       index += 1
-      const control: Control = field.kind === 'multiline' ? 'textarea' : CONTROLS[PROPERTY_ROLES[field.kind]]
+      const control: Control = field.kind === 'multiline' ? 'textarea' : field.kind === 'sentence' ? 'sentence' : CONTROLS[PROPERTY_ROLES[field.kind]]
       const errorId = field.error === undefined ? null : `${id}-error`
       const noteId = field.note === undefined ? null : `${id}-note`
       const described = [errorId, noteId].filter((part) => part !== null).join(' ')

@@ -6,12 +6,14 @@
  * own.
  */
 import type { EditorAction, GroupFocus } from './model-actions.js'
+import type { Sentence } from './sentence.js'
 
-export const PROPERTY_KINDS = ['text', 'multiline', 'number', 'length', 'select', 'boolean', 'color', 'expression', 'binding', 'style'] as const
+export const PROPERTY_KINDS = ['text', 'multiline', 'sentence', 'number', 'length', 'select', 'boolean', 'color', 'expression', 'binding', 'style'] as const
 /**
  * How a property is edited. A `length` is stored in points and edited in
  * millimetres; a `number` is edited as it is stored. `select`, `binding`
- * and `style` choose one of their options.
+ * and `style` choose one of their options. A `sentence` is a text's words
+ * with the values it prints in them, each one character (0118).
  */
 export type PropertyKind = (typeof PROPERTY_KINDS)[number]
 
@@ -19,11 +21,13 @@ export type PropertyKind = (typeof PROPERTY_KINDS)[number]
  * The role the native control for each kind has: what a builder renders,
  * and what a test finds it by. A length and a number are `<input
  * type="number">`; a select, a binding and a style a `<select>`; a boolean
- * a checkbox; the rest text inputs or a textarea.
+ * a checkbox; a sentence an element its reader writes in, since no native
+ * control holds a value among words; the rest text inputs or a textarea.
  */
 export const PROPERTY_ROLES = {
   text: 'textbox',
   multiline: 'textbox',
+  sentence: 'textbox',
   number: 'spinbutton',
   length: 'spinbutton',
   select: 'combobox',
@@ -40,6 +44,22 @@ export interface PropertyOption {
   readonly label: string
 }
 
+/** A value a sentence holds, or may: the one character it is in the field's text, and what it is drawn as. */
+export interface SentenceLetter {
+  readonly letter: string
+  readonly label: string
+}
+
+/** What a field of the kind `sentence` holds besides its text (0118). */
+export interface SentenceParts {
+  /** Each value that stands in it, by its letter, with the label a builder draws in the letter's place. */
+  readonly values: readonly SentenceLetter[]
+  /** The values that may be put in where the caret is, each by a letter of its own: the menu beside the sentence, its name and what its button shows; null where there are none. */
+  readonly insert: { readonly label: string; readonly text: string; readonly offered: readonly SentenceLetter[] } | null
+  /** The sentence as the report holds it, by which `sentencePieces` says what a text typed over it is. */
+  readonly held: Sentence
+}
+
 /** One property of the selection, as an editor shows it. */
 export interface PropertyField {
   /** A JSON Pointer from the selection -- the component, the column or the report -- to the property. */
@@ -54,6 +74,8 @@ export interface PropertyField {
    */
   readonly value: string | boolean
   readonly options?: readonly PropertyOption[]
+  /** For a `sentence`: what each letter in its value is. */
+  readonly sentence?: SentenceParts
   /** What an empty field means, where it means something: "Empty: fills the rest". */
   readonly placeholder?: string
   /** Whether the property must have a value; an optional one is removed by emptying it. */

@@ -1,6 +1,6 @@
 # 0113 — A text says what prints when a value it reads is missing, and one that does not is warned of
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0118](0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md), which makes the other text one field
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**

@@ -240,8 +240,8 @@ const editor = createReportEditor(opening.session, {
   and, when something draws it, what does (`inUse`).
 - **`properties`**: the fields of the selection, or of the report when
   nothing is selected. They are derived from report-spec's type for each
-  kind. Each field has a key, a label, a kind (`text`, `multiline`, `number`,
-  `length`, `select`, `boolean`, `color`, `expression`, `binding`, `style`), a
+  kind. Each field has a key, a label, a kind (`text`, `multiline`,
+  `sentence`, `number`, `length`, `select`, `boolean`, `color`, `expression`, `binding`, `style`), a
   value, and options where it has them. It also has an error: why the last
   value was refused, or the diagnostic about what it holds.
   `PROPERTY_ROLES` gives the role each kind's native control has. A length
@@ -249,23 +249,33 @@ const editor = createReportEditor(opening.session, {
   report-spec's `mmToPt`; a length given back as it was shown is left
   alone, and a length too large for the page is refused in millimetres,
   with the room the margins leave: for a QR code's size, `squareRoom`'s,
-  against which report-spec measures a square. Each run of a paragraph
-  is a group of its own, named as its field is ("Text", "Part 2: Text"),
-  holding that field and two buttons, Subscript and Superscript, each
-  showing its own word and named after the run ("Part 2: Text,
-  subscript"), so that two runs' are never one name, and pressed while the
-  run is set so; pressed, it sets the run back on the line. A page
-  counter, which takes no baseline, has neither field nor group
-  ([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)). A QR code's
-  content is edited run by run as a text's is, with no buttons, as the
-  format refuses a baseline in what a code encodes, and each of its levels
-  of error correction says the share of the code it restores.
+  against which report-spec measures a square. A paragraph's
+  words and the values among them are one field, a `sentence`
+  ([0118](../../docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md)): its value is a
+  string in which each value is one character, its letter, and its
+  `sentence` says what each letter is, `values` with their names and
+  `insert`, the menu of those that may be put in, each by a letter of its
+  own. What is typed there is written back as runs, a letter the run it
+  stood for with its format and its baseline. Under it each value has a
+  group of its own, named as its field is ("Part 2: Field"), for what it
+  reads. The sentence's group, "Text", and each value's hold two buttons,
+  Subscript and Superscript, each showing its own word and named after its
+  group ("Text, subscript"), so that two groups' are never one name. The
+  sentence's act on what is selected in it, or on all of it, and take back
+  what stands so already; a value's is pressed while the value is set so,
+  and pressed, sets it back on the line
+  ([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)). In another
+  language than the report's own, a paragraph is a group a run, as a
+  translation is of each run's words (0063). A page counter has no group: it
+  stands in the sentence. A QR code's content is edited run by run, with no
+  buttons, as the format refuses a baseline in what a code encodes, and each
+  of its levels of error correction says the share of the code it restores.
   A text that reads a value is asked what prints when it is missing, "When a
   value is missing" (`missing-fields.ts`,
   [0113](../../docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)):
   not decided, which prints a gap and carries report-core's `gap-in-text`,
   or one of report-spec's `MISSING_KINDS`, and where another text prints
-  then, that text's runs, a field each. A text that reads none is not
+  then, that text, a sentence. A text that reads none is not
   asked.
   A table's condition, "Show rows only when", is an expression edited as
   a component's condition is: the detail rows the table prints, orders,
@@ -386,10 +396,9 @@ const editor = createReportEditor(opening.session, {
   compile without one (`signing-place-fields.ts`): Signer's role, a text,
   the same field in every language, since a host maps it to a person;
   Mark, Signature or Date; Width and Height in millimetres; and its
-  caption a field a run, named by the caption as a payment code's text's
-  are, a literal run its words, a field or a parameter a choice of the
-  header's fields but an image and the parameters, with no Subscript or
-  Superscript and no run added or removed (`captionFields`). Each edit is
+  caption a sentence as a text's words are (0118), what a field or a
+  parameter in it reads a choice of the header's fields but an image and the
+  parameters, with no Subscript or Superscript (`captionFields`). Each edit is
   report-core's `updateComponent`, refused on its field in the
   validator's sentence. Choosing the other mark for a place whose caption
   is still one literal run, the report's language's word for the mark it
@@ -410,8 +419,9 @@ const editor = createReportEditor(opening.session, {
   says so in `missing`, naming the language.
   `edges` are the widths of the selection that a pointer can draw, each a
   line at the edge it moves, with the width it has while it is drawn; and
-  `writing` is the selection's words while they are open on the page, their
-  fields and what prints data between them, over its box
+  `writing` is the selection's words while they are open on the page, over
+  its box: their one field, its values among its words, or in another
+  language a field a run and what prints data between them
   ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)).
   A report with a payment part -- a Swiss QR-bill, which report-spec holds
   at the report's level -- also has `paymentPart`: a band the slip's size
@@ -506,7 +516,7 @@ session's do.
 | `delete` | Deletes, and selects the next item in the list, else the one before, else the container; the payment part in one step, "Remove QR-bill", and the e-invoice, "Remove e-invoice", selecting the outline's row before it. |
 | `duplicate` | Copies to just after it with fresh ids, and selects the copy. |
 | `insert(kind, target)`, `move(id, target)` | The keyboard path for a drop: a kind, or an id, and a location. |
-| `write(id?, column?)`, `stopWriting` | Opens the words of a component or a column where they stand, and selects it; without an id, of what is selected ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)). Refused (`unavailable`), and said why, for one with no word of its own. Its fields are written by `setProperty`. |
+| `write(id?, column?)`, `stopWriting` | Opens the words of a component or a column where they stand, and selects it; without an id, of what is selected ([0108](../../docs/decisions/0108-a-texts-words-are-typed-and-a-width-is-drawn-in-the-design-view-through-the-properties-own-fields.md)). Refused (`unavailable`), and said why, for one with no word of its own. Its fields are written by `setProperty`; a sentence's menu of values is named by the part's `insert` there, apart from the properties' own. |
 | `resize(edge, by)`, `endResize`, `cancelResize` | Draws an edge of the selection `by` CSS pixels to the right of where it stands, in steps of half a millimetre: the design view is laid out so, and the report is as it was until `endResize` writes the width's field, one undo step. A width the report would not take is not drawn: the last it would is held. |
 | `setProperty(key, value)` | Writes one field through a typed report-core command. A refused value keeps what was typed, and shows the reason on that field. |
 | `undo`, `redo` | Through the session. |
@@ -525,7 +535,7 @@ session's do.
 | `setEditorLocale(locale)` | Changes the language the editor itself speaks, one of `EDITOR_LOCALES`: every label, message, number and list from then on, and the host's view's name where it has one for each. What a person has open stays, the history among it; a refused value goes, with its reason. No undo step. Refused (`invalid-value`) for a language the editor has no words in ([0114](../../docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)). |
 | `setLanguage(locale)` | Shows and edits the words of `locale`, the report's own or one a translation declares; the editor's own, never the report's, kept as the zoom is. Refused (`not-found`) for a language the report is not written in. |
 | `removeLanguage(locale)` | Removes the report's translation into `locale`, with its words, in one step, "Remove language", and shows the report's own words if it was the one edited. Refused (`not-found`) for a language the report has no translation in. |
-| `setBaseline(key, baseline, selected?)` | Sets the run at `key` of the selected text below or above the line (`'subscript'`, `'superscript'`), or back on it (`null`), in one step, "Set below the line": the characters `selected` in its field -- their start and end in UTF-16 code units, and the text the field showed -- snapped to whole graphemes by `Intl.Segmenter` and split from the run, or the whole run where none, or all of them, are selected, or the run is bound -- the field's text read as the run's with a line broken by CR LF or by CR alone as LF, as a textarea gives it back, and its offsets counted back into the run's; then that run joined to the literal runs beside it on its baseline, and no other. Its outcome's `then` is the pressed button of the run that holds the text now, which a split or a join moved. Refused (`invalid-value`) for a selection of other text than the report holds -- a refused value left typed in the field, with nothing selected in it too -- and a baseline the format lacks, as none of the options, (`not-found`) for a key that names no run with a baseline to set, a page counter's among them, (`unavailable`) for a press that would change nothing, and by the validator past `MAX_INLINES`, the report unchanged ([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)). |
+| `setBaseline(key, baseline, selected?)` | Sets what stands at `key` of the selected text below or above the line (`'subscript'`, `'superscript'`), in one step, "Set below the line". At `/content`, its sentence (0118): the characters `selected` in its field -- their start and end in UTF-16 code units, a value one of them, and the text the field showed -- widened to whole graphemes by `Intl.Segmenter`, or all of it where none are, and back on the line where every one stands so already; a line broken by CR LF or by CR alone reads as LF there. At `/content/1`, a value, or in another language a run: whole, `null` setting it back, and joined to the literal runs beside it on its baseline. Its outcome's `then` is the pressed button of the group that holds it now, which a join may have moved. Refused (`invalid-value`) for a selection of other text than the report holds -- a refused value left typed in the field, with nothing selected in it too -- and a baseline the format lacks, as none of the options, (`not-found`) for a key that names nothing with a baseline to set, (`unavailable`) for a press that would change nothing, a text with nothing to set and part of a run in another language, and by the validator past `MAX_INLINES`, the report unchanged ([0061](../../docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md)). |
 | `stopTranslation` | Stops the model's run waiting under the language edited: it ends as stopped, its model told. Refused (`unavailable`) with none waiting there, and under another language in the sentence the state says there. |
 | `acceptTranslation(key, accepted)`, `acceptAllTranslations` | Accepts a row of the review held under the language edited by its key, or takes it back, or accepts every row; a toggle sent where it is already changes nothing and tells no listener. Refused (`not-found`) for a key that names no row, and (`unavailable`) with no review held there. |
 | `applyTranslation` | Applies the rows accepted as one undo step, report-core's `batch` against the proposal's `expectedHash`, "Translate words into French (Switzerland): 3". Refused (`unavailable`) with nothing accepted, and (`refused`), nothing changed, once the report moved since the model answered, the review kept with Review again beside it. |
@@ -1159,10 +1169,33 @@ so the choices are made here.
   or that group's first field (0044). An action with `text` shows it and
   is named by its `label` (`aria-label`); one with `pressed` says so,
   `aria-pressed`. A `setBaseline` button sends its action with
-  `selected` added: the `selectionStart`, `selectionEnd` and `value` of
-  its group's `input` or `textarea`, read from the element as it is
-  pressed, the one thing a builder reads from the DOM to send; a group
-  whose field is a `select` has no selection, and adds none (0061).
+  `selected` added: what is selected in its group's sentence, or the
+  `selectionStart`, `selectionEnd` and `value` of its group's `input` or
+  `textarea`, and the text it is of; a group whose field is a `select` has
+  no selection, and adds none (0061).
+  A **`sentence`** (0118) is drawn in an element with
+  `data-report-part="sentence"`: a `div` with `role="textbox"`,
+  `data-report-part="sentence-text"`, `contenteditable="true"`,
+  `tabindex="0"`, `aria-multiline="true"`, `aria-required` and its label as
+  `aria-label` -- the label drawn is a `span` hidden from the tree -- holding
+  `sentencePieces` of the field's text: words as text, a value a `span` with
+  `contenteditable="false"`, `data-report-part="sentence-value"` and its
+  letter as `data-letter`, showing its label, and what is off the line in a
+  `sub` or a `sup`; a `br` follows a last line with nothing on it. Under it,
+  where `insert` is not null, a button named by its `label` and showing its
+  `text`, `data-report-part="sentence-insert"`, `aria-haspopup="menu"`,
+  opens a `menu` of that name, `data-report-part="sentence-menu"`, with a
+  `menuitem` a value, `data-report-part="sentence-item"`; its keys are the
+  insert menu's, and Escape goes back into the words. What a person does is
+  `sentence-draft.ts`'s: `typedInto` after an input, `putInto` for a value, a
+  line break or a paste, `takenBack` and `madeAgain` for Ctrl+Z and Ctrl+Y,
+  `pastValue` for an arrow, Backspace or Delete beside a value,
+  `copiedSentence` and `pastedSentence` for the clipboard, `heldIn` once the
+  state is another. Its pieces are drawn in the browser alone, so a page
+  drawn on a server has the box and nothing in it. It is drawn again only
+  where the element holds something
+  else, and never while an input method composes. It commits when focus
+  leaves it and its menu.
   Add QR-bill takes its own button away with the report's properties, and
   the keyboard goes to the first field, the bill's IBAN, as it does when a
   Remove takes its row. While nothing is selected and
@@ -1219,8 +1252,8 @@ so the choices are made here.
   `data-report-part="edge-width"` saying `drawn`.
 - **The words open on the page**, while `canvas.writing` is not null: a
   `group` named by its `label`, with `data-report-part="writing"`, over the
-  box, holding for each part a textarea or a text input named by the part's
-  `label`, or a `span` with `data-report-part="writing-text"`. Enter in a
+  box, holding for each part its field's control, a sentence among them,
+  named by the part's `label`, or a `span` with `data-report-part="writing-text"`. Enter in a
   single line, and Ctrl+Enter (Cmd on a Mac) in any, writes the field and
   closes them, unless it is refused, which is said there as in the
   properties; Escape gives back what the report holds and closes them; and
@@ -1478,7 +1511,8 @@ with the store `scenarioStore` gives the scenario (`store`), which keeps
 each image or refuses each, and records what it kept for a `kept`
 expectation. A query may say `pressed`, which finds a button only in that
 state. A `selectText` step selects characters of a field with its own
-`setSelectionRange`: a DOM write, which each runner's header names, since
+`setSelectionRange`, or of a sentence with the document's selection, a value
+one of them: a DOM write, which each runner's header names, since
 neither jsdom runner's keyboard extends a selection with Shift and an
 arrow -- user-event's leaves Shift unimplemented, and the Angular runner
 fires keys alone -- so no test presses Shift with the arrows (0061). An

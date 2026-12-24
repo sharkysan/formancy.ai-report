@@ -13,6 +13,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input } from '@angular/core'
 import type { CanvasEdge, CanvasWriting, PropertyField } from '@formancy/report-builder-core'
 import { ReportEditorRoot } from './root'
+import { ReportSentence } from './sentence'
 
 @Component({
   selector: 'div[reportEdge]',
@@ -72,6 +73,8 @@ interface ShownPart {
   readonly field: PropertyField | null
   /** The field's name, or what is printed between two. */
   readonly text: string
+  /** The name of a sentence's menu of values here (0118). */
+  readonly insert: string | undefined
 }
 
 /**
@@ -83,6 +86,7 @@ interface ShownPart {
 @Component({
   selector: 'div[reportWriting]',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReportSentence],
   host: {
     role: 'group',
     'data-report-part': 'writing',
@@ -97,7 +101,16 @@ interface ShownPart {
   template: `
     @for (part of parts(); track part.id) {
       @if (part.field; as field) {
-        @if (field.kind === 'multiline') {
+        @if (field.kind === 'sentence') {
+          <div
+            [reportSentence]="field"
+            [controlId]="part.id"
+            [label]="part.text"
+            [insert]="part.insert"
+            [describedBy]="field.error === undefined ? null : part.id + '-error'"
+            (written)="refused = !commit(field, $event)"
+          ></div>
+        } @else if (field.kind === 'multiline') {
           <textarea
             [id]="part.id"
             [value]="field.value"
@@ -137,9 +150,13 @@ export class ReportWriting {
   protected readonly parts = computed(() =>
     this.writing().parts.map((part, index): ShownPart => {
       const id = `${this.root.id}-word-${String(index)}`
-      return 'field' in part ? { id, field: part.field, text: part.label } : { id, field: null, text: part.text }
+      return 'field' in part ? { id, field: part.field, text: part.label, insert: part.insert } : { id, field: null, text: part.text, insert: undefined }
     }),
   )
+
+  /** Whether what a sentence last wrote was refused; and while Enter takes the keyboard off one to write it, which closes nothing by itself. */
+  protected refused = false
+  private writingOut = false
 
   /** `value` written into the field, unless it holds it: an Enter's commit has landed by the time the change event follows. Says whether it was taken. */
   protected commit(field: PropertyField, value: string): boolean {
@@ -150,6 +167,7 @@ export class ReportWriting {
 
   protected keydown(event: KeyboardEvent): void {
     const control = event.target
+    if (control instanceof HTMLElement && control.dataset['reportPart'] === 'sentence-text') return this.sentenceKey(event, control)
     if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)) return
     const field = this.parts().find((part) => part.id === control.id)?.field
     if (event.key === 'Escape') {
@@ -163,7 +181,23 @@ export class ReportWriting {
     }
   }
 
+  /** Escape or Ctrl+Enter in a sentence, which has given back what the report holds on the first, and is written by leaving it. */
+  private sentenceKey(event: KeyboardEvent, box: HTMLElement): void {
+    const write = event.key === 'Enter' && (event.ctrlKey || event.metaKey)
+    if (event.key !== 'Escape' && !write) return
+    event.preventDefault()
+    if (write) {
+      this.refused = false
+      this.writingOut = true
+      box.blur()
+      this.writingOut = false
+      if (this.refused) return box.focus()
+    }
+    this.root.dispatch({ type: 'stopWriting' }, { to: 'written' })
+  }
+
   protected left(event: FocusEvent): void {
+    if (this.writingOut) return
     const to = event.relatedTarget
     // To nothing -- the bare page pressed -- it is left too; another window taking the keyboard leaves it where it is.
     if (to instanceof Node ? this.host.nativeElement.contains(to) : event.target === document.activeElement) return

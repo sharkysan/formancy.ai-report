@@ -69,9 +69,11 @@ import type { DiagnosticEntry, EditorState, HideablePanel, OutlineNode, Selectio
 import type { ChangeState } from './model-change.js'
 import type { TranslationRelay, TranslationState } from './model-translation.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
-import type { PropertyField, PropertyGroup } from './model-properties.js'
+import type { PropertyField, PropertyGroup, SentenceParts } from './model-properties.js'
 import { HIDEABLE_PANELS } from './model.js'
 import { PROPERTY_ROLES } from './model-properties.js'
+import { madeAgain, putInto, selectedIn, sentenceDraft, sentencePieces, takenBack } from './sentence-draft.js'
+import type { SentenceDraft } from './sentence-draft.js'
 import { scenarioStore } from './scenario-images.js'
 import type { ScenarioStore } from './scenario-images.js'
 import { scenarioModel } from './scenario-translation.js'
@@ -393,6 +395,12 @@ function statusText(t: EditorText, state: EditorState, name: string): string | u
   return name === '' ? state.status.text : undefined
 }
 
+/** A sentence's text as a person reads it, each value its label in brackets (0118). */
+const readOut = (text: string, parts: SentenceParts): string =>
+  sentencePieces(text, parts)
+    .map((piece) => ('text' in piece ? piece.text : `[${piece.label}]`))
+    .join('')
+
 class Driver {
   readonly session: ReportSession
   readonly editor: ReportEditor
@@ -408,6 +416,8 @@ class Driver {
   private onGroup: { readonly key: string; readonly button: number } | null = null
   /** The characters a `selectText` step selected in a field, by its name, and what the field showed: a browser keeps them until the field's value changes. */
   private selections = new Map<string, { readonly start: number; readonly end: number; readonly value: string | boolean }>()
+  /** The sentence the keyboard is in, what was typed into it and not yet left, and whether its menu of values is open: a builder's own, no state's (0118). */
+  private writing: { readonly key: string; readonly label: string; readonly draft: SentenceDraft; readonly menu: boolean } | null = null
   constructor(scenario: BuilderScenario, madeIn: EditorLocale = scenario.locale) {
     this.session = sessionOver(scenario.report())
     this.host = scenario.host
@@ -519,6 +529,67 @@ class Driver {
     return query.role === 'combobox' && query.name === this.t('language.label')
   }
 
+  /** The sentence of the properties whose own name, or whose menu's, is `name`. */
+  private sentence(name: string): (PropertyField & { readonly sentence: SentenceParts }) | undefined {
+    const found = this.state.properties.fields.find((field) => field.sentence !== undefined && (field.label === name || field.sentence.insert?.label === name))
+    return found?.sentence === undefined || !shown(this.state, 'properties') ? undefined : { ...found, sentence: found.sentence }
+  }
+
+  /** What stands typed in `field`, or what the report holds. */
+  private draftOf(field: PropertyField): SentenceDraft {
+    return this.writing?.key === field.key ? this.writing.draft : sentenceDraft(String(field.value))
+  }
+
+  /** The values the open menu holds, by name. */
+  private valuesOffered(): ReadonlyMap<string, string> {
+    const insert = this.writing?.menu === true ? this.sentence(this.writing.label)?.sentence.insert : undefined
+    return new Map((insert?.offered ?? []).map(({ label, letter }) => [label, letter]))
+  }
+
+  /** The keyboard in the sentence, `draft` typed in it, its menu closed. */
+  private intoSentence(field: PropertyField, draft: SentenceDraft): void {
+    this.writing = { key: field.key, label: field.label, draft, menu: false }
+    this.focused = { role: 'textbox', name: field.label }
+  }
+
+  /** Writes what was typed in the sentence the keyboard leaves, but for its own menu, for the element `name`. */
+  private leaveSentence(name: string): void {
+    const { writing } = this
+    if (writing === null || name === writing.label || this.sentence(name)?.key === writing.key || this.valuesOffered().has(name)) return
+    this.writing = null
+    const held = this.state.properties.fields.find((field) => field.key === writing.key)?.value
+    if (writing.draft.text !== held) this.editor.dispatch({ type: 'setProperty', key: writing.key, value: writing.draft.text })
+  }
+
+  /** A sentence's menu opened or closed by its button, or a value of it put in: whether `query` was either. */
+  private activateValues(query: ScenarioQuery): boolean {
+    const field = query.role === 'button' ? this.sentence(query.name) : undefined
+    if (field !== undefined) {
+      const menu = !(this.writing?.key === field.key && this.writing.menu)
+      this.writing = { key: field.key, label: field.label, draft: this.draftOf(field), menu }
+      this.focused = menu ? { role: 'menuitem', name: field.sentence.insert?.offered[0]?.label ?? '' } : { role: 'button', name: query.name }
+      return true
+    }
+    const letter = query.role === 'menuitem' ? this.valuesOffered().get(query.name) : undefined
+    const into = this.writing === null ? undefined : this.sentence(this.writing.label)
+    if (letter === undefined || into === undefined) return false
+    this.intoSentence(into, putInto(this.draftOf(into), letter))
+    return true
+  }
+
+  /** A key in a sentence, or in its menu, that a builder keeps to itself: whether it did. */
+  private pressInSentence(key: string, control: boolean): boolean {
+    const { writing } = this
+    const field = writing === null ? undefined : this.sentence(writing.label)
+    if (writing === null || field === undefined) return false
+    if (writing.menu && key === 'Escape') this.intoSentence(field, writing.draft)
+    else if (this.focused?.role !== 'textbox' || this.focused.name !== writing.label) return false
+    else if (control && key === 'z') this.intoSentence(field, takenBack(writing.draft))
+    else if (control && key === 'y') this.intoSentence(field, madeAgain(writing.draft))
+    else return false
+    return true
+  }
+
   /** The region in the middle pane: the design view, or the host's view while the state says it stands there. */
   private middle(): string {
     return this.state.view === 'host' ? (this.state.hostView?.name ?? '') : this.t('canvas.label')
@@ -590,6 +661,7 @@ class Driver {
   }
 
   private activate(query: ScenarioQuery): EditorOutcome | undefined {
+    if (this.activateValues(query)) return undefined
     if (query.role === 'treeitem') return void this.selectRow(query.name)
     if (query.role === 'img') return void this.clickPicture(query.name)
     if (query.role !== 'button' && query.role !== 'menuitem') throw new Error(`nothing to activate in a ${query.role}`)
@@ -779,7 +851,7 @@ class Driver {
           relayOf(state)?.heading === query.name
         )
       case 'menuitem':
-        return menuItems(this.t, state).has(query.name)
+        return menuItems(this.t, state).has(query.name) || this.valuesOffered().has(query.name)
       case 'link':
         return relayOf(state)?.chat?.label === query.name
       case 'textbox':
@@ -798,7 +870,8 @@ class Driver {
           (buttons(this.t, state).has(query.name) && (query.pressed === undefined || pressedOf(state, query.name) === query.pressed)) ||
           partButtons(state).some((button) => button.name === query.name && (query.pressed === undefined || button.pressed === query.pressed)) ||
           (query.pressed === undefined && fixesOf(state).some((entry) => entry.fix?.label === query.name)) ||
-          this.hostControl(query.name)
+          this.hostControl(query.name) ||
+          this.sentence(query.name)?.sentence.insert?.label === query.name
         )
       case 'status':
         return statusText(this.t, state, query.name) !== undefined
@@ -829,6 +902,7 @@ class Driver {
   }
 
   private async act(step: Extract<ScenarioStep, { readonly do: string }>): Promise<void> {
+    if ('name' in step) this.leaveSentence(step.name)
     switch (step.do) {
       case 'click':
         return void this.activate(step)
@@ -846,6 +920,7 @@ class Driver {
         return
       case 'press': {
         const modifiers = new Set(step.modifiers ?? [])
+        if (this.pressInSentence(step.key, modifiers.has('Control'))) return
         // The host's view keeps its keys: the builder passes none of them on.
         if (this.focused !== null && this.focused.role === 'button' && this.hostControl(this.focused.name)) return
         // A word is written as its field is left, and Ctrl+Enter leaves it for the selection's row (0108).
@@ -882,6 +957,7 @@ class Driver {
       case 'selectText': {
         const field = this.field(step)
         this.selections.set(field.label, { start: step.start, end: step.end, value: field.value })
+        if (field.sentence !== undefined) return this.intoSentence(field, selectedIn(this.draftOf(field), step))
         this.focused = { role: step.role, name: step.name }
         return
       }
@@ -928,7 +1004,8 @@ class Driver {
         if (this.switcher(expectation)) return void expect(this.state.languages.edited).toBe(expectation.value)
         const box = relayBox(this.state, expectation) ?? describeBox(this.state, expectation)
         if (box !== undefined) return void expect(box.value).toBe(expectation.value)
-        return void expect(this.field(expectation).value).toBe(expectation.value)
+        const field = this.field(expectation)
+        return void expect(field.sentence === undefined ? field.value : readOut(this.draftOf(field).text, field.sentence)).toBe(expectation.value)
       }
       case 'text':
         return void expect(this.textOf(expectation)).toContain(expectation.text)

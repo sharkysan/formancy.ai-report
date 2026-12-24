@@ -67,7 +67,7 @@ export const ASK = '[data-report-part="change-ask"], [data-report-part="translat
  * The properties' first field: of their form, never a box of a model's
  * turn a person carries, which stands in the pane above it (0087).
  */
-export const FIRST_FIELD = '[data-report-part="properties"] :is(input, select, textarea)'
+export const FIRST_FIELD = '[data-report-part="properties"] :is(input, select, textarea, [role="textbox"])'
 
 /** The button a drag of `subject` starts from, where one does: Insert, whose menu closed as the kind was chosen (0109), or a field of the data. */
 export function sourceOf(subject: DragSubject): string {

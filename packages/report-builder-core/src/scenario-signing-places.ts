@@ -231,14 +231,18 @@ export function signingPlaceScenarios(locale: EditorLocale): readonly BuilderSce
       { expect: 'invalid', ...height },
       holds('its height is as it was', 'customer-signature', (place) => place.height === SIGNATURE.height),
     ]),
-    // A caption is edited run by run, as a text is: its words typed, its
-    // field bound to another of the header's, and the row and the box
-    // named by what it prints now.
+    // A caption is one sentence, as a text is (0118): its field bound to
+    // another of the header's, its words typed anew and the value put in
+    // again, and the box named by what it prints now.
     scenario('write a caption’s words and bind its field to another of the header’s fields', signedReport, [
       { do: 'click', ...tree(signature) },
-      { expect: 'value', ...textbox(part(1, 'text')), value: 'Signed for ' },
-      { do: 'fill', ...textbox(part(1, 'text')), text: 'Inspected by ' },
+      { expect: 'value', ...textbox(t('field.caption')), value: 'Signed for [Customer]' },
       { do: 'choose', role: PROPERTY_ROLES.binding, name: part(2, 'field'), option: 'Inspector' },
+      { expect: 'value', ...textbox(t('field.caption')), value: 'Signed for [Inspector]' },
+      { do: 'fill', ...textbox(t('field.caption')), text: 'Inspected by ' },
+      { do: 'click', ...button(t('field.insertValue', { name: t('field.caption') })) },
+      { do: 'click', role: 'menuitem', name: 'Inspector' },
+      { do: 'focus', ...undo },
       holds('the signature is captioned with the inspector', 'customer-signature', (place) => {
         const [words, field] = place.caption
         return words?.kind === 'text' && words.text === 'Inspected by ' && field?.kind === 'field' && field.field.field === 'inspector'

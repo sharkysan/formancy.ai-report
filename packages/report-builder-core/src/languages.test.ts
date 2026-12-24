@@ -299,7 +299,7 @@ describe('the language edited', () => {
   test('says a word missing on no field’s error, in either language', () => {
     const { editor } = editorOver(inFrench())
     ok(editor.dispatch({ type: 'select', id: 'intro' }))
-    expect(field(editor.state(), '/content/0/text')).not.toHaveProperty('error')
+    expect(field(editor.state(), '/content')).not.toHaveProperty('error')
     ok(editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))
     expect(field(editor.state(), '/content/0/text')).not.toHaveProperty('error')
   })
