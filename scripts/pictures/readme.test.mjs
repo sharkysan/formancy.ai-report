@@ -208,6 +208,46 @@ function fixture() {
   }
 }
 
+const CHAPTER = 'docs/handbook/de/chapter.md'
+
+/** `state` with one scene more, drawn on a chapter's page. */
+function withPage(state) {
+  const scene = {
+    id: 'handbook-gap',
+    app: 'studio',
+    placement: 'page',
+    page: CHAPTER,
+    title: 'A warning',
+    caption: 'Under Problems.',
+    alt: 'A warning.',
+    quotes: {},
+  }
+  const picture = Buffer.from('the picture of handbook-gap')
+  const list = [...state.scenes, scene]
+  const record = {
+    ...state.record,
+    [scene.id]: entry(scene.id, {
+      captured: '2026-12-24',
+      settings: { ...SETTINGS, width: 2100 },
+      clip: { x: 0, y: 0, width: 327, height: 92 },
+      picture,
+      look: structuredClone(LOOK),
+      data: 'the starters',
+      stylesheet: 'sha256 0',
+      text: { Problems: '- list "Problems"' },
+    }),
+  }
+  state.files.set(pictureOf(scene.id), picture)
+  return {
+    ...state,
+    scenes: list,
+    record,
+    recordText: serialize(record, list),
+    pages: { [CHAPTER]: rewrite(`# A chapter\n\nText.\n\n${START('handbook-gap')}\n${END}\n`, list, record, CHAPTER) },
+    listing: [...state.listing, 'handbook-gap.webp'],
+  }
+}
+
 const ALL = { regionProblems, integrityProblems, orphanProblems, quoteProblems, lookProblems, linkProblems, shapeProblems, guardProblems }
 
 describe('each check, on a small repository', () => {
@@ -318,6 +358,41 @@ describe('each check, on a small repository', () => {
     const state = fixture()
     state.readme = state.readme.replace(START('studio'), '')
     expect(regionProblems(state)).toEqual([expect.stringContaining('does not hold the pictures region "studio"')])
+  })
+
+  // A chapter's picture stands on its own page, its source aimed from
+  // there, and with no line under it: one written into README.md, or aimed
+  // from the repository's root, would show the chapter a broken picture.
+  test('regions: a scene on a page of its own, drawn there and nowhere else', () => {
+    const state = withPage(fixture())
+    for (const [name, check] of Object.entries(ALL)) expect(check(state), name).toEqual([])
+    expect(state.pages[CHAPTER]).toContain('<img src="../../images/readme/handbook-gap.webp" width="327" alt="A warning.">\n\n*Under Problems.*\n\n<!-- end')
+    expect(state.readme).not.toContain('handbook-gap')
+    expect(state.pages[CHAPTER]).not.toContain(LINE)
+  })
+
+  // The same failures as the README's, on the page: its markers lost, its
+  // caption edited without a write, the page renamed, and a scene that
+  // names a page without being placed on one, or a page outside docs/.
+  test("regions: a chapter's page broken in each way the README can be", () => {
+    const lost = withPage(fixture())
+    lost.pages[CHAPTER] = '# A chapter\n'
+    expect(regionProblems(lost)).toEqual([expect.stringContaining(`${CHAPTER} does not hold the pictures region "handbook-gap"`)])
+    const edited = withPage(fixture())
+    edited.scenes.at(-1).caption = 'Elsewhere.'
+    expect(regionProblems(edited)).toEqual([expect.stringContaining(`${CHAPTER}'s pictures region "handbook-gap" is not what`)])
+    const renamed = withPage(fixture())
+    renamed.pages = {}
+    expect(regionProblems(renamed)).toEqual([`${CHAPTER} does not exist, and a scene names it as its page`])
+    const placed = withPage(fixture())
+    placed.scenes.at(-1).placement = 'inline'
+    expect(shapeProblems(placed)).toEqual(['handbook-gap: a scene names a page when its placement is "page", and only then'])
+    const outside = withPage(fixture())
+    outside.scenes.at(-1).page = '../elsewhere.md'
+    expect(shapeProblems(outside)).toEqual(['handbook-gap: its page "../elsewhere.md" is no document under docs/'])
+    const linking = withPage(fixture())
+    linking.scenes.at(-1).caption = `See [0010](${LINK}).`
+    expect(shapeProblems(linking)).toEqual(["handbook-gap's caption links a file, which its page's own text does"])
   })
 
   // A second copy of a region, or one no scene is drawn in, is a region nothing renders.
@@ -441,7 +516,7 @@ describe('each check, on a small repository', () => {
     state.scenes[4].title = ''
     expect(shapeProblems(state)).toEqual([
       'the scene id "Studio React" is not [a-z0-9-]+',
-      'studio-refusal: placement "banner" is none of hero, inline, more',
+      'studio-refusal: placement "banner" is none of hero, inline, more, page',
       "studio-narrow's alt has Markdown in it, which an alt shows as written",
       'studio-narrow: width "390" is not a whole number of CSS pixels',
       'the scene id studio-narrow is used twice',

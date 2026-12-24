@@ -37,7 +37,9 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { editorText } from '@formancy/report-builder-core'
 import { pictures, untilSnapshot } from '../../../scripts/pictures/session.mjs'
+import { DE_CH } from '../src/text/de-ch.ts'
 import { changeAnswer, changePartOf, TITLE, WORDS } from './gate-carry.mjs'
 import { DESCRIPTION, STEPS } from './gate-change.mjs'
 import { BROKEN } from './gate-fix.mjs'
@@ -53,6 +55,9 @@ const WITHIN = 30_000
 /** The summary line of the quotation, and what the edit in React makes of it. */
 const PAYMENT = 'Zahlbar innert 30 Tagen netto.'
 const EDITED = 'Zahlbar innert 10 Tagen netto.'
+/** The builder's words in German, for the handbook's scenes, and the flat handover's text that prints the address and the floor. */
+const german = editorText('de-CH')
+const HANDOVER_FLAT = '[Adresse], [Stockwerk]'
 /** The condition Book value is given: a column's condition has no row to read. */
 const CONDITION = 'row.value > 1000'
 
@@ -340,6 +345,40 @@ const acts = {
       paper.scrollTop = paper.scrollHeight
     })
     return { parts: { Builder, Preview } }
+  },
+
+  // The handbook's first chapter, in German as its reader has the Studio: the bar's language chosen, and every name after it read
+  // from the builder's German words.
+  'handbook-gap': async (page) => {
+    await final(page, false)
+    await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption({ label: 'Deutsch' })
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('flat-handover')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    // The text under the title, which prints the address and the floor: its answer taken back, so that it prints a gap where no floor is named.
+    await select(builder, HANDOVER_FLAT)
+    const question = builder.getByRole('combobox', { name: german('field.whenMissing'), exact: true })
+    await question.selectOption({ label: german('option.missingUndecided') })
+    const problems = builder.getByRole('list', { name: german('pane.problems'), exact: true })
+    await problems.getByRole('listitem').waitFor()
+    return { parts: { Problems: problems } }
+  },
+
+  'handbook-answer': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    // The answer the starter gives, back with one undo: another text, which prints the address alone.
+    await builder.getByRole('button', { name: german('action.undo'), exact: true }).click()
+    await builder
+      .getByRole('combobox', { name: german('field.otherText'), exact: false })
+      .first()
+      .waitFor()
+    // Problems hidden, so that the question and its answer stand in the pane together, scrolled to its end; the pane is found by the
+    // builders' hook for it, since the element that scrolls has no role.
+    await builder.getByRole('button', { name: german('action.hidePane', { pane: german('pane.problems') }), exact: true }).click()
+    const pane = builder.locator(".wb-body[data-pane='properties']")
+    await pane.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    return { parts: { Properties: pane } }
   },
 
   'studio-narrow': async (page) => {

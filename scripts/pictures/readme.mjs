@@ -5,7 +5,10 @@
 // Two jobs, both pure over what `repository()` reads, so readme.test.mjs runs
 // them in `pnpm test:repo` without a browser:
 //
-// - **Render.** README.md carries one generated region per placement: `hero`
+// - **Render.** A `page` scene is drawn in the document its `page` names, a
+//   chapter of the handbook (0117), in a region named by its id, so that the
+//   chapter's own text stands between its pictures; what follows is said of
+//   the rest. README.md carries one generated region per placement: `hero`
 //   for the hero scene, the picture the README opens with, and one per app
 //   for the rest, in scenes.json's order. A `hero` or `inline` scene is its
 //   picture at its recorded CSS width and its italic caption; each run of
@@ -22,14 +25,14 @@
 //   shape, and a guard on the guard.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { marker } from '../generated-block.mjs'
 import { describeLook, digest, IMAGES, misquotes, pictureOf, readRecord, readScenes, REPO, serialize, undecodable } from './record.mjs'
 
 export const README = join(REPO, 'README.md')
 
-const PLACEMENTS = ['hero', 'inline', 'more']
+const PLACEMENTS = ['hero', 'inline', 'more', 'page']
 // The one grammar of a generated region (scripts/generated-block.mjs), which
 // names a single source: scenes.json, where each caption and alt comes from.
 // captured.json is what the pictures were held to, and readme.test.mjs
@@ -46,8 +49,20 @@ export const LINE =
 /** The sentence the hero's region ends with: where the rest are, and how they are held. */
 export const HERO_LINE = 'Taken by a script from the built Studio and held to the text it shows, as every picture under [The Studio](#the-studio) is.'
 
-/** The region a scene is drawn in: the hero's own, or its app's. */
-const regionOf = (scene) => (scene.placement === 'hero' ? 'hero' : scene.app)
+/** The region a scene is drawn in: the hero's own, its own on the page it names, or its app's. */
+const regionOf = (scene) => (scene.placement === 'hero' ? 'hero' : scene.placement === 'page' ? scene.id : scene.app)
+
+/** The document the region `name` is in, from the repository's root. */
+const pageOf = (scenes, name) => scenes.find((scene) => scene.placement === 'page' && scene.id === name)?.page ?? 'README.md'
+
+/** Every document that shows a picture: README.md, then each page a scene names. */
+export const pagesOf = (scenes) => [...new Set(['README.md', ...scenes.filter(({ placement }) => placement === 'page').map(({ page }) => page)])]
+
+/** `target`, a file from the repository's root, as `page` links it. */
+const from = (page, target) => {
+  const relative = posix.relative(posix.dirname(page), target)
+  return relative.startsWith('../') ? relative : `./${relative}`
+}
 
 /** The regions README.md must carry, in scenes.json's order: derived, so an app given scenes is given a region. */
 export const regionNames = (scenes) => [...new Set(scenes.map(regionOf))]
@@ -59,7 +74,10 @@ function picture(scene, record) {
   const entry = record[scene.id]
   if (entry === undefined)
     throw new Error(`${scene.id} has no record in docs/images/readme/captured.json: \`node scripts/pictures.mjs --scene ${scene.id}\` takes it`)
-  return [`<img src="./${pictureOf(scene.id)}" width="${String(entry.css.width)}" alt="${attribute(scene.alt)}">`, '', `*${scene.caption}*`].join('\n')
+  const page = scene.placement === 'page' ? scene.page : 'README.md'
+  return [`<img src="${from(page, pictureOf(scene.id))}" width="${String(entry.css.width)}" alt="${attribute(scene.alt)}">`, '', `*${scene.caption}*`].join(
+    '\n',
+  )
 }
 
 /** Every generated region's text, by name, from scenes.json and the record. */
@@ -94,38 +112,39 @@ export function render(scenes, record) {
       blocks.push(picture(scene, record))
     }
     close()
-    blocks.push(name === 'hero' ? HERO_LINE : LINE)
+    // A chapter says at its end how its pictures are held; a line under each would stand between a step and the next.
+    if (pageOf(scenes, name) === 'README.md') blocks.push(name === 'hero' ? HERO_LINE : LINE)
     rendered[name] = blocks.join('\n\n')
   }
   return rendered
 }
 
-/** The generated regions of `markdown`, by name; throws when one is repeated or unclosed. */
-export function generatedRegions(markdown) {
+/** The generated regions of `markdown`, the text of `page`, by name; throws when one is repeated or unclosed. */
+export function generatedRegions(markdown, page = 'README.md') {
   const text = markdown.replaceAll('\r\n', '\n')
   const found = {}
   for (const match of text.matchAll(ANY_START)) {
     const [opening, name] = match
-    if (Object.hasOwn(found, name)) throw new Error(`README.md holds the pictures region "${name}" twice`)
+    if (Object.hasOwn(found, name)) throw new Error(`${page} holds the pictures region "${name}" twice`)
     const from = match.index + opening.length
     const end = text.indexOf(END, from)
     const next = text.slice(from).search(ANY_START)
-    if (end === -1 || (next !== -1 && from + next < end)) throw new Error(`README.md: the pictures region "${name}" is never closed by ${END}`)
+    if (end === -1 || (next !== -1 && from + next < end)) throw new Error(`${page}: the pictures region "${name}" is never closed by ${END}`)
     found[name] = text.slice(from, end).trim()
   }
   return found
 }
 
-/** `markdown` with every generated region replaced by what `render` gives; throws when a region is missing or one is not this render's. */
-export function rewrite(markdown, scenes, record) {
+/** `markdown`, the text of `page`, with every generated region replaced by what `render` gives; throws when a region is missing or one is not this render's. */
+export function rewrite(markdown, scenes, record, page = 'README.md') {
   let text = markdown.replaceAll('\r\n', '\n')
-  const present = Object.keys(generatedRegions(text))
-  const names = regionNames(scenes)
+  const present = Object.keys(generatedRegions(text, page))
+  const names = regionNames(scenes).filter((name) => pageOf(scenes, name) === page)
   const missing = names.filter((name) => !present.includes(name))
   const stray = present.filter((name) => !names.includes(name))
   if (missing.length > 0 || stray.length > 0) {
     throw new Error(
-      `README.md must hold the pictures regions ${names.join(', ')}, each opened by ${START('<name>')}${missing.length > 0 ? `; ${missing.join(', ')} missing` : ''}${stray.length > 0 ? `; ${stray.join(', ')} no scene's` : ''}`,
+      `${page} must hold the pictures regions ${names.join(', ')}, each opened by ${START('<name>')}${missing.length > 0 ? `; ${missing.join(', ')} missing` : ''}${stray.length > 0 ? `; ${stray.join(', ')} no scene's` : ''}`,
     )
   }
   const rendered = render(scenes, record)
@@ -147,6 +166,12 @@ export function repository() {
     record: recordText === undefined ? {} : JSON.parse(recordText),
     recordText,
     readme: readFileSync(README, 'utf8'),
+    // Each other page that shows a picture, by its path; none for one that does not exist.
+    pages: Object.fromEntries(
+      pagesOf(scenes)
+        .slice(1)
+        .map((page) => [page, existsSync(join(REPO, page)) ? readFileSync(join(REPO, page), 'utf8') : undefined]),
+    ),
     listing: existsSync(IMAGES) ? readdirSync(IMAGES) : [],
     file: (path) => (existsSync(join(REPO, path)) ? readFileSync(join(REPO, path)) : undefined),
     exists: (path) => existsSync(join(REPO, path)),
@@ -154,27 +179,35 @@ export function repository() {
   }
 }
 
-/** The regions equal the render; each region appears once and no other pictures region exists. */
-export function regionProblems({ scenes, record, readme }) {
-  let present
-  try {
-    present = generatedRegions(readme)
-  } catch (error) {
-    return [error.message]
-  }
-  const names = regionNames(scenes)
-  const problems = []
-  for (const name of Object.keys(present)) if (!names.includes(name)) problems.push(`README.md holds a pictures region "${name}" no scene is drawn in`)
-  for (const name of names) if (!Object.hasOwn(present, name)) problems.push(`README.md does not hold the pictures region "${name}", opened by ${START(name)}`)
+/** On README.md and on every page a scene names, the regions equal the render; each region appears once and no other pictures region exists. */
+export function regionProblems({ scenes, record, readme, pages = {} }) {
   let rendered
+  let unrendered = []
   try {
     rendered = render(scenes, record)
   } catch (error) {
-    return [...problems, error.message]
+    unrendered = [error.message]
   }
+  return [...pagesOf(scenes).flatMap((page) => pageProblems(page, page === 'README.md' ? readme : pages[page], scenes, rendered)), ...unrendered]
+}
+
+/** What is wrong with the regions of `page`, whose text is `markdown`; undefined for a page that does not exist. */
+function pageProblems(page, markdown, scenes, rendered) {
+  if (markdown === undefined) return [`${page} does not exist, and a scene names it as its page`]
+  let present
+  try {
+    present = generatedRegions(markdown, page)
+  } catch (error) {
+    return [error.message]
+  }
+  const names = regionNames(scenes).filter((name) => pageOf(scenes, name) === page)
+  const problems = []
+  for (const name of Object.keys(present)) if (!names.includes(name)) problems.push(`${page} holds a pictures region "${name}" no scene is drawn in`)
+  for (const name of names) if (!Object.hasOwn(present, name)) problems.push(`${page} does not hold the pictures region "${name}", opened by ${START(name)}`)
+  if (rendered === undefined) return problems
   for (const name of names) {
     if (Object.hasOwn(present, name) && present[name] !== rendered[name])
-      problems.push(`README.md's pictures region "${name}" is not what scenes.json and captured.json render: run \`node scripts/pictures/readme.mjs --write\``)
+      problems.push(`${page}'s pictures region "${name}" is not what scenes.json and captured.json render: run \`node scripts/pictures/readme.mjs --write\``)
   }
   return problems
 }
@@ -269,8 +302,10 @@ export function linkProblems({ scenes, record, exists }) {
     // guardProblems says the regions could not be rendered.
   }
   for (const [name, text] of Object.entries(rendered)) {
+    const page = pageOf(scenes, name)
     for (const target of new Set(relativeTargets(text))) {
-      if (!inCaptions.has(target) && missing(target)) problems.push(`README.md's pictures region "${name}" links ${target}, which is no file of the repository`)
+      if (!inCaptions.has(target) && missing(posix.join(posix.dirname(page), target)))
+        problems.push(`${page}'s pictures region "${name}" links ${target}, which is no file of the repository`)
     }
   }
   return problems
@@ -291,6 +326,12 @@ export function shapeProblems({ scenes, appScripts }) {
       problems.push(`${id}'s title has a comma in it, and a <details> summary joins titles with commas, so it would read as two scenes`)
     if (typeof scene.alt === 'string' && /`|\*|\]\(|<|>|(^|\s)_|_(\s|$)/.test(scene.alt))
       problems.push(`${id}'s alt has Markdown in it, which an alt shows as written`)
+    if ((scene.placement === 'page') !== (scene.page !== undefined)) problems.push(`${id}: a scene names a page when its placement is "page", and only then`)
+    else if (scene.page !== undefined && !/^docs\/[\w./-]+\.md$/.test(scene.page))
+      problems.push(`${id}: its page ${JSON.stringify(scene.page)} is no document under docs/`)
+    // A caption's links are written from the repository's root, and a page's stand elsewhere.
+    if (scene.placement === 'page' && relativeTargets(scene.caption ?? '').length > 0)
+      problems.push(`${id}'s caption links a file, which its page's own text does`)
     if (scene.width !== undefined && !(Number.isInteger(scene.width) && scene.width > 0))
       problems.push(`${id}: width ${JSON.stringify(scene.width)} is not a whole number of CSS pixels`)
     if (!appScripts.includes(scene.app))
@@ -321,13 +362,18 @@ export function guardProblems({ scenes, record, appScripts }, drawn) {
   return problems
 }
 
-// `node scripts/pictures/readme.mjs --write` rewrites README.md's pictures regions.
+// `node scripts/pictures/readme.mjs --write` rewrites the pictures regions of README.md and of every page a scene names.
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const next = rewrite(readFileSync(README, 'utf8'), readScenes(), readRecord())
-  if (process.argv.includes('--write')) {
-    writeFileSync(README, next, 'utf8')
-    console.log(`README.md: ${String(regionNames(readScenes()).length)} pictures region(s) written from scenes.json and captured.json`)
-  } else {
-    process.stdout.write(next)
+  const scenes = readScenes()
+  for (const page of pagesOf(scenes)) {
+    const file = join(REPO, page)
+    const next = rewrite(readFileSync(file, 'utf8'), scenes, readRecord(), page)
+    if (process.argv.includes('--write')) {
+      writeFileSync(file, next, 'utf8')
+      const count = regionNames(scenes).filter((name) => pageOf(scenes, name) === page).length
+      console.log(`${page}: ${String(count)} pictures region(s) written from scenes.json and captured.json`)
+    } else {
+      process.stdout.write(next)
+    }
   }
 }
