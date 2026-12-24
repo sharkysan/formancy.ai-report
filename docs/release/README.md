@@ -83,7 +83,8 @@ builds the report from all of them (`scripts/release-report/report.mjs`).
    [`gates.json`](gates.json).
 9. **Known limitations:** those the run shows, as fixed sentences with the
    run's facts, then those the decision records state, from
-   [`limitations.json`](limitations.json).
+   [`limitations.json`](limitations.json), each naming its record by number,
+   and those records once after them, with title and link.
 10. **How this report was made:** where each section comes from.
 11. **Problems:** what fails the run. Empty on a green run, and the report
     says so.

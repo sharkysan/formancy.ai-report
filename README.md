@@ -427,7 +427,7 @@ and every run ends in a release report
 | `@formancy/themes` | 0.15.0 | `0.15.0` |
 | `@noble/hashes`, by `@formancy/report-ai` | 2.5.1 | `2.5.1` |
 | `tslib`, by `@formancy/report-builder-angular` | 2.9.1 | `^2.8.0` |
-| `@pdfme/pdf-lib`, by `@formancy/report-documents` | 6.2.4 | `6.2.4` |
+| `@pdfme/pdf-lib`, by `@formancy/report-documents` | 6.2.8 | `6.2.8` |
 | `pako`, by `@formancy/report-documents` | 3.0.2 | `3.0.2` |
 | `@modelcontextprotocol/sdk`, by `@formancy/report-mcp` | 1.32.2 | `1.32.2` |
 | `pdfjs-dist`, by `@formancy/report-mcp` | 6.4.299 | `6.4.299` |
@@ -440,10 +440,10 @@ and every run ends in a release report
 | `pdfmake`, by `@formancy/report-render-pdf` | 0.3.11 | `0.3.11` |
 | `zrender`, by `@formancy/report-render-pdf` | 6.1.0 | `6.1.0` |
 | `uqr`, by `@formancy/report-runtime` | 0.1.3 | `0.1.3` |
-| `@fastify/rate-limit`, by `@formancy/report-server` | 11.2.1 | `11.2.1` |
+| `@fastify/rate-limit`, by `@formancy/report-server` | 11.3.0 | `11.3.0` |
 | `fastify`, by `@formancy/report-server` | 5.12.7 | `5.12.7` |
 | `@noble/hashes`, by `@formancy/report-spec` | 2.5.1 | `2.5.1` |
-| `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.3.3, in its suites | `^22.0.0` |
+| `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.3.4, in its suites | `^22.0.0` |
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | Node, the workspace |  | `>=22.13.0` |

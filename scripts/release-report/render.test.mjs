@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { readRecords, readRegister } from './limitations.mjs'
 import { derivedLimitations, renderContent, renderReport, renderSummary } from './render.mjs'
 import { buildReport } from './report.mjs'
 import { copy, greenCiRun, greenRun, job } from './synthetic-run.mjs'
@@ -192,17 +193,31 @@ describe('the Markdown', () => {
   })
 
   // Every register line names the record that states it, and a held line
-  // says its test passed in this run.
-  test('prints a stated limitation with its record, its status and its test', () => {
-    // A Status line's relative link to a later record is made absolute: from a report, a relative one goes nowhere.
-    const narrowed = renderContent(report((inputs) => (inputs.records[0].status = 'accepted; extended by [0014](0014-a-release-report.md)')))
-    expect(narrowed).toContain(
-      '(accepted; extended by [0014](https://github.com/sharkysan/formancy.ai-report/blob/c0ffee/docs/decisions/0014-a-release-report.md))',
+  // says its test passed in this run; the record is said once, after them.
+  test('prints a stated limitation with its record and its test, and each record once with its status and a link', () => {
+    const markdown = renderContent(report((inputs) => (inputs.records[0].status = 'accepted; extended by [0014](0014-a-release-report.md) (at length)')))
+    expect(markdown).toContain(
+      '- One font: a character Roboto has no glyph for is refused. — stated by [0011]; held by `packages/report-render-pdf/src/glyphs.test.ts`, passed in this run\n',
     )
-    expect(renderContent(report())).toContain(
-      '- One font: a character Roboto has no glyph for is refused. — stated by [0011 report-render-pdf draws the document](https://github.com/sharkysan/formancy.ai-report/blob/c0ffee/docs/decisions/0011-report-render-pdf-draws.md#consequences) (accepted); held by `packages/report-render-pdf/src/glyphs.test.ts`, passed in this run',
+    expect(markdown).toContain('\n- [0011] report-render-pdf draws the document (accepted; its Status names 0014)\n')
+    expect(markdown).toContain(
+      '\n[0011]: https://github.com/sharkysan/formancy.ai-report/blob/c0ffee/docs/decisions/0011-report-render-pdf-draws.md#consequences\n',
     )
     expect(renderContent(report())).toContain('None: nothing here fails the run.')
+  })
+
+  // GitHub takes a mebibyte as a run's summary and refuses more. With each
+  // record's title, link and whole Status line behind each of its
+  // limitations the report was two, no run had a summary, and none failed.
+  test('is a report GitHub takes as a run’s summary, with every limitation this repository states', () => {
+    const markdown = renderContent(
+      report((inputs) => {
+        inputs.records = readRecords()
+        inputs.register = readRegister()
+      }),
+    )
+    expect(markdown.match(/ — stated by \[\d{4}\]/g)?.length).toBeGreaterThan(500)
+    expect(Buffer.byteLength(markdown)).toBeLessThan(900 * 1024)
   })
 
   // Every section names where it comes from, so a reader can check one.

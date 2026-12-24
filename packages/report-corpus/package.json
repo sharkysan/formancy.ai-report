@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@formancy/report-runtime": "workspace:*",
-    "@pdfme/pdf-lib": "6.2.4",
+    "@pdfme/pdf-lib": "6.2.8",
     "pdfjs-dist": "6.4.299",
     "saxes": "6.0.0",
     "zxing-wasm": "3.1.9"

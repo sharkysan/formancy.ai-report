@@ -303,6 +303,15 @@ describe('release.yml', () => {
     expect(npmReach(early)).toEqual(['(the job’s env)', 'npm-publish'])
   })
 
+  // The installer's fourth major installs Cosign 3 where its third installed
+  // 2, unless it is told which. No pull request signs anything, so a new
+  // major of what signs would come with a green update of what installs it,
+  // and sign for the first time in a release (0124).
+  test('signs with a Cosign named by its version, and not whichever the installer takes by default', () => {
+    const installs = steps(release).filter(({ step }) => String(step.uses).startsWith('sigstore/cosign-installer@'))
+    expect(installs.map(({ job, step }) => [job, step.with?.['cosign-release']])).toEqual([['publish', expect.stringMatching(/^v2\.\d+\.\d+$/)]])
+  })
+
   // cdxgen reading the workspace named vitest and Playwright as required,
   // left out tslib, which the Angular builder installs, and named none of
   // the packages published: the v0.1.0 tag's run was refused for it. The

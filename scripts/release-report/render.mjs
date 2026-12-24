@@ -481,17 +481,31 @@ function identitySection({ results }) {
   ].join('\n')
 }
 
-/** Limitations, the method and the problems. */
+/**
+ * Limitations, the method and the problems. A limitation names its record by
+ * number, and the records are said once after them all, with title, status
+ * and link: behind each limitation they were most of the report.
+ */
 function closingSection(report) {
-  const statedLines = report.limitations.stated.flatMap((group) => [
+  const lines = report.limitations.stated.flatMap((group) => group.lines)
+  const records = [...new Map(lines.map((line) => [line.number, line])).values()].sort((a, b) => a.number.localeCompare(b.number))
+  const statedLines = [
+    ...report.limitations.stated.flatMap((group) => [
+      '',
+      `### ${group.area}`,
+      '',
+      ...group.lines.map(
+        (line) =>
+          `- ${line.says} — stated by [${line.number}]${line.heldBy === undefined ? '' : `; held by ${code(line.heldBy)}, ${line.held === 'passed' ? 'passed in this run' : line.held === 'absent' ? 'which did not run' : 'which did not pass'}`}`,
+      ),
+    ]),
     '',
-    `### ${group.area}`,
+    '### The records that state them',
     '',
-    ...group.lines.map(
-      (line) =>
-        `- ${line.says} — stated by [${line.number} ${line.title}](${line.link}) (${line.status})${line.heldBy === undefined ? '' : `; held by ${code(line.heldBy)}, ${line.held === 'passed' ? 'passed in this run' : line.held === 'absent' ? 'which did not run' : 'which did not pass'}`}`,
-    ),
-  ])
+    ...records.map((record) => `- [${record.number}] ${record.title} (${record.status})`),
+    '',
+    ...records.map((record) => `[${record.number}]: ${record.link}`),
+  ]
   return [
     '## Known limitations',
     '',

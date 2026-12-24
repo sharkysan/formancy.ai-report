@@ -452,7 +452,8 @@ anything:
   holds [0058](../decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md).
 - **Code a package ports.** pdf-lib's stream decoders are ports under
   Apache-2.0, as their headers in the source map pdf-lib 6.2.4 publishes
-  say, read on 11 November 2026: ASCIIHex, ASCII85, RunLength and LZW, and
+  say, read on 11 November 2026, and 6.2.8 changes none of them, compared
+  on 24 December 2026: ASCIIHex, ASCII85, RunLength and LZW, and
   the `Stream` and `DecodeStream` they extend, of PDF.js's, Copyright 2012
   Mozilla Foundation, and Flate of XPDF's through PDF.js, its header both
   Copyright 1996-2003 Glyph & Cog and Copyright 2012 Mozilla Foundation.

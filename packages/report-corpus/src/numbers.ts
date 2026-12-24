@@ -12,7 +12,7 @@ import { decodePDFRawStream, PDFArray, PDFDocument, PDFName, PDFRawStream, PDFRe
  * failed. So this reads every one, for a test to hold a PDF to what
  * veraPDF does not see.
  *
- * Read by @pdfme/pdf-lib 6.2.4, the reader `objects.ts` is: every indirect
+ * Read by @pdfme/pdf-lib 6.2.8, the reader `objects.ts` is: every indirect
  * object as pdf-lib parses it, a stream's dictionary among them, and every
  * content stream -- each page's /Contents, each form XObject's, each
  * tiling pattern's -- inflated through its /Filter and read token by token.

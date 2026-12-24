@@ -10,6 +10,20 @@ later.
 
 ## Unreleased
 
+- **The release report is a third as long.** Behind each known limitation
+  stood its record's title, its link and all its Status said of later records,
+  two megabytes together, which GitHub refused as a run's summary without
+  failing anything. A limitation names its record by number now, and the
+  records follow once, each with its title, its link, and the later ones it
+  names.
+- **The packages underneath are current.** `@formancy/report-documents` reads
+  with `@pdfme/pdf-lib` 6.2.8, of whose changes none reaches it: it decodes a
+  PDF's strings itself and refuses an encrypted file. `@formancy/report-server`
+  limits requests with `@fastify/rate-limit` 11.3.0, which mends a race in a
+  way of limiting logins the server does not use. The release signs with a
+  Cosign it names, 2.6.6, where a newer installer would have taken Cosign 3
+  unasked.
+  ([0124](docs/decisions/0124-the-release-names-the-cosign-it-signs-with-and-stays-on-2.md))
 - **A text is written on the page itself.** To change a word, a person found it
   on the Preview, then its row in the outline, then its field in the
   properties. In the Studio a double click opens it where it prints, in the
