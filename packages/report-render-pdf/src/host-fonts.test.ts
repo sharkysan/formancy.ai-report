@@ -691,24 +691,12 @@ describe('a font the renderer cannot read', () => {
 describe('a crafted layout table at print', () => {
   const fonts: ResolvedFonts = { serif: { normal: face('looping', NEVER_ADVANCING), bold: face('throwing', THROWING) } }
 
-  // What the engine embeds is the face with every layout table fontkit
-  // reads zeroed in its directory: the strip is on the render's path, not
-  // beside it.
-  test('hands the engine each face with its layout tables zeroed', () => {
+  // What the engine embeds is the face with no layout table fontkit reads
+  // left in its directory: the strip is on the render's path, not beside it.
+  test('hands the engine each face without its layout tables', () => {
     const { files } = planFonts(fonts, ROBOTO).engine
     expect(files.size).toBe(2)
-    for (const bytes of files.values()) {
-      for (const tag of LAYOUT_TABLES) {
-        const found = (() => {
-          try {
-            return tableOf(bytes, tag)
-          } catch {
-            return undefined
-          }
-        })()
-        if (found !== undefined) expect(found.length, tag).toBe(0)
-      }
-    }
+    for (const bytes of files.values()) for (const tag of LAYOUT_TABLES) expect(() => tableOf(bytes, tag), tag).toThrow()
   })
 
   // The two faces strip-layout.test.ts holds to hang and to throw before the

@@ -70,7 +70,7 @@
       ]
     },
     "0005": {
-      "reviewed": "sha256:8bda540b6fca5bf83be25db1ea2cefcb87a2c15f2fa9cebb5f49351169f44150",
+      "reviewed": "sha256:826f34bb1cc17cd42699f72bb68cb1cf46ea18f020edc41db3338396ff293a30",
       "limitations": [
         {
           "area": "rendering",
@@ -1766,7 +1766,7 @@
       ]
     },
     "0043": {
-      "reviewed": "sha256:c99ad415011fc46d40780945b6e442bb2d0eb7529c22957642a2ce0f222e82ed",
+      "reviewed": "sha256:9620cd91c1dfe7525e95007f5ca14f1c828675f71f7d9345cf975485604f8fba",
       "limitations": [
         {
           "area": "format",
@@ -4981,6 +4981,21 @@
           "area": "builders",
           "says": "A customer's town or street of eight letters or more that is also the sender's is said to be typed by hand, a false alarm; the shorter ones are never said.",
           "heldBy": "packages/report-builder-core/src/typed-values.test.ts"
+        }
+      ]
+    },
+    "0121": {
+      "reviewed": "sha256:5b4da7a6b3f7511c90b7bc8503963af98060d141345d90f221915723b40efca3",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "`@formancy/report-render-pdf/lines` says which lines a paragraph prints in and nothing of a page: no line's height, no table's cells and no page break, and its lines are the PDF's only where your page has loaded the very faces the renderer embeds, which nothing checks.",
+          "heldBy": "packages/report-render-pdf/src/lines.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "In a browser a word that goes from one script to another with no space between, and one with a soft hyphen after a capital, measures a few hundredths of its size wider than it prints, so a full line may break there a word early; Chromium, Firefox and Playwright's WebKit are measured, and Safari on a Mac is not.",
+          "heldBy": "packages/report-render-pdf/src/lines-in-browsers.test.ts"
         }
       ]
     }

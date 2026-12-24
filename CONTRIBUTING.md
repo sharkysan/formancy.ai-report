@@ -54,6 +54,10 @@ coding agent. The short version: test-first with the failure observed, every
 decision somebody could undo written down with what verifies it, the documents
 updated in the same pull request as the code -- and, once there is a renderer,
 every claim about a report proved on the PDF it produced.
+The renderer's suite measures text in three browsers: `pnpm --filter
+@formancy/report-render-pdf exec playwright install chromium firefox webkit`
+once, or three of its tests fail and say so
+([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 Run `pnpm format` twice before you commit, since Prettier is not idempotent
 on a member chain whose last argument is an object literal, and `pnpm lint`
 after `pnpm build`: CI fails a TypeScript or JavaScript file that breaks a

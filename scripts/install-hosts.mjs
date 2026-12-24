@@ -278,6 +278,8 @@ export const HOSTS = {
       // Development, where React says what it objects to.
       { name: 'guide: run', command: ['tsx', '--tsconfig', 'tsconfig.react-app.json', 'guide-react.tsx'], env: { NODE_ENV: 'development' } },
       { name: 'guide: browser build', command: ['node', 'build.mjs', '--platform', 'browser', '--modules', 'guide', '--tsconfig', 'tsconfig.react-app.json'] },
+      // The lines a page that writes sets its text in (0121), apart from the renderer it says them without.
+      { name: 'lines: browser build', command: ['node', 'build.mjs', '--platform', 'browser', '--exports', '@formancy/report-render-pdf/lines'] },
     ],
   },
   // The guide's Angular page needs nothing the builder does not declare but

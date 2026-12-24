@@ -1,6 +1,6 @@
 # 0005 — pdfmake renders reports, behind one adapter
 
-- **Status:** accepted; its claim that pdfmake reads no file but its fonts narrowed by [0030](0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md): the SVG converter pdfmake vendors opens an `<image>`'s file past the local access policy, and the renderer never hands it one; and amended by
+- **Status:** accepted; its claim that pdfmake reads no file but its fonts narrowed by [0030](0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md): the SVG converter pdfmake vendors opens an `<image>`'s file past the local access policy, and the renderer never hands it one; and amended by; extended by [0121](0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md) (the lines a paragraph prints in, said by an entry of the adapter that loads no engine)
   [0031](0031-an-e-invoice-is-drawn-as-a-pdf-a-3b-that-embeds-its-xml.md),
   under which a render of an e-invoice reads one file besides its fonts,
   the ICC profile PDFKit embeds in a PDF/A, outside pdfmake's access

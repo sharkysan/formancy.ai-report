@@ -51,9 +51,10 @@ same objects, each stream inflated, not to the same file.
 | Entry | pdfmake | Fonts |
 |---|---|---|
 | `@formancy/report-render-pdf` | the Node build | the four Roboto files in pdfmake's package, and for a QR-bill's slip and an EPC QR code's caption the two Liberation Sans files in this package's `fonts`, read from disk; for a PDF/A, an e-invoice's or a PDF/A-2b, PDFKit reads its ICC profile from its own package (below) |
+| `@formancy/report-render-pdf/lines` | none | none: a paragraph's lines, said without rendering (below) |
 | `@formancy/report-render-pdf/browser` | the browser build, `pdfmake/build/pdfmake.js` | the same Roboto, from pdfmake's `build/vfs_fonts.js`, and the same Liberation Sans from a chunk of the build's own, imported the first time a document has a bill or a captioned EPC QR code |
 
-The two entries share everything but the build of pdfmake and where the
+The two that render share everything but the build of pdfmake and where the
 fonts come from: the checks, the measuring passes and the document
 definitions are one module both import. The browser entry touches no file
 system and imports no `node:` module. Liberation Sans reaches it through a
@@ -93,6 +94,43 @@ and access policies are global to it. The renderer sets its own again
 before every render, so a host that configures pdfmake for something else
 cannot change what a report renders with. The cost runs the other way too:
 after a report, the renderer's configuration is in place.
+
+## The lines a paragraph prints in
+
+A page that shows a paragraph as it will print cannot leave its lines to the
+browser, which breaks some elsewhere and kerns across a space.
+`@formancy/report-render-pdf/lines` says them, loading neither pdfmake nor
+PDFKit:
+
+```ts
+import { measureOnCanvas, paragraphLines } from '@formancy/report-render-pdf/lines'
+
+const context = document.createElement('canvas').getContext('2d')!
+const face = { family: 'Roboto', bold: false, italic: false, size: 10, unitsPerEm: 2048 }
+const lines = paragraphLines(
+  [{ text: 'Valid until ' }, { text: '31 January 2027' }],
+  240,
+  'left',
+  measureOnCanvas(context, [face, { ...face, bold: true }]),
+)
+```
+
+- **A line** is its `pieces`, words and parts of words, each with its run, its
+  place in the run's text, `x` and `width`; and the line's own `x` and
+  `width`, from the paragraph's left edge, in points.
+- **The rule is pdfmake 0.3.11's**, written again and held to every line it
+  laid out over the corpus.
+- **The width is PDFKit's.** Load the faces the renderer embeds first: the
+  Roboto of pdfmake's package, its bold the Medium, and a host's font as
+  `withoutLayoutTables` gives it, but for one of the very bytes of the
+  renderer's own. A run set off the line has the smaller size it prints at. A
+  family the page has not loaded is measured in another, and nothing says so.
+- **Chromium, Firefox and WebKit give the same numbers.** Two kinds of word
+  are a few hundredths of their size wider than they print: one that goes from
+  one script to another with no space between, and a capital before a soft
+  hyphen.
+- **Lines, not pages:** no line's height, no table and no page break
+  ([0121](../../docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 
 ## What it draws
 
@@ -950,6 +988,10 @@ bytes by a test. Both faces map every character SIX allows in a bill (IG
   every phone does, nothing here shows.
 
 ## Tests
+
+The suite launches Chromium, Firefox and WebKit to measure the lines (0121),
+so install them once: `pnpm --filter @formancy/report-render-pdf exec
+playwright install chromium firefox webkit`.
 
 `pnpm --filter @formancy/report-render-pdf test` renders every fixture of
 `@formancy/report-corpus` and proves each PDF with the corpus's checks, or

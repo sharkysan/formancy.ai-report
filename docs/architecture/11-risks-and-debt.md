@@ -122,6 +122,18 @@ group of the element's own size, and a callback for links, would be
 svg-to-pdfkit's to add; neither has been asked of it
 ([0030](../decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
 
+### pdfmake's rule for a line stands twice
+
+Which lines a paragraph prints in is said by `report-render-pdf/src/lines.ts`,
+pdfmake's rule written again, since pdfmake exports none of it. The two agree
+over the corpus and over random paragraphs, word by word, and a release of
+pdfmake that broke a line otherwise would fail `lines.test.ts`, to be written
+again by hand. Texts are measured on a canvas as PDFKit measures them, in
+Playwright's Chromium, Firefox and WebKit; no test runs Safari on a Mac. And
+nothing holds a host's page to loading the faces the renderer embeds: one
+that has not measures in another, and its lines are then another font's
+([0121](../decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
+
 ### The renderer leans on ECharts' and zrender's internals, and on pdfmake's detached nodes
 
 A chart is laid out by Apache ECharts 6.1.0, which draws through zrender

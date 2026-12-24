@@ -176,6 +176,13 @@ export function withEms(bytes: Uint8Array, ems: number): Uint8Array {
   return withLine(bytes, Math.round(ems * units) + descender, descender)
 }
 
+/** `bytes` counting `units` to the em, its advances and outlines as they are: a font drawn small, whose units are that much finer. */
+export function withUnits(bytes: Uint8Array, units: number): Uint8Array {
+  const out = Uint8Array.from(bytes)
+  new DataView(out.buffer).setUint16(tableOf(out, 'head').offset + 18, units)
+  return out
+}
+
 /** `bytes` with the record tagged `from` tagged `to`, so a reader finds a table of the new kind where the old one is. */
 export function retag(bytes: Uint8Array, from: string, to: string): Uint8Array {
   const out = Uint8Array.from(bytes)
