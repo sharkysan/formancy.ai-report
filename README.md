@@ -134,6 +134,10 @@ French, Italian and English, with a page for each topic the start page
 introduces
 ([0081](./docs/decisions/0081-the-start-page-names-pdf-and-word-pages-for-invoices-word-files-and-each-report-designer-join-it-and-every-package-names-keywords.md)).
 
+For the people who adapt a report rather than build with the packages, there is a
+[handbook](./docs/handbook/README.md), in German first
+([0117](./docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+
 ## The Studio
 
 `apps/studio` is the playground: both builders over one session and the

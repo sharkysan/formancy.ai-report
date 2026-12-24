@@ -10,6 +10,11 @@ later.
 
 ## Unreleased
 
+- **A handbook, for the people who adapt a report.** Its first chapter, in
+  German, is on what prints when a value is missing: what each answer does, and
+  which to take when in doubt. What it writes in bold is held to the words on the
+  screen by a test. French, Italian and English follow.
+  ([0117](docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md))
 - **The SBOM names what npm installs of a release, and nothing else.** The
   release checked that nothing was missing from it, and not that something was
   in it that nobody installs. It is held to npm's own lockfile of the packages

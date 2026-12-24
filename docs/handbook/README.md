@@ -1,0 +1,18 @@
+# Handbook
+
+For the people who adapt a report, not for those who build with the packages:
+what a question of the editor means, and what happens after an answer. One short
+chapter for each, with the words the screen has.
+
+What a chapter writes in bold is what stands on the screen, and a test fails when
+it no longer does. Its pictures are taken from the Studio by a script
+([0117](../decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
+Whoever builds Report into an application starts at
+[Getting started](../getting-started.md).
+
+## Deutsch
+
+1. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
+
+French, Italian and English follow once the chapters have been tried with people
+who use them.

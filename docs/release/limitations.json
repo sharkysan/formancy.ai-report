@@ -4914,6 +4914,16 @@
           "heldBy": "scripts/release-report/verify-publish.test.mjs"
         }
       ]
+    },
+    "0117": {
+      "reviewed": "sha256:9e4cc32a645a61f2e8da2dca48ea32fc39b8f537029570cf6b6ef661fb0e5f3e",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The handbook is in German alone, has one chapter, on a value that is missing, and is read in the repository: neither the Studio nor the product's pages link it.",
+          "heldBy": "apps/studio/src/handbook.test.ts"
+        }
+      ]
     }
   }
 }

@@ -464,6 +464,70 @@
       "Preview": "- region \"Preview\":\n  - heading \"Preview\" [level=2]\n  - checkbox \"Final\"\n  - text: Final\n  - status: \"Preview: not printed, 1 problem.\"\n  - list \"Why the preview was not printed\":\n    - listitem:\n      - code: expressions expression-out-of-scope\n      - text: row has a value only in a table's cells and what an aggregate reads from each row\n      - button \"Select Book value\""
     }
   },
+  "handbook-gap": {
+    "file": "docs/images/readme/handbook-gap.webp",
+    "captured": "2026-12-24",
+    "viewport": {
+      "width": 2100,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "css": {
+      "width": 327,
+      "height": 92
+    },
+    "bytes": 15354,
+    "sha256": "12bc03d913984a703d4662ffc19674cab0db27d7010e27e6cb737a95d2973a29",
+    "look": {
+      "platform": "win32-x64",
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19",
+      "fonts": {
+        "Archivo": "v25",
+        "IBM Plex Mono": "v23",
+        "IBM Plex Sans": "v23"
+      }
+    },
+    "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
+    "stylesheet": "sha256 a58051ae1a075adff999893196830a601f6646fc7a286dd0ae0195c134d7ac36 of src/studio.css with its imports, and @formancy/themes 0.15.0",
+    "text": {
+      "Problems": "- list \"Probleme\":\n  - listitem:\n    - 'button \"Warnung: [Adresse], [Stockwerk]\"'\n    - text: Fehlt «Stockwerk», druckt dieser Text eine Lücke. Wählen Sie unter «Wenn eine Angabe fehlt», was dann gedruckt wird."
+    }
+  },
+  "handbook-answer": {
+    "file": "docs/images/readme/handbook-answer.webp",
+    "captured": "2026-12-24",
+    "viewport": {
+      "width": 2100,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "css": {
+      "width": 351,
+      "height": 501
+    },
+    "bytes": 25964,
+    "sha256": "7d43059b517629457053476ed8027f0c8fe7d83a39e50473e25f6c957cd9a314",
+    "look": {
+      "platform": "win32-x64",
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19",
+      "fonts": {
+        "Archivo": "v25",
+        "IBM Plex Mono": "v23",
+        "IBM Plex Sans": "v23"
+      }
+    },
+    "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
+    "stylesheet": "sha256 a58051ae1a075adff999893196830a601f6646fc7a286dd0ae0195c134d7ac36 of src/studio.css with its imports, and @formancy/themes 0.15.0",
+    "text": {
+      "Properties": "- 'form \"Text: [Adresse], [Stockwerk]\"':\n  - 'group \"Teil 1: Feld\"':\n    - text: \"Teil 1: Feld\"\n    - 'combobox \"Teil 1: Feld\" [required]':\n      - option \"Adresse\" [selected]\n      - option \"Stockwerk\"\n      - option \"Übergeben am\"\n      - option \"Name\"\n      - option \"Verwaltung\"\n      - option \"Name\"\n      - option \"Neue Adresse\"\n      - option \"Schlüssel zurückgegeben\"\n      - option \"Strom (kWh)\"\n      - option \"Wasser (m³)\"\n      - option \"Fotos\"\n      - option \"Unterschrift Mieterin oder Mieter\"\n      - option \"Bemerkungen\"\n    - 'button \"Teil 1: Feld, tiefgestellt\"': Tiefgestellt\n    - 'button \"Teil 1: Feld, hochgestellt\"': Hochgestellt\n  - 'group \"Teil 2: Text\"':\n    - text: \"Teil 2: Text\"\n    - 'textbox \"Teil 2: Text\" [required]': \",\"\n    - 'button \"Teil 2: Text, tiefgestellt\"': Tiefgestellt\n    - 'button \"Teil 2: Text, hochgestellt\"': Hochgestellt\n  - 'group \"Teil 3: Feld\"':\n    - text: \"Teil 3: Feld\"\n    - 'combobox \"Teil 3: Feld\" [required]':\n      - option \"Adresse\"\n      - option \"Stockwerk\" [selected]\n      - option \"Übergeben am\"\n      - option \"Name\"\n      - option \"Verwaltung\"\n      - option \"Name\"\n      - option \"Neue Adresse\"\n      - option \"Schlüssel zurückgegeben\"\n      - option \"Strom (kWh)\"\n      - option \"Wasser (m³)\"\n      - option \"Fotos\"\n      - option \"Unterschrift Mieterin oder Mieter\"\n      - option \"Bemerkungen\"\n    - 'button \"Teil 3: Feld, tiefgestellt\"': Tiefgestellt\n    - 'button \"Teil 3: Feld, hochgestellt\"': Hochgestellt\n  - text: Wenn eine Angabe fehlt\n  - combobox \"Wenn eine Angabe fehlt\":\n    - 'option \"Noch offen: es entsteht eine Lücke\"'\n    - 'option \"Warten: kein Bericht, bis sie da ist\"'\n    - 'option \"Weglassen: der ganze Text\"'\n    - 'option \"Ersetzen: ein anderer Text\" [selected]'\n    - 'option \"Leer lassen: nur die Stelle\"'\n  - text: Anderer Text\n  - combobox \"Anderer Text\" [required]:\n    - option \"Adresse\" [selected]\n    - option \"Stockwerk\"\n    - option \"Übergeben am\"\n    - option \"Name\"\n    - option \"Verwaltung\"\n    - option \"Name\"\n    - option \"Neue Adresse\"\n    - option \"Schlüssel zurückgegeben\"\n    - option \"Strom (kWh)\"\n    - option \"Wasser (m³)\"\n    - option \"Fotos\"\n    - option \"Unterschrift Mieterin oder Mieter\"\n    - option \"Bemerkungen\"\n  - text: Mit dem Nächsten zusammenhalten\n  - checkbox \"Mit dem Nächsten zusammenhalten\"\n  - text: Stil\n  - combobox \"Stil\":\n    - option \"Keiner\" [selected]\n    - option \"title\"\n    - option \"heading\"\n    - option \"footer\"\n    - option \"running\"\n  - text: Nur anzeigen, wenn\n  - textbox \"Nur anzeigen, wenn\""
+    }
+  },
   "studio-narrow": {
     "file": "docs/images/readme/studio-narrow.webp",
     "captured": "2026-12-24",
