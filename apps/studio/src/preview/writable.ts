@@ -95,8 +95,18 @@ const onLine = ({ runs }: DrawnText): DrawnRun | undefined => runs.find(({ basel
 /** The smallest letters a person is asked to write in, in CSS pixels: chosen, a little under the properties' own. A page fitted to a narrow pane shows them at three. */
 const WRITTEN_IN = 11
 
-/** Whether the words of `text` stand too small to be written in on a page drawn at `scale` CSS pixels a point, and would be larger at full size, `full`. */
-export const tooSmall = (text: DrawnText, scale: number, full: number): boolean => scale < full && (onLine(text)?.size ?? 0) * scale < WRITTEN_IN
+/**
+ * The zoom at which the words of `text` are large enough to write in, in
+ * whole hundredths, where the page is drawn too small for it at `zoom`; no
+ * more than 100 %, nor than it takes, since in a narrow pane a larger page
+ * puts more of the line out of sight. Undefined where they are large enough.
+ */
+export function zoomToWrite(text: DrawnText, zoom: number, pixelsAPoint: number): number | undefined {
+  const size = onLine(text)?.size ?? WRITTEN_IN
+  const needed = Math.min(1, Math.ceil((100 * WRITTEN_IN) / (size * pixelsAPoint)) / 100)
+  // A zoom worked back from a scale is a hair off the one it was: that is no smaller page.
+  return zoom < needed - 0.001 ? needed : undefined
+}
 
 /** How tall a line of a text is that holds a lowered run, as a fraction of its size, as the renderer lays it out (0061). */
 const LOWERED_LINE = SHIFTED_SIZE + SHIFTED_RISE.superscript - SHIFTED_RISE.subscript

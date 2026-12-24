@@ -44,9 +44,9 @@ the outline, for its field in the properties, and then for the word again.
   will break it and each word where the PDF will have it. A value stands as
   what this customer reads, on a light wash.
 - **On a page large enough to write on.** Fitted to a narrow pane, a page's
-  letters stood three pixels tall. Under eleven, the page is drawn at full
-  size first, and stays so: the person asked to write there, and Fit width is
-  one press away.
+  letters stood three pixels tall. Under eleven, the page is drawn larger
+  first, as far as that takes and never past full size, and stays so: the
+  person asked to write there, and Fit width is one press away.
 - **It stays until the page has it.** Written, the words lie over the old ones,
   inert, until the new page is drawn; the rest of the page follows then.
 - **The end of a line and the start of the next are one place** in the text and

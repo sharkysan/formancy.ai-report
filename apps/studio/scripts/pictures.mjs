@@ -427,7 +427,7 @@ const acts = {
   },
 
   // The handbook's chapter on writing on the page: the quotation's line on how long it is valid, as it came, opened on the paper
-  // and written on until it takes a second line.
+  // and written on until it takes a second line, the caret at its start again, which brings the lines into sight.
   'handbook-paper': async (page) => {
     await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('quotation')
     const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
@@ -441,6 +441,7 @@ const acts = {
     await words.waitFor()
     await page.keyboard.press('ControlOrMeta+End')
     await page.keyboard.type(' Haben Sie noch Fragen? Rufen Sie uns an, wir kommen gerne nochmals bei Ihnen vorbei.')
+    await page.keyboard.press('ControlOrMeta+Home')
     return { parts: { Page: preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true }) }, keepFocus: true }
   },
 

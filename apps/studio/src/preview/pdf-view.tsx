@@ -294,9 +294,9 @@ export function PdfView({
     opening.current = false
     setZoom(next)
   }
-  const fullSize = useCallback((): void => {
+  const enlarge = useCallback((to: number): void => {
     opening.current = false
-    setZoom(1)
+    setZoom(to)
   }, [])
   /**
    * The PDF.js document on the paper, let go of only once a newer one is
@@ -465,7 +465,7 @@ export function PdfView({
     },
     [at, pick],
   )
-  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge: fullSize })
+  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge })
   // The first click of the two selected it, unless it ended a selection of the page's text, as the second always does.
   const write = (page: number, x: number, y: number): void => {
     const subject = at(page, x, y)

@@ -9,7 +9,7 @@ import type { DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
 import { componentAt } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { StudioStarter } from '../starters/codec.js'
-import { printsFor, setting, standingOf, tooSmall } from './writable.js'
+import { printsFor, setting, standingOf, zoomToWrite } from './writable.js'
 import type { PageCanvas } from './writable.js'
 
 const starterOf = (id: string, customer: string): StudioStarter => {
@@ -81,12 +81,14 @@ describe('where a text stands to be written', () => {
 
 // Fitted to a narrow pane, a page's letters are three pixels tall: opened
 // so, the words stood there to be written and nobody could read them.
-test('a text is too small to write in under eleven pixels, unless the page is at full size already', () => {
-  expect(tooSmall(text(1), 1.09, 4 / 3)).toBe(true)
-  expect(tooSmall(text(1), 1.1, 4 / 3)).toBe(false)
+test('a page too small to write on is drawn as large as its letters need, and never past full size', () => {
+  expect(zoomToWrite(text(1), 0.4, 4 / 3)).toBe(0.83)
+  expect(zoomToWrite(text(1), 0.83, 4 / 3)).toBeUndefined()
+  // Asked for again and again, a zoom the page has already would open nothing.
+  expect(zoomToWrite(text(1), 0.83 - 1e-12, 4 / 3)).toBeUndefined()
   const small = text(1, { runs: [{ face: 'Face', size: 6, color: 'black' }] })
-  expect(tooSmall(small, 1, 4 / 3)).toBe(true)
-  expect(tooSmall(small, 4 / 3, 4 / 3)).toBe(false)
+  expect(zoomToWrite(small, 0.83, 4 / 3)).toBe(1)
+  expect(zoomToWrite(small, 1, 4 / 3)).toBeUndefined()
 })
 
 describe('how a text’s words are set', () => {

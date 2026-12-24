@@ -14,8 +14,8 @@ later.
   on the Preview, then its row in the outline, then its field in the
   properties. In the Studio a double click opens it where it prints, in the
   print's own face, its lines breaking as the PDF's do, a value shown as what
-  this customer reads, the page drawn at full size where its letters were too
-  small to write in. It is written on leaving it, in one undo step; the
+  this customer reads, the page drawn larger where its letters were too small
+  to write in. It is written on leaving it, in one undo step; the
   viewer's "Write on the page" and Enter on the paper are the keyboard's way.
   A table, a text over a page break and another language are written in the
   properties, and the Preview says so. For a host of your own:

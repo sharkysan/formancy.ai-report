@@ -670,8 +670,8 @@
       "width": 472,
       "height": 459
     },
-    "bytes": 74390,
-    "sha256": "2d940d7810ca74ce2370585f8c36fce444c3f9be27f401cbfd0e4155293053b1",
+    "bytes": 52624,
+    "sha256": "7c50ac432c4da8819f431ffd5e47fa0a16483f05f763f681e2b939e9b45faa36",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -683,7 +683,7 @@
       }
     },
     "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
-    "stylesheet": "sha256 ea492da071ca2a9f912a35854d3ed872aec32a69fc20c4b6ac0c514cc2fccd0e of src/studio.css with its imports, and @formancy/themes 0.15.0",
+    "stylesheet": "sha256 3994d95db6d3dd074cb518550a29714e9c03e41356cc30b257b09919dd86c1e8 of src/studio.css with its imports, and @formancy/themes 0.15.0",
     "text": {
       "Page": "- region \"PDF-Seiten\":\n  - group \"Seite 1 von 1\":\n    - text: \"Formancy Haustechnik AG · Industriestrasse 7, 3052 Zollikofen · CHE-123.456.789 MWST Bäckerei Müller AG z. Hd. Herr Peter Kühni Hauptstrasse 12 3011 Bern Offerte Nummer: Q-2026-0415 Datum: 15.10.2026 Gültig bis: 14.11.2026 Artikel Beschreibung Menge Einheit Preis Betrag A-1001 Wartung Lüftungsanlage, Grundpauschale 1.00 Pausch. CHF 480.00 CHF 480.00 A-1002 Ersatzfilter F7 für Monoblock 6.00 Stk CHF 38.50 CHF 231.00 A-1003 Keilriemen SPA 1250 2.00 Stk CHF 27.80 CHF 55.60 A-1004 Arbeitszeit Servicetechniker 3.75 h CHF 128.00 CHF 480.00 A-1005 Reinigung Kondensatwanne 1.00 Pausch. CHF 95.00 CHF 95.00 A-1006 Fahrzeugpauschale Region Bern 1.00 Pausch. CHF 65.00 CHF 65.00 A-1007 Dichtungsband EPDM 12.50 m CHF 4.35 CHF 54.38 A-1008 Desinfektionsmittel für Wärmerad 2.50 l CHF 18.90 CHF 47.25 A-1009 Messprotokoll Luftmengen 1.00 Stk CHF 150.00 CHF 150.00 A-1010 Kleinmaterial 1.00 Pausch. CHF 23.45 CHF 23.45 A-1011 Austausch Druckdifferenzschalter 1.00 Stk CHF 1'212.40 CHF 1'212.40 A-1012 Entsorgung Altfilter 7.25 kg CHF 1.85 CHF 13.41 Zwischensumme CHF 2'907.49 MWST 8.1 % CHF 235.51 Rundung CHF 0.00 Total CHF 3'143.00 Diese Offerte ist gültig bis 14. November 2026. Zahlbar innert 30 Tagen netto. Offerte Q-2026-0415 Seite 1 von 1\"\n    - 'textbox \"Text: Diese Offerte ist gültig bis [Gültig bis…, auf der Seite\" [required]'\n    - button \"Angabe auf der Seite einsetzen\": Angabe einfügen"
     }

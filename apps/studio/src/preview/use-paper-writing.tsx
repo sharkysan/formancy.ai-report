@@ -14,7 +14,7 @@ import { PX_PER_PT } from '@formancy/report-builder-core'
 import { useStudioText } from '../text/text.js'
 import { PaperWriting } from './paper-writing.js'
 import { loadFaces } from './print-faces.js'
-import { setting, standingOf, tooSmall } from './writable.js'
+import { setting, standingOf, zoomToWrite } from './writable.js'
 import type { NotWritable, SentenceField } from './writable.js'
 
 /** What the builder lends the paper: the text selected, its words, and what becomes of them. */
@@ -92,8 +92,8 @@ export function usePaperWriting({
   readonly busy: boolean
   readonly writer: PaperWriter | undefined
   readonly paper: RefObject<HTMLElement | null>
-  /** Draws the pages at full size, 100 %. */
-  readonly enlarge: () => void
+  /** Draws the pages at `zoom`. */
+  readonly enlarge: (zoom: number) => void
 }): {
   /** Asks for the words of `component`, on `page` where it stands on more than one, the caret `at` a point of it. */
   readonly ask: (component: string, page?: number, at?: Point) => void
@@ -137,8 +137,9 @@ export function usePaperWriting({
       return undefined
     }
     // Larger first, and opened once the page is drawn so: nobody writes in letters three pixels tall.
-    if (tooSmall(text, scale, PX_PER_PT)) {
-      enlarge()
+    const larger = zoomToWrite(text, scale / PX_PER_PT, PX_PER_PT)
+    if (larger !== undefined) {
+      enlarge(larger)
       return undefined
     }
     let live = true

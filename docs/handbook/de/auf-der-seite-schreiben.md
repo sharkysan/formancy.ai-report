@@ -17,7 +17,7 @@ Sie geklickt haben.
 
 <!-- end generated -->
 
-Ist die Seite sehr klein dargestellt, wird sie beim Öffnen auf 100 % vergrössert.
+Ist die Seite sehr klein dargestellt, wird sie beim Öffnen grösser gezeichnet.
 Mit **Seitenbreite** passt sie danach wieder ins Fenster.
 
 Ohne Maus geht es so: Wählen Sie den Text in der **Gliederung** aus und drücken Sie

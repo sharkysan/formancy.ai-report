@@ -193,7 +193,7 @@ describe('a text written on the paper', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  test('is opened on the page at full size, where its letters were too small to write in', async () => {
+  test('is opened on a larger page, where its letters were too small to write in', async () => {
     const user = userEvent.setup()
     const over = await opened('quotation')
     const scale = (): number => Number(screen.getAllByRole('group', { name: /^Page 1 of/ })[0]!.style.getPropertyValue('--total-scale-factor'))
@@ -202,7 +202,8 @@ describe('a text written on the paper', () => {
     select(over, 'terms')
     await user.click(tool())
     await waitFor(() => expect(words()).not.toBeNull())
-    expect(scale()).toBeCloseTo(4 / 3, 9)
+    // Its words are set in ten points, which 83 % makes eleven pixels of.
+    expect(scale()).toBeCloseTo(0.83 * (4 / 3), 9)
   })
 
   test('is not offered of what is no text, of nothing, and in another language than the report’s own', async () => {
