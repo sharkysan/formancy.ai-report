@@ -206,11 +206,11 @@
   position: absolute;
   z-index: 2;
   box-sizing: content-box;
-  /* A face's letters reach a hair past the line they are set in, and so do the old words under them. */
-  margin: -1px;
-  padding: 1px;
+  /* A face's letters reach past the line they are set in, on a small page by more than a pixel, and so do the old words under them. */
+  margin: -2px;
+  padding: 2px;
   outline: 2px solid var(--client);
-  outline-offset: 2px;
+  outline-offset: 1px;
   background: var(--print-ground);
   caret-color: var(--client);
 }
@@ -263,7 +263,8 @@
 
 .paper-writing [data-report-part='sentence-insert'] {
   position: absolute;
-  inset-block-start: calc(100% + 0.5rem);
+  /* Far enough that a finger meant for a line of a small page does not press it. */
+  inset-block-start: calc(100% + 1rem);
   inset-inline-start: 0;
   margin: 0;
 }
@@ -282,7 +283,7 @@
 }
 
 .paper-writing [role='menu'] {
-  inset-block-start: calc(100% + 2.75rem);
+  inset-block-start: calc(100% + 3.25rem);
   width: max-content;
   border-radius: 8px;
 }

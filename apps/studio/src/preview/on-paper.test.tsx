@@ -193,6 +193,18 @@ describe('a text written on the paper', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  test('is opened on the page at full size, where its letters were too small to write in', async () => {
+    const user = userEvent.setup()
+    const over = await opened('quotation')
+    const scale = (): number => Number(screen.getAllByRole('group', { name: /^Page 1 of/ })[0]!.style.getPropertyValue('--total-scale-factor'))
+    for (let press = 0; press < 6; press++) await user.click(screen.getByRole('button', { name: 'Zoom out' }))
+    expect(scale()).toBeLessThan(1)
+    select(over, 'terms')
+    await user.click(tool())
+    await waitFor(() => expect(words()).not.toBeNull())
+    expect(scale()).toBeCloseTo(4 / 3, 9)
+  })
+
   test('is not offered of what is no text, of nothing, and in another language than the report’s own', async () => {
     const over = await opened('payment-reminder')
     expect([tool().getAttribute('aria-disabled'), why()]).toEqual(['true', 'Select a text first.'])

@@ -29,7 +29,7 @@ export interface PaperWritingProps {
   readonly names: { readonly words: string; readonly insert: string }
   /** The colour the words are printed on. */
   readonly ground: string
-  /** Where the pointer opened them, in the window's pixels: the caret goes there. */
+  /** Where on the page the pointer opened them, in points: the caret goes there. */
   readonly at: { readonly x: number; readonly y: number } | null
   /** Whether they are written, and only wait for the page to be drawn anew. */
   readonly written: boolean
@@ -53,11 +53,17 @@ export function PaperWriting({ text, scale, look, setting, field, names, ground,
   const refused = useRef(false)
   const writingOut = useRef(false)
   const opened = useRef(at)
+  const [first] = text.lines
   const words = (): HTMLElement | null => over.current?.querySelector<HTMLElement>('[role="textbox"]') ?? null
 
   useLayoutEffect(() => {
     words()?.focus()
-    if (opened.current !== null) caretAt(opened.current)
+    // Where it stands now: the keyboard coming to it scrolled it into sight, and it may have been drawn larger.
+    const box = over.current?.getBoundingClientRect()
+    const point = opened.current
+    if (point === null || box === undefined || first === undefined) return
+    caretAt({ x: box.left + (point.x - text.left) * scale, y: box.top + (point.y - first.top) * scale })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it opens: the caret is the person's after
   }, [])
   // Written, it is a picture of the words until the page has them.
   useEffect(() => {
@@ -78,7 +84,6 @@ export function PaperWriting({ text, scale, look, setting, field, names, ground,
       else leave(true)
     }
   }
-  const [first] = text.lines
   const style = {
     left: `${text.left * scale}px`,
     top: `${(first?.top ?? 0) * scale}px`,

@@ -2,7 +2,8 @@
 // quotation's validity opened by the viewer's tool from the keyboard, its
 // words where the PDF has them, a sentence typed that runs over more than
 // one line, a key at a line's end that takes one press, a value put in, and
-// Ctrl+Enter; then the lines that stood there held to the lines the new
+// Ctrl+Enter, the page drawn at full size first where it was too small to
+// write in; then the lines that stood there held to the lines the new
 // Download PDF prints, and that PDF and the Download Word to the document
 // the runtime resolves under Node of the same edit; Escape, which writes
 // nothing; a table, which says why it is not written there; and one undo.
@@ -112,6 +113,14 @@ export async function onPaperChecks(gate, page, framework) {
   await tool.press('Enter')
   check(`${framework}: the tool opens the text's words on the paper from the keyboard`, await present(words, 'words'))
   check(`${framework}: and the keyboard is in them`, (await words.evaluate((element) => element === document.activeElement)) ? null : 'it is elsewhere')
+  const [letters, zoom] = await words.evaluate((element) => [
+    parseFloat(getComputedStyle(element).fontSize),
+    Number(element.closest('.paper-page').style.getPropertyValue('--total-scale-factor')) / (4 / 3),
+  ])
+  check(
+    `${framework}: in letters large enough to write in, the page drawn at full size where it was too small`,
+    letters >= 11 || zoom >= 1 ? null : `${letters} pixels at ${zoom}`,
+  )
   const stood = await words.evaluate(linesIn)
   check(`${framework}: where the PDF has them`, stood.every(({ off }) => off !== null && off < BESIDE) ? null : JSON.stringify(stood))
   const within = await audit(page, await words.elementHandle())
@@ -176,4 +185,8 @@ export async function onPaperChecks(gate, page, framework) {
   )
   await page.keyboard.press('Escape')
   await closed()
+  // The page as every other check finds it.
+  const fit = preview.getByRole('button', { name: 'Fit width', exact: true })
+  if ((await fit.getAttribute('aria-pressed')) !== 'true') await fit.click()
+  await settled(page)
 }

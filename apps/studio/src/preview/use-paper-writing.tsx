@@ -10,10 +10,11 @@ import type { ReactElement, RefObject } from 'react'
 import type { DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
 import type { SentenceSetting } from '@formancy/report-builder-core'
 import type { Inline } from '@formancy/report-spec'
+import { PX_PER_PT } from '@formancy/report-builder-core'
 import { useStudioText } from '../text/text.js'
 import { PaperWriting } from './paper-writing.js'
 import { loadFaces } from './print-faces.js'
-import { setting, standingOf } from './writable.js'
+import { setting, standingOf, tooSmall } from './writable.js'
 import type { NotWritable, SentenceField } from './writable.js'
 
 /** What the builder lends the paper: the text selected, its words, and what becomes of them. */
@@ -35,6 +36,7 @@ export interface PaperWriter {
 const counterOf = (run: Inline, { text, pages }: Pick<Open, 'text' | 'pages'>): string | undefined =>
   run.kind === 'pageNumber' ? String(text.page) : run.kind === 'pageCount' ? String(pages) : undefined
 
+/** A point of a page, in points from its top-left corner. */
 type Point = { readonly x: number; readonly y: number }
 
 interface Asked {
@@ -81,6 +83,7 @@ export function usePaperWriting({
   busy,
   writer,
   paper,
+  enlarge,
 }: {
   /** What is on the paper, or null while nothing is. */
   readonly on: OnPaper | null
@@ -89,8 +92,10 @@ export function usePaperWriting({
   readonly busy: boolean
   readonly writer: PaperWriter | undefined
   readonly paper: RefObject<HTMLElement | null>
+  /** Draws the pages at full size, 100 %. */
+  readonly enlarge: () => void
 }): {
-  /** Asks for the words of `component`, on `page` where it stands on more than one, the caret `at` a point of the window. */
+  /** Asks for the words of `component`, on `page` where it stands on more than one, the caret `at` a point of it. */
   readonly ask: (component: string, page?: number, at?: Point) => void
   /** Why what is selected is not written on the paper; undefined where it is. */
   readonly why: NotWritable | undefined
@@ -131,6 +136,11 @@ export function usePaperWriting({
       setRefusal({ component: asked.component, why: no ?? 'otherwise' })
       return undefined
     }
+    // Larger first, and opened once the page is drawn so: nobody writes in letters three pixels tall.
+    if (tooSmall(text, scale, PX_PER_PT)) {
+      enlarge()
+      return undefined
+    }
     let live = true
     void loadFaces(on.faces).then(() => {
       if (!live) return
@@ -149,7 +159,7 @@ export function usePaperWriting({
     return () => {
       live = false
     }
-  }, [asked, on, busy, writer, component, scale, paper])
+  }, [asked, on, busy, writer, component, scale, paper, enlarge])
 
   // Written, it stays over the old words until the page has the new ones, or will not have them.
   const awaited = useRef(false)

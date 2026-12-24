@@ -5,7 +5,8 @@
 - **Deciders:** Daniel Bacher
 - **Verified by:**
   - **The browser gate,** `apps/studio/scripts/gate-on-paper.mjs`, in Chromium,
-    in each builder at every pass: a text opened from the keyboard stands
+    in each builder at every pass: a text opened from the keyboard, in letters
+    large enough to write in, stands
     within half a pixel of the PDF's own words; a sentence typed over a line's
     end, with a value put in, stands in the very lines the new Download PDF
     prints; that PDF and the Download Word are the runtime's; Backspace at a
@@ -42,6 +43,10 @@ the outline, for its field in the properties, and then for the word again.
   in its colour, on the ground it is printed on, each line broken where the PDF
   will break it and each word where the PDF will have it. A value stands as
   what this customer reads, on a light wash.
+- **On a page large enough to write on.** Fitted to a narrow pane, a page's
+  letters stood three pixels tall. Under eleven, the page is drawn at full
+  size first, and stays so: the person asked to write there, and Fit width is
+  one press away.
 - **It stays until the page has it.** Written, the words lie over the old ones,
   inert, until the new page is drawn; the rest of the page follows then.
 - **The end of a line and the start of the next are one place** in the text and

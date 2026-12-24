@@ -149,8 +149,8 @@ function Page({
   marks: readonly DrawnBox[]
   /** Told of a click on the page, at its point in points from the page's top-left corner. */
   point: (page: number, x: number, y: number) => void
-  /** Told of a double click, at the same point and at the window's own. */
-  write: (page: number, x: number, y: number, at: { readonly x: number; readonly y: number }) => void
+  /** Told of a double click, at the same point. */
+  write: (page: number, x: number, y: number) => void
   /** What lies over the page: a text's words, being written. */
   over: ReactElement | null
 }): ReactElement {
@@ -199,7 +199,7 @@ function Page({
       data-page={number}
       style={style}
       onClick={click}
-      onDoubleClick={(event) => write(number, ...at(event), { x: event.clientX, y: event.clientY })}
+      onDoubleClick={(event) => write(number, ...at(event))}
     >
       <canvas ref={canvas} aria-hidden="true" />
       {marks.map(({ box }, index) => (
@@ -294,6 +294,10 @@ export function PdfView({
     opening.current = false
     setZoom(next)
   }
+  const fullSize = useCallback((): void => {
+    opening.current = false
+    setZoom(1)
+  }, [])
   /**
    * The PDF.js document on the paper, let go of only once a newer one is
    * there in its place, or the paper goes. Until then the paper redraws it
@@ -461,13 +465,13 @@ export function PdfView({
     },
     [at, pick],
   )
-  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper })
+  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge: fullSize })
   // The first click of the two selected it, unless it ended a selection of the page's text, as the second always does.
-  const write = (page: number, x: number, y: number, where: { readonly x: number; readonly y: number }): void => {
+  const write = (page: number, x: number, y: number): void => {
     const subject = at(page, x, y)
     if (subject === undefined || !('component' in subject) || subject.column !== undefined) return
     pick?.(subject)
-    writing.ask(subject.component, page, where)
+    writing.ask(subject.component, page, { x, y })
   }
   const whyNot = writing.refused ?? writing.why
 

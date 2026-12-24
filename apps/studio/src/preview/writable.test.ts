@@ -9,7 +9,7 @@ import type { DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
 import { componentAt } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { StudioStarter } from '../starters/codec.js'
-import { printsFor, setting, standingOf } from './writable.js'
+import { printsFor, setting, standingOf, tooSmall } from './writable.js'
 import type { PageCanvas } from './writable.js'
 
 const starterOf = (id: string, customer: string): StudioStarter => {
@@ -77,6 +77,16 @@ describe('where a text stands to be written', () => {
     expect(standingOf([text(1)], 'gone')).toBe('nowhere')
     expect(standingOf([text(1), text(2, { before: 1 })], 'text')).toBe('overPages')
   })
+})
+
+// Fitted to a narrow pane, a page's letters are three pixels tall: opened
+// so, the words stood there to be written and nobody could read them.
+test('a text is too small to write in under eleven pixels, unless the page is at full size already', () => {
+  expect(tooSmall(text(1), 1.09, 4 / 3)).toBe(true)
+  expect(tooSmall(text(1), 1.1, 4 / 3)).toBe(false)
+  const small = text(1, { runs: [{ face: 'Face', size: 6, color: 'black' }] })
+  expect(tooSmall(small, 1, 4 / 3)).toBe(true)
+  expect(tooSmall(small, 4 / 3, 4 / 3)).toBe(false)
 })
 
 describe('how a text’s words are set', () => {

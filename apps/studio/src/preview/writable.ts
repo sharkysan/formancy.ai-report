@@ -92,6 +92,12 @@ export interface Look {
 /** The run a text's words are typed in: its first on the line. */
 const onLine = ({ runs }: DrawnText): DrawnRun | undefined => runs.find(({ baseline }) => baseline === undefined)
 
+/** The smallest letters a person is asked to write in, in CSS pixels: chosen, a little under the properties' own. A page fitted to a narrow pane shows them at three. */
+const WRITTEN_IN = 11
+
+/** Whether the words of `text` stand too small to be written in on a page drawn at `scale` CSS pixels a point, and would be larger at full size, `full`. */
+export const tooSmall = (text: DrawnText, scale: number, full: number): boolean => scale < full && (onLine(text)?.size ?? 0) * scale < WRITTEN_IN
+
 /** How tall a line of a text is that holds a lowered run, as a fraction of its size, as the renderer lays it out (0061). */
 const LOWERED_LINE = SHIFTED_SIZE + SHIFTED_RISE.superscript - SHIFTED_RISE.subscript
 
