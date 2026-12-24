@@ -895,6 +895,12 @@ pane's header: `insert-menu.ts` puts every kind in one of four groups
 its rows in the outline, a row one line, its kind said where its label does
 not name it and its words whole in its title
 ([0110](docs/decisions/0110-an-outline-row-shows-its-kind-by-the-insert-menus-icon-on-one-line-and-the-preview-says-whether-it-is-up-to-date.md)).
+A diagnostic says what is wrong as data, `sentence`, one of report-core's
+`SENTENCES` with its values (`diagnostics/sentences.ts`), its `message`
+the English of it; report-builder-core's `problem-words.ts` writes it in
+the editor's language from `text-problems-*.ts`, tables over every
+sentence, and report-mcp answers the English alone
+([0115](docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).
 The language the editor speaks is changed while it is open by
 `setEditorLocale`: every action is handed one `EditorWords` (`words.ts`)
 and reads `locale`, `number` and `list` where it says something, never

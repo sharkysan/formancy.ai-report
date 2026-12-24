@@ -1,4 +1,5 @@
 import { describeCommands, diagnose, DIAGNOSTIC_CODES, languageDiagnostics, reportFacts } from '@formancy/report-core'
+import type { Diagnostic } from '@formancy/report-core'
 import { INVOICE, STARTERS, QUOTATION } from '@formancy/report-corpus'
 import { MAX_REPORT_BYTES, reportHash, reportWords, wordExpressionSites } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
@@ -20,6 +21,9 @@ import type { ToolResult } from './tools.js'
 
 /** The `data` a tool answered with, as the shape the case reads. */
 const dataOf = <T>(result: ToolResult): T => result.data as T
+
+/** report-core's diagnostics as an agent is told them: each by its English sentence, and not by the same again as data (0115), which would only cost it tokens. */
+const untold = (diagnostics: readonly Diagnostic[]) => diagnostics.map(({ sentence: _sentence, ...told }) => told)
 
 interface Verdict {
   readonly valid: true
@@ -56,12 +60,12 @@ describe('validate_report', () => {
       const verdict = dataOf<Verdict>(result)
       expect(verdict.valid, id).toBe(true)
       expect(verdict.hash, id).toBe(reportHash(report))
-      expect(verdict.diagnostics, id).toEqual(diagnose(report).filter((found) => found.language === undefined))
+      expect(verdict.diagnostics, id).toEqual(untold(diagnose(report).filter((found) => found.language === undefined)))
       expect(
         verdict.languages.map(({ locale }) => locale),
         id,
       ).toEqual((report.translations ?? []).map(({ locale }) => locale))
-      for (const { locale, diagnostics } of verdict.languages) expect(diagnostics, `${id} in ${locale}`).toEqual(languageDiagnostics(report, locale))
+      for (const { locale, diagnostics } of verdict.languages) expect(diagnostics, `${id} in ${locale}`).toEqual(untold(languageDiagnostics(report, locale)))
       // A warning prints as written, so a starter with no error is ok.
       expect(result.ok, id).toBe(diagnose(report).every(({ severity }) => severity !== 'error'))
     }
@@ -172,7 +176,7 @@ describe('apply_commands', () => {
     expect(answered.report.title).toBe('Offerte 2026-117')
     expect(answered.report.locale).toBe('de-DE')
     expect(answered.hash).toBe(reportHash(answered.report))
-    expect(answered.diagnostics).toEqual(diagnose(answered.report).filter(({ language }) => language === undefined))
+    expect(answered.diagnostics).toEqual(untold(diagnose(answered.report).filter(({ language }) => language === undefined)))
     expect(result.summary).toContain('2 commands')
   })
 

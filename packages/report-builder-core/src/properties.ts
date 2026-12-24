@@ -48,6 +48,7 @@ import { FIRST_PAGE_HEADER, languagesGroup, reportFields } from './report-fields
 import { selected } from './selection.js'
 import type { Selected } from './selection.js'
 import type { EditorLocale, EditorText, MessageId } from './text.js'
+import { problemSaid } from './problem-words.js'
 
 /** What the properties pane edits: the report, or what is selected. */
 export type PropertyTarget = { readonly kind: 'report'; readonly path: '' } | Selected
@@ -125,6 +126,7 @@ export function propertyPanel(
   errors: ReadonlyMap<string, FieldError>,
   diagnostics: readonly Diagnostic[],
   t: EditorText,
+  locale: EditorLocale,
 ): PropertyPanel {
   const keys = flatFields(specs).map((spec) => `${target.path}${spec.key}`)
   const fieldOf = (spec: FieldSpec): PropertyField => {
@@ -133,7 +135,8 @@ export function propertyPanel(
     const { diagnosed } = spec
     const shows = (path: string): boolean =>
       within(path, own) || (diagnosed !== undefined && within(path, diagnosed) && !keys.some((key) => key !== own && within(path, key)))
-    const about = error?.message ?? diagnostics.find((diagnostic) => shows(diagnostic.path))?.message
+    const problem = error === undefined ? diagnostics.find((diagnostic) => shows(diagnostic.path)) : undefined
+    const about = error?.message ?? (problem === undefined ? undefined : problemSaid(problem, locale))
     // At a word in another language: empty until written, the report's own word shown in its place.
     const { translation } = spec
     const placeholder = translation?.word ?? (spec.placeholder === undefined ? undefined : t(spec.placeholder))

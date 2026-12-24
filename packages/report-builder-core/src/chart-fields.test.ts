@@ -346,10 +346,11 @@ describe('a chart’s properties', () => {
         severity: 'error',
         code: 'format-rounds-again',
         message: `about ${path}`,
+        sentence: { id: 'compiler', values: { message: `about ${path}` } },
         path: `${target.path}${path}`,
         componentId: 'sales',
       }
-      const { fields } = propertyPanel(target, specsOf(target, report, t, 'en'), '', new Map(), [about], t)
+      const { fields } = propertyPanel(target, specsOf(target, report, t, 'en'), '', new Map(), [about], t, 'en')
       return Object.fromEntries(
         ['Decimal places', 'Currency', 'Currency code'].map((label) => [label, fields.find((candidate) => candidate.label === label)?.error]),
       )

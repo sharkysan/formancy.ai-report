@@ -4878,16 +4878,30 @@
       ]
     },
     "0114": {
-      "reviewed": "sha256:564fb146f9635d3ec9d51f7b90ab060d99934767f86ca5df44ef15a68e3f6b8d",
+      "reviewed": "sha256:6d6a14329bda202f455a7efcdf8019afb4e2ca9e5fc8a6578c6891aa6d9b534d",
       "limitations": [
         {
           "area": "builders",
-          "says": "An editor in German or French still says in English what the packages below it word: the problems, the validator's refusals, and in the Studio the runtime's list under the Preview and the note of why there is no Word file."
+          "says": "An editor in German or French still says in English what the validator refuses a value for, and in the Studio the runtime's list under the Preview and the note of why there is no Word file."
         },
         {
           "area": "builders",
           "says": "The Studio does not keep the language a visitor chose: a reload opens it in the browser's again, and in English where the browser asks for none of English, German and French.",
           "heldBy": "apps/studio/src/text/text.test.ts"
+        }
+      ]
+    },
+    "0115": {
+      "reviewed": "sha256:2389ee1f7fba9ed93cf4d3c76a1ee114dae0ba250d1c882acb9aa6076eb150a1",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "What the expression compiler says of an expression it refuses is English in every editor, after a sentence in the editor's language that says so.",
+          "heldBy": "packages/report-builder-core/src/problem-words.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A diagnostic holds what it says twice, as English and as data, `sentence`, so a host that compares or stores whole diagnostics finds a member more than in 0.4.0."
         }
       ]
     }

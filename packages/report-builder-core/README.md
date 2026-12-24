@@ -1654,6 +1654,12 @@ in its own language, so two editors in two languages each read their own.
 A copy of the package loaded twice shares no such memory, and each shows
 the other's steps in English.
 
+A problem is said in the editor's language too: `problem-words.ts` writes the
+sentence a report-core diagnostic carries as data from `text-problems-de-ch.ts`
+or `text-problems-fr-ch.ts`, every sentence report-core has, and in English
+takes the diagnostic's own `message`
+([0115](../../docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).
+
 ## What it does not do
 
 - **The canvas is not the PDF.** It is a design-mode approximation for
@@ -1722,10 +1728,11 @@ the other's steps in English.
 
   Each of these is a report-core command already. What is missing is the
   property kind to edit it.
-- **The validator's and the diagnostics' sentences are English.**
-  report-spec and report-core word them; a translation keyed by their codes
-  is a later step. The one the editor words itself is a length too large
-  for the page. The editor's own words are in all three languages. So an
+- **The validator's sentences are English.** report-spec words them. The one
+  the editor words itself is a length too large for the page. A problem's
+  sentence is in all three languages, as the editor's own words are, but for
+  what the expression compiler says, which is English after a sentence that
+  says so. So an
   EPC payment code's square refused as too small for its frame is said in
   points, as report-spec says it, in a field edited in millimetres.
 - **A layout's overflow is flagged, not judged.** A box wider than its column

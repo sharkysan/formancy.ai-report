@@ -1,6 +1,6 @@
 # 0114 — The Studio opens in the visitor's language, and the editor changes the one it speaks while a person works
 
-- **Status:** accepted
+- **Status:** accepted; its cost that the problems' sentences are English is ended by [0115](0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md), which writes each in the editor's language
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**

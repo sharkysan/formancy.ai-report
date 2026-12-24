@@ -3,7 +3,7 @@ import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { thawed } from '../snapshot.js'
 import type { Mutable } from '../snapshot.js'
-import { eInvoiceSample, setAt } from '../test-support.js'
+import { eInvoiceSample, setAt, worded } from '../test-support.js'
 import { diagnose } from './diagnose.js'
 
 const TOTALS = '/regions/summary/4'
@@ -216,7 +216,7 @@ describe('e-invoice-format-differs', () => {
     ],
   ])('is a line printed with %s', (_how, pointer, format, message) => {
     const columnId = ['sku', 'qty', 'price', 'amount'][Number(/columns\/(\d)/.exec(pointer)?.[1])]
-    expect(diagnose(edited(set(`${pointer}/format`, format)))).toEqual([
+    expect(worded(diagnose(edited(set(`${pointer}/format`, format))))).toEqual([
       { severity: 'error', code: 'e-invoice-format-differs', path: `${pointer}/format`, componentId: 'lines', columnId, message },
     ])
   })

@@ -12,10 +12,11 @@
 import { FONT_FACE_KEYS, isFontMediaType } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { AGGREGATE_NAMES, expressionReads, PARAMETER_NAMES, READ_AS, readsMember as read } from '../expressions/reads.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic, DiagnosticCode } from './codes.js'
 import type { ReportParts } from './parts.js'
+import { sentence } from './sentences.js'
+import type { Sentence } from './sentences.js'
 
 export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts): Diagnostic[] {
   const reads = expressionReads(parts.expressions.map(({ cel }) => cel))
@@ -25,9 +26,9 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
     used: (id: string) => boolean,
     code: DiagnosticCode,
     list: string,
-    message: (id: string) => string,
+    said: (id: string) => Sentence,
   ): void => {
-    for (const [index, { id }] of declared.entries()) if (!used(id)) found.push(diagnostic(code, message(quote(id)), { path: `${list}/${index}` }))
+    for (const [index, { id }] of declared.entries()) if (!used(id)) found.push(diagnostic(code, said(id), { path: `${list}/${index}` }))
   }
   const styles = new Set(parts.styles)
   const assets = new Set(parts.assets)
@@ -41,13 +42,13 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
     (id) => styles.has(id),
     'unused-style',
     '/styles',
-    (id) => `style ${id} is used by no component, column or row`,
+    (id) => sentence('unusedStyle', { id }),
   )
   report.assets.forEach((asset, index) => {
     const font = isFontMediaType(asset.mediaType)
     if (font ? mappedFaces.has(asset.id) : assets.has(asset.id)) return
     found.push(
-      diagnostic('unused-asset', font ? `font ${quote(asset.id)} is mapped to no font token` : `asset ${quote(asset.id)} is drawn by no image`, {
+      diagnostic('unused-asset', sentence(font ? 'unusedFont' : 'unusedAsset', { id: asset.id }), {
         path: `/assets/${index}`,
       }),
     )
@@ -57,7 +58,7 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
     (id) => parameters.has(id) || read(reads, PARAMETER_NAMES, id),
     'unused-parameter',
     '/parameters',
-    (id) => `parameter ${id} is neither printed nor read, and the person rendering would be asked for it for nothing`,
+    (id) => sentence('unusedParameter', { id }),
   )
   for (const role of ['header', 'detail'] as const) {
     const fields = new Set(parts.fields.filter(({ dataset }) => dataset === role).map(({ field }) => field))
@@ -66,7 +67,7 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
       (id) => fields.has(id) || read(reads, [READ_AS[role]], id),
       'unused-field',
       `/datasets/${role}/fields`,
-      (id) => `field ${id} of the ${role} dataset is neither printed, drawn, ordered by, totalled nor read, and would be fetched for nothing`,
+      (id) => sentence('unusedField', { id, dataset: { word: role } }),
     )
   }
   check(
@@ -74,7 +75,7 @@ export function unusedDiagnostics(report: ReportDefinition, parts: ReportParts):
     (id) => aggregates.has(id) || read(reads, AGGREGATE_NAMES, id),
     'unused-aggregate',
     '/aggregates',
-    (id) => `aggregate ${id} is neither printed nor read, and would be computed over every row for nothing`,
+    (id) => sentence('unusedAggregate', { id }),
   )
   return found
 }

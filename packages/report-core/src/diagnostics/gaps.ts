@@ -16,9 +16,9 @@ import { walkComponents } from '@formancy/report-spec'
 import type { Inline, ReportDefinition, TextComponent } from '@formancy/report-spec'
 import { provenPresent } from '../expressions/present.js'
 import { READ_AS } from '../expressions/reads.js'
-import { quote } from '../outcome.js'
 import { diagnostic } from './codes.js'
 import type { Diagnostic } from './codes.js'
+import { sentence } from './sentences.js'
 
 /** The value `run` reads that may be missing, as an expression names it and as its label says it; undefined for a run that always prints something, or computes. */
 function mayMiss(report: ReportDefinition, run: Inline): { readonly member: string; readonly label: string } | undefined {
@@ -53,8 +53,8 @@ export function gapDiagnostics(report: ReportDefinition): Diagnostic[] {
     const around = conditioned.filter((outer) => path === outer.path || path.startsWith(`${outer.path}/`))
     const gaps = gapsOf(report, component, new Set(around.flatMap(({ proven }) => [...proven])))
     if (gaps.length === 0) continue
-    const message = `text ${quote(component.id)} prints a gap where ${gaps.map(quote).join(' or ')} has no value: say what prints then`
-    found.push(diagnostic('gap-in-text', message, { path: `${path}/whenMissing`, componentId: component.id }))
+    const said = sentence('gapInText', { id: component.id, labels: { items: gaps, join: 'or' } })
+    found.push(diagnostic('gap-in-text', said, { path: `${path}/whenMissing`, componentId: component.id }))
   }
   return found
 }

@@ -256,6 +256,12 @@ proposal's review shows before Apply.
 
 ## Expressions and diagnostics
 
+A diagnostic says what is wrong in English, `message`, and as data,
+`sentence`: which of `SENTENCES`, and the value at each name in it, so that
+an editor in another language writes it with `writeSentence` from a table of
+its own, a `SentenceLanguage`, and reads no English to do so
+([0115](../../docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).
+
 `compileReport(report)` compiles every expression where it stands, with
 `@formancy/expressions`, the compiler the runtime uses; `compileReport(report,
 only)` the expressions at the pointers `only` holds alone, with every

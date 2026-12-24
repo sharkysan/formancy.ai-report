@@ -22,6 +22,8 @@ import type { DeclaredType } from '@formancy/expressions'
 import { INVOICE_TOTALS } from '@formancy/report-spec'
 import type { EInvoice, EInvoiceName, FieldType, InvoiceTotal } from '@formancy/report-spec'
 import type { ExpressionSite } from '../diagnostics/parts.js'
+import { sentence } from '../diagnostics/sentences.js'
+import type { Sentence, SentenceWord } from '../diagnostics/sentences.js'
 import type { SiteOutcome } from './compile-site.js'
 import type { ExpressionMember } from './members.js'
 import { readAs } from './members.js'
@@ -63,34 +65,34 @@ export function paidMember(outcome: SiteOutcome): ExpressionMember {
 }
 
 /**
- * Why the expression at `site` cannot read the e-invoice's names, said
- * after the name; undefined where it can. `invoiced` says whether the
- * report is an e-invoice.
+ * Why the expression at `site` cannot read `name`, one of the e-invoice's;
+ * undefined where it can. `invoiced` says whether the report is an
+ * e-invoice.
  */
-export function invoiceRefusal(site: ExpressionSite, invoiced: boolean): string | undefined {
-  if (!invoiced) return 'has a value only in a report that is an e-invoice, and this report is none'
+export function invoiceRefusal(site: ExpressionSite, invoiced: boolean): ((name: string) => Sentence) | undefined {
+  if (!invoiced) return (name) => sentence('noEInvoice', { name })
   // An aggregate's expression is the one site under /aggregates/, as compileReport finds it.
-  if (site.path.startsWith('/aggregates/')) return "holds what the e-invoice computes after every aggregate, and an aggregate's expression cannot read it"
+  if (site.path.startsWith('/aggregates/')) return (name) => sentence('afterAggregates', { name })
   if (site.term === undefined) return undefined
-  const what = site.columnId === undefined ? site.term.what : `the column that prints ${site.term.what}`
-  return `holds the totals the e-invoice computes from its lines, and ${what} is part of what they are computed from or written with: it cannot read them`
+  const what = { term: site.term.what }
+  return (name) => sentence(site.columnId === undefined ? 'partOfTotals' : 'columnOfTotals', { name, what })
 }
 
 /** What a field of each type is, as a message says it. */
-const SAID: { readonly [T in FieldType]: string } = {
-  string: 'a text',
-  integer: 'an integer',
-  decimal: 'a decimal',
-  boolean: 'a boolean',
-  date: 'a date, read as its ISO string',
-  datetime: 'a date and a time',
-  instant: 'an instant',
-  image: 'an image',
+const SAID: { readonly [T in FieldType]: SentenceWord } = {
+  string: 'aText',
+  integer: 'anInteger',
+  decimal: 'aDecimal',
+  boolean: 'aBoolean',
+  date: 'aDate',
+  datetime: 'aDateTime',
+  instant: 'anInstant',
+  image: 'anImage',
 }
 
 /** What to say of an expression of an e-invoice's term that gives what the term is not. */
 export interface TermBreak {
-  readonly message: string
+  readonly said: Sentence
   readonly hint?: string
 }
 
@@ -108,7 +110,11 @@ export function termBreak(site: ExpressionSite, type: string): TermBreak | undef
   // No term is an image, the one type of field nothing reads.
   const takes = new Set<string>(['dyn', ...term.types.map((field) => readAs(field) as DeclaredType)])
   if (takes.has(type)) return undefined
-  const what = `${term.what} is ${term.types.map((field) => SAID[field]).join(' or ')}, and ${site.columnId === undefined ? 'this expression' : "this column's value"} gives ${type}`
+  const said = sentence(site.columnId === undefined ? 'termType' : 'columnTermType', {
+    what: { term: term.what },
+    types: { items: term.types.map((field) => ({ word: SAID[field] })), join: 'or' },
+    type,
+  })
   const decimal = term.types.length === 1 && term.types[0] === 'decimal' && (type === 'int' || type === 'string')
-  return decimal ? { message: what, hint: 'dec() makes a decimal of an integer, or of a string of digits' } : { message: what }
+  return decimal ? { said, hint: 'dec() makes a decimal of an integer, or of a string of digits' } : { said }
 }
