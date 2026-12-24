@@ -154,10 +154,11 @@ for are read from the built stylesheets' `@font-face` rules
 **The pictures wait for the same faces.** A picture's record names each
 font's version as its Fontsource package records it: metadata.json's
 `version`, the Google Fonts release the files were made from. The versions
-are v25, v20 and v23, the ones the record took from fonts.gstatic.com
-addresses, so the record's look is unchanged. `--check` refuses the font
-files, as it refused Google's: what it compares and measures does not
-wait on a font's arrival.
+were v25, v20 and v23 when this was decided, the ones the record took from
+fonts.gstatic.com addresses, so the record's look was unchanged; a release
+that moves one is a new look, and the pictures are taken again. `--check`
+refuses the font files, as it refused Google's: what it compares and
+measures does not wait on a font's arrival.
 
 **The pages' checks read the site's own files.** Anything a browser
 fetches by itself as a page loads must be a file of the site: a `<link>`,

@@ -90,7 +90,7 @@ describe("the faces' versions", () => {
     const studio = join(repo, 'apps', 'studio')
     expect(faceVersions(studio, ['Archivo Variable', 'IBM Plex Mono', 'IBM Plex Sans'])).toEqual({
       Archivo: 'v25',
-      'IBM Plex Mono': 'v20',
+      'IBM Plex Mono': 'v23',
       'IBM Plex Sans': 'v23',
     })
   })
