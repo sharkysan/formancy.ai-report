@@ -34,13 +34,14 @@
  * region is already named Preview, so the pane is not a second one, and it
  * fills the box the builder lends it.
  */
-import { useId, useState } from 'react'
+import { useId, useState, useMemo } from 'react'
 import type { ReactElement } from 'react'
 import type { EditorLocale, HostViewPlace } from '@formancy/report-builder-core'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
 import { useEditorState } from '@formancy/report-builder-react'
 import type { DataMode, ImageResolver } from '@formancy/report-runtime'
 import { Segmented } from '../segmented.js'
+import { forCustomer } from '../starters/codec.js'
 import { counted, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
@@ -122,6 +123,10 @@ export function PreviewPane({
   const { t } = words
   const [mode, setMode] = useState<DataMode>('preview')
   const [asIs, setAsIs] = useState(false)
+  // Whose page is printed, by their place among the starter's sample customers (0119).
+  const [customer, setCustomer] = useState(0)
+  const { starter } = opened
+  const printing = useMemo(() => forCustomer(starter, starter.customers?.[customer]), [starter, customer])
   const { outline, change, selection } = useEditorState(opened.editor)
   const review = change?.review ?? null
   const after = review?.after ?? null
@@ -131,7 +136,7 @@ export function PreviewPane({
     setOffered(after !== null)
     if (after !== null) setAsIs(false)
   }
-  const { shown, rendering, fault } = usePreview(opened, images, mode, after, asIs)
+  const { shown, rendering, fault } = usePreview(opened, printing, images, mode, after, asIs)
   // The printed render whose PDF the viewer holds, as it says once PDF.js has opened it; none while no PDF is drawn.
   const [onPaper, setOnPaper] = useState<Shown | null>(null)
   const printed = shown?.outcome.kind === 'printed' ? shown : null
@@ -180,6 +185,18 @@ export function PreviewPane({
         <span id={finalSays} hidden>
           {t('final.says')}
         </span>
+        {(starter.customers ?? []).length < 2 ? null : (
+          <label className="customer">
+            {t('customer')}
+            <select value={customer} onChange={(event) => setCustomer(Number(event.target.value))}>
+              {(starter.customers ?? []).map(({ name }, at) => (
+                <option key={name} value={at}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {after === null ? null : (
           <Segmented
             legend={t('report.label')}

@@ -53,7 +53,7 @@ import { lowerRegions } from './lower.js'
 import { frozen, label } from './page-label.js'
 import { checkParameters } from './parameters.js'
 import type { CheckedParameters } from './parameters.js'
-import type { AssetResolver } from './render-context.js'
+import type { AssetResolver, TextListener } from './render-context.js'
 import { checkReport } from './report-check.js'
 import { fromData, Problems } from './resolve-errors.js'
 import type { RuntimeError } from './resolve-errors.js'
@@ -192,6 +192,11 @@ function writtenParameters(values: CheckedParameters): Record<string, string | b
  * nothing in the result is shared with them.
  */
 export function resolveReport(report: ReportDefinition, data: ReportData, options: ResolveOptions): Resolution {
+  return resolveListening(report, data, options, undefined)
+}
+
+/** `resolveReport`, `heard` told what each text prints on the way (0119). */
+export function resolveListening(report: ReportDefinition, data: ReportData, options: ResolveOptions, heard: TextListener | undefined): Resolution {
   const checked = checkReport(report, options.locale)
   if (!checked.ok) return { ok: false, errors: checked.errors }
   const valid = checked.printed
@@ -234,7 +239,7 @@ export function resolveReport(report: ReportDefinition, data: ReportData, option
   if (totals === undefined) return { ok: false, errors: problems.errors() }
   const invoice = valid.eInvoice === undefined ? undefined : resolveEInvoice({ ...inputs, totals }, valid.eInvoice)
   if (valid.eInvoice !== undefined && invoice === undefined) return { ok: false, errors: problems.errors() }
-  const render = { ...inputs, totals, ...(invoice === undefined ? {} : { invoice: invoice.reads }) }
+  const render = { ...inputs, totals, ...(invoice === undefined ? {} : { invoice: invoice.reads }), ...(heard === undefined ? {} : { heard }) }
   const regions = lowerRegions(render)
   const paymentPart = lowerPaymentPart(render)
   const fonts = resolveFonts(render, valid.fonts)

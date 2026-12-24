@@ -136,6 +136,53 @@
   background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
 }
 
+/* What the sample customers read of the text (0119), a line each under its
+   words: the name, the text as it prints, and what is missing marked. */
+[data-report-part='samples'] {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--wb-rule);
+}
+
+[data-report-part='samples'] > span {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--wb-muted);
+}
+
+[data-report-part='samples'] > ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-report-part='sample'] {
+  display: grid;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+[data-report-part='sample-name'] {
+  font-size: 0.75rem;
+  color: var(--wb-muted);
+}
+
+[data-report-part='sample-text'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-report-part='sample-note'] {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--wb-caution);
+}
+
 /* A group of fields -- a QR-bill's creditor or debtor, an e-invoice's
    party or VAT category, a paragraph's run -- named above its rows, as the
    outline names a region above its rows, and its buttons after them, Add

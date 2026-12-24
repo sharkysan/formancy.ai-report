@@ -85,6 +85,12 @@ export const REPORT_PARTS = [
   'sentence-insert',
   'sentence-menu',
   'sentence-item',
+  /** What a host's sample customers read of the text selected (0119): the list, each customer's line, their name, what they read, and what is missing. */
+  'samples',
+  'sample',
+  'sample-name',
+  'sample-text',
+  'sample-note',
   'drop-indicator',
   /** The dialog a keyboard chooses a place from, and each place in it. */
   'places',

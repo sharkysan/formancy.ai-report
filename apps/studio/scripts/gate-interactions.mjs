@@ -37,6 +37,7 @@ import { drawnPages, measured } from './gate-page.mjs'
 import { paymentPartChecks } from './gate-payment-part.mjs'
 import { previewSelectChecks } from './gate-preview-select.mjs'
 import { roomChecks } from './gate-room.mjs'
+import { sampleChecks } from './gate-samples.mjs'
 import { sentenceChecks } from './gate-sentence.mjs'
 import { signingPlaceChecks } from './gate-signing-place.mjs'
 import { editorOf, insertItem, open, present, previewInView, previewOf, settled, showing, WITHIN } from './gate-steps.mjs'
@@ -238,5 +239,6 @@ export async function interactions(gate, page, framework) {
   await dataChecks(gate, page, framework)
   await onPageChecks(gate, page, framework)
   await sentenceChecks(gate, page, framework)
+  await sampleChecks(gate, page, framework)
   await signingPlaceChecks(gate, page, framework)
 }

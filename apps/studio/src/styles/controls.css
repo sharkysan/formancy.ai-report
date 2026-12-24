@@ -47,8 +47,9 @@
   background: color-mix(in srgb, var(--client) 18%, transparent);
 }
 
-/* The starter picker and the language the page is in: the bar's two selects. */
+/* The starter picker and the language the page is in, the bar's two selects, and whose page the Preview prints. */
 .starter select,
+.customer select,
 select.language {
   min-width: 0;
   min-height: 2.5rem;
@@ -62,6 +63,7 @@ select.language {
 }
 
 .starter select:focus-visible,
+.customer select:focus-visible,
 select.language:focus-visible {
   outline: none;
   border-color: var(--client);
@@ -76,6 +78,21 @@ select.language:focus-visible {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+.customer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.customer select {
+  max-width: 16rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
 }
 
 .check input {

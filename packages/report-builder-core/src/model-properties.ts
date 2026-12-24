@@ -6,6 +6,7 @@
  * own.
  */
 import type { EditorAction, GroupFocus } from './model-actions.js'
+import type { SampleReading } from './samples.js'
 import type { Sentence } from './sentence.js'
 
 export const PROPERTY_KINDS = ['text', 'multiline', 'sentence', 'number', 'length', 'select', 'boolean', 'color', 'expression', 'binding', 'style'] as const
@@ -143,6 +144,28 @@ export interface PropertyGroup {
 /** What the form draws, in order: a field by itself, or a group. */
 export type PropertyRow = { readonly field: PropertyField } | { readonly group: PropertyGroup }
 
+/** What one of a host's sample customers reads of the text selected (0119). */
+export interface SampleLine {
+  /** The customer, by the host's name for them. */
+  readonly name: string
+  /** What became of the text for them, or that it could not be read. */
+  readonly kind: SampleReading['kind'] | 'unread'
+  /** What prints of it; empty where nothing does. */
+  readonly text: string
+  /** What there is to say beside it: a value missing and what that does, or a condition; null where it prints whole. */
+  readonly note: string | null
+}
+
+export interface SampleLines {
+  /** The list's name, "What your sample customers read". */
+  readonly label: string
+  /** How many of the panel's rows stand before it. */
+  readonly after: number
+  readonly lines: readonly SampleLine[]
+  /** In the lines' place where no customer's could be read: why. */
+  readonly unread: string | null
+}
+
 export interface PropertyPanel {
   /** "Text: Introduction", or "Report" when nothing is selected. */
   readonly heading: string
@@ -150,4 +173,6 @@ export interface PropertyPanel {
   readonly fields: readonly PropertyField[]
   /** The same fields as the form draws them, each by itself or in its group, in the same order. */
   readonly rows: readonly PropertyRow[]
+  /** What the host's sample customers read of the text selected; absent where it gave none, and where what is selected is no text. */
+  readonly samples?: SampleLines
 }

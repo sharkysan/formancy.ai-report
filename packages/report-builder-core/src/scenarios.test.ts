@@ -118,6 +118,9 @@ function openWords(state: EditorState): { readonly label: string; readonly field
   return state.view === 'design' ? (state.canvas.writing?.parts ?? []).flatMap((part) => ('field' in part ? [part] : [])) : []
 }
 
+/** What the host's sample customers read of the text selected, while the properties are drawn (0119). */
+const samplesOf = (state: EditorState) => (shown(state, 'properties') ? state.properties.samples : undefined)
+
 /** The groups the properties draw. */
 function propertyGroups(state: EditorState): PropertyGroup[] {
   return state.properties.rows.flatMap((row) => ('group' in row ? [row.group] : []))
@@ -430,6 +433,7 @@ class Driver {
       ...(scenario.host === undefined ? {} : { hostView: scenario.host }),
       ...images,
       ...model,
+      ...(scenario.samples === undefined ? {} : { samples: scenario.samples }),
     })
     // Made in another language, the editor is told the scenario's before its first step (0114).
     if (madeIn !== scenario.locale) this.editor.dispatch({ type: 'setEditorLocale', locale: scenario.locale })
@@ -788,6 +792,9 @@ class Driver {
   /** What an element's text content holds: a status's, or the whole of a model's translation, its notes among it. */
   private textOf(query: ScenarioQuery): string | undefined {
     if (query.role === 'status') return statusText(this.t, this.state, query.name)
+    const samples = samplesOf(this.state)
+    if (query.role === 'group' && samples?.label === query.name)
+      return [samples.unread, ...samples.lines.flatMap(({ name, text, note }) => [name, text, note])].filter((said) => said !== null && said !== '').join(' ')
     const part = partOf(this.state)
     if (query.role === 'group' && part !== null && part.label === query.name) return partText(part)
     const change = changeOf(this.state)
@@ -841,7 +848,8 @@ class Driver {
           (shown(state, 'properties') && propertyGroups(state).some((group) => group.label === query.name)) ||
           partOf(state)?.label === query.name ||
           changeOf(state)?.label === query.name ||
-          (state.view === 'design' && state.canvas.writing?.label === query.name)
+          (state.view === 'design' && state.canvas.writing?.label === query.name) ||
+          samplesOf(state)?.label === query.name
         )
       case 'region':
         return (

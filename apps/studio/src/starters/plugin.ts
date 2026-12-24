@@ -5,7 +5,7 @@
  *
  * Only `vite.config.ts` imports this file; nothing the page loads does.
  */
-import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
+import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import type { Plugin } from 'vite'
 import { encodeStarters } from './codec.js'
 
@@ -22,7 +22,8 @@ export const STARTERS_MODULE = `\0${STARTERS_IMPORT}`
 
 /** The module's source: the encoded starters, as a default export. */
 export function startersSource(): string {
-  return `export default ${JSON.stringify(encodeStarters(STARTERS, STARTER_IMAGES))}\n`
+  const starters = STARTERS.map((starter) => ({ ...starter, customers: STARTER_CUSTOMERS[starter.id] ?? [] }))
+  return `export default ${JSON.stringify(encodeStarters(starters, STARTER_IMAGES))}\n`
 }
 
 export function starters(): Plugin {

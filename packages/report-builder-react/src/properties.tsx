@@ -36,7 +36,7 @@
  */
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import type { EditorAction, EditorState, PropertyAction, PropertyField, PropertyGroup } from '@formancy/report-builder-core'
+import type { EditorAction, EditorState, PropertyAction, PropertyField, PropertyGroup, SampleLines } from '@formancy/report-builder-core'
 import { Sentence, sentenceSelection } from './sentence.js'
 
 export interface PropertiesProps {
@@ -232,23 +232,49 @@ function Group({
   )
 }
 
+/** What the host's sample customers read of the text selected (0119): a line each, its note where something is missing or nothing prints. */
+function Samples({ samples }: { readonly samples: SampleLines }): ReactElement {
+  return (
+    <div role="group" aria-label={samples.label} data-report-part="samples">
+      <span aria-hidden="true">{samples.label}</span>
+      {samples.unread === null ? (
+        <ul>
+          {samples.lines.map((line, at) => (
+            <li key={at} data-report-part="sample" data-kind={line.kind}>
+              <span data-report-part="sample-name">{line.name}</span>
+              {line.text === '' ? null : <span data-report-part="sample-text">{line.text}</span>}
+              {line.note === null ? null : <span data-report-part="sample-note">{line.note}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p data-report-part="sample-note">{samples.unread}</p>
+      )}
+    </div>
+  )
+}
+
 export function Properties({ state, ids, act, press, library }: PropertiesProps): ReactElement {
   // Each field's place among every field, for its ids, groups' fields counted where they stand.
   let next = 0
+  const { rows, samples } = state.properties
+  const drawn = rows.map((row) => {
+    const first = next
+    if ('group' in row) {
+      next += row.group.fields.length
+      return <Group key={row.group.key} group={row.group} first={first} ids={ids} act={act} press={press} />
+    }
+    next += 1
+    // A draft never outlives its field: leaving the field commits it, before anything else can be selected.
+    return <Row key={row.field.key} field={row.field} at={first} ids={ids} act={act} />
+  })
   return (
     // Named in words, as the pane's heading says, never after the heading,
     // which a stylesheet sets in capitals that Chromium would put in the name.
     <form aria-label={state.properties.heading} data-report-part="properties" onSubmit={(event) => event.preventDefault()}>
-      {state.properties.rows.map((row) => {
-        const first = next
-        if ('group' in row) {
-          next += row.group.fields.length
-          return <Group key={row.group.key} group={row.group} first={first} ids={ids} act={act} press={press} />
-        }
-        next += 1
-        // A draft never outlives its field: leaving the field commits it, before anything else can be selected.
-        return <Row key={row.field.key} field={row.field} at={first} ids={ids} act={act} />
-      })}
+      {drawn.slice(0, samples?.after)}
+      {samples === undefined ? null : <Samples samples={samples} />}
+      {samples === undefined ? null : drawn.slice(samples.after)}
       {library}
     </form>
   )

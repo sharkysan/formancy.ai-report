@@ -53,6 +53,7 @@ import { tableGroupScenarios } from './scenario-table-group.js'
 import { dataScenarios } from './scenario-data.js'
 import { missingScenarios } from './scenario-missing.js'
 import { onPageScenarios } from './scenario-on-page.js'
+import { sampleScenarios } from './scenario-samples.js'
 import { sentenceScenarios } from './scenario-sentence.js'
 import type { BuilderScenario, ScenarioQuery, ScenarioStep } from './scenario-steps.js'
 import { tablesScenarios } from './scenario-tables.js'
@@ -344,6 +345,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...languageScenarios(locale),
     ...baselineScenarios(locale),
     ...sentenceScenarios(locale),
+    ...sampleScenarios(locale),
     ...translationScenarios(locale),
     ...changeScenarios(locale),
     ...fixScenarios(locale),

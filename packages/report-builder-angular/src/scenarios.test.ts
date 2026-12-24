@@ -173,6 +173,7 @@ async function play(scenario: BuilderScenario): Promise<void> {
     ...(host === undefined ? {} : { hostView: host }),
     ...(images === undefined ? {} : { images: images.store }),
     ...(script === undefined ? {} : { model: script.model }),
+    ...(scenario.samples === undefined ? {} : { samples: scenario.samples }),
   })
   const mounted = host === undefined ? await mountBuilder(editor) : await mountWithHostView(editor, host.control)
   for (const step of scenario.steps) await run(step, mounted, session, images?.kept ?? [], script)

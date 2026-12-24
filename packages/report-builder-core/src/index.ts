@@ -56,6 +56,8 @@ export type {
   PropertyOption,
   PropertyPanel,
   PropertyRow,
+  SampleLine,
+  SampleLines,
   SentenceLetter,
   SentenceParts,
 } from './model-properties.js'
@@ -122,3 +124,7 @@ export { scenarioModel, STAGE_REPORT_ID } from './scenario-translation.js'
 export type { ScenarioScript } from './scenario-translation.js'
 // The fields of the data a report reads, for a person to place (0106).
 export type { ColumnPlace, DataField, DataFieldGroup, DataFieldsState, FieldSubject } from './model-data.js'
+
+// A host's sample customers, whose reading of a text stands under its words (0119).
+export { SAMPLE_KINDS } from './samples.js'
+export type { SampleCustomer, SampleReading, SampleTexts } from './samples.js'

@@ -32,6 +32,7 @@ import type { TextStyle } from './document.js'
 import type { ReportExpressions } from './evaluate.js'
 import type { CurrencyScope, Formatter, TypedValue } from './format.js'
 import type { CheckedParameters } from './parameters.js'
+import type { TextReading } from './read-texts.js'
 import { fromEvaluation } from './resolve-errors.js'
 import type { Problems } from './resolve-errors.js'
 import type { OrderedRow, RowGroup } from './sort-group.js'
@@ -60,6 +61,9 @@ export type AssetResolver = (ref: ImageRef) => ImageBytes | undefined
 
 /** @deprecated The resolver's former name, kept for a release; use `AssetResolver`, which answers for fonts too. */
 export type ImageResolver = AssetResolver
+
+/** Told what a text, by its component's id, prints for the data at hand (`read-texts.ts`). */
+export type TextListener = (id: string, reading: TextReading) => void
 
 /** Each aggregate's value over some rows, by id: a typed value, or null where it has none. */
 export type AggregateValues = ReadonlyMap<string, TypedValue | null>
@@ -103,6 +107,8 @@ export interface Render {
   readonly totals: Totals
   /** What the e-invoice computed before lowering, where the report is one. */
   readonly invoice?: InvoiceReads
+  /** Told what became of each text as it is lowered, where somebody asked (0119). */
+  readonly heard?: TextListener
 }
 
 /** Where a value is read: what its expressions are handed, where its currency comes from, and what an error there names. */

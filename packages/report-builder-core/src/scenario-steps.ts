@@ -17,7 +17,8 @@
  * turn the model holds, so that Stop can be pressed (0086, 0095); or, where the scenario's model is a relay, until no run
  * waits, or one waits on a turn a person is to carry, which the steps
  * carry by hand: the request read from its box, the answer pasted with
- * `fill` (0087). The clipboard is the browser gate's.
+ * `fill` (0087). The clipboard is the browser gate's. A scenario with
+ * `samples` makes it with those sample customers (0119).
  * - `click`: user-event's click on the element.
  * - `focus`: moves focus to the element, as tabbing to it would. In the
  *   outline that selects the row: focus and selection are one; on a
@@ -58,6 +59,7 @@ import type { ReportDefinition } from '@formancy/report-spec'
 import type { AddedImage } from './image-store.js'
 import type { EditorAction } from './model-actions.js'
 import type { RelayChat } from './relay-turn.js'
+import type { SampleCustomer } from './samples.js'
 import type { EditorLocale } from './text.js'
 import type { HostViewOptions } from './views.js'
 
@@ -135,4 +137,6 @@ export interface BuilderScenario {
   readonly store?: 'keeps' | 'refuses'
   /** The model the scenario's editor asks for a language's missing words and a described change; none, and nothing of either drawn, when absent. */
   readonly model?: ScenarioModel
+  /** The host's sample customers the scenario's editor is made with; none, and nothing of what they read drawn, when absent (0119). */
+  readonly samples?: readonly SampleCustomer[]
 }

@@ -23,6 +23,7 @@ import {
   STAGE_REPORT_ID,
   WORKBENCH_CLASSES,
 } from '@formancy/report-builder-core'
+import type { SampleCustomer } from '@formancy/report-builder-core'
 import { emptyReport } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { screen, within } from '@testing-library/angular'
@@ -207,6 +208,12 @@ async function fixHooks(): Promise<Set<string | null>> {
   return new Set([...root.querySelectorAll('[data-report-part]')].map((element) => element.getAttribute('data-report-part')))
 }
 
+/** A host's sample customers: one who reads the text whole and one who lacks a value, whose line has a note (0119). */
+const SAMPLES: readonly SampleCustomer[] = [
+  { name: 'Ada', read: () => ({ ok: true, texts: new Map([['visit', { kind: 'printed', text: 'Visit to Bern', missing: [] }]]) }) },
+  { name: 'Bo', read: () => ({ ok: true, texts: new Map([['visit', { kind: 'gap', text: 'Visit to ', missing: ['Site'] }]]) }) },
+]
+
 /**
  * The hooks, and the states, of the builder while the page is edited on
  * itself (0108), and the insert menu open (0109): a text's words open where they stand, data after them,
@@ -230,6 +237,7 @@ async function onPageHooks(): Promise<{ readonly parts: Set<string | null>; read
         translations: [{ locale: 'fr-CH', words: [], expressions: [] }],
         regions: { ...report.regions, body: [...report.regions.body, visit] },
       }),
+      { samples: SAMPLES },
     ),
   )
   const root = mounted.fixture.nativeElement as HTMLElement

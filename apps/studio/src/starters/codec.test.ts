@@ -1,6 +1,6 @@
-import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
+import { dataOf, STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { describe, expect, test } from 'vitest'
-import { decodeStarters, encodeStarters, fromBase64, toBase64 } from './codec.js'
+import { decodeStarters, encodeStarters, forCustomer, fromBase64, toBase64 } from './codec.js'
 import { starters, STARTERS_IMPORT, STARTERS_MODULE, startersSource } from './plugin.js'
 
 /** The module the plugin writes, as the page receives it: parsed from its source text. */
@@ -28,7 +28,19 @@ describe('the starters, from the corpus to the page', () => {
         report: original?.report,
         data: original?.data,
         parameters: original?.parameters,
+        customers: STARTER_CUSTOMERS[original?.id ?? ''],
       })
+    }
+  })
+
+  // The corpus proves that each customer's data prints: the page has to
+  // read the same data for them, or its lines say what no test held.
+  test('give each sample customer the data the corpus holds theirs to', () => {
+    for (const starter of received().starters) {
+      const original = STARTERS.find(({ id }) => id === starter.id)
+      expect(starter.customers).toHaveLength(3)
+      for (const customer of starter.customers ?? []) expect(forCustomer(starter, customer).data, customer.name).toEqual(original && dataOf(original, customer))
+      expect(forCustomer(starter, undefined)).toBe(starter)
     }
   })
 

@@ -17,6 +17,7 @@ export const FR_CH: StudioWords = {
   'report.label': 'Rapport montré',
   'report.asItIs': 'Tel quel',
   'report.changed': 'Avec les modifications acceptées',
+  customer: 'Exemple',
   final: 'Version finale',
   'final.says': 'Une version finale n’est pas imprimée s’il manque quelque chose aux données; un aperçu l’est, et dit ce qui manque.',
   'render.preview': 'Aperçu',
