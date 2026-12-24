@@ -18,7 +18,9 @@ later.
   It loads no renderer. Nothing in either builder uses it yet: it is what
   writing on the page will stand on. For a host of your own: a font you map is
   embedded as before, and the renderer now depends on `linebreak` 1.1.0
-  itself, which pdfmake brought already.
+  itself, which pdfmake brought already. A font crafted to keep a table in its
+  own directory is refused now, where its bounds were read of other bytes than
+  were embedded.
   ([0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md))
 - **A customer's name typed by hand is noticed.** "Dear Mia Frei" reads right
   on her page and greets every other tenant as her. Where a text holds what a

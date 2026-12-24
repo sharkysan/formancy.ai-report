@@ -17,7 +17,9 @@
     renderer prints a report's text in and in a host's, the very number
     PDFKit gives, but for the two kinds of word named below.
   - `src/strip-layout.test.ts`: a face's directory without the layout tables,
-    every other record as it was.
+    every other record as it was; and `src/host-fonts.test.ts`: a face whose
+    header lies in its directory, read whole as it came, refused as
+    `invalid-asset` as it would be embedded.
   - **The install gate:** the packed entry said a paragraph's lines under
     Node, its declarations read without the DOM's types, and was bundled for a
     browser without the renderer (`scripts/install-fixture/lines.ts`).
@@ -61,6 +63,9 @@ and where each word stands, without a renderer.**
   its layout tables (0043). It had set their recorded lengths to zero, which
   fontkit reads as no table and Chromium and Firefox refuse as no font. The
   records are taken out now, and `withoutLayoutTables` is exported beside.
+  The renderer reads a face, and holds it to its bounds, after that and as it
+  is embedded: a crafted font may keep a table in its own directory, which is
+  other bytes once records are gone from it.
 - **The three browsers run in the renderer's own suite,** not in a gate: what
   they are asked is one number a word, and the suite's report says so already.
 

@@ -550,7 +550,8 @@ pdfmake with an error rather than a refusal, or never let it end -- a morx
 table of one state that never advances, in a font the reader accepts, kept
 PDFKit laying out one letter until it was stopped after 20 seconds -- and a
 pass cannot be interrupted. 0043 closes that for a host face by stripping
-the records those tables sit in before it embeds the face, so fontkit runs
+the records those tables sit in before it reads and embeds the face, which
+0121 made one and the same bytes, so fontkit runs
 neither an advanced engine nor the kern processor; the ligatures, kerning
 and contextual shaping they drive are lost, which the Latin, Greek and
 Cyrillic a report prints does not need, and every other script, which
