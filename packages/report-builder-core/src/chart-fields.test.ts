@@ -94,7 +94,7 @@ describe('a chart’s properties', () => {
   test('show a field for every property a person edits, by its name, with the control its value needs', () => {
     const { editor } = selectedChart()
     const shown = editor.state().properties.fields.map((candidate) => [candidate.label, candidate.kind, candidate.value])
-    expect(shown.slice(0, -2)).toEqual([
+    expect(shown.slice(0, -3)).toEqual([
       ['Kind of chart', 'select', 'bar'],
       ['Title', 'text', ''],
       ['Width (mm)', 'length', expect.any(String)],

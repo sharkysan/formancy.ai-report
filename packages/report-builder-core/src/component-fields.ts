@@ -138,13 +138,14 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
   keepTogether: () => [],
 }
 
-/** A component's fields: its kind's own, a paragraph's runs in groups, then its style and its condition. */
+/** A component's fields: its kind's own, a paragraph's runs in groups, then its style, its condition and what it is called (0126), which prints nothing. */
 export function componentFields(component: Component, context: FieldContext): PanelSpec[] {
   const own = (KIND_FIELDS[component.kind] as Fields<Component>)(component, context)
   return [
     ...own,
     styleField('/style', { id: 'field.style' }, context.report.styles, component.style, context.t),
     expressionField('/visibleWhen', { id: 'field.visibleWhen' }, component.visibleWhen?.cel, false),
+    textField('/name', { id: 'field.partName' }, 'text', () => component.name ?? '', 'optional'),
   ]
 }
 

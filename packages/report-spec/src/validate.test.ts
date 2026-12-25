@@ -460,6 +460,8 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
     accept: set('/regions/summary/5', DATE_PLACE),
     at: ['/regions/summary/5/caption'],
   },
+  // A part called by a name of nothing is a row of a list with nothing on it (0126).
+  'blank-name': { refuse: set('/regions/body/0/name', ' '), accept: set('/regions/body/0/name', 'Opening'), at: ['/regions/body/0/name'] },
   // Containers nest at most MAX_NESTING_DEPTH deep, which bounds the work of
   // every later stage that walks them; the bound itself is allowed.
   'nesting-too-deep': {

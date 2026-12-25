@@ -163,6 +163,8 @@ export const REPORT_ERROR_CODES = [
    * who signs or dates there (0100).
    */
   'blank-caption',
+  /** A component's name that says nothing, by `blankText`: a row of a list with nothing on it (0126). */
+  'blank-name',
   'nesting-too-deep',
   /** Two components with one id, anywhere in the report. */
   'duplicate-component-id',

@@ -170,6 +170,7 @@ const TERM_CHANGES: { readonly [T in EpcTerm]: { readonly from?: ComponentPatch<
 const PLACEMENT_CHANGES: {
   readonly [P in Exclude<keyof typeof EPC_MEMBERS, EpcTerm | 'id' | 'kind'>]: { readonly patch: ComponentPatch<'epcQrCode'>; readonly hides: boolean }
 } = {
+  name: { patch: { name: 'The code to pay by' }, hides: false },
   visibleWhen: { patch: { visibleWhen: { cel: 'params.draft == false' } }, hides: true },
   style: { patch: { style: 'small' }, hides: false },
   styleWhen: { patch: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }, hides: false },
@@ -189,6 +190,7 @@ const PLACE_CHANGES: {
     readonly reaches: boolean
   }
 } = {
+  name: { patch: { name: 'Where the tenant signs' }, reaches: false },
   visibleWhen: { patch: { visibleWhen: { cel: 'params.draft == false' } }, reaches: true },
   style: { patch: { style: 'small' }, reaches: true },
   styleWhen: { patch: { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }, reaches: true },
@@ -1114,6 +1116,8 @@ describe('a component whose words hold an account', () => {
     expect(reachChanges(PRINTING, valid(moveComponent(PRINTING, PAID, { region: 'summary', parent: 'closing', index: 0 })))).toEqual([named('condition')])
     expect(reachChanges(PRINTING, valid(moveComponent(PRINTING, PAID, { region: 'body', index: 0 })))).toEqual([])
     expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { style: 'small' })))).toEqual([])
+    // Nor called by a name, which prints nowhere (0126): a payer reads what they read.
+    expect(reachChanges(PRINTING, valid(updateComponent(PRINTING, PAID, 'text', { name: 'How to pay' })))).toEqual([])
     const ruled = valid(updateComponent(PRINTING, PAID, 'text', { styleWhen: [{ when: { cel: 'totals.lines > 100' }, style: 'small' }] }))
     expect(reachChanges(PRINTING, ruled)).toEqual([])
   })

@@ -73,6 +73,7 @@ type MemberRole<M> = M extends keyof EpcPayloadFields ? 'term' : 'placement'
 export const EPC_MEMBERS = Object.freeze({
   id: 'placement',
   kind: 'placement',
+  name: 'placement',
   visibleWhen: 'placement',
   style: 'placement',
   styleWhen: 'placement',

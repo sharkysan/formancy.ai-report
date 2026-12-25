@@ -109,9 +109,10 @@ function wholeReport(): ReportDefinition {
   setAt(report, '/regions/summary/0/components/1/content/0/baseline', 'superscript')
   // What prints when a value is missing (0113): the one answer that holds words.
   setAt(report, '/regions/body/0/whenMissing', { kind: 'replace', content: [{ kind: 'text', text: 'Not ordered yet' }] })
-  // Every component conditioned and styled, as only some of the fixture's are.
+  // Every component named, conditioned and styled, as only some of the fixture's are.
   for (const { path } of walkComponents(report as unknown as ReportDefinition)) {
     const component = getAt(report, path) as Record<string, unknown>
+    component.name ??= `The part ${String(component.id)}`
     component.visibleWhen ??= { cel: 'params.draft == false' }
     component.style ??= 'body'
     component.styleWhen ??= [{ when: { cel: 'params.draft' }, style: 'small' }]

@@ -602,6 +602,17 @@ What it does not do:
   anything EN 16931's terms here do not hold.
 - That a Leitweg-ID belongs to a buyer, or that a portal takes the file.
 
+## What a part is called
+
+A component's optional `name` is what a person calls that part of the page,
+"Validity" or "Customer's address"
+([0126](../../docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)).
+It is for whoever edits the report: it prints nowhere, no translation owes a
+word for it, and `reportHash` covers it. At most `MAX_LABEL_LENGTH` characters,
+and refused as `blank-name` where it says nothing. What is one part to a reader
+and several texts to the report stands in a named section, which prints nothing
+of its own.
+
 ## What prints when a value is missing
 
 A field that may be null prints nothing where it is, and a sentence around it

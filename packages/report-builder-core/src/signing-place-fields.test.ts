@@ -65,7 +65,7 @@ describe('a signing place’s fields', () => {
   // order the record gives, each of the control it needs: one missing is
   // a property only JSON edits, and a role offered as a choice would be a
   // host's signers the builders do not know.
-  test('are its role, its mark, its box in millimetres and its caption, then style and condition', () => {
+  test('are its role, its mark, its box in millimetres and its caption, then style, condition and name', () => {
     const { editor } = selectedPlace()
     expect(editor.state().properties.fields.map((candidate) => [candidate.key, candidate.label, candidate.kind, candidate.value, candidate.required])).toEqual([
       ['/signer', 'Signer’s role', 'text', 'customer', true],
@@ -76,6 +76,7 @@ describe('a signing place’s fields', () => {
       ['/caption/1', 'Caption, part 2: Field', 'binding', 'field:header:customer', true],
       ['/style', 'Style', 'style', '', false],
       ['/visibleWhen', 'Show only when', 'expression', '', false],
+      ['/name', 'Name of this part', 'text', '', false],
     ])
   })
 

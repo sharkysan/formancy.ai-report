@@ -79,6 +79,7 @@ export const EN = {
   'outline.problems': 'Problems: {count}',
   'outline.duplicate': '{label} ({id})',
   'label.kindDetail': '{kind}: {detail}',
+  'label.named': '{name} – {label}',
   // A signing place by its mark, its role and its caption (0094).
   'label.signingPlace': '{mark} ({signer}): {caption}',
   'label.expression': '[expression]',
@@ -182,6 +183,7 @@ export const EN = {
   'field.firstPageHeader': 'Header on page 1',
   'field.style': 'Style',
   'field.visibleWhen': 'Show only when',
+  'field.partName': 'Name of this part',
   'field.whenMissing': 'When a value is missing',
   'field.otherText': 'Other text',
   'field.keepWithNext': 'Keep with next',

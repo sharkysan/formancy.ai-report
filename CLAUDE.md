@@ -350,6 +350,12 @@ builders ask it under the words of a text that reads a value
 report-forms' generator writes `blank` on a line whose answer may be
 missing
 ([0113](docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)).
+A component may have a `name`, what a person calls that part, which prints
+nowhere and no translation owes a word for (`validate-components.ts`,
+`blank-name`); builder-core's `labels.ts` calls the component by it wherever
+the editor says one, its kind beside it, and both builders edit it as every
+component's last field (`scenario-names.ts`)
+([0126](docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1484,8 +1490,11 @@ as Formancy Data's apps are, not a new one
 ([0012](docs/decisions/0012-the-builders-are-native-and-share-one-session.md),
 [0013](docs/decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md)).
 
-- **The same room.** A dark bench, glass panels, violet for what the person
-  acts on and teal for what the system did, with the builder's panes from
+- **The same room.** White sheets on a tinted ground, one violet for what the
+  person acts on and teal for what the system did, nothing but the rulers'
+  figures smaller than 13 pixels
+  ([0125](docs/decisions/0125-the-studio-and-the-pages-wear-the-light-room-at-its-type-and-no-stylesheet-here-types-a-colour-of-its-own.md)),
+  with the builder's panes from
   `workbench.css` recoloured only through its `--wb-*` variables and not one
   rule overridden for colour. The palette is formancy's, released as
   `@formancy/themes/room.css`, never copied: the Studio's `main.tsx`

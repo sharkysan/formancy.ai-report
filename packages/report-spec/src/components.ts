@@ -13,9 +13,11 @@ import type { TableComponent } from './table.js'
 import type { Expression, Inline } from './values.js'
 import type { WhenMissing } from './when-missing.js'
 
-/** What every component has: a stable id, and optionally a condition and print styles. */
+/** What every component has: a stable id, and optionally a name, a condition and print styles. */
 export interface ComponentBase {
   readonly id: string
+  /** What a person calls this part, for whoever edits the report: printed nowhere, and so in one language (0126). */
+  readonly name?: string
   readonly visibleWhen?: Expression
   /** A `PrintStyle` id. */
   readonly style?: string

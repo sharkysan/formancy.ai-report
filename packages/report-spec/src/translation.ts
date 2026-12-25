@@ -228,6 +228,7 @@ export const NOT_WORDS: readonly { readonly why: string; readonly at: readonly s
       'chart:/chart',
     ],
   },
+  { why: 'what a person calls a component, for whoever edits the report (0126): it prints nowhere', at: ['*:/name'] },
   { why: "the report's own language, and the languages its translations are in", at: ['/locale', '/translations/**'] },
   {
     why: 'conditions, which print nothing',

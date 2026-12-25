@@ -152,7 +152,7 @@ describe('an EPC payment code’s properties', () => {
   test('are its texts in the order it encodes them, then its square and its frame', () => {
     const { editor } = selected()
     const fields = editor.state().properties.fields
-    expect(fields.map((each) => [each.key, each.label, each.kind, each.value, each.required]).slice(0, -2)).toEqual([
+    expect(fields.map((each) => [each.key, each.label, each.kind, each.value, each.required]).slice(0, -3)).toEqual([
       ['/beneficiary/0/text', 'Beneficiary', 'text', 'Franz Mustermänn', true],
       ['/iban/0/text', 'IBAN', 'text', 'DE71 1102 2033 0123 4567 89', true],
       ['/bic', 'BIC', 'text', 'BHBLDEHHXXX', false],

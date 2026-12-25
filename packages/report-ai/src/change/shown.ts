@@ -32,6 +32,7 @@ import type { Component, EInvoice, QrCodeComponent, ReportDefinition } from '@fo
 export const QR_MEMBERS = Object.freeze({
   id: 'placement',
   kind: 'placement',
+  name: 'placement',
   visibleWhen: 'placement',
   style: 'placement',
   styleWhen: 'placement',
