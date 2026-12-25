@@ -70,8 +70,8 @@ it change in both.
   not a package's, and refuses what it does not know.
 - **No e-invoice to an authority.** A town is sent an XRechnung with a Leitweg-ID; the
   firm has no such customer, and the page shows none.
-- **No correction and no final invoice after payments on account**, which Report cannot
-  write yet (0027).
+- **No correction and no final invoice after payments on account**: Report writes both
+  since [0130](0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md), and the page shows neither.
 - **Sentences about the law that age.** "Ab 2027" is read again when the law or the
   BMF's reading of it changes; nothing here notices.
 - **A longer run of the judges**, by one sample.

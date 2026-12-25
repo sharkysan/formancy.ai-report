@@ -280,6 +280,38 @@ export function eInvoiceScenarios(locale: EditorLocale): readonly BuilderScenari
       { do: 'click', ...button(t('action.undo')) },
       { expect: 'document', says: 'undo gave all three the account before', check: (report) => payAll(report, other) },
     ]),
+    // A correction is made by the invoice's type alone (0130): the invoice
+    // it corrects comes with it, its number to be given, and the live
+    // region says so; emptied, the number is refused on its field; a note
+    // holds what a final invoice says of its payments on account; and one
+    // undo takes back the type and the invoice it named together.
+    scenario('make the invoice a correction, name the invoice it corrects, and undo it', [
+      { do: 'focus', ...tree(row) },
+      { expect: 'absent', role: 'group', name: t('group.corrects') },
+      { do: 'choose', role: PROPERTY_ROLES.select, name: t('field.invoiceType'), option: t('option.invoiceType384') },
+      { expect: 'document', says: 'the invoice is a correction', check: (report) => report.eInvoice?.type === '384' && report.eInvoice.corrects !== undefined },
+      { expect: 'text', ...said, text: t('status.changedToCorrection', { field: t('field.invoiceType') }) },
+      { expect: 'present', role: 'group', name: t('group.corrects') },
+      { do: 'fill', ...textbox(t('field.correctedNumber')), text: 'RE-2026-0820' },
+      { expect: 'document', says: 'it names the invoice typed', check: (report) => text(report.eInvoice?.corrects?.number) === 'RE-2026-0820' },
+      { do: 'fill', ...textbox(t('field.correctedNumber')), text: '' },
+      { expect: 'invalid', ...textbox(t('field.correctedNumber')) },
+      { do: 'fill', ...textbox(t('field.note')), text: 'Es waren 2,50 Stunden.' },
+      {
+        expect: 'document',
+        says: 'the note is the one typed, and the invoice named as before',
+        check: (report) => text(report.eInvoice?.note) === 'Es waren 2,50 Stunden.' && text(report.eInvoice?.corrects?.number) === 'RE-2026-0820',
+      },
+      { do: 'click', ...button(t('action.undo')) },
+      { do: 'click', ...button(t('action.undo')) },
+      { do: 'click', ...button(t('action.undo')) },
+      {
+        expect: 'document',
+        says: 'it is the invoice it was, and names no other',
+        check: (report) => report.eInvoice?.type === '380' && report.eInvoice.corrects === undefined && report.eInvoice.note === undefined,
+      },
+      { expect: 'absent', role: 'group', name: t('group.corrects') },
+    ]),
     // Delete on the e-invoice's row takes it away in one step, the keyboard
     // on the row before it, the payment part's; undo brings it back, and
     // the arrow walks to it, last.

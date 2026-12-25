@@ -34,6 +34,7 @@ import {
 } from './e-invoice.js'
 import type {
   AddressScheme,
+  CorrectedInvoice,
   EInvoice,
   EInvoiceAddress,
   EInvoiceBuyer,
@@ -51,6 +52,7 @@ import type {
   VatCategoryCode,
   XRechnungInvoice,
 } from './e-invoice.js'
+import { correctionBreak } from './en16931-correction.js'
 import { periodBreak, supplyBreak } from './en16931-dates.js'
 import { checkAddressScheme, checkEInvoiceText, checkElectronicAddress, checkSchemeId, E_INVOICE_KIND_TEXTS, E_INVOICE_TEXT_TERMS } from './en16931-texts.js'
 import type { EInvoiceTextTerm } from './en16931-texts.js'
@@ -304,6 +306,15 @@ function readPeriod(c: Ctx, value: unknown, path: string): InvoicingPeriod | und
   return { ...optional('start', start), ...optional('end', end) }
 }
 
+/** The invoice a corrected one corrects (BG-3). */
+function readCorrects(c: Ctx, value: unknown, path: string, kind: EInvoiceKind): CorrectedInvoice | undefined {
+  const o = readPart(c, value, path, ['number'], ['issued'])
+  const number = readTerm(c, o?.number, at(path, 'number'), E_INVOICE_TEXT_TERMS.corrects.number, kind)
+  const issued = readExpression(c.f, o?.issued, at(path, 'issued'))
+  if (o === undefined || number.runs === undefined || !read(o, 'issued', issued)) return undefined
+  return { number: number.runs, ...optional('issued', issued) }
+}
+
 /** The payment instructions, and the account as the XML writes it when it is literal and its rule took it. */
 function readPayment(c: Ctx, value: unknown, path: string, kind: EInvoiceKind): { payment: PaymentInstructions | undefined; account: string | undefined } {
   const o = readPart(c, value, path, ['means', 'iban'], ['bic', 'accountName', 'remittance'])
@@ -335,7 +346,7 @@ function readPayment(c: Ctx, value: unknown, path: string, kind: EInvoiceKind): 
 
 /** The properties both kinds have, beside each kind's own: its profile, or its version. */
 const TERMS_REQUIRED = ['kind', 'type', 'currency', 'number', 'issued', 'seller', 'buyer', 'vat', 'lines']
-const TERMS_OPTIONAL = ['businessProcess', 'buyerReference', 'delivered', 'period', 'payment', 'due', 'terms', 'paid']
+const TERMS_OPTIONAL = ['corrects', 'note', 'businessProcess', 'buyerReference', 'delivered', 'period', 'payment', 'due', 'terms', 'paid']
 
 /**
  * EN 16931's terms of an e-invoice of `kind`, each held to that kind's
@@ -348,6 +359,10 @@ function readTerms(c: Ctx, o: Record<string, unknown>, path: string, around: EIn
   const currency = oneOf(c.f, o.currency, at(path, 'currency'), E_INVOICE_CURRENCIES)
   const number = readTerm(c, o.number, at(path, 'number'), E_INVOICE_TEXT_TERMS.number, kind)
   const issued = readExpression(c.f, o.issued, at(path, 'issued'))
+  const uncorrected = type === undefined ? undefined : correctionBreak(type, o.corrects !== undefined)
+  if (uncorrected !== undefined) c.f.report(at(path, 'corrects'), 'invalid-e-invoice', uncorrected)
+  const corrects = readCorrects(c, o.corrects, at(path, 'corrects'), kind)
+  const note = readTerm(c, o.note, at(path, 'note'), E_INVOICE_TEXT_TERMS.note, kind)
   const businessProcess = readTerm(c, o.businessProcess, at(path, 'businessProcess'), E_INVOICE_TEXT_TERMS.businessProcess, kind)
   // The categories first: what the parties' identifiers must be depends on their codes.
   const { categories, codes } = readVatCategories(c, o.vat, at(path, 'vat'), kind)
@@ -373,6 +388,8 @@ function readTerms(c: Ctx, o: Record<string, unknown>, path: string, around: EIn
     buyer === undefined ||
     categories === undefined ||
     lines === undefined ||
+    !read(o, 'corrects', corrects) ||
+    !read(o, 'note', note.runs) ||
     !read(o, 'businessProcess', businessProcess.runs) ||
     !read(o, 'buyerReference', buyerReference.runs) ||
     !read(o, 'delivered', delivered) ||
@@ -389,6 +406,8 @@ function readTerms(c: Ctx, o: Record<string, unknown>, path: string, around: EIn
     currency,
     number: number.runs,
     issued,
+    ...optional('corrects', corrects),
+    ...optional('note', note.runs),
     ...optional('businessProcess', businessProcess.runs),
     seller,
     buyer,

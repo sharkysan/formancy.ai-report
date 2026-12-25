@@ -171,6 +171,10 @@ export const XRECHNUNG_HELD_RULES = {
     context: CREDIT_TRANSFER,
     test: `not(ram:ApplicableTradeSettlementFinancialCard) and not(${SETTLEMENT}/ram:SpecifiedTradePaymentTerms/ram:DirectDebitMandateID or ${SETTLEMENT}/ram:CreditorReferenceID or ram:PayerPartyDebtorFinancialAccount/ram:IBANID)`,
   },
+  'BR-DE-26': {
+    context: ROOT_CONTEXT,
+    test: "not(normalize-space(rsm:ExchangedDocument/ram:TypeCode) = '384') or (rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceReferencedDocument)",
+  },
 }
 
 /**

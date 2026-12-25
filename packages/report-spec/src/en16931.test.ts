@@ -304,6 +304,7 @@ describe('a text of the e-invoice', () => {
     const needed = Object.fromEntries(Object.entries(E_INVOICE_TEXTS).flatMap(([term, { required }]) => (required === undefined ? [] : [[term, required]])))
     expect(needed).toEqual({
       'BT-1': 'BR-02',
+      'BT-25': 'BR-55',
       'BT-27': 'BR-06',
       'BT-35': FULL_ADDRESS,
       'BT-37': FULL_ADDRESS,
@@ -342,7 +343,7 @@ describe('a text of the e-invoice', () => {
   // rules, and a country and a unit their blanks.
   test('is refused where the XML writes it as a token and it holds white space a token collapses', () => {
     const tokens = Object.entries(E_INVOICE_TEXTS).flatMap(([term, { token }]) => (token === true ? [term] : []))
-    expect(tokens).toEqual(['BT-1', 'BT-23', 'BT-30', 'BT-32', 'BT-34', 'BT-38', 'BT-43', 'BT-47', 'BT-49', 'BT-53', 'BT-86', 'BT-126'])
+    expect(tokens).toEqual(['BT-1', 'BT-23', 'BT-25', 'BT-30', 'BT-32', 'BT-34', 'BT-38', 'BT-43', 'BT-47', 'BT-49', 'BT-53', 'BT-86', 'BT-126'])
     const collapsed =
       'holds white space the XML would not keep: its schema types the term as a token, read with each tab and line break as a space, two spaces as one, and none at either end'
     for (const text of ['RE-2026  0820', 'RE-2026\t0820', 'RE-2026\n0820', 'RE-2026\r0820', ' RE-2026-0820', 'RE-2026-0820 '])
@@ -376,6 +377,8 @@ describe('a text of the e-invoice', () => {
   test('is the term of the place it stands in, one table for the validator and the runtime', () => {
     expect(E_INVOICE_TEXT_TERMS).toEqual({
       number: 'BT-1',
+      corrects: { number: 'BT-25' },
+      note: 'BT-22',
       businessProcess: 'BT-23',
       buyerReference: 'BT-10',
       terms: 'BT-20',
@@ -572,6 +575,7 @@ describe('a decimal of the e-invoice', () => {
     expect(Object.fromEntries(Object.entries(E_INVOICE_DATES).map(([term, { what, required }]) => [term, [what, required]]))).toEqual({
       'BT-2': ['the issue date (BT-2)', 'BR-03'],
       'BT-9': ['the payment due date (BT-9)', undefined],
+      'BT-26': ['the issue date of the invoice it corrects (BT-26)', undefined],
       'BT-72': ['the delivery date (BT-72)', undefined],
       'BT-73': ["the invoicing period's start (BT-73)", undefined],
       'BT-74': ["the invoicing period's end (BT-74)", undefined],

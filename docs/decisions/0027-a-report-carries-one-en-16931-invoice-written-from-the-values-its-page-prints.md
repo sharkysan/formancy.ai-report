@@ -33,7 +33,11 @@
   under which a line's name follows a translated render into the XML
   where the column it is read from prints a word, every other text the
   XML holds is the report's own, and no external judge sees a translated
-  e-invoice
+  e-invoice; and by
+  [0130](0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md),
+  under which an e-invoice may be a corrected invoice (384) that names the
+  one it corrects, and hold a note, so that the two costs the BMF's letter
+  of 15 October 2026 made weigh more are none any longer
 - **Date:** 2026-10-17
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -591,10 +595,8 @@ alone. The tools run in CI and no package carries them.
   other currency -- no franc from a Swiss seller -- and no Z, K, G, O, L, M
   or B: a German supply at 0 % that EN 16931 codes Z cannot be invoiced, and
   no intra-EU supply. No BASIC, EXTENDED, XRECHNUNG or Leitweg-ID, so no
-  German public buyer, and no structured Skonto. No correction, which a
-  seller that must issue e-invoices issues as one too, and no note (BT-22),
-  where a final invoice gives the details of its payments on account (the
-  BMF's letter of 15 October 2026, Rn. 3 and 20).
+  German public buyer, and no structured Skonto. No correction and no note
+  (BT-22) either, until 0130.
 - **No allowances and no charges.** Freight and a discount are lines: a
   discount a line of negative quantity at a positive price.
 - **The table prints all four terms.** An invoice that shows no unit price

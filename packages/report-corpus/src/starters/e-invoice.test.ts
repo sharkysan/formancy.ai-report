@@ -4,7 +4,9 @@ import type { Block, Columns, ResolvedDocument, Table } from '@formancy/report-r
 import { describe, expect, test } from 'vitest'
 import { elementsAt, readCii, textAt, textsAt } from '../testing/cii.js'
 import type { CiiElement } from '../testing/cii.js'
-import { E_INVOICE, E_INVOICE_ADDRESSED, E_INVOICE_EXEMPT_PAID, E_INVOICE_REVERSE_CHARGE, E_INVOICE_SAMPLES, sellerAddress } from './e-invoice.js'
+import { E_INVOICE, E_INVOICE_ADDRESSED, E_INVOICE_EXEMPT_PAID, E_INVOICE_REVERSE_CHARGE, sellerAddress } from './e-invoice.js'
+import { E_INVOICE_CORRECTION, E_INVOICE_FINAL } from './e-invoice-following.js'
+import { E_INVOICE_SAMPLES } from './e-invoice-samples.js'
 import { EURO_INVOICE } from './euro-invoice.js'
 import { starterImages, STARTERS } from './index.js'
 import type { Starter } from './starter.js'
@@ -54,19 +56,22 @@ const samples = E_INVOICE_SAMPLES.map((sample) => [sample.id, sample] as const)
 const everySample = [...E_INVOICE_SAMPLES, ...XRECHNUNG_SAMPLES].map((sample) => [sample.id, sample] as const)
 
 describe('the e-invoice samples', () => {
-  // The sample and the three variants the e-invoice gate sees every
-  // accepted path through, all in German: a fifth, or one in another
+  // The sample, the three variants and the two that follow another
+  // (0130) the e-invoice gate sees every accepted path through, all in
+  // German: a seventh, or one in another
   // language, would claim what no record does (France waits). The sample
   // is a starter, so that a person opens an e-invoice in the Studio and
   // edits it in either builder (0044); the variants are not, as the
   // invoice's other languages are not (0024), so that the picker offers
   // one e-invoice to edit and not four of one template.
-  test('are the e-invoice and its three variants, in German, the e-invoice alone a starter', () => {
+  test('are the e-invoice, its three variants, a correction and a final invoice, in German, the e-invoice alone a starter', () => {
     expect(E_INVOICE_SAMPLES.map((sample) => [sample.id, sample.title, sample.report.locale])).toEqual([
       ['e-invoice', 'Rechnung (ZUGFeRD)', 'de-DE'],
       ['e-invoice-reverse-charge', 'Rechnung (ZUGFeRD)', 'de-DE'],
       ['e-invoice-exempt-paid', 'Rechnung (ZUGFeRD)', 'de-DE'],
       ['e-invoice-addressed', 'Rechnung (ZUGFeRD)', 'de-DE'],
+      ['e-invoice-correction', 'Rechnungskorrektur (ZUGFeRD)', 'de-DE'],
+      ['e-invoice-final', 'Schlussrechnung (ZUGFeRD)', 'de-DE'],
     ])
     expect(STARTERS.filter((starter) => E_INVOICE_SAMPLES.includes(starter)).map((starter) => starter.id)).toEqual(['e-invoice'])
   })
@@ -293,10 +298,11 @@ describe("the samples' XML, against BigInt", () => {
   // reason, a paid amount and a discount at a negative quantity and a
   // positive price; and every term past 0027's (0037), the business
   // process, the seller's contact and both electronic addresses, in two
-  // schemes, which the others leave out, each at the path CEN's binding
-  // gives it. A variant whose data stopped taking its path would leave that
+  // schemes, which the others leave out; and a correction of the sample's
+  // own invoice, below nought, and a final invoice with its note (0130),
+  // each at the path CEN's binding gives it. A variant whose data stopped taking its path would leave that
   // path ungated, and pass every other test.
-  const NONE_PAST_0027 = { process: [], sellerAddress: [], contact: [[], [], []], buyerAddress: [] }
+  const NONE_PAST_0027 = { process: [], sellerAddress: [], contact: [[], [], []], buyerAddress: [], type: '380', corrects: [], correctedOn: [], notes: [] }
   test.each([
     [
       'e-invoice',
@@ -338,10 +344,47 @@ describe("the samples' XML, against BigInt", () => {
         buyerVatId: [],
         paid: undefined,
         negative: [],
+        ...NONE_PAST_0027,
         process: ['urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'],
         sellerAddress: ['EM:rechnung@formancy-haustechnik.example'],
         contact: [['Erika Mustermann'], ['+49 221 4710 820'], ['e.mustermann@formancy-haustechnik.example']],
         buyerAddress: ['0088:4012345000009'],
+      },
+    ],
+    [
+      'e-invoice-correction',
+      {
+        categories: ['S:', 'S:'],
+        delivered: ['20261012'],
+        period: [[], []],
+        means: undefined,
+        buyerVatId: [],
+        paid: undefined,
+        negative: [
+          ['-1.00', '76.00', '-76.00'],
+          ['-50.00', '0.38', '-19.00'],
+        ],
+        ...NONE_PAST_0027,
+        type: '384',
+        corrects: ['RE-2026-0820'],
+        correctedOn: ['20261016'],
+        notes: ['Berechnet waren 3,50 Stunden und 250 kg Kaminholz; es waren 2,50 Stunden und 200 kg.'],
+      },
+    ],
+    [
+      'e-invoice-final',
+      {
+        categories: ['S:'],
+        delivered: ['20261022'],
+        period: [[], []],
+        means: '58',
+        buyerVatId: [],
+        paid: '16660.00',
+        negative: [],
+        ...NONE_PAST_0027,
+        notes: [
+          'Abgesetzt sind diese Abschlagszahlungen:\nRE-2026-0790 vom 01.09.2026: 8.000,00 € netto, 1.520,00 € Umsatzsteuer (19 %)\nRE-2026-0806 vom 21.09.2026: 6.000,00 € netto, 1.140,00 € Umsatzsteuer (19 %)\nZusammen: 14.000,00 € netto, 2.660,00 € Umsatzsteuer',
+        ],
       },
     ],
   ] as const)('%s takes the path it is there for', (id, path) => {
@@ -366,6 +409,10 @@ describe("the samples' XML, against BigInt", () => {
         textsAt(root, `${contact}/${at}`),
       ),
       buyerAddress: addressed('BuyerTradeParty'),
+      type: textAt(root, 'rsm:ExchangedDocument/ram:TypeCode'),
+      corrects: textsAt(root, `${HTS}/ram:InvoiceReferencedDocument/ram:IssuerAssignedID`),
+      correctedOn: textsAt(root, `${HTS}/ram:InvoiceReferencedDocument/ram:FormattedIssueDateTime/qdt:DateTimeString`),
+      notes: textsAt(root, 'rsm:ExchangedDocument/ram:IncludedNote/ram:Content'),
     }).toEqual(path)
   })
 })
@@ -475,6 +522,20 @@ describe("the samples' pages, against their XML", () => {
     const delivered = textAt(root, `${HTD}/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/${DATE}`)
     const start = textAt(root, `${HTS}/ram:BillingSpecifiedPeriod/ram:StartDateTime/${DATE}`)
     const end = textAt(root, `${HTS}/ram:BillingSpecifiedPeriod/ram:EndDateTime/${DATE}`)
+    const number = textAt(root, 'rsm:ExchangedDocument/ram:ID')
+    const issued = day(textAt(root, `rsm:ExchangedDocument/ram:IssueDateTime/${DATE}`))
+    const corrected = `${HTS}/ram:InvoiceReferencedDocument`
+    const due = textAt(root, `${HTS}/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/${DATE}`)
+    // A correction (384) says of itself that it is one, and which invoice it corrects (0130).
+    const named =
+      textAt(root, 'rsm:ExchangedDocument/ram:TypeCode') === '384'
+        ? [
+            'Rechnungskorrektur',
+            `Nummer der Korrektur: ${number}`,
+            `Berichtigt: ${textAt(root, `${corrected}/ram:IssuerAssignedID`)} vom ${day(textAt(root, `${corrected}/ram:FormattedIssueDateTime/qdt:DateTimeString`))}`,
+            `Datum: ${issued}`,
+          ]
+        : [sample === E_INVOICE_FINAL ? 'Schlussrechnung' : 'Rechnung', `Rechnungsnummer: ${number}`, `Rechnungsdatum: ${issued}`]
     expect(columns[0]?.columns.map((slot) => slot.blocks.map(textOf))).toEqual([
       [
         textAt(root, `${buyer}/ram:Name`),
@@ -483,12 +544,10 @@ describe("the samples' pages, against their XML", () => {
         ...(vatId === undefined ? [] : [`USt-IdNr.: ${vatId}`]),
       ],
       [
-        'Rechnung',
-        `Rechnungsnummer: ${textAt(root, 'rsm:ExchangedDocument/ram:ID')}`,
-        `Rechnungsdatum: ${day(textAt(root, `rsm:ExchangedDocument/ram:IssueDateTime/${DATE}`))}`,
+        ...named,
         ...(delivered === undefined ? [] : [`Leistungsdatum: ${day(delivered)}`]),
         ...(start === undefined ? [] : [`Leistungszeitraum: ${day(start)} bis ${day(end)}`]),
-        `Zahlbar bis: ${day(textAt(root, `${HTS}/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/${DATE}`))}`,
+        ...(due === undefined ? [] : [`Zahlbar bis: ${day(due)}`]),
         ...textsAt(root, `${HTA}/ram:BuyerReference`).map((reference) => `Leitweg-ID: ${reference}`),
       ],
     ])
@@ -498,11 +557,22 @@ describe("the samples' pages, against their XML", () => {
     )
   })
 
+  // A note (BT-22) is on the page as the XML holds it, every line: what
+  // was paid on account, or why an invoice is corrected, is said to the
+  // person who reads the page and to the software that reads the file.
+  test.each([E_INVOICE_CORRECTION, E_INVOICE_FINAL].map((sample) => [sample.id, sample] as const))('%s prints the note of its XML', (_id, sample) => {
+    const { blocks, root } = page(sample)
+    const note = textAt(root, 'rsm:ExchangedDocument/ram:IncludedNote/ram:Content')
+    expect(note).toBeDefined()
+    expect(blocks.filter((block) => block.kind === 'paragraph' && block.id === 'details').map(textOf)).toEqual([note])
+  })
+
   // The terms printed are the XML's (BT-20); the bank details printed
   // beside the code are its account, BIC, account name, remittance and
   // amount due; and the EPC code asks for that amount to that account.
   // A page whose details named another account or amount than the XML
-  // would be paid otherwise than the invoice says.
+  // would be paid otherwise than the invoice says. A correction that pays
+  // back holds neither, on the page or in the XML: each asks the buyer to pay.
   test.each(everySample)("%s's terms, bank details and code are its XML's payment", (_id, sample) => {
     const { blocks, root } = page(sample)
     const means = `${HTS}/ram:SpecifiedTradeSettlementPaymentMeans`
@@ -512,6 +582,12 @@ describe("the samples' pages, against their XML", () => {
     const details = texts
       .filter((each) => /^(Empfänger|IBAN|BIC|Betrag|Referenz): /.test(each))
       .map((each) => (each.startsWith('IBAN: ') ? each.replaceAll(' ', '').replace('IBAN:', 'IBAN: ') : each))
+    if (sample === E_INVOICE_CORRECTION) {
+      expect(due.startsWith('-')).toBe(true)
+      expect(elementsAt(root, means)).toEqual([])
+      expect([details, blocks.filter((block) => block.kind === 'epcQrCode')]).toEqual([[], []])
+      return
+    }
     expect(details).toEqual([
       `Empfänger: ${textAt(root, `${means}/ram:PayeePartyCreditorFinancialAccount/ram:AccountName`)}`,
       `IBAN: ${textAt(root, `${means}/ram:PayeePartyCreditorFinancialAccount/ram:IBANID`)}`,

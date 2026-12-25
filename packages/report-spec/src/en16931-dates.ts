@@ -15,12 +15,13 @@ export interface EInvoiceDateRule {
   readonly required?: En16931Rule
 }
 
-export type EInvoiceDateTerm = 'BT-2' | 'BT-9' | 'BT-72' | 'BT-73' | 'BT-74'
+export type EInvoiceDateTerm = 'BT-2' | 'BT-9' | 'BT-26' | 'BT-72' | 'BT-73' | 'BT-74'
 
 /** Each date term, by its business term. */
 export const E_INVOICE_DATES: { readonly [T in EInvoiceDateTerm]: EInvoiceDateRule } = {
   'BT-2': { what: 'the issue date (BT-2)', required: 'BR-03' },
   'BT-9': { what: 'the payment due date (BT-9)' },
+  'BT-26': { what: 'the issue date of the invoice it corrects (BT-26)' },
   'BT-72': { what: 'the delivery date (BT-72)' },
   'BT-73': { what: "the invoicing period's start (BT-73)" },
   'BT-74': { what: "the invoicing period's end (BT-74)" },

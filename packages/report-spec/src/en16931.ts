@@ -53,6 +53,7 @@ export const EN16931_RULES = [
   'BR-26',
   'BR-27',
   'BR-29',
+  'BR-55',
   'BR-61',
   'BR-CL-11',
   'BR-CL-14',

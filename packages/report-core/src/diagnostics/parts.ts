@@ -400,6 +400,9 @@ function party<P extends EInvoiceSeller | EInvoiceBuyer>(held: P, texts: readonl
 const en16931 = (invoice: EInvoice, path: string, into: Collector): void => {
   into.invoiceText(invoice.number, `${path}/number`)
   into.expression(invoice.issued, `${path}/issued`, 'report', 'computed', {}, date('BT-2'))
+  into.invoiceText(invoice.corrects?.number, `${path}/corrects/number`)
+  into.expression(invoice.corrects?.issued, `${path}/corrects/issued`, 'report', 'computed', {}, date('BT-26'))
+  into.invoiceText(invoice.note, `${path}/note`)
   into.invoiceText(invoice.businessProcess, `${path}/businessProcess`)
   party(invoice.seller, SELLER_TEXTS, `${path}/seller`, into)
   party(invoice.buyer, BUYER_TEXTS, `${path}/buyer`, into)

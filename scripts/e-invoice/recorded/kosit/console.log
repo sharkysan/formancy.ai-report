@@ -17,11 +17,11 @@ The following scenarios are available:
   * EN16931 (CII)
 
 
-Processing of 17 objects started
-Processing of 17 objects completed in 1,941ms
+Processing of 19 objects started
+Processing of 19 objects completed in 2,457ms
 Results:
 [The results table is left out of the record: it names every file by its path, wrapping it across lines no replacement can follow, and each file’s report, recorded beside this, says what its row said.]
-Acceptable:  6  Rejected:  11  Processing errors:  1
+Acceptable:  8  Rejected:  11  Processing errors:  1
 
 
 ##############################

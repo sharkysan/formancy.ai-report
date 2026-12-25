@@ -18,9 +18,16 @@ import { pdfa2bPlan } from './pdfa-2b.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const recorded = (file) => readFileSync(join(here, 'recorded', 'corpus', file), 'utf8')
 const run = JSON.parse(readFileSync(join(here, 'recorded', 'run.json'), 'utf8'))
-const SAMPLES = ['e-invoice', 'e-invoice-reverse-charge', 'e-invoice-exempt-paid', 'e-invoice-addressed', 'e-invoice-order', 'e-invoice-xrechnung'].map(
-  (id) => ({ id }),
-)
+const SAMPLES = [
+  'e-invoice',
+  'e-invoice-reverse-charge',
+  'e-invoice-exempt-paid',
+  'e-invoice-addressed',
+  'e-invoice-correction',
+  'e-invoice-final',
+  'e-invoice-order',
+  'e-invoice-xrechnung',
+].map((id) => ({ id }))
 /** Each recorded sample's kind and BT-24, as the run that recorded it made them. */
 const KINDS_OF = { kindOf: (sample) => run.kinds[sample.id].kind, guidelineOf: (sample) => run.kinds[sample.id].guideline }
 const entries = corpus({ samples: SAMPLES, xmlOf: (sample) => recorded(`${sample.id}.xml`), ...KINDS_OF })
@@ -57,6 +64,8 @@ describe('the corpus', () => {
       ['e-invoice-reverse-charge.xml', 'xml', true, true],
       ['e-invoice-exempt-paid.xml', 'xml', true, true],
       ['e-invoice-addressed.xml', 'xml', true, true],
+      ['e-invoice-correction.xml', 'xml', true, true],
+      ['e-invoice-final.xml', 'xml', true, true],
       ['e-invoice-order.xml', 'xml', true, true],
       ['e-invoice-xrechnung.xml', 'xml', true, true],
       ...CONTROLS.map((control) => [control.file, 'xml', false, false]),

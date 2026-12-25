@@ -1,6 +1,6 @@
 {
   "$comment": "A run of the e-invoice gate, recorded by `node scripts/e-invoice.mjs --record` once it passed: the XML corpus it wrote (corpus/), Mustang's report and log on each file, XML and PDF (mustang/), KoSIT's report on each XML file and its console (kosit/), veraPDF's report on every PDF and what it wrote on stderr (verapdf/), how each run ended, and each PDF's digest of its objects with every stream inflated (`pdfs`, report-corpus's `inflatedDigest`): the PDFs themselves are not recorded, since their bytes are the zlib's that deflated them, which `machine` names. Every output is recorded with the line ends the repository keeps and without the machine's path to the repository, and the console without its results table, whose cells wrap each path across lines (scripts/e-invoice/record.mjs). The judges' tests and the corpus's read it, so that every rule is held on what the pinned tools wrote and not on what somebody thought they would; it is recorded again when a tool, the corpus, a control or what the renderer draws changes. `research` is one output recorded by hand on 17 October 2026, kept for what no run of the gate produces: Mustang 2.26.0's report on a FeRD sample, EN16931_Einfach.pdf, run without --no-notices and without the gate's encoding options, with its seven XRechnung notices.",
-  "recordedAt": "2026-12-25T17:23:26.888Z",
+  "recordedAt": "2026-12-25T18:56:13.639Z",
   "machine": {
     "platform": "win32",
     "arch": "x64",
@@ -19,6 +19,8 @@
     "e-invoice-reverse-charge",
     "e-invoice-exempt-paid",
     "e-invoice-addressed",
+    "e-invoice-correction",
+    "e-invoice-final",
     "e-invoice-order",
     "e-invoice-xrechnung"
   ],
@@ -39,6 +41,14 @@
       "kind": "facturX",
       "guideline": "urn:cen.eu:en16931:2017"
     },
+    "e-invoice-correction": {
+      "kind": "facturX",
+      "guideline": "urn:cen.eu:en16931:2017"
+    },
+    "e-invoice-final": {
+      "kind": "facturX",
+      "guideline": "urn:cen.eu:en16931:2017"
+    },
     "e-invoice-order": {
       "kind": "facturX",
       "guideline": "urn:cen.eu:en16931:2017"
@@ -53,6 +63,8 @@
     "e-invoice-reverse-charge.xml": 0,
     "e-invoice-exempt-paid.xml": 0,
     "e-invoice-addressed.xml": 0,
+    "e-invoice-correction.xml": 0,
+    "e-invoice-final.xml": 0,
     "e-invoice-order.xml": 0,
     "e-invoice-xrechnung.xml": 0,
     "control-schema.xml": 4294967295,
@@ -70,6 +82,8 @@
     "e-invoice-reverse-charge.pdf": 0,
     "e-invoice-exempt-paid.pdf": 0,
     "e-invoice-addressed.pdf": 0,
+    "e-invoice-correction.pdf": 0,
+    "e-invoice-final.pdf": 0,
     "e-invoice-order.pdf": 0,
     "variant-blocks.pdf": 0,
     "variant-svg.pdf": 0,
@@ -110,6 +124,8 @@
     "e-invoice-reverse-charge.pdf": "829b82c37d32405fe49f3b7507118cc1df4b1647da4024e228aba8c4dcf78be6",
     "e-invoice-exempt-paid.pdf": "01034540359145685751fe1b1655d743ce96f8f72f9ca586194f680b73aa8248",
     "e-invoice-addressed.pdf": "465636d787d64f6d3b4404b715b7efccb6093edfd7b99016c05e4aa50eaf62cf",
+    "e-invoice-correction.pdf": "68d88430f41319fe93506e5ff4eff34d3c69d09064a2443ec1cb627f308bafbd",
+    "e-invoice-final.pdf": "75821b8bdb9d8908b6436120ac9685a49cd1edc6f8ba3a8d2315235aa02528a9",
     "e-invoice-order.pdf": "6e884a7afc395a0ce7f9e3c9e03fd25ef9a7d9565d48a2f8d4ca10284228b8a1",
     "variant-blocks.pdf": "fb83eb9e15bab7be3dc2aa5a56c442bf69b432fd433162d6f8791f7835acc39f",
     "variant-svg.pdf": "ebd2db66d32fbe33208070ed1bc73111515c816e4073a12190c4b30ccb99a681",

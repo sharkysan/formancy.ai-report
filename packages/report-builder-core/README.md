@@ -361,7 +361,11 @@ const editor = createReportEditor(opening.session, {
   or an expression; the payment instructions a group, optional in a
   Factur-X invoice, added as a SEPA credit transfer to the palette's
   account that pays nobody; then the due date, the payment terms, in
-  several lines, and the paid amount. In a report with an e-invoice, the
+  several lines, the paid amount and the note, in several lines. The type
+  chosen as a corrected invoice brings a group with the invoice it corrects,
+  its number words that ask for it, and another type takes it away, each one
+  step the live region says
+  ([0130](../../docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)). In a report with an e-invoice, the
   IBAN typed into the e-invoice, its QR-bill or an EPC QR code is
   report-core's `setPaymentAccount`, one step "Change IBAN", which every
   payment code pays, and the live region says so; one a place cannot take
@@ -1496,7 +1500,8 @@ and then typed, select a report's e-invoice from its row and edit its
 buyer and a rate, a code and a rate EN 16931 refuses refused on their
 fields, add, move and remove a VAT category, the keyboard following it,
 change the account an e-invoice shares with its QR-bill and its EPC code
-from either code, an account the bill cannot pay refused, delete the
+from either code, an account the bill cannot pay refused, make the invoice a
+correction, name the invoice it corrects and undo it, delete the
 e-invoice and bring it back, refuse an XRechnung's Leitweg-ID and its
 buyer's reference where they are typed, and insert an EPC payment code by keyboard, its IBAN refused on its field
 when its check digits are wrong, and its BIC added by typing it and

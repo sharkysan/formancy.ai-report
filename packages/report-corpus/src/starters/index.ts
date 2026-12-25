@@ -21,11 +21,12 @@ export {
   E_INVOICE_ADDRESSED,
   E_INVOICE_EXEMPT_PAID,
   E_INVOICE_REVERSE_CHARGE,
-  E_INVOICE_SAMPLES,
   eInvoiceData,
   exemptPaidData,
   reverseChargeData,
 } from './e-invoice.js'
+export { E_INVOICE_CORRECTION, E_INVOICE_FINAL } from './e-invoice-following.js'
+export { E_INVOICE_SAMPLES } from './e-invoice-samples.js'
 export {
   EURO_INVOICE,
   EURO_INVOICE_AT,

@@ -64,12 +64,12 @@ describe('an e-invoice', () => {
   })
 
   // Two kinds, Factur-X in the EN 16931 profile and XRechnung 3.0
-  // (validate-xrechnung.test.ts), type 380, in euro. Anything else -- a
+  // (validate-xrechnung.test.ts), type 380 or 384, in euro. Anything else -- a
   // kind spelt otherwise, BASIC, a credit note, francs -- is refused, never
   // written as though it were this (fail closed).
   test('is of a kind, a profile, a type and a currency this version writes', () => {
     expect(E_INVOICE_KINDS).toEqual(['facturX', 'xrechnung'])
-    expect(INVOICE_TYPE_CODES).toEqual(['380'])
+    expect(INVOICE_TYPE_CODES).toEqual(['380', '384'])
     expect(E_INVOICE_CURRENCIES).toEqual(['EUR'])
     expect(refusals(invoice({ '/kind': 'xRechnung' }))).toEqual([`unknown-kind ${EI}/kind`])
     expect(refusals(invoice({ '/kind': undefined }))).toEqual([`missing-property ${EI}/kind`])
@@ -80,9 +80,9 @@ describe('an e-invoice', () => {
     expect(refusals(report({ [EI]: [] }))).toEqual([`wrong-type ${EI}`])
   })
 
-  // Strict, as every shape is: allowances and charges, a credit note's
-  // preceding invoice, a typo, are refused rather than ignored -- ignored,
-  // a freight charge would be on the page and missing from the XML.
+  // Strict, as every shape is: allowances and charges, a second note, a
+  // typo, are refused rather than ignored -- ignored, a freight charge
+  // would be on the page and missing from the XML.
   test('has what an invoice needs, and nothing this version does not write', () => {
     for (const key of ['profile', 'type', 'currency', 'number', 'issued', 'seller', 'buyer', 'vat', 'lines']) {
       expect(refusals(invoice({ [`/${key}`]: undefined })), key).toEqual([`missing-property ${EI}/${key}`])
@@ -92,10 +92,7 @@ describe('an e-invoice', () => {
     expect(refusals(invoice({ '/delivered': undefined }))).toEqual([])
     expect(refusals(invoice({ '/period': undefined }))).toEqual([])
     expect(refusals(invoice({ '/allowances': [] }))).toEqual([`unknown-property ${EI}/allowances`])
-    // Nor a correction's type and the invoice it corrects (BG-3), or a note (BT-22), which a German seller needs for a correction and for a final invoice (0027): dropped unsaid, the XML would be a second invoice for one job.
-    expect(refusals(invoice({ '/type': '384' }))).toEqual([`not-one-of ${EI}/type`])
-    expect(refusals(invoice({ '/corrects': literal('R-1') }))).toEqual([`unknown-property ${EI}/corrects`])
-    expect(refusals(invoice({ '/note': literal('x') }))).toEqual([`unknown-property ${EI}/note`])
+    expect(refusals(invoice({ '/notes': [literal('x')] }))).toEqual([`unknown-property ${EI}/notes`])
     // The buyer's contact (BG-9), and an address's or a contact's terms past BT-34, BT-49 and BT-41 to BT-43, are not written.
     expect(refusals(invoice({ '/buyer/contact': { name: literal('x') } }))).toEqual([`unknown-property ${EI}/buyer/contact`])
     expect(refusals(invoice({ '/seller/contact/department': literal('x') }))).toEqual([`unknown-property ${EI}/seller/contact/department`])
@@ -106,6 +103,38 @@ describe('an e-invoice', () => {
       expect(refusals(invoice({ [`/seller/address/${key}`]: undefined })), key).toEqual([`missing-property ${EI}/seller/address/${key}`])
     }
     expect(refusals(invoice({ '/seller/address/line2': undefined }))).toEqual([])
+  })
+
+  // A correction that does not say which invoice it corrects is a second
+  // invoice for one job, and an ordinary invoice that names another says it
+  // is one: the type and the reference stand together or not at all (0130).
+  test('is a correction exactly where it names the invoice it corrects', () => {
+    const corrects = { number: literal('R-1'), issued: { cel: 'header.issued' } }
+    const whole = invoice({ '/type': '384', '/corrects': corrects })
+    const outcome = validateReport(whole)
+    expect(outcome.valid ? [] : outcome.errors).toEqual([])
+    expect(outcome.valid && outcome.report.eInvoice).toMatchObject({ type: '384', corrects })
+    expect(refusals(invoice({ '/type': '384', '/corrects': { number: literal('R-1') } }))).toEqual([])
+    const unnamed = validateReport(invoice({ '/type': '384' }))
+    expect(unnamed.valid ? [] : unnamed.errors.map(({ code, path, message }) => [code, path, message])).toEqual([
+      ['invalid-e-invoice', `${EI}/corrects`, expect.stringContaining('names the invoice it corrects (BG-3)')],
+    ])
+    expect(refusals(invoice({ '/corrects': corrects }))).toEqual([`invalid-e-invoice ${EI}/corrects`])
+    expect(refusals(invoice({ '/type': '384', '/corrects': { issued: { cel: 'header.issued' } } }))).toEqual([`missing-property ${EI}/corrects/number`])
+    expect(refusals(invoice({ '/type': '384', '/corrects': { ...corrects, reason: literal('x') } }))).toEqual([`unknown-property ${EI}/corrects/reason`])
+    // The XML writes the number as a token, as it writes the invoice's own.
+    expect(refusals(invoice({ '/type': '384', '/corrects': { number: literal('R  1') } }))).toEqual([`invalid-e-invoice ${EI}/corrects/number`])
+    expect(refusals(invoice({ '/type': '384', '/corrects': { number: literal(' ') } }))).toEqual([`invalid-e-invoice ${EI}/corrects/number`])
+  })
+
+  // A final invoice says of each payment on account what the sum cannot, in
+  // lines of its own: a note held to one line, or dropped, would leave the
+  // tax on them unsaid (0130).
+  test('holds a note of several lines, and no blank one', () => {
+    const note = literal('Abschlag 1 vom 01.09.2026: 1.000,00 € netto, 190,00 € USt 19 %\nAbschlag 2')
+    const outcome = validateReport(invoice({ '/note': note }))
+    expect(outcome.valid && outcome.report.eInvoice?.note).toEqual(note)
+    expect(refusals(invoice({ '/note': literal(' ') }))).toEqual([`invalid-e-invoice ${EI}/note`])
   })
 
   // Every text is one run at least where it is present. An optional one
@@ -125,6 +154,7 @@ describe('an e-invoice', () => {
       '/buyer/electronicAddress/id',
       '/buyerReference',
       '/terms',
+      '/note',
       '/vat/2/reason',
       '/payment/iban',
     ]) {

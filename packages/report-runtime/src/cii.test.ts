@@ -410,6 +410,45 @@ describe('the CII an e-invoice is written as', () => {
     ).toBe(COMPLETE)
   })
 
+  // A correction's type, the invoice it corrects (BG-3) and a note (BT-22),
+  // each where CEN's binding puts it and in the order of the XSD's
+  // sequences: the note last in the document, the reference after the
+  // totals, its date by the qualified data types' own string, which the
+  // schema refuses the other namespace's in. Everything else is the
+  // complete invoice's, byte for byte.
+  test('writes a correction, the invoice it corrects and a note at their paths, and nothing else differently', () => {
+    const terms: InvoiceTerms = {
+      ...TERMS,
+      corrects: { number: 'RE-2026-0040', issued: '2026-10-05' },
+      note: 'Abschlag 1: 1.000,00 €\nAbschlag 2: 500,00 €',
+    }
+    const xml = ciiXml({ ...invoice(terms), type: '384' })
+    const note = [
+      '    </ram:IssueDateTime>',
+      '    <ram:IncludedNote>',
+      '      <ram:Content>Abschlag 1: 1.000,00 €',
+      'Abschlag 2: 500,00 €</ram:Content>',
+      '    </ram:IncludedNote>',
+      '  </rsm:ExchangedDocument>',
+    ]
+    const reference = [
+      '      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>',
+      '      <ram:InvoiceReferencedDocument>',
+      '        <ram:IssuerAssignedID>RE-2026-0040</ram:IssuerAssignedID>',
+      '        <ram:FormattedIssueDateTime>',
+      '          <qdt:DateTimeString format="102">20261005</qdt:DateTimeString>',
+      '        </ram:FormattedIssueDateTime>',
+      '      </ram:InvoiceReferencedDocument>',
+      '    </ram:ApplicableHeaderTradeSettlement>',
+    ]
+    for (const lines of [note, reference]) expect(xml).toContain(lines.join('\n'))
+    const without = [note, reference].reduce((left, lines) => left.replace(`${lines.slice(1, -1).join('\n')}\n`, ''), xml)
+    expect(without.replace('<ram:TypeCode>384</ram:TypeCode>', '<ram:TypeCode>380</ram:TypeCode>')).toBe(COMPLETE)
+    // The date may be left out, and the number stands alone.
+    const undated = ciiXml({ ...invoice({ ...TERMS, corrects: { number: 'RE-2026-0040' } }), type: '384' })
+    expect(undated).toContain('        <ram:IssuerAssignedID>RE-2026-0040</ram:IssuerAssignedID>\n      </ram:InvoiceReferencedDocument>')
+  })
+
   // An amount is written from its own digits at two places; one at another
   // scale is a defect of what computed it, never rounded or padded here,
   // where nobody would see the XML part from the page.

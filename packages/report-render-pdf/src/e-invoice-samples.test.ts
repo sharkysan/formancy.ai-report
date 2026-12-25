@@ -84,6 +84,9 @@ const DATE = 'udt:DateTimeString'
 const HEADER = ['Artikel', 'Beschreibung', 'Menge', 'Einheit', 'Einzelpreis', 'Betrag']
 /** What the template prints that is no term of the e-invoice: the heading over the bank details, and the hint beside the code. */
 const OWN_WORDS = ['Bankverbindung', 'Oder scannen Sie den Code links mit Ihrer Banking-App.']
+/** What a sample calls itself: an invoice, a correction, whose note its page heads as the reason, or a final invoice (0130). */
+const TITLES = ['Rechnung', 'Rechnungskorrektur', 'Schlussrechnung']
+const REASON = 'Grund der Berichtigung'
 /** The bank details' labels, as the template prints them, each before what it names. */
 const DETAIL = /^(Empfänger|IBAN|BIC|Betrag|Referenz): /u
 /** How the table prints each unit of UN/ECE Recommendation 20 the samples use: this test's own reading of the codes. */
@@ -119,12 +122,15 @@ interface Shown {
   readonly firm: string
   /** The buyer's lines, under the firm's at its left edge. */
   readonly buyer: readonly string[]
-  /** The column at the title's left edge: the title, the number and the dates, read on where a line wraps. */
+  readonly title: string | undefined
+  /** The column at the title's left edge: the number, what it corrects and the dates, read on where a line wraps. */
   readonly head: string
   /** Each row of the table, in its order: the item, the quantity, the unit, the price and the amount. Its article number is the seller's own (BT-155, which this version does not write). */
   readonly lines: readonly (readonly string[])[]
   /** Each row under the table, its label and its amount. */
   readonly totals: readonly string[]
+  /** What stands whole across the page between the table and the terms, above the totals or below them: the note, under its heading where it has one. */
+  readonly note: string
   readonly terms: string | undefined
   readonly details: readonly string[]
   /** Each code's BIC, beneficiary, IBAN and amount, its elements 5 to 8. */
@@ -145,9 +151,9 @@ function shownBy(pdf: ReadPdf, codes: readonly PdfCode[]): Shown {
 
   const [firm, ...besideFirm] = lines[0]!
   const above = lines.slice(1, header).flat()
-  const title = above.find((run) => textOf(run) === 'Rechnung')
+  const title = above.find((run) => TITLES.includes(textOf(run)))
   const buyer = above.filter((run) => near(run.x, firm!.x))
-  const head = above.filter((run) => title !== undefined && near(run.x, title.x))
+  const head = above.filter((run) => title !== undefined && run !== title && near(run.x, title.x))
 
   // A row begins at the article column's edge; a cell that wraps goes on below at its own, until the next row begins.
   const rows: string[][] = []
@@ -162,24 +168,31 @@ function shownBy(pdf: ReadPdf, codes: readonly PdfCode[]): Shown {
     }
     rows.push(cells)
   }
-  const totals: string[] = []
-  for (; lines[next]?.length === 2; next += 1) totals.push(lines[next]!.map(textOf).join(' '))
-  const terms = lines[next]?.map(textOf).join(' ')
-  const rest = lines.slice(next + 1).flat()
+  // A total is a label and an amount; every other line down to the bank details is a paragraph's, the terms last.
+  const bank = lines.findIndex((line) => textOf(line[0]!) === OWN_WORDS[0])
+  const under = lines.slice(next, bank === -1 ? lines.length : bank)
+  const totals = under.filter((line) => line.length === 2).map((line) => line.map(textOf).join(' '))
+  const paragraphs = under.filter((line) => line.length !== 2).map((line) => line.map(textOf).join(' '))
+  const terms = paragraphs.at(-1)
+  const rest = bank === -1 ? [] : lines.slice(bank).flat()
 
   return {
     label: labelled ? XRECHNUNG_COPY_LABEL : undefined,
     firm: firm === undefined ? '' : textOf(firm),
     buyer: buyer.map(textOf),
+    title: title === undefined ? undefined : textOf(title),
     head: head.map(textOf).reduce(joined, ''),
     lines: rows.map((cells) => cells.slice(1)),
     totals,
+    note: paragraphs.slice(0, -1).join(' '),
     terms,
     details: rest.filter((run) => DETAIL.test(textOf(run))).map(textOf),
     codes: codes.map((code) => code.text.split('\n').slice(4, 8)),
-    unread: [...besideFirm, ...above.filter((run) => !buyer.includes(run) && !head.includes(run)), ...rest.filter((run) => !DETAIL.test(textOf(run)))].map(
-      textOf,
-    ),
+    unread: [
+      ...besideFirm,
+      ...above.filter((run) => run !== title && !buyer.includes(run) && !head.includes(run)),
+      ...rest.filter((run) => !DETAIL.test(textOf(run))),
+    ].map(textOf),
   }
 }
 
@@ -198,6 +211,13 @@ function heldBy(root: CiiElement): Shown {
   ]
   const [due, paid] = [at(`${SUMMATION}/ram:DuePayableAmount`), at(`${SUMMATION}/ram:TotalPrepaidAmount`)]
   const reference = at(`${HTA}/ram:BuyerReference`)
+  const corrects = at('rsm:ExchangedDocument/ram:TypeCode') === '384'
+  const [number, issued] = [at('rsm:ExchangedDocument/ram:ID'), day(at(`rsm:ExchangedDocument/ram:IssueDateTime/${DATE}`))]
+  const corrected = `${HTS}/ram:InvoiceReferencedDocument`
+  const note = at('rsm:ExchangedDocument/ram:IncludedNote/ram:Content')
+  const dueOn = at(`${HTS}/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/${DATE}`)
+  // An invoice that pays back names no account, and prints none and no code.
+  const paying = iban !== undefined
   const xrechnung = at('rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID') === XRECHNUNG['3.0'].guideline
   const breakdown = elementsAt(root, `${HTS}/ram:ApplicableTradeTax`).map((tax) => {
     const of = (name: string): string | undefined => textAt(tax, `ram:${name}`)
@@ -213,13 +233,18 @@ function heldBy(root: CiiElement): Shown {
       `${at(`${buyer}/ram:PostalTradeAddress/ram:PostcodeCode`)} ${at(`${buyer}/ram:PostalTradeAddress/ram:CityName`)}`,
       ...(buyerVatId === undefined ? [] : [`USt-IdNr.: ${buyerVatId}`]),
     ].map(String),
+    title: corrects ? TITLES[1] : note === undefined ? TITLES[0] : TITLES[2],
     head: [
-      'Rechnung',
-      `Rechnungsnummer: ${at('rsm:ExchangedDocument/ram:ID')}`,
-      `Rechnungsdatum: ${day(at(`rsm:ExchangedDocument/ram:IssueDateTime/${DATE}`))}`,
+      ...(corrects
+        ? [
+            `Nummer der Korrektur: ${number}`,
+            `Berichtigt: ${at(`${corrected}/ram:IssuerAssignedID`)} vom ${day(at(`${corrected}/ram:FormattedIssueDateTime/qdt:DateTimeString`))}`,
+            `Datum: ${issued}`,
+          ]
+        : [`Rechnungsnummer: ${number}`, `Rechnungsdatum: ${issued}`]),
       ...(delivered === undefined ? [] : [`Leistungsdatum: ${day(delivered)}`]),
       ...(start === undefined ? [] : [`Leistungszeitraum: ${day(start)} bis ${day(at(`${HTS}/ram:BillingSpecifiedPeriod/ram:EndDateTime/${DATE}`))}`]),
-      `Zahlbar bis: ${day(at(`${HTS}/ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/${DATE}`))}`,
+      ...(dueOn === undefined ? [] : [`Zahlbar bis: ${day(dueOn)}`]),
       ...(reference === undefined ? [] : [`Leitweg-ID: ${reference}`]),
     ].join(' '),
     lines: elementsAt(root, LINE).map((line) => {
@@ -240,10 +265,13 @@ function heldBy(root: CiiElement): Shown {
       `Rechnungsbetrag ${euro(at(`${SUMMATION}/ram:GrandTotalAmount`))}`,
       ...(paid === undefined ? [] : [`Bereits gezahlt ${euro(paid)}`, `Zahlbetrag ${euro(due)}`]),
     ],
+    note: note === undefined ? '' : `${corrects ? `${REASON} ` : ''}${normalise(note).replace(/\s+/g, ' ')}`,
     terms: normalise(String(at(`${HTS}/ram:SpecifiedTradePaymentTerms/ram:Description`))),
-    details: [`Empfänger: ${account}`, `IBAN: ${grouped(iban)}`, `BIC: ${bic}`, `Betrag: ${euro(due)}`, `Referenz: ${at(`${HTS}/ram:PaymentReference`)}`],
-    codes: [[String(bic), String(account), String(iban), epcAmount(due)]],
-    unread: OWN_WORDS,
+    details: paying
+      ? [`Empfänger: ${account}`, `IBAN: ${grouped(iban)}`, `BIC: ${bic}`, `Betrag: ${euro(due)}`, `Referenz: ${at(`${HTS}/ram:PaymentReference`)}`]
+      : [],
+    codes: paying ? [[String(bic), String(account), String(iban), epcAmount(due)]] : [],
+    unread: paying ? OWN_WORDS : [],
   }
 }
 

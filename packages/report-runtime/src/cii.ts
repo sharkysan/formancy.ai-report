@@ -9,7 +9,7 @@
  *
  * - **Its shape.** The root `rsm:CrossIndustryInvoice` with the four
  *   namespaces of CEN/TC 434's binding; its context (BT-23, BT-24), its document
- *   (BT-1, BT-3, BT-2) and its transaction: the lines, then the
+ *   (BT-1, BT-3, BT-2, BT-22) and its transaction: the lines, then the
  *   agreement, the delivery and the settlement, each element in the order
  *   the profile's XSD `xs:sequence` gives it, at the path CEN's binding
  *   gives each business term. Only elements D16B shares with D22B are
@@ -61,9 +61,9 @@ const NAMESPACES: readonly XmlAttribute[] = [
   ['xmlns:udt', 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100'],
 ]
 
-/** A date, YYYY-MM-DD as the runtime holds one, as CII writes it: format 102, YYYYMMDD. */
-function dateTime(name: string, date: string): XmlElement {
-  return element(name, [leaf('udt:DateTimeString', date.replaceAll('-', ''), [['format', '102']])])
+/** A date, YYYY-MM-DD as the runtime holds one, as CII writes it: format 102, YYYYMMDD, in the namespace of the element's own type. */
+function dateTime(name: string, date: string, types: 'udt' | 'qdt' = 'udt'): XmlElement {
+  return element(name, [leaf(`${types}:DateTimeString`, date.replaceAll('-', ''), [['format', '102']])])
 }
 
 /** An amount, from its own digits; a RangeError for one not at the two places every total and line amount is computed at. */
@@ -98,7 +98,7 @@ function line(each: LineTerms, breakdown: VatBreakdown): XmlElement {
   ])
 }
 
-/** The settlement: the remittance (BT-83), the currency (BT-5), the payment, the breakdown, the period (BG-14), the terms (BT-20, BT-9) and the totals (BG-22). */
+/** The settlement: the remittance (BT-83), the currency (BT-5), the payment, the breakdown, the period (BG-14), the terms (BT-20, BT-9), the totals (BG-22) and the invoice it corrects (BG-3). */
 function settlement(invoice: CiiInvoice): XmlElement {
   const { terms, totals, currency } = invoice
   const period = terms.period
@@ -127,6 +127,12 @@ function settlement(invoice: CiiInvoice): XmlElement {
       totals.paid === null ? undefined : amount('ram:TotalPrepaidAmount', totals.paid),
       amount('ram:DuePayableAmount', totals.duePayable),
     ]),
+    terms.corrects === undefined
+      ? undefined
+      : element('ram:InvoiceReferencedDocument', [
+          leaf('ram:IssuerAssignedID', terms.corrects.number),
+          optional(terms.corrects.issued, (day) => dateTime('ram:FormattedIssueDateTime', day, 'qdt')),
+        ]),
   ])
 }
 
@@ -141,7 +147,12 @@ export function ciiXml(invoice: CiiInvoice): string {
         optional(terms.businessProcess, (process) => element('ram:BusinessProcessSpecifiedDocumentContextParameter', [leaf('ram:ID', process)])),
         element('ram:GuidelineSpecifiedDocumentContextParameter', [leaf('ram:ID', invoice.guideline)]),
       ]),
-      element('rsm:ExchangedDocument', [leaf('ram:ID', terms.number), leaf('ram:TypeCode', invoice.type), dateTime('ram:IssueDateTime', terms.issued)]),
+      element('rsm:ExchangedDocument', [
+        leaf('ram:ID', terms.number),
+        leaf('ram:TypeCode', invoice.type),
+        dateTime('ram:IssueDateTime', terms.issued),
+        optional(terms.note, (note) => element('ram:IncludedNote', [leaf('ram:Content', note)])),
+      ]),
       element('rsm:SupplyChainTradeTransaction', [
         // Every line's category has a breakdown: the totals are computed from these lines.
         ...invoice.lines.map((each) => line(each, breakdowns.get(each.category.id) as VatBreakdown)),

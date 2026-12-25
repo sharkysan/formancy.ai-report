@@ -561,6 +561,9 @@ read in the report's scope, held to their rules, and, where the data gives
 one as nothing, left out of the XML, an address with its scheme and a
 contact whole where it has none of its terms; a contact the data gives in
 part a final render refuses, at each term it lacks ([0037](../decisions/0037-an-e-invoice-may-name-electronic-addresses-the-sellers-contact-and-its-business-process-none-needed-for-german-b2b.md)).
+So do a note and the day a corrected invoice was issued; the number of the
+invoice a correction corrects is needed, and a final render whose data gives
+none refuses ([0130](../decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
 The renderer decides none of what the file says: it embeds the runtime's
 bytes changed in nothing, under the name, relationship and conformance
 level report-spec gives them, and refuses a document whose values it does

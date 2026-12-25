@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<validation filename="control-checksum.pdf" datetime="2026-12-25 18:22:25">
+<validation filename="control-checksum.pdf" datetime="2026-12-25 19:54:30">
   <pdf>ValidationResult [flavour=3b, totalAssertions=11787, assertions=[], isCompliant=true]
     <info>
       <signature>unknown</signature>
-      <duration unit="ms">2783</duration>
+      <duration unit="ms">4174</duration>
     </info>
     <summary status="valid"/>
   </pdf>  
@@ -17,7 +17,7 @@
         <fired>179</fired>
         <failed>0</failed>
       </rules>
-      <duration unit="ms">3111</duration>
+      <duration unit="ms">3817</duration>
     </info>
     <summary status="valid"/>
   </xml>

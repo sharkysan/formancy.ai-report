@@ -423,7 +423,8 @@ between two components, or printed by an image.
 
 A report may carry one e-invoice, `eInvoice`: an EN 16931 invoice, which the
 runtime writes as Factur-X 1.09.2 / ZUGFeRD 2.5.2 CII in the EN 16931 profile
-([0027](../../docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)). It is of kind `facturX`, or of kind `xrechnung` (below), type 380, in euro, its VAT categories
+([0027](../../docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)). It is of kind `facturX`, or of kind `xrechnung` (below), a commercial
+invoice (380) or a corrected one (384, below), in euro, its VAT categories
 standard rated, exempt or reverse-charged, with no allowances or charges: a
 discount is a line of negative quantity at a positive price. Its seller, its
 buyer, their addresses and its payment instructions are runs, as a
@@ -443,6 +444,15 @@ seller's contact (`contact`, BG-6: its name, telephone number and email
 address, all three or none). The types are `ElectronicAddress`,
 `AddressScheme` and `SellerContact`. An invoice that names none is written
 as before, byte for byte.
+
+An e-invoice of type 384 corrects another, which it names in `corrects`: its
+number (BT-25), and its issue date (BT-26) where there is one. The two stand
+together or not at all (`correctionBreak`). It may state the whole invoice as it
+should have been, or the difference alone, in lines of negative quantities. Any
+e-invoice may hold one `note` (BT-22), of several lines, in which a final invoice
+says what each payment on account was beside their sum, `paid`
+([0130](../../docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
+Nothing holds a correction to the invoice it names, or adds a note up.
 
 ```ts
 import { checkAddressScheme, checkCountryCode, checkEInvoiceDecimal, checkEInvoiceText, checkVatIdentifier, checkVatRate, FACTUR_X, FACTUR_X_PROFILES, sellerIdentificationBreaks, vatCategoryBreaks } from '@formancy/report-spec'
@@ -598,7 +608,7 @@ What it does not do:
   second writer of one invoice would need.
 - **A Skonto.** XRechnung 3.0's `#SKONTO#` lines are refused, not written;
   a structured discount waits for XRechnung 4.0.
-- **XRechnung 4.0**, the extension and CVD scenarios, credit notes, and
+- **XRechnung 4.0**, the extension and CVD scenarios, credit notes (381), and
   anything EN 16931's terms here do not hold.
 - That a Leitweg-ID belongs to a buyer, or that a portal takes the file.
 

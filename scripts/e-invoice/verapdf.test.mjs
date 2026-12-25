@@ -189,6 +189,8 @@ describe('veraPDF’s verdict', () => {
       ['e-invoice-reverse-charge.pdf', 'as expected', []],
       ['e-invoice-exempt-paid.pdf', 'as expected', []],
       ['e-invoice-addressed.pdf', 'as expected', []],
+      ['e-invoice-correction.pdf', 'as expected', []],
+      ['e-invoice-final.pdf', 'as expected', []],
       ['e-invoice-order.pdf', 'as expected', []],
       ['variant-blocks.pdf', 'as expected', []],
       ['variant-svg.pdf', 'as expected', []],

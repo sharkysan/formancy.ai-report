@@ -998,25 +998,23 @@ none of it is a tax adviser's reading
 ([0028](../decisions/0028-the-euro-invoice-comes-as-samples-from-six-euro-countries-and-an-epc-qr-code-page-shows-them.md),
 [0027](../decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)).
 
-### An e-invoice can be neither corrected nor settled after payments on account
+### A correction and a final invoice rest on an easing that ends
 
-An e-invoice here is a commercial invoice, type 380, without a note. That
-was a cost of a first version (0027), and the BMF's letter of 15 October
-2026 (GZ III C 5 - S 7287-a/00019/021/017, read on 25 December 2026) says
-what it costs a German seller from the day it must issue e-invoices, 1
-January 2027 or 2028 by its turnover:
+The BMF's letter of 15 October 2026 (GZ III C 5 - S 7287-a/00019/021/017,
+read on 25 December 2026) has a German seller that must issue e-invoices
+correct one by an e-invoice too, and a final invoice take off its payments
+on account. Report writes both ([0130](../decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)), as the letter takes them for now:
 
-- **A correction is an e-invoice too** (Rn. 20), of an invoice type for
-  corrections, and names the invoice it corrects. Which type a given
-  correction takes is not settled, the letter says, and any that fits is
-  taken for now (Rn. 21). Report writes neither 384 nor 381, nor the
-  reference to the invoice before (BG-3), so such a seller corrects an
-  invoice with another tool.
-- **A final invoice after payments on account** takes their sum off in
-  BT-113 and gives their details in a note, BT-22, or in an embedded
-  document the note names, until 30 June 2030 (Rn. 3 and 4). Report writes
-  BT-113 and no note, so a paid amount is sound only where no invoice was
-  issued for the payment. The sample that prints one is no final invoice.
+- **A correction** is of type 384 and names the invoice it corrects. Which
+  type a given correction takes is not settled, the letter says, and any
+  that fits is taken (Rn. 20 and 21). A form that settles it otherwise, or a
+  receiver who books a credit by type 381 alone, is not served: 381 is
+  refused. Nothing holds a correction to the invoice it names, which Report
+  never saw.
+- **A final invoice** takes the payments off as one sum (BT-113) and gives
+  their details in a note (BT-22), which is good until 30 June 2030 (Rn. 3).
+  The note is the host's text, and nothing adds it up. What the details are,
+  Abschnitt 14.8 Abs. 7 and 8 of the UStAE says, which was not read.
 
 What the letter asks of an ordinary invoice Report already writes: each
 mandatory detail of § 14 Abs. 4 UStG in the term that KoSIT's and FeRD's

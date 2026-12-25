@@ -3,7 +3,8 @@ import { checkReport, resolveReport, XRECHNUNG, XRECHNUNG_COPY_LABEL } from '@fo
 import type { Block, ResolvedDocument } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { elementsAt, readCii, textAt, textsAt } from '../testing/cii.js'
-import { E_INVOICE, E_INVOICE_ADDRESSED, E_INVOICE_SAMPLES } from './e-invoice.js'
+import { E_INVOICE, E_INVOICE_ADDRESSED } from './e-invoice.js'
+import { E_INVOICE_SAMPLES } from './e-invoice-samples.js'
 import { starterImages, STARTERS } from './index.js'
 import { XRECHNUNG_SAMPLE, XRECHNUNG_SAMPLES } from './xrechnung.js'
 
