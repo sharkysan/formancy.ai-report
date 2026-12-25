@@ -38,13 +38,14 @@ function useReading<T>(
   const [said, setSaid] = useState<T>()
   const [problem, setProblem] = useState('')
   const [tries, setTries] = useState(0)
-  const { show } = printer
+  const { due, show } = printer
   const now = useRef(make)
   useEffect(() => {
     now.current = make
   })
   useEffect(() => {
     let live = true
+    due()
     void (async () => {
       const answer = await ask()
       if (!live) return
@@ -58,7 +59,7 @@ function useReading<T>(
     return () => {
       live = false
     }
-  }, [ask, gone, show, tries])
+  }, [ask, due, gone, show, tries])
   const again = useCallback(() => {
     setProblem('')
     setTries((before) => before + 1)

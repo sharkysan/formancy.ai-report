@@ -32,6 +32,8 @@ export interface Lying {
 export interface Printer {
   readonly lying: Lying | undefined
   readonly busy: boolean
+  /** Another sheet is meant from now on, and what it says is still being read: what lies there is the last one, until `show` lays the next. */
+  readonly due: () => void
   /** Prints, and answers what came of it; undefined where a later sheet was asked for meanwhile. */
   readonly show: (asked: Asked) => Promise<Printed | undefined>
 }
@@ -42,12 +44,16 @@ export function usePrinter(images: Reports['images'], speech: Speech): Printer {
   const running = useRef<AbortController>(undefined)
   const [desk, setDesk] = useState<{ readonly lying: Lying | undefined; readonly busy: boolean }>({ lying: undefined, busy: false })
   useEffect(() => () => running.current?.abort(), [])
+  const due = useCallback((): void => {
+    // One that is still being printed is not the one meant either.
+    running.current?.abort()
+    setDesk((now) => ({ ...now, busy: true }))
+  }, [])
   const show = useCallback<Printer['show']>(
     async (asked) => {
-      running.current?.abort()
+      due()
       const mine = new AbortController()
       running.current = mine
-      setDesk((now) => ({ ...now, busy: true }))
       const printed = await print(asked, images, speech, mine.signal).catch((): Printed => ({ ok: false, says: speech.words.sheet.unprinted }))
       if (mine.signal.aborted) return undefined
       setDesk((now) => ({
@@ -65,7 +71,7 @@ export function usePrinter(images: Reports['images'], speech: Speech): Printer {
       }))
       return printed
     },
-    [images, speech],
+    [due, images, speech],
   )
-  return { ...desk, show }
+  return { ...desk, due, show }
 }
