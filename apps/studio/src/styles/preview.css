@@ -11,6 +11,8 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  /* A sheet in either place, its tools on it; what the pages lie on is the ground (.paper). */
+  background: var(--glass);
 }
 
 /* In the design view's place (0029) the builder lends the Preview its
@@ -126,8 +128,8 @@
 .tool-value {
   min-width: 3.5rem;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
 }
@@ -145,7 +147,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The drafting table the pages lie on: the admin's canvas, a faint dot grid. */
+/* What the pages lie on: the room's ground, as the admin's form does. */
 .paper {
   display: grid;
   flex: 1;
@@ -155,21 +157,19 @@
   min-height: 0;
   padding: 1.25rem;
   overflow: auto;
-  background-color: rgb(5 7 14 / 40%);
-  background-image: radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background: var(--ground);
 }
 
-/* A page: white, the PDF's own, lit as the admin lights its sheet, and a
-   group of its own, so that the selection's mark multiplies with the page
+/* A page: white, the PDF's own, its edge drawn on the ground it lies on,
+   and a group of its own, so that the selection's mark multiplies with the page
    alone and stays the room's violet where it reaches past the paper. */
 .paper-page {
   position: relative;
   isolation: isolate;
   background: #fff;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 12%),
-    0 30px 80px -30px color-mix(in srgb, var(--client) 45%, transparent);
+    0 0 0 1px var(--edge),
+    0 2px 8px color-mix(in srgb, var(--text) 8%, transparent);
   color-scheme: only light;
 }
 
@@ -272,8 +272,8 @@
 /* The room's own button and menu, which stand over the page and are none of it. */
 .paper-writing :is(button, [role='menu']) {
   border: 1px solid var(--edge-strong);
-  border-radius: 999px;
-  background: var(--ground);
+  border-radius: 8px;
+  background: var(--glass);
   color: var(--text);
   font: 600 0.8125rem/1.4 var(--sans);
 }

@@ -36,7 +36,7 @@
   margin-block-end: 0.25rem;
   padding: 0.25rem 0.5rem;
   border-inline-start: 3px solid var(--wb-invalid);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-ink);
 }
 
@@ -47,7 +47,7 @@
 /* The sentence that says there is nothing to list. */
 [data-report-part='diagnostics'] + p {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-muted);
 }
 
@@ -65,5 +65,5 @@
 /* A problem's Fix: the workbench's button, small, after the problem's words on their line (0097). */
 [data-report-part='diagnostic-fix'] {
   margin-inline-start: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }

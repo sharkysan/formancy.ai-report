@@ -11,7 +11,9 @@
   [0079](0079-every-starters-pdf-and-word-file-are-committed-as-samples-held-to-the-build-and-the-readme-draws-every-package-in-a-sketch.md),
   under which the README's sketch of the packages, an image, which can
   import no stylesheet, types the room's colours, each held to the
-  installed room.css by its name
+  installed room.css by its name; the room is light, and the colours
+  admin.css's rules typed beside it are gone from the Studio's, since
+  [0125](0125-the-studio-and-the-pages-wear-the-light-room-at-its-type-and-no-stylesheet-here-types-a-colour-of-its-own.md)
 - **Date:** 2026-10-18
 - **Deciders:** Daniel Bacher
 - **Verified by:**

@@ -10,7 +10,7 @@
 
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { declaredFamilies } from '../../../scripts/web-fonts.mjs'
+import { declaredFamilies, familiesInUse } from '../../../scripts/web-fonts.mjs'
 
 const require = createRequire(import.meta.url)
 // Evaluated through the DevTools protocol, which the demo's policy does not
@@ -129,8 +129,8 @@ export async function fromTheTop(page) {
 }
 
 /**
- * Whether every family the page asks for -- each one an @font-face of the
- * built stylesheets declares (scripts/web-fonts.mjs) -- loaded, or, in the
+ * Whether every family the page's text is set in -- each one an @font-face
+ * of the built stylesheets declares (scripts/web-fonts.mjs) -- loaded, or, in the
  * pass that refuses the font files, none did, once `document.fonts` has
  * nothing pending: a state measured before a late family swapped in would
  * measure the fallback. Null when it holds.
@@ -146,7 +146,9 @@ export async function fontProblem(page, { dist, refused }) {
     const arrived = families.filter((family) => loaded.includes(family))
     return arrived.length === 0 ? null : `${arrived.join(', ')} loaded anyway, so this pass measured the web fonts, not the fallback stack`
   }
-  const missing = families.filter((family) => !loaded.includes(family))
+  const inUse = await familiesInUse(page, families)
+  if (inUse.length === 0) return 'no text of the page is set in a face the build declares, so this pass measured other faces'
+  const missing = inUse.filter((family) => !loaded.includes(family))
   return missing.length === 0 ? null : `${missing.join(', ')} did not load, so this pass measured the fallback stack in their place`
 }
 

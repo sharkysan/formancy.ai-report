@@ -142,8 +142,8 @@
   max-width: min(16rem, 30%);
   min-width: 0;
   padding: 0.1875rem 0.375rem;
-  border: 1px solid var(--wb-rule);
-  border-radius: 3px;
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
+  border-radius: 6px;
   font: inherit;
   font-size: 0.8125rem;
   color: var(--wb-ink);
@@ -205,13 +205,14 @@
   height: 1rem;
 }
 
-/* The views are one switch: a frame round the four, each on while its pane
-   is shown, tinted in the colour of what a person acts on, and muted while
-   it is not. */
+/* The views are one switch, as the workbench draws one: a ground under the
+   four, each a sheet on it while its pane is shown, and muted while it is
+   not. */
 [data-report-part='tool-group'][data-tools='views'] {
-  padding: 0.125rem;
-  border: 1px solid var(--wb-rule);
-  border-radius: 3px;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: 7px;
+  background: var(--wb-bench);
 }
 
 [data-tools='views'] > button {
@@ -229,8 +230,10 @@
   color: var(--wb-muted);
 }
 
-[data-tools='views'] > button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--wb-signal) 20%, transparent);
+[data-tools='views'] > button[aria-pressed='true'],
+[data-tools='views'] > button[aria-pressed='true']:not([aria-disabled='true']):hover {
+  background: var(--wb-surface);
+  box-shadow: inset 0 0 0 1px var(--wb-field-edge, var(--wb-rule));
 }
 
 /* A reader's own colours leave no tint, and the views shown are underlined
@@ -270,7 +273,8 @@
 
 [data-report-part='zoom'] {
   min-width: 3rem;
-  font: 0.75rem/1 var(--wb-mono);
+  font: 0.8125rem/1 var(--wb-sans);
+  font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--wb-ink);
 }
@@ -282,7 +286,7 @@
   min-height: 1.5rem;
   padding: 0.375rem 0.75rem;
   border-block-start: 1px solid var(--wb-rule);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-muted);
 }
 

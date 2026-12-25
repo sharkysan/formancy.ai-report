@@ -240,7 +240,7 @@ Every picture in this section is taken by `node scripts/pictures.mjs`, in Chromi
 
 ## How it fits together
 
-![A hand-drawn sketch of Formancy Report's packages on a dark background, in four columns, Edit, Print, Data in and Serve: the Studio and the product pages at the top; the MCP server for a coding agent below them; the builders, the two renderers, the test support, the form bridge, the data provider, the server and its client, and the envelope writer below that; then report-builder-core, report-runtime and report-server-core; report-ai, the model's turn; report-core; and report-spec and report-documents at the bottom. The editing column is violet, the printing column teal, and what is never published is dashed](docs/images/architecture.svg)
+![A hand-drawn sketch of Formancy Report's packages on a light background, in four columns, Edit, Print, Data in and Serve: the Studio and the product pages at the top; the MCP server for a coding agent below them; the builders, the two renderers, the test support, the form bridge, the data provider, the server and its client, and the envelope writer below that; then report-builder-core, report-runtime and report-server-core; report-ai, the model's turn; report-core; and report-spec and report-documents at the bottom. The editing column is violet, the printing column teal, and what is never published is dashed](docs/images/architecture.svg)
 
 A report is a document of its own, versioned and validated by
 `report-spec`. `report-core` changes it by commands with undo, and both
@@ -365,7 +365,7 @@ Report depends on the released `@formancy/*` packages at exact versions and
 copies none of their code
 ([0002](./docs/decisions/0002-depend-on-upstream-never-copy-it.md)), but
 for formancy's model turn, which formancy does not export: `@formancy/report-ai`
-holds it in formancy's shapes, held to formancy 0.15.0's by a test, until
+holds it in formancy's shapes, held to formancy 0.17.0's by a test, until
 formancy releases one other products may brief
 ([0083](./docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)).
 Formancy Data is optional: one package reads its records as the person whose
@@ -413,18 +413,18 @@ and every run ends in a release report
 
 | | Tested with | Declared as |
 | --- | --- | --- |
-| `@formancy/builder-core` | 0.15.0 | `0.15.0` |
-| `@formancy/challenge` (transitive) | 0.15.0 |  |
-| `@formancy/core` (transitive) | 0.15.0 |  |
+| `@formancy/builder-core` | 0.17.0 | `0.17.0` |
+| `@formancy/challenge` (transitive) | 0.17.0 |  |
+| `@formancy/core` (transitive) | 0.17.0 |  |
 | `@formancy/data-client` | 0.5.0 | `0.5.0` |
 | `@formancy/data-core` (transitive) | 0.5.0 |  |
 | `@formancy/data-identity` | 0.5.0 | `0.5.0` |
 | `@formancy/expressions` (transitive) | 0.13.0 |  |
-| `@formancy/expressions` | 0.15.0 | `0.15.0` |
-| `@formancy/server-core` | 0.15.0 | `0.15.0` |
+| `@formancy/expressions` | 0.17.0 | `0.17.0` |
+| `@formancy/server-core` | 0.17.0 | `0.17.0` |
 | `@formancy/spec` (transitive) | 0.13.0 |  |
-| `@formancy/spec` | 0.15.0 | `0.15.0` |
-| `@formancy/themes` | 0.15.0 | `0.15.0` |
+| `@formancy/spec` | 0.17.0 | `0.17.0` |
+| `@formancy/themes` | 0.17.0 | `0.17.0` |
 | `@noble/hashes`, by `@formancy/report-ai` | 2.5.1 | `2.5.1` |
 | `tslib`, by `@formancy/report-builder-angular` | 2.9.1 | `^2.8.0` |
 | `@pdfme/pdf-lib`, by `@formancy/report-documents` | 6.2.8 | `6.2.8` |

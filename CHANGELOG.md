@@ -10,6 +10,41 @@ later.
 
 ## Unreleased
 
+- **The Studio and the product pages are light.** They take formancy's room
+  from `@formancy/themes` 0.17.0: white sheets on a tinted ground and one
+  violet, where it was a near-black bench. If you import `room.css` beside our
+  builders, yours changes with it. `report-builder.css` follows the workbench of
+  that release whatever your colours: nothing but the rulers' figures is
+  smaller than 13 pixels, no label is in capitals, a field has a line that says
+  where to type and a chosen row one all round. It still dresses a builder over
+  an older workbench. A PDF is not touched
+  ([0125](docs/decisions/0125-the-studio-and-the-pages-wear-the-light-room-at-its-type-and-no-stylesheet-here-types-a-colour-of-its-own.md)).
+- **A response begun on an earlier version of its form prints.** formancy keeps
+  what the later version no longer asks for beside the answers, under
+  `__orphaned`; `@formancy/report-forms` took that for an answer to an unknown
+  field and refused the whole submission, `unknown-answer`. It reads past it
+  now ([0042](docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)).
+- **A review says when a form gave a question's key to another.** Delete
+  `phone`, rename `mobile` to it, and a report that reads `phone` prints mobile
+  numbers. `reviewFormVersion` called such a version compatible, or offered the
+  other question's label; it says so now, as `field.removed`, and offers to print
+  nothing of the field or to remove it
+  ([0048](docs/decisions/0048-a-form-version-that-removes-moves-or-retypes-a-field-a-report-reads-blocks-that-reports-submissions-of-it-until-reviewed-anything-else-prints.md)).
+- **Report runs on formancy 0.17.0**, each `@formancy/*` package at exactly
+  that release, from 0.15.0. No spec version, expression or report hash
+  changes with it.
+- **A text is written on the page itself.** To change a word, a person found it
+  on the Preview, then its row in the outline, then its field in the
+  properties. In the Studio a double click opens it where it prints, in the
+  print's own face, its lines breaking as the PDF's do, a value shown as what
+  this customer reads, the page drawn larger where its letters were too small
+  to write in. It is written on leaving it, in one undo step; the
+  viewer's "Write on the page" and Enter on the paper are the keyboard's way.
+  A table, a text over a page break and another language are written in the
+  properties, and the Preview says so. For a host of your own:
+  report-builder-react exports `Sentence`, which stands in the lines a
+  `setting` gives it, and report-builder-core `sentenceLines` and `pastBreak`.
+  ([0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md))
 - **The release report is a third as long.** Behind each known limitation
   stood its record's title, its link and all its Status said of later records,
   two megabytes together, which GitHub refused as a run's summary without
@@ -24,18 +59,6 @@ later.
   Cosign it names, 2.6.6, where a newer installer would have taken Cosign 3
   unasked.
   ([0124](docs/decisions/0124-the-release-names-the-cosign-it-signs-with-and-stays-on-2.md))
-- **A text is written on the page itself.** To change a word, a person found it
-  on the Preview, then its row in the outline, then its field in the
-  properties. In the Studio a double click opens it where it prints, in the
-  print's own face, its lines breaking as the PDF's do, a value shown as what
-  this customer reads, the page drawn larger where its letters were too small
-  to write in. It is written on leaving it, in one undo step; the
-  viewer's "Write on the page" and Enter on the paper are the keyboard's way.
-  A table, a text over a page break and another language are written in the
-  properties, and the Preview says so. For a host of your own:
-  report-builder-react exports `Sentence`, which stands in the lines a
-  `setting` gives it, and report-builder-core `sentenceLines` and `pastBreak`.
-  ([0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md))
 - **A render says how each text is set.** For a page of your own that lays
   words over the print: `renderPdfWithBoxes` gives, beside the boxes, where
   each paragraph stands, how wide a line of it may be, each line's top, height

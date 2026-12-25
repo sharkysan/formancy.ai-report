@@ -4,15 +4,15 @@
   <style>
     /* The room's colours, each named as @formancy/themes/room.css names it (0034, narrowed by 0079): an image cannot
        import the room, so each is typed here, and scripts/architecture.test.mjs holds it to the installed room.css. */
-    .fill-ground { fill: #080a12; }
-    .fill-glass { fill: rgb(17 22 36 / 74%); }
-    .fill-text { fill: #eef1f8; }
-    .fill-muted { fill: #95a0b4; }
-    .fill-client { fill: #8b7bff; }
-    .fill-server { fill: #3fe0d5; }
-    .stroke-muted { stroke: #95a0b4; }
-    .stroke-client { stroke: #8b7bff; }
-    .stroke-server { stroke: #3fe0d5; }
+    .fill-ground { fill: #e9e8f1; }
+    .fill-glass { fill: #fff; }
+    .fill-text { fill: #1c1929; }
+    .fill-muted { fill: #5f5b72; }
+    .fill-client { fill: #5a43d6; }
+    .fill-server { fill: #0b6470; }
+    .stroke-muted { stroke: #5f5b72; }
+    .stroke-client { stroke: #5a43d6; }
+    .stroke-server { stroke: #0b6470; }
     .pen { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
     /* What is private, never published as a package: the one rule that dashes. */
     .private { stroke-dasharray: 7 5; }

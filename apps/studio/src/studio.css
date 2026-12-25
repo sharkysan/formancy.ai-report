@@ -3,7 +3,7 @@
  * extended with a report builder and a PDF preview -- not a palette of its
  * own.
  *
- * The same room: a dark bench, glass panels, violet for what a person acts
+ * The same room: white sheets on a tinted ground, violet for what a person acts
  * on and teal for what the system did. The variables are formancy's own,
  * released as @formancy/themes/room.css, which main.tsx imports after
  * workbench.css rather than this file, never copied (0034, formancy.ai

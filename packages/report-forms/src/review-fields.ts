@@ -317,11 +317,13 @@ function retypes(review: Review, read: Read, field: FieldContract): (Resolution 
 }
 
 /**
- * The item for a field that prints in the new version from a field
- * formancy's diff calls added since a baseline the report printed nothing
- * of it from, or refused it in: a key that version vacated and this one
- * reused, or gave back. It prints, so it blocks nothing; it is said, with
- * what would print none of it, and offered no relabel.
+ * The item for a field that prints in the new version from another field:
+ * one formancy's diff calls added since a baseline the report printed
+ * nothing of it from, or refused it in, a key that version vacated and this
+ * one reused, or gave back; or one standing where a baseline's own field
+ * was, which the diff calls removed, a question deleted and its key given
+ * to another by a declared rename. It prints, so it blocks nothing; it is
+ * said, with what would print none of it, and offered no relabel.
  */
 export function reusedField(review: Review, read: Read, index: number, scope: Placing): ReviewItem | undefined {
   const field = read.contract.fields[index] as FieldContract
@@ -331,7 +333,16 @@ export function reusedField(review: Review, read: Read, index: number, scope: Pl
     const then = planIn(read, field, baseline.version)
     return (then === undefined || 'omitted' in then) && changesAt(baseline.changes, here).has('field.added')
   })
-  if (vacated === undefined) return undefined
+  const given = baselines.find((baseline) => {
+    const then = planIn(read, field, baseline.version)
+    const there = `${read.scopeIn(baseline.version)?.prefix ?? ''}${pathIn(field, baseline.version) ?? ''}`
+    return then !== undefined && !('omitted' in then) && there === here && changesAt(baseline.changes, here).has('field.removed')
+  })
+  if (vacated === undefined && given === undefined) return undefined
+  const what =
+    vacated === undefined
+      ? `gives the key the report reads to another field: formancy's diff calls the one the form version ${(given as Baseline).version.hash} held there removed, and this version prints that field's answers as this one's`
+      : `holds a field where the report reads it that formancy's diff calls added since the form version ${vacated.version.hash}, from which the report printed nothing of it; its submissions print that field's answers as this one's`
   const removing = removal(on, read.role, field)
   const nothing =
     removing.part === undefined
@@ -348,9 +359,9 @@ export function reusedField(review: Review, read: Read, index: number, scope: Pl
     dataset: read.role,
     field: field.id,
     path: `/datasets/${read.role}/fields/${index}/form`,
-    change: 'field.added',
+    change: vacated === undefined ? 'field.removed' : 'field.added',
     blocks: false,
-    message: `the ${read.role} field ${field.id}: the form version ${version.hash} holds a field where the report reads it that formancy's diff calls added since the form version ${vacated.version.hash}, from which the report printed nothing of it; its submissions print that field's answers as this one's`,
+    message: `the ${read.role} field ${field.id}: the form version ${version.hash} ${what}`,
     resolutions: [nothing, removing.resolution].filter((resolution) => resolution !== undefined),
   }
 }

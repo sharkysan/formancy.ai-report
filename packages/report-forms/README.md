@@ -464,10 +464,11 @@ item for each thing the version did that the report meets:
   change them. The item says so. **The detail's repeater**, removed or
   retyped, is offered its rename, declared or read so by a version the
   report names, and nothing else, which its item and its refusal say.
-- **A field that prints from a field formancy calls new** since a version
-  the report printed nothing of it from -- a key that version vacated
-  and this one reused -- is said, offered nothing printed or its removal,
-  and no relabel.
+- **A field that prints from another field** is said, offered nothing printed
+  or its removal, and no relabel: from one formancy calls new since a version
+  the report printed nothing of it from -- a key that version vacated and
+  this one reused -- or from one that was given the key of the report's own,
+  deleted in the same version, by a rename its author declared.
 - **A field the version added** is said, in the scope of a dataset the
   report reads, and never added. **A version that names its form by
   another id** is said: it may be another form.
@@ -527,6 +528,11 @@ printed of a field never null, and none at all are refused, and at most
   another version is refused only where one of its answers has no field in
   that version. Two versions with the same paths are the host's to keep
   apart.
+- **Print what formancy kept aside.** A draft begun on an earlier version and
+  sent on a later one is stored with the answers the later one no longer asks
+  for under `__orphaned`, the submission's own or a row's. They are read past:
+  a report is of the version that collected the submission, which asked no
+  such question.
 - **Apply a review.** A review offers; the host applies, through a
   report-core session, and a builder pane that shows one is later work.
   A generated draft keeps no base to merge a new version into, and

@@ -29,10 +29,10 @@
   max-height: 60vh;
   overflow: auto;
   padding: 0.75rem;
-  border: 1px solid var(--wb-rule);
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
   border-radius: 6px;
   background: var(--wb-surface);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 8%, transparent);
 }
 
 [data-report-part='place'] {

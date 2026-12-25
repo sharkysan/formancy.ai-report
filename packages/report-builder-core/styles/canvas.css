@@ -39,14 +39,15 @@
   grid-area: note;
   max-width: min(40rem, 100cqi);
   margin: 0 0 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-muted);
 }
 
 [data-report-part='ruler'] {
   position: relative;
   overflow: hidden;
-  font: 0.5625rem/1 var(--wb-mono);
+  font: 0.625rem/1 var(--wb-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--wb-muted);
   background: var(--wb-panel);
 }
@@ -111,7 +112,7 @@
   position: relative;
   background: var(--wb-surface);
   border: 1px solid var(--wb-rule);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--wb-ink) 18%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--wb-ink) 8%, transparent);
 }
 
 /* A region is a band; where one ends is the region boundary. Its label sits
@@ -130,9 +131,7 @@
   position: absolute;
   inset-block-end: 100%;
   inset-inline-start: 0;
-  font: 600 0.625rem/1.4 var(--wb-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 600 0.8125rem/0.875rem var(--wb-sans);
   white-space: nowrap;
   color: var(--wb-muted);
   pointer-events: none;
@@ -190,9 +189,10 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   max-width: 100%;
-  padding: 0 0.25rem;
+  /* 14 pixels in all, a line of a report at 100 %: the letters as high as the line, and a pixel under them for the foot of a g. */
+  padding: 0 0.25rem 0.0625rem;
   overflow: hidden;
-  font: 0.625rem/1.4 var(--wb-sans);
+  font: 0.8125rem/0.8125rem var(--wb-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--wb-muted);

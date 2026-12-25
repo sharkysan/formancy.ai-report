@@ -19,7 +19,7 @@
       ]
     },
     "0002": {
-      "reviewed": "sha256:a495b1ba37d850dc46e2738eef8584c1cc09fb1a43a673440f2541fa3fbd3bf7",
+      "reviewed": "sha256:8b4c582e68b2ba130a1aaf9147ae07ceed2990d58bc7d60a78fc2f2fe8782af6",
       "limitations": [
         {
           "area": "release",
@@ -1330,7 +1330,7 @@
       ]
     },
     "0034": {
-      "reviewed": "sha256:464c1c05fcba95202781c22073f93e63c93439503a134e320681e77a93b00262",
+      "reviewed": "sha256:280b5577c93af0a29330959acbe229c9f6c882a9ef53b5e471e62abd61be47bc",
       "limitations": [
         {
           "area": "data",
@@ -1648,7 +1648,7 @@
       ]
     },
     "0042": {
-      "reviewed": "sha256:812925bcf2b1ea9a4bb6c3f96a53f4f19bdaeff52ed1ca0d321b8214879e47c2",
+      "reviewed": "sha256:1e30de9d128f5296ec0f5b20dfd7ee66506c88bb887e237f597d06f9ecc9ed95",
       "limitations": [
         {
           "area": "format",
@@ -2065,7 +2065,7 @@
       ]
     },
     "0048": {
-      "reviewed": "sha256:651fc430f8b563ec6e82a6fcd8271dda665b2c42a579ae3486e03cbe50259f30",
+      "reviewed": "sha256:a60a8417296871b16e597d1791fa94754039fe05bef36db9d039c0e431adba3c",
       "limitations": [
         {
           "area": "data",
@@ -2159,6 +2159,11 @@
         {
           "area": "runtime",
           "says": "Reviewing the site visit starter against its version 3 took 7 to 11 ms, a draft of 64 fields against a version that removed or renamed every one 75 to 118 ms, and a batch of 1,000 commands applied and undone 2 to 3 ms; a report at the format's bounds, 2,500 components each reading ten of 64 header fields, against a version that removed every field, 6.4 to 6.6 s where every field may be null and 49 to 50 s where none may, each nothing printed then compiled over the expressions its field reaches: from the built packages on an Intel i9-10900K under Node 24.21.0 at 1 to 11 % load from other work, on 22 October 2026."
+        },
+        {
+          "area": "data",
+          "says": "A form version that deletes a question and gives its key to another, by a rename its author declared, prints the other question's answers where a report reads the first: only a review against the version the report was made from says so.",
+          "heldBy": "packages/report-forms/src/review-later.test.ts"
         }
       ]
     },
@@ -3780,7 +3785,7 @@
       ]
     },
     "0083": {
-      "reviewed": "sha256:e8248c3346abd5cdf17e01b0bb226f5a40b79ce4071699b5fed38f586ab0a957",
+      "reviewed": "sha256:0901c4dadb659c939d5eced886ba3cc4b17a7e3badc98f4593e45907d4661d6e",
       "limitations": [
         {
           "area": "editing",
@@ -3819,7 +3824,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:b38121d8b1d46c5d68fa010a83934f962b1271e8de2d2d55d093cf01eec2ef4e",
+      "reviewed": "sha256:fc2ceeb78c6a61cef1b88680742a91dc76b24b1c7c5ff7e932cfcbe1140daa6f",
       "limitations": [
         {
           "area": "server",
@@ -5037,6 +5042,15 @@
     "0124": {
       "reviewed": "sha256:10c196120bff5b4d3e66517fb895b14ab3bc4b848988182bf6b832ba3dc9dd0f",
       "none": "What the release workflow installs to sign with: the signatures a customer checks are of the kind every release has had."
+    },
+    "0125": {
+      "reviewed": "sha256:e2d4be333e961e1ca4c463e1716e05407ba0559cef7b0f7f974e8c77c3622d91",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The Studio and the product pages are light, and there is no dark one: formancy's room, which they wear, has none since 0.17.0. A host that sets the workbench's colours itself keeps them."
+        }
+      ]
     }
   }
 }
