@@ -3,7 +3,8 @@
 // from it; and what is wrong with the whole corpus, the PDFs
 // scripts/e-invoice/pdf-corpus.mjs makes (0031) among it.
 //
-// - **The samples** are report-corpus's `E_INVOICE_SAMPLES` and its
+// - **The samples** are report-corpus's `E_INVOICE_SAMPLES`, the live
+//   demo's e-invoice of an order, `E_INVOICE_ORDER` (0129), and its
 //   `XRECHNUNG_SAMPLES` (0038), resolved by the runtime as built, in a
 //   final render; their XML is judged exactly as written, and each must be
 //   accepted by every tool, KoSIT matching each to its kind's scenario

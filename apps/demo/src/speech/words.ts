@@ -9,11 +9,58 @@ export interface Unit {
   readonly full: string
 }
 
+/** What is said of an e-invoice and of its other side, the data: a firm in Germany's, and nobody else's. */
+export interface EInvoiceWords {
+  /** Under the order: which of the two invoices its customer is sent, and why. */
+  readonly toBusiness: string
+  readonly toPerson: string
+  /** The two sides of an e-invoice, to switch between. */
+  readonly sides: string
+  readonly paper: string
+  readonly data: string
+  readonly heading: string
+  readonly explained: string
+  readonly explainedDraft: string
+  readonly raw: string
+  readonly download: string
+  readonly file: (invoice: string) => string
+  /** After it is issued: to its other side, and back. */
+  readonly toData: string
+  readonly toPaper: string
+  /** UN/ECE Recommendation 20's codes, as somebody says them. */
+  readonly units: Readonly<Record<string, string>>
+  readonly facts: {
+    readonly invoice: string
+    readonly number: string
+    readonly issued: string
+    readonly delivered: string
+    readonly due: string
+    readonly seller: string
+    readonly buyer: string
+    readonly name: string
+    readonly address: string
+    readonly vatId: string
+    readonly payment: string
+    readonly iban: string
+    readonly bic: string
+    readonly reference: string
+    readonly lines: string
+    readonly columns: readonly [line: string, quantity: string, unit: string, price: string, amount: string]
+    readonly sums: string
+    readonly net: string
+    readonly tax: (rate: string, basis: string) => string
+    readonly total: string
+    readonly payable: string
+  }
+}
+
 export interface Words {
   readonly skip: string
   /** The bar's two lists of links, for whoever hears them. */
   readonly products: string
   readonly languages: string
+  /** Whose firm: the bar's third list, and the page of the firm in Germany, which is in German. */
+  readonly countries: { readonly in: string; readonly CH: string; readonly DE: string }
   readonly invented: string
   readonly legal: string
   readonly privacy: string
@@ -23,6 +70,8 @@ export interface Words {
     readonly heading: string
     readonly tools: (data: ReactNode, report: ReactNode) => ReactNode
     readonly firm: string
+    /** Why this country's invoice is as it is, where that wants saying. */
+    readonly why?: string
     readonly start: string
     readonly resume: string
     readonly starting: string
@@ -81,7 +130,8 @@ export interface Words {
     readonly issued: {
       readonly file: (invoice: string) => string
       readonly label: (invoice: string) => string
-      readonly note: (invoice: string, amount: string) => string
+      /** What came of it, and where on the sheet it is paid; to a business, or to a person at home. */
+      readonly note: (invoice: string, amount: string, business: boolean) => string
     }
     readonly saving: string
     readonly saved: string
@@ -133,6 +183,8 @@ export interface Words {
     readonly yoursSaid: (data: ReactNode, report: ReactNode) => ReactNode
     readonly sheet: { readonly file: string; readonly label: string }
   }
+
+  readonly eInvoice?: EInvoiceWords
 
   /** Why the firm did not answer, in the page's words. */
   readonly refusals: {

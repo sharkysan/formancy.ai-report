@@ -19,6 +19,12 @@ later.
   template, over the articles and customers the firm wrote in German
   ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md),
   [0128](docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
+- **An e-invoice from an order, to look at from both sides.** At
+  formancy.ai/report/demo/deutschland/ a German firm's order to a business becomes a
+  ZUGFeRD invoice, which can be turned over from its sheet to the data the customer's
+  software reads out of the same file; an order of a person at home becomes an
+  ordinary invoice. The page on invoices leads there
+  ([0129](docs/decisions/0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md)).
 - **`readReportData` takes a filter.** `detail.filter` narrows a list to the rows a
   report is of, in Data's own terms and on every page: a year of five, or the
   invoices still open. Nothing in the data says that it was narrowed, so the report

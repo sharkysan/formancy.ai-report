@@ -12,15 +12,25 @@
  */
 import { headingAnchors } from '../../../../scripts/heading-anchors.mjs'
 import { LANGUAGES } from '../languages.js'
-import { demoIn, FORMANCY, FORMANCY_ANGULAR, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, LEGAL_NOTICE, PRIVACY_NOTICE } from '../links.js'
+import {
+  demoIn,
+  GERMAN_DEMO,
+  FORMANCY,
+  FORMANCY_ANGULAR,
+  FORMANCY_DATA,
+  FORMANCY_HEALTH,
+  FORMANCY_HEALTH_DEMO,
+  LEGAL_NOTICE,
+  PRIVACY_NOTICE,
+} from '../links.js'
 import type { Built, Read } from './read.js'
 import { read } from './read.js'
 
 /** The few addresses outside the site and this repository that a page may link to, each one links.ts names. */
 const AWAY: ReadonlySet<string> = new Set([FORMANCY, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, FORMANCY_ANGULAR, LEGAL_NOTICE, PRIVACY_NOTICE])
 
-/** The demo's pages, which stand beside the site and are built by another app (0128). */
-const DEMOS: ReadonlySet<string> = new Set(LANGUAGES.map(demoIn))
+/** The demo's pages, which stand beside the site and are built by another app: one in each language, and the German firm's (0128, 0129). */
+const DEMOS: ReadonlySet<string> = new Set([...LANGUAGES.map(demoIn), GERMAN_DEMO])
 
 /**
  * The anchors GitHub gives a Markdown file's headings, as the repository

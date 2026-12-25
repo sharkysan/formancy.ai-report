@@ -1,0 +1,190 @@
+/* How an e-invoice's data are laid out for a person (data-sheet.tsx): on white, as its sheet is, and with no colour of its own beside. */
+
+/* The other side of an e-invoice: the same white as the paper's, since it is the same invoice, and set as a screen is read. */
+.paper-data {
+  container-type: inline-size;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: #fff;
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.paper-data[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.data-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.data-sheet :is(h2, h3, p, dl, dd) {
+  margin: 0;
+}
+
+.data-sheet h2 {
+  max-width: 28ch;
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.data-sheet h2:focus {
+  outline: none;
+}
+
+.data-sheet p {
+  max-width: 62ch;
+}
+
+.data-sheet h3 {
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--edge-strong);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.data-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem 2rem;
+}
+
+/* The labels as wide as the longest of their group, and no wider: an IBAN beside them fits a line. */
+.data-sheet dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.data-sheet dl > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0.3125rem 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.data-sheet dt {
+  color: var(--muted);
+}
+
+.data-sheet dd {
+  overflow-wrap: anywhere;
+}
+
+.data-sums dl {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.data-sums dd {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.data-sums dl > div:nth-last-child(-n + 2) :is(dt, dd) {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.data-lines table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-lines :is(th, td) {
+  padding: 0.3125rem 0 0.3125rem 1rem;
+  border-bottom: 1px solid var(--edge);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+
+.data-lines :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.data-lines thead th {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.data-lines .figure {
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* Where a line is wider than the paper its name stands over its figures, "5,25 Stunden (HUR) × 128,00 €", and what it comes to at their end, on a line of its own where they fill one. */
+@container (max-width: 40rem) {
+  .data-lines thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .data-lines :is(table, tbody) {
+    display: block;
+  }
+
+  .data-lines tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.375rem;
+    padding: 0.3125rem 0;
+    border-bottom: 1px solid var(--edge);
+  }
+
+  .data-lines tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .data-lines tbody th {
+    flex-basis: 100%;
+  }
+
+  .data-lines td:nth-child(4)::before {
+    content: '× ' / '';
+  }
+
+  .data-lines td:last-child {
+    margin-inline-start: auto;
+  }
+}
+
+.data-sheet .changed {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--client) 20%, transparent);
+  outline: 1.5px solid color-mix(in srgb, var(--client) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.data-raw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.data-raw details {
+  width: 100%;
+}
+
+.data-raw summary {
+  cursor: pointer;
+}
+
+.data-raw pre {
+  max-height: 32rem;
+  margin: 0.75rem 0 0;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}

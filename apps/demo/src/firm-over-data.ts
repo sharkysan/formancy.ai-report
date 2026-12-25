@@ -1,7 +1,7 @@
 /**
- * The firm in Formancy Data's live demo (formancy.ai-data 0070, 0215): a
- * server and a PostgreSQL database of the visitor's own, started by signing
- * in as the firm's bookkeeper, asked through Data's client and read into the
+ * A firm in Formancy Data's live demo (formancy.ai-data 0070, 0215, 0222): a
+ * server and a PostgreSQL database of the visitor's own, which holds both,
+ * started by signing in as the firm's bookkeeper, asked through Data's client and read into the
  * reports by Report's provider. What the demo's Worker and server say, they
  * say in English and of themselves; the sentences here are the page's.
  */
@@ -12,12 +12,16 @@ import type { DataBinding } from '@formancy/report-data-provider'
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import type { Answer, Firm, Line, OpenFirm, Order } from './firm.js'
 import type { Reports } from './reports/reports.js'
+import type { Country } from './speech/speech.js'
 import type { Words } from './speech/words.js'
 
 /** The demo's own address on this site, which the page's policy lets it ask (scripts/demo-headers.mjs). */
 export const DEMO = '/data/demo'
-/** The firm's bookkeeper, the one person who may read the firm and take an order to its invoice. */
-const BOOKKEEPER = 'nora'
+/** Each firm's bookkeeper, the one person who may read it and take an order to its invoice, and what the ids of its forms begin with. */
+const BOOKS: Readonly<Record<Country, { readonly bookkeeper: string; readonly forms: string }>> = {
+  CH: { bookkeeper: 'nora', forms: 'firm-' },
+  DE: { bookkeeper: 'jonas', forms: 'firm-de-' },
+}
 /** The day the demo's rows end on, and the business year that ends with it. */
 export const FIRM_DAY = '2026-09-30'
 const FIRST_MONTH = '2025-10-01'
@@ -51,10 +55,13 @@ const order = (row: FormRecord): Order => {
     orderedOn: said('ordered_on'),
     invoiceNo: typeof row.answers['invoice_no'] === 'string' ? row.answers['invoice_no'] : undefined,
     invoiced: row.answers['status'] === 'invoiced',
+    business: row.answers['billing_business'] === true,
   }
 }
 
-export function firmOver(client: DataClient, reports: PrintedReports, refusals: Refusals): Firm {
+export function firmOver(client: DataClient, reports: PrintedReports, refusals: Refusals, country: Country = 'CH'): Firm {
+  /** The id of a form of this firm's. */
+  const its = (form: string): string => `${BOOKS[country].forms}${form}`
   const refusal = refusing(refusals)
   /** Each line's answers as it was last read: a save sends the record whole. */
   const held = new Map<string, FormRecord>()
@@ -84,11 +91,11 @@ export function firmOver(client: DataClient, reports: PrintedReports, refusals: 
     today: FIRM_DAY,
     year: FIRM_YEAR,
     toInvoice: async () => {
-      const done = await rows('firm-order', { filter: [{ field: 'status', op: 'equals', value: 'done' }], sort: [{ field: 'ordered_on', direction: 'asc' }] })
+      const done = await rows(its('order'), { filter: [{ field: 'status', op: 'equals', value: 'done' }], sort: [{ field: 'ordered_on', direction: 'asc' }] })
       return done.ok ? { ok: true, value: done.value.map(order) } : done
     },
     lines: async ({ record }) => {
-      const found = await rows('firm-order-line', { parent: { field: 'work_order', record }, sort: [{ field: 'line_no', direction: 'asc' }] })
+      const found = await rows(its('order-line'), { parent: { field: 'work_order', record }, sort: [{ field: 'line_no', direction: 'asc' }] })
       if (!found.ok) return found
       const lines = found.value.map((row): Line => {
         held.set(row.record ?? '', row)
@@ -106,36 +113,36 @@ export function firmOver(client: DataClient, reports: PrintedReports, refusals: 
       return { ok: true, value: lines }
     },
     shifts: async ({ record }) => {
-      const found = await rows('firm-work-report', { parent: { field: 'work_order', record }, sort: [{ field: 'worked_on', direction: 'asc' }] })
+      const found = await rows(its('work-report'), { parent: { field: 'work_order', record }, sort: [{ field: 'worked_on', direction: 'asc' }] })
       return found.ok ? { ok: true, value: found.value.map(({ answers }) => ({ day: String(answers['worked_on']), hours: String(answers['hours']) })) } : found
     },
     setQuantity: async (line, quantity) => {
       const row = held.get(line.record)
       if (row === undefined || row.version !== line.version) return { ok: false, says: refusals.moved, gone: false }
-      const saved = await update('firm-order-line', row, { quantity })
+      const saved = await update(its('order-line'), row, { quantity })
       return saved.ok ? { ok: true, value: null } : saved
     },
     invoice: async ({ record }) => {
-      const read = await client.read('firm-order', record)
+      const read = await client.read(its('order'), record)
       if (!read.ok) return refusal(read)
-      const saved = await update('firm-order', read.value, { status: 'invoiced' })
+      const saved = await update(its('order'), read.value, { status: 'invoiced' })
       return saved.ok ? { ok: true, value: order(saved.value) } : saved
     },
-    invoiceData: ({ record }) => data(reports.invoice, { header: { form: 'firm-order', record }, detail: { form: 'firm-order-line', parent: 'header' } }),
+    invoiceData: ({ record }) => data(reports.invoice, { header: { form: its('order'), record }, detail: { form: its('order-line'), parent: 'header' } }),
     turnoverData: () =>
       data(reports.turnover, {
         detail: {
-          form: 'firm-turnover-group',
+          form: its('turnover-group'),
           filter: [{ field: 'month', op: 'range', from: FIRST_MONTH, to: FIRM_DAY }],
           sort: [{ field: 'month', direction: 'asc' }],
         },
       }),
-    turnoverYearsData: () => data(reports.turnoverYears, { detail: { form: 'firm-turnover-month', sort: [{ field: 'month', direction: 'asc' }] } }),
-    contentsData: () => data(reports.contents, { detail: { form: 'firm-contents' } }),
+    turnoverYearsData: () => data(reports.turnoverYears, { detail: { form: its('turnover-month'), sort: [{ field: 'month', direction: 'asc' }] } }),
+    contentsData: () => data(reports.contents, { detail: { form: its('contents') } }),
     openInvoicesData: () =>
       data(reports.openInvoices, {
         detail: {
-          form: 'firm-invoice',
+          form: its('invoice'),
           filter: [{ field: 'open_amount', op: 'range', from: '0.01', to: null }],
           sort: [{ field: 'due_on', direction: 'asc' }],
         },
@@ -145,14 +152,14 @@ export function firmOver(client: DataClient, reports: PrintedReports, refusals: 
 
 /** Signs in as the bookkeeper, which starts the visitor's own server where none runs, and answers the firm behind it. */
 export const openFirmOverData =
-  (reports: PrintedReports, refusals: Refusals, ask: typeof fetch = (input, init) => fetch(input, init)): OpenFirm =>
+  (reports: PrintedReports, refusals: Refusals, country: Country = 'CH', ask: typeof fetch = (input, init) => fetch(input, init)): OpenFirm =>
   async () => {
     let token: unknown
     try {
       const answer = await ask(`${DEMO}/session`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ persona: BOOKKEEPER }),
+        body: JSON.stringify({ persona: BOOKS[country].bookkeeper }),
         cache: 'no-store',
         redirect: 'error',
       })
@@ -163,5 +170,5 @@ export const openFirmOverData =
     }
     if (typeof token !== 'string' || token === '') return { ok: false, says: refusals.refused, gone: true }
     const signed = token
-    return { ok: true, value: firmOver(createDataClient({ token: () => signed, base: DEMO, fetch: ask }), reports, refusals) }
+    return { ok: true, value: firmOver(createDataClient({ token: () => signed, base: DEMO, fetch: ask }), reports, refusals, country) }
   }

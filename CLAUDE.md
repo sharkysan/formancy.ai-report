@@ -1236,7 +1236,14 @@ directory's policy alone may connect, to that demo and nowhere else
 and it is in the site's four languages, each at an address of its own, every
 sentence in `speech/`, its sheets' words translations in one template and
 the firm's articles and customers left in German
-([0128](docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
+([0128](docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)),
+and a German firm's page beside them, `deutschland/`, over the same
+script (`mount.tsx`), its reports and its bookkeeper its own, whose
+invoice to a business is a Factur-X that can be turned over to its data,
+read from the XML itself by `e-invoice/read.ts` and tinted as the sheet
+is, and to a person an ordinary one, the corpus's `house.ts` saying what
+of a list is a country's and the e-invoice gate judging the report
+([0129](docs/decisions/0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md)).
 `apps/pages` is
 the product's pages, prerendered to static HTML in German, French, Italian
 and English, never published as a package and served beside the Studio at

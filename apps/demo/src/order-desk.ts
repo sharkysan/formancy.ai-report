@@ -9,7 +9,7 @@
 import { decimal, hundredths, readQuantity, slipAmount } from './amounts.js'
 import type { Answer, Firm, Line, Order, Shift } from './firm.js'
 import type { Mark } from './marks.js'
-import { wordOn } from './reports/reports.js'
+import { invoiceFor, wordOn } from './reports/reports.js'
 import type { Reports } from './reports/reports.js'
 import type { Sheet } from './print.js'
 import type { Speech } from './speech/speech.js'
@@ -80,11 +80,11 @@ export function createOrderDesk(
   /** The invoices this visitor made in this copy before the page was loaded again. */
   mine: readonly Mine[] = [],
 ): OrderDesk {
-  const { francs, words } = speech
+  const { money, words } = speech
   const says = words.desk
   /** A word of the invoice as this language's sheet prints it. */
   const onSheet = (word: string): string => wordOn(reports.invoice, speech.locale, word)
-  const totals: readonly Mark[] = ['Zwischensumme', 'MWST 8.1 %', 'Total'].map((word) => ({ row: [onSheet(word)] }))
+  const totals: readonly Mark[] = reports.sums.map((word) => ({ row: [onSheet(word)] }))
   let state: DeskState = {
     orders: [],
     order: undefined,
@@ -153,10 +153,12 @@ export function createOrderDesk(
     }
     const sheet = order.invoiced
       ? {
-          report: reports.invoice,
+          report: invoiceFor(reports, order),
+          dueBy: reports.invoice,
           fileName: says.issued.file(order.invoiceNo ?? order.number),
           label: says.issued.label(order.invoiceNo ?? ''),
           caption: says.issued.label(order.invoiceNo ?? ''),
+          xmlName: order.business ? words.eInvoice?.file(order.invoiceNo ?? order.number) : undefined,
         }
       : {
           report: reports.draft,
@@ -165,7 +167,7 @@ export function createOrderDesk(
           label: says.draft.label,
           caption: says.draft.label,
         }
-    const printed = await show({ ...sheet, data: data.value, marks })
+    const printed = await show({ ...sheet, order: order.record, sheetAlone: !order.business, data: data.value, marks })
     if (printed === undefined || !lying(order)) return undefined
     if (printed.ok) {
       due = printed.sheet.due
@@ -189,7 +191,7 @@ export function createOrderDesk(
     marks = () => []
     set({ lines: lines.value, shifts: shifts.value, problem: '' })
     const comes = await print(order)
-    if (comes !== undefined && lying(order)) set({ opened: says.opened(order.customer, francs(comes)) })
+    if (comes !== undefined && lying(order)) set({ opened: says.opened(order.customer, money(comes)) })
   }
 
   const save = async (record: string, quantity: string, leaveText: boolean): Promise<void> => {
@@ -236,7 +238,7 @@ export function createOrderDesk(
   const changed = (): ((sheet: Sheet) => readonly Mark[]) => {
     const rows = state.lines
       .filter((each) => saved.includes(each.record))
-      .map((each): Mark => ({ row: [each.place, each.description], cells: [speech.printed(each.quantity), francs(hundredths(each.amount))] }))
+      .map((each): Mark => ({ row: [each.place, each.description], cells: [speech.printed(each.quantity), money(hundredths(each.amount))] }))
     return rows.length === 0 ? () => [] : (sheet) => [...rows, ...totals, ...(sheet.due === undefined ? [] : [{ cells: [slipAmount(sheet.due)] }])]
   }
 
@@ -249,7 +251,7 @@ export function createOrderDesk(
     saved = []
     const now = await print(order)
     if (before === undefined || now === undefined) return
-    say(record, now === before ? says.same : says.comesTo(francs(now), francs(before)))
+    say(record, now === before ? says.same : says.comesTo(money(now), money(before)))
   }
 
   const bill = async (): Promise<void> => {
@@ -260,12 +262,12 @@ export function createOrderDesk(
     if (!answer.ok) return answer.gone ? gone(answer) : set({ note: says.notIssued(answer.says) })
     const lines = changed()
     saved = []
-    marks = (sheet) => [{ cells: [`${onSheet('Nummer: ')}${answer.value.invoiceNo ?? ''}`, answer.value.invoiceNo ?? ''] }, ...lines(sheet)]
+    marks = (sheet) => [{ cells: [`${onSheet(reports.numbered)}${answer.value.invoiceNo ?? ''}`, answer.value.invoiceNo ?? ''] }, ...lines(sheet)]
     set({ order: answer.value, orders: state.orders.filter(({ record }) => record !== order.record), said: new Map(), note: '' })
     const now = (await print(answer.value)) ?? 0n
     set({
       mine: [...state.mine, { order: answer.value, due: now }],
-      note: says.issued.note(answer.value.invoiceNo ?? '', francs(now)),
+      note: says.issued.note(answer.value.invoiceNo ?? '', money(now), answer.value.business),
     })
   }
 

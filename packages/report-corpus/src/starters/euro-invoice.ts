@@ -251,9 +251,10 @@ function taxTotals(billing: EuroBilling, words: EuroWords, share: string): NonNu
  * view a container's label sits at its top end and a component's at its
  * top start, so a code at the top of a column at the right end would have
  * its label over the columns' and the block's, which neither a reader nor
- * axe could tell apart.
+ * axe could tell apart. `number` is the header's field of the invoice's
+ * number, where a report calls it something else.
  */
-export function payment(billing: EuroBilling, words: EuroWords, amount: Expression, printed: Inline): Component {
+export function payment(billing: EuroBilling, words: EuroWords, amount: Expression, printed: Inline, number = 'number'): Component {
   const { bank } = words
   const { firm, caption } = billing
   return {
@@ -279,7 +280,7 @@ export function payment(billing: EuroBilling, words: EuroWords, amount: Expressi
                 reference: [{ kind: 'field', field: header('reference') }],
                 information: [
                   { kind: 'text', text: words.information },
-                  { kind: 'field', field: header('number') },
+                  { kind: 'field', field: header(number) },
                 ],
                 // Last, and only where asked, so that a code without it keeps the keys and the JSON it had.
                 ...(caption === undefined ? {} : { caption }),

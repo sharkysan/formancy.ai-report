@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<validation filename="e-invoice-exempt-paid.pdf" datetime="2026-12-12 03:50:42">
+<validation filename="e-invoice-exempt-paid.pdf" datetime="2026-12-25 18:19:18">
   <pdf>ValidationResult [flavour=3b, totalAssertions=11966, assertions=[], isCompliant=true]
     <info>
       <signature>unknown</signature>
-      <duration unit="ms">1497</duration>
+      <duration unit="ms">3967</duration>
     </info>
     <summary status="valid"/>
   </pdf>  
@@ -17,7 +17,7 @@
         <fired>163</fired>
         <failed>0</failed>
       </rules>
-      <duration unit="ms">1715</duration>
+      <duration unit="ms">4124</duration>
     </info>
     <summary status="valid"/>
   </xml>

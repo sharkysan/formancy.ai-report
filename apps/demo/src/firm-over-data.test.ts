@@ -1,8 +1,9 @@
 import { describe, expect, test, vi } from 'vitest'
-import encoded from 'virtual:formancy-firm-reports'
+import encoded from 'virtual:formancy-firm-reports/swiss'
 import type { Answer, Firm } from './firm.js'
 import { DEMO, FIRM_DAY, openFirmOverData } from './firm-over-data.js'
 import { speak } from './speech/speech.js'
+import type { Country } from './speech/speech.js'
 import { decodeReports } from './reports/reports.js'
 
 /**
@@ -33,12 +34,13 @@ const ORDER = {
     invoice_no: 'R-2026-06989',
     billing_name: 'Stefan Gisler',
     billing_city: 'Lyss',
+    billing_business: true,
     remark: null,
   },
 }
 const page = (...rows: unknown[]): Reply => [200, { rows, hasMore: false, next: null }]
 
-function demo(answers: Readonly<Record<string, Reply | (() => Reply)>>) {
+function demo(answers: Readonly<Record<string, Reply | (() => Reply)>>, country: Country = 'CH') {
   const asked: Asked[] = []
   const ask = vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const path = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'https://formancy.ai').pathname
@@ -50,14 +52,14 @@ function demo(answers: Readonly<Record<string, Reply | (() => Reply)>>) {
     const [status, body] = typeof found === 'function' ? found() : found
     return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }))
   })
-  return { ask, asked, open: () => openFirmOverData(reports, speak('de').words.refusals, ask)() }
+  return { ask, asked, open: () => openFirmOverData(reports, speak('de').words.refusals, country, ask)() }
 }
 const held = <T>(answer: Answer<T>): T => {
   if (!answer.ok) throw new Error(answer.says)
   return answer.value
 }
-const opened = async (answers: Parameters<typeof demo>[0]) => {
-  const at = demo(answers)
+const opened = async (...asked: Parameters<typeof demo>) => {
+  const at = demo(...asked)
   return { ...at, firm: held<Firm>(await at.open()) }
 }
 
@@ -70,6 +72,21 @@ describe('opening a copy', () => {
     held(await firm.toInvoice())
     expect(asked[1]?.path).toBe('/data/demo/v1/forms/firm-order/records/list')
     expect(asked[1]?.headers.get('authorization')).toBe('Bearer signed')
+  })
+
+  // One server holds both firms' books: the German page asking for Nora's
+  // would print the Swiss firm's orders in euro.
+  test('signs in as the German firm’s bookkeeper on its page, and asks for that firm’s forms alone', async () => {
+    const { asked, firm } = await opened({ '/records/list': page({ ...ORDER, answers: { ...ORDER.answers, billing_business: false } }) }, 'DE')
+    expect(asked[0]?.body).toEqual({ persona: 'jonas' })
+    const [order] = held(await firm.toInvoice())
+    if (order === undefined) throw new Error('no order')
+    expect(order.business).toBe(false)
+    await Promise.all([firm.lines(order), firm.shifts(order), firm.invoice(order), firm.invoiceData(order), firm.openInvoicesData()])
+    await Promise.all([firm.turnoverData(), firm.turnoverYearsData(), firm.contentsData()])
+    const forms = asked.slice(1).map(({ path }) => /forms\/([^/]+)/.exec(path)?.[1] ?? path)
+    expect(forms.length).toBeGreaterThan(7)
+    expect(forms.filter((form) => !form.startsWith('firm-de-'))).toEqual([])
   })
 
   // Ten copies at once is the demo's bound: the visitor is told to come back,
@@ -100,7 +117,7 @@ describe('the firm', () => {
   test('reads the orders to invoice as the page lists them', async () => {
     const { asked, firm } = await opened({ '/records/list': page(ORDER) })
     expect(held(await firm.toInvoice())).toEqual([
-      { record: 'o1', number: '6989', customer: 'Stefan Gisler, Lyss', orderedOn: '2026-09-29', invoiceNo: 'R-2026-06989', invoiced: false },
+      { record: 'o1', number: '6989', customer: 'Stefan Gisler, Lyss', orderedOn: '2026-09-29', invoiceNo: 'R-2026-06989', invoiced: false, business: true },
     ])
     expect(asked[1]?.body).toMatchObject({ filter: [{ field: 'status', op: 'equals', value: 'done' }] })
   })
@@ -109,7 +126,9 @@ describe('the firm', () => {
   // it was read but for its quantity, at the version it was read at.
   test('saves a quantity with the rest of the line as it was read', async () => {
     const { asked, firm } = await opened({ '/firm-order-line/records/list': page(LINE), '/firm-order-line/records/update': [200, { ...LINE, version: '5' }] })
-    const [line] = held(await firm.lines({ record: 'o1', number: '6989', customer: '', orderedOn: '2026-09-29', invoiceNo: '', invoiced: false }))
+    const [line] = held(
+      await firm.lines({ record: 'o1', number: '6989', customer: '', orderedOn: '2026-09-29', invoiceNo: '', invoiced: false, business: true }),
+    )
     if (line === undefined) throw new Error('no line')
     expect(line).toMatchObject({ quantity: '4.75', amount: '87.16', version: '4' })
     held(await firm.setQuantity(line, '6.00'))
@@ -139,7 +158,7 @@ describe('the firm', () => {
       '/firm-order-line/records/list': page(LINE),
       '/firm-order-line/records/update': [status, { code, message: 'In English, and of the server.' }],
     })
-    const [line] = held(await firm.lines({ record: 'o1', number: '', customer: '', orderedOn: '2026-09-29', invoiceNo: '', invoiced: false }))
+    const [line] = held(await firm.lines({ record: 'o1', number: '', customer: '', orderedOn: '2026-09-29', invoiceNo: '', invoiced: false, business: true }))
     if (line === undefined) throw new Error('no line')
     expect(await firm.setQuantity(line, '6.00')).toEqual({ ok: false, says: expect.stringContaining(says) as string, gone })
   })

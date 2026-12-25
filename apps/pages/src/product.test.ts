@@ -6,7 +6,7 @@ import { START_STATUS } from './content/product.js'
 import { PRODUCT_COPY } from './content/product-copy.js'
 import { GROUPS } from './groups.js'
 import { formatDay, LANGUAGES } from './languages.js'
-import { demoIn } from './links.js'
+import { demoIn, GERMAN_DEMO } from './links.js'
 import { isRoot } from './pages.js'
 import { renderSite } from './site.js'
 import { atNextRelease, builtOf, inputs, nextRelease, site } from './test-site.js'
@@ -196,13 +196,17 @@ describe('the pages lead to the demo over a database', () => {
 
   // Whoever comes for invoices lands on the invoices page and not on the
   // start page: the demo makes one, so it is the first thing to try there.
-  test("is the first link under the invoices page's own way to try it", () => {
+  test("is the first link under the invoices page's own way to try it, and the German firm's the second", () => {
     const invoices = site.pages.filter((page) => page.group === 'invoices')
     expect(invoices).toHaveLength(LANGUAGES.length)
     for (const page of invoices) {
-      const first = new DOMParser().parseFromString(page.html, 'text/html').querySelector('section[aria-labelledby="try"] a')
-      const to = new URL(first?.getAttribute('href') ?? '', page.url).href
-      expect([page.language, to]).toEqual([page.language, `${inputs.site}${demoIn(page.language)}`])
+      const links = [...new DOMParser().parseFromString(page.html, 'text/html').querySelectorAll('section[aria-labelledby="try"] a')]
+      const [first, second] = links.map((link) => new URL(link.getAttribute('href') ?? '', page.url).href)
+      expect([page.language, first]).toEqual([page.language, `${inputs.site}${demoIn(page.language)}`])
+      // The page says that Report writes e-invoices: right after it, one is made (0129). It is in German, which the other languages say.
+      expect([page.language, second]).toEqual([page.language, `${inputs.site}${GERMAN_DEMO}`])
+      const says = links[1]?.textContent ?? ''
+      expect([page.language, page.language === 'de' || /allemand|tedesco|in German/.test(says)]).toEqual([page.language, true])
     }
   })
 })

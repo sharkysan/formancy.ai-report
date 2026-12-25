@@ -6,6 +6,8 @@
  */
 @import '../../studio/src/styles/room.css';
 @import '../../studio/src/styles/controls.css';
+@import './e-invoice/data-sheet.css';
+@import './frame.css';
 
 .visually-hidden {
   position: absolute;
@@ -14,63 +16,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.demo-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 0.875rem clamp(1rem, 3vw, 2.5rem);
-}
-
-.demo-bar .wordmark {
-  font-family: var(--display);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.demo-bar nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  font-size: 0.9375rem;
-}
-
-.demo-bar nav a,
-.demo-foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  color: var(--text);
-  text-underline-offset: 0.25em;
-}
-
-/* The two products stand by the name, and the languages at the other end. */
-.demo-bar .products-nav {
-  margin-inline-end: auto;
-}
-
-/* The languages are the page's own switch, as on the product's pages, and no way out of it. */
-.demo-bar .languages a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.demo-bar .languages a:hover {
-  text-decoration: underline;
-}
-
-.demo-bar .languages [aria-current='page'] {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .desk {
@@ -115,7 +60,8 @@
 }
 
 /* The track is seen: on the ground it has the ground's own colour, and what is not chosen read as a caption. */
-.beside .segmented {
+.beside .segmented,
+.sides .segmented {
   background: color-mix(in srgb, var(--text) 8%, var(--ground));
 }
 
@@ -369,6 +315,7 @@
 
 .on-desk {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.75rem;
   min-width: 0;
@@ -380,6 +327,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
+  min-height: 2.5rem;
 }
 
 .sheet-tools p {
@@ -405,6 +353,18 @@
 
 .sheet {
   container-type: inline-size;
+}
+
+/* Two lines, whichever of the two it says: what stands under it does not move as another order is opened. */
+.whose {
+  min-height: 3em;
+  font-size: 0.9375rem;
+}
+
+.sides {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* Twice the room's width, where a phone's is too small to read: the paper is moved under the finger. */
@@ -465,7 +425,7 @@
     transition: opacity 160ms ease-out;
   }
 
-  .sheet-page .textLayer .changed {
+  :is(.sheet-page .textLayer, .data-sheet) .changed {
     animation: written 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -516,6 +476,11 @@
   .on-desk {
     max-width: 52rem;
   }
+
+  /* At the end of the row, whatever stands before it: the switch stays under the pointer that turns it. */
+  .sides {
+    order: 1;
+  }
 }
 
 @media (max-width: 30rem) {
@@ -540,36 +505,6 @@
   .problem-box .tool {
     min-height: 2.75rem;
   }
-
-  .demo-bar nav a,
-  .demo-foot a {
-    min-height: 2.75rem;
-  }
-}
-
-.demo-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 1rem clamp(1rem, 3vw, 2.5rem) 2rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.demo-foot p,
-.demo-foot ul {
-  margin: 0;
-}
-
-.demo-foot ul {
-  display: flex;
-  gap: 1.25rem;
-  padding: 0;
-  list-style: none;
 }
 
 /* On a phone: the four sheets two and two, each a row's half. */

@@ -40,17 +40,20 @@ export interface SheetProps {
   readonly lying: Lying | undefined
   /** Whether a newer sheet is being printed. */
   readonly busy: boolean
+  /** Whether it is the side that is up: under an e-invoice's data it is drawn, and nobody sees it. */
+  readonly shown?: boolean
   /** How much larger than the room there is the paper is drawn: 1, or more where a phone's is too small to read. */
   readonly enlarged: number
-  /** Told once a sheet is drawn, with what is tinted on it. */
+  /** Told once a sheet is drawn and seen, with what is tinted on it. */
   readonly drawn: (lying: Lying, found: Found | undefined) => void
 }
 
-export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): ReactElement {
+export function Sheet({ lying, busy, shown = true, enlarged, drawn: told }: SheetProps): ReactElement {
   const { words } = useSpeech()
   const [room, width] = useWidth()
   const paper = useRef<HTMLDivElement>(null)
-  const [drawn, setDrawn] = useState<Lying>()
+  /** What was drawn last, and its pages: another object each time, whichever sheet it is. */
+  const [drawn, setDrawn] = useState<{ readonly lying: Lying; readonly pages: readonly HTMLElement[] }>()
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
   useEffect(() => {
@@ -82,15 +85,10 @@ export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): React
         pages.push(page)
       }
       if (gone) return
-      // At once, so that the last sheet stands until the next is whole; tinted
-      // once it stands, since where a text is, only a laid out page says.
+      // At once, so that the last sheet stands until the next is whole.
       paper.current?.replaceChildren(...pages)
       setFailed(false)
-      setDrawn(lying)
-      const found = tint(pages, lying.marks)
-      // An enlarged sheet is wider than the room: what matters is on its right, where the amounts are.
-      if (enlarged > 1) (found?.at ?? pages[0]?.querySelector('canvas'))?.scrollIntoView({ block: 'nearest', inline: 'center' })
-      told(lying, found)
+      setDrawn({ lying, pages })
     }
     draw().catch(() => {
       if (gone) return
@@ -103,7 +101,15 @@ export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): React
       for (const task of tasks) task.cancel()
       loading?.destroy()
     }
-  }, [lying, width, enlarged, told, tries])
+  }, [lying, width, enlarged, tries])
+  // Tinted once it stands and is seen: where a text is, only a laid out page says, and one that lies under its data is laid out nowhere.
+  useEffect(() => {
+    if (drawn === undefined || !shown) return
+    const found = tint(drawn.pages, drawn.lying.marks)
+    // An enlarged sheet is wider than the room: what matters is on its right, where the amounts are.
+    if (enlarged > 1) (found?.at ?? drawn.pages[0]?.querySelector('canvas'))?.scrollIntoView({ block: 'nearest', inline: 'center' })
+    told(drawn.lying, found)
+  }, [drawn, shown, enlarged, told])
   return (
     <div className="sheet" ref={room} data-enlarged={enlarged > 1}>
       {failed ? (
@@ -121,7 +127,13 @@ export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): React
           </button>
         </div>
       ) : null}
-      <div className="paper" role="document" aria-label={lying?.label ?? words.sheet.sheet} aria-busy={busy || (drawn !== lying && !failed)} ref={paper} />
+      <div
+        className="paper"
+        role="document"
+        aria-label={lying?.label ?? words.sheet.sheet}
+        aria-busy={busy || (drawn?.lying !== lying && !failed)}
+        ref={paper}
+      />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 # 0128 — The demo is in four languages, each at an address of its own, and what the firm wrote stays German
 
-- **Status:** accepted; extends [0127](0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md), whose page was German alone, and rests on [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md)
+- **Status:** accepted; extends [0127](0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md), whose page was German alone, and rests on [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md); extended by [0129](0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md), whose German firm has a page in German alone
 - **Date:** 2026-12-25
 - **Deciders:** Daniel Bacher
 - **Verified by:**

@@ -1,10 +1,12 @@
 /**
  * A firm in memory, for the suite: what the demo's database does with a line
- * and with an order set to invoiced, in as few rows as the page's cases need.
+ * and with an order set to invoiced, in as few rows as the page's cases need;
+ * the Swiss one's unless the German one's is asked for (formancy.ai-data 0222).
  */
 import type { ReportData } from '@formancy/report-runtime'
 import { hundredths } from './amounts.js'
 import type { Answer, Firm, Line, OpenFirm, Order } from './firm.js'
+import type { Country } from './speech/speech.js'
 
 const digits = (value: bigint): string => `${String(value / 100n)}.${String(value % 100n).padStart(2, '0')}`
 const ok = <T>(value: T): Promise<Answer<T>> => Promise.resolve({ ok: true, value })
@@ -24,12 +26,23 @@ interface Held {
   version: number
 }
 
-const CUSTOMERS = [
-  ['Hotel Alpenblick AG', 'Seestrasse 41', '3700', 'Spiez'],
-  ['Schreinerei Wyss GmbH', 'Werkgasse 8', '3098', 'Köniz'],
-  ['Stockwerkeigentümer Lindenweg 4', 'Lindenweg 4', '3012', 'Bern'],
-  ['Familie Zbinden', 'Dorfstrasse 112', '3150', 'Schwarzenburg'],
-] as const
+type Customer = readonly [name: string, street: string, postcode: string, city: string, business: boolean]
+const CUSTOMERS: Readonly<Record<Country, readonly Customer[]>> = {
+  CH: [
+    ['Hotel Alpenblick AG', 'Seestrasse 41', '3700', 'Spiez', true],
+    ['Schreinerei Wyss GmbH', 'Werkgasse 8', '3098', 'Köniz', true],
+    ['Stockwerkeigentümer Lindenweg 4', 'Lindenweg 4', '3012', 'Bern', true],
+    ['Familie Zbinden', 'Dorfstrasse 112', '3150', 'Schwarzenburg', false],
+  ],
+  DE: [
+    ['Hotel Rheinblick GmbH', 'Uferstraße 41', '50996', 'Köln', true],
+    ['Erika Mustermann', 'Heidestraße 17', '51147', 'Köln', false],
+    ['Müller & Söhne GmbH', 'Ringstraße 8', '53111', 'Bonn', true],
+    ['Autohaus Lorenz GmbH', 'Kölner Straße 112', '40789', 'Monheim am Rhein', true],
+  ],
+}
+/** Each firm's tax in tenths of a per cent, and its smallest coin in hundredths. */
+const BILLS: Readonly<Record<Country, readonly [tax: bigint, coin: bigint]>> = { CH: [81n, 5n], DE: [190n, 1n] }
 const GOODS = [
   ['Jahreswartung Wärmepumpe', 'Pausch.', '290.00', '1.00'],
   ['Arbeitszeit Servicetechniker', 'h', '128.00', '3.25'],
@@ -51,23 +64,26 @@ function referenceOf(number: number): string {
   return `${bare}${String((10 - carry) % 10)}`
 }
 
-export function memoryFirm(): Firm {
-  const lines = CUSTOMERS.map((_, at): Held[] =>
+export function memoryFirm(country: Country = 'CH'): Firm {
+  const customers = CUSTOMERS[country]
+  const [tax, coin] = BILLS[country]
+  const lines = customers.map((_, at): Held[] =>
     GOODS.slice(0, 5 - at).map(([description, unit, price, quantity]) => ({ description, unit, price, quantity, version: 1 })),
   )
-  const orders: Order[] = CUSTOMERS.map(([customer, , , city], at) => ({
+  const orders: Order[] = customers.map(([customer, , , city, business], at) => ({
     record: `order-${String(at)}`,
     number: String(4711 + at),
     customer: `${customer}, ${city}`,
     orderedOn: `2026-09-${String(4 + at * 5).padStart(2, '0')}`,
     invoiceNo: undefined,
     invoiced: false,
+    business,
   }))
   let righted = false
   const place = (order: Order): number => orders.findIndex(({ record }) => record === order.record)
   const amount = (line: Held): bigint => (hundredths(line.quantity) * hundredths(line.price) + 50n) / 100n
   const net = (at: number): bigint => (lines[at] ?? []).reduce((sum, line) => sum + amount(line), 0n)
-  const booked = (at: number): bigint => ((net(at) + (net(at) * 81n + 500n) / 1000n + 2n) / 5n) * 5n
+  const booked = (at: number): bigint => ((net(at) + (net(at) * tax + 500n) / 1000n + coin / 2n) / coin) * coin
   /** A group's turnover in a month: what was billed today is work, in the last. */
   const turned = (month: number, group: number): bigint =>
     BigInt(1_800_000 + ((month * 7 + group * 5) % 13) * 310_000) +
@@ -133,7 +149,7 @@ export function memoryFirm(): Firm {
     },
     invoiceData: (order) => {
       const at = place(order)
-      const [name = '', street = '', postcode = '', city = ''] = CUSTOMERS[at] ?? []
+      const [name = '', street = '', postcode = '', city = ''] = customers[at] ?? []
       const detail = (lines[at] ?? []).map((line, index) => ({
         line_no: String(index + 1),
         description: line.description,
@@ -146,7 +162,9 @@ export function memoryFirm(): Firm {
         read(detail, {
           id: order.number,
           ordered_on: order.orderedOn,
-          status: orders[at]?.invoiced === true ? 'invoiced' : 'done',
+          ...(country === 'CH'
+            ? { status: orders[at]?.invoiced === true ? 'invoiced' : 'done' }
+            : { performed_on: order.record === 'order-0' ? '2026-09-08' : order.orderedOn }),
           billing_name: name,
           billing_contact: null,
           billing_street: street,
@@ -155,7 +173,7 @@ export function memoryFirm(): Firm {
           invoice_no: order.invoiceNo ?? null,
           invoiced_on: '2026-09-30',
           due_on: '2026-10-30',
-          reference: referenceOf(Number(order.number)),
+          reference: country === 'CH' ? referenceOf(Number(order.number)) : 'RF921163006785',
         }),
       )
     },

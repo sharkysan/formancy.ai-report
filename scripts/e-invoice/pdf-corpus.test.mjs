@@ -33,7 +33,9 @@ import { pdfa2bPlan } from './pdfa-2b.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const recorded = (file) => readFileSync(join(here, 'recorded', 'corpus', file), 'utf8')
 const run = JSON.parse(readFileSync(join(here, 'recorded', 'run.json'), 'utf8'))
-const SAMPLES = ['e-invoice', 'e-invoice-reverse-charge', 'e-invoice-exempt-paid', 'e-invoice-addressed', 'e-invoice-xrechnung'].map((id) => ({ id }))
+const SAMPLES = ['e-invoice', 'e-invoice-reverse-charge', 'e-invoice-exempt-paid', 'e-invoice-addressed', 'e-invoice-order', 'e-invoice-xrechnung'].map(
+  (id) => ({ id }),
+)
 /** Each recorded sample's kind and BT-24, as the run that recorded it made them. */
 const KINDS_OF = { kindOf: (sample) => run.kinds[sample.id].kind, guidelineOf: (sample) => run.kinds[sample.id].guideline }
 const xml = corpus({ samples: SAMPLES, xmlOf: (sample) => recorded(`${sample.id}.xml`), ...KINDS_OF })
@@ -70,6 +72,7 @@ describe('the PDF corpus as planned', () => {
       ['e-invoice-reverse-charge.pdf', 'pdf', 'e-invoice-reverse-charge'],
       ['e-invoice-exempt-paid.pdf', 'pdf', 'e-invoice-exempt-paid'],
       ['e-invoice-addressed.pdf', 'pdf', 'e-invoice-addressed'],
+      ['e-invoice-order.pdf', 'pdf', 'e-invoice-order'],
       ...PDF_VARIANTS.map((each) => [each.file, 'pdf', each.draws]),
       ...PDF_CONTROLS.map((each) => [each.file, 'pdf', 'e-invoice.pdf']),
     ])
@@ -328,6 +331,7 @@ describe('the PDF corpus as drawn', () => {
       ['e-invoice-reverse-charge', 'own'],
       ['e-invoice-exempt-paid', 'own'],
       ['e-invoice-addressed', 'own'],
+      ['e-invoice-order', 'own'],
       ...PDF_VARIANTS.map((variant) => ['variant', variant.draws]),
       ['e-invoice', 'none'],
       ['e-invoice', 'control-br-co-14.xml'],
