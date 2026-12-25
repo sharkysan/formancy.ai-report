@@ -74,20 +74,24 @@ describe('a value reads', () => {
   // Two spellings of one name are one name to every viewer: a dictionary
   // keyed by spelling would hold /Type and /T#79pe as two keys, and a
   // reader and a viewer could each find a different one.
-  test('a name in one written form whatever its spelling, a key written twice the last written, an entry of null no entry', () => {
-    expect(object5('<</T#79pe/A/Type/B/K null/Z#2fslash/z#2Fslash/#41 1/ 2>>')).toEqual({
+  test('a name in one written form whatever its spelling, an entry of null no entry', () => {
+    expect(object5('<</T#79pe/A/K null/Z#2fslash/z#2Fslash/#41 1/ 2>>')).toEqual({
       entries: new Map<string, PdfValue>([
-        ['Type', { name: 'B' }],
+        ['Type', { name: 'A' }],
         ['Z#2Fslash', { name: 'z#2Fslash' }],
         ['A', 1],
         ['', 2],
       ]),
     })
-    // In the place it was first written, as pdf-lib's map keeps it, a null between them or not: a Map compares unordered.
-    expect([...(object5('<</A 1/B 2/A null/A 3/C null>>') as PdfDict).entries]).toEqual([
-      ['A', 3],
-      ['B', 2],
-    ])
+  })
+
+  // ISO 32000-2 7.3.7 lets a dictionary hold no key twice, and says nothing
+  // of what a reader makes of one that does: some keep the first, some the
+  // last, so that a page would be read here as one thing and shown as
+  // another. By either spelling of the name, and where either is null.
+  test('no key twice, in either spelling, a null among them', () => {
+    for (const written of ['<</Type/A/Type/B>>', '<</Type/A/T#79pe/A>>', '<</A null/A 1>>', '<</A 1/B 2/A null>>'])
+      expectRefused(withObject5(written), 'malformed', 'duplicate-key')
   })
 
   // A number read past its digits, a keyword taken for another, or a reference

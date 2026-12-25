@@ -298,7 +298,8 @@ describe('a draft', () => {
 describe('an image', () => {
   // An author's builder keeps the image it adds, and the draft that
   // declares it then saves; reading it gives the bytes themselves, under
-  // their own media type and no-store, never JSON around them.
+  // their own media type and no-store, never JSON around them, and never
+  // sniffed for another type.
   test('is kept, read back as its bytes and media type, and declared by a draft that then saves', async () => {
     const app = await serve()
     const bytes = png()
@@ -310,6 +311,7 @@ describe('an image', () => {
     expect(back.statusCode).toBe(200)
     expect(back.headers['content-type']).toBe('image/png')
     expect(back.headers['cache-control']).toBe('no-store')
+    expect(back.headers['x-content-type-options']).toBe('nosniff')
     expect(Buffer.compare(back.rawPayload, Buffer.from(bytes))).toBe(0)
     const declaring = { ...report(), assets: [{ id: 'logo', mediaType: 'image/png', digest: assetDigest(bytes) }] }
     expect((await save(app, 'invoice', declaring, { 'if-none-match': '*' })).statusCode).toBe(201)

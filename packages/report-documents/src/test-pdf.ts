@@ -131,9 +131,10 @@ export class PdfWriter {
    * A cross-reference stream, object `num`, of `entries` and, unless
    * `listed` is false, of itself, with /W [1 4 2], Flate-compressed; with
    * `predicted`, its rows under PNG's Up predictor (/Predictor 12), as
-   * Acrobat writes them. Returns its offset.
+   * Acrobat writes them; and `length` in place of its /Length, as `stream`
+   * takes it. Returns its offset.
    */
-  xrefStream(num: number, trailer: string, entries: ReadonlyMap<number, XrefEntry>, predicted = false, listed = true): number {
+  xrefStream(num: number, trailer: string, entries: ReadonlyMap<number, XrefEntry>, predicted = false, listed = true, length?: string): number {
     const own = new Map(entries)
     const at = this.length
     own.set(num, listed ? { kind: 'at', offset: at } : { kind: 'free' })
@@ -153,7 +154,7 @@ export class PdfWriter {
     }
     const data = predicted ? upPredicted(rows, 7) : rows
     const parms = predicted ? '/DecodeParms<</Predictor 12/Columns 7>>' : ''
-    this.stream(num, `/Type/XRef/Size ${last + 1}/W[1 4 2]/Filter/FlateDecode${parms}${trailer}`, deflate(data))
+    this.stream(num, `/Type/XRef/Size ${last + 1}/W[1 4 2]/Filter/FlateDecode${parms}${trailer}`, deflate(data), length)
     return at
   }
 

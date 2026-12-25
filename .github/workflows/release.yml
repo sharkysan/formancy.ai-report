@@ -44,6 +44,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -99,6 +101,8 @@ jobs:
     steps:
       # For the file that names the Node, and nothing else.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -162,6 +166,8 @@ jobs:
       checked: ${{ steps.report-checked.outputs.checked }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # Node alone: the checks below import nothing but Node's own modules,
       # and the workspace is not installed, so nothing reads it in place of
@@ -200,6 +206,8 @@ jobs:
     steps:
       # For the file that names the Node, and nothing else.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -261,6 +269,8 @@ jobs:
       CHECKED: ${{ needs.check.outputs.checked }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -340,6 +350,8 @@ jobs:
     steps:
       - id: checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - id: node
         uses: actions/setup-node@v7

@@ -127,6 +127,7 @@ export const FINDINGS = {
   'number-length': ['malformed', 'a number in it is longer than a number may be'],
   number: ['malformed', 'a number in it is not one'],
   reference: ['malformed', 'a reference in it names no object a PDF can hold'],
+  'duplicate-key': ['malformed', 'a dictionary in it holds one key twice, which readers read differently'],
   'stream-inside': ['malformed', 'a stream in it stands inside another object'],
   'stream-length': ['malformed', 'a stream in it does not give its length as a number'],
   'stream-past-end': ['malformed', 'a stream in it runs past the end of the file'],
