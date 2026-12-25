@@ -236,7 +236,8 @@
    it, after it, so a container cannot ask for its own alone; and only
    then, since in a narrow column a label moved in lies on the label of
    what stands under it. */
-[data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']):is(:has(> [data-report-part='badge']), :has(~ [data-report-part='box'] > [data-report-part='badge'])) > [data-report-part='box-label'] {
+[data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']):has(> [data-report-part='badge']) > [data-report-part='box-label'],
+[data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']):has(~ [data-report-part='box'] > [data-report-part='badge']) > [data-report-part='box-label'] {
   inset-inline-end: 1.25rem;
 }
 
