@@ -3,14 +3,15 @@
  * what its newest release holds, its topics, its exact totals, how it
  * behaves, what it prints, what it does not do yet, dated, where it
  * stands, and on what terms, with where to request a licence. One
- * layout; the words are product-copy.tsx's,
+ * layout; the words are product-copy.tsx's, the demo's demo-copy.ts's,
  * the totals' totals-copy.tsx's and the absences' limits-copy.tsx's, in
  * each language.
  */
 import type { ReactElement } from 'react'
-import { npmPage } from '../links.js'
+import { DEMO, npmPage } from '../links.js'
 import type { Language } from '../languages.js'
 import type { Card, PageContext, PageGroup, PageStatus } from '../pages.js'
+import { DEMO_COPY } from './demo-copy.js'
 import { FigureView, STARTERS, STUDIO } from './figures.js'
 import { LIMITS_COPY } from './limits-copy.js'
 import { PRODUCT_COPY } from './product-copy.js'
@@ -93,6 +94,11 @@ function ProductBody({ page }: { readonly page: PageContext }): ReactElement {
             </a>
           </li>
           <li>
+            <a className="action second" href={page.href(DEMO)}>
+              {DEMO_COPY[page.language].action}
+            </a>
+          </li>
+          <li>
             <a className="quiet" href={page.github('docs/getting-started.md')}>
               {copy.actions.guide}
             </a>
@@ -108,6 +114,7 @@ function ProductBody({ page }: { readonly page: PageContext }): ReactElement {
             </a>
           </li>
         </ul>
+        <p>{DEMO_COPY[page.language].shows}</p>
         <p>{copy.standing(release.version, <a href={unreleased}>{copy.status.unreleased}</a>)}</p>
         <FigureView figure={STUDIO} page={page} first />
       </section>

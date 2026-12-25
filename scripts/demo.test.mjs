@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, test } from 'vitest'
+import { DEMO } from '../apps/pages/src/links.ts'
 import { FILES } from '../apps/pages/src/pages.ts'
 import { ASSETS, FIRM, firmHeadersFor, headersFor, SITE } from './demo-headers.mjs'
 import { BUILDS, configProblems, demoBase, demoUrl, headersFile, indexProblems, readDemoConfig, stageDemo, WRANGLER } from './demo.mjs'
@@ -254,6 +255,14 @@ describe("the demo's headers (0051)", () => {
     expect(ASSETS).toBe('assets/')
     expect(config).not.toMatch(/assetsDir/)
     expect(SITE).toBe(FILES)
+  })
+
+  // The product pages lead to the firm's demo and do not build it: staged
+  // anywhere else, their link would be right in their own suite and lead to
+  // nothing on formancy.ai.
+  test('stages the firm’s demo where the product pages lead', () => {
+    expect(DEMO).toBe(FIRM)
+    expect(BUILDS.map(({ at }) => at)).toContain(DEMO)
   })
 
   // The gate's, `pnpm demo`'s and the deploy's policies are one function of

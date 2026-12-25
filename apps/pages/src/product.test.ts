@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import { linkProblems } from './checks/links.js'
 import { collapsed } from './checks/read.js'
+import { DEMO_COPY } from './content/demo-copy.js'
 import { START_STATUS } from './content/product.js'
 import { PRODUCT_COPY } from './content/product-copy.js'
 import { GROUPS } from './groups.js'
 import { formatDay, LANGUAGES } from './languages.js'
+import { DEMO } from './links.js'
 import { isRoot } from './pages.js'
 import { renderSite } from './site.js'
 import { atNextRelease, builtOf, inputs, nextRelease, site } from './test-site.js'
@@ -162,6 +164,46 @@ describe('the start page says where it stands', () => {
     }
     const refused = linkProblems({ ...built, text: released }).filter((problem) => /#unreleased is no heading of CHANGELOG\.md/.test(problem))
     expect([...new Set(refused.map((problem) => problem.slice(0, problem.indexOf(':'))))]).toEqual(productPages.map((page) => page.file))
+  })
+})
+
+describe('the pages lead to the demo over a database', () => {
+  // The demo of Data and Report together (0127) is a page of its own that
+  // no page led to: a reader who never types its address never sees an order
+  // become an invoice. It stands beside the Studio, the other thing to try,
+  // and not after the links to read, and what it shows is said under them,
+  // where a reader decides.
+  test("leads from the hero's second action, right after the Studio, to the demo, and says what it shows", () => {
+    expect(productPages).toHaveLength(LANGUAGES.length)
+    for (const page of productPages) {
+      const copy = PRODUCT_COPY[page.language]
+      const base = `https://example.test/report/${page.language}/`
+      const actions = [...page.document.querySelectorAll('section.hero ul.actions a')]
+      const led = actions.slice(0, 2).map((link) => [collapsed(link.textContent), new URL(link.getAttribute('href') ?? '', base).pathname])
+      expect([page.language, led]).toEqual([
+        page.language,
+        [
+          [copy.actions.studio, '/report/'],
+          [DEMO_COPY[page.language].action, `/report/${DEMO}`],
+        ],
+      ])
+      expect([page.language, collapsed(page.document.querySelector('section.hero ul.actions + p')?.textContent)]).toEqual([
+        page.language,
+        DEMO_COPY[page.language].shows,
+      ])
+    }
+  })
+
+  // Whoever comes for invoices lands on the invoices page and not on the
+  // start page: the demo makes one, so it is the first thing to try there.
+  test("is the first link under the invoices page's own way to try it", () => {
+    const invoices = site.pages.filter((page) => page.group === 'invoices')
+    expect(invoices).toHaveLength(LANGUAGES.length)
+    for (const page of invoices) {
+      const first = new DOMParser().parseFromString(page.html, 'text/html').querySelector('section[aria-labelledby="try"] a')
+      const to = new URL(first?.getAttribute('href') ?? '', page.url).href
+      expect([page.language, to]).toEqual([page.language, `${inputs.site}${DEMO}`])
+    }
   })
 })
 

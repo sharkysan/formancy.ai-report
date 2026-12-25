@@ -19,6 +19,14 @@ export const FORMANCY_HEALTH_DEMO = 'https://formancy.ai/health/'
 /** formancy's page for its Angular form builder, which the Angular report designer's page links for a reader who builds forms too (0081). */
 export const FORMANCY_ANGULAR = 'https://formancy.ai/angular-form-builder/'
 
+/**
+ * The demo of Formancy Data and Formancy Report together, under the site's
+ * own address: a page the pages do not build but stand beside (apps/demo,
+ * 0127), and scripts/demo.test.mjs holds to the directory the deploy stages
+ * it at.
+ */
+export const DEMO = 'demo/'
+
 /** The legal notice of formancy.ai, the site these pages are served on, which every page's footer links (checks/body.ts). */
 export const LEGAL_NOTICE = 'https://formancy.ai/legal/'
 

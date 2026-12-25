@@ -2,7 +2,7 @@
  * Every address a page names -- a link, a stylesheet, a picture, a
  * preconnect -- resolved against the page's own address, as a browser
  * resolves it, and held to what exists: inside the site, a built page, a
- * built file or the Studio; a fragment, an id on the page it names; a file
+ * built file, the Studio or the demo beside it; a fragment, an id on the page it names; a file
  * of this repository on GitHub, a file the checkout holds, and a fragment
  * of it a heading the file has; a package on npm, one this repository
  * publishes; the licence's address for mail; and nothing else but the few
@@ -11,7 +11,7 @@
  * <a>'s -- is the site's own (0023).
  */
 import { headingAnchors } from '../../../../scripts/heading-anchors.mjs'
-import { FORMANCY, FORMANCY_ANGULAR, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, LEGAL_NOTICE, PRIVACY_NOTICE } from '../links.js'
+import { DEMO, FORMANCY, FORMANCY_ANGULAR, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, LEGAL_NOTICE, PRIVACY_NOTICE } from '../links.js'
 import type { Built, Read } from './read.js'
 import { read } from './read.js'
 
@@ -60,7 +60,7 @@ export function linkProblems({ site, inputs, exists, text }: Built): string[] {
       const target = byUrl.get(at)
       if (fragment !== '')
         return target !== undefined && target.document.getElementById(decodeURIComponent(fragment)) !== null ? null : `#${fragment} is no id on ${at}`
-      return path === '' || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
+      return path === '' || path === DEMO || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
     }
     // A stylesheet, a font, a hint or a picture from anywhere else hands
     // that site the reader's address before a word is read (0023).

@@ -219,6 +219,17 @@ p {
   background: color-mix(in srgb, var(--client) 86%, var(--text));
 }
 
+/* The other thing to try, beside it: as large, and violet in its edge and its words alone. */
+.action.second {
+  border: 1px solid var(--client);
+  background: var(--glass);
+  color: var(--client);
+}
+
+.action.second:hover {
+  background: var(--chosen);
+}
+
 /* The room's quiet action, wrapping where a long label meets a narrow screen. */
 .actions .quiet,
 .band .quiet {
