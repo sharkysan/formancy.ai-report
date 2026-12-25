@@ -12,7 +12,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { Language } from '../languages.js'
 import { demoIn, GERMAN_DEMO } from '../links.js'
 import { isRoot } from '../pages.js'
-import type { Card, PageContext, PageGroup, PageMeta, PageStatus, Teaser } from '../pages.js'
+import type { Card, PageContext, PageGroup, PageMeta, PageStatus, StudioWords, Teaser } from '../pages.js'
 import { FigureView } from './figures.js'
 import type { Figure } from './figures.js'
 
@@ -127,7 +127,7 @@ export interface Topic {
   /** Its picture for a shared link, one of the site's pictures: a page of a document, as every page's is, never a picture of the Studio. */
   readonly image: string | Readonly<Record<Language, string>>
   readonly status: PageStatus
-  readonly studioWords?: readonly string[]
+  readonly studioWords?: StudioWords
 }
 
 /** The address `to` names, from `page`. */

@@ -127,7 +127,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     h1: 'QR-Rechnungen aus Ihren eigenen Daten, geprüft nach den Regeln von SIX',
     lead: 'Formancy Report erzeugt Ihre Rechnungen als PDF, mit Empfangsschein und Zahlteil, oft QR-Einzahlungsschein genannt, am Fuss der letzten Seite, wie SIX sie vorgibt. Ihre Anwendung übergibt die Daten; bevor das PDF entsteht, werden Konto, Referenz und jeder Text nach den Regeln von SIX geprüft, und der Betrag wird exakt aus den Werten der Rechnung berechnet, in den Beispielen ihr Total.',
     standing: 'Die QR-Rechnung ist online im Studio zu sehen und im neuesten Release enthalten.',
-    actions: { studio: 'Im Studio ausprobieren (Startvorlage Invoice)', samples: 'Die Beispiele ansehen' },
+    actions: { studio: 'Im Studio ausprobieren (Startvorlage Rechnung)', samples: 'Die Beispiele ansehen' },
     does: {
       heading: 'Was es kann',
       cards: [
@@ -171,7 +171,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Im Studio ist das deutsche Beispiel die Startvorlage Invoice: Wählen Sie sie unter Starter, und die Vorschau zeigt das PDF mit seinem Zahlteil, so wie der Renderer es erzeugt hat. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit Zahlteil druckt. Wie ein Bericht seine QR-Rechnung trägt und warum der Zahlteil so gedruckt wird, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
+        `Im Studio ist das deutsche Beispiel die Startvorlage Rechnung: Wählen Sie sie unter Vorlage, und die Vorschau zeigt das PDF mit seinem Zahlteil, so wie der Renderer es erzeugt hat. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit Zahlteil druckt. Wie ein Bericht seine QR-Rechnung trägt und warum der Zahlteil so gedruckt wird, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
       links: {
         studio: 'Das Studio öffnen',
         spec: 'Die QR-Rechnung im Berichtsformat (report-spec, Englisch)',
@@ -218,7 +218,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     h1: 'Des factures QR à partir de vos propres données, vérifiées selon les règles de SIX',
     lead: 'Formancy Report génère vos factures en PDF, avec le récépissé et la section paiement, souvent appelés bulletin de versement QR, au pied de la dernière page, comme SIX les définit. Votre application fournit les données ; avant que le PDF soit produit, le compte, la référence et chaque texte sont vérifiés selon les règles de SIX, et le montant est calculé de manière exacte à partir des valeurs de la facture, son total dans les exemples.',
     standing: 'La facture QR se découvre en ligne dans le Studio et figure dans la version la plus récente.',
-    actions: { studio: "L'essayer dans le Studio (modèle de départ Invoice)", samples: 'Voir les exemples' },
+    actions: { studio: "L'essayer dans le Studio (modèle de départ Facture)", samples: 'Voir les exemples' },
     does: {
       heading: "Ce qu'il fait",
       cards: [
@@ -262,7 +262,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, l'exemple allemand est le modèle de départ Invoice : choisissez-le sous Starter, et l'aperçu montre le PDF avec sa section paiement, tel que le moteur de rendu l'a produit. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec une section paiement. La documentation sur GitHub, en anglais, explique comment un rapport porte sa facture QR et pourquoi la section paiement est imprimée ainsi.`,
+        `Dans le Studio, l'exemple allemand est le modèle de départ Facture : choisissez-le sous Modèle, et l'aperçu montre le PDF avec sa section paiement, tel que le moteur de rendu l'a produit. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec une section paiement. La documentation sur GitHub, en anglais, explique comment un rapport porte sa facture QR et pourquoi la section paiement est imprimée ainsi.`,
       links: {
         studio: 'Ouvrir le Studio',
         spec: 'La facture QR dans le format des rapports (report-spec, en anglais)',

@@ -40,5 +40,5 @@ export const ANGULAR_GROUP: PageGroup = topicGroup({
   // shared picture is: a document's page, never a picture of the Studio.
   image: STARTERS[0].picture,
   status: ANGULAR_STATUS,
-  studioWords: ['Builder', 'Angular'],
+  studioWords: { en: ['Builder', 'Angular'], de: ['Editor'], fr: ['Éditeur'] },
 })

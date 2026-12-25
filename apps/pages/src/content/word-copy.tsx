@@ -76,8 +76,8 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report für Word-Dateien',
     h1: 'Derselbe Bericht als Word-Datei, bereit zum Bearbeiten',
     lead: 'Manche Dokumente verlassen Ihre Anwendung, um von Hand fertig geschrieben zu werden. Formancy Report schreibt den Bericht, den es als PDF druckt, auch als Word-Datei (.docx): Tabellen, Kopf- und Fusszeilen, Seitenzahlen, Bilder, QR-Codes, Diagramme und den Zahlteil der QR-Rechnung. Was es nicht so schreiben kann, wie das PDF es druckt, lehnt es ab, statt es wegzulassen, und die Word-Datei einer E-Rechnung ist eine Kopie, die das sagt. Zeilen und Seiten setzt Word.',
-    standing: 'Die Ausgabe als Word-Datei ist im neuesten Release enthalten; im Studio gibt Download Word die Datei.',
-    actions: { studio: 'Im Studio ausprobieren (Download Word)', more: { to: TO.invoice, words: 'Die Rechnung als Word-Datei (GitHub)' } },
+    standing: 'Die Ausgabe als Word-Datei ist im neuesten Release enthalten; im Studio gibt Word speichern die Datei.',
+    actions: { studio: 'Im Studio ausprobieren (Word speichern)', more: { to: TO.invoice, words: 'Die Rechnung als Word-Datei (GitHub)' } },
     does: {
       heading: 'Was es kann',
       cards: [
@@ -118,7 +118,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: 'Lieber ablehnen als weglassen',
-          text: 'Was nur ins PDF gehört oder was noch niemand Word wie das PDF drucken sah, lehnt die ganze Datei ab, bevor ein Byte geschrieben ist, nie eine Datei, die sich öffnet und vollständig aussieht. Im Studio gibt Download Word Byte für Byte die Datei, die der Schreiber unter Node schreibt.',
+          text: 'Was nur ins PDF gehört oder was noch niemand Word wie das PDF drucken sah, lehnt die ganze Datei ab, bevor ein Byte geschrieben ist, nie eine Datei, die sich öffnet und vollständig aussieht. Im Studio gibt Word speichern Byte für Byte die Datei, die der Schreiber unter Node schreibt.',
           evidence: EVIDENCE.refused,
         },
       ],
@@ -126,12 +126,12 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
     pictures: {
       heading: 'Im Studio',
       intro:
-        'Ein Skript hat das Bild vom gebauten Studio aufgenommen, nicht von Hand. Download Word schreibt die Datei im Browser, mit demselben Paket, das Ihre Anwendung installiert.',
+        'Ein Skript hat das Bild vom gebauten Studio aufgenommen, nicht von Hand, mit englischer Oberfläche: Download Word heisst auf Deutsch Word speichern. Die Schaltfläche schreibt die Datei im Browser, mit demselben Paket, das Ihre Anwendung installiert.',
     },
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Wählen Sie im Studio unter Starter eine Startvorlage, und die Vorschau bietet Download Word neben Download PDF an. ${version}, das neueste Release, veröffentlicht den Schreiber als @formancy/report-render-docx; sein README zeigt, wie Ihre Anwendung einen Bericht als Word-Datei schreibt (Englisch).`,
+        `Wählen Sie im Studio unter Vorlage eine Startvorlage, und die Vorschau bietet Word speichern neben PDF speichern an. ${version}, das neueste Release, veröffentlicht den Schreiber als @formancy/report-render-docx; sein README zeigt, wie Ihre Anwendung einen Bericht als Word-Datei schreibt (Englisch).`,
       links: [
         { to: TO.write, words: 'Einen Bericht als Word-Datei schreiben (report-render-docx, Englisch)' },
         { to: TO.refuses, words: 'Was der Schreiber ablehnt (Englisch)' },
@@ -170,8 +170,8 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report pour les fichiers Word',
     h1: 'Le même rapport en fichier Word, prêt à modifier',
     lead: "Certains documents quittent votre application pour être terminés à la main. Formancy Report écrit le rapport qu'il imprime en PDF aussi en fichier Word (.docx) : tableaux, en-têtes et pieds de page, numéros de page, images, QR codes, graphiques et la section paiement de la facture QR. Ce qu'il ne peut pas écrire comme le PDF l'imprime, il le refuse plutôt que de l'omettre, et le fichier Word d'une facture Factur-X ou XRechnung est une copie qui le dit. Les lignes et les pages, c'est Word qui les compose.",
-    standing: "L'export en fichier Word figure dans la version la plus récente ; dans le Studio en ligne, Download Word donne le fichier.",
-    actions: { studio: "L'essayer dans le Studio (Download Word)", more: { to: TO.invoice, words: 'La facture en fichier Word (GitHub)' } },
+    standing: "L'export en fichier Word figure dans la version la plus récente ; dans le Studio en ligne, Télécharger Word donne le fichier.",
+    actions: { studio: "L'essayer dans le Studio (Télécharger Word)", more: { to: TO.invoice, words: 'La facture en fichier Word (GitHub)' } },
     does: {
       heading: "Ce qu'il fait",
       cards: [
@@ -212,7 +212,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: "Refusé plutôt qu'omis",
-          text: "Ce qui n'appartient qu'au PDF, ou ce que personne n'a vu Word imprimer comme le PDF, fait refuser tout le fichier avant qu'un octet soit écrit, jamais un fichier qui s'ouvre et semble complet. Dans le Studio, Download Word donne, octet pour octet, le fichier que le moteur écrit sous Node.",
+          text: "Ce qui n'appartient qu'au PDF, ou ce que personne n'a vu Word imprimer comme le PDF, fait refuser tout le fichier avant qu'un octet soit écrit, jamais un fichier qui s'ouvre et semble complet. Dans le Studio, Télécharger Word donne, octet pour octet, le fichier que le moteur écrit sous Node.",
           evidence: EVIDENCE.refused,
         },
       ],
@@ -220,12 +220,12 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
     pictures: {
       heading: 'Dans le Studio',
       intro:
-        "Un script a pris l'image dans le Studio construit, jamais à la main. Download Word écrit le fichier dans le navigateur, avec le même paquet que celui que votre application installe.",
+        "Un script a pris l'image dans le Studio construit, jamais à la main, avec son interface en anglais : en français, Download Word s'appelle Télécharger Word. Le bouton écrit le fichier dans le navigateur, avec le même paquet que celui que votre application installe.",
     },
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, choisissez un modèle de départ sous Starter, et l'aperçu propose Download Word à côté de Download PDF. La version ${version}, la plus récente, publie le moteur sous le nom @formancy/report-render-docx ; son README montre comment votre application écrit un rapport en fichier Word (en anglais).`,
+        `Dans le Studio, choisissez un modèle de départ sous Modèle, et l'aperçu propose Télécharger Word à côté de Télécharger PDF. La version ${version}, la plus récente, publie le moteur sous le nom @formancy/report-render-docx ; son README montre comment votre application écrit un rapport en fichier Word (en anglais).`,
       links: [
         { to: TO.write, words: 'Écrire un rapport en fichier Word (report-render-docx, en anglais)' },
         { to: TO.refuses, words: 'Ce que le moteur refuse (en anglais)' },

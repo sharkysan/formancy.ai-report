@@ -24,6 +24,13 @@ export interface Card {
   readonly evidence: Evidence
 }
 
+/** Words of the Studio's, as it writes them in each language it speaks: it opens in the browser's, and in English for one it does not speak (0114). */
+export interface StudioWords {
+  readonly en: readonly string[]
+  readonly de: readonly string[]
+  readonly fr: readonly string[]
+}
+
 /**
  * A page group: one page, in every language (0021). The site is a list of
  * them (groups.ts); a group added there is built in every language, linked
@@ -47,12 +54,8 @@ export interface PageGroup {
   readonly cards: Readonly<Record<Language, readonly Card[]>>
   /** What the product page says of a topic page, in each language, under a heading of its own, with a link to it. */
   readonly teaser?: Readonly<Record<Language, Teaser>>
-  /**
-   * The Studio's words the page names, as the Studio writes them in every
-   * language: each is one a scene of docs/images/readme/captured.json says
-   * in quotes, and each page of the group says it (checks/studio-words.ts).
-   */
-  readonly studioWords?: readonly string[]
+  /** The Studio's words its pages name, in each language the Studio speaks; each page says its own (checks/studio-words.ts). */
+  readonly studioWords?: StudioWords
   /** HL7's trademark notice, which a page naming HL7 or FHIR carries in its footer. */
   readonly hl7Notice?: true
   /** Its picture for a shared link: one of the site's pictures, under docs/images, the same in every language or one for each. */

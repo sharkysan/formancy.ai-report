@@ -10,6 +10,12 @@ later.
 
 ## Unreleased
 
+- **The product pages name the Studio's buttons as you see them.** The Studio
+  speaks German and French, and the German and French pages still sent a reader
+  to "Starter", "Euro invoice" and "Download PDF", which their Studio does not
+  show. They say "Vorlage", "Euro-Rechnung" and "PDF speichern" now, held to the
+  Studio's own words by a test
+  ([0056](docs/decisions/0056-the-start-page-leads-with-a-card-for-each-topic-report-is-built-around-every-card-on-the-site-names-the-tests-it-rests-on-and-no-page-compares-report-with-another-product.md)).
 - **Formancy Data and Formancy Report on one page.** At formancy.ai/report/demo/
   a visitor rights the hours of an invented firm's order in a database of their
   own, makes the invoice, and finds it among the open ones and in the year's

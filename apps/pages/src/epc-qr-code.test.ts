@@ -116,18 +116,26 @@ describe('the EPC QR code page (0028)', () => {
   // The Studio has no address for a starter: its root opens the first
   // one, which is not the euro invoice. The hero's action goes there and
   // says which starter to choose, and the try-it text names the code as
-  // the Studio's English palette does; a reader told only "Studio" meets
-  // the invoice (0082), which a QR-bill pays, and no EPC code.
+  // the reader's Studio does, which opens in the browser's language (0114);
+  // a reader told only "Studio" meets the invoice (0082), which a QR-bill
+  // pays, and no EPC code.
   test('opens the Studio at its root, naming the starter to choose there and the code in its palette', () => {
+    const NAMES = {
+      de: ['Euro-Rechnung', 'EPC-Zahlcode'],
+      fr: ['Facture en euros', 'Code de paiement EPC'],
+      it: ['Euro invoice', 'EPC payment code'],
+      en: ['Euro invoice', 'EPC payment code'],
+    } as const
     for (const page of pagesOf('epc-qr-code')) {
+      const [starter, code] = NAMES[page.language]
       const action = page.document.querySelector('section.hero a.action')
-      expect([page.language, new URL(action?.getAttribute('href') ?? '', page.url).href, collapsed(action?.textContent).includes('Euro invoice')]).toEqual([
+      expect([page.language, new URL(action?.getAttribute('href') ?? '', page.url).href, collapsed(action?.textContent).includes(starter)]).toEqual([
         page.language,
         inputs.site,
         true,
       ])
       const tried = collapsed(page.document.querySelector('section[aria-labelledby="try"] p')?.textContent)
-      expect([page.language, tried.includes('Euro invoice'), tried.includes('EPC payment code')]).toEqual([page.language, true, true])
+      expect([page.language, tried.includes(starter), tried.includes(code)]).toEqual([page.language, true, true])
     }
   })
 

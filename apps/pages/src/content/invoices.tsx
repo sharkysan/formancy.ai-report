@@ -52,7 +52,7 @@ const EURO: Readonly<Record<Language, EuroCountry>> = { de: 'AT', fr: 'FR', it: 
  */
 const CAPTIONS: Readonly<Record<Language, { readonly qrBill: string; readonly epc: string }>> = {
   de: {
-    qrBill: 'Eine QR-Rechnung: Empfangsschein und Zahlteil am Fuss der letzten Seite. Im Studio ist es die Startvorlage Invoice.',
+    qrBill: 'Eine QR-Rechnung: Empfangsschein und Zahlteil am Fuss der letzten Seite. Im Studio ist es die Startvorlage Rechnung.',
     epc: 'Eine Rechnung in Euro aus Österreich, mit dem EPC-QR-Code, aus dem eine Banking-App die SEPA-Überweisung ausfüllt.',
   },
   fr: {
@@ -84,5 +84,9 @@ export const INVOICES_GROUP: PageGroup = topicGroup({
   figures: figuresIn,
   image: { de: INVOICES.de.picture, fr: INVOICES.fr.picture, it: INVOICES.it.picture, en: INVOICES.en.picture },
   status: INVOICES_STATUS,
-  studioWords: ['Starter', 'Invoice', 'Euro invoice', 'E-invoice (Factur-X)', 'E-invoice (XRechnung)', 'Payment reminder', 'Final', 'Download XML'],
+  studioWords: {
+    en: ['Starter', 'Invoice', 'Euro invoice', 'E-invoice (Factur-X)', 'E-invoice (XRechnung)', 'Payment reminder', 'Final', 'Download XML'],
+    de: ['Vorlage', 'Rechnung', 'Euro-Rechnung', 'E-Rechnung', 'Mahnung', 'Endfassung', 'XML speichern'],
+    fr: ['Modèle', 'Facture', 'Facture en euros', 'Facture électronique', 'Rappel de paiement', 'Version finale', 'Télécharger XML'],
+  },
 })

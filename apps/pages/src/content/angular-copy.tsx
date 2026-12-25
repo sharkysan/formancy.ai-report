@@ -88,8 +88,8 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report für Angular',
     h1: 'Ein Reportdesigner, nativ für Angular gebaut',
     lead: 'Ihre Angular-Anwendung bekommt einen eigenen visuellen Reportdesigner, für Angular 22 geschrieben, ohne React darin. Wer einen Bericht gestaltet, legt eine Rechnung, eine Offerte oder einen Verkaufsbericht in Ihrer Anwendung an; Ihre Anwendung übergibt die Daten, und der Renderer druckt das PDF oder schreibt eine Word-Datei.',
-    standing: 'Der Angular-Builder ist im neuesten Release enthalten; im Studio wählen Sie dafür Builder: Angular.',
-    actions: { studio: 'Im Studio ausprobieren (Builder: Angular)', more: { to: TO.use, words: 'In Ihrer Angular-Anwendung verwenden (README, Englisch)' } },
+    standing: 'Der Angular-Builder ist im neuesten Release enthalten; im Studio wählen Sie dafür Editor: Angular.',
+    actions: { studio: 'Im Studio ausprobieren (Editor: Angular)', more: { to: TO.use, words: 'In Ihrer Angular-Anwendung verwenden (README, Englisch)' } },
     does: {
       heading: 'Was es kann',
       cards: [
@@ -143,7 +143,7 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Wählen Sie im Studio unter Builder Angular, und jede Startvorlage öffnet sich im Angular-Builder. Die Einführung installiert ${version}, das neueste Release, und bettet den Editor in eine Angular-Seite ein (Englisch).`,
+        `Wählen Sie im Studio unter Editor Angular, und jede Startvorlage öffnet sich im Angular-Builder. Die Einführung installiert ${version}, das neueste Release, und bettet den Editor in eine Angular-Seite ein (Englisch).`,
       links: [
         { to: TO.guide, words: 'Den Editor in Angular einbetten (Einführung, Englisch)' },
         { to: TO.notYet, words: 'Was der Angular-Builder noch nicht tut (README, Englisch)' },
@@ -181,9 +181,9 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report pour Angular',
     h1: 'Un concepteur de rapports conçu nativement pour Angular',
     lead: "Votre application Angular reçoit son propre concepteur visuel de rapports, écrit pour Angular 22, sans React à l'intérieur. La personne qui conçoit un rapport met en page une facture, une offre ou un rapport de ventes dans votre application ; votre application fournit les données, et le moteur de rendu imprime le PDF ou écrit un fichier Word.",
-    standing: 'Le builder Angular figure dans la version la plus récente ; dans le Studio en ligne, choisissez Builder : Angular.',
+    standing: 'Le builder Angular figure dans la version la plus récente ; dans le Studio en ligne, choisissez Éditeur : Angular.',
     actions: {
-      studio: "L'essayer dans le Studio (Builder : Angular)",
+      studio: "L'essayer dans le Studio (Éditeur : Angular)",
       more: { to: TO.use, words: "L'utiliser dans votre application Angular (README, en anglais)" },
     },
     does: {
@@ -239,7 +239,7 @@ export const ANGULAR_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, choisissez Angular sous Builder, et chaque modèle de départ s'ouvre dans le builder Angular. Le guide de démarrage installe ${version}, la version la plus récente, et intègre l'éditeur dans une page Angular (en anglais).`,
+        `Dans le Studio, choisissez Angular sous Éditeur, et chaque modèle de départ s'ouvre dans le builder Angular. Le guide de démarrage installe ${version}, la version la plus récente, et intègre l'éditeur dans une page Angular (en anglais).`,
       links: [
         { to: TO.guide, words: "Intégrer l'éditeur dans Angular (guide de démarrage, en anglais)" },
         { to: TO.notYet, words: 'Ce que le builder Angular ne fait pas encore (README, en anglais)' },

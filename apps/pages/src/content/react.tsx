@@ -40,5 +40,5 @@ export const REACT_GROUP: PageGroup = topicGroup({
   // shared picture is: a document's page, never a picture of the Studio.
   image: STARTERS[0].picture,
   status: REACT_STATUS,
-  studioWords: ['Builder', 'React'],
+  studioWords: { en: ['Builder', 'React', 'Download PDF'], de: ['Editor', 'PDF speichern'], fr: ['Éditeur', 'Télécharger PDF'] },
 })
