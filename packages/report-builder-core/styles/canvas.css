@@ -222,13 +222,22 @@
 [data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']) > [data-report-part='box-label'] {
   z-index: 2;
   inset-inline-start: auto;
-  /* The corner is the count's, a container's own or that of the first thing in it, which this stood over and cut in half. */
-  inset-inline-end: 1.25rem;
+  inset-inline-end: 0;
   background: var(--wb-surface);
 }
 
 [data-report-part='box'][data-selected='true']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']) > [data-report-part='box-label'] {
   background: color-mix(in srgb, var(--wb-signal) 8%, var(--wb-surface));
+}
+
+/* While a box counts a problem, the corner is the count's: it stands at the
+   top end of its box, where the label of the container around it stands
+   over it and cut it in half. Every box is drawn beside the one that holds
+   it, after it, so a container cannot ask for its own alone; and only
+   then, since in a narrow column a label moved in lies on the label of
+   what stands under it. */
+[data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']):is(:has(> [data-report-part='badge']), :has(~ [data-report-part='box'] > [data-report-part='badge'])) > [data-report-part='box-label'] {
+  inset-inline-end: 1.25rem;
 }
 
 /* A container no taller than two labels -- a columns block of one line,

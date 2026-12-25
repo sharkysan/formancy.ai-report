@@ -270,10 +270,27 @@ describe('report-builder.css', () => {
       (selector) =>
         selector.includes("[data-report-part='box']") && selector.includes("[data-selected='true']") && !selector.endsWith("> [data-report-part='box-label']"),
     )
-    const badges = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.includes("> [data-report-part='badge']"))
+    const badges = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.endsWith("> [data-report-part='badge']"))
     expect(selectedBoxes.length).toBeGreaterThanOrEqual(1)
     expect(badges.length).toBeGreaterThanOrEqual(1)
     for (const selector of [...selectedBoxes, ...badges]) expect(selector).toContain("[data-report-part='payment-part']")
+  })
+
+  // The count of a box's problems stands at its top end, where the label of
+  // the container around it stands over it: "Columns" lay on the lower half
+  // of the 1 beside a heading nobody could render, and axe could not tell
+  // its colour (0125). The label leaves the corner while a box counts one,
+  // and only then: moved in for good, it lay on the label of what stands
+  // under it in a narrow column.
+  test('leaves the corner of a container to a count of problems, while there is one', () => {
+    const moved = [...RULES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector, body]) => /inset-inline-end:\s*1\.25rem/.test(body ?? '') && (selector ?? '').includes('box-label'),
+    )
+    expect(moved).toHaveLength(1)
+    const selector = moved[0]?.[1] ?? ''
+    for (const kind of ['section', 'columns', 'keepTogether', 'table']) expect(selector).toContain(`[data-kind='${kind}']`)
+    expect(selector).toContain(":has(> [data-report-part='badge'])")
+    expect(selector).toContain(":has(~ [data-report-part='box'] > [data-report-part='badge'])")
   })
 
   // A container no taller than two labels -- a columns block of one line,
