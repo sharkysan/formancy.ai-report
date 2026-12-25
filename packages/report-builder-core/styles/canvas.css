@@ -222,7 +222,8 @@
 [data-report-part='box']:is([data-kind='section'], [data-kind='columns'], [data-kind='keepTogether'], [data-kind='table']) > [data-report-part='box-label'] {
   z-index: 2;
   inset-inline-start: auto;
-  inset-inline-end: 0;
+  /* The corner is the count's, a container's own or that of the first thing in it, which this stood over and cut in half. */
+  inset-inline-end: 1.25rem;
   background: var(--wb-surface);
 }
 

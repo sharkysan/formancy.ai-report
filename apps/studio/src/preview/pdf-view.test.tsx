@@ -407,6 +407,45 @@ function paperWithScrollbars({ width, height, scrollHeight, scrollbar }: { width
 /** 600 pixels of room: fit width puts the stand-in's A4 pages at 75 %, where a slip is 297.6 pixels high. */
 const ROOM = 600
 
+describe('the PDF viewer, out of sight', () => {
+  afterEach(() => {
+    for (const name of BOX) Reflect.deleteProperty(HTMLElement.prototype, name)
+    vi.unstubAllGlobals()
+  })
+
+  // On a phone the Preview is out of sight behind another pane, and has no
+  // width there. Taken for a width, it drew every page at full size where
+  // nobody saw it, and the pane came back at that size until it was
+  // measured again: a text opened in that moment stayed open in letters
+  // three pixels tall (0123), which the browser gate met now and then.
+  test('keeps the zoom it had, and draws nothing anew', async () => {
+    const measures: (() => void)[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(measure: () => void) {
+          measures.push(measure)
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    )
+    paperBox({ clientWidth: ROOM, clientHeight: 400, scrollHeight: 3000 })
+    render(<PdfView pdf={PDF} word={WORD} name="invoice" stale={false} />)
+    const paper = screen.getByRole('region', { name: PAPER_NAME })
+    await waitFor(() => expect(paper.getAttribute('aria-busy')).toBe('false'))
+    const page = within(paper).getByRole('group', { name: /^Page 1 of/ })
+    const width = page.style.width
+    expect(parseFloat(width)).toBeLessThanOrEqual(ROOM)
+    paperBox({ clientWidth: 0, clientHeight: 0, scrollHeight: 0 })
+    act(() => measures.forEach((measure) => measure()))
+    expect([page.style.width, paper.getAttribute('aria-busy')]).toEqual([width, 'false'])
+    paperBox({ clientWidth: ROOM / 2, clientHeight: 400, scrollHeight: 3000 })
+    act(() => measures.forEach((measure) => measure()))
+    expect(parseFloat(page.style.width)).toBeLessThanOrEqual(ROOM / 2)
+  })
+})
+
 describe('the PDF viewer, opened on a document with a QR-bill (0090)', () => {
   afterEach(() => {
     for (const name of BOX) Reflect.deleteProperty(HTMLElement.prototype, name)

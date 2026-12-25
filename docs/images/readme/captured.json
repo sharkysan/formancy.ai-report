@@ -13,8 +13,8 @@
       "width": 2100,
       "height": 900
     },
-    "bytes": 299440,
-    "sha256": "bbb247857d1cc00407ead91efa9a526fd4f977750c01c5638d97679b27155afe",
+    "bytes": 299456,
+    "sha256": "3811a82d2a87cac1c1ca572e31fd6323f247aeacdf6528c156996ea3b37fac4c",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -47,8 +47,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 338788,
-    "sha256": "ffba60d11e2caeeb84bcad662c36d49bfaecd4b64e0492fb806712f84d6a7d4b",
+    "bytes": 338814,
+    "sha256": "04885b2ab80bdabe58add4b6f969d2ff91c76bac29a621f167a07599fa49a03b",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -80,8 +80,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 235256,
-    "sha256": "d716214bf2cddbd259adb25ad924a9fc760c7784a28872ec899775dbff48005c",
+    "bytes": 235440,
+    "sha256": "03c4ee33cfa382db9e380293c6a8b79fe0d1cc49bfb974a43df30c0f6a8cd759",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -113,8 +113,8 @@
       "width": 2100,
       "height": 900
     },
-    "bytes": 339612,
-    "sha256": "d50b654d187301c926451f707bb27a9716e54f8240446f7169f70d9c7315d072",
+    "bytes": 339594,
+    "sha256": "cde2e6e42591fc13a0db7f61af40ec1862cc7f05aa0e6ba517e9b52bc532d9c7",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -147,8 +147,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 267612,
-    "sha256": "3a0e47ec0e6deb967185ea9a650dfeef22904f57f8cf18c46cb7ee4d0a4cd7f9",
+    "bytes": 267666,
+    "sha256": "0cbd1c35ebb08ab8b351be2c460d2ccb64394c7f3dfef916d04dcae11e376d6c",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -180,8 +180,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 298592,
-    "sha256": "35e600dec7a1f0c438efd110844fd138d81998bd5d91363c2729f1d70e144bba",
+    "bytes": 298242,
+    "sha256": "31e6a40ec5ab4e84b6d9e317b365944962c3fcbab270fdf8dac75c6bb08c05af",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -246,8 +246,8 @@
       "width": 2100,
       "height": 900
     },
-    "bytes": 364322,
-    "sha256": "e263c7fdc95a75f583c71f9185cf42fbf77811f45e7e6059d4389779011dd2b8",
+    "bytes": 364550,
+    "sha256": "9803f8e40159d166ae3407d57f153b2559ab462f41f155b6c277fa4876868b7e",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -312,8 +312,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 330502,
-    "sha256": "c31dac965b68c0b26e55ed5f6261332501996a593fa10dd8c36810b6b9ea0a09",
+    "bytes": 330442,
+    "sha256": "168277e195f3e4294fc06cdaa72fdd2e200efd826975a7326b21ea7463197a99",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -345,8 +345,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 339638,
-    "sha256": "9e623e02ad59c6683e87d1e1143b26e930aa560d1091dc00b2298ef299bd2d65",
+    "bytes": 339516,
+    "sha256": "9152da8c7064fcb3724aff8b276976e70460371ca480f2ceb48d94f8a663ba98",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -378,8 +378,8 @@
       "width": 2100,
       "height": 900
     },
-    "bytes": 305360,
-    "sha256": "68089ce213b13caca23adae4938453b7924cacb251ed89f8153b82e67bc853fe",
+    "bytes": 305414,
+    "sha256": "c7936c81d2f53ab01a2f627f0f0e9ee174380db88d380b990495280d17883196",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -412,8 +412,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 294886,
-    "sha256": "c9560aeba775b694e3c3168328f3cd833e0df719c4ca4ea543b18fdfa1f6a130",
+    "bytes": 294816,
+    "sha256": "6f0bbbc049e9cdb8a9e1b5a02d9632ea59854519b57de846e7fcbb614648a159",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
@@ -445,8 +445,8 @@
       "width": 2100,
       "height": 797
     },
-    "bytes": 207488,
-    "sha256": "bc192ba034476589219f4304328500e196532ef1704b09716a4543ae6d5a08b9",
+    "bytes": 207648,
+    "sha256": "cdcaa77247034c3d69e7c6212490d3caaa1db3564bd2aa2b89049c9889573cd6",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.0",
