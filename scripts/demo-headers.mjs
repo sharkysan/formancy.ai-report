@@ -43,12 +43,40 @@
 // A header joined from two rules of `_headers` is merged into one value, so
 // there is one rule, `/*`, which every file the Worker serves takes: the
 // Studio's and the pages', which is why the policy names both directories.
+//
+// One page beside them asks a server: the firm's demo (apps/demo, 0127),
+// which reads and changes a visitor's own copy of a database through Formancy
+// Data's live demo, on the same site. It stands in a directory of its own, and
+// its files take a policy of their own, which differs from every other's in
+// one directive: it may connect to that demo's address, and to nothing else.
+// The Studio's promise, that nothing typed into it leaves it, is the Studio's
+// still.
 
 /** The directory the Studio's scripts, styles, faces and worker are written to, as Vite names it by default (`build.assetsDir`). */
 export const ASSETS = 'assets/'
 
 /** The directory of the pages' stylesheet, faces and pictures: apps/pages/src/pages.ts's `FILES`, which scripts/demo.test.mjs holds it to. */
 export const SITE = 'site/'
+
+/** The directory of the firm's demo, under the demo's own address. */
+export const FIRM = 'demo/'
+
+/** Where Formancy Data's live demo is on the same site (formancy.ai-data 0070): the one place the firm's demo may ask. */
+export const DATA_DEMO = '/data/demo/'
+
+/**
+ * The headers of the firm's demo at `page`, its own directory's address:
+ * every one of `headersFor`'s, its files' own directory the only one the
+ * policy names, and Data's demo on the same site the one address it may
+ * connect to.
+ */
+export function firmHeadersFor(page) {
+  const { 'Content-Security-Policy': policy, ...headers } = headersFor(page)
+  return Object.freeze({
+    'Content-Security-Policy': policy.replaceAll(` ${page}${SITE}`, '').replace("connect-src 'none'", `connect-src ${new URL(DATA_DEMO, page).href}`),
+    ...headers,
+  })
+}
 
 /**
  * The headers, name to value, in the order `_headers` lists them, for the

@@ -715,7 +715,7 @@ describe('the packages and apps this repository builds', () => {
       const { default: config } = await import(pathToFileURL(file).href)
       if ((config.plugins ?? []).flat(Infinity).some((plugin) => plugin?.name === thirdPartyNotices().name)) apps.push(name)
     }
-    expect(apps).toEqual(['studio'])
+    expect(apps).toEqual(['demo', 'studio'])
     const dry = spawnSync('pnpm', ['exec', 'turbo', 'run', 'build', '--dry=json', ...apps.map((name) => `--filter=./apps/${name}`)], {
       cwd: repo,
       encoding: 'utf8',

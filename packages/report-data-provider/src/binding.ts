@@ -3,7 +3,7 @@
  * form says about the fields a report reads from it -- everything the
  * provider can check before it reads a record.
  */
-import type { ListSortTerm, PublishedForm } from '@formancy/data-client'
+import type { ListFilterTerm, ListSortTerm, PublishedForm } from '@formancy/data-client'
 import type { DatasetContract, DatasetRole, Datasets } from '@formancy/report-spec'
 
 /** The header's one record: a published form, and the token that addresses the record in it. */
@@ -17,11 +17,15 @@ export interface HeaderBinding {
  * (Data's key order when there is none). `parent` narrows them to one
  * record's children: `'header'` for the header record's, by the lookup
  * field the person's menu names between the two forms, or a field and a
- * record token given outright.
+ * record token given outright. `filter` narrows them by the form's own
+ * fields, every condition holding, as Data's list takes it: a condition the
+ * person may not ask is Data's to refuse. The data does not say that it was
+ * narrowed; a report that prints part of the records says so in its words.
  */
 export interface DetailBinding {
   readonly form: string
   readonly parent?: 'header' | { readonly field: string; readonly record: string }
+  readonly filter?: readonly ListFilterTerm[]
   readonly sort?: readonly ListSortTerm[]
 }
 

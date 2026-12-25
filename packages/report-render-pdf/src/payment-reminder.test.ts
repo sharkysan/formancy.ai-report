@@ -14,10 +14,10 @@ import {
   type ReadPdf,
   type ReminderWords,
 } from '@formancy/report-corpus'
-import { QR_BILL_TOP, resolveReport, type ReportData, type ReportDefinition, type ResolvedDocument } from '@formancy/report-runtime'
+import { resolveReport, type ReportData, type ReportDefinition, type ResolvedDocument } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
 import { renderPdf } from './node.js'
-import { expectation, fixtureOf, normalise, TIMEOUT, type Stated } from './testing/documents.js'
+import { aboveSlip, expectation, fixtureOf, normalise, TIMEOUT, type Stated } from './testing/documents.js'
 import { crowding, MARGIN, markAt, marksOn } from './testing/letterhead.js'
 import { pageLines } from './testing/lines.js'
 
@@ -145,19 +145,6 @@ function printed(locale: string, items: readonly PaymentReminderItem[] = payment
 
 /** Each page's lines, top to bottom. */
 const linesOn = (pdf: ReadPdf): string[][] => pdf.pages.map((page) => pageLines(page).map((line) => line.text))
-
-/**
- * The PDF with every run of the slip and of the instruction over it taken
- * off its last page, which the slip's foot is: the pages the corpus's
- * layout checks read, the slip being drawn across the paper, past the
- * margins (0022), 10.24 pt under the instruction.
- */
-const aboveSlip = (pdf: ReadPdf): ReadPdf => ({
-  ...pdf,
-  pages: pdf.pages.map((page, index) =>
-    index < pdf.pages.length - 1 ? page : { ...page, items: page.items.filter((item) => item.bottom < QR_BILL_TOP - 10.24) },
-  ),
-})
 
 /**
  * What the corpus's checks hold `document`'s `pages` pages to, derived

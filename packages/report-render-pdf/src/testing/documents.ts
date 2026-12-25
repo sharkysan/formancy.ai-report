@@ -10,7 +10,9 @@ import {
   type ExpectedCell,
   type ExpectedTable,
   type Fixture,
+  type ReadPdf,
 } from '@formancy/report-corpus'
+import { QR_BILL_TOP } from '@formancy/report-runtime'
 import type { Block, Inline, Paragraph, ResolvedDocument, Table, TableColumn, TableRow, TextStyle } from '@formancy/report-runtime'
 
 /**
@@ -253,3 +255,16 @@ function footerPattern(footer: readonly Block[]): RegExp | undefined {
     .join('')
   return new RegExp(`^${source.replace(/\s+/g, ' ').trim()}$`)
 }
+
+/**
+ * The PDF with every run of the slip and of the instruction over it taken
+ * off its last page, which the slip's foot is: the pages the corpus's
+ * layout checks read, the slip being drawn across the paper, past the
+ * margins (0022), 10.24 pt under the instruction.
+ */
+export const aboveSlip = (pdf: ReadPdf): ReadPdf => ({
+  ...pdf,
+  pages: pdf.pages.map((page, index) =>
+    index < pdf.pages.length - 1 ? page : { ...page, items: page.items.filter((item) => item.bottom < QR_BILL_TOP - 10.24) },
+  ),
+})

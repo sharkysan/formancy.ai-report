@@ -40,6 +40,7 @@ describe('codecov.yml', () => {
       'report-server-core',
       'report-signing',
       'report-spec',
+      'app-demo',
       'app-pages',
       'app-studio',
     ])

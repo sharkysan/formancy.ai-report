@@ -17,7 +17,6 @@
 import { GlobalWorkerOptions, getDocument, TextLayer } from 'pdfjs-dist'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { PX_PER_PT } from '@formancy/report-builder-core'
 
 /** What this file asks of Trusted Types, which TypeScript's DOM library does not declare. */
 interface TrustedTypes {
@@ -46,8 +45,8 @@ export interface LoadedPdf {
   readonly pageCount: number
   /** Each page's size in points, from 1. */
   pageSize(number: number): Promise<{ readonly width: number; readonly height: number }>
-  /** Draws page `number` at `zoom` -- 1 is the paper's size on screen -- into `canvas`, and its text into `text`. */
-  drawPage(number: number, zoom: number, canvas: HTMLCanvasElement, text: HTMLElement): { readonly done: Promise<void>; cancel(): void }
+  /** Draws page `number` at `scale` CSS pixels to a point into `canvas`, and its text into `text`. */
+  drawPage(number: number, scale: number, canvas: HTMLCanvasElement, text: HTMLElement): { readonly done: Promise<void>; cancel(): void }
 }
 
 export interface PdfLoading {
@@ -77,7 +76,7 @@ function loaded(document: PDFDocumentProxy): LoadedPdf {
       const [left = 0, bottom = 0, right = 0, top = 0] = (await document.getPage(number)).view
       return { width: right - left, height: top - bottom }
     },
-    drawPage(number, zoom, canvas, text) {
+    drawPage(number, scale, canvas, text) {
       let cancelled = false
       let task: RenderTask | undefined
       let layer: TextLayer | undefined
@@ -87,9 +86,9 @@ function loaded(document: PDFDocumentProxy): LoadedPdf {
       const done = (async () => {
         const page = await document.getPage(number)
         if (cancelled) return
-        task = paint(page, zoom, canvas)
+        task = paint(page, scale, canvas)
         text.replaceChildren()
-        layer = new TextLayer({ textContentSource: page.streamTextContent(), container: text, viewport: page.getViewport({ scale: zoom * PX_PER_PT }) })
+        layer = new TextLayer({ textContentSource: page.streamTextContent(), container: text, viewport: page.getViewport({ scale }) })
         await Promise.all([task.promise, layer.render()])
       })()
       return {
@@ -108,8 +107,8 @@ function loaded(document: PDFDocumentProxy): LoadedPdf {
  * The page drawn at the screen's resolution: the canvas has a pixel per
  * device pixel, and is laid out at the page's size in CSS pixels.
  */
-function paint(page: PDFPageProxy, zoom: number, canvas: HTMLCanvasElement): RenderTask {
-  const viewport = page.getViewport({ scale: zoom * PX_PER_PT })
+function paint(page: PDFPageProxy, scale: number, canvas: HTMLCanvasElement): RenderTask {
+  const viewport = page.getViewport({ scale })
   const ratio = window.devicePixelRatio || 1
   canvas.width = Math.floor(viewport.width * ratio)
   canvas.height = Math.floor(viewport.height * ratio)

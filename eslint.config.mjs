@@ -28,5 +28,5 @@ export default eslintConfig({
   // pictures, the pages' browser gate, the README pictures' shared steps, and
   // what the three ask of a page's faces.
   browser: ['apps/studio/scripts/**', 'apps/pages/scripts/browser-test.mjs', 'scripts/pictures/**', 'scripts/web-fonts.mjs'],
-  react: ['packages/report-builder-react/**/*.{ts,tsx}', 'apps/pages/**/*.{ts,tsx}', 'apps/studio/**/*.{ts,tsx}'],
+  react: ['packages/report-builder-react/**/*.{ts,tsx}', 'apps/demo/**/*.{ts,tsx}', 'apps/pages/**/*.{ts,tsx}', 'apps/studio/**/*.{ts,tsx}'],
 })

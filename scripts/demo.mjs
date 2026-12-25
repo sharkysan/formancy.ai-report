@@ -46,7 +46,7 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { headersFor } from './demo-headers.mjs'
+import { FIRM, firmHeadersFor, headersFor } from './demo-headers.mjs'
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..')
 const app = join(repo, 'apps', 'studio')
@@ -66,6 +66,8 @@ const STAGE = './.cloudflare'
 export const BUILDS = [
   { app: 'apps/studio', writes: 'index.html' },
   { app: 'apps/pages', writes: 'sitemap.xml' },
+  // In a directory of its own, whose files take headers of their own (0127).
+  { app: 'apps/demo', writes: 'index.html', at: FIRM },
 ]
 
 /**
@@ -174,23 +176,38 @@ function filesOf(directory) {
  * otherwise, a line break in a value, a line past Cloudflare's limit -- is
  * refused, rather than served otherwise than `vite preview` and the browser
  * gate serve it.
+ *
+ * `narrower` is a directory's own headers, `{ path, headers }`: a second rule
+ * for its files, which first takes off what `/*` gave them of a header that
+ * differs (`! Name`), so that no value is two joined. Cloudflare applies
+ * matching rules in the byte order of their patterns, not the file's, and
+ * takes a header off only from one that sorts earlier (its documentation of
+ * static assets' headers, read on 2026-12-25): `/*` sorts before every path
+ * that begins with a letter.
  */
-export function headersFile(headers) {
+export function headersFile(headers, narrower) {
   const problems = []
-  const lines = Object.entries(headers).map(([name, value]) => {
-    const line = `  ${name}: ${String(value)}`
-    if (!HEADER_NAME.test(name)) problems.push(`the header name ${JSON.stringify(name)} is not letters, digits and hyphens`)
-    if (/[\r\n]/.test(String(value))) problems.push(`${name}'s value breaks a line, which _headers reads as another line`)
-    if (line.length > HEADER_LINE_LIMIT)
-      problems.push(`${name}'s line is ${String(line.length)} characters, past the ${String(HEADER_LINE_LIMIT)} a line of _headers may hold`)
-    return line
-  })
+  const written = (entries) =>
+    entries.map(([name, value]) => {
+      const line = `  ${name}: ${String(value)}`
+      if (!HEADER_NAME.test(name)) problems.push(`the header name ${JSON.stringify(name)} is not letters, digits and hyphens`)
+      if (/[\r\n]/.test(String(value))) problems.push(`${name}'s value breaks a line, which _headers reads as another line`)
+      if (line.length > HEADER_LINE_LIMIT)
+        problems.push(`${name}'s line is ${String(line.length)} characters, past the ${String(HEADER_LINE_LIMIT)} a line of _headers may hold`)
+      return line
+    })
+  const every = written(Object.entries(headers))
+  const differ = Object.entries(narrower?.headers ?? {}).filter(([name, value]) => headers[name] !== value)
+  const own = written(differ)
   if (problems.length > 0) throw new Error(`the headers cannot be written as _headers:\n  ${problems.join('\n  ')}`)
-  return `/*\n${lines.join('\n')}\n`
+  const rules = [`/*\n${every.join('\n')}\n`]
+  if (narrower !== undefined) rules.push(`${narrower.path}*\n${differ.map(([name]) => `  ! ${name}`).join('\n')}\n${own.join('\n')}\n`)
+  return rules.join('\n')
 }
 
 /**
- * `builds`, directories, copied into `stage` under the path of `page`, the
+ * `builds`, directories, or `{ directory, at }` for one that stands in a
+ * directory of its own, copied into `stage` under the path of `page`, the
  * demo's address, and `_headers` for that address written at the stage's
  * root: after refusing, all at once and before anything is written, a path
  * two of them hold, a page of any of them that asks for a file by an
@@ -200,24 +217,30 @@ export function headersFile(headers) {
 export function stageDemo(builds, stage, page) {
   const problems = []
   const held = new Set()
-  for (const build of builds) {
-    for (const file of filesOf(build)) {
+  const placed = builds.map((build) => (typeof build === 'string' ? { directory: build, at: '' } : build))
+  for (const { directory, at } of placed) {
+    for (const own of filesOf(directory)) {
+      const file = `${at}${own}`
       if (held.has(file)) problems.push(`${file} is in both builds, and would be served from whichever was staged last`)
       held.add(file)
       if (CLOUDFLARE_FILES.has(basename(file)))
         problems.push(`${file} is a file Cloudflare reads as rules, and the demo's headers are scripts/demo-headers.mjs's alone`)
       if (!file.endsWith('.html')) continue
-      const absolute = indexProblems(readFileSync(join(build, file), 'utf8'))
+      const absolute = indexProblems(readFileSync(join(directory, own), 'utf8'))
       if (absolute.length > 0) problems.push(`${file} asks for a file by an absolute path: ${absolute.join(', ')}, which formancy.ai answers from its own site`)
     }
   }
   if (problems.length > 0) throw new Error(`the builds cannot be staged together:\n  ${problems.join('\n  ')}`)
-  const headers = headersFile(headersFor(page))
+  const firm = `${page}${FIRM}`
+  const headers = headersFile(
+    headersFor(page),
+    placed.some(({ at }) => at === FIRM) ? { path: new URL(firm).pathname, headers: firmHeadersFor(firm) } : undefined,
+  )
   const into = join(stage, new URL(page).pathname)
   // Two builds that hold one path were refused above. cpSync is not asked to
   // refuse one as well: since Node 26 errorOnExist refuses a directory that is
   // there too, and the second build goes into the first one's.
-  for (const build of builds) cpSync(build, into, { recursive: true })
+  for (const { directory, at } of placed) cpSync(directory, join(into, at), { recursive: true })
   writeFileSync(join(stage, '_headers'), headers)
 }
 
@@ -257,7 +280,7 @@ function main(args) {
   rmSync(stage, { recursive: true, force: true })
   try {
     stageDemo(
-      BUILDS.map(({ app: built }) => join(repo, built, 'dist')),
+      BUILDS.map(({ app: built, at = '' }) => ({ directory: join(repo, built, 'dist'), at })),
       stage,
       demoUrl(config),
     )

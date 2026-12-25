@@ -383,7 +383,7 @@
       ]
     },
     "0016": {
-      "reviewed": "sha256:121ba027dedbb4deb764f797ebfb495b13190e3326c7121c861072c9d4abb7ce",
+      "reviewed": "sha256:baa710fac542470b003fc35615046ebc398133ac554ec5ee211d84b4c635e0a1",
       "limitations": [
         {
           "area": "data",
@@ -2295,7 +2295,7 @@
       ]
     },
     "0051": {
-      "reviewed": "sha256:e6d41adec55697f20287ff0385e9bb004f94927caede05060d40464028cb8d25",
+      "reviewed": "sha256:454717f01981ddea495031f54d540f69e82edd6ea00a54122007c3bc68c950cf",
       "limitations": [
         {
           "area": "release",
@@ -5055,6 +5055,16 @@
           "area": "editing",
           "says": "A part's name is written in one language, whatever languages the report prints in, and nothing holds it to what the part says.",
           "heldBy": "packages/report-spec/src/validate-name.test.ts"
+        }
+      ]
+    },
+    "0127": {
+      "reviewed": "sha256:91fb0c33599c72f2a13e55d43a8b46a1a9cc042e68ea571811a1fe0de9407435",
+      "limitations": [
+        {
+          "area": "data",
+          "says": "A report's detail rows can be narrowed by a filter as Formancy Data reads them, and neither the data nor the render's manifest says that they were: a report of part of the records has to say so in its own words.",
+          "heldBy": "packages/report-data-provider/src/read.test.ts"
         }
       ]
     }

@@ -161,7 +161,7 @@ function Page({
   useEffect(() => {
     if (canvas.current === null || text.current === null) return undefined
     let live = true
-    const drawing = loaded.pdf.drawPage(number, zoom, canvas.current, text.current)
+    const drawing = loaded.pdf.drawPage(number, zoom * PX_PER_PT, canvas.current, text.current)
     // A draw that is cancelled rejects, or ends having drawn nothing; that is
     // the point of cancelling it, and it is not said to be drawn.
     drawing.done.then(

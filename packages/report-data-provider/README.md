@@ -73,7 +73,11 @@ quotation's mark, which the template names and no record holds.
 **The binding** says which published form each dataset reads:
 
 - `header` is one record, by the token Data gave for it.
-- `detail` is a form's records in Data's order, or in `sort`'s.
+- `detail` is a form's records in Data's order, or in `sort`'s. `filter`
+  narrows them by the form's own fields, as Data's list takes it, every
+  condition holding on every page; one the person may not ask is Data's to
+  refuse. Nothing in the data says that it was narrowed, so a report of part
+  of the records says so in its own words.
 - `parent: 'header'` narrows the detail rows to the header record's
   children, by the lookup field the person's menu names between the two
   forms. A field and a token can also be given outright.

@@ -1,3 +1,4 @@
+import { PX_PER_PT } from '@formancy/report-builder-core'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { BoxSubject, DrawnBox } from '@formancy/report-render-pdf/browser'
@@ -39,7 +40,9 @@ vi.mock('./pdf-document.js', () => ({
       promise: (pdfjs.held ?? Promise.resolve()).then(() => ({
         pageCount: 3,
         pageSize: () => Promise.resolve({ width: 595.28, height: 841.89 }),
-        drawPage: (page: number, zoom: number) => {
+        drawPage: (page: number, scale: number) => {
+          // A page is drawn at so many CSS pixels a point; the cases below speak of the zoom that is, to a hundredth.
+          const zoom = Math.round((scale / PX_PER_PT) * 100) / 100
           // As PDF.js's own getPage does, asked of a document let go of: at once, not by rejecting.
           if (pdfjs.destroyed.includes(document)) throw new TypeError("Cannot read properties of null (reading 'sendWithPromise')")
           pdfjs.drawn.push({ page, zoom, document })

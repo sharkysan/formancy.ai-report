@@ -110,7 +110,13 @@ async function readRows(
     const limit = Math.min(LIST_PAGE_SIZE, cap - asked)
     const page = await client.list(
       detail.form,
-      { ...(detail.sort === undefined ? {} : { sort: [...detail.sort] }), ...(parent === undefined ? {} : { parent }), after, limit },
+      {
+        ...(detail.filter === undefined ? {} : { filter: [...detail.filter] }),
+        ...(detail.sort === undefined ? {} : { sort: [...detail.sort] }),
+        ...(parent === undefined ? {} : { parent }),
+        after,
+        limit,
+      },
       signal,
     )
     if (!page.ok) return fromRefusal('/detail', page)

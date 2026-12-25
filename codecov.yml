@@ -118,6 +118,10 @@ component_management:
       name: packages/report-spec
       paths:
         - packages/report-spec/**
+    - component_id: app-demo
+      name: apps/demo
+      paths:
+        - apps/demo/**
     - component_id: app-pages
       name: apps/pages
       paths:

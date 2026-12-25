@@ -327,7 +327,8 @@ Formancy Report.
 | [`@formancy/report-builder-angular`](./packages/report-builder-angular/README.md) | The builder for Angular 22: standalone components, signals and `OnPush`, no zone.js |
 
 Beside them, `apps/studio` is [the Studio](#the-studio), `apps/pages` the
-product's pages, and `@formancy/report-corpus` the private test support
+product's pages, `apps/demo` the page that prints from Formancy Data's live
+demo, and `@formancy/report-corpus` the private test support
 that proves each PDF and Word file
 ([0003](./docs/decisions/0003-a-rendered-report-is-proved-on-the-pdf-it-produced.md));
 none is published.

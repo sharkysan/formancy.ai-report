@@ -10,6 +10,16 @@ later.
 
 ## Unreleased
 
+- **Formancy Data and Formancy Report on one page.** At formancy.ai/report/demo/
+  a visitor rights the hours of an invented firm's order in a database of their
+  own, makes the invoice, and finds it among the open ones and in the year's
+  turnover, each sheet printed in the page
+  ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+- **`readReportData` takes a filter.** `detail.filter` narrows a list to the rows a
+  report is of, in Data's own terms and on every page: a year of five, or the
+  invoices still open. Nothing in the data says that it was narrowed, so the report
+  says so (0127).
+
 - **A report's data is read from a Formancy Data 0.8.0 server.** Data's client
   and server are one release, so upgrade the Data server to 0.8.0, walking every
   *Upgrade from* section of
