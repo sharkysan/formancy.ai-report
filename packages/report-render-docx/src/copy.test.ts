@@ -59,6 +59,8 @@ test('every e-invoice sample of the corpus is written as a copy here, in each la
     'e-invoice-reverse-charge de-DE',
     'e-invoice-exempt-paid de-DE',
     'e-invoice-addressed de-DE',
+    'e-invoice-correction de-DE',
+    'e-invoice-final de-DE',
     'e-invoice-xrechnung de-DE',
   ])
 })

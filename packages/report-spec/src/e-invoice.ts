@@ -63,8 +63,13 @@ export const XRECHNUNG: { readonly [V in XRechnungVersion]: XRechnungTerms } = {
 export const E_INVOICE_PROFILES = ['en16931'] as const
 export type EInvoiceProfile = (typeof E_INVOICE_PROFILES)[number]
 
-/** The invoice type codes (BT-3, UNTDID 1001) this version writes: 380, a commercial invoice. No credit note yet. */
-export const INVOICE_TYPE_CODES = ['380'] as const
+/**
+ * The invoice type codes (BT-3, UNTDID 1001) this version writes: 380, a
+ * commercial invoice, and 384, a corrected invoice, which names the one it
+ * corrects (0130). Not 381, a credit note: its amounts are what the seller
+ * owes, so a payment code printed with it would ask the wrong party to pay.
+ */
+export const INVOICE_TYPE_CODES = ['380', '384'] as const
 export type InvoiceTypeCode = (typeof INVOICE_TYPE_CODES)[number]
 
 /** The currencies (BT-5, ISO 4217) this version writes: EUR. A second would bring BT-6 and BT-111 with it. */
@@ -413,6 +418,17 @@ export interface EInvoiceLines {
   readonly vat: RowValue
 }
 
+/**
+ * The invoice a corrected one corrects (BG-3): its number (BT-25), and its
+ * issue date (BT-26), which EN 16931 asks for where the number alone does
+ * not name one invoice. One, and no list: the D16B schema XRechnung is held
+ * to takes one reference (0130).
+ */
+export interface CorrectedInvoice {
+  readonly number: readonly Inline[]
+  readonly issued?: Expression
+}
+
 /** The payment instructions (BG-16): how the invoice is paid, and to which account. */
 export interface PaymentInstructions {
   /** BT-81. */
@@ -444,6 +460,10 @@ export interface EInvoiceTerms {
   readonly number: readonly Inline[]
   /** The issue date (BT-2). */
   readonly issued: Expression
+  /** The invoice it corrects (BG-3): there exactly where `type` is 384, a corrected invoice. */
+  readonly corrects?: CorrectedInvoice
+  /** A note (BT-22), of as many lines as it needs: a final invoice's details of its payments on account, whose sum `paid` is. One, where EN 16931 allows several: a line break parts what two would say (0130). */
+  readonly note?: readonly Inline[]
   /** The business process (BT-23): the context the buyer's system routes the invoice in, an identifier such as Peppol's `urn:fdc:peppol.eu:2017:poacc:billing:01:1.0`. */
   readonly businessProcess?: readonly Inline[]
   readonly seller: EInvoiceSeller

@@ -35,7 +35,7 @@ import { columnFields, componentFields } from './component-fields.js'
 import { fieldWords } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
 import type { Step } from './history.js'
-import { invoiceFields } from './invoice-fields.js'
+import { invoiceFields, pairedCorrection } from './invoice-fields.js'
 import type { Edited } from './languages.js'
 import { columnKey, kindLabel, partLabel } from './labels.js'
 import type { Selection } from './model.js'
@@ -274,11 +274,10 @@ export function propertyChange(report: ReportDefinition, target: PropertyTarget,
     case 'part': {
       if (target.part === 'eInvoice') {
         const { invoice } = target
-        return (
-          sharedAccount(report, invoice.payment?.iban, '/payment/iban', at, next) ?? {
-            command: (r) => updateEInvoice(r, patchAt(invoice, at, next)),
-          }
-        )
+        const account = sharedAccount(report, invoice.payment?.iban, '/payment/iban', at, next)
+        if (account !== undefined) return account
+        const { patch, said } = pairedCorrection(invoice, patchAt(invoice, at, next), report.locale)
+        return { command: (r) => updateEInvoice(r, patch), ...(said === undefined ? {} : { said }) }
       }
       const shared = sharedAccount(report, target.bill.account, '/account', at, next)
       if (shared !== undefined) return shared

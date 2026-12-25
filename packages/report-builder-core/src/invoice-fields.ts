@@ -21,7 +21,8 @@
  * away by emptying it; the seller's contact and the payment instructions,
  * of several terms, are optional groups with Add and Remove in a Factur-X
  * invoice, which may leave them out, and part of every XRechnung, which
- * needs them (0038). The VAT categories are a list, added to, moved and
+ * needs them (0038). The invoice a correction corrects is a group that
+ * comes and goes with the type (`pairedCorrection`, 0130). The VAT categories are a list, added to, moved and
  * removed one step each. A line's identifier, unit and category are read
  * from a detail field or an expression: a choice of the two, and the
  * expression's own field where it is one.
@@ -34,6 +35,7 @@
  */
 import {
   ADDRESS_SCHEMES,
+  CORRECTS_ANOTHER,
   E_INVOICE_CURRENCIES,
   E_INVOICE_PROFILES,
   FACTUR_X_PROFILES,
@@ -46,6 +48,7 @@ import {
   XRECHNUNG_VERSIONS,
 } from '@formancy/report-spec'
 import type {
+  CorrectedInvoice,
   EInvoice,
   EInvoiceAddress,
   EInvoiceBuyer,
@@ -60,6 +63,7 @@ import type {
   VatCategory,
   XRechnungInvoice,
 } from '@formancy/report-spec'
+import type { EInvoicePatch } from '@formancy/report-core'
 import { choiceField, expressionField, textField } from './field-specs.js'
 import type { FieldSpec, Written } from './field-specs.js'
 import type { PropertyOption } from './model-properties.js'
@@ -426,6 +430,35 @@ function periodField(term: keyof InvoicingPeriod, period: InvoicingPeriod | unde
   }
 }
 
+/** The terms of the invoice a corrected one corrects (BG-3): its number, and its issue date, which it may leave out. */
+const CORRECTED: { readonly [K in keyof CorrectedInvoice]-?: (corrected: CorrectedInvoice, context: FieldContext) => FieldSpec[] } = {
+  number: (corrected, context) => codeTextFields(corrected.number, '/corrects/number', 'field.correctedNumber', context),
+  issued: (corrected) => [expressionField('/corrects/issued', { id: 'field.correctedIssued' }, corrected.issued?.cel, false)],
+}
+
+/** A patch of an e-invoice, and the words an edit made of it is announced in where it changes more than its field. */
+export interface PairedInvoicePatch {
+  readonly patch: EInvoicePatch
+  readonly said?: MessageId
+}
+
+/**
+ * `patch` of `invoice`, with the invoice it corrects put in or taken away
+ * where the type it writes is, or is no longer, a correction's: report-spec
+ * refuses either without the other (`correctionBreak`), so the choice of a
+ * type alone would be refused for good. What is put in says, in the
+ * report's language, that the number stands there: it is no invoice's.
+ */
+export function pairedCorrection(invoice: EInvoice, patch: EInvoicePatch, locale: string): PairedInvoicePatch {
+  const { type } = patch
+  if (type === undefined || type === null || Object.hasOwn(patch, 'corrects')) return { patch }
+  const names = CORRECTS_ANOTHER[type]
+  if (names === (invoice.corrects !== undefined)) return { patch }
+  return names
+    ? { patch: { ...patch, corrects: { number: said(editorText(contentLocale(locale))('default.correctedNumber')) } }, said: 'status.changedToCorrection' }
+    : { patch: { ...patch, corrects: null }, said: 'status.changedToInvoice' }
+}
+
 /** Every term of either kind but the kind itself, which never changes in place. */
 type Term = Exclude<keyof FacturXInvoice | keyof XRechnungInvoice, 'kind'>
 
@@ -477,6 +510,12 @@ const TERMS: { readonly [K in Term]-?: TermFields } = {
   ],
   number: (invoice, context) => codeTextFields(invoice.number, '/number', 'field.invoiceNumber', context),
   issued: (invoice) => [expressionField('/issued', { id: 'field.issued' }, invoice.issued.cel, true)],
+  corrects: (invoice, context) => {
+    const { corrects } = invoice
+    if (corrects === undefined) return []
+    const fields = (Object.keys(CORRECTED) as (keyof CorrectedInvoice)[]).flatMap((term) => CORRECTED[term](corrects, context))
+    return [{ key: '/corrects', words: 'group.corrects', fields, buttons: [] }]
+  },
   buyerReference: (invoice, context) => optionalCodeTextFields(invoice.buyerReference, '/buyerReference', 'field.buyerReference', context),
   businessProcess: (invoice, context) => optionalCodeTextFields(invoice.businessProcess, '/businessProcess', 'field.businessProcess', context),
   seller: (invoice, context) => partyGroups('/seller', 'group.seller', invoice.seller, SELLER, invoice.kind, context),
@@ -496,6 +535,7 @@ const TERMS: { readonly [K in Term]-?: TermFields } = {
   due: (invoice) => [expressionField('/due', { id: 'field.due' }, invoice.due?.cel, false)],
   terms: (invoice, context) => optionalCodeTextFields(invoice.terms, '/terms', 'field.paymentTerms', context, undefined, 'multiline'),
   paid: (invoice) => [expressionField('/paid', { id: 'field.paid' }, invoice.paid?.cel, false)],
+  note: (invoice, context) => optionalCodeTextFields(invoice.note, '/note', 'field.note', context, undefined, 'multiline'),
 }
 
 /** An XRechnung's own terms, its group first in the panel: its version, the buyer's reference that carries a public buyer's Leitweg-ID, and the business process (0038). */

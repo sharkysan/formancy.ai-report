@@ -46,6 +46,8 @@ const MARKED = [
   'e-invoice-reverse-charge',
   'e-invoice-exempt-paid',
   'e-invoice-addressed',
+  'e-invoice-correction',
+  'e-invoice-final',
   'e-invoice-xrechnung',
 ]
 

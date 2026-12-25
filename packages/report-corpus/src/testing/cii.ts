@@ -16,6 +16,7 @@ export const CII_NAMESPACES = {
   rsm: 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100',
   ram: 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100',
   udt: 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100',
+  qdt: 'urn:un:unece:uncefact:data:standard:QualifiedDataType:100',
 } as const
 
 const PREFIXES: { readonly [uri: string]: string } = Object.fromEntries(Object.entries(CII_NAMESPACES).map(([prefix, uri]) => [uri, prefix]))

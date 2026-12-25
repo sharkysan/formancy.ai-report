@@ -213,6 +213,7 @@ describe("XRechnung's rules, as report-spec names them", () => {
       'BR-DE-21',
       'BR-DE-23-a',
       'BR-DE-23-b',
+      'BR-DE-26',
     ])
     for (const [id, held] of Object.entries(XRECHNUNG_HELD)) {
       expect(XRECHNUNG_RULES as readonly string[], id).not.toContain(id)

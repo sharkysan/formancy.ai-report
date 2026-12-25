@@ -176,6 +176,7 @@ export {
 } from './e-invoice.js'
 export type {
   AddressScheme,
+  CorrectedInvoice,
   CountryCode,
   EInvoice,
   EInvoiceAddress,
@@ -224,6 +225,7 @@ export {
 export type { EInvoiceTextRule, EInvoiceTextRules, EInvoiceTextTerm, EInvoiceTextTerms } from './en16931-texts.js'
 export { checkEInvoiceDecimal, E_INVOICE_DECIMALS } from './en16931-decimals.js'
 export type { EInvoiceDecimalRule, EInvoiceDecimalTerm } from './en16931-decimals.js'
+export { correctionBreak, CORRECTS_ANOTHER } from './en16931-correction.js'
 export { checkEInvoiceDate, checkInvoicingPeriod, E_INVOICE_DATES, periodBreak, supplyBreak } from './en16931-dates.js'
 export type { EInvoiceDateRule, EInvoiceDateTerm } from './en16931-dates.js'
 export { E_INVOICE_LINE_CODES, E_INVOICE_LINE_COLUMNS } from './en16931-lines.js'

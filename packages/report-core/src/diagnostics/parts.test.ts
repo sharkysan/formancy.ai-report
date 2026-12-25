@@ -511,6 +511,9 @@ describe('an e-invoice', () => {
         ...invoice,
         number: run('number'),
         issued: value('issued'),
+        type: '384',
+        corrects: { number: run('corrected'), issued: value('corrected on') },
+        note: run('note'),
         businessProcess: run('process'),
         seller: {
           name: run('seller'),
@@ -557,6 +560,9 @@ describe('an e-invoice', () => {
     expect(found.map(({ path }) => path)).toEqual([
       text('number'),
       '/eInvoice/issued/cel',
+      text('corrects/number'),
+      '/eInvoice/corrects/issued/cel',
+      text('note'),
       text('businessProcess'),
       ...[
         'name',

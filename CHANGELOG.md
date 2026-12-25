@@ -31,11 +31,17 @@ later.
   says so (0127).
 - **What the BMF's letter of 15 October 2026 means for an e-invoice is written
   down.** An ordinary invoice holds every detail the letter and the table it
-  recommends ask for, each in the term they name. A correction, which a German
-  seller that must issue e-invoices issues as one too, and the note a final
-  invoice needs after payments on account cannot be written yet, and the
-  limitations say so
+  recommends ask for, each in the term they name
   ([0027](docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)).
+- **An e-invoice can correct another, and close payments on account.** A German
+  seller that must issue e-invoices, from 2027 or 2028, corrects one by an
+  e-invoice too. An e-invoice of type 384 names the invoice it corrects
+  (`corrects`), and states it anew or bills the difference in lines of negative
+  quantities. A `note` of several lines says what each payment on account was,
+  beside their sum. Both are for ZUGFeRD and XRechnung, edited in both builders,
+  and taken by Mustang, KoSIT's validator and veraPDF. A credit note (381) is
+  still refused, and nothing holds a correction to the invoice it names
+  ([0130](docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
 
 - **A report's data is read from a Formancy Data 0.8.0 server.** Data's client
   and server are one release, so upgrade the Data server to 0.8.0, walking every

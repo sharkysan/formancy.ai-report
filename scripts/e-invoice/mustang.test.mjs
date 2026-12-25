@@ -276,6 +276,8 @@ describe('Mustang’s verdict on a PDF', () => {
       ['e-invoice-reverse-charge.pdf', 'as expected', 0],
       ['e-invoice-exempt-paid.pdf', 'as expected', 0],
       ['e-invoice-addressed.pdf', 'as expected', 0],
+      ['e-invoice-correction.pdf', 'as expected', 0],
+      ['e-invoice-final.pdf', 'as expected', 0],
       ['e-invoice-order.pdf', 'as expected', 0],
       ['variant-blocks.pdf', 'as expected', 0],
       ['variant-svg.pdf', 'as expected', 0],

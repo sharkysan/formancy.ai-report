@@ -465,6 +465,48 @@ describe("an e-invoice's electronic addresses, its seller's contact and its busi
   })
 })
 
+describe('an e-invoice that corrects another, or closes payments on account', () => {
+  /** The invoice report as a correction, the invoice it corrects and a note read from header fields of their own (0130). */
+  const correcting = withInvoice(
+    (invoice) => ({ ...invoice, type: '384', corrects: { number: read('corrected'), issued: { cel: 'header.correctedOn' } }, note: read('details') }),
+    ['corrected', 'correctedOn', 'details'],
+  )
+  const given = { corrected: 'RE-2026-0040', correctedOn: '2026-10-05', details: 'Abschlag 1: 1.000,00 €\nAbschlag 2: 500,00 €' }
+
+  // The receiver books a correction against the invoice it names: the XML
+  // says which, and says what the note says, line by line.
+  test('writes what the data gives, the lines of the note kept', () => {
+    const xml = xmlOf(correcting, invoiceData(undefined, given))
+    expect(xml).toContain('<ram:TypeCode>384</ram:TypeCode>')
+    expect(xml).toContain('<ram:IssuerAssignedID>RE-2026-0040</ram:IssuerAssignedID>')
+    expect(xml).toContain('<qdt:DateTimeString format="102">20261005</qdt:DateTimeString>')
+    expect(xml).toContain('<ram:Content>Abschlag 1: 1.000,00 €\nAbschlag 2: 500,00 €</ram:Content>')
+  })
+
+  // One template serves the invoice with payments on account and the one
+  // without, and the data may not know the day the corrected one was
+  // issued: what it gives as nothing is left out.
+  test('leaves out the note and the date the data gives as nothing', () => {
+    const xml = xmlOf(correcting, invoiceData(undefined, { ...given, correctedOn: null, details: null }))
+    expect(xml).toContain('<ram:IssuerAssignedID>RE-2026-0040</ram:IssuerAssignedID>')
+    expect(xml).not.toContain('FormattedIssueDateTime')
+    expect(xml).not.toContain('IncludedNote')
+  })
+
+  // A correction whose data does not say of what is one of nothing: no
+  // file, in a final render, and no complaint in a preview, which has no
+  // data yet.
+  test('refuses a correction whose data names no invoice, and one dated by no day', () => {
+    expect(refused(correcting, invoiceData(undefined, { ...given, corrected: null }))).toEqual([
+      refusal('/eInvoice/corrects/number', 'the number of the invoice it corrects (BT-25) is empty, and an e-invoice needs it (BR-55)'),
+    ])
+    expect(refused(correcting, invoiceData(undefined, { ...given, correctedOn: '05.10.2026' }))).toEqual([
+      refusal('/eInvoice/corrects/issued', 'the issue date of the invoice it corrects (BT-26) is not a day on the calendar written YYYY-MM-DD'),
+    ])
+    expect(resolved(correcting, invoiceData(undefined, { ...given, corrected: null }), PREVIEW).ok).toBe(true)
+  })
+})
+
 describe('a preview of an e-invoice', () => {
   // A preview prints what it has: a needed text, a date or an account it
   // has no value for is one it lacks, and the time of supply and the

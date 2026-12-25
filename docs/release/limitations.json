@@ -758,7 +758,7 @@
       "none": "It decides how the repository documents its architecture and what holds those documents in pnpm test:repo; its costs fall on a contributor's pull request, and nothing in a published package, a release or the Studio changes with it."
     },
     "0027": {
-      "reviewed": "sha256:94f533a9759f255b6c75bb8924fc6fdd28a4636069f104a7fea964bed44dd5ad",
+      "reviewed": "sha256:b29d26906ae66d6b9e8bc01d7bd5dc2db5f825e6196da0dcfd8f9f9cbf3bd51e",
       "limitations": [
         {
           "area": "format",
@@ -766,12 +766,7 @@
         },
         {
           "area": "format",
-          "says": "An e-invoice is EN 16931's profile of Factur-X 1.09.2 / ZUGFeRD 2.5.2 or, since 0038, an XRechnung 3.0, a commercial invoice (380) in euro with the VAT categories S, E and AE and no allowances or charges, so a credit note, another currency, a 0 % supply EN 16931 codes Z, an intra-EU supply and a structured Skonto cannot be invoiced, and a discount is written as a line of negative quantity at a positive price.",
-          "heldBy": "packages/report-spec/src/validate-e-invoice.test.ts"
-        },
-        {
-          "area": "format",
-          "says": "An e-invoice cannot be corrected by another, since no type for a correction and no reference to the invoice before is written, and it holds no note (BT-22), so a final invoice after payments on account gives their sum alone: a German seller that must issue e-invoices needs another tool for both, as the BMF's letter of 15 October 2026 reads the law.",
+          "says": "An e-invoice is EN 16931's profile of Factur-X 1.09.2 / ZUGFeRD 2.5.2 or, since 0038, an XRechnung 3.0, a commercial invoice (380) or, since 0130, a corrected one (384) in euro with the VAT categories S, E and AE and no allowances or charges, so a credit note, another currency, a 0 % supply EN 16931 codes Z, an intra-EU supply and a structured Skonto cannot be invoiced, and a discount is written as a line of negative quantity at a positive price.",
           "heldBy": "packages/report-spec/src/validate-e-invoice.test.ts"
         },
         {
@@ -5078,8 +5073,23 @@
       "none": "The demo's languages are the site's; no package a user installs changes with them."
     },
     "0129": {
-      "reviewed": "sha256:c1c492591a9bc0af4f56bb99cff4f097a74d244efcf21bfa3c1e0ffe33c15823",
+      "reviewed": "sha256:66e02d51e57245b8819878389643b0552e2c57331f8362ac6fcb9fd6fb319aa6",
       "none": "What the site's demo shows of an e-invoice; no package a user installs changes with it, and what an e-invoice cannot be is 0027's."
+    },
+    "0130": {
+      "reviewed": "sha256:653040c34e216b0afe1e418f878fe50cb29cb6313d600d46b7492b84f655fa78",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "Nothing holds a corrected invoice (384) to the invoice it names: a number nobody issued, or lines that are not the difference, are written as given, and a correction made in a builder says \"Number of the corrected invoice\" until somebody gives it, with no warning.",
+          "heldBy": "packages/report-builder-core/src/invoice-fields.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A final invoice gives its payments on account as one sum and their details as one text the host writes, which nothing adds up; the BMF's letter of 15 October 2026 takes that until 30 June 2030.",
+          "heldBy": "packages/report-corpus/src/starters/e-invoice.test.ts"
+        }
+      ]
     }
   }
 }

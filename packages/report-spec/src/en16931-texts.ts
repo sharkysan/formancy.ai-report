@@ -156,7 +156,9 @@ export type EInvoiceTextTerm =
   | 'BT-1'
   | 'BT-10'
   | 'BT-20'
+  | 'BT-22'
   | 'BT-23'
+  | 'BT-25'
   | 'BT-27'
   | 'BT-30'
   | 'BT-31'
@@ -193,7 +195,9 @@ export const E_INVOICE_TEXTS: { readonly [T in EInvoiceTextTerm]: EInvoiceTextRu
   'BT-1': { what: 'the invoice number (BT-1)', required: 'BR-02', token: true },
   'BT-10': { what: "the buyer's reference (BT-10)" },
   'BT-20': { what: 'the payment terms (BT-20)' },
+  'BT-22': { what: 'the note (BT-22)' },
   'BT-23': { what: 'the business process (BT-23)', token: true },
+  'BT-25': { what: 'the number of the invoice it corrects (BT-25)', required: 'BR-55', token: true },
   'BT-27': { what: "the seller's name (BT-27)", required: 'BR-06' },
   'BT-30': { what: "the seller's legal registration identifier (BT-30)", token: true },
   'BT-31': { what: "the seller's VAT identifier (BT-31)", check: checkVatIdentifier },
@@ -263,6 +267,9 @@ type ContactTerms = { readonly [C in keyof SellerContact]-?: EInvoiceTextTerm }
  */
 export interface EInvoiceTextTerms {
   readonly number: EInvoiceTextTerm
+  /** The invoice a corrected one corrects: its number; its date is no text. */
+  readonly corrects: { readonly number: EInvoiceTextTerm }
+  readonly note: EInvoiceTextTerm
   readonly businessProcess: EInvoiceTextTerm
   readonly buyerReference: EInvoiceTextTerm
   readonly terms: EInvoiceTextTerm
@@ -285,6 +292,8 @@ export interface EInvoiceTextTerms {
  */
 export const E_INVOICE_TEXT_TERMS: EInvoiceTextTerms = {
   number: 'BT-1',
+  corrects: { number: 'BT-25' },
+  note: 'BT-22',
   businessProcess: 'BT-23',
   buyerReference: 'BT-10',
   terms: 'BT-20',

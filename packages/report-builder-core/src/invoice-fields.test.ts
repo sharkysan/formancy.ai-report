@@ -58,8 +58,19 @@ function fullFacturX(): ReportDefinition {
     due: { cel: '"2026-11-05"' },
     terms: said('Zahlbar binnen 14 Tagen'),
     paid: { cel: 'dec("0.00")' },
+    note: said('Abschlag 1: 100,00 €\nAbschlag 2: 50,00 €'),
   }
   return withInvoice(report, full)
+}
+
+/** The whole Factur-X invoice as a correction, which names the invoice it corrects (0130). */
+function correcting(): ReportDefinition {
+  const report = fullFacturX()
+  return withInvoice(report, {
+    ...(report.eInvoice as FacturXInvoice),
+    type: '384',
+    corrects: { number: said('RE-2026-0900'), issued: { cel: '"2026-10-05"' } },
+  })
 }
 
 /** The scenario's XRechnung with every optional term given too. */
@@ -145,6 +156,7 @@ describe('an e-invoice’s fields', () => {
   // a field at it or below it, a text run by run.
   test.each([
     ['a Factur-X invoice', fullFacturX],
+    ['a correction', correcting],
     ['an XRechnung', fullXRechnung],
   ])('reach every term %s holds', (_kind, report) => {
     const invoice = report().eInvoice
@@ -175,7 +187,7 @@ describe('an e-invoice’s fields', () => {
   // buyer's, two categories' rates -- could not be told apart, in any of
   // the editor's languages.
   test.each(EDITOR_LOCALES)('name every field, group and button once, in %s', (locale) => {
-    for (const report of [fullFacturX(), fullXRechnung(), bareFacturX(), invoicedScenarioReport()]) {
+    for (const report of [fullFacturX(), correcting(), fullXRechnung(), bareFacturX(), invoicedScenarioReport()]) {
       const state = selected(report, locale)
       const names = [
         ...state.properties.fields.map((field) => field.label),
@@ -219,6 +231,30 @@ describe('an e-invoice’s fields', () => {
     expect(selected(xrechnungScenarioReport()).properties.rows[0]).toMatchObject({
       group: { fields: [{ label: 'Version' }, { label: 'Buyer’s reference' }, { label: 'Business process' }] },
     })
+  })
+
+  // The type and the invoice it corrects stand together or the validator
+  // refuses both (0130), so a choice of the type alone would be refused for
+  // good: it brings the invoice it corrects, its number in the report's
+  // words until a person gives it, and takes it away again, each one step.
+  test.each([
+    ['a Factur-X invoice', invoicedScenarioReport],
+    ['an XRechnung', xrechnungScenarioReport],
+  ])('make a correction of %s and an invoice of it again, by its type alone', (_kind, report) => {
+    const { editor, session } = editorOver(report(), { locale: 'en' })
+    ok(editor.dispatch({ type: 'select', part: 'eInvoice' }))
+    const choose = (type: string) => ok(editor.dispatch({ type: 'setProperty', key: '/type', value: type }))
+    const corrected = () => editor.state().properties.rows.flatMap((row) => ('group' in row && row.group.key === '/corrects' ? [row.group] : []))
+    expect(corrected()).toEqual([])
+    choose('384')
+    expect(corrected()[0]?.fields.map((field) => field.label)).toEqual(['Number of the corrected invoice', 'Date of the corrected invoice'])
+    const words = report().locale.startsWith('de') ? 'Nummer der berichtigten Rechnung' : 'Number of the corrected invoice'
+    expect(session.document().eInvoice).toMatchObject({ type: '384', corrects: { number: said(words) } })
+    choose('380')
+    expect(corrected()).toEqual([])
+    expect(session.document().eInvoice).toEqual(report().eInvoice)
+    ok(editor.dispatch({ type: 'undo' }))
+    expect(session.document().eInvoice).toMatchObject({ type: '384', corrects: { number: said(words) } })
   })
 
   // A move with nowhere to go is drawn unavailable and still sent, as a

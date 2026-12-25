@@ -57,6 +57,7 @@ import {
 } from '@formancy/report-spec'
 import type {
   AddressScheme,
+  CorrectedInvoice,
   EInvoice,
   EInvoiceAddress,
   EInvoiceBuyer,
@@ -121,6 +122,9 @@ export interface PaymentTerms {
 export interface InvoiceTerms {
   readonly number: string
   readonly issued: string
+  /** The invoice it corrects (BG-3), a corrected invoice's alone. */
+  readonly corrects?: { readonly number: string; readonly issued?: string }
+  readonly note?: string
   readonly businessProcess?: string
   readonly seller: PartyTerms
   readonly buyer: PartyTerms
@@ -300,6 +304,15 @@ function payment(reader: Reader, invoice: EInvoice): { readonly payment: Read<Pa
   }
 }
 
+/** The invoice a corrected one corrects (BG-3): its number, which it needs, and its date where the data gives one. */
+function corrected(reader: Reader, held: CorrectedInvoice | undefined): Read<{ readonly number: string; readonly issued?: string }> {
+  if (held === undefined) return null
+  const number = text(reader, E_INVOICE_TEXT_TERMS.corrects.number, held.number, '/eInvoice/corrects/number')
+  const issued = date(reader, 'BT-26', held.issued, '/eInvoice/corrects/issued')
+  if (number === null || number === undefined || issued === undefined) return number === null ? null : undefined
+  return { number, ...term('issued', issued) }
+}
+
 /** The paid amount (BT-113), read in the report's scope: a whole number of cents, at two places, or null where none is paid. */
 export function paidAmount(render: Omit<Render, 'invoice'>, invoice: EInvoice): Read<Decimal> {
   if (invoice.paid === undefined) return null
@@ -328,6 +341,8 @@ export function readTerms(render: Omit<Render, 'invoice'>, invoice: EInvoice, us
   const reader: Reader = { render, scope: reportScope(render, render.totals.report), kind: invoice.kind }
   const number = text(reader, E_INVOICE_TEXT_TERMS.number, invoice.number, '/eInvoice/number')
   const issued = date(reader, 'BT-2', invoice.issued, '/eInvoice/issued')
+  const corrects = corrected(reader, invoice.corrects)
+  const note = text(reader, E_INVOICE_TEXT_TERMS.note, invoice.note, '/eInvoice/note')
   const businessProcess = text(reader, E_INVOICE_TEXT_TERMS.businessProcess, invoice.businessProcess, '/eInvoice/businessProcess')
   const seller = party(reader, invoice.seller, '/eInvoice/seller', 'seller')
   const buyer = party(reader, invoice.buyer, '/eInvoice/buyer', 'buyer')
@@ -359,6 +374,8 @@ export function readTerms(render: Omit<Render, 'invoice'>, invoice: EInvoice, us
   const read = [
     number,
     issued,
+    corrects,
+    note,
     businessProcess,
     seller.party,
     buyer.party,
@@ -377,6 +394,8 @@ export function readTerms(render: Omit<Render, 'invoice'>, invoice: EInvoice, us
     terms: {
       number: number as string,
       issued: issued as string,
+      ...term('corrects', corrects),
+      ...term('note', note),
       ...term('businessProcess', businessProcess),
       seller: seller.party as PartyTerms,
       buyer: buyer.party as PartyTerms,

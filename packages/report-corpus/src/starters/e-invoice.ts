@@ -551,6 +551,3 @@ export const E_INVOICE_ADDRESSED: Starter = {
   data: addressedData(),
   parameters: {},
 }
-
-/** The e-invoice and its three variants: samples, of which the Studio's picker offers the e-invoice alone, a starter (0044). */
-export const E_INVOICE_SAMPLES: readonly Starter[] = [E_INVOICE, E_INVOICE_REVERSE_CHARGE, E_INVOICE_EXEMPT_PAID, E_INVOICE_ADDRESSED]

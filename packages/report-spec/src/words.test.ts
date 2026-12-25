@@ -127,9 +127,19 @@ function wholeReport(): ReportDefinition {
   return report as unknown as ReportDefinition
 }
 
+/** `report`, an e-invoice, as a correction with a note: the terms an invoice that corrects nothing cannot hold (0130). */
+function correcting(report: ReportDefinition): ReportDefinition {
+  const document = editable(report)
+  const run = (text: string): unknown[] => [{ kind: 'text', text }]
+  setAt(document, '/eInvoice/type', '384')
+  setAt(document, '/eInvoice/corrects', { number: run('RE-1'), issued: { cel: '"2026-10-05"' } })
+  setAt(document, '/eInvoice/note', run('Two hours, not three.'))
+  return document as unknown as ReportDefinition
+}
+
 /** The fixtures the guard reads: together, every shape the validator accepts, each of its keys held at least once. */
 function fixtures(): readonly ReportDefinition[] {
-  return [richReport(), eInvoiceReport(), xrechnungReport(), wholeReport()]
+  return [richReport(), correcting(eInvoiceReport()), correcting(xrechnungReport()), wholeReport()]
 }
 
 /** Every string a JSON value holds, by its JSON Pointer. */

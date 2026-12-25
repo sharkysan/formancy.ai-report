@@ -109,11 +109,12 @@ export const XRECHNUNG_HELD: { readonly [id: string]: string } = {
   'BR-DE-14': 'the VAT category rate: every category declares its rate, and the writer writes it, by value, in each breakdown',
   'BR-DE-16':
     "the seller's VAT identifier or tax number where a line is in S, E or AE: BR-S-02, BR-E-02 and BR-AE-02 ask the same of the three categories this release writes, and it writes no tax representative",
-  'BR-DE-17': 'the invoice type: 380, the one code `INVOICE_TYPE_CODES` holds, is of the codes it lists',
+  'BR-DE-17': 'the invoice type: 380 and 384, the codes `INVOICE_TYPE_CODES` holds, are of the codes it lists',
   'BR-DE-19': "the IBAN of a SEPA credit transfer: the payment account is the EPC QR code's account rule, check digits and all (`checkEpcIban`)",
   'BR-DE-21': "BT-24: the writer writes the version's `XRECHNUNG` guideline, KoSIT's `XR-CIUS-ID`",
   'BR-DE-23-a': "the payee's account (BG-17) of a credit transfer, 58 or 30: payment instructions need the account (BR-61), and the writer writes it",
   'BR-DE-23-b': 'no card (BG-18) and no direct debit (BG-19) beside a credit transfer: the format writes neither',
+  'BR-DE-26': 'the invoice a corrected one corrects (BG-3): an e-invoice of either kind names it where its type is 384 (`correctionBreak`)',
 }
 
 /** What a rule of XRechnung's says, with its id: the one way a message names one, so that every id is a listed one. */

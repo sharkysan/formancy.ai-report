@@ -221,6 +221,13 @@ report, as a PDF/A-3b that embeds that XML as `factur-x.xml` (`pdfa.ts`),
 through PDFKit's own document on the last pass, the ICC profile PDFKit
 embeds admitted by `scripts/dependency-licences.mjs` by its digest
 ([0031](docs/decisions/0031-an-e-invoice-is-drawn-as-a-pdf-a-3b-that-embeds-its-xml.md)).
+An e-invoice of either kind may be a corrected one, type 384, which names
+the invoice it corrects (`corrects`, BG-3), the two together or not at all
+(`en16931-correction.ts`'s `correctionBreak`), and hold one `note`
+(BT-22), in which a final invoice says what each payment on account was
+beside their sum; builder-core's `pairedCorrection` brings or takes the
+reference with the type in one step, and a credit note, 381, is refused
+([0130](docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
 An XRechnung is the same block of the other kind, its German rules
 report-spec's `xrechnung.ts`: the host takes its XML from the resolved
 document and sends it, and the renderer draws its PDF as a plain copy,
