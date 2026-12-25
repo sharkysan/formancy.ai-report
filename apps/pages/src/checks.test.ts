@@ -263,6 +263,12 @@ describe('the links', () => {
       'href="../site/page.css"',
       'de/index.html: <link> names ../site/page.css: no page or file of the site, and not the Studio',
     ],
+    [
+      'an address beside the demo, which another app builds',
+      'href="../demo/"',
+      'href="../demos/"',
+      'de/index.html: <a> names ../demos/: no page or file of the site, and not the Studio',
+    ],
     ['an id that is not there', 'href="#main"', 'href="#content"', 'de/index.html: <a> names #content: #content is no id on https://formancy.ai/report/de/'],
     [
       'a file this repository does not hold',

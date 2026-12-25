@@ -136,6 +136,11 @@ French, Italian and English, with a page for each topic the start page
 introduces
 ([0081](./docs/decisions/0081-the-start-page-names-pdf-and-word-pages-for-invoices-word-files-and-each-report-designer-join-it-and-every-package-names-keywords.md)).
 
+Formancy Data and Formancy Report together are at
+https://formancy.ai/report/demo/, in German: an invented firm's order, in a
+database of the visitor's own, becomes its invoice
+([0127](./docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+
 For the people who adapt a report rather than build with the packages, there is a
 [handbook](./docs/handbook/README.md), in German first
 ([0117](./docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md)).
