@@ -22,7 +22,7 @@ export const FIRM_DAY = '2026-09-30'
 const FIRST_MONTH = '2025-10-01'
 const FIRM_YEAR = '2025/26'
 
-const GONE = 'Ihre Beispielfirma gibt es nicht mehr: Sie wird zehn Minuten nach dem letzten Klick gelöscht. Starten Sie die Demo noch einmal.'
+const GONE = 'Ihre Beispielfirma gibt es nicht mehr: Sie wird wenige Minuten nach dem letzten Klick gelöscht. Starten Sie die Demo noch einmal.'
 const EXPIRED = 'Die Demo war eine Stunde offen und ist jetzt zu Ende. Starten Sie sie noch einmal.'
 const FULL = 'Gerade probieren zu viele die Demo aus. Versuchen Sie es in ein paar Minuten noch einmal.'
 const UNREACHED = 'Die Datenbank antwortet nicht. Prüfen Sie Ihre Verbindung.'
