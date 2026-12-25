@@ -92,6 +92,10 @@ describe('an e-invoice', () => {
     expect(refusals(invoice({ '/delivered': undefined }))).toEqual([])
     expect(refusals(invoice({ '/period': undefined }))).toEqual([])
     expect(refusals(invoice({ '/allowances': [] }))).toEqual([`unknown-property ${EI}/allowances`])
+    // Nor a correction's type and the invoice it corrects (BG-3), or a note (BT-22), which a German seller needs for a correction and for a final invoice (0027): dropped unsaid, the XML would be a second invoice for one job.
+    expect(refusals(invoice({ '/type': '384' }))).toEqual([`not-one-of ${EI}/type`])
+    expect(refusals(invoice({ '/corrects': literal('R-1') }))).toEqual([`unknown-property ${EI}/corrects`])
+    expect(refusals(invoice({ '/note': literal('x') }))).toEqual([`unknown-property ${EI}/note`])
     // The buyer's contact (BG-9), and an address's or a contact's terms past BT-34, BT-49 and BT-41 to BT-43, are not written.
     expect(refusals(invoice({ '/buyer/contact': { name: literal('x') } }))).toEqual([`unknown-property ${EI}/buyer/contact`])
     expect(refusals(invoice({ '/seller/contact/department': literal('x') }))).toEqual([`unknown-property ${EI}/seller/contact/department`])

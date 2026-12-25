@@ -23,6 +23,13 @@ later.
   report is of, in Data's own terms and on every page: a year of five, or the
   invoices still open. Nothing in the data says that it was narrowed, so the report
   says so (0127).
+- **What the BMF's letter of 15 October 2026 means for an e-invoice is written
+  down.** An ordinary invoice holds every detail the letter and the table it
+  recommends ask for, each in the term they name. A correction, which a German
+  seller that must issue e-invoices issues as one too, and the note a final
+  invoice needs after payments on account cannot be written yet, and the
+  limitations say so
+  ([0027](docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)).
 
 - **A report's data is read from a Formancy Data 0.8.0 server.** Data's client
   and server are one release, so upgrade the Data server to 0.8.0, walking every
