@@ -2,13 +2,15 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { FORMANCY_DATA_PAGE } from '../../pages/src/links.js'
-import { francs, hundredths } from './amounts.js'
+import { hundredths } from './amounts.js'
 import type { Answer, Firm } from './firm.js'
 import type { Mark } from './marks.js'
 import type { DeskState } from './order-desk.js'
 import { ToSheet } from './invoice-view.js'
 import type { ReportData } from '@formancy/report-runtime'
+import { wordOn } from './reports/reports.js'
 import type { Reports } from './reports/reports.js'
+import { useSpeech } from './speech/speech.js'
 import type { Found } from './sheet.js'
 import type { Asked, Printer } from './use-printer.js'
 
@@ -26,9 +28,6 @@ export interface ReadingProps {
 const sum = (rows: Rows, field: string): bigint => rows.reduce((total, row) => total + hundredths(String(row[field])), 0n)
 /** A row's text, which every field but the numbers' is; nothing for a row that is not there. */
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
-const count = (value: number): string => new Intl.NumberFormat('de-CH').format(value)
-const monthName = (first: string): string =>
-  new Intl.DateTimeFormat('de-CH', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${first}T00:00:00Z`))
 
 /** Reads a sheet's data once each time `ask` is another question, and prints what it is made into. */
 function useReading<T>(
@@ -68,11 +67,12 @@ function useReading<T>(
 }
 
 function Problem({ says, again }: { readonly says: string; readonly again: () => void }): ReactElement {
+  const { words } = useSpeech()
   return (
     <div className="problem-box" role="alert">
       <p>{says}</p>
       <button type="button" className="tool" onClick={again}>
-        Noch einmal versuchen
+        {words.again}
       </button>
     </div>
   )
@@ -100,11 +100,15 @@ export function TurnoverView({
   ...props
 }: ReadingProps & { /** The year as it was when the copy was opened. */ readonly before: Rows | undefined }): ReactElement {
   const { firm, reports } = props
+  const { words, francs, locale, month: monthName } = useSpeech()
+  const says = words.turnover
+  /** The word for a sum as this language's sheet prints it. */
+  const total = wordOn(reports.turnover, locale, 'Total')
   const [period, setPeriod] = useState<Period>('year')
   const ask = useCallback(() => (period === 'year' ? firm.turnoverData() : firm.turnoverYearsData()), [firm, period])
   const { said, problem, again } = useReading(props, ask, (data) => {
     const rows = data.detail ?? []
-    const total = sum(rows, 'amount')
+    const whole = sum(rows, 'amount')
     if (period === 'years') {
       // The visitor's own invoices are in the last year: what they added is told against the year as it was.
       const own =
@@ -117,19 +121,19 @@ export function TurnoverView({
       const last = rows.at(-1)
       return {
         said: {
-          text: `Fünf Geschäftsjahre, zusammen ${francs(total)} ohne MWST.${own > 0n ? ` Davon sind ${francs(own)} aus Ihren Rechnungen, im ${text(last?.['label'])}.` : ''}`,
+          text: `${says.yearsAre(francs(whole))}${own > 0n ? ` ${says.ownIn(francs(own), monthName(text(last?.['month'])))}` : ''}`,
           months: monthly(rows),
         },
         sheet: {
           report: reports.turnoverYears,
           data,
-          fileName: 'Umsatz-fuenf-Jahre.pdf',
-          label: 'Der Umsatz von fünf Geschäftsjahren',
+          fileName: says.yearsSheet.file,
+          label: says.yearsSheet.label,
           marks: () =>
             own > 0n && last !== undefined
               ? [
                   { row: [text(last['label']), francs(hundredths(text(last['amount'])))], cells: [francs(hundredths(text(last['amount'])))] },
-                  { row: [`Total ${firm.year}`] },
+                  { row: [`${total} ${firm.year}`] },
                 ]
               : [],
         },
@@ -143,19 +147,16 @@ export function TurnoverView({
       .map((row) => ({ row: [String(row['name']), francs(hundredths(String(row['amount'])))], cells: [francs(hundredths(String(row['amount'])))] }))
     return {
       said: {
-        text:
-          change.rows.length === 0
-            ? `Im Geschäftsjahr ${firm.year} waren es ${francs(total)} ohne MWST.`
-            : `Mit Ihren Rechnungen sind es ${francs(total)} ohne MWST, das sind ${francs(change.by)} mehr als vorher. Der ${monthName(month)} steht auf dem Blatt im Einzelnen.`,
+        text: change.rows.length === 0 ? says.yearWas(firm.year, francs(whole)) : says.yearIs(francs(whole), francs(change.by), monthName(month)),
         months: monthly(rows),
       },
       sheet: {
         report: reports.turnover,
         data,
         parameters: { year: firm.year, month, month_name: monthName(month) },
-        fileName: 'Umsatz.pdf',
-        label: 'Der Umsatz eines Geschäftsjahrs',
-        marks: () => (marks.length === 0 ? [] : [...marks, { row: ['Total'] }]),
+        fileName: says.yearSheet.file,
+        label: says.yearSheet.label,
+        marks: () => (marks.length === 0 ? [] : [...marks, { row: [total] }]),
       },
     }
   })
@@ -163,32 +164,32 @@ export function TurnoverView({
   return (
     <div className="step">
       <fieldset className="choice ask">
-        <legend>Welcher Zeitraum?</legend>
+        <legend>{says.which}</legend>
         <span className="segmented">
           {(
             [
-              ['year', 'Ein Jahr'],
-              ['years', 'Fünf Jahre'],
+              ['year', says.year],
+              ['years', says.years],
             ] as const
-          ).map(([id, says]) => (
+          ).map(([id, called]) => (
             <label key={id} className="segment">
               <input type="radio" name={name} checked={period === id} onChange={() => setPeriod(id)} />
-              {says}
+              {called}
             </label>
           ))}
         </span>
       </fieldset>
-      {problem === '' ? <p role="status">{said?.text ?? 'Der Umsatz wird gelesen …'}</p> : <Problem says={problem} again={again} />}
+      {problem === '' ? <p role="status">{said?.text ?? says.reading}</p> : <Problem says={problem} again={again} />}
       <ToSheet toSheet={toSheet} />
-      <p>Umsatz ist, was die Firma in Rechnung gestellt hat. Stellen Sie unter «Rechnung» eine, dann zählt sie hier sofort mit.</p>
+      <p>{says.explained}</p>
       {said === undefined ? null : (
         <details className="figures">
-          <summary>Die Monate als Tabelle</summary>
+          <summary>{says.table}</summary>
           <table>
             <thead>
               <tr>
-                <th scope="col">Monat</th>
-                <th scope="col">Umsatz ohne MWST</th>
+                <th scope="col">{says.month}</th>
+                <th scope="col">{says.amount}</th>
               </tr>
             </thead>
             <tbody>
@@ -213,18 +214,20 @@ export function OpenInvoicesView({
   ...props
 }: ReadingProps & { readonly mine: DeskState['mine']; readonly found: Found | undefined }): ReactElement {
   const { firm, reports } = props
+  const { words, francs, count } = useSpeech()
+  const says = words.open
   const ask = useCallback(() => firm.openInvoicesData(), [firm])
   const { said, problem, again } = useReading(props, ask, (data) => {
     const rows = data.detail ?? []
     const late = rows.filter((row) => String(row['due_on']) < firm.today).length
     return {
-      said: `${rows.length === 1 ? 'Eine Rechnung ist' : `${count(rows.length)} Rechnungen sind`} offen, ${count(late)} davon überfällig. Zusammen sind es ${francs(sum(rows, 'open_amount'))}.`,
+      said: says.are(rows.length, count(rows.length), count(late), francs(sum(rows, 'open_amount'))),
       sheet: {
         report: reports.openInvoices,
         data,
         parameters: { as_of: firm.today },
-        fileName: 'Offene-Rechnungen.pdf',
-        label: 'Die offenen Rechnungen',
+        fileName: says.sheet.file,
+        label: says.sheet.label,
         // The last one made first: it is the one the way leads to.
         marks: () => mine.toReversed().map(({ order, due }): Mark => ({ row: [order.invoiceNo ?? ''], cells: [order.invoiceNo ?? '', francs(due)] })),
       },
@@ -233,15 +236,13 @@ export function OpenInvoicesView({
   const last = mine.at(-1)
   return (
     <div className="step">
-      {problem === '' ? <p role="status">{said ?? 'Die Rechnungen werden gelesen …'}</p> : <Problem says={problem} again={again} />}
+      {problem === '' ? <p role="status">{said ?? says.reading}</p> : <Problem says={problem} again={again} />}
       <ToSheet toSheet={toSheet} />
       {last === undefined ? (
-        <p>Stellen Sie unter «Rechnung» eine Rechnung, dann steht sie hier unter «Noch nicht fällig».</p>
+        <p>{says.none}</p>
       ) : found === undefined ? null : (
         <div className="acts">
-          <p>
-            Ihre Rechnung {last.order.invoiceNo} über {francs(last.due)} steht auf Seite {found.page}.
-          </p>
+          <p>{says.mine(last.order.invoiceNo ?? '', francs(last.due), found.page)}</p>
           <button
             type="button"
             className="act"
@@ -249,7 +250,7 @@ export function OpenInvoicesView({
               found.at.scrollIntoView({ block: 'center' })
             }}
           >
-            Zu Ihrer Rechnung
+            {says.toMine}
           </button>
         </div>
       )}
@@ -259,31 +260,34 @@ export function OpenInvoicesView({
 
 export function ContentsView(props: ReadingProps): ReactElement {
   const { firm, reports } = props
+  const { words, count, at, language } = useSpeech()
+  const says = words.contents
   const ask = useCallback(() => firm.contentsData(), [firm])
   const { said, problem, again } = useReading(props, ask, (data) => {
     const rows = data.detail ?? []
     return {
-      said: `${count(rows.length)} Tabellen mit zusammen ${count(rows.reduce((total, row) => total + Number(row['row_count']), 0))} Zeilen.`,
-      sheet: { report: reports.contents, data, fileName: 'Datenbank.pdf', label: 'Was in der Datenbank steht' },
+      said: says.are(count(rows.length), count(rows.reduce((total, row) => total + Number(row['row_count']), 0))),
+      sheet: { report: reports.contents, data, fileName: says.sheet.file, label: says.sheet.label },
     }
   })
   return (
     <div className="step">
-      {problem === '' ? <p role="status">{said ?? 'Die Tabellen werden gelesen …'}</p> : <Problem says={problem} again={again} />}
+      {problem === '' ? <p role="status">{said ?? says.reading}</p> : <Problem says={problem} again={again} />}
       <ToSheet toSheet={props.toSheet} />
-      <p>
-        In den meisten dieser Tabellen können Sie selbst suchen und filtern, Aufträge und ihre Mengen auch ändern. Die Seite dort ist englisch: Melden Sie sich
-        als Nora an, sie ist die Buchhalterin. Ihre Rechnungen finden Sie dort wieder.
-      </p>
+      <p>{says.explained}</p>
       <div className="acts">
-        <a className="tool" href="../../data/demo/" target="_blank" rel="noopener">
-          In Formancy Data öffnen (neuer Tab)
+        <a className="tool" href={at('../../data/demo/')} target="_blank" rel="noopener">
+          {says.openData}
         </a>
       </div>
-      <h2>Und mit Ihren eigenen Daten?</h2>
+      <h2>{says.yours}</h2>
       <p>
-        <a href={FORMANCY_DATA_PAGE}>Formancy Data</a> macht aus Ihrer Datenbank Formulare und Listen, mit Rechten für jede Person.{' '}
-        <a href="../de/">Formancy Report</a> druckt daraus Ihre Rechnungen und Auswertungen, nach Vorlagen, die Sie selbst anpassen.
+        {says.yoursSaid(
+          <a href={FORMANCY_DATA_PAGE} hrefLang="en">
+            Formancy Data
+          </a>,
+          <a href={at(`../${language}/`)}>Formancy Report</a>,
+        )}
       </p>
     </div>
   )

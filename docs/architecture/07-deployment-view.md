@@ -248,7 +248,7 @@ push to main ──▶ Cloudflare Workers Builds: pnpm build, then node scripts/
                      ├─ _headers             read by Cloudflare, served to nobody
                      ├─ report/              the Studio
                      ├─ report/<lang>/…      the product's pages
-                     ├─ report/demo/         the page that prints from Formancy Data's demo
+                     ├─ report/demo/…        the page that prints from Formancy Data's demo, in four languages
                      └─ report/sitemap.xml
 
 formancy.ai's own Worker serves everything else, and never sees a request under /report/

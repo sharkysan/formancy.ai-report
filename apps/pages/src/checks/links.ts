@@ -11,12 +11,16 @@
  * <a>'s -- is the site's own (0023).
  */
 import { headingAnchors } from '../../../../scripts/heading-anchors.mjs'
-import { DEMO, FORMANCY, FORMANCY_ANGULAR, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, LEGAL_NOTICE, PRIVACY_NOTICE } from '../links.js'
+import { LANGUAGES } from '../languages.js'
+import { demoIn, FORMANCY, FORMANCY_ANGULAR, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, LEGAL_NOTICE, PRIVACY_NOTICE } from '../links.js'
 import type { Built, Read } from './read.js'
 import { read } from './read.js'
 
 /** The few addresses outside the site and this repository that a page may link to, each one links.ts names. */
 const AWAY: ReadonlySet<string> = new Set([FORMANCY, FORMANCY_DATA, FORMANCY_HEALTH, FORMANCY_HEALTH_DEMO, FORMANCY_ANGULAR, LEGAL_NOTICE, PRIVACY_NOTICE])
+
+/** The demo's pages, which stand beside the site and are built by another app (0128). */
+const DEMOS: ReadonlySet<string> = new Set(LANGUAGES.map(demoIn))
 
 /**
  * The anchors GitHub gives a Markdown file's headings, as the repository
@@ -60,7 +64,7 @@ export function linkProblems({ site, inputs, exists, text }: Built): string[] {
       const target = byUrl.get(at)
       if (fragment !== '')
         return target !== undefined && target.document.getElementById(decodeURIComponent(fragment)) !== null ? null : `#${fragment} is no id on ${at}`
-      return path === '' || path === DEMO || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
+      return path === '' || DEMOS.has(path) || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
     }
     // A stylesheet, a font, a hint or a picture from anywhere else hands
     // that site the reader's address before a word is read (0023).

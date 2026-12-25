@@ -2,6 +2,7 @@ import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import { GERMAN } from '../starters/invoice-words.js'
 import { sender } from '../starters/invoice.js'
 import { LETTERHEAD, LOGO_ASSET } from '../starters/logo.js'
+import { inFourLanguages } from './firm-words.js'
 
 /**
  * The invoice of one order of the live demo's building services firm
@@ -50,7 +51,7 @@ const dated = (id: string, says: string, field: string) => ({
   content: [text(says), { ...header(field), format: { kind: 'date', style: 'medium' } as const }],
 })
 
-export const ORDER_INVOICE: ReportDefinition = {
+export const ORDER_INVOICE: ReportDefinition = inFourLanguages({
   reportSpecVersion: '0',
   id: 'order-invoice',
   title: 'Rechnung zu einem Auftrag',
@@ -222,7 +223,7 @@ export const ORDER_INVOICE: ReportDefinition = {
     message: [text('Rechnung '), header('invoice_no')],
   },
   provenance: { kind: 'blank' },
-}
+})
 
 /**
  * The same sheet before the order is invoiced: without the payment part and
@@ -230,7 +231,7 @@ export const ORDER_INVOICE: ReportDefinition = {
  * What it comes to is the invoice's total, by the one rule.
  */
 const { paymentPart: _slip, ...unpayable } = ORDER_INVOICE
-export const ORDER_DRAFT: ReportDefinition = {
+export const ORDER_DRAFT: ReportDefinition = inFourLanguages({
   ...unpayable,
   id: 'order-draft',
   title: 'Entwurf einer Rechnung',
@@ -241,7 +242,7 @@ export const ORDER_DRAFT: ReportDefinition = {
       { id: 'slip-to-come', kind: 'text', content: [text('Der QR-Zahlteil kommt dazu, sobald die Rechnung gestellt ist.')] },
     ],
   },
-}
+})
 
 /** One line as the demo answers it: its amount is the database's, the quantity times the price to the centime. */
 export interface OrderLine {

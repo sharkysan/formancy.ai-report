@@ -10,7 +10,7 @@
  */
 import type { ReactElement, ReactNode } from 'react'
 import type { Language } from '../languages.js'
-import type { DEMO } from '../links.js'
+import { demoIn } from '../links.js'
 import { isRoot } from '../pages.js'
 import type { Card, PageContext, PageGroup, PageMeta, PageStatus, Teaser } from '../pages.js'
 import { FigureView } from './figures.js'
@@ -20,10 +20,10 @@ import type { Figure } from './figures.js'
  * Where a link of a topic page leads, beside the hero's link to the Studio:
  * a file of this repository on GitHub, a heading of it after `#`; another
  * page of the site, by its group, in the page's own language; the demo
- * beside the site; or an address links.ts names. The link check holds each to what is there
+ * beside the site, in that language too; or an address links.ts names. The link check holds each to what is there
  * (checks/links.ts).
  */
-export type Target = { readonly github: string } | { readonly page: string } | { readonly beside: typeof DEMO } | { readonly away: string }
+export type Target = { readonly github: string } | { readonly page: string } | { readonly beside: 'demo' } | { readonly away: string }
 
 /** A link of a topic page: where it leads, and its words, which name where. */
 export interface TopicLink {
@@ -133,7 +133,7 @@ export interface Topic {
 function hrefOf(page: PageContext, to: Target): string {
   if ('github' in to) return page.github(to.github)
   if ('page' in to) return page.pageHref(to.page)
-  if ('beside' in to) return page.href(to.beside)
+  if ('beside' in to) return page.href(demoIn(page.language))
   return to.away
 }
 

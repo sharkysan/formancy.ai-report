@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { PdfLoading } from '../../studio/src/preview/pdf-document.js'
 import { tint } from './marks.js'
+import { useSpeech } from './speech/speech.js'
 import type { Lying } from './use-printer.js'
 
 /** The width there is for the paper, as it changes. */
@@ -46,6 +47,7 @@ export interface SheetProps {
 }
 
 export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): ReactElement {
+  const { words } = useSpeech()
   const [room, width] = useWidth()
   const paper = useRef<HTMLDivElement>(null)
   const [drawn, setDrawn] = useState<Lying>()
@@ -106,7 +108,7 @@ export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): React
     <div className="sheet" ref={room} data-enlarged={enlarged > 1}>
       {failed ? (
         <div className="problem-box" role="alert">
-          <p>Das Blatt liess sich nicht zeichnen.</p>
+          <p>{words.sheet.undrawn}</p>
           <button
             type="button"
             className="tool"
@@ -115,11 +117,11 @@ export function Sheet({ lying, busy, enlarged, drawn: told }: SheetProps): React
               setTries(tries + 1)
             }}
           >
-            Noch einmal versuchen
+            {words.again}
           </button>
         </div>
       ) : null}
-      <div className="paper" role="document" aria-label={lying?.label ?? 'Das Blatt'} aria-busy={busy || (drawn !== lying && !failed)} ref={paper} />
+      <div className="paper" role="document" aria-label={lying?.label ?? words.sheet.sheet} aria-busy={busy || (drawn !== lying && !failed)} ref={paper} />
     </div>
   )
 }

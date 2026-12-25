@@ -22,3 +22,7 @@ export function decodeReports({ images, ...reports }: EncodedReports): Reports {
   const held = images.map(({ base64, ...image }) => ({ ...image, bytes: Uint8Array.from(atob(base64), (character) => character.charCodeAt(0)) }))
   return { ...reports, images: ({ asset, digest }) => held.find((image) => image.asset === asset && image.digest === digest) }
 }
+
+/** What `report` prints in `locale` where its German says `word`: the word itself in German, and where no translation has it. */
+export const wordOn = (report: ReportDefinition, locale: string, word: string): string =>
+  report.translations?.find((translation) => translation.locale === locale)?.words.find((translated) => translated.word === word)?.text ?? word

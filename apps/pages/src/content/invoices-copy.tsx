@@ -16,7 +16,6 @@
  * be measured (checks/).
  */
 import type { Language } from '../languages.js'
-import { DEMO } from '../links.js'
 import type { Evidence } from '../pages.js'
 import { DEMO_COPY } from './demo-copy.js'
 import type { Target, TopicCopy } from './topic.js'
@@ -82,7 +81,7 @@ const EVIDENCE = {
 
 /** Where the page's links lead. */
 const TO = {
-  demo: { beside: DEMO },
+  demo: { beside: 'demo' },
   samples: { github: 'samples/README.md' },
   qrBill: { page: 'qr-bill' },
   epc: { page: 'epc-qr-code' },

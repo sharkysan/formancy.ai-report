@@ -6,12 +6,15 @@
  * quantities and never instead of them. It outlives the view that shows it:
  * looking at another sheet and back leaves it as it was.
  */
-import { decimal, francs, hundredths, printedQuantity, readQuantity, shownQuantity, slipAmount } from './amounts.js'
+import { decimal, hundredths, readQuantity, slipAmount } from './amounts.js'
 import type { Answer, Firm, Line, Order, Shift } from './firm.js'
 import type { Mark } from './marks.js'
+import { wordOn } from './reports/reports.js'
 import type { Reports } from './reports/reports.js'
 import type { Sheet } from './print.js'
+import type { Speech } from './speech/speech.js'
 import type { Printer } from './use-printer.js'
+import type { Mine } from './visit.js'
 
 type Refusal = Extract<Answer<unknown>, { ok: false }>
 
@@ -40,7 +43,7 @@ export interface DeskState {
   /** What could not be read, with `again` to try once more. */
   readonly problem: string
   /** The invoices this visitor made, the last one last. */
-  readonly mine: readonly { readonly order: Order; readonly due: bigint }[]
+  readonly mine: readonly Mine[]
 }
 
 export interface OrderDesk {
@@ -67,9 +70,21 @@ export const billedHours = (lines: readonly Line[]): string =>
 const same = (a: string, b: string): boolean => hundredths(a) === hundredths(b)
 /** How long nobody types before a quantity is saved by itself: long enough to finish a number, short enough to see that it is taken. */
 const PAUSE = 1200
-const TOTALS: readonly Mark[] = [{ row: ['Zwischensumme'] }, { row: ['MWST 8.1 %'] }, { row: ['Total'] }]
 
-export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['show'], gone: (answer: Refusal) => void): OrderDesk {
+export function createOrderDesk(
+  firm: Firm,
+  reports: Reports,
+  speech: Speech,
+  show: Printer['show'],
+  gone: (answer: Refusal) => void,
+  /** The invoices this visitor made in this copy before the page was loaded again. */
+  mine: readonly Mine[] = [],
+): OrderDesk {
+  const { francs, words } = speech
+  const says = words.desk
+  /** A word of the invoice as this language's sheet prints it. */
+  const onSheet = (word: string): string => wordOn(reports.invoice, speech.locale, word)
+  const totals: readonly Mark[] = ['Zwischensumme', 'MWST 8.1 %', 'Total'].map((word) => ({ row: [onSheet(word)] }))
   let state: DeskState = {
     orders: [],
     order: undefined,
@@ -82,7 +97,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     opened: '',
     note: '',
     problem: '',
-    mine: [],
+    mine,
   }
   const heard = new Set<() => void>()
   const set = (part: Partial<DeskState>): void => {
@@ -115,7 +130,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
       },
       () => {
         waiting -= 1
-        set({ stage: 'resting', problem: 'Da ging etwas schief.' })
+        set({ stage: 'resting', problem: says.wentWrong })
       },
     )
   }
@@ -139,16 +154,16 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     const sheet = order.invoiced
       ? {
           report: reports.invoice,
-          fileName: `Rechnung-${order.invoiceNo ?? order.number}.pdf`,
-          label: `Rechnung ${order.invoiceNo ?? ''}`,
-          caption: `Rechnung ${order.invoiceNo ?? ''}`,
+          fileName: says.issued.file(order.invoiceNo ?? order.number),
+          label: says.issued.label(order.invoiceNo ?? ''),
+          caption: says.issued.label(order.invoiceNo ?? ''),
         }
       : {
           report: reports.draft,
           dueBy: reports.invoice,
-          fileName: `Entwurf-Auftrag-${order.number}.pdf`,
-          label: 'Entwurf der Rechnung',
-          caption: 'Entwurf der Rechnung',
+          fileName: says.draft.file(order.number),
+          label: says.draft.label,
+          caption: says.draft.label,
         }
     const printed = await show({ ...sheet, data: data.value, marks })
     if (printed === undefined || !lying(order)) return undefined
@@ -174,7 +189,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     marks = () => []
     set({ lines: lines.value, shifts: shifts.value, problem: '' })
     const comes = await print(order)
-    if (comes !== undefined && lying(order)) set({ opened: `Auftrag von ${order.customer}, ${francs(comes)}.` })
+    if (comes !== undefined && lying(order)) set({ opened: says.opened(order.customer, francs(comes)) })
   }
 
   const save = async (record: string, quantity: string, leaveText: boolean): Promise<void> => {
@@ -194,7 +209,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
       set({
         stage: state.stage === 'invoicing' ? 'invoicing' : 'saving',
         opened: '',
-        said: new Map([...[...state.said].filter(([, { bad }]) => bad), [record, { says: 'Wird gespeichert …', bad: false }]]),
+        said: new Map([...[...state.said].filter(([, { bad }]) => bad), [record, { says: says.saving, bad: false }]]),
       })
     const answer = await firm.setQuantity(line, quantity)
     if (!answer.ok && answer.gone) return gone(answer)
@@ -204,16 +219,16 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     const stored = read.ok ? read.value.find((each) => each.record === record) : undefined
     // An answer lost on its way may have been a yes: what is stored says.
     if (!answer.ok && (stored === undefined || !same(stored.quantity, quantity))) {
-      const says = `Nicht gespeichert. ${answer.says}`
-      if (mine()) say(record, `${says} Drücken Sie noch einmal Enter.`, true)
-      else set({ note: `${order.customer}: ${line.description}. ${says}` })
+      const why = says.notSaved(answer.says)
+      if (mine()) say(record, `${why} ${says.pressAgain}`, true)
+      else set({ note: `${order.customer}: ${line.description}. ${why}` })
       return
     }
     if (!mine()) return
     if (!read.ok) return unread(read)
     settled()
     saved.push(record)
-    say(record, 'Gespeichert.')
+    say(record, says.saved)
     return reprint(order)
   }
 
@@ -221,8 +236,8 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
   const changed = (): ((sheet: Sheet) => readonly Mark[]) => {
     const rows = state.lines
       .filter((each) => saved.includes(each.record))
-      .map((each): Mark => ({ row: [each.place, each.description], cells: [printedQuantity(each.quantity), francs(hundredths(each.amount))] }))
-    return rows.length === 0 ? () => [] : (sheet) => [...rows, ...TOTALS, ...(sheet.due === undefined ? [] : [{ cells: [slipAmount(sheet.due)] }])]
+      .map((each): Mark => ({ row: [each.place, each.description], cells: [speech.printed(each.quantity), francs(hundredths(each.amount))] }))
+    return rows.length === 0 ? () => [] : (sheet) => [...rows, ...totals, ...(sheet.due === undefined ? [] : [{ cells: [slipAmount(sheet.due)] }])]
   }
 
   /** Prints what was saved and says, at the line saved last, what the invoice comes to; unless another job follows, whose sheet says it all. */
@@ -234,23 +249,23 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     saved = []
     const now = await print(order)
     if (before === undefined || now === undefined) return
-    say(record, now === before ? 'Gespeichert. Der Betrag bleibt gleich.' : `Gespeichert. Die Rechnung kommt jetzt auf ${francs(now)} statt ${francs(before)}.`)
+    say(record, now === before ? says.same : says.comesTo(francs(now), francs(before)))
   }
 
   const bill = async (): Promise<void> => {
     const { order } = state
     if (order === undefined || order.invoiced || state.lines.length === 0) return
-    if ([...state.said.values()].some(({ bad }) => bad)) return set({ note: 'Nicht gestellt: Eine Menge ist noch nicht gespeichert.' })
+    if ([...state.said.values()].some(({ bad }) => bad)) return set({ note: says.oneUnsaved })
     const answer = await firm.invoice(order)
-    if (!answer.ok) return answer.gone ? gone(answer) : set({ note: `Nicht gestellt. ${answer.says}` })
+    if (!answer.ok) return answer.gone ? gone(answer) : set({ note: says.notIssued(answer.says) })
     const lines = changed()
     saved = []
-    marks = (sheet) => [{ cells: [`Nummer: ${answer.value.invoiceNo ?? ''}`, answer.value.invoiceNo ?? ''] }, ...lines(sheet)]
+    marks = (sheet) => [{ cells: [`${onSheet('Nummer: ')}${answer.value.invoiceNo ?? ''}`, answer.value.invoiceNo ?? ''] }, ...lines(sheet)]
     set({ order: answer.value, orders: state.orders.filter(({ record }) => record !== order.record), said: new Map(), note: '' })
     const now = (await print(answer.value)) ?? 0n
     set({
       mine: [...state.mine, { order: answer.value, due: now }],
-      note: `Die Rechnung ${answer.value.invoiceNo ?? ''} ist gestellt. Betrag: ${francs(now)}. Der QR-Zahlteil liegt unten auf dem Blatt.`,
+      note: says.issued.note(answer.value.invoiceNo ?? '', francs(now)),
     })
   }
 
@@ -265,7 +280,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
   }
   const wrongOf = (line: Line): string => {
     const typed = readQuantity(state.typed.get(line.record) ?? line.quantity)
-    return typed.ok ? '' : typed.says
+    return typed.ok ? '' : speech.untyped(typed.why)
   }
   /** Saves what is typed; by itself once nobody types any more, which leaves an unfinished number and the text as they stand. */
   const settle = (line: Line, byItself = false): void => {
@@ -273,7 +288,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     const text = state.typed.get(line.record)
     if (text === undefined || state.order?.invoiced === true) return
     const typed = readQuantity(text)
-    if (!typed.ok) return byItself ? undefined : say(line.record, typed.says, true)
+    if (!typed.ok) return byItself ? undefined : say(line.record, speech.untyped(typed.why), true)
     if (state.said.get(line.record)?.bad === true) set({ said: new Map([...state.said].filter(([key]) => key !== line.record)) })
     enqueue(() => save(line.record, typed.quantity, byItself))
   }
@@ -298,7 +313,7 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
     choose: start,
     type: (line, text) => {
       const typed = new Map(state.typed)
-      if (text === shownQuantity(line.quantity)) typed.delete(line.record)
+      if (text === speech.shown(line.quantity)) typed.delete(line.record)
       else typed.set(line.record, text)
       set({ typed, note: '', said: new Map([...state.said].filter(([key]) => key !== line.record)) })
       clearTimeout(pauses.get(line.record))
@@ -321,15 +336,15 @@ export function createOrderDesk(firm: Firm, reports: Reports, show: Printer['sho
       const wrong = state.lines.find((line) => wrongOf(line) !== '')
       if (wrong !== undefined) {
         say(wrong.record, wrongOf(wrong), true)
-        set({ note: `Zuerst die Menge bei «${wrong.description}» berichtigen.` })
+        set({ note: says.first(wrong.description) })
         return wrong.record
       }
       if (!state.laid) {
-        set({ note: 'Der Entwurf ist gleich da. Sehen Sie ihn an, bevor Sie die Rechnung stellen.' })
+        set({ note: says.draftComes })
         return undefined
       }
       for (const line of state.lines) if (state.typed.has(line.record)) settle(line)
-      set({ stage: 'invoicing', note: 'Die Rechnung wird gestellt …' })
+      set({ stage: 'invoicing', note: says.issuing })
       enqueue(bill)
       return undefined
     },

@@ -12,51 +12,39 @@ import { InvoiceView } from './invoice-view.js'
 import { createOrderDesk } from './order-desk.js'
 import type { OrderDesk } from './order-desk.js'
 import type { Reports } from './reports/reports.js'
+import { LANGUAGE, LANGUAGES } from '../../pages/src/languages.js'
+import { orderInWords } from './speech/firm-in-words.js'
+import { directoryOf, SpeechProvider, useSpeech } from './speech/speech.js'
+import type { Speech } from './speech/speech.js'
+import type { View } from './speech/words.js'
 import { Sheet } from './sheet.js'
 import type { Found } from './sheet.js'
 import { usePrinter } from './use-printer.js'
+import { forget, NOTHING, rememberOpened, rememberVisit, visitOf, wasOpened } from './visit.js'
+import type { Visit } from './visit.js'
 import type { Lying, Printer } from './use-printer.js'
 import { ContentsView, OpenInvoicesView, TurnoverView } from './views.js'
 
 type Refusal = Extract<Answer<unknown>, { ok: false }>
-type View = 'invoice' | 'turnover' | 'open' | 'contents'
-const VIEWS: readonly (readonly [View, string, heading: string])[] = [
-  ['invoice', 'Rechnung', 'Den Auftrag in Rechnung stellen'],
-  ['turnover', 'Umsatz', 'Was die Firma umsetzt'],
-  ['open', 'Offene Rechnungen', 'Wer noch bezahlen muss'],
-  ['contents', 'Datenbank', 'Was in der Datenbank steht'],
-]
-/** Set once a copy was opened in this tab: a reload finds the same copy again, and says so. */
-const OPENED = 'formancy-demo-opened'
-const remembered = (): boolean => {
-  try {
-    return sessionStorage.getItem(OPENED) === 'yes'
-  } catch {
-    return false
-  }
-}
-const remember = (opened: boolean): void => {
-  try {
-    if (opened) sessionStorage.setItem(OPENED, 'yes')
-    else sessionStorage.removeItem(OPENED)
-  } catch {
-    // A browser that keeps nothing for the page: the button says "open" again, which is as true.
-  }
-}
-
+const VIEWS: readonly View[] = ['invoice', 'turnover', 'open', 'contents']
 /** A copy that is open: the firm, the work on its orders, and its year before anybody changed it. */
 interface Copy {
   readonly firm: Firm
   readonly desk: OrderDesk
+  /** The year before the visitor's first invoice, where they made one before the page was loaded again. */
+  readonly before: Visit['before']
 }
 
 export interface DemoProps {
   readonly open: OpenFirm
   readonly reports: Reports
+  /** The language the page is in, from its address on. */
+  readonly speech: Speech
 }
 
-export function Demo({ open, reports }: DemoProps): ReactElement {
-  const printer = usePrinter(reports.images)
+export function Demo({ open, reports, speech }: DemoProps): ReactElement {
+  const { words, at, language } = speech
+  const printer = usePrinter(reports.images, speech)
   const { show } = printer
   const [copy, setCopy] = useState<Copy>()
   const [opening, setOpening] = useState(false)
@@ -64,8 +52,8 @@ export function Demo({ open, reports }: DemoProps): ReactElement {
   const heading = useRef<HTMLHeadingElement>(null)
 
   const lay = useCallback(
-    () => show({ report: reports.invoice, data: reports.sample, fileName: 'Beispielrechnung.pdf', label: 'Eine Beispielrechnung' }),
-    [show, reports.invoice, reports.sample],
+    () => show({ report: reports.invoice, data: orderInWords(reports.sample, speech), fileName: words.sample.file, label: words.sample.label }),
+    [show, reports.invoice, reports.sample, words.sample, speech],
   )
   useEffect(() => {
     void lay()
@@ -75,7 +63,7 @@ export function Demo({ open, reports }: DemoProps): ReactElement {
     (answer: Refusal): void => {
       setProblem(answer.says)
       setCopy(undefined)
-      remember(false)
+      forget()
       void lay()
     },
     [lay],
@@ -86,26 +74,37 @@ export function Demo({ open, reports }: DemoProps): ReactElement {
     setOpening(true)
     setProblem('')
     const answer = await open()
+    const visit = answer.ok ? await visitOf(answer.value) : NOTHING
     setOpening(false)
     if (!answer.ok) return setProblem(answer.says)
-    remember(true)
-    const desk = createOrderDesk(answer.value, reports, show, gone)
+    rememberOpened()
+    const desk = createOrderDesk(answer.value, reports, speech, show, gone, visit.mine)
     desk.next()
-    setCopy({ firm: answer.value, desk })
+    setCopy({ firm: answer.value, desk, before: visit.before })
   }
 
   return (
-    <>
+    <SpeechProvider value={speech}>
       <a className="skip" href="#desk">
-        Zum Inhalt
+        {words.skip}
       </a>
       <header className="demo-bar">
-        <a className="wordmark" href="../de/">
+        <a className="wordmark" href={at(`../${language}/`)}>
           Formancy
         </a>
-        <nav aria-label="Die zwei Produkte">
-          <a href={FORMANCY_DATA_PAGE}>Formancy Data</a>
-          <a href="../de/">Formancy Report</a>
+        <nav className="products-nav" aria-label={words.products}>
+          <a href={FORMANCY_DATA_PAGE} hrefLang="en">
+            Formancy Data
+          </a>
+          <a href={at(`../${language}/`)}>Formancy Report</a>
+        </nav>
+        <nav className="languages" aria-label={words.languages}>
+          {LANGUAGES.map((each) => (
+            // The page's own is no link: a press on it would load the page again, for nothing.
+            <a key={each} lang={each} {...(each === language ? { 'aria-current': 'page' } : { href: at(directoryOf(each)), hrefLang: each })}>
+              {LANGUAGE[each].name}
+            </a>
+          ))}
         </nav>
       </header>
       {copy === undefined ? (
@@ -116,31 +115,29 @@ export function Demo({ open, reports }: DemoProps): ReactElement {
         <Work copy={copy} reports={reports} printer={printer} gone={gone} heading={heading} />
       )}
       <footer className="demo-foot">
-        <p>Formancy Haustechnik AG, ihre Kundschaft und alle Zahlen sind erfunden.</p>
+        <p>{words.invented}</p>
         <ul>
           <li>
-            <a href={LEGAL_NOTICE}>Impressum</a>
+            <a href={LEGAL_NOTICE}>{words.legal}</a>
           </li>
           <li>
-            <a href={PRIVACY_NOTICE}>Datenschutz</a>
+            <a href={PRIVACY_NOTICE}>{words.privacy}</a>
           </li>
         </ul>
       </footer>
-    </>
+    </SpeechProvider>
   )
 }
 
 function Opening({ opening, problem, start }: { readonly opening: boolean; readonly problem: string; readonly start: () => void }): ReactElement {
-  const [again] = useState(remembered)
+  const { opening: says } = useSpeech().words
+  const [again] = useState(wasOpened)
   return (
     <>
-      <h1>Vom Auftrag zur Rechnung, an einer Beispielfirma ausprobiert</h1>
+      <h1>{says.heading}</h1>
       <div className="step">
-        <p>
-          Zwei Werkzeuge arbeiten hier zusammen. <strong>Formancy Data</strong> macht aus einer Datenbank Formulare und Listen, hier für Aufträge und
-          Rechnungen. <strong>Formancy Report</strong> druckt daraus Blätter wie dieses. Beides geht genauso mit Ihren eigenen Daten.
-        </p>
-        <p>Die Firma ist erfunden, die Datenbank ist echt: fünf Jahre Arbeit, und eine eigene Kopie für Sie. Sie können nichts kaputt machen.</p>
+        <p>{says.tools(<strong>Formancy Data</strong>, <strong>Formancy Report</strong>)}</p>
+        <p>{says.firm}</p>
         {problem === '' ? null : (
           <p className="problem-box" role="alert">
             {problem}
@@ -148,12 +145,10 @@ function Opening({ opening, problem, start }: { readonly opening: boolean; reado
         )}
         <div className="acts">
           <button type="button" className="act" aria-disabled={opening} onClick={start}>
-            {opening ? 'Die Demo startet …' : again ? 'Demo weiterführen' : 'Demo starten'}
+            {opening ? says.starting : again ? says.resume : says.start}
           </button>
           <p className="hint" role="status">
-            {opening
-              ? 'Ihre Beispielfirma wird vorbereitet. Das dauert ungefähr fünfzehn Sekunden.'
-              : 'Ohne Anmeldung. Wenige Minuten nach Ihrem letzten Klick wird Ihre Kopie gelöscht.'}
+            {opening ? (again ? says.waitAgain : says.wait) : again ? says.hintAgain : says.hint}
           </p>
         </div>
       </div>
@@ -163,11 +158,16 @@ function Opening({ opening, problem, start }: { readonly opening: boolean; reado
 
 /** Which of the two products does what, on every view: it is what the page is there to show. */
 function Products({ today }: { readonly today: string }): ReactElement {
-  const day = new Intl.DateTimeFormat('de-CH', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`))
+  const { words, longDay, at, language } = useSpeech()
   return (
     <p className="products">
-      In dieser Firma ist heute der {day}. Ihre Daten liest und ändert <a href={FORMANCY_DATA_PAGE}>Formancy Data</a>, das Blatt druckt{' '}
-      <a href="../de/">Formancy Report</a> in Ihrem Browser.
+      {words.made(
+        longDay(today),
+        <a href={FORMANCY_DATA_PAGE} hrefLang="en">
+          Formancy Data
+        </a>,
+        <a href={at(`../${language}/`)}>Formancy Report</a>,
+      )}
     </p>
   )
 }
@@ -180,15 +180,17 @@ interface WorkProps {
   readonly heading: React.RefObject<HTMLHeadingElement | null>
 }
 
-function Work({ copy: { firm, desk }, reports, printer, gone, heading }: WorkProps): ReactElement {
+function Work({ copy: { firm, desk, before: known }, reports, printer, gone, heading }: WorkProps): ReactElement {
+  const { words } = useSpeech()
   const state = useSyncExternalStore(desk.subscribe, desk.state)
   const [view, setView] = useState<View>('invoice')
-  const [before, setBefore] = useState<readonly Readonly<Record<string, unknown>>[]>()
+  const [before, setBefore] = useState(known)
   const [found, setFound] = useState<{ readonly lying: Lying; readonly at: Found | undefined }>()
   /** Set where a press leads to what is tinted on the next sheet, wherever on it that is. */
   const leads = useRef(false)
   // The year as it stands before anybody rights a quantity, which is what a change is told against.
   useEffect(() => {
+    if (known !== undefined) return undefined
     let live = true
     void firm.turnoverData().then((answer) => {
       if (live && answer.ok) setBefore(answer.value.detail ?? [])
@@ -196,7 +198,12 @@ function Work({ copy: { firm, desk }, reports, printer, gone, heading }: WorkPro
     return () => {
       live = false
     }
-  }, [firm])
+  }, [firm, known])
+  // Whoever changes the language loads the page again: their invoices are theirs still.
+  const { mine } = state
+  useEffect(() => {
+    if (mine.length > 0) rememberVisit({ mine, before })
+  }, [mine, before])
 
   const go = (to: View, leading = false): void => {
     if (to === view) return
@@ -230,15 +237,15 @@ function Work({ copy: { firm, desk }, reports, printer, gone, heading }: WorkPro
   return (
     <Desk printer={printer} outdated={view === 'invoice' && state.stage !== 'resting'} found={drawn} from={from}>
       <h1 tabIndex={-1} ref={heading}>
-        {VIEWS.find(([id]) => id === view)?.[2]}
+        {words.views[view].heading}
       </h1>
       <fieldset className="choice views">
-        <legend className="visually-hidden">Welches Blatt?</legend>
+        <legend className="visually-hidden">{words.whichSheet}</legend>
         <span className="segmented">
-          {VIEWS.map(([id, says]) => (
+          {VIEWS.map((id) => (
             <label key={id} className="segment">
               <input type="radio" name={name} checked={view === id} onChange={() => go(id)} />
-              {says}
+              {words.views[id].tab}
             </label>
           ))}
         </span>
@@ -279,6 +286,7 @@ interface DeskProps {
 
 /** The two halves of the page: what to do, and the sheet. */
 function Desk({ printer, sample = false, outdated = false, found, from, children }: DeskProps): ReactElement {
+  const { words } = useSpeech()
   const beside = useRef<HTMLElement>(null)
   const [enlarged, setEnlarged] = useState(false)
   // How tall the left half is, so that one taller than the window sticks by its foot and not by its head (demo.css).
@@ -297,15 +305,15 @@ function Desk({ printer, sample = false, outdated = false, found, from, children
   const { lying, busy } = printer
   return (
     <main id="desk" className="desk" tabIndex={-1}>
-      <section className="beside" aria-label="Was Sie tun können" ref={beside}>
+      <section className="beside" aria-label={words.sheet.beside} ref={beside}>
         {children}
       </section>
-      <section className="on-desk" id="blatt" aria-label="Das Blatt">
+      <section className="on-desk" id="blatt" aria-label={words.sheet.sheet}>
         <div className="sheet-tools">
-          <p>{sample ? 'Ein Beispiel. In der Demo liegt hier ein Auftrag, den Sie ändern können.' : (lying?.caption ?? '')}</p>
+          <p>{sample ? words.sample.caption : (lying?.caption ?? '')}</p>
           <span className="tools">
             <button type="button" className="tool enlarge" aria-pressed={enlarged} onClick={() => setEnlarged(!enlarged)}>
-              Vergrössern
+              {words.sheet.enlarge}
             </button>
             <Download lying={lying} />
           </span>
@@ -313,7 +321,7 @@ function Desk({ printer, sample = false, outdated = false, found, from, children
         <Sheet lying={lying} busy={busy || outdated} enlarged={enlarged ? 2 : 1} drawn={found} />
         {from === undefined ? null : (
           <button type="button" className="tool back" onClick={() => scrollTo({ top: from })}>
-            Zurück
+            {words.sheet.back}
           </button>
         )}
       </section>
@@ -322,6 +330,7 @@ function Desk({ printer, sample = false, outdated = false, found, from, children
 }
 
 function Download({ lying }: { readonly lying: Lying | undefined }): ReactElement | null {
+  const { words } = useSpeech()
   const file = useMemo(() => (lying === undefined ? undefined : URL.createObjectURL(new Blob([lying.sheet.pdf.slice()], { type: 'application/pdf' }))), [lying])
   useEffect(
     () => () => {
@@ -331,7 +340,7 @@ function Download({ lying }: { readonly lying: Lying | undefined }): ReactElemen
   )
   return file === undefined ? null : (
     <a className="tool" href={file} download={lying?.sheet.fileName}>
-      PDF herunterladen
+      {words.sheet.download}
     </a>
   )
 }

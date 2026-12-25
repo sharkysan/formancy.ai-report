@@ -1232,7 +1232,11 @@ memory; saving, reading and printing are jobs that follow each other
 (`order-desk.ts`), what changed is tinted by its row (`marks.ts`), a draft
 has no payment part, its sheets are the corpus's `src/firm/`, and its
 directory's policy alone may connect, to that demo and nowhere else
-([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md),
+and it is in the site's four languages, each at an address of its own, every
+sentence in `speech/`, its sheets' words translations in one template and
+the firm's articles and customers left in German
+([0128](docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
 `apps/pages` is
 the product's pages, prerendered to static HTML in German, French, Italian
 and English, never published as a package and served beside the Studio at

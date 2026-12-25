@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest'
 import encoded from 'virtual:formancy-firm-reports'
 import type { Answer, Firm } from './firm.js'
 import { DEMO, FIRM_DAY, openFirmOverData } from './firm-over-data.js'
+import { speak } from './speech/speech.js'
 import { decodeReports } from './reports/reports.js'
 
 /**
@@ -49,7 +50,7 @@ function demo(answers: Readonly<Record<string, Reply | (() => Reply)>>) {
     const [status, body] = typeof found === 'function' ? found() : found
     return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }))
   })
-  return { ask, asked, open: () => openFirmOverData(reports, ask)() }
+  return { ask, asked, open: () => openFirmOverData(reports, speak('de').words.refusals, ask)() }
 }
 const held = <T>(answer: Answer<T>): T => {
   if (!answer.ok) throw new Error(answer.says)
