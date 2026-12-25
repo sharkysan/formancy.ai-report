@@ -1072,7 +1072,13 @@ saves, reads and prints follow each other; `views.tsx` the sheets that are only
 read; `sheet.tsx` draws them with the Studio's module over PDF.js, and
 `marks.ts` tints what the visitor changed. Its reports are
 `report-corpus`'s `src/firm/`, handed to the page as JSON when it is built, as
-the Studio's starters are.
+the Studio's starters are. The page is in four languages, each an HTML file at
+an address of its own over the one script: `speech/` holds every sentence, one
+file a language, how each writes figures and days, and `firm-in-words.ts`, which
+writes the database's German headings in the page's language on their way to a
+sheet; the sheets' own words are translations in their one template, and
+`visit.ts` is what the tab remembers while a change of language loads the page
+([0128](../decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
 
 **`apps/pages`** is the product's pages, prerendered by React's
 `renderToStaticMarkup` into static HTML in German, French, Italian and

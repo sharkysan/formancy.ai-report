@@ -8,7 +8,7 @@
  * each language.
  */
 import type { ReactElement } from 'react'
-import { DEMO, npmPage } from '../links.js'
+import { demoIn, npmPage } from '../links.js'
 import type { Language } from '../languages.js'
 import type { Card, PageContext, PageGroup, PageStatus } from '../pages.js'
 import { DEMO_COPY } from './demo-copy.js'
@@ -94,7 +94,7 @@ function ProductBody({ page }: { readonly page: PageContext }): ReactElement {
             </a>
           </li>
           <li>
-            <a className="action second" href={page.href(DEMO)}>
+            <a className="action second" href={page.href(demoIn(page.language))}>
               {DEMO_COPY[page.language].action}
             </a>
           </li>

@@ -1,8 +1,11 @@
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { thirdPartyNotices } from '../../scripts/third-party-notices.mjs'
 import { EMBEDDED_NOTICES } from '../studio/src/embedded-notices.ts'
 import { firmReports, REPORTS_MODULE } from './src/reports/plugin.ts'
+
+const PAGES = ['index.html', 'fr/index.html', 'it/index.html', 'en/index.html'].map((page) => fileURLToPath(new URL(page, import.meta.url)))
 
 /** The page beside Formancy Data's live demo, built as the Studio is: a relative base, its own faces, and the notices of what it bundles. */
 export default defineConfig({
@@ -11,5 +14,6 @@ export default defineConfig({
   server: { port: 4396, strictPort: true },
   preview: { port: 4396, strictPort: true },
   // The renderer's chunk, as the Studio's (apps/studio/vite.config.ts says what is in it).
-  build: { chunkSizeWarningLimit: 2000 },
+  // One page for each language, at an address of its own: the German one's, and a directory of it for each other.
+  build: { chunkSizeWarningLimit: 2000, rollupOptions: { input: PAGES } },
 })

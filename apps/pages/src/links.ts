@@ -4,6 +4,8 @@
  * repository's files on GitHub and its packages on npm (checks/links.ts).
  */
 
+import type { Language } from './languages.js'
+
 /** formancy's website: the form builder Report builds on, whose repository is Apache-2.0. */
 export const FORMANCY = 'https://formancy.ai/'
 
@@ -24,11 +26,14 @@ export const FORMANCY_ANGULAR = 'https://formancy.ai/angular-form-builder/'
 
 /**
  * The demo of Formancy Data and Formancy Report together, under the site's
- * own address: a page the pages do not build but stand beside (apps/demo,
- * 0127), and scripts/demo.test.mjs holds to the directory the deploy stages
- * it at.
+ * own address: pages the pages do not build but stand beside (apps/demo,
+ * 0127), one in each language (0128), and scripts/demo.test.mjs holds to the
+ * directory the deploy stages them at.
  */
 export const DEMO = 'demo/'
+
+/** The demo in `language`: German at its own address, which was there first, and each other in a directory of it. */
+export const demoIn = (language: Language): string => (language === 'de' ? DEMO : `${DEMO}${language}/`)
 
 /** The legal notice of formancy.ai, the site these pages are served on, which every page's footer links (checks/body.ts). */
 export const LEGAL_NOTICE = 'https://formancy.ai/legal/'

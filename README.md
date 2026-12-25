@@ -137,9 +137,10 @@ introduces
 ([0081](./docs/decisions/0081-the-start-page-names-pdf-and-word-pages-for-invoices-word-files-and-each-report-designer-join-it-and-every-package-names-keywords.md)).
 
 Formancy Data and Formancy Report together are at
-https://formancy.ai/report/demo/, in German: an invented firm's order, in a
-database of the visitor's own, becomes its invoice
-([0127](./docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+https://formancy.ai/report/demo/en/, and in German, French and Italian: an
+invented firm's order, in a database of the visitor's own, becomes its invoice
+([0127](./docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md),
+[0128](./docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
 
 For the people who adapt a report rather than build with the packages, there is a
 [handbook](./docs/handbook/README.md), in German first

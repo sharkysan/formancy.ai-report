@@ -6,10 +6,11 @@
  */
 import { useEffect, useId, useRef } from 'react'
 import type { ReactElement } from 'react'
-import { decimal, francs, hundredths, shownQuantity } from './amounts.js'
+import { decimal, hundredths } from './amounts.js'
 import type { Line, Shift } from './firm.js'
 import { billedHours } from './order-desk.js'
 import type { DeskState, OrderDesk } from './order-desk.js'
+import { useSpeech } from './speech/speech.js'
 
 export interface InvoiceViewProps {
   readonly desk: OrderDesk
@@ -20,13 +21,9 @@ export interface InvoiceViewProps {
   readonly toSheet: (where: 'head' | 'foot') => void
 }
 
-/** The firm's units in full, for whoever hears a field's name. */
-const UNITS: Readonly<Record<string, string>> = { h: 'Stunden', m: 'Metern', Stk: 'Stück', 'Pausch.': 'Pauschalen' }
-
-const day = (iso: string): string => new Intl.DateTimeFormat('de-CH', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
-
 /** What the reports of the work say, and what the order says of it: which line to change, and to what. */
 function Hours({ shifts, lines }: { readonly shifts: readonly Shift[]; readonly lines: readonly Line[] }): ReactElement {
+  const { words, day, shown } = useSpeech()
   const worked = decimal(shifts.reduce((sum, shift) => sum + hundredths(shift.hours), 0n))
   const billed = billedHours(lines)
   const line = lines.find(({ unit }) => unit === 'h')
@@ -34,16 +31,20 @@ function Hours({ shifts, lines }: { readonly shifts: readonly Shift[]; readonly 
   return (
     // As high whatever it says: the button under it would move from under a finger as a quantity is saved.
     <p className="reason">
-      Arbeitsrapport: {shifts.map(({ day: on, hours }) => `${shownQuantity(hours)} h am ${day(on)}`).join(', ')}
-      {shifts.length > 1 ? `, zusammen ${shownQuantity(worked)} h` : ''}.{' '}
+      {words.invoice.worked(
+        shifts.map((shift) => ({ hours: shown(shift.hours), day: day(shift.day) })),
+        shifts.length > 1 ? shown(worked) : undefined,
+      )}{' '}
       {right
-        ? 'Das steht auch im Auftrag.'
-        : `Im Auftrag stehen ${shownQuantity(billed)} h. Ändern Sie «${line.description}» auf ${shownQuantity(decimal(hundredths(worked) - hundredths(billed) + hundredths(line.quantity)))}.`}
+        ? words.invoice.agrees
+        : words.invoice.differs(shown(billed), line.description, shown(decimal(hundredths(worked) - hundredths(billed) + hundredths(line.quantity))))}
     </p>
   )
 }
 
 export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps): ReactElement {
+  const { words, day } = useSpeech()
+  const says = words.invoice
   const { orders, order, lines, shifts, stage, laid, note, opened, problem } = state
   const picker = useId()
   const fields = useRef(new Map<string, HTMLInputElement>())
@@ -62,14 +63,14 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
       <div className="problem-box" role="alert">
         <p>{problem}</p>
         <button type="button" className="tool" onClick={desk.again}>
-          Noch einmal versuchen
+          {words.again}
         </button>
       </div>
     )
   if (order === undefined)
     return (
       <p className="hint" role="status">
-        {stage === 'reading' ? 'Die Aufträge werden gelesen …' : 'Alle Rechnungen sind gestellt.'}
+        {stage === 'reading' ? says.readingOrders : says.allIssued}
       </p>
     )
   const invoicing = stage === 'invoicing'
@@ -84,7 +85,7 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
         {opened}
       </p>
       <div className="ask">
-        <label htmlFor={picker}>Welcher Auftrag?</label>
+        <label htmlFor={picker}>{says.which}</label>
         <select
           id={picker}
           ref={picking}
@@ -97,19 +98,19 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
         >
           {(orders.some(({ record }) => record === order.record) ? orders : [order, ...orders]).map((each) => (
             <option key={each.record} value={each.record}>
-              {each.customer}, {day(each.orderedOn)}
+              {day(each.orderedOn)}, {each.customer}
             </option>
           ))}
         </select>
-        <p className="hint">{orders.length} Aufträge sind erledigt und warten auf ihre Rechnung. Der älteste steht zuoberst.</p>
+        <p className="hint">{says.waiting(orders.length)}</p>
       </div>
       {lines.length === 0 ? (
         <p className="hint" role="status">
-          Der Auftrag wird gelesen …
+          {says.readingOrder}
         </p>
       ) : (
         <fieldset className="ask">
-          <legend>{order.invoiced ? 'Das steht auf der Rechnung' : 'Stimmen die Mengen?'}</legend>
+          <legend>{order.invoiced ? says.onTheInvoice : says.areTheyRight}</legend>
           {shifts === undefined || order.invoiced ? null : <Hours shifts={shifts} lines={lines} />}
           <ul className="lines">
             {lines.map((line) => (
@@ -134,13 +135,13 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
         {order.invoiced ? (
           <>
             <button type="button" className="act" onClick={toMine}>
-              Bei den offenen Rechnungen ansehen
+              {says.toMine}
             </button>
             <button type="button" className="tool" onClick={() => toSheet('foot')}>
-              QR-Zahlteil ansehen
+              {says.toSlip}
             </button>
             <button type="button" className="tool" onClick={next}>
-              Nächster Auftrag
+              {says.next}
             </button>
           </>
         ) : lines.length === 0 ? null : (
@@ -154,10 +155,10 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
                 if (wrong !== undefined) fields.current.get(wrong)?.focus()
               }}
             >
-              {invoicing ? 'Rechnung wird gestellt …' : 'Rechnung stellen'}
+              {invoicing ? says.issuing : says.issue}
             </button>
             <ToSheet toSheet={toSheet} />
-            <p className="hint">Danach gilt die Rechnung, und die Mengen lassen sich nicht mehr ändern.</p>
+            <p className="hint">{says.final}</p>
           </>
         )}
       </div>
@@ -173,6 +174,8 @@ interface LineRowProps {
 }
 
 function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
+  const { words, francs, shown } = useSpeech()
+  const unit = words.units[line.unit]
   const id = useId()
   const said = state.said.get(line.record)
   const held = state.order?.invoiced === true
@@ -183,19 +186,19 @@ function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
       ) : (
         <label htmlFor={id}>
           {line.description}
-          <span className="visually-hidden">, Menge in {UNITS[line.unit] ?? line.unit}</span>
+          <span className="visually-hidden">, {words.invoice.quantityIn(unit?.full ?? line.unit)}</span>
         </label>
       )}
       <span className="line-quantity">
         {held ? (
-          shownQuantity(line.quantity)
+          shown(line.quantity)
         ) : (
           <input
             id={id}
             ref={field}
             inputMode="decimal"
             autoComplete="off"
-            value={state.typed.get(line.record) ?? shownQuantity(line.quantity)}
+            value={state.typed.get(line.record) ?? shown(line.quantity)}
             readOnly={state.stage === 'invoicing'}
             aria-invalid={said?.bad === true}
             aria-describedby={`${id}-said`}
@@ -211,7 +214,7 @@ function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
             }}
           />
         )}{' '}
-        {line.unit}
+        {unit?.short ?? line.unit}
       </span>
       <span className="line-amount">{francs(hundredths(line.amount))}</span>
       <span className="line-said" id={`${id}-said`} role="status" data-bad={said?.bad === true}>
@@ -223,9 +226,10 @@ function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
 
 /** On a phone the sheet lies under everything there is to do: the way to it, wherever there is one to see. */
 export function ToSheet({ toSheet }: Pick<InvoiceViewProps, 'toSheet'>): ReactElement {
+  const { words } = useSpeech()
   return (
     <button type="button" className="tool to-sheet" onClick={() => toSheet('head')}>
-      Blatt ansehen
+      {words.sheet.see}
     </button>
   )
 }

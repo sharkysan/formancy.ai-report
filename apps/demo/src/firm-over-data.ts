@@ -12,6 +12,7 @@ import type { DataBinding } from '@formancy/report-data-provider'
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import type { Answer, Firm, Line, OpenFirm, Order } from './firm.js'
 import type { Reports } from './reports/reports.js'
+import type { Words } from './speech/words.js'
 
 /** The demo's own address on this site, which the page's policy lets it ask (scripts/demo-headers.mjs). */
 export const DEMO = '/data/demo'
@@ -22,29 +23,24 @@ export const FIRM_DAY = '2026-09-30'
 const FIRST_MONTH = '2025-10-01'
 const FIRM_YEAR = '2025/26'
 
-const GONE = 'Ihre Beispielfirma gibt es nicht mehr: Sie wird wenige Minuten nach dem letzten Klick gelöscht. Starten Sie die Demo noch einmal.'
-const EXPIRED = 'Die Demo war eine Stunde offen und ist jetzt zu Ende. Starten Sie sie noch einmal.'
-const FULL = 'Gerade probieren zu viele die Demo aus. Versuchen Sie es in ein paar Minuten noch einmal.'
-const UNREACHED = 'Die Datenbank antwortet nicht. Prüfen Sie Ihre Verbindung.'
-const REFUSED = 'Die Datenbank hat das nicht angenommen.'
-const MOVED = 'Dieser Auftrag wurde inzwischen geändert.'
-const HELD = 'Die Rechnung zu diesem Auftrag ist schon gestellt, seine Mengen lassen sich nicht mehr ändern.'
-const UNKNOWN = 'Die Antwort der Datenbank ist unterwegs verloren gegangen.'
-
 type Refusal = Extract<Answer<never>, { ok: false }>
 type PrintedReports = Pick<Reports, 'invoice' | 'turnover' | 'turnoverYears' | 'openInvoices' | 'contents'>
 
+type Refusals = Words['refusals']
+
 /** Data's refusal in the page's words, by its status and code and never by its sentence. */
-function refusal({ status, code }: { readonly status: number; readonly code: string }): Refusal {
-  const says = (sentence: string, gone = false): Refusal => ({ ok: false, says: sentence, gone })
-  if (status === 401) return says(EXPIRED, true)
-  if (status === 503 && code === 'unavailable') return says(GONE, true)
-  if (status === 0) return says(UNREACHED)
-  if (status === 409 || status === 404) return says(MOVED)
-  // The one thing the database refuses the bookkeeper: a line of an order that is invoiced.
-  if (status === 422 && code === 'declined') return says(HELD)
-  return says(REFUSED)
-}
+const refusing =
+  (refusals: Refusals) =>
+  ({ status, code }: { readonly status: number; readonly code: string }): Refusal => {
+    const says = (sentence: string, gone = false): Refusal => ({ ok: false, says: sentence, gone })
+    if (status === 401) return says(refusals.expired, true)
+    if (status === 503 && code === 'unavailable') return says(refusals.gone, true)
+    if (status === 0) return says(refusals.unreached)
+    if (status === 409 || status === 404) return says(refusals.moved)
+    // The one thing the database refuses the bookkeeper: a line of an order that is invoiced.
+    if (status === 422 && code === 'declined') return says(refusals.held)
+    return says(refusals.refused)
+  }
 
 const order = (row: FormRecord): Order => {
   const said = (key: string): string => String(row.answers[key])
@@ -58,7 +54,8 @@ const order = (row: FormRecord): Order => {
   }
 }
 
-export function firmOver(client: DataClient, reports: PrintedReports): Firm {
+export function firmOver(client: DataClient, reports: PrintedReports, refusals: Refusals): Firm {
+  const refusal = refusing(refusals)
   /** Each line's answers as it was last read: a save sends the record whole. */
   const held = new Map<string, FormRecord>()
   /** Every row, a page after the other: a list cut at Data's fifty would say so nowhere. */
@@ -76,12 +73,12 @@ export function firmOver(client: DataClient, reports: PrintedReports): Firm {
     const read = await readReportData(client, report, binding)
     if (read.ok) return { ok: true, value: read.data }
     const refused = read.errors.find((error) => error.refusal !== undefined)?.refusal
-    return refused === undefined ? { ok: false, says: REFUSED, gone: false } : refusal(refused)
+    return refused === undefined ? { ok: false, says: refusals.refused, gone: false } : refusal(refused)
   }
   const update = async (form: string, record: FormRecord, answers: Readonly<Record<string, unknown>>): Promise<Answer<FormRecord>> => {
     const saved = await client.update(form, { record: record.record ?? '', version: record.version ?? '', answers: { ...record.answers, ...answers } })
     if (saved.ok) return { ok: true, value: saved.value }
-    return isUnknownWrite(saved) ? { ok: false, says: UNKNOWN, gone: false } : refusal(saved)
+    return isUnknownWrite(saved) ? { ok: false, says: refusals.lost, gone: false } : refusal(saved)
   }
   return {
     today: FIRM_DAY,
@@ -114,7 +111,7 @@ export function firmOver(client: DataClient, reports: PrintedReports): Firm {
     },
     setQuantity: async (line, quantity) => {
       const row = held.get(line.record)
-      if (row === undefined || row.version !== line.version) return { ok: false, says: MOVED, gone: false }
+      if (row === undefined || row.version !== line.version) return { ok: false, says: refusals.moved, gone: false }
       const saved = await update('firm-order-line', row, { quantity })
       return saved.ok ? { ok: true, value: null } : saved
     },
@@ -148,7 +145,7 @@ export function firmOver(client: DataClient, reports: PrintedReports): Firm {
 
 /** Signs in as the bookkeeper, which starts the visitor's own server where none runs, and answers the firm behind it. */
 export const openFirmOverData =
-  (reports: PrintedReports, ask: typeof fetch = (input, init) => fetch(input, init)): OpenFirm =>
+  (reports: PrintedReports, refusals: Refusals, ask: typeof fetch = (input, init) => fetch(input, init)): OpenFirm =>
   async () => {
     let token: unknown
     try {
@@ -159,12 +156,12 @@ export const openFirmOverData =
         cache: 'no-store',
         redirect: 'error',
       })
-      if (!answer.ok) return { ok: false, says: answer.status === 503 ? FULL : REFUSED, gone: true }
+      if (!answer.ok) return { ok: false, says: answer.status === 503 ? refusals.full : refusals.refused, gone: true }
       token = ((await answer.json()) as { readonly token?: unknown } | null)?.token
     } catch {
-      return { ok: false, says: UNREACHED, gone: true }
+      return { ok: false, says: refusals.unreached, gone: true }
     }
-    if (typeof token !== 'string' || token === '') return { ok: false, says: REFUSED, gone: true }
+    if (typeof token !== 'string' || token === '') return { ok: false, says: refusals.refused, gone: true }
     const signed = token
-    return { ok: true, value: firmOver(createDataClient({ token: () => signed, base: DEMO, fetch: ask }), reports) }
+    return { ok: true, value: firmOver(createDataClient({ token: () => signed, base: DEMO, fetch: ask }), reports, refusals) }
   }

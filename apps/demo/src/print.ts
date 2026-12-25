@@ -6,6 +6,7 @@
  */
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import type { Reports } from './reports/reports.js'
+import type { Speech } from './speech/speech.js'
 
 export interface Sheet {
   readonly pdf: Uint8Array
@@ -26,16 +27,19 @@ export interface PrintRequest {
   readonly dueBy?: ReportDefinition
 }
 
+/** The language a sheet is printed in, and what is said where it cannot be. */
+export type PrintedIn = Pick<Speech, 'locale' | 'words'>
+
 /** More than the open invoices of the firm need, and few enough for a phone. */
 const MOST_PAGES = 30
 
-export async function print(request: PrintRequest, images: Reports['images'], signal: AbortSignal): Promise<Printed> {
+export async function print(request: PrintRequest, images: Reports['images'], { locale, words }: PrintedIn, signal: AbortSignal): Promise<Printed> {
   const [{ resolveReport }, { renderPdf }] = await Promise.all([import('@formancy/report-runtime'), import('@formancy/report-render-pdf/browser')])
   const { report, data, parameters = {}, fileName, dueBy } = request
-  const options = { mode: 'final', parameters, images, creationDate: new Date().toISOString().replace(/\.\d+Z$/, 'Z') } as const
+  const options = { mode: 'final', locale, parameters, images, creationDate: new Date().toISOString().replace(/\.\d+Z$/, 'Z') } as const
   const resolved = resolveReport(report, data, options)
   // A sentence for the person; the runtime's own, which name a path of the report, are for whoever wrote it.
-  if (!resolved.ok) return { ok: false, says: 'Das Blatt lässt sich mit diesen Angaben nicht drucken.' }
+  if (!resolved.ok) return { ok: false, says: words.sheet.unprintable }
   const pdf = await renderPdf(resolved.document, { maxPages: MOST_PAGES, signal })
   // Two places always, as SIX writes an amount; null on a slip that leaves it to the payer, which the firm's never does.
   // An invoice's report prints none without a number, which a draft has not got: what it comes to does not hang on it.

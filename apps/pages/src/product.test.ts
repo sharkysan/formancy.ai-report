@@ -6,7 +6,7 @@ import { START_STATUS } from './content/product.js'
 import { PRODUCT_COPY } from './content/product-copy.js'
 import { GROUPS } from './groups.js'
 import { formatDay, LANGUAGES } from './languages.js'
-import { DEMO } from './links.js'
+import { demoIn } from './links.js'
 import { isRoot } from './pages.js'
 import { renderSite } from './site.js'
 import { atNextRelease, builtOf, inputs, nextRelease, site } from './test-site.js'
@@ -184,7 +184,7 @@ describe('the pages lead to the demo over a database', () => {
         page.language,
         [
           [copy.actions.studio, '/report/'],
-          [DEMO_COPY[page.language].action, `/report/${DEMO}`],
+          [DEMO_COPY[page.language].action, `/report/${demoIn(page.language)}`],
         ],
       ])
       expect([page.language, collapsed(page.document.querySelector('section.hero ul.actions + p')?.textContent)]).toEqual([
@@ -202,7 +202,7 @@ describe('the pages lead to the demo over a database', () => {
     for (const page of invoices) {
       const first = new DOMParser().parseFromString(page.html, 'text/html').querySelector('section[aria-labelledby="try"] a')
       const to = new URL(first?.getAttribute('href') ?? '', page.url).href
-      expect([page.language, to]).toEqual([page.language, `${inputs.site}${DEMO}`])
+      expect([page.language, to]).toEqual([page.language, `${inputs.site}${demoIn(page.language)}`])
     }
   })
 })

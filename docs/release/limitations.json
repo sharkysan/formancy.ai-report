@@ -5059,7 +5059,7 @@
       ]
     },
     "0127": {
-      "reviewed": "sha256:aa0094144b36d3503f766ceefeebc7964a8c21aca49fe859708b7fa78ddbb267",
+      "reviewed": "sha256:fa4c1c18243404aafcd90cb53d32a77cbc1f8221ca7f3d80b1da17ebc7170255",
       "limitations": [
         {
           "area": "data",
@@ -5067,6 +5067,10 @@
           "heldBy": "packages/report-data-provider/src/read.test.ts"
         }
       ]
+    },
+    "0128": {
+      "reviewed": "sha256:992ac2529a390e48fab20ea4fdcdd733a3a5702dee453d8cdfa9209e14bae4ea",
+      "none": "The demo's languages are the site's; no package a user installs changes with them."
     }
   }
 }

@@ -4,6 +4,7 @@ import type { Mark } from './marks.js'
 import { print } from './print.js'
 import type { Printed, PrintRequest, Sheet } from './print.js'
 import type { Reports } from './reports/reports.js'
+import type { Speech } from './speech/speech.js'
 
 export interface Asked extends PrintRequest {
   /** What the paper is, for whoever does not see it. */
@@ -31,7 +32,7 @@ export interface Printer {
 
 const NONE: readonly Mark[] = []
 
-export function usePrinter(images: Reports['images']): Printer {
+export function usePrinter(images: Reports['images'], speech: Speech): Printer {
   const running = useRef<AbortController>(undefined)
   const [desk, setDesk] = useState<{ readonly lying: Lying | undefined; readonly busy: boolean }>({ lying: undefined, busy: false })
   useEffect(() => () => running.current?.abort(), [])
@@ -41,10 +42,7 @@ export function usePrinter(images: Reports['images']): Printer {
       const mine = new AbortController()
       running.current = mine
       setDesk((now) => ({ ...now, busy: true }))
-      const printed = await print(asked, images, mine.signal).catch((): Printed => ({
-        ok: false,
-        says: 'Beim Drucken ging etwas schief. Versuchen Sie es noch einmal.',
-      }))
+      const printed = await print(asked, images, speech, mine.signal).catch((): Printed => ({ ok: false, says: speech.words.sheet.unprinted }))
       if (mine.signal.aborted) return undefined
       setDesk((now) => ({
         lying: printed.ok ? { sheet: printed.sheet, label: asked.label, caption: asked.caption, marks: asked.marks?.(printed.sheet) ?? NONE } : now.lying,
@@ -52,7 +50,7 @@ export function usePrinter(images: Reports['images']): Printer {
       }))
       return printed
     },
-    [images],
+    [images, speech],
   )
   return { ...desk, show }
 }
