@@ -381,6 +381,29 @@ describe('the other sheets', () => {
     expect(screen.getAllByRole('link', { name: 'Formancy Data' }).map((link) => link.getAttribute('href'))).toEqual(Array(3).fill(FORMANCY_DATA_PAGE))
   })
 
+  // Over the live database a list takes two seconds to read, and all the while
+  // the database's own list lay under "Offene Rechnungen" as though it were them.
+  test('the last sheet says that it is the last while the next one is read, and where it cannot be', async () => {
+    const firm = memoryFirm()
+    const user = await opened(() => Promise.resolve({ ok: true, value: firm }))
+    await user.click(view('Datenbank'))
+    await said('Tabellen')
+    await settled('Was in der Datenbank steht')
+    let fail = (): void => undefined
+    vi.spyOn(firm, 'openInvoicesData').mockReturnValueOnce(
+      new Promise((resolve) => {
+        fail = () => resolve({ ok: false, says: 'Die Datenbank antwortet nicht.', gone: false })
+      }),
+    )
+    await user.click(view('Offene Rechnungen'))
+    expect(screen.getByRole('document')).toHaveProperty('ariaBusy', 'true')
+    fail()
+    await screen.findByRole('alert')
+    expect(screen.getByRole('document')).toHaveProperty('ariaBusy', 'true')
+    await user.click(screen.getByRole('button', { name: 'Noch einmal versuchen' }))
+    await settled('Die offenen Rechnungen')
+  })
+
   // A read that failed left "wird gelesen" standing for good.
   test('a sheet that cannot be read is said, with a way to try again', async () => {
     const firm = memoryFirm()
