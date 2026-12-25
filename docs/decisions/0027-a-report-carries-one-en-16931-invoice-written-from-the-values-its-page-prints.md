@@ -311,6 +311,13 @@ The documents, read on 17 October 2026:
 - **The BMF's letter of 15 October 2025 and its FAQ**, and § 14 and § 27 of
   the UStG on gesetze-im-internet.de.
 
+Read since, on 25 December 2026: the BMF's letter of 15 October 2026 (GZ III
+C 5 - S 7287-a/00019/021/017), which adds to the letters of 2024 and 2025,
+and the table of KoSIT and FeRD it recommends, as of 25 July 2025. Neither
+asks an ordinary invoice for a term this record does not write. Both make
+two of its costs weigh more, a correction and a payment on account, which
+the architecture's risks say.
+
 The forces:
 - **One computation.** The invoice starter's VAT is a footer cell,
   `round(totals.subtotal * dec("0.081"), 2)`, and its total a second
@@ -584,7 +591,10 @@ alone. The tools run in CI and no package carries them.
   other currency -- no franc from a Swiss seller -- and no Z, K, G, O, L, M
   or B: a German supply at 0 % that EN 16931 codes Z cannot be invoiced, and
   no intra-EU supply. No BASIC, EXTENDED, XRECHNUNG or Leitweg-ID, so no
-  German public buyer, and no structured Skonto.
+  German public buyer, and no structured Skonto. No correction, which a
+  seller that must issue e-invoices issues as one too, and no note (BT-22),
+  where a final invoice gives the details of its payments on account (the
+  BMF's letter of 15 October 2026, Rn. 3 and 20).
 - **No allowances and no charges.** Freight and a discount are lines: a
   discount a line of negative quantity at a positive price.
 - **The table prints all four terms.** An invoice that shows no unit price
