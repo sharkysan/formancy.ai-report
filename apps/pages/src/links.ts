@@ -10,6 +10,9 @@ export const FORMANCY = 'https://formancy.ai/'
 /** Formancy Data's repository, from which Report optionally reads a dataset (0016). */
 export const FORMANCY_DATA = 'https://github.com/sharkysan/formancy.ai-data'
 
+/** Formancy Data's page on formancy.ai, in English, which the demo of the two products leads to (apps/demo, 0127). */
+export const FORMANCY_DATA_PAGE = 'https://formancy.ai/products/data/'
+
 /** Formancy Health's repository: 0.1.0, a developer preview, released (as the healthcare page says, dated). */
 export const FORMANCY_HEALTH = 'https://github.com/sharkysan/formancy.ai-health'
 

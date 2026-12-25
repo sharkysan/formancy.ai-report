@@ -1,6 +1,7 @@
 /** The three sheets that are read and not worked on: the turnover, what is owed, and what the database holds. */
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { FORMANCY_DATA_PAGE } from '../../pages/src/links.js'
 import { francs, hundredths } from './amounts.js'
 import type { Answer, Firm } from './firm.js'
 import type { Mark } from './marks.js'
@@ -281,7 +282,7 @@ export function ContentsView(props: ReadingProps): ReactElement {
       </div>
       <h2>Und mit Ihren eigenen Daten?</h2>
       <p>
-        <a href="../../data/">Formancy Data</a> macht aus Ihrer Datenbank Formulare und Listen, mit Rechten für jede Person.{' '}
+        <a href={FORMANCY_DATA_PAGE}>Formancy Data</a> macht aus Ihrer Datenbank Formulare und Listen, mit Rechten für jede Person.{' '}
         <a href="../de/">Formancy Report</a> druckt daraus Ihre Rechnungen und Auswertungen, nach Vorlagen, die Sie selbst anpassen.
       </p>
     </div>
