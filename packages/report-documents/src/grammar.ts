@@ -20,7 +20,7 @@ import { Bytes, Dict, Name, Reading, Reference } from './reading.js'
 import { refuse, type Finding } from './refusals.js'
 
 /**
- * The object grammar: pdf-lib 6.2.4's `PDFObjectParser`, which reads
+ * The object grammar: pdf-lib 6.2.8's `PDFObjectParser`, which reads
  * arrays, dictionaries, references and keywords, with every token read by
  * the reader's own code -- a name, a string, a hexadecimal string, a number
  * -- measured before it is copied and refused past its bound, every value

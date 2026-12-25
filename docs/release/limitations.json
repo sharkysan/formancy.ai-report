@@ -5033,6 +5033,10 @@
           "heldBy": "packages/report-builder-react/src/sentence.test.tsx"
         }
       ]
+    },
+    "0124": {
+      "reviewed": "sha256:10c196120bff5b4d3e66517fb895b14ab3bc4b848988182bf6b832ba3dc9dd0f",
+      "none": "What the release workflow installs to sign with: the signatures a customer checks are of the kind every release has had."
     }
   }
 }

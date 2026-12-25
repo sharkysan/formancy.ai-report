@@ -182,7 +182,8 @@ anything that cannot be taken back:
       the report's record of it, in the step that holds the npm token. Each
       artefact goes into a directory of its own: over the checkout, one could
       replace the script that judges it.
-   2. It signs the SBOM, and the report's Markdown and JSON, with cosign,
+   2. It signs the SBOM, and the report's Markdown and JSON, with the cosign
+      `release.yml` names ([0124](docs/decisions/0124-the-release-names-the-cosign-it-signs-with-and-stays-on-2.md)),
       keylessly.
    3. It publishes the tarballs `check` passed to npm, with provenance and in
       dependency order.

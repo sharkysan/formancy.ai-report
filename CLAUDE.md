@@ -752,7 +752,7 @@ of its own (`model.ts`) that no pdf-lib type leaves, which
 or refuses them with
 one of `DOCUMENT_REFUSAL_CODES` in its own words, a page and an annotation
 by its own count and never a byte of the file, and never throws. It drives
-`@pdfme/pdf-lib` 6.2.4's object grammar with a strict loop of its own
+`@pdfme/pdf-lib` 6.2.8's object grammar with a strict loop of its own
 (`parse.ts`, `xref.ts`), every token but the keywords, both containers and
 a cross-reference stream's rows read by its own code (`grammar.ts`,
 `reading.ts`), and inflates with `pako` 3.0.2 from one budget a document

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { problemsHere, readRecords, registerProblems, stamp } from './limitations.mjs'
+import { problemsHere, readRecords, registerProblems, stamp, statusSaid } from './limitations.mjs'
 
 /**
  * The known-limitations register (0014; formancy.ai-data 0035), held to the
@@ -35,6 +35,15 @@ describe('the register against the records', () => {
   // A clean register is clean: a check that is red on good input is noise.
   test('finds nothing wrong with a register that keeps every rule', () => {
     expect(registerProblems(register(), RECORDS, OPTIONS)).toEqual([])
+  })
+
+  test('says of a record whether it is accepted, and which later ones its Status names', () => {
+    expect(statusSaid('accepted')).toBe('accepted')
+    expect(statusSaid('accepted, narrowed by [0030](0030-c.md)')).toBe('accepted; its Status names 0030')
+    expect(statusSaid('accepted; extended by [0040](0040-d.md) (its rules), and by [0040](0040-d.md) and [0041](0041-e.md)')).toBe(
+      'accepted; its Status names 0040, 0041',
+    )
+    expect(statusSaid('superseded by [0050](0050-f.md); it was right')).toBe('superseded; its Status names 0050')
   })
 
   // A record nobody read for limitations, or an entry for a record that is

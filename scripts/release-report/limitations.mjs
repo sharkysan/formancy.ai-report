@@ -100,8 +100,20 @@ export function registerProblems(register, records, { covered, exists }) {
 }
 
 /**
+ * A record's Status line in short: accepted, superseded or reversed, and the
+ * other records it names, by their numbers. Printed whole behind each of its
+ * limitations, the lines were most of the report, which GitHub then refused
+ * as a run's summary for being over a mebibyte; the record is a link away,
+ * and says what each of the others changed.
+ */
+export function statusSaid(status) {
+  const named = [...new Set([...status.matchAll(/\]\((\d{4})-/g)].map(([, number]) => number))]
+  return `${/^[a-z]+/.exec(status)?.[0] ?? status}${named.length === 0 ? '' : `; its Status names ${named.join(', ')}`}`
+}
+
+/**
  * The register's lines as the report prints them, grouped by area in AREAS'
- * order, each with the record that states it -- title, Status line, and a
+ * order, each with the record that states it -- title, its status in short, and a
  * link to its consequences at `commit` -- and, when it names one, whether
  * its `heldBy` test passed in this run (`outcome(file)`: passed, failed or
  * absent). They present what the records state, not a claim of the run's.
@@ -115,8 +127,7 @@ export function statedLimitations({ register, records, outcome, repository, comm
         says: limitation.says,
         number: record.number,
         title: record.title,
-        // The Status line links later records relatively, which from a report is nowhere.
-        status: record.status.replaceAll(/\]\((\d{4}-[^)]+\.md)\)/g, `](${repository}/blob/${commit}/${DECISIONS}/$1)`),
+        status: statusSaid(record.status),
         link: `${repository}/blob/${commit}/${DECISIONS}/${record.file}#consequences`,
         ...(limitation.heldBy === undefined ? {} : { heldBy: limitation.heldBy, held: outcome(limitation.heldBy) }),
       })

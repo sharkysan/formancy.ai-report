@@ -31,7 +31,7 @@
     "check:pkg": "publint && attw --pack . --profile esm-only"
   },
   "dependencies": {
-    "@pdfme/pdf-lib": "6.2.4",
+    "@pdfme/pdf-lib": "6.2.8",
     "pako": "3.0.2"
   },
   "devDependencies": {

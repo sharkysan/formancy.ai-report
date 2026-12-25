@@ -17,7 +17,7 @@ import {
 /**
  * The objects a PDF/A is proved on -- an e-invoice's PDF/A-3 with its
  * embedded invoice, or a PDF/A-2b that embeds nothing -- read by a second
- * reader: @pdfme/pdf-lib 6.2.4, which shares no code with the pdfkit that
+ * reader: @pdfme/pdf-lib 6.2.8, which shares no code with the pdfkit that
  * writes a report, nor with the PDF.js that `readPdf` reads its pages
  * with. What a page shows is `readPdf`'s; what the file says of itself --
  * its version, its information dictionary, its XMP, the keys of its

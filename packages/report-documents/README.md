@@ -48,7 +48,7 @@ if (read.ok) {
 whose header sits past other bytes is one a viewer may open and the reader
 refuses.
 
-It depends on `@pdfme/pdf-lib` at exactly 6.2.4, whose object grammar it
+It depends on `@pdfme/pdf-lib` at exactly 6.2.8, whose object grammar it
 drives with every token read by its own code, and `pako` at exactly 3.0.2,
 which inflates its streams. The package declares the source-available
 licence, in `LICENSE.md`.
