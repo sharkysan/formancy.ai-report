@@ -71,6 +71,7 @@ import {
   ROUNDING_MODES,
 } from '@formancy/report-spec'
 import type {
+  Component,
   ComponentKind,
   DatasetRole,
   MissingKind,
@@ -145,6 +146,7 @@ const UPDATE_E_INVOICE = 'updateEInvoice' satisfies CommandName
 const SET_PAYMENT_ACCOUNT = 'setPaymentAccount' satisfies CommandName
 const WHEN_MISSING = 'whenMissing' satisfies keyof TextComponent
 const REPLACE = 'replace' satisfies MissingKind
+const NAME = 'name' satisfies keyof Component
 const READ = (['params', 'header', 'row', 'totals', 'table', 'group'] as const satisfies readonly ScopeName[]).map((name) => `${name}.<id>`)
 const TRANSLATION = `{ ${'locale' satisfies keyof Translation}, ${'words' satisfies keyof Translation}: [{ ${'word' satisfies keyof TranslatedWord}, ${'text' satisfies keyof TranslatedWord} }], ${'expressions' satisfies keyof Translation}: [{ ${'cel' satisfies keyof TranslatedExpression}, ${'expression' satisfies keyof TranslatedExpression} }] }`
 
@@ -162,6 +164,7 @@ export const NOTES = {
   datasets: `A report reads at most two datasets, ${HEADER}, a single row, and ${DETAIL}, its rows; every table, chart and aggregate over rows reads the ${DETAIL} dataset, and a report holds at most ${String(MAX_TABLES)} tables over it.`,
   reads: `An expression reads a member by its id, ${READ.join(', ')}, only where its place binds that name, and never a name whole or by a key computed as it renders, as size(params) or row[header.field]; an image field is drawn and never read, and the clock and random draws are refused.`,
   missing: `A text that reads a value which may be missing prints a gap where it is, unless its ${WHEN_MISSING} says otherwise: ${MISSING_KINDS.map((kind) => (kind === REPLACE ? `{ kind: "${kind}", content: [runs] }` : `{ kind: "${kind}" }`)).join(', ')}.`,
+  names: `A component may have a ${NAME}, what a person calls that part of the page, as "Validity" or "Customer’s address": give one to each part somebody will look for, in the report’s own language; it prints nowhere, is no word to translate, and what is several texts to the report and one part to a reader stands in a named section.`,
   words: `A word is translated by its exact text in the report’s own language: each of ${TRANSLATIONS} is ${TRANSLATION}, a word keyed by the text the report prints and an expression by its source, never by a key of your own.`,
   qrBill: `A Swiss QR-bill is the report’s ${PAYMENT_PART}, at most one, printed at the foot of its last page, and never a component of a region; an EPC QR code is a component, ${EPC_QR_CODE}.`,
   eInvoice: `An e-invoice is the report’s ${E_INVOICE}, held to EN 16931 term by term: change one with ${UPDATE_E_INVOICE}, and the account it shares with its QR-bill and every EPC QR code with ${SET_PAYMENT_ACCOUNT}, which writes it in all of them.`,

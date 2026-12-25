@@ -139,6 +139,17 @@ const HELD = {
     for (const [, kind, content] of written)
       expect(gaps(answered({ whenMissing: { kind, ...(content ? { content: said('No date') } : {}) } })), kind).toEqual([])
   },
+  // Every component takes a name, and no language owes a word for it: an
+  // agent told so of a kind that refused one would write a report that is
+  // refused, and one told to translate it a translation that is.
+  names: () => {
+    const named = sample((report) => {
+      for (const { component } of walkComponents(report)) setAt(component, '/name', `Part ${component.id}`)
+    })
+    expect(refusedWith(named)).toEqual([])
+    const words = reportWords(named as ReportDefinition).map(({ text }) => text)
+    expect(words).toEqual(reportWords(sampleReport()).map(({ text }) => text))
+  },
   // A word is translated by the text the report prints: one it prints is
   // taken, and a key of the agent's own is refused.
   words: () => {

@@ -281,7 +281,10 @@ const editor = createReportEditor(opening.session, {
   not decided, which prints a gap and carries report-core's `gap-in-text`,
   or one of report-spec's `MISSING_KINDS`, and where another text prints
   then, that text, a sentence. A text that reads none is not
-  asked.
+  asked. Last of every component's fields is "Name of this part"
+  ([0126](../../docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)):
+  a component that has one is called by it wherever the state says its label,
+  its kind beside it, its words kept in the row's title.
   A table's condition, "Show rows only when", is an expression edited as
   a component's condition is: the detail rows the table prints, orders,
   groups and totals. Every table has the field, an e-invoice's lines'

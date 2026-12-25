@@ -35,7 +35,7 @@ const PROSE = [
   '',
 ]
 
-const DIGEST = 'sha256:5586f5fe33af4a2a69a36cc94ea6241f5004ee50c9b351f837d41fe87aecc36d'
+const DIGEST = 'sha256:0058ec9686b42b8a127c51653da1b5d432a568e7f330d5f27ccb99c7145d125f'
 
 /** The briefing's paragraphs after its prose: the commands, then the format. */
 const tail = (): readonly string[] => changeBriefing().split('\n').slice(PROSE.length)

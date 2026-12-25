@@ -88,8 +88,8 @@ interface Reading {
 /** The kinds of component whose members `reach.ts` compares as a code's own. */
 const CODES: ReadonlySet<string> = new Set(['epcQrCode', 'qrCode'])
 
-/** A component's own members that are not its words: what it prints in, compared for a signing place, and its condition, compared as part of its effective condition. */
-const NOT_WORDS: ReadonlySet<string> = new Set(['style', 'styleWhen', 'visibleWhen'])
+/** A component's own members that are not its words: what a person calls it, which prints nowhere (0126), what it prints in, compared for a signing place, and its condition, compared as part of its effective condition. */
+const NOT_WORDS: ReadonlySet<string> = new Set(['name', 'style', 'styleWhen', 'visibleWhen'])
 
 /**
  * Each component that holds an account in `before` or `after`, in any

@@ -402,4 +402,48 @@ describe('the outline', () => {
     expect(rows.get('terms')).toMatchObject({ label: 'Payable within thirty days of the date o…', title: `Text: ${words}` })
     expect(new Set([...rows.values()].map(({ title }) => title)).size).toBe(rows.size)
   })
+
+  // Whoever adapts a template looks for the part about how long the offer
+  // holds, and found "Diese Offerte ist gültig bis [Gültig bis]." among
+  // rows that all begin alike. A part somebody named is called that,
+  // wherever the editor says it; its kind is said beside it, since the name
+  // does not, and its title still tells what it prints (0126).
+  test('calls a component by its name, says its kind beside it, and keeps its words in its title', () => {
+    const { editor, session } = editorOver()
+    const row = (key: string) =>
+      editor
+        .state()
+        .outline.flatMap((region) => flat(region.nodes))
+        .find((node) => node.key === key)
+    const before = { intro: row('intro'), lines: row('lines') }
+    expect([before.lines?.label, before.lines?.kindLabel]).toEqual(['Table', null])
+    for (const [id, name] of [
+      ['intro', 'Opening'],
+      ['lines', '  What was\nordered '],
+    ] as const) {
+      ok(editor.dispatch({ type: 'select', id }))
+      ok(editor.dispatch({ type: 'setProperty', key: '/name', value: name }))
+    }
+    expect([row('intro')?.label, row('intro')?.kindLabel, row('intro')?.title]).toEqual(['Opening', 'Text', `Text: Opening – ${String(before.intro?.label)}`])
+    expect([row('lines')?.label, row('lines')?.kindLabel, row('lines')?.title]).toEqual(['What was ordered', 'Table', 'Table: What was ordered – Table'])
+    // Emptied, it is called by its words again, as one nobody named is.
+    ok(editor.dispatch({ type: 'setProperty', key: '/name', value: '' }))
+    expect(row('lines')).toMatchObject({ label: 'Table', kindLabel: null })
+    expect(Object.hasOwn(walkComponents(session.document()).find(({ component }) => component.id === 'lines')?.component ?? {}, 'name')).toBe(false)
+  })
+
+  // Two parts given one name are two rows, told apart by their ids as two
+  // of one text are.
+  test('tells two parts of one name apart by their ids', () => {
+    const { editor } = editorOver()
+    ok(editor.dispatch({ type: 'select', id: 'intro' }))
+    ok(editor.dispatch({ type: 'setProperty', key: '/name', value: 'Opening' }))
+    ok(editor.dispatch({ type: 'duplicate' }))
+    expect(
+      editor
+        .state()
+        .outline[2]?.nodes.slice(0, 2)
+        .map((node) => node.label),
+    ).toEqual(['Opening (intro)', 'Opening (intro-2)'])
+  })
 })

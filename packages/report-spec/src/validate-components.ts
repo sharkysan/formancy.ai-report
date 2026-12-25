@@ -23,12 +23,14 @@ import {
   reference,
   shape,
   strictKeys,
+  text,
   width,
 } from './check.js'
+import { blankText } from './blank.js'
 import { COMPONENT_KINDS, IMAGE_FITS, IMAGE_SOURCE_KINDS, QR_ERROR_CORRECTION } from './components.js'
 import type { Border, ColumnSlot, Component, ComponentBase, ComponentKind, ImageSource, ImageSourceKind, Width } from './components.js'
 import type { RegionName } from './definition.js'
-import { MAX_COLUMNS, MAX_NESTING_DEPTH, MAX_REGION_COMPONENTS, MIN_COLUMNS } from './limits.js'
+import { MAX_COLUMNS, MAX_LABEL_LENGTH, MAX_NESTING_DEPTH, MAX_REGION_COMPONENTS, MIN_COLUMNS } from './limits.js'
 import { readSigningPlace, SIGNING_PLACE_REQUIRED } from './validate-signing-place.js'
 import { squareRoom } from './page.js'
 import { paymentHeader, paymentHeaderSaid } from './payment-header.js'
@@ -342,12 +344,20 @@ function place(c: Ctx, rule: KindRule<Component>, kind: ComponentKind, path: str
   }
 }
 
+/** What a person calls a component (0126): a label's length at most, and something to read. */
+function readName(c: Ctx, value: unknown, path: string): string | undefined {
+  const name = text(c.f, value, path, MAX_LABEL_LENGTH)
+  if (name === undefined || !blankText(name)) return name
+  c.f.report(path, 'blank-name', 'the name is empty, or white space and characters that show as nothing: leave it out, and the part is called by its words')
+  return undefined
+}
+
 function readComponent(c: Ctx, value: unknown, path: string, scope: ComponentScope): Component | undefined {
   const o = readObject(c.f, value, path)
   const kind = o && kindOf(c.f, o, path, COMPONENT_KINDS)
   if (o === undefined || kind === undefined) return undefined
   const rule: KindRule<Component> = KINDS[kind]
-  strictKeys(c.f, o, path, ['id', 'kind', ...rule.required], ['visibleWhen', 'style', 'styleWhen', ...(rule.optional ?? [])])
+  strictKeys(c.f, o, path, ['id', 'kind', ...rule.required], ['name', 'visibleWhen', 'style', 'styleWhen', ...(rule.optional ?? [])])
   const id = identifier(c.f, o.id, at(path, 'id'))
   if (id !== undefined) claim(c, id, path)
   place(c, rule, kind, path, scope)
@@ -355,10 +365,14 @@ function readComponent(c: Ctx, value: unknown, path: string, scope: ComponentSco
     c.f.report(path, 'nesting-too-deep', `this ${kind} is inside ${scope.depth} containers; containers nest at most ${MAX_NESTING_DEPTH} deep`)
     return undefined
   }
+  const name = readName(c, o.name, at(path, 'name'))
   const visibleWhen = readExpression(c.f, o.visibleWhen, at(path, 'visibleWhen'))
   const style = readStyleRef(c, o.style, at(path, 'style'))
   const styleWhen = readStyleRules(c, o.styleWhen, at(path, 'styleWhen'))
-  const base = id === undefined ? undefined : { id, ...optional('visibleWhen', visibleWhen), ...optional('style', style), ...optional('styleWhen', styleWhen) }
+  const base =
+    id === undefined
+      ? undefined
+      : { id, ...optional('name', name), ...optional('visibleWhen', visibleWhen), ...optional('style', style), ...optional('styleWhen', styleWhen) }
   return rule.read(c, o, path, inside(scope, kind, rule.holds), base)
 }
 

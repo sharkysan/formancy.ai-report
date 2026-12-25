@@ -3,7 +3,8 @@
  * canvas box, a drop target and an announcement all use, so the four can
  * never name one component two ways.
  *
- * A text is named by what it prints, a bound run by the name of what it
+ * A component somebody named is called that (0126). Of the others, a text
+ * is named by what it prints, a bound run by the name of what it
  * binds, a QR code by its kind and what it encodes, an EPC payment code by
  * its kind and whom it pays, a chart by its kind of chart and its title,
  * a signing place by its mark, its role and its caption; anything else by
@@ -84,8 +85,8 @@ export function printedText(content: readonly Inline[], report: ReportDefinition
   return tidy(content.map((run) => runText(run, report, t)).join(''), longest)
 }
 
-/** A component's label before it is made unique, its words cut at `longest` characters. */
-export function componentLabel(component: Component, report: ReportDefinition, t: EditorText, longest = LONGEST): string {
+/** What a component is called where nobody named it: by its words, or its kind and what it draws. */
+function ownLabel(component: Component, report: ReportDefinition, t: EditorText, longest: number): string {
   const kind = kindLabel(component.kind, t)
   switch (component.kind) {
     case 'text':
@@ -120,6 +121,11 @@ export function componentLabel(component: Component, report: ReportDefinition, t
   }
 }
 
+/** A component's label before it is made unique: the name it was given, else by what it holds, cut at `longest` characters. */
+function componentLabel(component: Component, report: ReportDefinition, t: EditorText, longest: number): string {
+  return component.name === undefined ? ownLabel(component, report, t, longest) : tidy(component.name, longest)
+}
+
 /** A table column's label before it is made unique: its heading, or its kind when the heading is empty. */
 function columnLabel(header: string, t: EditorText, longest: number): string {
   return tidy(header, longest) || kindLabel('tableColumn', t)
@@ -128,12 +134,12 @@ function columnLabel(header: string, t: EditorText, longest: number): string {
 /**
  * The kind of a thing whose label does not say it, in the editor's words:
  * null where the label names it, "Image: logo", or is it, a text with no
- * words. By the kind, never by looking for the word in the label, which a
- * text may print.
+ * words. By the kind and whether somebody `named` it, never by looking for
+ * the word in the label, which a text may print.
  */
-export function unnamedKind(kind: PartKind, label: string, t: EditorText): string | null {
+export function unnamedKind(kind: PartKind, label: string, named: boolean, t: EditorText): string | null {
   const word = kindLabel(kind, t)
-  return UNNAMED.has(kind) && label !== word ? word : null
+  return (named || UNNAMED.has(kind)) && label !== word ? word : null
 }
 
 /** The labels that occur more than once among `labels`. */
@@ -144,18 +150,25 @@ function repeated(labels: readonly string[]): ReadonlySet<string> {
   return again
 }
 
-/** A component or a column, and what names it before that is made unique. */
+/** A component or a column, what names it before that is made unique, and what it would be called had nobody named it, where somebody did. */
 interface Named {
   readonly key: string
   readonly id: string
   readonly kind: PartKind
   readonly label: string
+  readonly own?: string
 }
 
 /** Every component and every table's column, in the walk's order, its words cut at `longest` characters. */
 function named(report: ReportDefinition, t: EditorText, longest: number): readonly Named[] {
   return walkComponents(report).flatMap(({ component }) => [
-    { key: component.id, id: component.id, kind: component.kind, label: componentLabel(component, report, t, longest) },
+    {
+      key: component.id,
+      id: component.id,
+      kind: component.kind,
+      label: componentLabel(component, report, t, longest),
+      ...(component.name === undefined ? {} : { own: ownLabel(component, report, t, longest) }),
+    },
     ...(component.kind === 'table'
       ? component.columns.map((column) => ({
           key: columnKey(component.id, column.id),
@@ -187,12 +200,14 @@ export function reportLabels(report: ReportDefinition, t: EditorText): ReadonlyM
 
 /**
  * What a pointer resting on each row reads, by key: the label with its
- * words whole, after the kind where the label does not name it (0110).
+ * words whole, after the kind where the label does not name it (0110), and
+ * after a name somebody gave it, what it prints (0126).
  */
 export function reportTitles(report: ReportDefinition, t: EditorText): ReadonlyMap<string, string> {
   const whole = named(report, t, LONGEST_TITLE).map((each) => {
-    const kind = unnamedKind(each.kind, each.label, t)
-    return kind === null ? each : { ...each, label: t('label.kindDetail', { kind, detail: each.label }) }
+    const kind = unnamedKind(each.kind, each.label, each.own !== undefined, t)
+    const detail = each.own === undefined ? each.label : t('label.named', { name: each.label, label: each.own })
+    return { ...each, label: kind === null ? detail : t('label.kindDetail', { kind, detail }) }
   })
   return unique(whole, t)
 }

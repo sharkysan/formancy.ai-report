@@ -52,6 +52,7 @@ import { signingPlaceScenarios } from './scenario-signing-places.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
 import { dataScenarios } from './scenario-data.js'
 import { missingScenarios } from './scenario-missing.js'
+import { nameScenarios } from './scenario-names.js'
 import { onPageScenarios } from './scenario-on-page.js'
 import { sampleScenarios } from './scenario-samples.js'
 import { sentenceScenarios } from './scenario-sentence.js'
@@ -339,6 +340,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...dataScenarios(locale),
     ...onPageScenarios(locale),
     ...missingScenarios(locale),
+    ...nameScenarios(locale),
     ...tablesScenarios(locale),
     ...chartScenarios(locale),
     ...signingPlaceScenarios(locale),

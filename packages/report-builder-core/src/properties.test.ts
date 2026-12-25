@@ -257,12 +257,12 @@ describe('a refused value', () => {
 describe('a component’s properties', () => {
   // Every kind has a panel, derived from report-spec's type for it, with
   // the properties every component shares at the end.
-  test('exist for every kind, with style and condition last', () => {
+  test('exist for every kind, with style, condition and name last', () => {
     const { editor } = editorOver()
     for (const kind of COMPONENT_KINDS) {
       ok(editor.dispatch({ type: 'select', id: OF_KIND[kind] }))
       const keys = editor.state().properties.fields.map((candidate) => candidate.key)
-      expect(keys.slice(-2), kind).toEqual(['/style', '/visibleWhen'])
+      expect(keys.slice(-3), kind).toEqual(['/style', '/visibleWhen', '/name'])
       expect(editor.state().properties.heading, kind).toMatch(/^[^:]+: .+/)
     }
   })
@@ -276,7 +276,7 @@ describe('a component’s properties', () => {
       return editor
         .state()
         .properties.fields.map((candidate) => candidate.key)
-        .slice(0, -2)
+        .slice(0, -3)
     }
     expect(keys('intro')).toEqual(['/content', '/keepWithNext'])
     // A text that reads a value is asked what prints when it is missing (0113); one that reads none is not.
@@ -345,6 +345,7 @@ describe('a component’s properties', () => {
       ['Keep with next', 'boolean'],
       ['Style', 'style'],
       ['Show only when', 'expression'],
+      ['Name of this part', 'text'],
     ])
     expect(field(fields, '/content/1').options?.map((option) => [option.value, option.label])).toEqual([
       ['field:header:customer', 'Customer'],
@@ -474,7 +475,7 @@ describe('a component’s properties', () => {
     const { editor, session } = editorOver(richReport(), { locale: 'de-CH' })
     ok(editor.dispatch({ type: 'select', id: 'order-code' }))
     const fields = editor.state().properties.fields
-    expect(fields.map((candidate) => [candidate.label, candidate.kind, candidate.value]).slice(0, -2)).toEqual([
+    expect(fields.map((candidate) => [candidate.label, candidate.kind, candidate.value]).slice(0, -3)).toEqual([
       ['Teil 1: Text', 'multiline', 'Orders for '],
       ['Teil 2: Feld', 'binding', 'field:header:customer'],
       ['Grösse (mm)', 'length', '30'],
@@ -728,12 +729,14 @@ describe('a paragraph’s runs', () => {
       'Keep with next',
       'Style',
       'Show only when',
+      'Name of this part',
     ])
     expect(editor.state().properties.rows.flatMap((row) => ('field' in row ? [row.field.key] : []))).toEqual([
       '/whenMissing',
       '/keepWithNext',
       '/style',
       '/visibleWhen',
+      '/name',
     ])
   })
 

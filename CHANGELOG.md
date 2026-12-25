@@ -10,6 +10,13 @@ later.
 
 ## Unreleased
 
+- **A part of a report has a name.** Whoever adapts a template looks for
+  "Validity" and found "Diese Offerte ist gültig bis [Gültig bis]." among rows
+  that begin alike. Every component may have a `name` now, typed as "Name of
+  this part" in either builder: the outline, the design view, the problems and
+  the messages call the part by it, and it prints nowhere. A report that has
+  one is refused by an earlier release
+  ([0126](docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)).
 - **The Studio and the product pages are light.** They take formancy's room
   from `@formancy/themes` 0.17.0: white sheets on a tinted ground and one
   violet, where it was a near-black bench. If you import `room.css` beside our
