@@ -1,4 +1,4 @@
-import { compileReport, inPaymentPart, MAX_BATCH_COMMANDS, missingWords } from '@formancy/report-core'
+import { compileReport, MAX_BATCH_COMMANDS, missingWords, wordsForPerson } from '@formancy/report-core'
 import type { CompiledExpression, MissingWord } from '@formancy/report-core'
 import { MAX_WORDS, reportWords, wordExpressionSites } from '@formancy/report-spec'
 import type { ReportDefinition, Translation, WordExpressionSite, WordPlace } from '@formancy/report-spec'
@@ -20,15 +20,15 @@ import { placesOf } from './places.js'
  * its source by report-core's `missingWords` through report-spec's one walk
  * of a report's words, and never a second list of them.
  *
- * **The payment part is never sent.** Its message is a word (0063), and it
- * is printed on the slip and encoded in the code a bank reads; no proposal
- * changes what the payment part prints (0039, 0048). So a word or an
- * expression that stands in it anywhere -- the same word elsewhere among
- * them, since a word is translated once, wherever it stands -- is listed
- * for a person to write and never asked, and the language's words so far
- * are sent without any of the payment part's. `missingWords` gives those
- * apart, by the one rule report-mcp's verdict for an agent's own model
- * reads too (0088).
+ * **What says where to pay is never sent.** The payment part's message is a
+ * word (0063), printed on the slip and encoded in the code a bank reads; and
+ * a line that prints an account sends whoever pays from the page. No
+ * proposal changes either (0039, 0048, 0095). So a word or an expression
+ * that stands in the payment part, or in a component that holds an account,
+ * is listed for a person to write and never asked, and the language's words
+ * so far are sent without any of those (0131). report-core's
+ * `wordsForPerson` says which, the one rule report-mcp's verdict for an
+ * agent's own model reads too (0088).
  */
 
 /** Which of a language's two lists an entry belongs to. */
@@ -58,7 +58,7 @@ export interface TranslationRequest {
   readonly later: number
   /** The lists the language has no room left in under `MAX_WORDS` for what it still lacks: until a person makes room, no turn asks for those. */
   readonly noRoom: readonly EntryKind[]
-  /** What the language lacks that stands in the payment part, for a person to write and never asked. */
+  /** What the language lacks that stands in the payment part or beside an account, for a person to write and never asked. */
   readonly forPerson: readonly MissingWord[]
   /** The briefing. */
   readonly system: string
@@ -85,18 +85,16 @@ function translationOf(report: ReportDefinition, locale: string): Translation {
 
 /**
  * The language's words and expressions so far, as its register: each
- * source beside its text, of those the report still holds and holds
- * nowhere in the payment part. A translation kept for a word the report no
- * longer prints is no register, and one of a payment part's word is the
- * payment part's.
+ * source beside its text, of those the report still holds and that are no
+ * person's own to write. A translation kept for a word the report no longer
+ * prints is no register, and one of a word that stands in the payment part
+ * or beside an account says what that word says.
  */
 function translatedSoFar(report: ReportDefinition, translation: Translation): readonly { readonly source: string; readonly text: string }[] {
-  const places = [
-    ...reportWords(report).map(({ path, text }) => ({ path, source: text })),
-    ...wordExpressionSites(report).map(({ path, cel }) => ({ path, source: cel })),
-  ]
-  const touching = new Set(places.flatMap(({ path, source }) => (inPaymentPart(path) ? [source] : [])))
-  const held = new Set(places.flatMap(({ source }) => (touching.has(source) ? [] : [source])))
+  if (translation.words.length === 0 && translation.expressions.length === 0) return []
+  const personal = wordsForPerson(report)
+  const sources = [...reportWords(report).map(({ text }) => text), ...wordExpressionSites(report).map(({ cel }) => cel)]
+  const held = new Set(sources.filter((source) => !personal.has(source)))
   return [
     ...translation.words.flatMap(({ word, text }) => (held.has(word) ? [{ source: word, text }] : [])),
     ...translation.expressions.flatMap(({ cel, expression }) => (held.has(cel) ? [{ source: cel, text: expression.cel }] : [])),
@@ -161,7 +159,7 @@ export function longestBody(user: string, locale: string): number {
  */
 export function translationRequest(report: ReportDefinition, locale: string): TranslationRequesting {
   const translation = translationOf(report, locale)
-  const { rest: ask, paymentPart: forPerson } = missingWords(report, locale)
+  const { rest: ask, forPerson } = missingWords(report, locale)
   const { taken, left, noRoom } = withinRoom(ask, translation)
   const phrase = placesOf(report)
   // Every path of an entry is one of the walk's, so each has its owner here.

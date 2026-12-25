@@ -51,7 +51,7 @@ export const MODEL_FR_CH: ModelCatalogue = {
   'translation.dropped.gone': `Non écrits, parce que le rapport ne les imprime plus${NB}: {list}`,
   'translation.dropped.printsNoWords': `Non écrits, parce que l’expression n’imprime plus de mots${NB}: {list}`,
   'translation.dropped.noRoom': `Non écrits, parce que la langue {language} n’a plus de place pour eux${NB}: {list}`,
-  'translation.forPerson': `À écrire par une personne, puisqu’ils figurent dans la section paiement${NB}: {list}`,
+  'translation.forPerson': `À écrire par une personne, puisqu’ils figurent dans la section paiement ou à côté d’un numéro de compte${NB}: {list}`,
   'translation.later': `Laissés pour une autre demande, une fois ceux-ci appliqués, mots${NB}: {count}`,
   'translation.unasked': `Non demandés cette fois, mots${NB}: {count}`,
   'translation.noRoom.word': `La langue {language} contient autant de mots qu’une langue le peut, {max}${NB}: aucun autre n’est demandé avant que certains soient retirés.`,

@@ -1164,7 +1164,8 @@ never compared. Whether it holds one is a lenient reading, report-spec's
 `holdsAccount`, which finds an account as a person copying it would and
 some runs of letters and digits that are none, so a model may change no
 words of such a component, a translation of an invoice's bank line
-among them; a sender's line, a street, a town and a VAT number such as
+among them, whether asked to change it or to translate the report
+([0131](../decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)); a sender's line, a street, a town and a VAT number such as
 DE123456789 run together, may be read as an account and held so. What
 it does not find is not held: an account read from a field, or from a
 parameter's value a host supplies, which the format does not mark as

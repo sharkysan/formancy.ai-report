@@ -39,6 +39,13 @@ later.
   down.** An ordinary invoice holds every detail the letter and the table it
   recommends ask for, each in the term they name
   ([0027](docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)).
+- **The words beside an account are a person's to translate.** Of what a language
+  lacks, a model was never asked for the payment part's words. Nor is it asked now
+  for those of a component that prints an account, an invoice's bank line among them:
+  the builders and `validate_report` list them for a person. A translation that writes
+  an account, or other digits than its source, is refused. `missingWords` of report-core answers `forPerson` where it
+  answered `paymentPart`
+  ([0131](docs/decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)).
 - **An e-invoice can correct another, and close payments on account.** A German
   seller that must issue e-invoices, from 2027 or 2028, corrects one by an
   e-invoice too. An e-invoice of type 384 names the invoice it corrects

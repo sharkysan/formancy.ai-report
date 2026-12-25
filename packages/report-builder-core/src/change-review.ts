@@ -429,7 +429,7 @@ export function changeActions(model: HeldModel | undefined, lent: ModelLent, wor
         return { ok: false, code: 'refused', message, refusal: outcome }
       }
       const lacks = held.held.languages.map(({ locale: tag, missing }) => {
-        const count = missing.paymentPart.length + missing.rest.length
+        const count = missing.forPerson.length + missing.rest.length
         return t(count === 0 ? 'change.appliedLacksNothing' : 'change.appliedLacks', { language: languageName(tag, words.locale), count })
       })
       // A fix says what the rows it applied left of the problem, as the review said it.

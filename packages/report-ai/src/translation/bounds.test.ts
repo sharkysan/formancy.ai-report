@@ -91,7 +91,9 @@ describe('the bytes of a turn', () => {
       return made.ok ? made.request.bytes : made.bytes
     }
     const full = MAX_TEXT_LENGTH - 20
-    let count = 1
+    // From just under the bound, so that the least count past it is found in a few requests and not in one for every count.
+    let count = Math.floor(MAX_MODEL_REQUEST_BYTES / MAX_TEXT_LENGTH) - 6
+    expect(bytesOf(sized(Array.from({ length: count }, () => full)))).toBeLessThanOrEqual(MAX_MODEL_REQUEST_BYTES)
     while (bytesOf(sized(Array.from({ length: count }, () => full))) <= MAX_MODEL_REQUEST_BYTES) count += 1
     const over = bytesOf(sized(Array.from({ length: count }, () => full))) - MAX_MODEL_REQUEST_BYTES
     const at = (extra: number): ReportDefinition => sized([...Array.from({ length: count - 1 }, () => full), full - over + extra])
@@ -149,7 +151,8 @@ describe('the bytes of a turn', () => {
     expect(bodies).toHaveLength(12)
     expect(bodies.filter(({ sent, counted }) => sent !== counted)).toEqual([])
     expect(Math.max(...bodies.map(({ sent }) => sent))).toBe(MAX_MODEL_REQUEST_BYTES)
-  })
+    // A dozen requests of a quarter of a megabyte, each read for an account at half a second (25 December 2026, Intel i9-10900K under load).
+  }, 30_000)
 })
 
 describe('the entries of a turn', () => {

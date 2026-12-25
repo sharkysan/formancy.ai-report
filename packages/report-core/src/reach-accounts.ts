@@ -67,8 +67,20 @@
  * keeping its effective condition, it is not reached; nor is a component
  * that holds no account, whatever changes.
  */
-import { accountText, celLiteralText, celPrinting, declaredLocales, holdsAccount, MAX_REPORT_BYTES, walkComponents, writtenIn } from '@formancy/report-spec'
+import {
+  accountText,
+  celLiteralText,
+  celPrinting,
+  declaredLocales,
+  holdsAccount,
+  holdsAccountWithin,
+  MAX_ACCOUNT_READINGS,
+  MAX_REPORT_BYTES,
+  walkComponents,
+  writtenIn,
+} from '@formancy/report-spec'
 import type { CelPrinting, Component, ReportDefinition } from '@formancy/report-spec'
+import { expressionOf, MAX_CHOICE_CHARACTERS, waysOf } from './reach-choices.js'
 import { expressionReads, memberPieces, PARAMETER_NAMES, readsMember } from './expressions/reads.js'
 import type { MemberPieces } from './expressions/reads.js'
 import type { Held, Placed } from './reach-held.js'
@@ -104,16 +116,7 @@ export function accountChanges(
   is: Held,
   { through }: ReadChanges,
 ): readonly { readonly id: string; readonly change: AccountChange }[] {
-  const ways = [new Map<string, string>(), defaultsOf(before), defaultsOf(after)]
-  const reader: Reader = {
-    paying: payingParameters(before, after),
-    formatted: formattedParameters(before, after),
-    ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
-    unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
-    budget: { left: MAX_DEFAULT_CHARACTERS },
-    expressions: new Map(),
-    held: new Map(),
-  }
+  const reader = readerOf(before, after, true)
   const [then, now] = [renditions(before, reader), renditions(after, reader)]
   const holding = new Set([...holders(then), ...holders(now)])
   const locales = [...new Set([...then.keys(), ...now.keys()])]
@@ -129,6 +132,54 @@ export function accountChanges(
   }
   for (const id of placedAfter.keys()) if (holding.has(id) && !placedBefore.has(id)) found.push({ id, change: 'inserted' })
   return found
+}
+
+/**
+ * The id of every component of `report` in whose texts an account is found,
+ * in any rendition, or in `locale`'s alone where one is given, so that no
+ * model translates a word of it (0131).
+ *
+ * Found, and not merely not ruled out: `accountChanges` takes a text that
+ * prints a conditional or a call beside any digit for one that holds an
+ * account, unread, since a change there may redirect a payer unseen. For a
+ * translation that would keep every header of an invoice's table from a
+ * model, for the "0.00" in one of its cells. Here such a text is read as its
+ * literals joined; an expression a translation itself writes is held closer,
+ * by report-ai's `texts.ts`.
+ *
+ * Asked of every report a language is diagnosed of, so what it spends is
+ * bounded for the report whole, by `MAX_HOLDER_READINGS`: past it a text
+ * that holds a digit is taken for one that holds an account, unread.
+ */
+export function accountHolders(report: ReportDefinition, locale?: string): ReadonlySet<string> {
+  return new Set(holders(renditions(report, readerOf(report, report, false), locale === undefined ? undefined : [locale])))
+}
+
+/**
+ * Runs read by the detector's table, `holdsAccountWithin`'s readings, that
+ * `accountHolders` spends on one report: four texts' worth. A reading takes
+ * about 6 microseconds (0095), so a report whose every text is written to
+ * cost the most is read in well under a second, where `MAX_REPORT_BYTES` of
+ * such texts would take several.
+ */
+export const MAX_HOLDER_READINGS = 4 * MAX_ACCOUNT_READINGS
+
+/** What the texts of `before` and `after` are read with, nothing of either read yet; `closed` as the reader's. */
+function readerOf(before: ReportDefinition, after: ReportDefinition, closed: boolean): Reader {
+  const ways = [new Map<string, string>(), defaultsOf(before), defaultsOf(after)]
+  return {
+    paying: payingParameters(before, after),
+    formatted: formattedParameters(before, after),
+    ways: ways.filter((way, index) => ways.findIndex((other) => same([...other], [...way])) === index),
+    unplaced: [...before.parameters, ...after.parameters].some(({ default: value }) => value !== undefined && value !== ''),
+    budget: { left: MAX_DEFAULT_CHARACTERS },
+    closed,
+    readings: { left: closed ? Number.POSITIVE_INFINITY : MAX_HOLDER_READINGS },
+    choices: { left: MAX_CHOICE_CHARACTERS },
+    lists: new Map(),
+    expressions: new Map(),
+    held: new Map(),
+  }
 }
 
 /** The members whose strings are the words of the component `id`, in each rendition of `readings` that holds it. */
@@ -204,7 +255,9 @@ interface Printing {
  * each once; whether a read that names no one parameter, or that the
  * parser's splice does not place, holds an account, as it does where
  * any parameter has a default that prints; the budget every reading
- * spends; and each expression's reading, and whether each text read
+ * spends; whether a text that prints otherwise than its literals read holds
+ * an account, unread (`printedText`), or is read as those literals; how many
+ * runs the detector's table may still read for the report whole; and each expression's reading, and whether each text read
  * holds an account, kept for both reports, so that a text a language
  * leaves as the report's own, or that reads as one of its runs alone, is
  * read once.
@@ -215,6 +268,12 @@ interface Reader {
   readonly ways: readonly ReadonlyMap<string, string>[]
   readonly unplaced: boolean
   readonly budget: Budget
+  readonly closed: boolean
+  readonly readings: { left: number }
+  /** How many characters the ways its choices print together may still write (`MAX_CHOICE_CHARACTERS`). */
+  readonly choices: { left: number }
+  /** Whether each list of runs with a choice holds an account, by the list as JSON. */
+  readonly lists: Map<string, boolean>
   readonly expressions: Map<string, ExpressionReading>
   readonly held: Map<string, boolean>
 }
@@ -275,11 +334,20 @@ function placedOf(cel: string): MemberPieces | undefined | typeof UNREAD {
   }
 }
 
-/** Whether `text` holds an account, by `holdsAccount`, asked once of each text `reader` reads. */
+/**
+ * Whether `text` holds an account, as `holdsAccount` asks, within what
+ * `reader` may still read, asked once of each text; not asked of one that
+ * holds no digit, which holds none.
+ */
 function holds(reader: Reader, text: string): boolean {
   let held = reader.held.get(text)
   if (held === undefined) {
-    held = holdsAccount(text)
+    held = false
+    if (DIGIT.test(accountText(text))) {
+      const read = holdsAccountWithin(text, Math.min(MAX_ACCOUNT_READINGS, reader.readings.left))
+      reader.readings.left = Math.max(0, reader.readings.left - read.readings)
+      held = read.holds
+    }
     reader.held.set(text, held)
   }
   return held
@@ -288,11 +356,15 @@ function holds(reader: Reader, text: string): boolean {
 /** The key of a report's own words among its renditions: not its locale, which another may set without a word changing. */
 const OWN = ''
 
-/** Each rendition of `report` a render may print, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, by `reader`, each of its ways a reading of the report that spends the comparison's one budget. */
-function renditions(report: ReportDefinition, reader: Reader): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
+/** Each rendition of `report` a render may print, or `locales`' where given, its own words by `OWN` and each language it declares by its locale, and each component read in it, by its id, by `reader`, each of its ways a reading of the report that spends the comparison's one budget. */
+function renditions(
+  report: ReportDefinition,
+  reader: Reader,
+  locales: readonly string[] = declaredLocales(report),
+): ReadonlyMap<string, ReadonlyMap<string, Reading>> {
   const printings = reader.ways.map((defaults): Printing => ({ defaults, budget: reader.budget }))
   return new Map(
-    declaredLocales(report).map((locale) => {
+    locales.map((locale) => {
       const written = writtenIn(report, locale)
       const all = [...walkComponents(written)].map(({ component }) => component)
       const nested: ReadonlySet<unknown> = new Set(all)
@@ -328,6 +400,26 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
       account = read === undefined || holds(reader, read)
     }
   }
+  /** The runs of `value`, whose choices are read in each way they print together, once for lists that say the same. */
+  const lookChoosing = (value: readonly unknown[]): void => {
+    const choices = choicesOf(value, reader)
+    if (choices.size === 0) return
+    const key = JSON.stringify(value)
+    const known = reader.lists.get(key)
+    if (known === undefined) {
+      const ways = waysOf(choices)
+      // What reading each way would write, held to what the report has left before any is.
+      const written = printings.reduce((most, printing) => Math.max(most, runsText(value, printing, reader)?.length ?? 0), 0)
+      const spends = (ways?.length ?? 0) * printings.length * written
+      if (ways !== undefined && spends <= reader.choices.left) {
+        reader.choices.left -= spends
+        for (const chosen of ways) lookPrinting((printing) => runsText(value, printing, reader, chosen))
+      } else {
+        lookPrinting((printing) => printedText(runsText(value, printing, reader), ['chosen']))
+      }
+      reader.lists.set(key, account)
+    } else account = known
+  }
   /** Whether `record` is a run or a currency that names a parameter of `paying`, or an expression that reads one. */
   const pays = (record: Readonly<Record<string, unknown>>): boolean => {
     const { paying } = reader
@@ -347,13 +439,18 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
     if (typeof value !== 'object' || value === null) return compared ? value : undefined
     const record = value as Readonly<Record<string, unknown>>
     if (value !== component && nested.has(value)) return undefined
-    if (Array.isArray(value)) lookPrinting((printing) => runsText(value, printing, reader))
+    if (Array.isArray(value)) {
+      lookPrinting((printing) => runsText(value, printing, reader))
+      if (!reader.closed && !account) lookChoosing(value)
+    }
     const { cel } = record
     if (typeof cel === 'string') {
       const printed = !CONDITION_MEMBERS.has(name)
+      // A column's value, say, which stands in no list of runs.
+      if (printed && !reader.closed && !account) lookChoosing([{ kind: 'expression', expression: record }])
       lookPrinting((printing) => {
         const text = expressionText(cel, printing, reader)
-        return printed ? printedText(text, [readingOf(reader, cel).printing]) : text
+        return printed && reader.closed ? printedText(text, [readingOf(reader, cel).printing]) : text
       })
     }
     if (!account && pays(record)) account = true
@@ -366,35 +463,51 @@ function readOf(component: Component, nested: ReadonlySet<unknown>, reader: Read
   return { words, own, account }
 }
 
+/** Each run of `runs` that chooses or computes, by itself: its source. */
+function choicesOf(runs: readonly unknown[], reader: Reader): ReadonlyMap<unknown, string> {
+  return new Map(
+    runs.flatMap((run) => {
+      const cel = expressionOf(run)
+      return cel === undefined || readingOf(reader, cel).printing === 'joined' ? [] : [[run, cel] as const]
+    }),
+  )
+}
+
 /**
  * What a list of runs prints of its own in `printing`: each literal run's
  * text, each parameter run's default, and what each expression run
  * prints of its own, joined; nothing for a run that reads any other
  * value. Undefined where a run cannot be read, or the text cannot be
  * read joined (`printedText`), a parameter run whose default prints
- * otherwise than it is written read as a choice.
+ * otherwise than it is written read as a choice. A run that `chosen` names
+ * prints what it says there.
  */
-function runsText(runs: readonly unknown[], printing: Printing, reader: Reader): string | undefined {
+function runsText(runs: readonly unknown[], printing: Printing, reader: Reader, chosen?: ReadonlyMap<unknown, string>): string | undefined {
   let text = ''
   const printings: CelPrinting[] = []
   for (const value of runs) {
     if (typeof value !== 'object' || value === null) continue
     const run = value as Readonly<Record<string, unknown>>
-    const expression = run.kind === 'expression' ? (run.expression as Readonly<Record<string, unknown>> | undefined) : undefined
+    const said = chosen?.get(run)
+    if (said !== undefined) {
+      text += said
+      continue
+    }
+    const cel = expressionOf(run)
     const printed =
       run.kind === 'text' && typeof run.text === 'string'
         ? run.text
         : run.kind === 'parameter' && typeof run.parameter === 'string'
           ? spent(printing, run.parameter)
-          : typeof expression?.cel === 'string'
-            ? expressionText(expression.cel, printing, reader)
+          : cel !== undefined
+            ? expressionText(cel, printing, reader)
             : ''
     if (printed === undefined) return undefined
-    if (typeof expression?.cel === 'string') printings.push(readingOf(reader, expression.cel).printing)
+    if (cel !== undefined) printings.push(readingOf(reader, cel).printing)
     if (run.kind === 'parameter' && typeof run.parameter === 'string' && reader.formatted.has(run.parameter)) printings.push('chosen')
     text += printed
   }
-  return printedText(text, printings)
+  return reader.closed ? printedText(text, printings) : text
 }
 
 /**

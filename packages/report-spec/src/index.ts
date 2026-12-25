@@ -125,7 +125,7 @@ export { checkIbanCheckDigits } from './payment-reference.js'
 export type { PaymentCheck } from './payment-reference.js'
 export { accountsIn, accountText, holdsAccount, holdsAccountWithin, LOOK_ALIKES, MAX_ACCOUNT_READINGS } from './account-text.js'
 export { IBAN_LENGTHS_ELSEWHERE, ibanLength } from './iban-lengths.js'
-export { celLiteralText, celPrinting, escapedPoints } from './cel-literals.js'
+export { celFrame, celLiteralText, celPrinting, celTexts, escapedPoints } from './cel-literals.js'
 export type { CelPrinting } from './cel-literals.js'
 
 export { EPC_CAPTIONS } from './epc-qr-code.js'

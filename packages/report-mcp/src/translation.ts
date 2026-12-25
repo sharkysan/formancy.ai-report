@@ -141,12 +141,12 @@ function named({ kind, source, paths }: MissingWord): PersonsWord {
   return { kind, source, places: ordered.slice(0, MAX_PLACES), otherPlaces: Math.max(0, paths.length - MAX_PLACES) }
 }
 
-/** What a request or a proposal leaves out, in sentences: the payment part's words, which a person writes, and the lists with no room left. */
+/** What a request or a proposal leaves out, in sentences: the words of the payment part and beside an account, which a person writes, and the lists with no room left. */
 function leftOutSaid({ forPerson, noRoom }: { readonly forPerson: readonly unknown[]; readonly noRoom: readonly string[] }): string {
   const person =
     forPerson.length === 0
       ? ''
-      : ` Never asked: ${plural(forPerson.length, 'word')} of the payment part, each in forPerson with its source and where it stands, which a person writes: name them to the person, and never translate them.`
+      : ` Never asked: ${plural(forPerson.length, 'word')} of the payment part or beside an account, each in forPerson with its source and where it stands, which a person writes: name them to the person, and never translate them.`
   const lists = noRoom.map((kind) => `${kind}s`).join(' and ')
   const room = noRoom.length === 0 ? '' : ` The language has no room left under MAX_WORDS for more ${lists}: none is asked until a person makes room.`
   return `${person}${room}`

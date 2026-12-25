@@ -58,7 +58,7 @@ describe('diagnoseByLanguage', () => {
     // Every language lacks the slip's message, which stands in the payment part.
     for (const { locale, missing } of languages)
       expect(
-        missing.paymentPart.map(({ source }) => source),
+        missing.forPerson.map(({ source }) => source),
         locale,
       ).toContain(MESSAGE)
     expect([...diagnostics, ...languages.flatMap(({ diagnostics: found }) => found)]).toEqual(diagnose(report))

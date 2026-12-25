@@ -804,7 +804,7 @@ below, decided here once.
   sentence each under the table, or alone where no row is held: an entry
   refused and why, as report-ai says it, which is English in every editor
   language; the entries dropped, by reason, a key nobody asked quoted as
-  the key; what stands in the payment part, for a person to write, a word
+  the key; what stands in the payment part or beside an account, for a person to write, a word
   put there meanwhile said there alone; how many the
   model left untranslated; how many were left for another run, or, where
   a list has no room left, not asked; and each list with no room left, so

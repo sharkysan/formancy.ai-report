@@ -128,9 +128,14 @@ export function withWords(report: ReportDefinition, words: readonly string[]): R
   return working
 }
 
-/** `count` words, each told from the others by its number. */
-export const numbered = (count: number, length = 0): string[] =>
-  Array.from({ length: count }, (_, index) => `Wort ${String(index).padStart(4, '0')} ${'a'.repeat(length)}`)
+/** `count` words, each told from the others by its number, a letter for each digit: hundreds of digits in one text would read as an account somewhere, and its words as a person's (0131). */
+export const numbered = (count: number, length = 0): string[] => Array.from({ length: count }, (_, index) => `Wort ${lettered(index)} ${'a'.repeat(length)}`)
+
+/** `index` in four letters, a to j for 0 to 9. */
+const lettered = (index: number): string =>
+  String(index)
+    .padStart(4, '0')
+    .replace(/\d/g, (digit) => 'abcdefghij'.charAt(Number(digit)))
 
 /** `report` with each of `words` written in `locale` as itself. */
 export function writtenAsThemselves(report: ReportDefinition, locale: string, words: readonly string[]): ReportDefinition {

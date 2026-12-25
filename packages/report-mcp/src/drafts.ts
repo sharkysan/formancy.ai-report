@@ -247,8 +247,8 @@ function changed(status: number, refusal: ServerRefusal & { readonly code: 'draf
 /**
  * Each language a saved report still lacks words in, in a sentence: how
  * many, that a render in it is refused until it has them, and those that
- * stand in the payment part, which a person writes, so the agent asks the
- * person rather than writing them (0039, 0085, 0088).
+ * stand in the payment part or beside an account, which a person writes, so
+ * the agent asks the person rather than writing them (0039, 0085, 0088, 0131).
  */
 function lackingSaid(lacking: readonly Lacking[]): string {
   return lacking
@@ -256,7 +256,7 @@ function lackingSaid(lacking: readonly Lacking[]): string {
       const still = `${locale} still lacks ${plural(missing, 'word')}, and a render in ${locale} is refused until it has them`
       if (forPerson.length === 0) return ` ${still}: translate them with apply_commands, or leave them for later.`
       const words = forPerson.map(({ source }) => JSON.stringify(source)).join(', ')
-      return ` ${still}; of them, the payment part's ${words}, which a person writes: ask the person for them, and apply only what they give.`
+      return ` ${still}; of them, ${words} stand in the payment part or beside an account, which a person writes: ask the person for them, and apply only what they give.`
     })
     .join('')
 }

@@ -177,7 +177,7 @@ describe('what the relay says leaves with a translation', () => {
       editor.dispose()
     }
     // The bill's message is a word the language lacks, left for a person and never asked.
-    expect(missingWords(claimsReport(), FRENCH).paymentPart.map(({ source }) => source)).toContain('Orders')
+    expect(missingWords(claimsReport(), FRENCH).forPerson.map(({ source }) => source)).toContain('Orders')
     expect(textRuns(invoicedScenarioReport().eInvoice).size).toBeGreaterThan(0)
   })
 
@@ -553,7 +553,7 @@ describe('a turn a person carries', () => {
     const { relay, editor } = relayed(claimsReport())
     const { run } = await asked(editor)
     const request = JSON.parse(relay.waiting()?.prompt.user ?? '{}') as Asked
-    const words = Object.fromEntries(request.words.map((word, at) => [word.key, `fr ${String(at)}`]))
+    const words = Object.fromEntries(request.words.map((word, at) => [word.key, `fr ${String.fromCharCode(97 + at)}`]))
     expect(paste(editor, `Here it is:\n\n\`\`\`json\n${JSON.stringify({ into: FRENCH, words, expressions: {} })}\n\`\`\``)).toEqual({ ok: true })
     expect(await run).toEqual({ ok: true })
     expect(relay.waiting()).toBeUndefined()

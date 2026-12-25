@@ -53,7 +53,7 @@ export const MODEL_EN = {
   'translation.dropped.gone': 'Not written, because the report no longer prints them: {list}',
   'translation.dropped.printsNoWords': 'Not written, because the expression no longer prints words: {list}',
   'translation.dropped.noRoom': 'Not written, because {language} has no room left for them: {list}',
-  'translation.forPerson': 'For a person to write, since they stand in the payment part: {list}',
+  'translation.forPerson': 'For a person to write, since they stand in the payment part or beside an account: {list}',
   'translation.later': 'Left for another run, once these are applied, words: {count}',
   'translation.unasked': 'Not asked in this run, words: {count}',
   'translation.noRoom.word': '{language} holds as many words as a language may, {max}: no more are asked for until some are removed.',

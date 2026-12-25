@@ -1,11 +1,11 @@
-import { languageDiagnostics, missingWords, tryEdit } from '@formancy/report-core'
+import { accountHolders, languageDiagnostics, missingWords, tryEdit } from '@formancy/report-core'
 import type { Diagnostic, MissingWord, StepDescriptor } from '@formancy/report-core'
 import { reportHash, reportWords, wordExpressionSites } from '@formancy/report-spec'
 import type { ReportDefinition, Translation } from '@formancy/report-spec'
 import type { TranslationAnswer, WrittenEntry } from './reader.js'
 import { withinRoom } from './request.js'
 import type { EntryKind } from './request.js'
-import { textRefusal } from './texts.js'
+import { accountRefusal, textRefusal } from './texts.js'
 
 /**
  * A model's translation, held to the format and the compiler before a
@@ -35,7 +35,12 @@ import { textRefusal } from './texts.js'
  * through `tryEdit`, which reports a translation's error at the entry that
  * broke it; then by report-core's `languageDiagnostics`, a diagnostic the
  * language did not give before -- `translation-differs`, a compile error
- * -- refusing the entry it stands at. Each refused entry is taken out with
+ * -- refusing the entry it stands at; and by report-core's
+ * `accountHolders`, a component that holds an account and held none before
+ * refusing every entry that stands in it, since an account a translation
+ * brings is one nobody who wrote the report put there, whichever of its
+ * runs holds which half, as it is of one entry alone by `texts.ts`'s
+ * `accountRefusal` (0131). Each refused entry is taken out with
  * the sentence that refused it, and the rest held again, until what is
  * left stands or nothing is.
  */
@@ -53,8 +58,8 @@ export interface TranslationRow {
   readonly step: StepDescriptor
 }
 
-/** Why an entry the model wrote is no row: a character a report does not print, its spaces at either end, the validator, or a diagnostic. */
-export type RefusalReason = 'character' | 'spaces' | 'invalid' | 'diagnostic'
+/** Why an entry the model wrote is no row: a character a report does not print, its spaces at either end, the validator, a diagnostic, an account it brings, or digits its source does not write. */
+export type RefusalReason = 'character' | 'spaces' | 'invalid' | 'diagnostic' | 'account' | 'digits'
 
 /** An entry the format, the compiler or the characters a report prints refused, with the sentence that refused it. */
 export interface RefusedEntry {
@@ -70,7 +75,7 @@ export interface RefusedEntry {
 /**
  * Why an entry the model wrote was never held at all: not asked; the
  * language has it now; its source is no longer the report's; an expression
- * that no longer prints words; a person's, in the payment part; no room
+ * that no longer prints words; a person's, in the payment part or beside an account; no room
  * left in its list; or a language removed.
  */
 export type DropReason = 'not-asked' | 'written-meanwhile' | 'no-longer-in-report' | 'prints-no-words' | 'for-person' | 'no-room' | 'language-removed'
@@ -91,7 +96,7 @@ export interface TranslationProposal {
   readonly dropped: readonly DroppedEntry[]
   /** What the language would still lack with every row applied, as report-core says it. */
   readonly stillMissing: readonly Diagnostic[]
-  /** What the language lacks in the payment part: a person's to write, and never asked. */
+  /** What the language lacks in the payment part and beside an account: a person's to write, and never asked. */
   readonly forPerson: readonly MissingWord[]
   /** The report as every row would leave it: what a preview of the proposal renders. */
   readonly candidate: ReportDefinition
@@ -121,6 +126,9 @@ interface Finding {
   readonly message: string
 }
 
+/** Said of an entry whose text, with the others written into its component, brings an account there: never which, or where. */
+const ACCOUNT = 'with the texts written beside it, it writes an account there, which no translation does'
+
 /** A diagnostic's identity: to tell one the batch gave from one the language gave already. */
 const identity = ({ code, path, message }: Diagnostic): string => `${code} ${path} ${message}`
 
@@ -146,12 +154,13 @@ function blameable(held: readonly Held[], index: number, words: number, expressi
   return at
 }
 
-/** What the report `held` leaves comes to: the candidate, or what the validator says of it, or else what the diagnostics say of it in `locale` that they did not `before`. */
+/** What the report `held` leaves comes to: the candidate, or what the validator says of it, or else what the diagnostics say of it in `locale` that they did not `before`, and each place that stands beside an account in a component that was not `holding` one. */
 function judged(
   report: ReportDefinition,
   locale: string,
   held: readonly Held[],
   before: ReadonlySet<string>,
+  holding: ReadonlySet<string>,
 ): { readonly candidate: ReportDefinition; readonly findings: readonly Finding[]; readonly diagnostics: readonly Diagnostic[] } {
   const outcome = tryEdit(report, (draft) => {
     for (const { step } of held) draft.apply(step)
@@ -165,7 +174,16 @@ function judged(
   const findings = diagnostics
     .filter((found) => found.severity === 'error' && found.code !== 'word-missing' && !before.has(identity(found)))
     .map(({ path, message }): Finding => ({ path, reason: 'diagnostic', message }))
-  return { candidate: outcome.report, findings, diagnostics }
+  const now = accountHolders(outcome.report, locale)
+  const brought = [...reportWords(report), ...wordExpressionSites(report)]
+    .filter(({ componentId }) => componentId !== undefined && now.has(componentId) && !holding.has(componentId))
+    .map(({ path }): Finding => ({ path, reason: 'account', message: ACCOUNT }))
+  const written = held.flatMap(({ entry, paths: [path = ''] }): Finding[] => {
+    const refusal = accountRefusal(entry)
+    return refusal === undefined ? [] : [{ path, ...refusal }]
+  })
+  // An entry's first finding is the one said of it: what is wrong with its expression, before what it might print.
+  return { candidate: outcome.report, findings: [...findings, ...written, ...brought], diagnostics }
 }
 
 /**
@@ -193,10 +211,11 @@ export function hold(
 } {
   const own = languageDiagnostics(report, locale)
   const before = new Set(own.map(identity))
+  const holding = accountHolders(report, locale)
   const refused: RefusedEntry[] = []
   let left = held
   while (left.length > 0) {
-    const { candidate, findings, diagnostics } = judged(report, locale, left, before)
+    const { candidate, findings, diagnostics } = judged(report, locale, left, before, holding)
     if (findings.length === 0) return { standing: left, refused, candidate, diagnostics }
     const at = blameable(left, index, translation.words.length, translation.expressions.length)
     const blamed = new Map<Held, Finding>()
@@ -230,7 +249,7 @@ export function proposeTranslation(report: ReportDefinition, answer: Translation
 
   const now = missingWords(report, answer.locale)
   const askable = new Map(now.rest.map((entry) => [`${entry.kind} ${entry.source}`, entry]))
-  const personal = new Set(now.paymentPart.map(({ kind, source }) => `${kind} ${source}`))
+  const personal = new Set(now.forPerson.map(({ kind, source }) => `${kind} ${source}`))
   const translated = new Set([...translation.words.map(({ word }) => `word ${word}`), ...translation.expressions.map(({ cel }) => `expression ${cel}`)])
   const sited = new Set([...reportWords(report).map(({ text }) => `word ${text}`), ...wordExpressionSites(report).map(({ cel }) => `expression ${cel}`)])
   const dropped: DroppedEntry[] = [...notAsked]
@@ -266,7 +285,7 @@ export function proposeTranslation(report: ReportDefinition, answer: Translation
     refused: [...texts, ...refused],
     dropped,
     stillMissing: diagnostics.filter(({ code }) => code === 'word-missing'),
-    forPerson: now.paymentPart,
+    forPerson: now.forPerson,
     candidate,
   }
 }

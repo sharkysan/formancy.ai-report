@@ -66,11 +66,11 @@ export interface LanguageVerdict {
   readonly diagnostics: readonly Told[]
   /**
    * Each word or expression the language lacks, among its `word-missing`,
-   * that stands anywhere in the payment part, by report-core's
-   * `missingWords`, the rule report-ai's request reads too (0085): printed
-   * on the QR-bill's slip and encoded in the code a bank reads, so a
-   * person's to write, and never an agent's to translate (0039, 0048; 0088,
-   * 2026-11-28). An e-invoice's texts are no words.
+   * that is a person's to write by report-core's `missingWords`, the rule
+   * report-ai's request reads too (0085): one of the payment part's,
+   * printed on the QR-bill's slip and encoded in the code a bank reads, or
+   * one beside an account the page prints (0131), and never an agent's to
+   * translate (0039, 0048; 0088, 2026-11-28). An e-invoice's texts are no words.
    */
   readonly forPerson: readonly MissingWord[]
 }
@@ -145,7 +145,7 @@ function verdictOf(report: ReportDefinition): Verdict {
     hash: reportHash(report),
     size: { bytes, max: MAX_REPORT_BYTES, ...(bytes > MAX_REPORT_BYTES ? { code: 'report-too-large' as const } : {}) },
     diagnostics: told(diagnostics),
-    languages: languages.map(({ locale, diagnostics: found, missing }) => ({ locale, diagnostics: told(found), forPerson: missing.paymentPart })),
+    languages: languages.map(({ locale, diagnostics: found, missing }) => ({ locale, diagnostics: told(found), forPerson: missing.forPerson })),
   }
 }
 
@@ -255,7 +255,7 @@ export interface Lacking {
  * language's error other than a word it lacks, as `translation-differs`.
  * A word missing refuses that language's render and no save, as a builder
  * and the server hold a report being translated (0063): gated on it, an
- * agent that left the payment part's words to a person, as it is told to,
+ * agent that left a person's words to a person, as it is told to,
  * could never save. A refusal names, as `personErrors`, the errors of the
  * report's own a person fixes -- `forAPerson`'s -- apart from a language's
  * `forPerson`, the words a person writes, which a save takes (#116's

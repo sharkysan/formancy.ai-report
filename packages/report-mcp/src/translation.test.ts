@@ -185,7 +185,7 @@ describe('missing_words', () => {
     ])
     expect(inPart.size).toBeGreaterThan(0)
     expect([...asked.request.words, ...asked.request.expressions].filter(({ source }) => inPart.has(source))).toEqual([])
-    expect(asked.forPerson).toEqual(missingWords(report, locale).paymentPart.map(named))
+    expect(asked.forPerson).toEqual(missingWords(report, locale).forPerson.map(named))
     expect(asked.forPerson.map(({ source }) => source)).toEqual(['Rechnung '])
     expect(result.summary).toContain('forPerson')
     expect(result.summary).toContain('a person writes')
@@ -238,7 +238,8 @@ describe('missing_words', () => {
     expect(result.ok).toBe(true)
     expect(bytesOf(result.data)).toBeGreaterThan(MAX_ANSWER_BYTES)
     expect(lineOf(result)).toBeLessThanOrEqual(longestLine())
-  })
+    // A few requests of a quarter of a megabyte, each read for an account at up to a second (25 December 2026, Intel i9-10900K under load).
+  }, 30_000)
 
   // No bound refuses missing_words, so what holds it is this: the request
   // report-ai sends, at most MAX_MODEL_REQUEST_BYTES, is in the line twice,
@@ -313,7 +314,7 @@ describe('missing_words', () => {
   // validate_report lists every one.
   test('names a payment-part word by its first MAX_PLACES places and a count of the rest, however often it stands', () => {
     const { report, locale } = slipWordEverywhere(4_000)
-    const [slip] = missingWords(report, locale).paymentPart
+    const [slip] = missingWords(report, locale).forPerson
     expect(slip?.paths).toHaveLength(4_001)
     const result = missingWordsRequest(report, locale)
     expect(result.ok).toBe(true)
@@ -625,14 +626,16 @@ function nestedDeepest(component: Component): ReportDefinition {
   return { ...base, regions: { ...base.regions, [region]: [inner] } }
 }
 
-/** `report` with `count` words at the head of its body, each a run of its own, `MAX_INLINES` a paragraph, told apart by their numbers. */
+/** `report` with `count` words at the head of its body, each a run of its own, `MAX_INLINES` a paragraph, told apart by their numbers, a letter for each digit: hundreds of digits in one text would read as an account somewhere, and its words as a person's (0131). */
 function manyWords(report: ReportDefinition, count: number): ReportDefinition {
   const paragraphs = Array.from({ length: Math.ceil(count / MAX_INLINES) }, (_, index) => ({
     id: `many-${String(index)}`,
     kind: 'text' as const,
     content: Array.from({ length: Math.min(MAX_INLINES, count - index * MAX_INLINES) }, (_, at) => ({
       kind: 'text' as const,
-      text: `Wort ${String(index * MAX_INLINES + at).padStart(4, '0')} `,
+      text: `Wort ${String(index * MAX_INLINES + at)
+        .padStart(4, '0')
+        .replace(/\d/g, (digit) => 'abcdefghij'.charAt(Number(digit)))} `,
     })),
   }))
   return { ...report, regions: { ...report.regions, body: [...paragraphs, ...report.regions.body] } }
@@ -643,7 +646,7 @@ function manyWords(report: ReportDefinition, count: number): ReportDefinition {
  * still sends at its largest: 26 runs of one paragraph, every one
  * `MAX_TEXT_LENGTH` characters but the last, whose length is the longest
  * that keeps the request's longest body within `MAX_MODEL_REQUEST_BYTES`,
- * found by bisection, and the title written in French.
+ * found by how far the longest is past it, and the title written in French.
  */
 function atTheRequestBound(): { readonly report: ReportDefinition; readonly locale: string } {
   const base = emptyReport('plain', 'T', 'de-CH')
@@ -662,14 +665,10 @@ function atTheRequestBound(): { readonly report: ReportDefinition; readonly loca
     if (!titled.ok) throw new Error(titled.message)
     return titled.report
   }
-  let low = 4
-  let high = MAX_TEXT_LENGTH
-  while (high - low > 1) {
-    const middle = Math.floor((low + high) / 2)
-    if (translationRequest(built(middle), 'fr-CH').ok) low = middle
-    else high = middle
-  }
-  return { report: built(low), locale: 'fr-CH' }
+  const longest = translationRequest(built(MAX_TEXT_LENGTH), 'fr-CH')
+  if (longest.ok) throw new Error('the longest is within the bound')
+  // Each character of the last run is one byte of the body.
+  return { report: built(MAX_TEXT_LENGTH - (longest.bytes - MAX_MODEL_REQUEST_BYTES)), locale: 'fr-CH' }
 }
 
 /** `report` with `count` paragraphs at the head of its body, each a run of one word `length` characters long or its number alone, told apart by its number. */
