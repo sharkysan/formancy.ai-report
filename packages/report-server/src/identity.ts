@@ -4,7 +4,7 @@ import type { ReportIdentity } from '@formancy/report-server-core'
 
 /**
  * The host's token, verified offline by Formancy Data's own verifier
- * (@formancy/data-identity at exactly 0.5.0, 0047; formancy.ai-data 0014,
+ * (@formancy/data-identity at exactly 0.8.0, 0047; formancy.ai-data 0014,
  * 0059, 0091, 0101), so that a host signing one token for a person has it
  * read by Report's server under exactly the rules Data's applies: the
  * token in its compact form alone, the algorithm pinned by the key's kind,

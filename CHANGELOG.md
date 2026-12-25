@@ -10,6 +10,19 @@ later.
 
 ## Unreleased
 
+- **A report's data is read from a Formancy Data 0.8.0 server.** Data's client
+  and server are one release, so upgrade the Data server to 0.8.0, walking every
+  *Upgrade from* section of
+  [Data's changelog](https://github.com/sharkysan/formancy.ai-data/blob/v0.8.0/CHANGELOG.md),
+  and move your own `@formancy/data-client` to exactly 0.8.0 with
+  `@formancy/report-data-provider`. A client of 0.5.0 refuses a form whose list
+  offers a condition of several values, which a 0.8.0 server offers.
+  `@formancy/report-server` verifies tokens through `@formancy/data-identity`
+  0.8.0, by the same rules. Both pin formancy 0.17.0, which Report takes, so a
+  host no longer installs a second `@formancy/spec` through the provider
+  ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md),
+  [0047](docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)).
+
 - **A part of a report has a name.** Whoever adapts a template looks for
   "Validity" and found "Diese Offerte ist gültig bis [Gültig bis]." among rows
   that begin alike. Every component may have a `name` now, typed as "Name of

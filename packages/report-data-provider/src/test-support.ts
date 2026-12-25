@@ -1,9 +1,9 @@
 /**
  * What the provider's tests read from: a data server that answers the
- * routes of Formancy Data 0.5.0's runtime plane that the provider asks, from
- * records held in memory, behind the real `@formancy/data-client` 0.5.0.
+ * routes of Formancy Data 0.8.0's runtime plane that the provider asks, from
+ * records held in memory, behind the real `@formancy/data-client` 0.8.0.
  * The client checks every reply's shape and calls one that is not the
- * server's `unexpected` -- a published form without 0.5.0's `bulk`, a menu
+ * server's `unexpected` -- a published form without 0.8.0's `bulk`, a menu
  * child without `one`, a page without its `next` -- so a fixture that
  * drifted from Data's contract fails the tests rather than passing them.
  * Only test files import this.
@@ -164,7 +164,7 @@ const yesOrNo = (key: string): Field => ({
   ],
 })
 
-/** A form this person may read and list and nothing else, as Data 0.5.0 answers `GET /v1/forms/:id` for it. */
+/** A form this person may read and list and nothing else, as Data 0.8.0 answers `GET /v1/forms/:id` for it. */
 function published(id: string, specVersion: '3' | '5', fields: readonly Field[], readable: readonly string[]): PublishedForm {
   return {
     form: { specVersion, id, title: id, model: { fields: [...fields] } },
@@ -179,7 +179,7 @@ function published(id: string, specVersion: '3' | '5', fields: readonly Field[],
     opens: [],
     together: null,
     actions: [],
-    bulk: { delete: false, update: null },
+    bulk: { delete: false, update: null, create: false },
   }
 }
 

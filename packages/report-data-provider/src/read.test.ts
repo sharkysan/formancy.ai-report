@@ -70,10 +70,10 @@ describe('readReportData', () => {
     })
   })
 
-  // The source names the form the records were read through. Data 0.5.0
+  // The source names the form the records were read through. Data 0.8.0
   // publishes a form only under its own id, so a server answering another
   // -- or one that is no formancy form id, which no published form has --
-  // is not Data 0.5.0: named as it answered, the manifest would say the
+  // is not Data 0.8.0: named as it answered, the manifest would say the
   // order came from the invoices, and planned from that form's fields, the
   // read would be another form's. Refused before any record is read, and
   // never by the id it answered.
@@ -112,7 +112,7 @@ describe('readReportData', () => {
     expect(resolveReport(blank, data, { mode: 'final', ...RESOLVE }).ok).toBe(true)
   })
 
-  // Data 0.5.0 has no snapshot export: the header, each page and each
+  // Data 0.8.0 has no snapshot export: the header, each page and each
   // label are read at different moments. Called anything stronger, a
   // report could total lines that were never in one state together.
   test('labels its data best-effort, and asks with the person’s token on every request', async () => {
@@ -137,7 +137,7 @@ describe('readReportData', () => {
   // A list answers fifty rows a page, and the page after one is asked for
   // after its last row, by the cursor Data gave (formancy.ai-data 0108).
   // Read once, a report of 120 lines would print 50 and call itself
-  // complete; asked by an offset, which the 0.5.0 client does not send,
+  // complete; asked by an offset, which the 0.8.0 client does not send,
   // every page would be the first.
   test('reads every page, each after the last row of the one before, in the order Data gives them', async () => {
     const fixture = dataFixture(orderForms(120), ORDER_MENU)
@@ -471,10 +471,10 @@ describe('readReportData', () => {
     expect(result.ok ? 'read' : result.errors.map(({ path, code }) => ({ path, code }))).toEqual([{ path: '/header/number', code: 'unreadable-field' }])
   })
 
-  // Data 0.5.0 holds no approved asset, and the runtime prints an image
+  // Data 0.8.0 holds no approved asset, and the runtime prints an image
   // only from one. A token or a file name in an image field would be an
   // address, which nothing here follows.
-  test('refuses an image field, which Data 0.5.0 has nothing to fill', async () => {
+  test('refuses an image field, which Data 0.8.0 has nothing to fill', async () => {
     const fixture = dataFixture(orderForms(), ORDER_MENU)
     const report = orderReport()
     const header = report.datasets.header!

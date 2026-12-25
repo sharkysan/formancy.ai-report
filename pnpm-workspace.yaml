@@ -76,13 +76,17 @@ catalog:
 # lockfile no longer installs. formancy 0.17.0, published on 2026-12-24 at
 # 22:11 UTC, is taken within its first day, with formancy.ai-data, which moves
 # to it too: each of its packages the lockfile installs is named, and none is
-# once the day is past. Formancy Data 0.1.0 (0016) and 0.3.0's
-# @formancy/data-identity (0047) were adopted so.
+# once the day is past. Formancy Data 0.8.0, published on 2026-12-25, is
+# taken on its own day (0016, 0047), as 0.1.0 and 0.3.0's
+# @formancy/data-identity were.
 minimumReleaseAgeExclude:
   - '@formancy/builder-core@0.17.0'
   - '@formancy/challenge@0.17.0'
   - '@formancy/code-style@0.17.0'
   - '@formancy/core@0.17.0'
+  - '@formancy/data-client@0.8.0'
+  - '@formancy/data-core@0.8.0'
+  - '@formancy/data-identity@0.8.0'
   - '@formancy/expressions@0.17.0'
   - '@formancy/server-core@0.17.0'
   - '@formancy/spec@0.17.0'

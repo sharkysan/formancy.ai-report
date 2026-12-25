@@ -6,7 +6,7 @@ import type { ReportIdentityOptions } from './identity.js'
 
 /**
  * The host's token, verified offline by Formancy Data's verifier
- * (@formancy/data-identity 0.5.0, formancy.ai-data 0014, 0091, 0101), and the
+ * (@formancy/data-identity 0.8.0, formancy.ai-data 0014, 0091, 0101), and the
  * tenant Report requires of it (0046). Each refusal is formancy.ai-data
  * 0014's case, here through Report's wrapper, so a wrapper that let one
  * through -- by catching too much, or reading the payload itself -- fails

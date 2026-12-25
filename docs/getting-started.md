@@ -1362,7 +1362,7 @@ signed under its own certificate, not yours
   reports, and a blank one, in either builder over one session, beside the
   PDF the session prints ([README](../README.md#the-studio)).
 - **Your data from Formancy Data**: `@formancy/report-data-provider` reads
-  a report's header and lines from a Formancy Data 0.5.0 server, as the
+  a report's header and lines from a Formancy Data 0.8.0 server, as the
   person whose token your page holds, labelled best-effort. Running it in
   production needs a Data licence too
   ([its README](../packages/report-data-provider/README.md#read-a-reports-data)).

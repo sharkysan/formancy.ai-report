@@ -5,7 +5,7 @@
 - **Deciders:** Daniel Bacher
 - **Verified by:**
   - **`packages/report-data-provider/src/read.test.ts`.** It runs the real
-    `@formancy/data-client` 0.5.0 over a fixture that answers Data 0.5.0's
+    `@formancy/data-client` 0.8.0 over a fixture that answers Data 0.8.0's
     routes (`test-support.ts`). The client calls a reply that is not in
     Data's shape `unexpected`, so a fixture that drifts from the contract
     fails. Every case was watched failing against a provider that refused
@@ -40,8 +40,8 @@
     - a decimal past the report's scale, handed over unchanged and refused
       by the runtime.
   - **The install gate.** `scripts/install-fixture/consume.ts` reads the
-    quotation starter's data from a server answering Data 0.5.0's routes.
-    It uses the packed provider and the `@formancy/data-client` 0.5.0 that
+    quotation starter's data from a server answering Data 0.8.0's routes.
+    It uses the packed provider and the `@formancy/data-client` 0.8.0 that
     npm installs from the registry, type-checked with `skipLibCheck` off.
     What it reads must be the quotation's own data, labelled best-effort,
     and must render. The package README's example is those lines
@@ -287,6 +287,27 @@ What Data changed that the provider meets, read from Data's changelog for
 that paged by offset, under the 0.5.0 client: every page asked for was the
 first. The install gate reads the quotation from a stand-in answering
 0.5.0's shapes.
+
+**Added 2026-12-25: Formancy Data 0.8.0.** The provider depends on
+`@formancy/data-client` at exactly 0.8.0, by a new admission (0006), and a
+host that reads Data through this release runs a Data 0.8.0 server. Read in
+Data's *Upgrade from* sections and the client's own code, from 0.5.0:
+
+- **A published form says whether its records may be created from a file**,
+  `bulk.create` (formancy.ai-data 0183), and the client takes a form without it
+  as `unexpected`. So a 0.6.0 server is refused; the fixtures here answer it,
+  and twenty-nine of the provider's cases failed until they did.
+- **A list's filter may offer a condition of several values** (formancy.ai-data
+  0206), and a client before 0.8.0 takes a form that offers one as
+  `unexpected`. That is why the provider moves now: Data's live demo offers it.
+- **One `@formancy/spec` again.** data-client and data-core pin
+  `@formancy/spec` 0.17.0, and data-core `@formancy/expressions` 0.17.0, which
+  Report takes too, so a consumer of the provider installs one of each until
+  either side moves alone.
+- **Unchanged.** A page is read after a row and holds fifty, a lookup's labels
+  are resolved as before, and Data 0.8.0 has no snapshot export, holds no image
+  as an approved asset, publishes a form only under its own id and names no
+  publication of a form. The provider's own code is what it was.
 
 ## Alternatives considered
 

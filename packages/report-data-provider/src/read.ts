@@ -1,5 +1,5 @@
 /**
- * A report's data, read from Formancy Data 0.5.0's runtime plane through
+ * A report's data, read from Formancy Data 0.8.0's runtime plane through
  * `@formancy/data-client`, as the person whose token the client carries:
  * the header's one record, the detail rows a page at a time, and each
  * lookup's label. Everything that can be checked without a record -- the
@@ -12,7 +12,7 @@
  *
  * The data names its source: the published form each dataset was read
  * from, by the id the binding addressed it by, which the render's manifest
- * carries (0041). Data 0.5.0 publishes a form only under its own id, so a
+ * carries (0041). Data 0.8.0 publishes a form only under its own id, so a
  * form answered under another is refused before any record is read. Not
  * the header record's token: a token spells the record's key
  * (formancy.ai-data 0012), and a key can be the customer's own data. Data
@@ -190,7 +190,7 @@ async function labelled(
 /**
  * The data `report` renders from, read from Formancy Data through `client`
  * where `binding` says, or every reason it was not. Its consistency is
- * `best-effort`: Data 0.5.0 has no snapshot, so the header, each page and
+ * `best-effort`: Data 0.8.0 has no snapshot, so the header, each page and
  * each label are read at different moments. Its source names the forms it
  * read (0041). Rejects only with the abort `options.signal` raised.
  */
@@ -226,7 +226,7 @@ export async function readReportData(client: DataClient, report: ReportDefinitio
         {
           path: `/${role}`,
           code: 'unexpected-form',
-          message: `Data answered the ${role} form with a published form under another id, or one that is no formancy form id; Data 0.5.0 publishes a form only under its own`,
+          message: `Data answered the ${role} form with a published form under another id, or one that is no formancy form id; Data 0.8.0 publishes a form only under its own`,
         },
       ])
     }

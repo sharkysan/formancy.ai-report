@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@fastify/rate-limit": "11.3.0",
-    "@formancy/data-identity": "0.5.0",
+    "@formancy/data-identity": "0.8.0",
     "@formancy/report-ai": "workspace:*",
     "@formancy/report-server-core": "workspace:*",
     "@formancy/report-spec": "workspace:*",

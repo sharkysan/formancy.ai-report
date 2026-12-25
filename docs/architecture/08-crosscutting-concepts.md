@@ -403,7 +403,7 @@ lines are read that way today:
 | `reportSpecVersion` | Read by report-spec's `version.ts` before anything else in a report; another version is refused, naming it and the one the package reads (`report-spec/src/version.test.ts`). It is `'0'`, a draft: nothing written under it is promised to a later release |
 | formancy's form spec | Read by report-forms, the one package that reads a form ([0042](../decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)): a `specVersion` the pinned `@formancy/spec` does not read is refused before the form is validated, naming it and the ones that release reads, 1 to 7; every other form goes through upstream's `validateSchema`, which the bridge adds no reading to (`report-forms/src/read.test.ts`, forms at every spec, one Formancy Data generated at spec 3 among them), and an answer to a time or a date and time is held to the width its spec 6 `precision` gives, and a spec 7 version's answers are read as stored, what spec 7 adds changing how a form shows a field and when it fills one (`report-forms/src/kinds.test.ts`). A form handed to report-spec is still refused as not a report, its `specVersion` named |
 | The server's API and records | Its API by its path: every route a token reaches is under `/v1` (report-server-core's `API_PREFIX` and `ROUTES`, `wire.test.ts`), a route nothing names is the one 404, and a shape a client could not read as before is a route under `/v2` beside it. Its records each carry a `format` from the record that introduces them, refused when unknown (0046). The first is a draft's, `DRAFT_FORMAT`, 1: the file store refuses a record of another number, naming it, and one that is no record, and serves neither (`report-server/src/file-store.test.ts`, [0049](../decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md)). An image is kept as its bytes, under the kind they sniff as, and carries no format of its own |
-| Formancy Data's contract | The provider reads no version Data states, which is less than 0004 decided. It is built against 0.5.0 exactly, and a Data server of another release, whose routes or replies differ, is refused by the client's checks of their shape, as `unexpected`, or refuses the client ([0016](../decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)) |
+| Formancy Data's contract | The provider reads no version Data states, which is less than 0004 decided. It is built against 0.8.0 exactly, and a Data server of another release, whose routes or replies differ, is refused by the client's checks of their shape, as `unexpected`, or refuses the client ([0016](../decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)) |
 
 The tuple a release was tested with is the release report's, derived from
 its run
@@ -495,9 +495,9 @@ subset, and hands back the licence description it states, for a person to
 read ([0040](../decisions/0040-a-font-is-read-by-report-specs-own-reader-which-says-what-it-may-be-embedded-as-and-which-characters-it-draws.md)).
 
 **Formancy Data's packages are admitted, each for its own package.**
-Data's client and core at exactly 0.5.0 for the provider
+Data's client and core at exactly 0.8.0 for the provider
 ([0016](../decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)),
-and Data's identity verifier at exactly 0.5.0 for the server
+and Data's identity verifier at exactly 0.8.0 for the server
 ([0047](../decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)), each by the digest of the licence file a
 review read; Data reached from any other package is refused. Running either
 package in production needs a production licence for Data as well.
