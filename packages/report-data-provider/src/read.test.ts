@@ -341,6 +341,30 @@ describe('readReportData', () => {
     expect(JSON.stringify(result)).not.toMatch(/l-1\b|A-1000/)
   })
 
+  // A year's rows of a form that holds five, or the invoices still open: the
+  // condition is Data's to apply, on every page, by the fields the person may
+  // filter by. One that did not reach the second page would print rows nobody
+  // asked for, and one that did not reach Data at all, every row there is.
+  test('asks Data for the binding’s filter on every page', async () => {
+    const filter = [{ field: 'shippedAt', op: 'not-null' as const }]
+    const fixture = dataFixture(orderForms(60), ORDER_MENU)
+    const data = read(await readReportData(fixture.client, orderReport(), { ...ORDER, detail: { form: 'order-line', parent: 'header', filter } }))
+    expect(data.detail).toHaveLength(60)
+    const asked = lists(fixture.requests)
+    expect(asked).toHaveLength(2)
+    for (const each of asked) expect(each).toMatchObject({ filter, parent: { field: 'order', record: 'o-1' } })
+  })
+
+  // A condition Data does not take is Data's to refuse, in its own words, and
+  // nothing is handed over: a report without it would be another report.
+  test('hands on Data’s refusal of a filter, and no row', async () => {
+    const fixture = dataFixture(orderForms(), ORDER_MENU)
+    fixture.answerNext('/records/list', 422, { code: 'unfilterable-field', message: 'The records cannot be filtered by "article".' })
+    const filter = [{ field: 'article', op: 'equals' as const, value: 'A-1000' }]
+    const result = await readReportData(fixture.client, orderReport(), { ...ORDER, detail: { form: 'order-line', parent: 'header', filter } })
+    expect(result).toMatchObject({ ok: false, errors: [{ path: '/detail', code: 'refused', refusal: { status: 422, code: 'unfilterable-field' } }] })
+  })
+
   // The order is Data's to apply, by the fields the person may sort by;
   // a host's sort that silently did not reach Data would print the lines
   // in key order and look right.

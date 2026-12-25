@@ -1195,6 +1195,9 @@ later releases and say why, and the legal gate waits for a lawyer
 - **No real Formancy Data server.** The provider's tests and the install gate
   run against a stand-in that answers 0.8.0's routes in Data's shapes, with
   no database and no policy ([0016](../decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
+  `apps/demo` does read one, Data's live demo, and is tested over a firm in
+  memory and a fetch that answers as that demo does; it was opened over the
+  demo's image by hand on 2026-12-25 ([0127](../decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
 - **No identity provider, and one container on one machine.** The server's
   tokens are signed by its tests and its gates with keys of their own;
   nothing here verified a token Entra ID, Auth0 or Keycloak issued. The

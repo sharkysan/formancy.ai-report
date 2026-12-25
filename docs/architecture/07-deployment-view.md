@@ -248,10 +248,17 @@ push to main ──▶ Cloudflare Workers Builds: pnpm build, then node scripts/
                      ├─ _headers             read by Cloudflare, served to nobody
                      ├─ report/              the Studio
                      ├─ report/<lang>/…      the product's pages
+                     ├─ report/demo/         the page that prints from Formancy Data's demo
                      └─ report/sitemap.xml
 
 formancy.ai's own Worker serves everything else, and never sees a request under /report/
 ```
+
+The page at formancy.ai/report/demo/ is in the one directory whose files may connect anywhere: to
+formancy.ai/data/demo/, Formancy Data's live demo, which starts a server and
+a database for the visitor and is deployed from that repository. Its rule in
+`_headers` takes the general policy off before it says its own
+([0127](../decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
 
 The Studio is built with a relative base, so one build is right under
 `/report/` and at the root of `pnpm demo`, and the browser gate serves it

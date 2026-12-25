@@ -235,5 +235,11 @@ export type {
   StarterImage,
 } from './starters/index.js'
 export type { PdfAttachment, PdfBox, PdfCurve, PdfFont, PdfPage, PdfPaint, PdfPath, PdfTextItem, ReadPdf } from './read-pdf.js'
+export { OPEN_INVOICES, OPEN_INVOICES_PARAMETERS, openInvoices, openInvoicesData } from './firm/open-invoices.js'
+export type { OpenInvoice } from './firm/open-invoices.js'
+export { ORDER_DRAFT, ORDER_INVOICE, orderInvoiceData } from './firm/order-invoice.js'
+export type { OrderLine } from './firm/order-invoice.js'
+export { CONTENTS, contentsData } from './firm/contents.js'
+export { TURNOVER, TURNOVER_PARAMETERS, TURNOVER_YEARS, turnoverData, turnoverYearsData } from './firm/turnover.js'
 export { dataOf, STARTER_CUSTOMERS } from './starters/customers.js'
 export type { StarterCustomer } from './starters/customers.js'

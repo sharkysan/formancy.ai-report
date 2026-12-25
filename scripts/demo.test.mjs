@@ -4,7 +4,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, test } from 'vitest'
 import { FILES } from '../apps/pages/src/pages.ts'
-import { ASSETS, headersFor, SITE } from './demo-headers.mjs'
+import { ASSETS, FIRM, firmHeadersFor, headersFor, SITE } from './demo-headers.mjs'
 import { BUILDS, configProblems, demoBase, demoUrl, headersFile, indexProblems, readDemoConfig, stageDemo, WRANGLER } from './demo.mjs'
 import { readWorkflow } from './workflows.mjs'
 
@@ -280,6 +280,37 @@ describe("the demo's headers (0051)", () => {
     expect(() => headersFor(address)).toThrow(/the demo's headers are for the address of the directory/)
   })
 
+  // The firm's demo asks a database, and is the one page that may ask
+  // anything: at one address of the same site. A policy written for it that
+  // let go of another directive, or one shared with the Studio, would open
+  // more than that.
+  test("the firm's demo takes the same policy but for its own directory and the one address it asks", () => {
+    const firm = `${page}${FIRM}`
+    const directives = (written) => Object.fromEntries(written.split('; ').map((each) => [each.split(' ')[0], each]))
+    const own = directives(firmHeadersFor(firm)['Content-Security-Policy'])
+    expect(own['connect-src']).toBe('connect-src https://formancy.ai/data/demo/')
+    expect(own['script-src']).toBe(`script-src ${firm}assets/`)
+    expect(own['style-src']).toBe(`style-src ${firm}assets/`)
+    expect(own['img-src']).toBe('img-src data:')
+    const { 'connect-src': _asks, ...rest } = own
+    const { 'connect-src': _none, ...studio } = directives(headersFor(firm)['Content-Security-Policy'].replaceAll(` ${firm}${SITE}`, ''))
+    expect(rest).toEqual(studio)
+    expect(policy().get('connect-src')).toEqual(["'none'"])
+    const { 'Content-Security-Policy': _a, ...others } = firmHeadersFor(firm)
+    const { 'Content-Security-Policy': _b, ...every } = headersFor(firm)
+    expect(others).toEqual(every)
+  })
+
+  // Two rules that both match join what they say of one header into one value
+  // with a comma, and two policies joined allow what both allow: nothing to
+  // connect to. So the second takes the first's off before it says its own.
+  test('a directory with a policy of its own takes off the one every file has, and repeats nothing else', () => {
+    expect(headersFile({ 'X-A': '1', 'X-B': '2' }, { path: '/report/demo/', headers: { 'X-A': 'own', 'X-B': '2' } })).toBe(
+      '/*\n  X-A: 1\n  X-B: 2\n\n/report/demo/*\n  ! X-A\n  X-A: own\n',
+    )
+    expect(() => headersFile({ 'X-A': '1' }, { path: '/report/demo/', headers: { 'X-A': 'one\ntwo' } })).toThrow(/breaks a line/)
+  })
+
   // Cloudflare joins a header two matching rules set into one value, so the
   // file is one rule; a line it cannot read as written is refused.
   test('are written as one rule every file takes, and a header the file cannot carry is refused', () => {
@@ -347,6 +378,18 @@ describe('what the deploy stages (0018, 0021)', () => {
     expect(readFileSync(join(into, '_headers'), 'utf8')).toContain(`script-src ${page}assets/;`)
   })
 
+  // The firm's demo in its directory, both apps' `index.html` and `assets/`
+  // apart, and its policy for that directory alone.
+  test("puts the firm's demo in a directory of its own, with its own policy", () => {
+    const into = tree({})
+    const firm = tree({ 'index.html': '<script type="module" src="./assets/index-b.js"></script>', 'assets/index-b.js': '' })
+    stageDemo([studio(), pages(), { directory: firm, at: FIRM }], into, page)
+    expect(listed(into)).toEqual(expect.arrayContaining(['report/index.html', 'report/demo/index.html', 'report/demo/assets/index-b.js']))
+    const written = readFileSync(join(into, '_headers'), 'utf8')
+    expect(written).toBe(headersFile(headersFor(page), { path: '/report/demo/', headers: firmHeadersFor(`${page}${FIRM}`) }))
+    expect(written.match(/connect-src [^;]*/g)).toEqual(["connect-src 'none'", 'connect-src https://formancy.ai/data/demo/'])
+  })
+
   // A build's own `_headers` or `_redirects` would be served at
   // /report/_headers, and read as rules by nobody, or, if a build ever
   // wrote one at the root, beside the deploy's: refused, so the headers
@@ -377,14 +420,15 @@ describe('what the deploy stages (0018, 0021)', () => {
     expect(listed(into)).toEqual([])
   })
 
-  // The deploy stages exactly the two apps' builds, each from where its own
+  // The deploy stages exactly the three apps' builds, each from where its own
   // build writes it and each known by a file it always writes: a build
   // left out would be missing from the demo, and one staged from a stale
   // directory would serve what no build of this commit made.
-  test("stages the Studio's build and the pages' build, each where its app's build writes it", () => {
+  test("stages the Studio's build, the pages' and the firm's demo's, each where its app's build writes it", () => {
     expect(BUILDS).toEqual([
       { app: 'apps/studio', writes: 'index.html' },
       { app: 'apps/pages', writes: 'sitemap.xml' },
+      { app: 'apps/demo', writes: 'index.html', at: FIRM },
     ])
     for (const { app } of BUILDS) expect(JSON.parse(readFileSync(join(repo, app, 'package.json'), 'utf8')).scripts.build).toBeDefined()
   })

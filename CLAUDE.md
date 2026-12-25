@@ -23,7 +23,8 @@ Three things follow, and each has a guard:
   `report-server` on `@formancy/data-identity`, Data's token verifier, at
   exactly 0.8.0
   ([0047](docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)),
-  and nothing else depends on Data.
+  and nothing published besides depends on Data; the private `apps/demo`
+  takes `@formancy/data-client` at the provider's release (0127).
   A generic improvement goes upstream through that
   repository's own contribution rules, not into a patched copy here;
   a fix to report-ai's turn is offered upstream as well (0083).
@@ -1222,7 +1223,17 @@ each starter's editor asking a relay of its own, whose turn a visitor
 carries to the chat `STUDIO_CHAT` names, Claude at its front door (0087),
 never published as a package and served at formancy.ai/report/
 ([0018](docs/decisions/0018-the-studio-demo-is-served-at-formancy-ai-report.md));
-the PDF.js viewer lives there and in no published package. `apps/pages` is
+the PDF.js viewer lives there and in no published package. `apps/demo` is
+the page at formancy.ai/report/demo/ that prints an invented firm's order,
+turnover, open invoices and tables from Formancy Data's live demo
+(formancy.ai-data 0215), in the page, over the port `Firm` (`firm.ts`),
+which `firm-over-data.ts` answers and the suite's `test-firm.ts` in
+memory; saving, reading and printing are jobs that follow each other
+(`order-desk.ts`), what changed is tinted by its row (`marks.ts`), a draft
+has no payment part, its sheets are the corpus's `src/firm/`, and its
+directory's policy alone may connect, to that demo and nowhere else
+([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+`apps/pages` is
 the product's pages, prerendered to static HTML in German, French, Italian
 and English, never published as a package and served beside the Studio at
 formancy.ai/report/<lang>/
