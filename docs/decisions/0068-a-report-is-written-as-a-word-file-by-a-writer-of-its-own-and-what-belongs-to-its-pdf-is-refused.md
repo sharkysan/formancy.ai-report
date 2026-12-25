@@ -372,6 +372,12 @@
     not ask whether the report's words are there, which step 3 lists
     too. Which Word, its build and the operating system were not
     recorded, nor from which build the files came.
+  - **For 0.5.0 nobody opened a file in Word again.** Each starter's Word
+    file is byte for byte 0.4.0's: `samples/` holds every one, no file
+    there has changed since the tag v0.4.0, and
+    `scripts/samples.test.mjs` holds them to what the build writes. So
+    what was seen on 20 December 2026 was seen of these bytes, as far as
+    the files opened then were 0.4.0's, which was not recorded.
 
 ## Context
 

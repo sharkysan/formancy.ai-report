@@ -293,7 +293,9 @@ Every starter's Word file was opened in Word again, by hand, on
 answered for all of them in one answer and, asked which of step 3's
 points were looked at, answered every one the question listed, which
 left some of step 3's out, as records 0068, 0074, 0076 and 0077 say;
-which Word, and from which build the files came, were not recorded.
+which Word, and from which build the files came, were not recorded. For
+0.5.0 no file was opened again: each is byte for byte 0.4.0's, which
+`samples/` holds and `scripts/samples.test.mjs` compares with the build.
 
 Every file the Worker serves carries the headers `scripts/demo-headers.mjs`
 states for the demo's address, written by the deploy as one `_headers` rule:

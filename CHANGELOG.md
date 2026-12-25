@@ -10,6 +10,111 @@ later.
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-26
+
+**In short.** The fifth release, still a developer preview: for evaluating
+Formancy Report and building against it. The report format is still version
+"0", the draft, so a report written now is not promised to be read by a
+later release
+([0004](docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).
+What you can do now that you could not with 0.4.0:
+
+- **Write a text as one sentence, on the page itself.** A text's words and
+  the values among them are one field, each value a chip the caret passes
+  in one press, where each part had a field of its own; and in the Studio a
+  double click opens the text where it prints, in the print's own face, its
+  lines breaking as the PDF's do
+  ([0118](docs/decisions/0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md),
+  [0123](docs/decisions/0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md)).
+- **See what your customers will read, and say what prints when a value is
+  missing.** Give the editor a few sample customers, and under a text
+  stands what each of them reads; a customer's name typed by hand is
+  noticed. A text that reads a value which may be missing is warned of
+  until it says what prints then: wait, leave the text out, print another,
+  or leave the place empty
+  ([0113](docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md),
+  [0119](docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md),
+  [0120](docs/decisions/0120-a-sample-customers-value-typed-by-hand-is-noticed-and-exchanged-for-the-value-that-prints-it.md)).
+- **Find your way in a builder.** The data a report reads is a pane, and a
+  field is placed from it; what a person inserts stands in one menu; the
+  toolbar stands in groups; a part of a report may have a name; a click on
+  the Studio's Preview selects what printed there; and a problem is said in
+  the editor's language, English, German or French, which the Studio
+  speaks too. The first chapter of a handbook for the people who adapt a
+  report is there, in German
+  ([0102](docs/decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md),
+  [0103](docs/decisions/0103-the-toolbar-stands-in-four-groups-the-core-decides-its-tools-icons-and-its-views-one-switch-that-says-which-panes-are-shown.md),
+  [0106](docs/decisions/0106-the-data-a-report-reads-is-a-pane-of-its-fields-and-one-placed-is-a-text-an-image-or-a-column-that-prints-it.md),
+  [0109](docs/decisions/0109-what-a-person-inserts-stands-in-a-menu-of-four-groups-behind-one-button-in-the-outline-panes-header.md),
+  [0114](docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md),
+  [0115](docs/decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md),
+  [0117](docs/decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md),
+  [0126](docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)).
+- **Correct an e-invoice by an e-invoice, and close payments on account.**
+  A ZUGFeRD or an XRechnung may correct another, which it names, and a
+  final invoice says in a note what was paid on account. A sample of each,
+  as ZUGFeRD, is accepted by Mustang, KoSIT's validator and veraPDF; no
+  tax adviser has read either
+  ([0130](docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
+- **Read part of a list from Formancy Data**: `readReportData` takes a
+  filter. And see both products at once: at formancy.ai/report/demo/ a
+  visitor changes an invented firm's order in a database of their own and
+  prints its invoice, a Swiss firm's or a German one's
+  ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md),
+  [0128](docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md),
+  [0129](docs/decisions/0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md)).
+- **Lay your own page over the print.** `renderPdfWithBoxes` says where
+  each component landed and how each paragraph is set, and
+  `@formancy/report-render-pdf/lines` the lines a paragraph prints in,
+  without a renderer
+  ([0102](docs/decisions/0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md),
+  [0121](docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md),
+  [0122](docs/decisions/0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md)).
+- **Safer where money is asked for.** A plain QR code refuses a payment
+  code's payload, which no rule had read; no model is asked to translate a
+  word beside an account, and a translation that writes one, or other
+  digits than its source, is refused; a signing place's caption prints
+  words
+  ([0099](docs/decisions/0099-a-plain-qr-code-refuses-content-that-opens-as-a-payment-codes-payload-as-the-standards-write-it-and-common-line-readers-take-it.md),
+  [0100](docs/decisions/0100-a-signing-places-caption-prints-words-and-one-of-white-space-alone-is-refused-where-it-is-written-and-where-a-final-render-reads-it-so.md),
+  [0131](docs/decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)).
+- **Security: build your server's image again.** No release publishes one,
+  but the Dockerfile of 0.3.0 and 0.4.0 names a Node with a critical flaw,
+  [CVE-2026-143945](https://github.com/advisories/GHSA-x786-6gw9-p85p).
+  Whoever built an image from either replaces it; a host that runs the
+  packages on Node 26 takes 26.15.1 or later
+  ([0046](docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md)).
+- **When you upgrade.** The upstream `@formancy/*` packages move from
+  0.15.0 to exactly 0.17.0, and Formancy Data's client and verifier from
+  0.5.0 to exactly 0.8.0: if your application reads Formancy Data, upgrade
+  the Data server to 0.8.0 first, by its changelog, and declare
+  `@formancy/data-client` at exactly 0.8.0. A report that uses what is new
+  in the format -- `whenMissing`, a part's `name`, an e-invoice's
+  `corrects` or `note` -- is refused whole by 0.4.0. A template whose plain
+  QR code opens as a payment code, or whose signing place's caption prints
+  nothing, does not open until it is mended in its JSON. A text that reads
+  a value which may be missing prints as before and shows a warning,
+  `gap-in-text`. The builders wear the workbench of
+  `@formancy/themes` 0.17.0, which is light: import `room.css` beside them,
+  and yours changes with it. For a host's own code: a text's property is
+  written whole, at `/content`; the toolbar's tools are icons, found by
+  their names as before; Angular's parts placed by hand need
+  `ReportChangeAnswer` and `ReportTranslationAnswer` for a model's answer
+  to be seen; and report-core's `missingWords` answers `forPerson` where it
+  answered `paymentPart`.
+- **Not in this release:** render jobs on a server of Report's own, which
+  renders nothing yet, and a published server image; a consistent read
+  from Formancy Data; a published PDF viewer; a model in the server's
+  container, and a model asked by any test, whose answers are recorded;
+  the editor's own words in Italian; a credit note as an e-invoice; a Word
+  file of a report that marks a place to sign; a second list of detail
+  rows, and groups nested in groups; Excel, CSV or HTML; barcodes other
+  than QR codes; and scripts other than Latin, Greek and Cyrillic. The
+  [roadmap](docs/roadmap.md) says what comes next.
+
+<details>
+<summary>Everything that changed in 0.5.0, with the reasons</summary>
+
 - **The product pages name the Studio's buttons as you see them.** The Studio
   speaks German and French, and the German and French pages still sent a reader
   to "Starter", "Euro invoice" and "Download PDF", which their Studio does not
@@ -450,6 +555,8 @@ on.
   then. A final render whose data leaves a caption that reads a field or
   a parameter printing nothing is refused where it printed; give the
   value, or write words beside it.
+
+</details>
 
 ## 0.4.0 — 2026-12-21
 

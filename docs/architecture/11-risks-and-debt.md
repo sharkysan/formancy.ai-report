@@ -38,9 +38,12 @@ draft version, and 0.1.0 refuses a report that uses any of them, whole;
 0.3.0's binding of a dataset to a formancy form went in too, and so did
 a second table over the detail rows, a table's condition and its own
 totals, and a report's translations, and 0.2.0 refuses a report that
-carries any of them; and what a text prints when a value is missing goes
-in after 0.4.0, which refuses a report that says it
-([0113](../decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md))
+carries any of them; and what a text prints when a value is missing, a
+part's name, and an e-invoice that corrects another or holds a note went
+in with 0.5.0, and 0.4.0 refuses a report that carries any of them
+([0113](../decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md),
+[0126](../decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md),
+[0130](../decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md))
 ([0004](../decisions/0004-three-version-lines-each-refused-when-unknown.md),
 [0007](../decisions/0007-a-report-definition-is-its-own-versioned-document.md),
 [0025](../decisions/0025-a-report-prints-an-epc-qr-code-held-to-the-epc-rules-beside-the-qr-bill.md),

@@ -12,7 +12,7 @@ import { WORD_COPY } from './word-copy.js'
 
 /**
  * Where the Word writer stands, as the page says it: the day it was last
- * said, and the newest release then, 0.4.0; 0.3.0 was the first to
+ * said, and the newest release then, 0.5.0; 0.3.0 was the first to
  * publish it (0068). Four parts of word-copy.tsx say it: `standing`, in the hero and
  * on the product page's card; `tryIt.text`, of the release that
  * publishes the writer; `limits.items`, what it does not do; and
@@ -21,8 +21,8 @@ import { WORD_COPY } from './word-copy.js'
  * what it does not do, in all four, and changes this with them (0028).
  */
 export const WORD_STATUS: PageStatus = {
-  asOf: '2026-12-21',
-  release: '0.4.0',
+  asOf: '2026-12-26',
+  release: '0.5.0',
   feature: 'Word writer',
   copy: 'word-copy.tsx',
   sentences: "`standing`, which the hero and the product page's teaser say, `tryIt.text`, `limits.items` and `status.text`",

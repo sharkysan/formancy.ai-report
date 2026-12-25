@@ -1,6 +1,6 @@
 {
   "name": "@formancy/report-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Formancy Report for a coding agent, over the Model Context Protocol: the format described, a report validated and diagnosed as the validator and a render judge it and held to a draft's size, report-core's commands described and applied as one batch, each checked before it acts, and a render's lines read back from its PDF; given Report's server and a person's token, a template's draft read and saved as that person, only once it passes the checks. Speaks stdio, publishes nothing, takes no address. Source-available, as every Formancy Report package.",
   "keywords": [
     "formancy",
