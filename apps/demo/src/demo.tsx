@@ -153,7 +153,7 @@ function Opening({ opening, problem, start }: { readonly opening: boolean; reado
           <p className="hint" role="status">
             {opening
               ? 'Ihre Beispielfirma wird vorbereitet. Das dauert ungefähr fünfzehn Sekunden.'
-              : 'Ohne Anmeldung. Zehn Minuten nach Ihrem letzten Klick wird Ihre Kopie gelöscht.'}
+              : 'Ohne Anmeldung. Wenige Minuten nach Ihrem letzten Klick wird Ihre Kopie gelöscht.'}
           </p>
         </div>
       </div>

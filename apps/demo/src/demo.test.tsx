@@ -329,7 +329,7 @@ describe('an order', () => {
     expect(hoursField().value).toBe('5.25')
   })
 
-  // The server stops ten minutes after the last press: a page that went on
+  // The server stops some minutes after the last press: a page that went on
   // showing fields would lose whatever is typed into them.
   test('goes back to the start, saying why, once the copy is gone', async () => {
     const firm: Firm = { ...memoryFirm(), setQuantity: () => Promise.resolve({ ok: false, says: 'Ihre Beispielfirma gibt es nicht mehr.', gone: true }) }

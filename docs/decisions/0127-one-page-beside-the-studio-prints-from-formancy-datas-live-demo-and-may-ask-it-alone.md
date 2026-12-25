@@ -74,8 +74,8 @@ for otherwise.
   a Data release that changes its answers breaks this page until the provider moves.
 - **Ten visitors at once**, shared with Data's own page; the eleventh is told to come
   back. A start takes about ten seconds.
-- **A visitor's copy is gone** ten minutes after the last press, and with it what they
-  did.
+- **A visitor's copy is gone** some minutes after the last press, and with it what they
+  did. How many is that demo's to say, so the page names no number.
 - **German alone.** The firm, its articles and its sheets are, and the page is.
 - **Nothing in the data says that a filter narrowed it.** A report of part of the
   records says so in its own words.

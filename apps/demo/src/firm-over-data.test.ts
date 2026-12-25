@@ -128,7 +128,7 @@ describe('the firm', () => {
   // Each refusal is a sentence about what to do now. A copy that is gone
   // sends the visitor back to the start; anything else leaves the order open.
   test.each([
-    ['the copy was deleted', 503, 'unavailable', 'zehn Minuten nach dem letzten Klick', true],
+    ['the copy was deleted', 503, 'unavailable', 'wenige Minuten nach dem letzten Klick', true],
     ['the hour is over', 401, 'invalid-token', 'eine Stunde offen', true],
     ['somebody else was faster', 409, 'changed', 'inzwischen geändert', false],
     ['the order is invoiced', 422, 'declined', 'schon gestellt', false],
