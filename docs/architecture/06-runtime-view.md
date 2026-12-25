@@ -985,7 +985,7 @@ whoami: the subject, the tenant, the roles, and what the actions table gives
 those roles under the operator's policy (can, capacitiesOf, actionsOf);
 or a route of the draft slice, sending what its use case answers
    ▼
-onSend: Cache-Control no-store; the listed origin carried back
+onSend: Cache-Control no-store, nosniff; the listed origin carried back
    ▼
 onResponse (or onSend, or the connection's close, for a client that left):
 one audit event -- the route, the status, the outcome's code, whether it was

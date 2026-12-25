@@ -429,11 +429,12 @@ export class Grammar extends PDFObjectParser {
   /**
    * pdf-lib's loop, keyed by its names' written forms, each value in the
    * model as it is read, and no PDFDict made, nor its /Type looked up in
-   * pdf-lib's pool of names. A key written twice keeps the place it was
-   * first written and the value it was last, as pdf-lib's map does; an
-   * entry of null is none (ISO 32000-1 7.3.7), taken out once the
-   * dictionary ends, so that a key written again after a null keeps its
-   * first place too.
+   * pdf-lib's pool of names. A key written twice is refused, where
+   * pdf-lib's map keeps the last: PDF allows none, and readers part over
+   * which they keep, so that what is read here would be another page than
+   * the one shown. An entry of null is none (ISO 32000-1 7.3.7), taken out
+   * once the dictionary ends, so that a key written again after a null is
+   * twice written too.
    */
   protected override parseDict(): PDFDict {
     this.enter()
@@ -444,6 +445,7 @@ export class Grammar extends PDFObjectParser {
     let nulls = false
     while (!this.bytes.done() && this.bytes.peek() !== GREATER && this.bytes.peekAhead(1) !== GREATER) {
       const key = (this.parseName() as unknown as Name).name
+      if (entries.has(key)) refuse('duplicate-key')
       const value = this.neutral(this.parseObject())
       entries.set(key, value)
       nulls ||= value === null

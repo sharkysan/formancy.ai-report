@@ -182,6 +182,60 @@ describe('the cross-reference reads', () => {
     basic(w)
     expect(parsed(w.end(w.xrefStream(5, '/Root 1 0 R', atOffsets(w), false, false))).pages).toEqual([3])
   })
+
+  // Its /Length may be a reference as any stream's may, and what it names is
+  // held to it as any stream's is: left out for being listed nowhere, a file
+  // could give one length to a reader and another to a viewer.
+  test('one that does not list its own number held to the length another object gives', () => {
+    const giving = (length: number): Uint8Array => {
+      const w = new PdfWriter()
+      basic(w)
+      w.object(6, String(length))
+      return w.end(w.xrefStream(5, '/Root 1 0 R', atOffsets(w), false, false, '6 0 R'))
+    }
+    const text = Array.from(giving(10), (byte) => String.fromCharCode(byte)).join('')
+    const from = text.lastIndexOf('stream\n', text.lastIndexOf('endstream') - 1) + 'stream\n'.length
+    const length = text.lastIndexOf('\nendstream') - from
+    expect(length).toBeGreaterThan(9)
+    expect(parsed(giving(length)).pages).toEqual([3])
+    expectRefused(giving(length - 1), 'malformed', 'stream-end')
+    expectRefused(giving(length + 40), 'malformed', 'stream-end')
+  })
+
+  // White space may stand after a stream's data, and a row of a cross-reference
+  // written plainly may be nothing but: zeros, which say an object is free. Read
+  // before its length was known, the row was believed, so a length that stops
+  // short of it is refused where a stream's of the page is cut.
+  test('one written plainly whose last row its length leaves out', () => {
+    const giving = (short: number): Uint8Array => {
+      const w = new PdfWriter()
+      basic(w)
+      const count = 7
+      const rows = new Uint8Array(count * 7)
+      w.object(5, String(rows.length - short))
+      for (const [num, offset] of w.offsets) rows.set([1, (offset >>> 24) & 255, (offset >>> 16) & 255, (offset >>> 8) & 255, offset & 255, 0, 0], num * 7)
+      const at = w.stream(9, `/Type/XRef/Size ${String(count)}/W[1 4 2]/Root 1 0 R`, rows, '5 0 R')
+      return w.end(at)
+    }
+    expect(parsed(giving(0)).pages).toEqual([3])
+    expectRefused(giving(7), 'malformed', 'stream-end')
+  })
+
+  // An update may give a cross-reference stream's number to another object,
+  // and still name the stream by its place as the one before: its rows are
+  // read, so its length is held, whatever stands under its number now.
+  test('one whose number a later object took, named as the one before, held to its length', () => {
+    const giving = (length: string | undefined): Uint8Array => {
+      const w = new PdfWriter()
+      basic(w)
+      w.object(6, '1')
+      const before = w.xrefStream(5, '/Root 1 0 R', atOffsets(w), false, false, length)
+      w.object(5, '(taken)')
+      return w.end(w.xref(`/Root 1 0 R/Prev ${String(before)}`))
+    }
+    expect(parsed(giving(undefined)).pages).toEqual([3])
+    expectRefused(giving('6 0 R'), 'malformed', 'stream-end')
+  })
 })
 
 describe('the cross-reference is refused', () => {
@@ -306,11 +360,9 @@ describe('the cross-reference is refused', () => {
       'malformed',
       'trailer-alone',
     )
-    expectRefused(
-      table(() => undefined, `/Size ${MAX_DOCUMENT_OBJECTS + 2}`),
-      'too-many-objects',
-      'xref-claim',
-    )
+    const sized = new PdfWriter()
+    basic(sized)
+    expectRefused(sized.end(sized.xref('/Root 1 0 R', sized.offsets, MAX_DOCUMENT_OBJECTS + 2)), 'too-many-objects', 'xref-claim')
   })
 
   // pdf-lib's row reader trusts /Size, /W and /Index; the reader reads

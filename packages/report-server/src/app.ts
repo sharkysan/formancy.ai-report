@@ -230,7 +230,8 @@ export async function createReportServer(options: ReportServerOptions): Promise<
   // Nothing this server answers may be kept by a cache (formancy.ai-data
   // 0037): whoami is a person's identity.
   app.addHook('onSend', async (_request, reply, payload) => {
-    reply.header('cache-control', 'no-store')
+    // And read as the type it says and no other: an image kept is a stranger's bytes.
+    reply.header('cache-control', 'no-store').header('x-content-type-options', 'nosniff')
     return payload
   })
 

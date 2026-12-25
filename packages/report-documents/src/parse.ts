@@ -129,6 +129,8 @@ class Loop {
   private readonly budget: InflateBudget = { left: MAX_DOCUMENT_INFLATED, reading: this.reading }
   private readonly definitions = new Map<number, Definition>()
   private readonly sections = new Map<number, Section>()
+  /** The pending length of each stream read before the objects were known: every cross-reference stream's and object stream's, those a later definition of its number took the place of among them. */
+  private readonly readEarly: PendingLength[] = []
   private readonly claims = new Claims()
   private count = 0
   private startxref: number | undefined
@@ -182,6 +184,7 @@ class Loop {
     const where: Where = { kind: 'at', offset: at, gen }
     const type = isStream(read.value) ? read.value.dict.entries.get('Type') : undefined
     this.define(num, where, read, isName(type, 'XRef'))
+    if (read.pending !== undefined && (isName(type, 'XRef') || isName(type, 'ObjStm'))) this.readEarly.push(read.pending)
     if (isStream(read.value) && isName(type, 'XRef')) this.sections.set(at, xrefStream(read.value, this.budget, this.claims))
     if (isStream(read.value) && isName(type, 'ObjStm')) this.objectStream(num, read.value, at)
   }
@@ -290,16 +293,28 @@ class Loop {
     for (const value of objects.values()) walk(isStream(value) ? value.dict : value)
   }
 
-  /** Each stream whose /Length is a reference, held to the number that object is: its data ends there, white space after it. */
+  /**
+   * Each stream whose /Length is a reference, held to the number that
+   * object is: its data ends there, white space after it. So is each stream
+   * whose data was read before the objects were known, a cross-reference
+   * stream that does not list itself, which none need, and one whose number
+   * a later object took. What it says was believed already, up to where its
+   * data was taken to end, so its length ends there and no byte before: a
+   * row of zeros is white space too.
+   */
   private lengthsHeld(objects: Map<number, PdfValue | PdfStream>): void {
-    for (const [num, definition] of this.definitions) {
-      const pending: PendingLength | undefined = definition.read.pending
-      if (pending === undefined || !objects.has(num)) continue
+    const held = (pending: PendingLength): number => {
       const length = objects.get(pending.length) ?? null
       if (!isCount(length)) refuse('stream-length')
       if (pending.start + length > pending.end) refuse('stream-end')
       for (let at = pending.start + length; at < pending.end; at += 1) if (!isWhite(this.bytes[at])) refuse('stream-end')
-      objects.set(num, { dict: pending.stream.dict, bytes: this.bytes.subarray(pending.start, pending.start + length) })
+      return length
+    }
+    for (const pending of this.readEarly) if (pending.start + held(pending) !== pending.end) refuse('stream-end')
+    for (const [num, definition] of this.definitions) {
+      const { pending } = definition.read
+      if (pending === undefined || !objects.has(num)) continue
+      objects.set(num, { dict: pending.stream.dict, bytes: this.bytes.subarray(pending.start, pending.start + held(pending)) })
     }
   }
 }

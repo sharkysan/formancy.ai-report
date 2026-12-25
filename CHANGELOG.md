@@ -42,6 +42,12 @@ later.
   and taken by Mustang, KoSIT's validator and veraPDF. A credit note (381) is
   still refused, and nothing holds a correction to the invoice it names
   ([0130](docs/decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md)).
+- **report-documents refuses a dictionary that holds one key twice.** PDF allows none,
+  and readers part over which value they keep, so that a page could be read as one
+  thing and shown as another. It held the last before. A cross-reference stream that
+  does not list itself is held to its length as every other stream is (0054).
+- **report-server says `X-Content-Type-Options: nosniff` on every answer**, an image it
+  kept among them (0046, 0049).
 
 - **A report's data is read from a Formancy Data 0.8.0 server.** Data's client
   and server are one release, so upgrade the Data server to 0.8.0, walking every

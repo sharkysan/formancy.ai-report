@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
@@ -736,6 +736,19 @@ describe('gates.yml', () => {
       const hidden = steps(workflow).filter(({ step }) => /^\s*echo\b[^\n]*\$\(/m.test(String(step.run ?? '')))
       expect(hidden.map(({ job, step }) => `${job}: ${step.name ?? step.run}`)).toEqual([])
     }
+  })
+
+  // actions/checkout leaves its token in the checkout's git configuration for
+  // every later step of the job, whatever it runs. No step here pushes or
+  // fetches, so none has a use for it.
+  test('leaves no token behind a checkout, in any workflow', () => {
+    const checkouts = readdirSync(join(repo, '.github', 'workflows')).flatMap((name) =>
+      steps(readWorkflow(undefined, `.github/workflows/${name}`))
+        .filter(({ step }) => String(step.uses).startsWith('actions/checkout@'))
+        .map(({ job, step }) => [`${name} ${job}`, step.with?.['persist-credentials']]),
+    )
+    expect(checkouts.length).toBeGreaterThan(10)
+    expect(checkouts.filter(([, kept]) => kept !== false)).toEqual([])
   })
 
   // gates.yml is code a release runs with its permissions, and a tag is a
