@@ -4,6 +4,7 @@ export const GERMAN: Words = {
   skip: 'Zum Inhalt',
   products: 'Die zwei Produkte',
   languages: 'Sprache',
+  countries: { in: 'Firma in', CH: 'Schweiz', DE: 'Deutschland' },
   invented: 'Formancy Haustechnik AG, ihre Kundschaft und alle Zahlen sind erfunden.',
   legal: 'Impressum (Englisch)',
   privacy: 'Datenschutz (Englisch)',

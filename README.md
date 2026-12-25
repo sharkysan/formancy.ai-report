@@ -141,6 +141,9 @@ https://formancy.ai/report/demo/en/, and in German, French and Italian: an
 invented firm's order, in a database of the visitor's own, becomes its invoice
 ([0127](./docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md),
 [0128](./docs/decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
+A German firm's page, https://formancy.ai/report/demo/deutschland/, makes an
+e-invoice (ZUGFeRD) of an order and shows it as its sheet and as the data its
+customer's software reads ([0129](./docs/decisions/0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md)).
 
 For the people who adapt a report rather than build with the packages, there is a
 [handbook](./docs/handbook/README.md), in German first

@@ -1,6 +1,6 @@
 # 0127 — One page beside the Studio prints from Formancy Data's live demo, and may ask it alone
 
-- **Status:** accepted; narrows [0051](0051-the-demo-is-served-under-a-content-security-policy-that-admits-its-own-files-alone.md) for this page's directory, extends [0016](0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md) by a filter on the detail rows and [0018](0018-the-studio-demo-is-served-at-formancy-ai-report.md) by a third build; extended by [0128](0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md), in four languages
+- **Status:** accepted; narrows [0051](0051-the-demo-is-served-under-a-content-security-policy-that-admits-its-own-files-alone.md) for this page's directory, extends [0016](0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md) by a filter on the detail rows and [0018](0018-the-studio-demo-is-served-at-formancy-ai-report.md) by a third build; extended by [0129](0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md) for a German firm and by [0128](0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md), in four languages
 - **Date:** 2026-12-25
 - **Deciders:** Daniel Bacher
 - **Verified by:**

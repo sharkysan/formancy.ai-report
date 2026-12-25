@@ -100,10 +100,10 @@ export function TurnoverView({
   ...props
 }: ReadingProps & { /** The year as it was when the copy was opened. */ readonly before: Rows | undefined }): ReactElement {
   const { firm, reports } = props
-  const { words, francs, locale, month: monthName } = useSpeech()
+  const { words, money, locale, month: monthName } = useSpeech()
   const says = words.turnover
   /** The word for a sum as this language's sheet prints it. */
-  const total = wordOn(reports.turnover, locale, 'Total')
+  const total = wordOn(reports.turnover, locale, reports.total)
   const [period, setPeriod] = useState<Period>('year')
   const ask = useCallback(() => (period === 'year' ? firm.turnoverData() : firm.turnoverYearsData()), [firm, period])
   const { said, problem, again } = useReading(props, ask, (data) => {
@@ -121,7 +121,7 @@ export function TurnoverView({
       const last = rows.at(-1)
       return {
         said: {
-          text: `${says.yearsAre(francs(whole))}${own > 0n ? ` ${says.ownIn(francs(own), monthName(text(last?.['month'])))}` : ''}`,
+          text: `${says.yearsAre(money(whole))}${own > 0n ? ` ${says.ownIn(money(own), monthName(text(last?.['month'])))}` : ''}`,
           months: monthly(rows),
         },
         sheet: {
@@ -132,7 +132,7 @@ export function TurnoverView({
           marks: () =>
             own > 0n && last !== undefined
               ? [
-                  { row: [text(last['label']), francs(hundredths(text(last['amount'])))], cells: [francs(hundredths(text(last['amount'])))] },
+                  { row: [text(last['label']), money(hundredths(text(last['amount'])))], cells: [money(hundredths(text(last['amount'])))] },
                   { row: [`${total} ${firm.year}`] },
                 ]
               : [],
@@ -144,10 +144,10 @@ export function TurnoverView({
     const month = text((change.rows.at(-1) ?? rows.at(-1))?.['month'])
     const marks: Mark[] = change.rows
       .filter((row) => String(row['month']) === month)
-      .map((row) => ({ row: [String(row['name']), francs(hundredths(String(row['amount'])))], cells: [francs(hundredths(String(row['amount'])))] }))
+      .map((row) => ({ row: [String(row['name']), money(hundredths(String(row['amount'])))], cells: [money(hundredths(String(row['amount'])))] }))
     return {
       said: {
-        text: change.rows.length === 0 ? says.yearWas(firm.year, francs(whole)) : says.yearIs(francs(whole), francs(change.by), monthName(month)),
+        text: change.rows.length === 0 ? says.yearWas(firm.year, money(whole)) : says.yearIs(money(whole), money(change.by), monthName(month)),
         months: monthly(rows),
       },
       sheet: {
@@ -196,7 +196,7 @@ export function TurnoverView({
               {said.months.map(([label, amount]) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  <td>{francs(amount)}</td>
+                  <td>{money(amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -214,14 +214,14 @@ export function OpenInvoicesView({
   ...props
 }: ReadingProps & { readonly mine: DeskState['mine']; readonly found: Found | undefined }): ReactElement {
   const { firm, reports } = props
-  const { words, francs, count } = useSpeech()
+  const { words, money, count } = useSpeech()
   const says = words.open
   const ask = useCallback(() => firm.openInvoicesData(), [firm])
   const { said, problem, again } = useReading(props, ask, (data) => {
     const rows = data.detail ?? []
     const late = rows.filter((row) => String(row['due_on']) < firm.today).length
     return {
-      said: says.are(rows.length, count(rows.length), count(late), francs(sum(rows, 'open_amount'))),
+      said: says.are(rows.length, count(rows.length), count(late), money(sum(rows, 'open_amount'))),
       sheet: {
         report: reports.openInvoices,
         data,
@@ -229,7 +229,7 @@ export function OpenInvoicesView({
         fileName: says.sheet.file,
         label: says.sheet.label,
         // The last one made first: it is the one the way leads to.
-        marks: () => mine.toReversed().map(({ order, due }): Mark => ({ row: [order.invoiceNo ?? ''], cells: [order.invoiceNo ?? '', francs(due)] })),
+        marks: () => mine.toReversed().map(({ order, due }): Mark => ({ row: [order.invoiceNo ?? ''], cells: [order.invoiceNo ?? '', money(due)] })),
       },
     }
   })
@@ -242,7 +242,7 @@ export function OpenInvoicesView({
         <p>{says.none}</p>
       ) : found === undefined ? null : (
         <div className="acts">
-          <p>{says.mine(last.order.invoiceNo ?? '', francs(last.due), found.page)}</p>
+          <p>{says.mine(last.order.invoiceNo ?? '', money(last.due), found.page)}</p>
           <button
             type="button"
             className="act"

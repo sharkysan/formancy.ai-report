@@ -5,7 +5,7 @@
  * are not taken for each other.
  */
 export interface Mark {
-  /** Texts that all stand in the row; none for a text that stands alone. */
+  /** Texts that all stand in the row, the first at its head, alone or with more after it; none for a text that stands alone. */
   readonly row?: readonly string[]
   /** The texts to be tinted; absent for the row's last, its amount. */
   readonly cells?: readonly string[]
@@ -24,7 +24,7 @@ function meant(page: HTMLElement, mark: Mark): readonly HTMLElement[] {
   const wanted = mark.cells?.map(plain)
   const [first, ...rest] = (mark.row ?? []).map(plain)
   if (first === undefined) return spans.filter(({ says }) => wanted?.includes(says) === true).map(({ span }) => span)
-  for (const found of spans.filter(({ says }) => says === first)) {
+  for (const found of spans.filter(({ says }) => says === first || says.startsWith(`${first} `))) {
     const middle = found.box.top + found.box.height / 2
     const row = spans.filter(({ box, says }) => says !== '' && Math.abs(box.top + box.height / 2 - middle) <= found.box.height / 2)
     if (!rest.every((text) => row.some(({ says }) => says === text))) continue

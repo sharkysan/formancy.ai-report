@@ -82,6 +82,7 @@ const EVIDENCE = {
 /** Where the page's links lead. */
 const TO = {
   demo: { beside: 'demo' },
+  germanDemo: { beside: 'german demo' },
   samples: { github: 'samples/README.md' },
   qrBill: { page: 'qr-bill' },
   epc: { page: 'epc-qr-code' },
@@ -166,6 +167,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         `Wählen Sie im Studio unter Starter eine Startvorlage: Invoice für die QR-Rechnung, Euro invoice für den EPC-QR-Code, E-invoice (Factur-X) oder E-invoice (XRechnung) für eine E-Rechnung und Payment reminder für eine Mahnung. Die Vorschau zeigt das PDF, wie der Renderer es erzeugt hat; ist Final angekreuzt, gibt Download XML das XML einer E-Rechnung. Die Einführung installiert ${version}, das neueste Release, das sie alle druckt.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.de.invoices },
+        { to: TO.germanDemo, words: DEMO_COPY.de.germany },
         { to: TO.qrBill, words: 'Die QR-Rechnung im Einzelnen' },
         { to: TO.epc, words: 'Der EPC-QR-Code im Einzelnen' },
         { to: TO.word, words: 'Rechnungen als Word-Datei' },
@@ -262,6 +264,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         `Dans le Studio, choisissez un modèle de départ sous Starter : Invoice pour la facture QR, Euro invoice pour le QR code SEPA, E-invoice (Factur-X) ou E-invoice (XRechnung), et Payment reminder pour un rappel. L'aperçu montre le PDF tel que le moteur de rendu l'a produit ; avec Final coché, Download XML donne le XML d'une facture Factur-X ou XRechnung. Le guide de démarrage installe ${version}, la version la plus récente, qui les imprime toutes.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.fr.invoices },
+        { to: TO.germanDemo, words: DEMO_COPY.fr.germany },
         { to: TO.qrBill, words: 'La facture QR en détail' },
         { to: TO.epc, words: 'Le QR code SEPA en détail' },
         { to: TO.word, words: 'Les factures en fichier Word' },
@@ -357,6 +360,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         `Nello Studio, scegliete un modello iniziale sotto Starter: Invoice per la fattura QR, Euro invoice per il QR code SEPA, E-invoice (Factur-X) o E-invoice (XRechnung), e Payment reminder per un sollecito. L'anteprima mostra il PDF così come l'ha prodotto il renderer; con Final selezionato, Download XML dà l'XML di una fattura Factur-X o XRechnung. La guida introduttiva installa ${version}, la versione più recente, che le stampa tutte.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.it.invoices },
+        { to: TO.germanDemo, words: DEMO_COPY.it.germany },
         { to: TO.qrBill, words: 'La fattura QR in dettaglio' },
         { to: TO.epc, words: 'Il QR code SEPA in dettaglio' },
         { to: TO.word, words: 'Le fatture come file Word' },
@@ -450,6 +454,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         `In the Studio, choose a starter under Starter: Invoice for the QR-bill, Euro invoice for the EPC QR code, E-invoice (Factur-X) or E-invoice (XRechnung) for an e-invoice, and Payment reminder for a reminder. The Preview shows the PDF as the renderer produced it; with Final on, Download XML gives an e-invoice's XML. The getting-started guide installs ${version}, the newest release, which prints them all.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.en.invoices },
+        { to: TO.germanDemo, words: DEMO_COPY.en.germany },
         { to: TO.qrBill, words: 'The Swiss QR-bill, in detail' },
         { to: TO.epc, words: 'The EPC QR code, in detail' },
         { to: TO.word, words: 'Invoices as Word files' },

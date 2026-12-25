@@ -7,7 +7,7 @@ import { LANGUAGES } from '../../../pages/src/languages.js'
 import type { Language } from '../../../pages/src/languages.js'
 import { memoryFirm } from '../test-firm.js'
 import { firmInWords } from './firm-in-words.js'
-import { directoryOf, languageOf, speak } from './speech.js'
+import { directoryIn, directoryOf, languageOf, speak, speakAs } from './speech.js'
 
 const plain = (text: string): string => text.replaceAll(/\s/g, ' ')
 
@@ -22,9 +22,25 @@ describe('figures and days', () => {
     ['en', "CHF 1'431.95", "1'200.50", '3.25', '30 Sept 2026', 'September 2026'],
   ] as const)('are written as %s writes them', (language, amount, printed, shown, day, month) => {
     const speech = speak(language)
-    expect([speech.francs(143_195n), speech.printed('1200.50'), speech.shown('3.25'), speech.day('2026-09-30'), speech.month('2026-09-30')].map(plain)).toEqual(
-      [amount, printed, shown, day, month],
-    )
+    expect([speech.money(143_195n), speech.printed('1200.50'), speech.shown('3.25'), speech.day('2026-09-30'), speech.month('2026-09-30')].map(plain)).toEqual([
+      amount,
+      printed,
+      shown,
+      day,
+      month,
+    ])
+  })
+
+  test('are written in Germany as Germany writes them, in euro', () => {
+    const { money, printed, shown, day, month, locale } = speak('de', 'DE')
+    expect(locale).toBe('de-DE')
+    expect([money(143_195n), printed('1200.50'), shown('3.25'), day('2026-09-30'), month('2026-09-30')].map(plain)).toEqual([
+      '1.431,95 €',
+      '1.200,50',
+      '3,25',
+      '30.09.2026',
+      'September 2026',
+    ])
   })
 
   test('a whole quantity is shown without its places, and read back as it is shown', () => {
@@ -66,6 +82,27 @@ describe('the page’s words', () => {
     for (const [heading, text] of Object.entries(speak(language).words.firm)) expect([heading, text === '']).toEqual([heading, false])
   })
 
+  // The German firm's page is a page of its own: «grösser» or "MWST" on it, or
+  // a sentence that sends its reader to Nora, is the Swiss one's left behind.
+  test('in Germany are Germany’s, for every sentence the Swiss page has', () => {
+    const [swiss, own] = [textsOf(speak('de').words), textsOf(speak('de', 'DE').words)]
+    const more = (at: string): boolean => at.startsWith('eInvoice.') || at === 'opening.why'
+    expect(own.map(([at]) => at).filter((at) => !more(at))).toEqual(swiss.map(([at]) => at))
+    expect(own.filter(([, text]) => /[«»]|MWST|CHF|Nora|Rapport|Offert|QR-Zahlteil|Haustechnik AG|gröss|liess/.test(text))).toEqual([])
+    expect(own.filter(([at]) => more(at)).length).toBeGreaterThan(30)
+    expect(() => speak('fr', 'DE')).toThrow('no page of this app is in fr-DE')
+  })
+
+  // A sentence put where another belongs reads well and says the wrong thing:
+  // the turnover was explained as an e-invoice.
+  test.each([...LANGUAGES.map((language) => speak(language)), speak('de', 'DE')].map((speech) => [speech.locale, speech.words] as const))(
+    'in %s say no sentence in two places',
+    (_, words) => {
+      const long = textsOf(words).filter(([, text]) => text.length > 40)
+      expect(long.filter(([at, text]) => long.some(([other, same]) => other !== at && same === text))).toEqual([])
+    },
+  )
+
   // French sets a no-break space before a double mark: an ordinary one leaves
   // a lone "?" at the head of the next line.
   test('in French keep a double mark with its word', () => {
@@ -103,11 +140,11 @@ describe('the firm’s own headings', () => {
   })
 })
 
-describe('the four pages', () => {
-  const headOf = (language: Language) => {
-    const html = readFileSync(join(import.meta.dirname, '../..', directoryOf(language), 'index.html'), 'utf8')
-    return new DOMParser().parseFromString(html, 'text/html')
-  }
+describe('the five pages', () => {
+  const pageAt = (directory: string) =>
+    new DOMParser().parseFromString(readFileSync(join(import.meta.dirname, '../..', directory, 'index.html'), 'utf8'), 'text/html')
+  const headOf = (language: Language) => pageAt(directoryOf(language))
+  const GERMANY = ['de-DE', 'https://formancy.ai/report/demo/deutschland/']
   // A search engine shows the page in the reader's language only where each
   // of them names all of them, itself among them, and its own address.
   test.each(LANGUAGES)('%s says its language, its own address and the others’', (language) => {
@@ -116,9 +153,20 @@ describe('the four pages', () => {
     expect(languageOf(head.documentElement.lang)).toBe(language)
     expect(head.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(at(language))
     expect([...head.querySelectorAll('link[rel=alternate]')].map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')])).toEqual([
-      ...LANGUAGES.map((each) => [each, at(each)]),
+      ['de', at('de')],
+      GERMANY,
+      ...LANGUAGES.filter((each) => each !== 'de').map((each) => [each, at(each)]),
       ['x-default', at('en')],
     ])
+  })
+
+  test('and the German firm’s is Germany’s, at an address of its own', () => {
+    const head = pageAt(directoryIn('DE'))
+    expect(speakAs(head.documentElement.lang)).toMatchObject({ language: 'de', country: 'DE' })
+    expect(head.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(GERMANY[1])
+    const [title, description] = [head.title, head.querySelector('meta[name=description]')?.getAttribute('content') ?? '']
+    expect([title.length > 20 && title.length <= 60, description.length > 70 && description.length <= 185]).toEqual([true, true])
+    expect(title).not.toBe(headOf('de').title)
   })
 
   test('have a title and a description of their own', () => {

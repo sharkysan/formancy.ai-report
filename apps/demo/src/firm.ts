@@ -19,6 +19,8 @@ export interface Order {
   /** Given as it is invoiced; none before. */
   readonly invoiceNo: string | undefined
   readonly invoiced: boolean
+  /** Whether it bills a business, which a German firm sends an e-invoice, and not a person at home. */
+  readonly business: boolean
 }
 
 /** One line of an order. Every number is its digits, as the database wrote them. */

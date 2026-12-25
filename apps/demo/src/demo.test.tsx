@@ -1,10 +1,8 @@
-import { orderInvoiceData, readPdf } from '@formancy/report-corpus'
+import { orderInvoiceData } from '@formancy/report-corpus'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import axe from 'axe-core'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import encoded from 'virtual:formancy-firm-reports'
-import type { PdfLoading } from '../../studio/src/preview/pdf-document.js'
+import { describe, expect, test, vi } from 'vitest'
+import encoded from 'virtual:formancy-firm-reports/swiss'
 import { demoIn, FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
 import { Demo } from './demo.js'
 import type { Firm, OpenFirm } from './firm.js'
@@ -14,6 +12,7 @@ import type { Language } from '../../pages/src/languages.js'
 import { firmInWords } from './speech/firm-in-words.js'
 import { speak } from './speech/speech.js'
 import { memoryFirm, openMemoryFirm } from './test-firm.js'
+import { noProblem, onPaper, onThePage, plain, said, settled } from './test-page.js'
 
 /**
  * The page's whole way, over a firm in memory: what a person does, what the
@@ -21,70 +20,9 @@ import { memoryFirm, openMemoryFirm } from './test-firm.js'
  * runtime and renderer printed (0003). PDF.js draws nothing in jsdom, so the
  * canvas is stood in for and the bytes it was handed are kept.
  */
-const laid = vi.hoisted((): { sheets: Uint8Array[] } => ({ sheets: [] }))
-vi.mock('../../studio/src/preview/pdf-document.js', () => ({
-  loadPdf: (bytes: Uint8Array): PdfLoading => {
-    laid.sheets.push(bytes)
-    return {
-      promise: Promise.resolve({
-        pageCount: 1,
-        pageSize: () => Promise.resolve({ width: 595, height: 842 }),
-        drawPage: () => ({ done: Promise.resolve(), cancel: () => {} }),
-      }),
-      destroy: () => {},
-    }
-  },
-}))
+vi.mock('../../studio/src/preview/pdf-document.js', async () => (await import('./test-page.js')).pdfDocument)
 
-const plain = (text: string): string => text.replaceAll(/\s+/g, ' ')
-/** Every text of the sheet that lies there now. */
-async function onPaper(): Promise<string> {
-  const bytes = laid.sheets.at(-1)
-  if (bytes === undefined) throw new Error('nothing was printed')
-  return plain((await readPdf(bytes)).pages.flatMap((page) => page.items.map((item) => item.text)).join('\n'))
-}
-const settled = (name: string | RegExp) =>
-  waitFor(() => expect(screen.getByRole('document', { name })).toHaveProperty('ariaBusy', 'false'), { timeout: 30_000 })
-/** A live region that says so: each is on the page before it speaks, which is what a screen reader hears. */
-const said = (text: string | RegExp) =>
-  waitFor(
-    () => {
-      const found = screen
-        .getAllByRole('status')
-        .find(({ textContent }) => (typeof text === 'string' ? plain(textContent).includes(text) : text.test(plain(textContent))))
-      if (found === undefined)
-        throw new Error(
-          `nothing says ${String(text)}: ${screen
-            .getAllByRole('status')
-            .map(({ textContent }) => textContent)
-            .join(' | ')}`,
-        )
-      return found
-    },
-    { timeout: 30_000 },
-  )
-
-beforeEach(() => {
-  laid.sheets.length = 0
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe(): void {}
-      disconnect(): void {}
-    },
-  )
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
-  window.scrollTo = vi.fn()
-  Element.prototype.scrollIntoView = vi.fn()
-  URL.createObjectURL = vi.fn(() => 'blob:sheet')
-  URL.revokeObjectURL = vi.fn()
-})
-afterEach(() => {
-  cleanup()
-  sessionStorage.clear()
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-})
+onThePage()
 
 const show = (open: OpenFirm = openMemoryFirm, language: Language = 'de') => {
   render(<Demo open={open} reports={decodeReports(encoded)} speech={speak(language)} />)
@@ -97,12 +35,6 @@ async function opened(open?: OpenFirm) {
   await settled('Entwurf der Rechnung')
   return user
 }
-const noProblem = async (): Promise<void> => {
-  // Contrast is the browser's to read: jsdom lays nothing out.
-  const { violations } = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } })
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([])
-}
-
 describe('before a copy is opened', () => {
   // An empty page beside a button says nothing of what the button is for.
   test('an example lies on the desk, and nothing has been asked of a server', async () => {
@@ -368,13 +300,13 @@ describe('a page that is loaded again', () => {
     const firm = memoryFirm()
     await invoiceOne(firm)
     const user = await again(firm, 'fr')
-    const { words, francs } = speak('fr')
+    const { words, money } = speak('fr')
     const tab = (name: string) => within(screen.getByRole('group', { name: words.whichSheet })).getByRole('radio', { name })
     await user.click(tab(words.views.open.tab))
     await said(/^2 factures sont ouvertes, dont 1 échue/)
     expect(screen.queryByText(words.open.none)).toBeNull()
     await user.click(tab(words.views.turnover.tab))
-    await said(plain(words.turnover.yearIs('', francs(132_466n), 'septembre 2026')).slice(-90))
+    await said(plain(words.turnover.yearIs('', money(132_466n), 'septembre 2026')).slice(-90))
   })
 
   // The demo makes a new firm where the old one is gone: what the tab knew is
@@ -432,7 +364,7 @@ describe('the other sheets', () => {
   // served. No test here can ask formancy.ai: what it can hold is that a link
   // leads where one is known to, each looked at on 25 December 2026.
   test('no link leads where nothing is known to be', async () => {
-    const known = [FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE, '../de/', '../../data/demo/', '#desk', 'blob:sheet', 'fr/', 'it/', 'en/']
+    const known = [FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE, '../de/', '../../data/demo/', '#desk', 'blob:sheet', 'fr/', 'it/', 'en/', 'deutschland/']
     const strays = () =>
       screen
         .getAllByRole('link')
@@ -475,7 +407,7 @@ describe('in every language', () => {
   // from one directory and wrong from the one below it.
   test.each(LANGUAGES)('the page and its sheets are in %s, from the order to the year', { timeout: 90_000 }, async (language) => {
     const speech = speak(language)
-    const { words, francs } = speech
+    const { words, money } = speech
     const german =
       language === 'de'
         ? []
@@ -524,12 +456,12 @@ describe('in every language', () => {
     expect(hours.value).toBe(speech.shown('3.25'))
     await user.clear(hours)
     await user.type(hours, `${speech.shown('5.25')}{Enter}`)
-    await said(plain(words.desk.comesTo(francs(170_870n), francs(143_195n))))
-    expect(await onPaper()).toContain(plain(francs(170_870n)))
+    await said(plain(words.desk.comesTo(money(170_870n), money(143_195n))))
+    expect(await onPaper()).toContain(plain(money(170_870n)))
     await clean()
 
     await user.click(screen.getByRole('button', { name: words.invoice.issue }))
-    await said(plain(words.desk.issued.note('R-2026-04711', francs(170_870n))))
+    await said(plain(words.desk.issued.note('R-2026-04711', money(170_870n), true)))
     await clean()
 
     await user.click(tab('open'))
@@ -537,7 +469,7 @@ describe('in every language', () => {
     await clean()
     await user.click(tab('turnover'))
     await settled(words.turnover.yearSheet.label)
-    await said(plain(francs(158_066n)))
+    await said(plain(money(158_066n)))
     await clean()
     await user.click(screen.getByRole('radio', { name: words.turnover.years }))
     await settled(words.turnover.yearsSheet.label)

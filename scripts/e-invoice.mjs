@@ -331,7 +331,7 @@ async function main(argv) {
     xrechnung: (invoice) => spec.XRECHNUNG[invoice.version].guideline,
   }
   const xmlEntries = buildCorpus({
-    samples: [...corpusPackage.E_INVOICE_SAMPLES, ...corpusPackage.XRECHNUNG_SAMPLES],
+    samples: [...corpusPackage.E_INVOICE_SAMPLES, corpusPackage.E_INVOICE_ORDER, ...corpusPackage.XRECHNUNG_SAMPLES],
     xmlOf: (sample) => documentOf(sample).eInvoice.xml,
     kindOf: (sample) => sample.report.eInvoice.kind,
     guidelineOf: (sample) => GUIDELINES[sample.report.eInvoice.kind](sample.report.eInvoice),

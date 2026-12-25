@@ -111,7 +111,7 @@ const TERMS: readonly Inline[] = [
  * width at the right; shown when `when` holds, as a category no line is in
  * prints no row.
  */
-function totalRow(id: string, label: readonly Inline[], amount: string, options: { readonly when?: string; readonly grand?: boolean } = {}): Component {
+export function totalRow(id: string, label: readonly Inline[], amount: string, options: { readonly when?: string; readonly grand?: boolean } = {}): Component {
   const { when, grand = false } = options
   return {
     id,

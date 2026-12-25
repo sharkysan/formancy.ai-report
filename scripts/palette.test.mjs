@@ -301,7 +301,7 @@ export function themesTakenOutside(files, entries) {
  * which its index.html loads, and the pages' stylesheet, which their
  * scripts/inputs.mjs inlines into the one file each page links.
  */
-const ENTRIES = { studio: 'apps/studio/src/main.tsx', pages: 'apps/pages/src/pages.css', demo: 'apps/demo/src/main.tsx' }
+const ENTRIES = { studio: 'apps/studio/src/main.tsx', pages: 'apps/pages/src/pages.css', demo: 'apps/demo/src/mount.tsx' }
 
 const made = []
 afterAll(() => {

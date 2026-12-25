@@ -26,10 +26,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043946749,
-  "finish" : 1797043947618,
-  "duration" : "00:00:00.869",
-  "difference" : 869
+  "start" : 1798219399815,
+  "finish" : 1798219401233,
+  "duration" : "00:00:01.418",
+  "difference" : 1418
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-quotation.pdf",
   "size" : 30608
@@ -46,10 +46,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043947643,
-  "finish" : 1797043947732,
-  "duration" : "00:00:00.089",
-  "difference" : 89
+  "start" : 1798219401276,
+  "finish" : 1798219401415,
+  "duration" : "00:00:00.139",
+  "difference" : 139
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-grouped-equipment.pdf",
   "size" : 35931
@@ -66,10 +66,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043947736,
-  "finish" : 1797043947845,
-  "duration" : "00:00:00.109",
-  "difference" : 109
+  "start" : 1798219401435,
+  "finish" : 1798219401628,
+  "duration" : "00:00:00.193",
+  "difference" : 193
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-invoice.pdf",
   "size" : 58332
@@ -86,10 +86,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043947848,
-  "finish" : 1797043947946,
-  "duration" : "00:00:00.098",
-  "difference" : 98
+  "start" : 1798219401640,
+  "finish" : 1798219401779,
+  "duration" : "00:00:00.139",
+  "difference" : 139
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-euro-invoice.pdf",
   "size" : 36170
@@ -106,10 +106,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043947948,
-  "finish" : 1797043947990,
-  "duration" : "00:00:00.042",
-  "difference" : 42
+  "start" : 1798219401799,
+  "finish" : 1798219401878,
+  "duration" : "00:00:00.079",
+  "difference" : 79
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-site-visit.pdf",
   "size" : 25039
@@ -126,10 +126,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043947992,
-  "finish" : 1797043948015,
-  "duration" : "00:00:00.023",
-  "difference" : 23
+  "start" : 1798219401894,
+  "finish" : 1798219401930,
+  "duration" : "00:00:00.036",
+  "difference" : 36
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-order-confirmation.pdf",
   "size" : 39745
@@ -146,10 +146,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948018,
-  "finish" : 1797043948085,
-  "duration" : "00:00:00.067",
-  "difference" : 67
+  "start" : 1798219401934,
+  "finish" : 1798219402044,
+  "duration" : "00:00:00.110",
+  "difference" : 110
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-product-data-sheet.pdf",
   "size" : 27379
@@ -166,10 +166,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948087,
-  "finish" : 1797043948113,
-  "duration" : "00:00:00.026",
-  "difference" : 26
+  "start" : 1798219402051,
+  "finish" : 1798219402093,
+  "duration" : "00:00:00.042",
+  "difference" : 42
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-payment-reminder.pdf",
   "size" : 58917
@@ -186,10 +186,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948115,
-  "finish" : 1797043948171,
-  "duration" : "00:00:00.056",
-  "difference" : 56
+  "start" : 1798219402100,
+  "finish" : 1798219402211,
+  "duration" : "00:00:00.111",
+  "difference" : 111
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-sales-report.pdf",
   "size" : 40713
@@ -206,10 +206,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948173,
-  "finish" : 1797043948249,
-  "duration" : "00:00:00.076",
-  "difference" : 76
+  "start" : 1798219402216,
+  "finish" : 1798219402351,
+  "duration" : "00:00:00.135",
+  "difference" : 135
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-flat-handover.pdf",
   "size" : 45421
@@ -226,10 +226,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948251,
-  "finish" : 1797043948291,
-  "duration" : "00:00:00.040",
-  "difference" : 40
+  "start" : 1798219402356,
+  "finish" : 1798219402434,
+  "duration" : "00:00:00.078",
+  "difference" : 78
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-blocks.pdf",
   "size" : 40844
@@ -246,10 +246,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948293,
-  "finish" : 1797043948341,
-  "duration" : "00:00:00.048",
-  "difference" : 48
+  "start" : 1798219402440,
+  "finish" : 1798219402535,
+  "duration" : "00:00:00.095",
+  "difference" : 95
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-svg.pdf",
   "size" : 36081
@@ -266,10 +266,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948343,
-  "finish" : 1797043948392,
-  "duration" : "00:00:00.049",
-  "difference" : 49
+  "start" : 1798219402566,
+  "finish" : 1798219402650,
+  "duration" : "00:00:00.084",
+  "difference" : 84
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-svg-bound.pdf",
   "size" : 34952
@@ -286,10 +286,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948394,
-  "finish" : 1797043948436,
-  "duration" : "00:00:00.042",
-  "difference" : 42
+  "start" : 1798219402654,
+  "finish" : 1798219402749,
+  "duration" : "00:00:00.095",
+  "difference" : 95
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-charts.pdf",
   "size" : 52351
@@ -306,10 +306,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948437,
-  "finish" : 1797043948494,
-  "duration" : "00:00:00.057",
-  "difference" : 57
+  "start" : 1798219402758,
+  "finish" : 1798219402879,
+  "duration" : "00:00:00.121",
+  "difference" : 121
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-fonts.pdf",
   "size" : 27999
@@ -326,10 +326,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948495,
-  "finish" : 1797043948521,
-  "duration" : "00:00:00.026",
-  "difference" : 26
+  "start" : 1798219402887,
+  "finish" : 1798219402933,
+  "duration" : "00:00:00.046",
+  "difference" : 46
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-host-fonts.pdf",
   "size" : 74746
@@ -346,10 +346,10 @@
   "statement" : "PDF file is compliant with Validation Profile requirements.",
   "compliant" : true
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948523,
-  "finish" : 1797043948577,
-  "duration" : "00:00:00.054",
-  "difference" : 54
+  "start" : 1798219402936,
+  "finish" : 1798219403020,
+  "duration" : "00:00:00.084",
+  "difference" : 84
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-control-plain.pdf",
   "size" : 26365
@@ -893,10 +893,10 @@
   "statement" : "PDF file is not compliant with Validation Profile requirements.",
   "compliant" : false
 } ],"featuresReport":{ },"processingTime":{
-  "start" : 1797043948580,
-  "finish" : 1797043948628,
-  "duration" : "00:00:00.048",
-  "difference" : 48
+  "start" : 1798219403027,
+  "finish" : 1798219403096,
+  "duration" : "00:00:00.069",
+  "difference" : 69
 }},{"itemDetails":{
   "name" : "{repository}\\test-results\\e-invoice\\corpus\\pdfa-2b-control-3b.pdf",
   "size" : 37908
@@ -958,38 +958,38 @@
     "size" : "12668"
   }
 },"processingTime":{
-  "start" : 1797043948659,
-  "finish" : 1797043948737,
-  "duration" : "00:00:00.078",
-  "difference" : 78
+  "start" : 1798219403135,
+  "finish" : 1798219403266,
+  "duration" : "00:00:00.131",
+  "difference" : 131
 }}],"batchSummary":{
   "duration" : {
-    "start" : 1797043946680,
-    "finish" : 1797043948741,
-    "duration" : "00:00:02.061",
-    "difference" : 2061
+    "start" : 1798219399647,
+    "finish" : 1798219403270,
+    "duration" : "00:00:03.623",
+    "difference" : 3623
   },
   "totalJobs" : 19,
   "outOfMemory" : 0,
   "veraExceptions" : 0,
   "failedEncryptedJobs" : 0,
+  "failedParsingJobs" : 0,
   "validationSummary" : {
     "nonCompliantPdfaCount" : 2,
+    "failedJobCount" : 0,
     "compliantPdfaCount" : 17,
     "totalJobCount" : 19,
-    "failedJobCount" : 0,
     "successfulJobCount" : 19
   },
-  "failedParsingJobs" : 0,
+  "multiJob" : true,
   "featuresSummary" : {
-    "totalJobCount" : 19,
     "failedJobCount" : 0,
+    "totalJobCount" : 19,
     "successfulJobCount" : 19
   },
   "repairSummary" : {
-    "totalJobCount" : 0,
     "failedJobCount" : 0,
+    "totalJobCount" : 0,
     "successfulJobCount" : 0
-  },
-  "multiJob" : true
+  }
 }}}

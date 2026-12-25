@@ -35,6 +35,9 @@ export const DEMO = 'demo/'
 /** The demo in `language`: German at its own address, which was there first, and each other in a directory of it. */
 export const demoIn = (language: Language): string => (language === 'de' ? DEMO : `${DEMO}${language}/`)
 
+/** The demo's page of a German firm, whose invoices to businesses are e-invoices (0129): in German, and beside the others. */
+export const GERMAN_DEMO = `${DEMO}deutschland/`
+
 /** The legal notice of formancy.ai, the site these pages are served on, which every page's footer links (checks/body.ts). */
 export const LEGAL_NOTICE = 'https://formancy.ai/legal/'
 

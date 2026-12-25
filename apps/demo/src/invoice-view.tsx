@@ -17,6 +17,9 @@ export interface InvoiceViewProps {
   readonly state: DeskState
   /** Goes to the open invoices, and to the one just made among them. */
   readonly toMine: () => void
+  /** Whether an e-invoice lies there with its data up, and what turns it over. */
+  readonly turned: boolean
+  readonly turn: () => void
   /** Goes to the sheet, or to the foot of it, where its payment part is. */
   readonly toSheet: (where: 'head' | 'foot') => void
 }
@@ -42,7 +45,7 @@ function Hours({ shifts, lines }: { readonly shifts: readonly Shift[]; readonly 
   )
 }
 
-export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps): ReactElement {
+export function InvoiceView({ desk, state, toMine, turned, turn, toSheet }: InvoiceViewProps): ReactElement {
   const { words, day } = useSpeech()
   const says = words.invoice
   const { orders, order, lines, shifts, stage, laid, note, opened, problem } = state
@@ -103,6 +106,7 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
           ))}
         </select>
         <p className="hint">{says.waiting(orders.length)}</p>
+        {words.eInvoice === undefined ? null : <p className="whose">{order.business ? words.eInvoice.toBusiness : words.eInvoice.toPerson}</p>}
       </div>
       {lines.length === 0 ? (
         <p className="hint" role="status">
@@ -134,12 +138,26 @@ export function InvoiceView({ desk, state, toMine, toSheet }: InvoiceViewProps):
         </p>
         {order.invoiced ? (
           <>
-            <button type="button" className="act" onClick={toMine}>
-              {says.toMine}
-            </button>
-            <button type="button" className="tool" onClick={() => toSheet('foot')}>
-              {says.toSlip}
-            </button>
+            {/* An e-invoice's other side is what its customer is sent it for; everybody else's is paid by the foot of its sheet. */}
+            {words.eInvoice !== undefined && order.business ? (
+              <>
+                <button type="button" className="act" onClick={turn}>
+                  {turned ? words.eInvoice.toPaper : words.eInvoice.toData}
+                </button>
+                <button type="button" className="tool" onClick={toMine}>
+                  {says.toMine}
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="act" onClick={toMine}>
+                  {says.toMine}
+                </button>
+                <button type="button" className="tool" onClick={() => toSheet('foot')}>
+                  {says.toSlip}
+                </button>
+              </>
+            )}
             <button type="button" className="tool" onClick={next}>
               {says.next}
             </button>
@@ -174,7 +192,7 @@ interface LineRowProps {
 }
 
 function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
-  const { words, francs, shown } = useSpeech()
+  const { words, money, shown } = useSpeech()
   const unit = words.units[line.unit]
   const id = useId()
   const said = state.said.get(line.record)
@@ -216,7 +234,7 @@ function LineRow({ line, state, desk, field }: LineRowProps): ReactElement {
         )}{' '}
         {unit?.short ?? line.unit}
       </span>
-      <span className="line-amount">{francs(hundredths(line.amount))}</span>
+      <span className="line-amount">{money(hundredths(line.amount))}</span>
       <span className="line-said" id={`${id}-said`} role="status" data-bad={said?.bad === true}>
         {said?.says ?? ''}
       </span>

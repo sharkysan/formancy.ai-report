@@ -1,9 +1,11 @@
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import { firmReport } from './firm-page.js'
+import { GERMAN_HOUSE, SWISS_HOUSE } from './house.js'
+import type { House } from './house.js'
 
 /**
- * The turnover of the live demo's building services firm (formancy.ai-data
- * 0215), read from the sums its database keeps, so that a quantity somebody
+ * The turnover of the live demo's building services firms (formancy.ai-data
+ * 0215, 0222), read from the sums its database keeps, so that a quantity somebody
  * rights in an order is in its month when the sheet prints again: one
  * business year by month and by article group, with one month in numbers, and
  * five business years, month by month.
@@ -14,9 +16,9 @@ import { firmReport } from './firm-page.js'
  */
 const detail = (field: string) => ({ dataset: 'detail', field }) as const
 const text = (value: string) => ({ kind: 'text', text: value }) as const
-const CHF = { kind: 'currency', currency: { kind: 'code', code: 'CHF' }, scale: 2 } as const
-const FRANCS = { kind: 'number', scale: 2, grouping: true } as const
-const sales = (over: 'report' | 'table' | 'group') => ({ kind: 'aggregate', aggregate: 'sales', over, format: CHF }) as const
+const money = ({ currency }: House) => ({ kind: 'currency', currency: { kind: 'code', code: currency }, scale: 2 }) as const
+const FIGURE = { kind: 'number', scale: 2, grouping: true } as const
+const sales = (house: House, over: 'report' | 'table' | 'group') => ({ kind: 'aggregate', aggregate: 'sales', over, format: money(house) }) as const
 const EMPTY = 'Kein Umsatz im Zeitraum.'
 const SERIES = [{ id: 'sales', label: 'Umsatz', fn: 'sum', of: detail('amount') }] as const
 const amount = { id: 'amount', type: 'decimal', label: 'Umsatz', nullable: false, scale: 2 } as const
@@ -24,148 +26,153 @@ const label = { id: 'label', type: 'string', label: 'Monat', nullable: false } a
 const SALES = { id: 'sales', fn: 'sum', of: { kind: 'field', field: detail('amount') } } as const
 
 /** One business year: a bar a month, one month group by group, and each group's share of the year. */
-export const TURNOVER: ReportDefinition = firmReport({
-  id: 'firm-turnover',
-  title: 'Umsatz',
-  detail: {
-    id: 'firm-turnover-group',
-    fields: [
-      { id: 'month', type: 'date', label: 'Monat, erster Tag', nullable: false },
-      label,
-      { id: 'name', type: 'string', label: 'Artikelgruppe', nullable: false },
-      amount,
+const turnover = (house: House): ReportDefinition =>
+  firmReport(house, {
+    id: 'firm-turnover',
+    title: 'Umsatz',
+    detail: {
+      id: 'firm-turnover-group',
+      fields: [
+        { id: 'month', type: 'date', label: 'Monat, erster Tag', nullable: false },
+        label,
+        { id: 'name', type: 'string', label: 'Artikelgruppe', nullable: false },
+        amount,
+      ],
+    },
+    parameters: [
+      { id: 'year', type: 'string', label: 'Geschäftsjahr', required: true },
+      { id: 'month', type: 'date', label: 'Monat im Einzelnen, erster Tag', required: true },
+      { id: 'month_name', type: 'string', label: 'Monat im Einzelnen', required: true },
     ],
-  },
-  parameters: [
-    { id: 'year', type: 'string', label: 'Geschäftsjahr', required: true },
-    { id: 'month', type: 'date', label: 'Monat im Einzelnen, erster Tag', required: true },
-    { id: 'month_name', type: 'string', label: 'Monat im Einzelnen', required: true },
-  ],
-  aggregates: [SALES],
-  head: [
-    { id: 'year', kind: 'text', content: [text('Geschäftsjahr '), { kind: 'parameter', parameter: 'year' }] },
-    { id: 'key-figure', kind: 'text', style: 'strong', content: [text('Im ganzen Jahr '), sales('report'), text(' ohne MWST')] },
-  ],
-  body: [
-    {
-      id: 'by-month',
-      kind: 'chart',
-      chart: 'bar',
-      dataset: 'detail',
-      width: 480,
-      height: 190,
-      category: { field: detail('label'), order: 'data' },
-      series: SERIES,
-      valueFormat: FRANCS,
-      emptyText: EMPTY,
-      title: 'Umsatz je Monat',
-      valueTitle: 'CHF',
-    },
-    { id: 'chart-gap', kind: 'spacer', height: 12 },
-    { id: 'month-heading', kind: 'text', style: 'heading', content: [{ kind: 'parameter', parameter: 'month_name' }], keepWithNext: true },
-    {
-      id: 'one-month',
-      kind: 'table',
-      dataset: 'detail',
-      rowsWhen: { cel: 'row.month == params.month' },
-      columns: [
-        { id: 'name', header: 'Artikelgruppe', width: 'fill', align: 'left', value: { kind: 'field', field: detail('name') } },
-        { id: 'amount', header: 'Umsatz', width: 110, align: 'right', value: { kind: 'field', field: detail('amount'), format: CHF } },
-      ],
-      sort: [{ field: detail('amount'), direction: 'desc' }],
-      totals: [
-        {
-          cells: [
-            { column: 'name', value: text('Total') },
-            { column: 'amount', value: sales('table') },
-          ],
-          style: 'strong',
-        },
-      ],
-      emptyText: EMPTY,
-      repeatHeader: true,
-    },
-    { id: 'share-gap', kind: 'spacer', height: 14 },
-    {
-      id: 'by-group',
-      kind: 'chart',
-      chart: 'pie',
-      dataset: 'detail',
-      width: 480,
-      height: 205,
-      category: { field: detail('name'), order: 'asc' },
-      series: SERIES,
-      valueFormat: FRANCS,
-      emptyText: EMPTY,
-      title: 'Das Jahr nach Artikelgruppen',
-      valueLabels: true,
-    },
-  ],
-})
-
-/** Five business years beside each other, and every month of them. */
-export const TURNOVER_YEARS: ReportDefinition = firmReport({
-  id: 'firm-turnover-years',
-  title: 'Umsatz in fünf Geschäftsjahren',
-  detail: {
-    id: 'firm-turnover-month',
-    fields: [
-      { id: 'month', type: 'date', label: 'Monat, erster Tag', nullable: false },
-      label,
-      { id: 'business_year', type: 'string', label: 'Geschäftsjahr', nullable: false },
-      amount,
+    aggregates: [SALES],
+    head: [
+      { id: 'year', kind: 'text', content: [text('Geschäftsjahr '), { kind: 'parameter', parameter: 'year' }] },
+      { id: 'key-figure', kind: 'text', style: 'strong', content: [text('Im ganzen Jahr '), sales(house, 'report'), text(house.untaxed)] },
     ],
-  },
-  parameters: [],
-  aggregates: [SALES],
-  head: [{ id: 'key-figure', kind: 'text', style: 'strong', content: [text('In allen Jahren '), sales('report'), text(' ohne MWST')] }],
-  body: [
-    {
-      id: 'by-year',
-      kind: 'chart',
-      chart: 'bar',
-      dataset: 'detail',
-      width: 480,
-      height: 250,
-      category: { field: detail('business_year'), order: 'data' },
-      series: SERIES,
-      valueFormat: FRANCS,
-      emptyText: EMPTY,
-      title: 'Umsatz je Geschäftsjahr',
-      valueTitle: 'CHF',
-      valueLabels: true,
-    },
-    { id: 'chart-gap', kind: 'spacer', height: 14 },
-    {
-      id: 'months',
-      kind: 'table',
-      dataset: 'detail',
-      columns: [
-        { id: 'label', header: 'Monat', width: 'fill', align: 'left', value: { kind: 'field', field: detail('label') } },
-        { id: 'amount', header: 'Umsatz', width: 130, align: 'right', value: { kind: 'field', field: detail('amount'), format: CHF } },
-      ],
-      sort: [{ field: detail('month'), direction: 'desc' }],
-      group: {
-        by: detail('business_year'),
-        direction: 'desc',
-        header: [{ kind: 'expression', expression: { cel: '"Geschäftsjahr " + group.key' } }],
-        headerStyle: 'strong',
-        keepWithRows: 3,
-        footer: [
+    body: [
+      {
+        id: 'by-month',
+        kind: 'chart',
+        chart: 'bar',
+        dataset: 'detail',
+        width: 480,
+        height: 190,
+        category: { field: detail('label'), order: 'data' },
+        series: SERIES,
+        valueFormat: FIGURE,
+        emptyText: EMPTY,
+        title: 'Umsatz je Monat',
+        valueTitle: house.currency,
+      },
+      { id: 'chart-gap', kind: 'spacer', height: 12 },
+      { id: 'month-heading', kind: 'text', style: 'heading', content: [{ kind: 'parameter', parameter: 'month_name' }], keepWithNext: true },
+      {
+        id: 'one-month',
+        kind: 'table',
+        dataset: 'detail',
+        rowsWhen: { cel: 'row.month == params.month' },
+        columns: [
+          { id: 'name', header: 'Artikelgruppe', width: 'fill', align: 'left', value: { kind: 'field', field: detail('name') } },
+          { id: 'amount', header: 'Umsatz', width: 110, align: 'right', value: { kind: 'field', field: detail('amount'), format: money(house) } },
+        ],
+        sort: [{ field: detail('amount'), direction: 'desc' }],
+        totals: [
           {
             cells: [
-              { column: 'label', value: { kind: 'expression', expression: { cel: '"Total " + group.key' } } },
-              { column: 'amount', value: sales('group') },
+              { column: 'name', value: text(house.total) },
+              { column: 'amount', value: sales(house, 'table') },
             ],
             style: 'strong',
           },
         ],
+        emptyText: EMPTY,
+        repeatHeader: true,
       },
-      emptyText: EMPTY,
-      repeatHeader: true,
+      { id: 'share-gap', kind: 'spacer', height: 14 },
+      {
+        id: 'by-group',
+        kind: 'chart',
+        chart: 'pie',
+        dataset: 'detail',
+        width: 480,
+        height: 205,
+        category: { field: detail('name'), order: 'asc' },
+        series: SERIES,
+        valueFormat: FIGURE,
+        emptyText: EMPTY,
+        title: 'Das Jahr nach Artikelgruppen',
+        valueLabels: true,
+      },
+    ],
+  })
+
+/** Five business years beside each other, and every month of them. */
+const turnoverYears = (house: House): ReportDefinition =>
+  firmReport(house, {
+    id: 'firm-turnover-years',
+    title: 'Umsatz in fünf Geschäftsjahren',
+    detail: {
+      id: 'firm-turnover-month',
+      fields: [
+        { id: 'month', type: 'date', label: 'Monat, erster Tag', nullable: false },
+        label,
+        { id: 'business_year', type: 'string', label: 'Geschäftsjahr', nullable: false },
+        amount,
+      ],
     },
-  ],
-})
+    parameters: [],
+    aggregates: [SALES],
+    head: [{ id: 'key-figure', kind: 'text', style: 'strong', content: [text('In allen Jahren '), sales(house, 'report'), text(house.untaxed)] }],
+    body: [
+      {
+        id: 'by-year',
+        kind: 'chart',
+        chart: 'bar',
+        dataset: 'detail',
+        width: 480,
+        height: 250,
+        category: { field: detail('business_year'), order: 'data' },
+        series: SERIES,
+        valueFormat: FIGURE,
+        emptyText: EMPTY,
+        title: 'Umsatz je Geschäftsjahr',
+        valueTitle: house.currency,
+        valueLabels: true,
+      },
+      { id: 'chart-gap', kind: 'spacer', height: 14 },
+      {
+        id: 'months',
+        kind: 'table',
+        dataset: 'detail',
+        columns: [
+          { id: 'label', header: 'Monat', width: 'fill', align: 'left', value: { kind: 'field', field: detail('label') } },
+          { id: 'amount', header: 'Umsatz', width: 130, align: 'right', value: { kind: 'field', field: detail('amount'), format: money(house) } },
+        ],
+        sort: [{ field: detail('month'), direction: 'desc' }],
+        group: {
+          by: detail('business_year'),
+          direction: 'desc',
+          header: [{ kind: 'expression', expression: { cel: '"Geschäftsjahr " + group.key' } }],
+          headerStyle: 'strong',
+          keepWithRows: 3,
+          footer: [
+            {
+              cells: [
+                { column: 'label', value: { kind: 'expression', expression: { cel: `"${house.total} " + group.key` } } },
+                { column: 'amount', value: sales(house, 'group') },
+              ],
+              style: 'strong',
+            },
+          ],
+        },
+        emptyText: EMPTY,
+        repeatHeader: true,
+      },
+    ],
+  })
+
+export const [TURNOVER, TURNOVER_DE] = [turnover(SWISS_HOUSE), turnover(GERMAN_HOUSE)]
+export const [TURNOVER_YEARS, TURNOVER_YEARS_DE] = [turnoverYears(SWISS_HOUSE), turnoverYears(GERMAN_HOUSE)]
 
 /** The last twelve months of the invented firm, as its database's kept sums stood: a month, its name, and each group's turnover in `GROUPS`' order. */
 const GROUPS = ['Arbeit', 'Fahrt und Pauschalen', 'Heizung', 'Kälte und Klima', 'Lüftung', 'Rohre und Formstücke', 'Sanitär', 'Steuerung'] as const

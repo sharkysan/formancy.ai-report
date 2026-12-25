@@ -1,0 +1,106 @@
+/* What stands round the desk, the same on every page: the bar with the name, the products, the countries and the languages, and the foot. */
+
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 0.875rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.demo-bar .wordmark {
+  font-family: var(--display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.demo-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.demo-bar nav a,
+.demo-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--text);
+  text-underline-offset: 0.25em;
+}
+
+/* The two products stand by the name, and the languages at the other end. */
+.demo-bar .products-nav {
+  margin-inline-end: auto;
+}
+
+.demo-bar .countries {
+  align-items: center;
+}
+
+.demo-bar .countries > span {
+  color: var(--muted);
+}
+
+/* The country and the languages are the page's own switches, as on the product's pages, and no way out of it. */
+.demo-bar .languages a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.demo-bar .languages a:hover {
+  text-decoration: underline;
+}
+
+.demo-bar .languages [aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Whose firm and which language are two questions: in one row they stand apart. */
+@media (min-width: 64rem) {
+  .demo-bar .countries:not(:last-child) {
+    margin-inline-end: 1.5rem;
+  }
+}
+
+.demo-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem) 2rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.demo-foot p,
+.demo-foot ul {
+  margin: 0;
+}
+
+.demo-foot ul {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) {
+  .demo-bar nav a,
+  .demo-foot a {
+    min-height: 2.75rem;
+  }
+}

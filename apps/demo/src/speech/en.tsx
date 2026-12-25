@@ -5,6 +5,7 @@ export const ENGLISH: Words = {
   skip: 'Skip to the content',
   products: 'The two products',
   languages: 'Language',
+  countries: { in: 'Firm in', CH: 'Switzerland', DE: 'Germany (in German)' },
   invented: 'Formancy Haustechnik AG, its customers and every figure are invented.',
   legal: 'Legal notice',
   privacy: 'Privacy notice',

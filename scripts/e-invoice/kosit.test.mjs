@@ -111,7 +111,7 @@ describe('reading KoSIT', () => {
     expect(readKositConsole(recorded('kosit', 'console.log'))).toMatchObject({
       version: '1.6.3',
       configuration: 'Validator Configuration XRechnung 3.0.2',
-      acceptable: 5,
+      acceptable: 6,
       rejected: 11,
     })
     expect(() => readKositReport('<?xml version="1.0"?><report/>')).toThrow('KoSIT wrote a report whose root is report, not rep:report')
@@ -170,7 +170,7 @@ describe('KoSIT’s verdict', () => {
       for (const entry of given.entries) entry.scenario = entry.scenario === 'EN16931 (CII)' ? 'EN16931 XRechnung (CII)' : 'EN16931 (CII)'
     }
     expect(judged(swapped).problems.filter((problem) => problem.startsWith('KoSIT matched'))).toEqual([
-      ...['e-invoice.xml', 'e-invoice-reverse-charge.xml', 'e-invoice-exempt-paid.xml', 'e-invoice-addressed.xml'].map(
+      ...['e-invoice.xml', 'e-invoice-reverse-charge.xml', 'e-invoice-exempt-paid.xml', 'e-invoice-addressed.xml', 'e-invoice-order.xml'].map(
         (file) => `KoSIT matched ${file} to EN16931 (CII), not to EN16931 XRechnung (CII)`,
       ),
       'KoSIT matched e-invoice-xrechnung.xml to EN16931 XRechnung (CII), not to EN16931 (CII)',

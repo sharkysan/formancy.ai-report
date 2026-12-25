@@ -11,6 +11,10 @@ export interface Asked extends PrintRequest {
   readonly label: string
   /** What stands over it, where the sheet does not say it itself. */
   readonly caption?: string
+  /** Whose it is, where a later sheet of the same order is told against it; none for the example. */
+  readonly order?: string
+  /** What the file of its data is called, where it has any and they are to be sent: an e-invoice's, once it is issued. */
+  readonly xmlName?: string | undefined
   /** What is to be tinted, once it is known what the sheet says. */
   readonly marks?: (sheet: Sheet) => readonly Mark[]
 }
@@ -20,6 +24,8 @@ export interface Lying {
   readonly sheet: Sheet
   readonly label: string
   readonly caption: string | undefined
+  readonly order: string | undefined
+  readonly xmlName: string | undefined
   readonly marks: readonly Mark[]
 }
 
@@ -45,7 +51,16 @@ export function usePrinter(images: Reports['images'], speech: Speech): Printer {
       const printed = await print(asked, images, speech, mine.signal).catch((): Printed => ({ ok: false, says: speech.words.sheet.unprinted }))
       if (mine.signal.aborted) return undefined
       setDesk((now) => ({
-        lying: printed.ok ? { sheet: printed.sheet, label: asked.label, caption: asked.caption, marks: asked.marks?.(printed.sheet) ?? NONE } : now.lying,
+        lying: printed.ok
+          ? {
+              sheet: printed.sheet,
+              label: asked.label,
+              caption: asked.caption,
+              order: asked.order,
+              xmlName: asked.xmlName,
+              marks: asked.marks?.(printed.sheet) ?? NONE,
+            }
+          : now.lying,
         busy: false,
       }))
       return printed

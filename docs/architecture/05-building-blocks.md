@@ -1079,6 +1079,11 @@ writes the database's German headings in the page's language on their way to a
 sheet; the sheets' own words are translations in their one template, and
 `visit.ts` is what the tab remembers while a change of language loads the page
 ([0128](../decisions/0128-the-demo-is-in-four-languages-each-at-an-address-of-its-own-and-what-the-firm-wrote-stays-german.md)).
+A fifth page, `deutschland/`, is a German firm's, over the same script with its own
+reports and books: `germany.tsx` and `main.tsx` each hand `mount.tsx` one firm's, and
+`<html lang>` says whose. Its invoice to a business can be turned over to its data:
+`e-invoice/read.ts` reads the XML the PDF carries, and `data-sheet.tsx` lays it out
+([0129](../decisions/0129-the-demo-has-a-german-firms-page-whose-invoice-to-a-business-is-an-e-invoice-shown-as-a-sheet-and-as-its-data.md)).
 
 **`apps/pages`** is the product's pages, prerendered by React's
 `renderToStaticMarkup` into static HTML in German, French, Italian and

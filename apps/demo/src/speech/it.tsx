@@ -5,6 +5,7 @@ export const ITALIAN: Words = {
   skip: 'Vai al contenuto',
   products: 'I due prodotti',
   languages: 'Lingua',
+  countries: { in: 'Azienda in', CH: 'Svizzera', DE: 'Germania (in tedesco)' },
   invented: 'Formancy Haustechnik AG, i suoi clienti e tutte le cifre sono inventati.',
   legal: 'Note legali (in inglese)',
   privacy: 'Protezione dei dati (in inglese)',

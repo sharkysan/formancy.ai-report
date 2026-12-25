@@ -3,15 +3,18 @@
  * as it is where they change the language: that they opened one, which of its
  * invoices are their own, and the year before the first of them, which a
  * change is told against. The copy itself is the demo's; where that has made
- * a new one meanwhile, none of this is true of it, and it is forgotten.
+ * a new one meanwhile, none of this is true of it, and it is forgotten. A copy
+ * holds both firms: opened is opened for either page, and each firm's
+ * invoices are kept apart.
  */
 import type { Firm, Order } from './firm.js'
+import type { Country } from './speech/speech.js'
 
 type Rows = readonly Readonly<Record<string, unknown>>[]
 
 export interface Mine {
   readonly order: Order
-  /** What it asks for, in hundredths of a franc. */
+  /** What it asks for, in hundredths. */
   readonly due: bigint
 }
 
@@ -26,7 +29,7 @@ export const NOTHING: Visit = { mine: [], before: undefined }
 
 /** Set once a copy was opened in this tab. */
 const OPENED = 'formancy-demo-opened'
-const VISIT = 'formancy-demo-visit'
+const visitIn = (country: Country): string => `formancy-demo-visit-${country}`
 
 /** A browser that keeps nothing for the page answers as one that was never here, which is as true. */
 const kept = (key: string): string | null => {
@@ -48,21 +51,21 @@ export const wasOpened = (): boolean => kept(OPENED) === 'yes'
 export const rememberOpened = (): void => {
   keep(OPENED, 'yes')
 }
-export const rememberVisit = ({ mine, before }: Visit): void => {
-  keep(VISIT, JSON.stringify({ mine: mine.map(({ order, due }) => ({ order, due: String(due) })), before }))
+export const rememberVisit = ({ mine, before }: Visit, country: Country): void => {
+  keep(visitIn(country), JSON.stringify({ mine: mine.map(({ order, due }) => ({ order, due: String(due) })), before }))
 }
 export const forget = (): void => {
   try {
     sessionStorage.removeItem(OPENED)
-    sessionStorage.removeItem(VISIT)
+    for (const country of ['CH', 'DE'] as const) sessionStorage.removeItem(visitIn(country))
   } catch {
     // Nothing was kept.
   }
 }
 
 /** What this tab knew of the copy behind `firm`, if that is the copy it knew: an order it saw invoiced waits for its invoice in no other. */
-export async function visitOf(firm: Firm): Promise<Visit> {
-  const text = kept(VISIT)
+export async function visitOf(firm: Firm, country: Country): Promise<Visit> {
+  const text = kept(visitIn(country))
   if (text === null) return NOTHING
   const { mine, before } = JSON.parse(text) as { readonly mine: readonly { readonly order: Order; readonly due: string }[]; readonly before?: Rows }
   const waiting = await firm.toInvoice()
