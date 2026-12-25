@@ -5,6 +5,7 @@ import axe from 'axe-core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import encoded from 'virtual:formancy-firm-reports'
 import type { PdfLoading } from '../../studio/src/preview/pdf-document.js'
+import { FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
 import { Demo } from './demo.js'
 import type { Firm, OpenFirm } from './firm.js'
 import { decodeReports } from './reports/reports.js'
@@ -377,6 +378,27 @@ describe('the other sheets', () => {
     await settled('Was in der Datenbank steht')
     expect(screen.getByRole('link', { name: 'In Formancy Data öffnen (neuer Tab)' }).getAttribute('href')).toBe('../../data/demo/')
     await noProblem()
+  })
+
+  // "Formancy Data" led to formancy.ai/data/ from every view, where nothing is
+  // served. No test here can ask formancy.ai: what it can hold is that a link
+  // leads where one is known to, each looked at on 25 December 2026.
+  test('no link leads where nothing is known to be', async () => {
+    const known = [FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE, '../de/', '../../data/demo/', '#desk', 'blob:sheet']
+    const strays = () =>
+      screen
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href') ?? '')
+        .filter((href) => !known.includes(href))
+    const user = show()
+    expect(strays()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Demo starten' }))
+    await screen.findByRole('heading', { name: 'Den Auftrag in Rechnung stellen' })
+    for (const name of ['Rechnung', 'Umsatz', 'Offene Rechnungen', 'Datenbank']) {
+      await user.click(view(name))
+      expect([name, strays()]).toEqual([name, []])
+    }
+    expect(screen.getAllByRole('link', { name: 'Formancy Data' }).map((link) => link.getAttribute('href'))).toEqual(Array(3).fill(FORMANCY_DATA_PAGE))
   })
 
   // A read that failed left "wird gelesen" standing for good.

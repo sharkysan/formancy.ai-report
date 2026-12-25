@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
-import { LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
+import { FORMANCY_DATA_PAGE, LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
 import type { Answer, Firm, OpenFirm } from './firm.js'
 import { InvoiceView } from './invoice-view.js'
 import { createOrderDesk } from './order-desk.js'
@@ -104,7 +104,7 @@ export function Demo({ open, reports }: DemoProps): ReactElement {
           Formancy
         </a>
         <nav aria-label="Die zwei Produkte">
-          <a href="../../data/">Formancy Data</a>
+          <a href={FORMANCY_DATA_PAGE}>Formancy Data</a>
           <a href="../de/">Formancy Report</a>
         </nav>
       </header>
@@ -166,7 +166,7 @@ function Products({ today }: { readonly today: string }): ReactElement {
   const day = new Intl.DateTimeFormat('de-CH', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`))
   return (
     <p className="products">
-      In dieser Firma ist heute der {day}. Ihre Daten liest und ändert <a href="../../data/">Formancy Data</a>, das Blatt druckt{' '}
+      In dieser Firma ist heute der {day}. Ihre Daten liest und ändert <a href={FORMANCY_DATA_PAGE}>Formancy Data</a>, das Blatt druckt{' '}
       <a href="../de/">Formancy Report</a> in Ihrem Browser.
     </p>
   )
