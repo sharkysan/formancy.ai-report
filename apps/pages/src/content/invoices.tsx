@@ -16,7 +16,7 @@ import { topicGroup } from './topic.js'
 
 /**
  * Where the invoices stand, as the page says it: the day it was last said,
- * and the newest release then, 0.4.0; 0.3.0 was the first to hold every
+ * and the newest release then, 0.5.0; 0.3.0 was the first to hold every
  * invoice the page names, the XRechnung (0038) and the payment reminder
  * (0066) the last of them. Four parts of invoices-copy.tsx say it: `standing`, in
  * the hero and on the product page's card; `tryIt.text`, of the release
@@ -27,8 +27,8 @@ import { topicGroup } from './topic.js'
  * them (0028).
  */
 export const INVOICES_STATUS: PageStatus = {
-  asOf: '2026-12-21',
-  release: '0.4.0',
+  asOf: '2026-12-26',
+  release: '0.5.0',
   feature: 'invoices',
   ask: 'whether that release prints each invoice the page names',
   copy: 'invoices-copy.tsx',

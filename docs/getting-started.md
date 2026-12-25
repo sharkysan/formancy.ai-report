@@ -5,7 +5,7 @@ quotation printed as a PDF, in Node and in a browser, to an XRechnung's XML
 and its copy, and to the report editor in a React page that saves what the
 author changed and previews it as they work, and in an Angular page that
 saves, and, last, to the quotation accepted by signing, written as the
-envelope a signing service takes. It is written for the 0.4.0 developer preview: the packages are
+envelope a signing service takes. It is written for the 0.5.0 developer preview: the packages are
 the ones
 [README.md](../README.md#packages) lists, the report format is version 0, a
 draft, and where a page needs a server -- to store a report, or to hand it

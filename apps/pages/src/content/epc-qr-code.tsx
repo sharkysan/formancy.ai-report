@@ -19,7 +19,7 @@ import type { EuroCountry } from './figures.js'
 
 /**
  * Where the EPC QR code stands, as the page says it: the day it was last
- * said, and the newest release then, 0.4.0; 0.2.0 was the first to print
+ * said, and the newest release then, 0.5.0; 0.2.0 was the first to print
  * one, which 0.1.0 refuses as an unknown kind (0025). Three sentences of
  * epc-qr-code-copy.tsx say it, as the QR-bill page's three say its bill's:
  * `standing`, in the hero and after the product page's teaser;
@@ -29,8 +29,8 @@ import type { EuroCountry } from './figures.js'
  * whether it has the code, in all three, and changes this with them.
  */
 export const EPC_QR_CODE_STATUS: PageStatus = {
-  asOf: '2026-12-21',
-  release: '0.4.0',
+  asOf: '2026-12-26',
+  release: '0.5.0',
   feature: 'EPC QR code',
   copy: 'epc-qr-code-copy.tsx',
   sentences: "`standing`, which the hero and the product page's teaser say, `tryIt.text` and `status.text`",

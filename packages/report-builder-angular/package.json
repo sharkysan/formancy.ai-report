@@ -1,6 +1,6 @@
 {
   "name": "@formancy/report-builder-angular",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Formancy Report Studio for Angular: the native report editor over report-builder-core and one report-core session, with signals.",
   "keywords": [
     "formancy",
