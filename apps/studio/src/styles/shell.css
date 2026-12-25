@@ -23,13 +23,9 @@
 .studio-builder,
 .studio-preview[data-place='beside'] {
   min-width: 0;
-  border: 1px solid var(--edge-strong);
-  border-radius: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
   background: var(--glass);
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 5%) inset,
-    0 30px 70px -40px rgb(0 0 0 / 90%);
 }
 
 .studio-bar {
@@ -75,9 +71,9 @@
    width at every width, so it adds no line to a bar that a laptop's window
    leaves 120.5 pixels above the builder's floor (1366 by 657, measured in
    Chromium on 17 December 2026: a line of the examples' own made it 133.5
-   and scrolled the page). Each example is a pill that wraps its words
-   rather than stand past the window, down to 320 pixels, on a ground that
-   hides the builder under it: the browser gate's change journey holds the
+   and scrolled the page). Each example is a button that wraps its
+   words rather than stand past the window, down to 320 pixels, on a sheet
+   over the builder: the browser gate's change journey holds the
    list, open, at every width it measures (gate-change.mjs). */
 .examples-list {
   position: absolute;
@@ -89,8 +85,9 @@
   gap: 0.5rem;
   padding: 0.625rem 1rem;
   border: 1px solid var(--edge-strong);
-  border-radius: 16px;
-  background: var(--ground);
+  border-radius: 12px;
+  background: var(--glass);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .example {

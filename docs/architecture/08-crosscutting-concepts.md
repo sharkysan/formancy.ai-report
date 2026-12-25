@@ -676,7 +676,9 @@ formancy's own, released as `@formancy/themes/room.css`: the Studio's
 product's pages import it first and then the Studio's stylesheets, never a
 copy of either. `scripts/palette.test.mjs` refuses a stylesheet here that
 sets one of its variables or types one of its colours, both read from the
-installed file -- a tint is `color-mix()` of the variable -- and an app
+installed file -- a tint is `color-mix()` of the variable -- or any colour
+of its own but the paper's
+([0125](../decisions/0125-the-studio-and-the-pages-wear-the-light-room-at-its-type-and-no-stylesheet-here-types-a-colour-of-its-own.md)), and an app
 that takes it before the workbench; the browser gate reads its variables
 on the built page
 ([0012](../decisions/0012-the-builders-are-native-and-share-one-session.md),

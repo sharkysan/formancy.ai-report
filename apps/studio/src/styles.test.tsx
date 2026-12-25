@@ -125,7 +125,8 @@ const selectorsOf = (list: string): string[] => list.split(/,(?![^(]*\))/).map((
  * keyboard puts an element in taken off, so a rule for a focused select is
  * matched against every select -- as the browser gate's `rulesOnThePaper`.
  */
-const always = (selector: string): string => selector.replace(/:(?:focus-visible|focus-within|focus|hover|active)(?![\w-])/g, '').trim() || '*'
+const always = (selector: string): string =>
+  selector.replace(/:not\(:(?:focus-visible|focus-within|focus|hover|active)\)|:(?:focus-visible|focus-within|focus|hover|active)(?![\w-])/g, '').trim() || '*'
 
 /** A selector that names the builder: the workbench's classes, its parts, its panes, or its Angular element. */
 const NAMES_BUILDER = /(^|[\s>+~(,])\.wb(-[\w-]+)?\b|\[data-(report-part|pane|panel)\b|\breport-builder\b/

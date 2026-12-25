@@ -20,9 +20,10 @@
  *
  * - Colour comes only from the workbench's variables. The host imports
  *   @formancy/themes' workbench.css, which defines --wb-*, and recolours the
- *   editor -- a dark bench, the Studio's violet and teal -- by setting those,
- *   never by overriding a rule here. There are no colour literals, so there
- *   is no fallback block either: without workbench.css the editor has no
+ *   editor -- the Studio's violet and teal -- by setting those, never by
+ *   overriding a rule here. There are no colour literals, so there is no
+ *   fallback block either, but for the two variables 0.17.0 added, read with
+ *   an older workbench's own (0125): without workbench.css the editor has no
  *   colours, which is the host's mistake to see at once rather than a second
  *   palette here to drift from the first.
  * - It selects by the data-report-part hooks both builders render, their

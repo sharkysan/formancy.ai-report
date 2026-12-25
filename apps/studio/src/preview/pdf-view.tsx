@@ -355,11 +355,16 @@ export function PdfView({
   }, [pdf, boxes, texts, faces, xml, word, bill])
 
   // The paper's width, for Fit width: measured once laid out, and again
-  // whenever the pane changes size.
+  // whenever the pane changes size. One out of sight, as a phone's is
+  // behind another pane, has no width, and keeps the one it had: taken for
+  // a width, it drew every page at full size where nobody saw it, and for a
+  // frame after the pane came back a text opened at that size.
   useLayoutEffect(() => {
     const element = paper.current
     if (element === null) return undefined
-    const measure = (): void => setRoom(roomOf(element))
+    const measure = (): void => {
+      if (element.clientWidth > 0) setRoom(roomOf(element))
+    }
     measure()
     if (typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(measure)

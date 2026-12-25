@@ -202,7 +202,7 @@ request is abandoned, resolving a **`Completion`** -- the text, or
 `cancelled` -- and never throwing for a provider's failure. The four are
 formancy's server-core's shapes member for member, which
 `src/against-formancy.test.ts` holds, types alone, against
-`@formancy/server-core` 0.15.0. **`DeploymentModel`**
+`@formancy/server-core` 0.17.0. **`DeploymentModel`**
 is the embedder's provider, model and completer; **`ModelBriefings`** the
 table of each kind's system part and digest, which report-server builds
 from report-ai and hands in, so that this package needs no report-ai; and

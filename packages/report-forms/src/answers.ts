@@ -38,6 +38,25 @@ import { decimalDigits, integerDigits } from './numbers.js'
 import { boxRefusal, markOf, readSignature } from './signature.js'
 import type { Scope, Version } from './version.js'
 
+/**
+ * Where formancy keeps the answers of a draft no question of the version it
+ * is sent on asks for any more: beside the submission's own and, from
+ * 0.17.0, beside a row's (formancy.ai 0294). The version that collected the
+ * submission has no field for them, so no report of it reads one. The name
+ * is formancy's server's, and no package exports it.
+ */
+const KEPT_ASIDE = '__orphaned'
+
+/** What a record of answers is: the submission's own, a group's, or a row's. */
+type RecordOf = 'submission' | 'group' | 'row'
+
+/** What stands in a record under a name of formancy's own, and is no answer: a row's identity, and what was kept aside. */
+const OURS: Readonly<Record<RecordOf, ReadonlySet<string>>> = {
+  submission: new Set([KEPT_ASIDE]),
+  group: new Set(),
+  row: new Set([ROW_ID, KEPT_ASIDE]),
+}
+
 /** One record of a submission, read once: its answers as read, its groups' records and its repeaters' rows. */
 export interface AnswerRecord {
   /** Where the record is in what the host handed over. */
@@ -102,7 +121,7 @@ function readRows(f: Findings, version: Version, def: FieldDef, raw: unknown, pa
       )
       continue
     }
-    const row = readAnswers(f, version, scope, item, at(path, index), true)
+    const row = readAnswers(f, version, scope, item, at(path, index), 'row')
     if (row !== undefined) rows.push(row)
   }
   return rows
@@ -113,7 +132,7 @@ function readRows(f: Findings, version: Version, def: FieldDef, raw: unknown, pa
  * an answer under a key `scope` has no field for refused by its path.
  * Undefined after reporting why the record is no record.
  */
-export function readAnswers(f: Findings, version: Version, scope: Scope, raw: unknown, path: string, row = false): AnswerRecord | undefined {
+export function readAnswers(f: Findings, version: Version, scope: Scope, raw: unknown, path: string, of: RecordOf = 'submission'): AnswerRecord | undefined {
   const read = readRecord(raw, path, answerAt)
   if (!read.ok) {
     unread(f, read, 'answers are an object of named values')
@@ -123,9 +142,9 @@ export function readAnswers(f: Findings, version: Version, scope: Scope, raw: un
   const rows = new Map<string, readonly AnswerRecord[]>()
   for (const [key, value] of read.value) {
     if (f.full) break
-    if (row && key === ROW_ID) continue
     const def = scope.get(key)
     if (def === undefined) {
+      if (OURS[of].has(key)) continue
       f.report(
         answerAt(path, key),
         'unknown-answer',
@@ -135,7 +154,7 @@ export function readAnswers(f: Findings, version: Version, scope: Scope, raw: un
     }
     if (value === null) continue
     if (def.type === 'group') {
-      const inner = readAnswers(f, version, version.within.get(def) as Scope, value, at(path, key))
+      const inner = readAnswers(f, version, version.within.get(def) as Scope, value, at(path, key), 'group')
       if (inner !== undefined) groups.set(key, inner)
     } else if (def.type === 'repeater') {
       const inner = readRows(f, version, def, value, at(path, key))

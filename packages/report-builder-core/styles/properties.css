@@ -17,14 +17,14 @@
 
 [data-report-part='property'] > :is(label, span) {
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 :is([data-report-part='property'], [data-report-part='writing']) :is(input, select, textarea) {
   min-width: 0;
   padding: 0.1875rem 0.375rem;
-  border: 1px solid var(--wb-rule);
-  border-radius: 3px;
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
+  border-radius: 6px;
   font: inherit;
   font-size: 0.8125rem;
   color: var(--wb-ink);
@@ -67,8 +67,8 @@
   box-sizing: border-box;
   min-height: 4rem;
   padding: 0.25rem 0.375rem;
-  border: 1px solid var(--wb-rule);
-  border-radius: 3px;
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
+  border-radius: 6px;
   font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -117,10 +117,10 @@
   max-height: 16rem;
   padding: 0.25rem;
   overflow-y: auto;
-  border: 1px solid var(--wb-rule);
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
   border-radius: 6px;
   background: var(--wb-surface);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 8%, transparent);
 }
 
 [data-report-part='sentence-menu'] [data-report-part='sentence-item'] {
@@ -145,10 +145,8 @@
 
 [data-report-part='samples'] > span {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--wb-muted);
 }
 
@@ -168,7 +166,7 @@
 }
 
 [data-report-part='sample-name'] {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-muted);
 }
 
@@ -179,7 +177,7 @@
 
 [data-report-part='sample-note'] {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--wb-caution);
 }
 
@@ -212,10 +210,8 @@
 
 [data-report-part='property-group'] > span {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--wb-muted);
 }
 
@@ -231,7 +227,7 @@
 [data-report-part='translation-review'] button[aria-pressed='true'],
 [data-report-part='change-review'] button[aria-pressed='true'] {
   border-color: var(--wb-signal);
-  background: color-mix(in srgb, var(--wb-signal) 12%, transparent);
+  background: var(--wb-chosen, color-mix(in srgb, var(--wb-signal) 10%, var(--wb-surface)));
 }
 
 /* A field at a word in a language besides the report's own (0063): its
@@ -240,7 +236,7 @@
 [data-report-part='property-note'] {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--wb-muted);
 }
@@ -253,7 +249,7 @@
 [data-report-part='property-error'] {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--wb-invalid);
 }

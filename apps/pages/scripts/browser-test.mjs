@@ -27,7 +27,7 @@
 //     and measured its contrast, and Enter on it puts the keyboard on <main>;
 //   - and in each pass, over every page: the page wears the released room,
 //     every variable and the colour scheme of @formancy/themes/room.css as
-//     it has them (0034); every web font the built stylesheet declares
+//     it has them (0034); every web font the page's text is set in
 //     loaded, and in the pass that refuses them, none did; nothing was
 //     fetched, nor a connection hinted, outside the built pages but a
 //     `data:` address, so a page tells no other site who opened it (0023);
@@ -229,10 +229,7 @@ async function pass(gate, browser, { served, site, pages }, entry) {
       for (const each of await refusalsOf(page)) refused.push(`${path}: ${each}`)
     }
     gate.check('every page wears the released room, every variable and the colour scheme of the installed room.css as it has them', gathered(unroomed))
-    gate.check(
-      refuseFonts ? 'with the web fonts refused, no page loaded one' : 'on every page, every web font the built stylesheet declares loaded',
-      gathered(unfaced),
-    )
+    gate.check(refuseFonts ? 'with the web fonts refused, no page loaded one' : 'on every page, every web font its text is set in loaded', gathered(unfaced))
     gate.check('no page fetched anything or hinted a connection outside the built pages, their faces and pictures included', gathered([...elsewhere]))
     gate.check(
       "the demo's content security policy refused no page anything: no style, face or picture of the pages is outside it",

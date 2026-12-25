@@ -1673,7 +1673,10 @@ them, as Vite, esbuild and the Angular CLI do; a page that links the entry
 as it stands asks the browser for each file beside it.
 
 The stylesheet takes colour only from the workbench's `--wb-*` variables,
-with no colour literal and no fallback. A Studio recolours the editor by
+with no colour literal and no fallback but for `--wb-field-edge` and
+`--wb-chosen`, which `@formancy/themes` 0.17.0 added and an older workbench
+lacks. Nothing but the rulers' figures is set smaller than 13 pixels
+([0125](../../docs/decisions/0125-the-studio-and-the-pages-wear-the-light-room-at-its-type-and-no-stylesheet-here-types-a-colour-of-its-own.md)). A Studio recolours the editor by
 setting those variables, never by overriding a rule. It selects by
 `data-report-part`, the `data-*` states and the tree's own ARIA, never by a
 framework's class. Its test reads the entry with its imports resolved,

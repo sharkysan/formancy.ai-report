@@ -542,6 +542,23 @@ changed, and no code of the bridge; what reached it:
   0268 are formancy's server's, 0264 its MCP's tools against that server,
   and 0265 its playground's; the bridge fetches nothing.
 
+**Added 2026-12-25: what formancy keeps aside is no answer.** A draft begun on
+one version, resumed on a later one and sent, is stored with what the later
+version no longer asks for under `__orphaned`: beside the submission's own
+answers, and from formancy 0.17.0 beside a row's too
+([formancy.ai 0294](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0294-one-match-says-which-field-is-which-and-a-drafts-answers-follow-it.md)).
+This bridge read that name as an answer to a field the version lacks and
+refused the submission, `unknown-answer`, so a response somebody had sent
+never printed, at any release until this one. It is read past at those two
+places, as a row's `_id` is, and nowhere else: formancy keeps nothing aside
+within a group, and there the name still says another form. Nothing under it
+is printed, or said: the version that collected the submission asked no such
+question, and a report is of that version
+(`read.test.ts`, watched failing at both places).
+
+formancy 0.17.0 changes nothing else the bridge reads: no spec version, no
+answer's shape, and `schemaHash` gives the starter's version the hash it had.
+
 ## Alternatives considered
 
 **Read formancy's server with a client of Report's own.** Rejected (FB-Q2):

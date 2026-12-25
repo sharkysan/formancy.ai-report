@@ -96,6 +96,52 @@ describe('a version after a followed rename', () => {
     expect(summary(itemsOf(reviewFormVersion(report, { form: reused, versions: [V1, V2] })).items)).toEqual([['header', 'site', 'field.added', false, []]])
   })
 
+  // One question deleted and its key given to another, in one version: the
+  // submission has an answer where the report reads, of the kind it reads,
+  // and it is the other question's. From formancy 0.17.0 the diff says so
+  // (formancy.ai 0294); a review that asked only whether something stands
+  // there called the version compatible, or offered the other question's
+  // label for the deleted one, and a mobile number printed as the phone's.
+  test('says that a key was given to another field, and offers no relabel to its label', () => {
+    const phones = formOf([
+      { key: 'phone', type: 'text', label: 'Phone' },
+      { key: 'mobile', type: 'text', label: 'Mobile' },
+    ])
+    const report = generatedFrom(generate(phones, { id: 'visit', locale: 'en' })).report
+    for (const label of ['Mobile', 'Phone']) {
+      const given = formOf([{ key: 'phone', type: 'text', label, renamedFrom: 'mobile' }])
+      const review = itemsOf(reviewFormVersion(report, { form: given, versions: [phones] }))
+      expect([label, summary(review.items)]).toEqual([
+        label,
+        [
+          ['header', 'phone', 'field.removed', false, ['print-nothing', 'remove']],
+          ['header', 'mobile', 'field.renamed', true, ['follow-rename', 'print-nothing', 'remove']],
+        ],
+      ])
+      expect(review.items[0]?.message).toContain("prints that field's answers as this one's")
+      // Both resolved, each field prints its own question's answer or none.
+      const followed = resolved(reviewFormVersion(report, { form: given, versions: [phones] }), 'mobile', 'follow-rename', report)
+      const both = resolved(reviewFormVersion(followed, { form: given, versions: [phones] }), 'phone', 'print-nothing', followed)
+      expect(headerOf(read(both, given, { phone: '079 000 00 00' }))).toEqual({ phone: null, mobile: '079 000 00 00' })
+      expect(headerOf(read(both, phones, { phone: '031 000 00 00', mobile: '079 000 00 00' }))).toEqual({ phone: '031 000 00 00', mobile: '079 000 00 00' })
+    }
+  })
+
+  // The same of the rows a table prints: a list deleted and its key given
+  // to another list is another list's rows under this one's heading.
+  test('says it of each field of a list whose key was given to another list', () => {
+    const lists = formOf([
+      { key: 'findings', type: 'repeater', fields: [{ key: 'area', type: 'text', label: 'Area' }] },
+      { key: 'visitors', type: 'repeater', fields: [{ key: 'person', type: 'text', label: 'Area' }] },
+    ])
+    const report = generatedFrom(generate(lists, { id: 'visit', locale: 'en', detail: { kind: 'repeater', repeater: 'findings' } })).report
+    const given = formOf([
+      { key: 'findings', type: 'repeater', renamedFrom: 'visitors', fields: [{ key: 'area', type: 'text', label: 'Area', renamedFrom: 'person' }] },
+    ])
+    const { status, items } = itemsOf(reviewFormVersion(report, { form: given, versions: [lists] }))
+    expect([status, summary(items)]).toEqual(['review', [['detail', 'area', 'field.removed', false, ['print-nothing', 'remove']]]])
+  })
+
   // The detail's rows follow the same way: a later version that kept the
   // renamed repeater prints its rows without another review.
   test("prints the rows of a later version that kept the detail's renamed repeater", () => {

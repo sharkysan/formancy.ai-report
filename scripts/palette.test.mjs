@@ -27,23 +27,25 @@ import { afterAll, describe, expect, test } from 'vitest'
  *   function this cannot compare, hsl() or oklch(), is refused for it;
  * - an app that does not take room.css, takes it twice, or takes it
  *   before workbench.css -- both say :root, so the later wins, and the
- *   workbench's light defaults would dress the builder in the dark room,
- *   as room.css's own header warns -- is an app out of the room, and so is
+ *   workbench's own values would dress the builder, as room.css's own
+ *   header warns -- is an app out of the room, and so is
  *   one that names either anywhere but in its entry, where the order is
  *   read;
  * - the installed room.css and workbench.css are held to each other: a
- *   workbench release that adds a colour room.css does not set draws a
- *   white panel in the dark room, and a --wb-* room.css sets that the
- *   workbench does not declare recolours nothing; and the text's two
+ *   workbench release that adds a colour room.css does not set draws it
+ *   in the workbench's own, and a --wb-* room.css sets that the workbench
+ *   does not read recolours nothing; and the text's two
  *   stacks, which the room leaves to the Studio, are the workbench's;
  * - the one colour of the room a page types outside a stylesheet, the
- *   Studio's theme-color, is the room's ground.
+ *   Studio's theme-color, is the room's ground;
+ * - and a stylesheet types no colour of its own either (0125): the room
+ *   went from dark to light, and every shade typed for the dark one stayed
+ *   behind, white on white. The paper's rules are the paper's;
+ * - and no shadow is so deep that the muted text it falls on, beside an open
+ *   menu, cannot be read.
  *
- * What it does not see: a colour of the room typed into a script or an
- * inline style, or by its name; the room's translucent colours typed at
- * their strength, white at an alpha above all, which admin.css's rules
- * type for tints of their own; and what a build does that its sources do
- * not say. The browser gate reads the room's variables on the built page
+ * What it does not see: a colour typed into a script or an inline style,
+ * or by its name; and what a build does that its sources do not say. The browser gate reads the room's variables on the built page
  * for that (apps/studio/scripts/gate-measure.mjs, paletteProblem).
  *
  * Which stylesheets are read is derived: every file the Studio's Vite
@@ -103,7 +105,8 @@ const ROOM = '@formancy/themes/room.css'
 const WORKBENCH = '@formancy/themes/workbench.css'
 const roomFile = studioRequire.resolve(ROOM)
 const room = rootOf(readFileSync(roomFile, 'utf8'))
-const workbench = rootOf(readFileSync(studioRequire.resolve(WORKBENCH), 'utf8'))
+const workbenchCss = readFileSync(studioRequire.resolve(WORKBENCH), 'utf8')
+const workbench = rootOf(workbenchCss)
 
 /**
  * The stylesheets `file` takes, in the order it takes them, `file` among
@@ -194,15 +197,15 @@ const UNREAD = /(?<![\w-])(hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi
 
 /**
  * The hues of `palette`, a room's :root by name: every variable whose value
- * is a colour rgbaOf() reads, opaque. A translucent one -- the room's edges
- * and rules are white at an alpha, its glass a dark at one -- is a colour
- * at its strength, and white is the paper's too; an opaque one is a colour
- * the room chose, whose tints are the room's at any strength.
+ * is a colour rgbaOf() reads, opaque, but white, which is the paper's too.
+ * Each is a colour the room chose, whose tints are the room's at any
+ * strength.
  */
 export function huesOf(palette) {
   return Object.entries(palette).flatMap(([name, value]) => {
     const colour = rgbaOf(value)
-    return colour !== undefined && colour.alpha === 1 ? [{ name, ...colour }] : []
+    const white = colour?.red === 255 && colour.green === 255 && colour.blue === 255
+    return colour !== undefined && colour.alpha === 1 && !white ? [{ name, ...colour }] : []
   })
 }
 
@@ -222,6 +225,38 @@ export function huesTyped(files, hues) {
       }),
       ...[...value.matchAll(UNREAD)].map(([, name]) => `${file.path}: ${String(name)}(…), a colour this cannot compare with the room's`),
     ]),
+  )
+}
+
+/**
+ * Every colour a stylesheet or a page of `files` types itself, said as
+ * `path: literal`, but what a rule for the paper alone types: a page of the
+ * PDF is white and its selection PDF.js's blue, whatever room it is shown in.
+ */
+export function coloursTyped(files) {
+  return files.flatMap((file) =>
+    [...uncommented(cssOf(file)).matchAll(/([^{};]*)\{([^{}]*)\}/g)]
+      .filter(
+        ([, selector]) =>
+          !String(selector)
+            .split(',')
+            .every((each) => each.trim().startsWith('.paper')),
+      )
+      .flatMap(([, , body]) => [...String(body).matchAll(/(?<![\w-])(#[0-9a-f]{3,8}|rgba?\([^()]*\))(?![\w-])/gi)])
+      .map(([literal]) => `${file.path}: ${literal}`),
+  )
+}
+
+/**
+ * Every shadow in `files` that is a tint of the ink deeper than `most` per
+ * cent, said as `path: the declaration's value`.
+ */
+export function shadowsDeeperThan(files, most) {
+  return files.flatMap((file) =>
+    [...uncommented(cssOf(file)).matchAll(/box-shadow:([^;}]*)/g)]
+      .map(([, value]) => String(value).replaceAll(/\s+/g, ' ').trim())
+      .filter((value) => [...value.matchAll(/var\(--(?:text|wb-ink)\) ([\d.]+)%/g)].some(([, share]) => Number(share) > most))
+      .map((value) => `${file.path}: ${value}`),
   )
 }
 
@@ -377,14 +412,14 @@ describe("formancy's room, imported and never copied (0034)", () => {
   test('is typed as no hue of the room in a stylesheet or a page of this repository', () => {
     const hues = huesOf(room)
     // A guard on the guard: the room's violet, teal and ground are hues, its
-    // translucent edges are not, and each way a stylesheet writes a colour
+    // white sheets are not, and each way a stylesheet writes a colour
     // is read -- hex of any case and length, rgb() and rgba() with commas or
     // without, in numbers or percentages -- in a rule, a nested rule and a
     // page's <style>, but not in a selector, a comment or a page's text; a
     // tint through color-mix() of the variable is no typed hue; and a
     // colour this cannot read is refused rather than passed.
     expect(hues.map(({ name }) => name)).toEqual(expect.arrayContaining(['--ground', '--client', '--server', '--wb-panel']))
-    expect(hues.map(({ name }) => name)).not.toEqual(expect.arrayContaining(['--edge']))
+    expect(hues.map(({ name }) => name)).not.toEqual(expect.arrayContaining(['--glass']))
     const of = (name) => hues.find((hue) => hue.name === name) ?? { red: NaN, green: NaN, blue: NaN }
     const hex = ({ red, green, blue }) => `#${[red, green, blue].map((value) => value.toString(16).padStart(2, '0')).join('')}`
     const [violet, teal, ground] = [of('--client'), of('--server'), of('--ground')]
@@ -412,6 +447,57 @@ describe("formancy's room, imported and never copied (0034)", () => {
       `d.html: ${hex(ground).toUpperCase()}, the room's --ground`,
     ])
     expect(huesTyped(filesUnder(repo, readAsStylesheetOrPage), hues)).toEqual([])
+  })
+
+  // The failure this prevents is the one the light room met here: a hover
+  // drawn as white at 4 %, a select on near black, a button's ink typed for
+  // a light violet. None is a colour of the room, so the guard above passed
+  // each, and in the next room each was a control nobody could read.
+  test('leaves no stylesheet a colour of its own but the paper’s', () => {
+    // A guard on the guard: a shade is found in any rule and at any alpha,
+    // and a comment and a rule of the paper's are not.
+    const sample = [
+      {
+        path: 'a.css',
+        text: '/* #123 */\n.x { color: #06050d; background: rgb(255 255 255 / 4%); box-shadow: 0 1px 2px rgb(0 0 0 / 18%); }\n@media print { .y { color: rgba(0, 0, 0, 1) } }\n.paper-page { background: #fff; }\n.paper-page, .z { background: #fff; }',
+      },
+    ]
+    expect(coloursTyped(sample)).toEqual([
+      'a.css: #06050d',
+      'a.css: rgb(255 255 255 / 4%)',
+      'a.css: rgb(0 0 0 / 18%)',
+      'a.css: rgba(0, 0, 0, 1)',
+      'a.css: #fff',
+    ])
+    expect(coloursTyped(filesUnder(repo, readAsStylesheetOrPage))).toEqual([])
+  })
+
+  // On the dark bench a shadow helped the words beside a menu; on white it
+  // takes the ground from under them, and at the 20 % ours had, the muted
+  // names of an outline beside its open menu read at 4 to 1. No gate measures
+  // it: axe reads a text's own ground and no neighbour's shadow. At 8 % of
+  // the ink --muted keeps 4.5 to 1 on every ground of the room, worked out
+  // here from the installed one.
+  test('casts no shadow under which its muted text cannot be read', () => {
+    const DEEPEST = 8
+    const linear = (value) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4)
+    const luminance = ({ red, green, blue }) => 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    const of = (name) => rgbaOf(room[name]) ?? { red: NaN, green: NaN, blue: NaN }
+    const shaded = (ground) =>
+      Object.fromEntries(['red', 'green', 'blue'].map((part) => [part, (of('--text')[part] * DEEPEST + ground[part] * (100 - DEEPEST)) / 100]))
+    for (const ground of ['--glass', '--ground', '--chosen', '--wb-panel']) {
+      const contrast = (luminance(shaded(of(ground))) + 0.05) / (luminance(of('--muted')) + 0.05)
+      expect({ ground, reads: contrast >= 4.5 }).toEqual({ ground, reads: true })
+    }
+    // A guard on the guard: a deeper one is found, and a ring round a field, no tint of the ink, is not.
+    const sample = [
+      {
+        path: 'a.css',
+        text: '.x { box-shadow: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent); }\n.y { box-shadow: 0 0 0 4px color-mix(in srgb, var(--client) 22%, transparent) }',
+      },
+    ]
+    expect(shadowsDeeperThan(sample, DEEPEST)).toEqual(['a.css: 0 8px 24px color-mix(in srgb, var(--wb-ink) 20%, transparent)'])
+    expect(shadowsDeeperThan(filesUnder(repo, readAsStylesheetOrPage), DEEPEST)).toEqual([])
   })
 
   // Each app's page is named here, so an app added under apps/ says how it
@@ -524,16 +610,17 @@ describe("formancy's room, imported and never copied (0034)", () => {
 
   // The builder's panes are recoloured through --wb-* and nothing else. A
   // colour variable the workbench declares and the room leaves unset is
-  // drawn in the workbench's light default -- a white panel in a dark room --
-  // and a --wb-* the workbench does not declare recolours nothing. Both are
-  // upstream's to keep together; held here at the releases installed, so
-  // a bump that parts them fails before it ships.
-  test("sets every colour the workbench declares, and only the workbench's", () => {
+  // drawn in the workbench's own default, and a --wb-* the workbench does
+  // not read recolours nothing: --wb-chosen it reads and leaves to whoever
+  // sets it. Both are upstream's to keep together; held here at the
+  // releases installed, so a bump that parts them fails before it ships.
+  test('sets every colour the workbench declares, and only what the workbench reads', () => {
+    const reads = new Set([...uncommented(workbenchCss).matchAll(/var\(\s*(--wb-[\w-]+)/g)].map(([, name]) => name))
     const FONTS = new Set(['--wb-sans', '--wb-mono'])
     const colours = Object.keys(workbench).filter((name) => name.startsWith('--wb-') && !FONTS.has(name))
     expect(colours.length).toBeGreaterThan(5)
     const set = Object.keys(room).filter((name) => name.startsWith('--wb-'))
-    expect({ unset: colours.filter((name) => !set.includes(name)), unknown: set.filter((name) => !(name in workbench)) }).toEqual({ unset: [], unknown: [] })
+    expect({ unset: colours.filter((name) => !set.includes(name)), unknown: set.filter((name) => !reads.has(name)) }).toEqual({ unset: [], unknown: [] })
   })
 
   // The room leaves the text's two faces to the page. The Studio's room

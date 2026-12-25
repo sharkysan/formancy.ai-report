@@ -19,13 +19,9 @@ import { ONE_PANE } from './toolbar.js'
 
 /**
  * The variables formancy.ai 0.5.0's `packages/themes/workbench.css` defines,
- * read from the file at that tag, and 0.15.0's, which the Studio pins: they
- * did not change between the tags. 0.11.0 added one rule, for a part of
- * formancy's logic panel no builder here draws, and 0.12.0's and 0.14.0's
- * files are 0.11.0's byte for byte; 0.15.0 adds one more, for the chip that
- * names an offered rule's option in that panel, which no builder here draws
- * either, and declares no variable. Typed here because
- * `@formancy/themes` is not a dependency of this package.
+ * read from the file at that tag, and every release's through 0.15.0: they
+ * did not change between the tags. Typed here because `@formancy/themes` is
+ * not a dependency of this package.
  */
 const WORKBENCH_VARIABLES = [
   '--wb-ink',
@@ -42,6 +38,14 @@ const WORKBENCH_VARIABLES = [
   '--wb-sans',
   '--wb-mono',
 ]
+
+/**
+ * What 0.17.0's workbench.css and room.css set besides (formancy.ai 0292),
+ * the release the Studio pins. No manifest here holds a host to it, so each
+ * is read with what stands in for it: 0.17.0's own rules read `--wb-chosen`
+ * so, which its workbench leaves to the room.
+ */
+const SINCE_THE_LIGHT_ROOM = ['--wb-field-edge', '--wb-chosen']
 
 /** CSS's named colours (CSS Color 4), which are colour literals as much as `#fff` is. */
 const NAMED_COLOURS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue
@@ -198,7 +202,30 @@ describe('report-builder.css', () => {
   test('reads only the workbench’s variables', () => {
     const used = new Set([...RULES.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]))
     expect(used.size).toBeGreaterThan(0)
-    for (const name of used) expect(WORKBENCH_VARIABLES, name).toContain(name)
+    for (const name of used) expect([...WORKBENCH_VARIABLES, ...SINCE_THE_LIGHT_ROOM], name).toContain(name)
+  })
+
+  // On a page whose workbench is older than the light room, a border whose
+  // colour nobody sets is no border: every field of the properties lost the
+  // line that says where to type.
+  test('reads what the light room added with what an older workbench has for it', () => {
+    for (const name of SINCE_THE_LIGHT_ROOM) {
+      const reads = [...RULES.matchAll(new RegExp(`var\\(\\s*${name}\\s*(.)`, 'g'))]
+      expect(reads.length, name).toBeGreaterThan(0)
+      for (const read of reads) expect(read[1], read[0]).toBe(',')
+    }
+  })
+
+  // Somebody reads these words all day (formancy.ai 0292): the upstream
+  // builders set nothing smaller than 13 pixels from 0.17.0, and ours beside
+  // them stood at 10 to 12. The rulers' figures alone are smaller, on a
+  // ruler 20 pixels wide.
+  test('sets nothing smaller than 13 pixels but the rulers’ figures', () => {
+    const small = [...RULES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selector = '', body = '']) =>
+      [...body.matchAll(/(?<![\w-])font(?:-size)?:[^;]*?([\d.]+)rem/g)].filter((size) => Number(size[1]) < 0.8125).map(() => selector.trim()),
+    )
+    expect(small).toEqual(["[data-report-part='ruler']"])
+    expect(RULES).not.toMatch(/text-transform:\s*uppercase/)
   })
 
   // A part the builders do not render is a rule that dresses nothing, and
@@ -243,10 +270,27 @@ describe('report-builder.css', () => {
       (selector) =>
         selector.includes("[data-report-part='box']") && selector.includes("[data-selected='true']") && !selector.endsWith("> [data-report-part='box-label']"),
     )
-    const badges = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.includes("> [data-report-part='badge']"))
+    const badges = selectors.filter((selector) => selector.includes("[data-report-part='box']") && selector.endsWith("> [data-report-part='badge']"))
     expect(selectedBoxes.length).toBeGreaterThanOrEqual(1)
     expect(badges.length).toBeGreaterThanOrEqual(1)
     for (const selector of [...selectedBoxes, ...badges]) expect(selector).toContain("[data-report-part='payment-part']")
+  })
+
+  // The count of a box's problems stands at its top end, where the label of
+  // the container around it stands over it: "Columns" lay on the lower half
+  // of the 1 beside a heading nobody could render, and axe could not tell
+  // its colour (0125). The label leaves the corner while a box counts one,
+  // and only then: moved in for good, it lay on the label of what stands
+  // under it in a narrow column.
+  test('leaves the corner of a container to a count of problems, while there is one', () => {
+    const moved = [...RULES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector, body]) => /inset-inline-end:\s*1\.25rem/.test(body ?? '') && (selector ?? '').includes('box-label'),
+    )
+    expect(moved).toHaveLength(1)
+    const selector = moved[0]?.[1] ?? ''
+    for (const kind of ['section', 'columns', 'keepTogether', 'table']) expect(selector).toContain(`[data-kind='${kind}']`)
+    expect(selector).toContain(":has(> [data-report-part='badge'])")
+    expect(selector).toContain(":has(~ [data-report-part='box'] > [data-report-part='badge'])")
   })
 
   // A container no taller than two labels -- a columns block of one line,
@@ -313,7 +357,7 @@ describe('report-builder.css', () => {
     const placed = rules.filter((rule) => rule.selector === LABEL)
     expect(placed.map((rule) => rule.body.match(/inset-block-start:\s*([\d.]+rem)/)?.[1])).toContain('0.875rem')
     const label = rules.find((rule) => rule.selector === "[data-report-part='box-label']")
-    expect(label?.body).toMatch(/font:\s*0\.625rem\/1\.4 /)
+    expect(label?.body).toMatch(/padding: 0 0\.25rem 0\.0625rem;[^}]*font:\s*0\.8125rem\/0\.8125rem /)
     const queries = [...RULES.matchAll(/@container\s*\(height < ([\d.]+)rem\)\s*\{([^@]*?)\}\s*\}/g)].map((match) => ({
       height: Number(match[1]),
       body: match[2] ?? '',

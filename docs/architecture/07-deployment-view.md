@@ -311,7 +311,7 @@ serve the Studio under the same function of their own address
   states; `@formancy/themes`, which no builder declares, so the host
   installs it itself, at the release the getting-started guide's install
   line names; and `@formancy/themes/workbench.css` imported first, then
-  report-builder-core's `report-builder.css`, and, for formancy's own dark
+  report-builder-core's `report-builder.css`, and, for formancy's own
   room, `@formancy/themes/room.css` after the workbench, as the Studio
   imports it
   ([0034](../decisions/0034-the-studio-and-the-pages-wear-formancys-room-by-importing-the-released-one.md)).

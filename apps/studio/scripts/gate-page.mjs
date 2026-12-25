@@ -194,7 +194,7 @@ function rulesInside(page, { within, own = null, only = null, beside = null }) {
           const always =
             selector
               .replace(/::[\w-]+(\([^)]*\))?/g, '')
-              .replace(/:(?:focus-visible|focus-within|focus|hover|active)(?![\w-])/g, '')
+              .replace(/:not\(:(?:focus-visible|focus-within|focus|hover|active)\)|:(?:focus-visible|focus-within|focus|hover|active)(?![\w-])/g, '')
               .trim() || '*'
           try {
             if (others.some((element) => element.matches(always))) besideReached += 1

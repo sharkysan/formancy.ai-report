@@ -9,7 +9,7 @@ import type { Cancellation, Completer, Completion, CompletionPrompt } from './mo
 
 /**
  * The model's port held to formancy's, `@formancy/server-core` at exactly
- * 0.15.0, a devDependency of this suite alone (0084). report-server-core
+ * 0.17.0, a devDependency of this suite alone (0084). report-server-core
  * holds `CompletionPrompt`, `Cancellation`, `Completion` and `Completer` in
  * formancy's shapes member for member, so that a completer formancy's
  * adapters make is one this server takes, until formancy releases a
@@ -29,7 +29,7 @@ describe("the completer's port is formancy's", () => {
   // completer, written against formancy's port or made by its adapters,
   // refused by their compiler, or a new failure read here as unavailable,
   // and nothing in this repository would fail.
-  test('each of the four types is formancy server-core 0.15.0’s own', () => {
+  test('each of the four types is formancy server-core 0.17.0’s own', () => {
     expectTypeOf<CompletionPrompt>().toEqualTypeOf<FormancyCompletionPrompt>()
     expectTypeOf<Cancellation>().toEqualTypeOf<FormancyCancellation>()
     expectTypeOf<Completion>().toEqualTypeOf<FormancyCompletion>()

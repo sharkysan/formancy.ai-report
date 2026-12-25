@@ -40,13 +40,38 @@ export function familiesOf(css) {
 
 /**
  * The families the stylesheets of the build at `dist` declare, sorted: what
- * its page asks for. Every `.css` file under it is read, so a face in a
+ * its page may ask for (`familiesInUse`). Every `.css` file under it is read, so a face in a
  * lazily loaded chunk's stylesheet counts too. Empty when none declares a
  * face, which each caller refuses in its own words.
  */
 export function declaredFamilies(dist) {
   const sheets = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith('.css'))
   return [...new Set(sheets.flatMap((entry) => familiesOf(readFileSync(join(entry.parentPath, entry.name), 'utf8'))))].sort()
+}
+
+/**
+ * Which of `families` the page's drawn text is set in as it stands: of
+ * each element with words of its own, or a control's, the first family of
+ * its stack a stylesheet of the build declares. A browser fetches a face
+ * for text that asks for it and no other, so a family nobody's text is set
+ * in -- the monospaced one, until a path or an expression is shown, since
+ * the room sets its labels in the sans (formancy.ai 0292) -- is not late,
+ * and one that is asked for and did not arrive is a page in another face.
+ */
+export function familiesInUse(page, families) {
+  return page.evaluate((declared) => {
+    const asked = new Set()
+    for (const element of document.body.querySelectorAll('*')) {
+      const words = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== '')
+      if (!(words || element.matches('input, select, textarea')) || element.getClientRects().length === 0) continue
+      const stack = getComputedStyle(element)
+        .fontFamily.split(',')
+        .map((name) => name.trim().replaceAll(/^["']|["']$/g, ''))
+      const first = stack.find((name) => declared.includes(name))
+      if (first !== undefined) asked.add(first)
+    }
+    return declared.filter((family) => asked.has(family))
+  }, families)
 }
 
 /**

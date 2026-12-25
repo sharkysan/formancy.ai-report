@@ -232,6 +232,39 @@ describe('readSubmission', () => {
     ])
   })
 
+  // A draft begun on an earlier version, resumed after a question went and
+  // then sent, is stored with that question's answer under `__orphaned`: the
+  // submission's own, and from formancy 0.17.0 each row's (formancy.ai
+  // 0294). Read as an answer to a field nobody knows, the whole submission
+  // was refused, and a response a person had sent never printed.
+  test('reads a submission that keeps answers its version no longer asks for, and prints none of them', () => {
+    const form = formOf([
+      { key: 'site', type: 'text' },
+      { key: 'findings', type: 'repeater', fields: [{ key: 'ref', type: 'text' }] },
+    ])
+    const report = reportOf({ header: answers(field('site', 'string', 'site')), detail: rowsOf('findings', field('ref', 'string', 'ref')) })
+    const data = readData(
+      read(report, form, {
+        site: 'Bern',
+        findings: [{ _id: 'r1', ref: 'A', __orphaned: { photo: 'erika.jpg' } }],
+        __orphaned: { weather: 'Regen', 'inspector.email': 'erika@example.ch' },
+      }),
+    )
+    expect([data.header, data.detail]).toEqual([{ site: 'Bern' }, [{ ref: 'A' }]])
+    expect(JSON.stringify(data)).not.toMatch(/erika|Regen/)
+  })
+
+  // Kept aside is where formancy keeps it: the submission itself and a row.
+  // Under a group, where it writes none, the name is an answer to a field
+  // the version lacks, and the submission is another form's.
+  test('refuses the same name in a group, where formancy keeps nothing aside', () => {
+    const form = formOf([{ key: 'inspector', type: 'group', fields: [{ key: 'name', type: 'text' }] }])
+    const report = reportOf({ header: answers(field('name', 'string', 'inspector.name')) })
+    expect(refusals(read(report, form, { inspector: { name: 'Meier', __orphaned: { email: 'x' } } }))).toEqual([
+      'unknown-answer /submission/data/inspector/__orphaned',
+    ])
+  })
+
   // Every answer is held to its field's type by the runtime's own reading
   // of a value (0010), at the answer's path in the submission, so the
   // bridge and the runtime cannot read a value two ways: a decimal past

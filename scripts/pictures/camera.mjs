@@ -45,6 +45,7 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, sep } from 'node:path'
+import { familiesInUse } from '../web-fonts.mjs'
 import { steadied } from './aria-text.mjs'
 
 export { digest } from './record.mjs'
@@ -137,14 +138,15 @@ export async function serve(opened, { origin, dist }) {
 
 /**
  * Waits, at most `within` ms, until `document.fonts` has settled with at
- * least one face of every family in `names` loaded and none still loading;
- * refuses naming the family that has not arrived. `document.fonts.ready` is
+ * least one face of every family in `names` the page's text is set in
+ * loaded and none still loading; refuses naming the family that has not arrived. `document.fonts.ready` is
  * raced against the bound, because a face whose file never answers keeps it
  * pending.
  */
 export async function fonts(page, names, { within }) {
   const deadline = Date.now() + within
   for (;;) {
+    const inUse = await familiesInUse(page, names)
     const state = await page.evaluate(
       async ({ wanted, wait }) => {
         const ready = await Promise.race([document.fonts.ready.then(() => true), new Promise((resolve) => setTimeout(() => resolve(false), wait))])
@@ -158,8 +160,9 @@ export async function fonts(page, names, { within }) {
           failed: wanted.filter((family) => failed.has(family)),
         }
       },
-      { wanted: names, wait: Math.max(0, deadline - Date.now()) },
+      { wanted: inUse, wait: Math.max(0, deadline - Date.now()) },
     )
+    if (inUse.length === 0) state.missing.push(names[0])
     if (state.ready && state.loading.length === 0 && state.missing.length === 0) break
     if (Date.now() > deadline) {
       const [family] = [...state.missing, ...state.loading]

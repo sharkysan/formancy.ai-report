@@ -535,6 +535,22 @@ compiles alone, with every aggregate's.
 by itself, a path found by likeness, a review whose resolution is a
 callback rather than data, and a binding that lives beside the report.
 
+**Added 2026-12-25: a key given to another field in one version is said.** A
+form's author deletes the question `phone` and renames `mobile` to it, declared.
+The new version has an answer where the report reads `phone`, of the kind it
+reads, and it is the other question's. formancy's diff took the two for one
+field by their key until 0.17.0, and the review with it: `compatible`, or, where
+the labels differ, a relabel offered that would have put the mobile number's
+name over it. From 0.17.0 the diff calls the old field removed
+([formancy.ai 0294](https://github.com/sharkysan/formancy.ai/blob/main/docs/decisions/0294-one-match-says-which-field-is-which-and-a-drafts-answers-follow-it.md)),
+and a field that prints where a version the report names had its own, which the
+diff calls removed there, is an item like a reused key's: it blocks nothing,
+since its submissions print, and is offered nothing printed from the version or
+its removal, and no relabel. Each field of a list whose key went to another list
+is one. The render still reads by path, so whoever prints without a review is
+not told (`review-later.test.ts`, watched failing with `compatible` and with the
+relabel).
+
 ## Alternatives considered
 
 **An accepted review for every version (FB-Q5 (b)).** A version prints
