@@ -38,5 +38,9 @@ export const WORD_GROUP: PageGroup = topicGroup({
   // language: a document's page, as every page's shared picture is.
   image: { de: INVOICES.de.picture, fr: INVOICES.fr.picture, it: INVOICES.it.picture, en: INVOICES.en.picture },
   status: WORD_STATUS,
-  studioWords: ['Starter', 'Download Word', 'Download PDF'],
+  studioWords: {
+    en: ['Starter', 'Download Word', 'Download PDF'],
+    de: ['Vorlage', 'Word speichern', 'PDF speichern'],
+    fr: ['Modèle', 'Télécharger Word', 'Télécharger PDF'],
+  },
 })

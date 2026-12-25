@@ -1010,9 +1010,12 @@ makes rests on named tests
   start page's head names PDF and Word, the German "Reportdesigner", and
   each topic page's slug is a word of its language (0081). Whether a
   search engine shows a page for them is measured by nothing here.
-- **The Studio's words are the Studio's pictures'.** A word a page takes
-  from the Studio is one `docs/images/readme/captured.json` records it
-  saying, held by `apps/pages/src/checks/studio-words.ts`. What a
+- **The Studio's words are the reader's Studio's.** The Studio opens in the
+  browser's language (0114), so a page names a starter or a button as the
+  Studio says it in the page's own: in English one
+  `docs/images/readme/captured.json` records it saying, in German and
+  French one of the files it takes its words from, and on an Italian page
+  the English one, held by `apps/pages/src/checks/studio-words.ts`. What a
   description of a picture of the Studio quotes is text that file records
   of the scene, as the README's descriptions are held to it
   (`apps/pages/src/figures.test.ts`, 0081).

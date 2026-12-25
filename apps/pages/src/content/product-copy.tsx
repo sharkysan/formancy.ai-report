@@ -177,7 +177,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
         },
         {
           title: 'Die Vorschau ist das PDF',
-          text: 'Die Vorschau im Studio ist keine Nachbildung in HTML: Sie ist das PDF, das der Renderer erzeugt hat, von PDF.js auf weisses Papier gezeichnet, und «Download PDF» gibt Ihnen genau diese Datei.',
+          text: 'Die Vorschau im Studio ist keine Nachbildung in HTML: Sie ist das PDF, das der Renderer erzeugt hat, von PDF.js auf weisses Papier gezeichnet, und «PDF speichern» gibt Ihnen genau diese Datei.',
           evidence: EVIDENCE.preview,
         },
         {
@@ -289,7 +289,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
         },
         {
           title: "L'aperçu est le PDF",
-          text: "L'aperçu du Studio n'est pas une imitation en HTML : c'est le PDF que le moteur de rendu a généré, dessiné par PDF.js sur papier blanc, et « Download PDF » vous remet ce même fichier.",
+          text: "L'aperçu du Studio n'est pas une imitation en HTML : c'est le PDF que le moteur de rendu a généré, dessiné par PDF.js sur papier blanc, et « Télécharger PDF » vous remet ce même fichier.",
           evidence: EVIDENCE.preview,
         },
         {

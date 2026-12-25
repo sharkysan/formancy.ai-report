@@ -245,7 +245,7 @@ const cardsOf = (language: Language): readonly Card[] => [...TOTALS_COPY[languag
 
 export const PRODUCT_GROUP: PageGroup = {
   id: 'product',
-  studioWords: ['Download PDF'],
+  studioWords: { en: ['Download PDF'], de: ['PDF speichern'], fr: ['Télécharger PDF'] },
   slug: { de: '', fr: '', it: '', en: '' },
   meta: { de: PRODUCT_COPY.de.meta, fr: PRODUCT_COPY.fr.meta, it: PRODUCT_COPY.it.meta, en: PRODUCT_COPY.en.meta },
   cards: { de: cardsOf('de'), fr: cardsOf('fr'), it: cardsOf('it'), en: cardsOf('en') },

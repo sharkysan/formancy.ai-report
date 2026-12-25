@@ -340,7 +340,12 @@ word in quotes, and every page of the group must say it. The README
 pictures' check (`test:pictures`) walks the Studio and compares its text
 with that file, so the words are the Studio's as its pictures last recorded
 them. A starter renamed in the Studio reaches the pages when its pictures
-are taken again, and a page then fails until it names what they say.
+are taken again, and a page then fails until it names what they say. Since
+[0114](0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)
+the Studio opens in the visitor's language: `studioWords` is a list for
+each it speaks, the German and the French held to the files the Studio
+and its builders take their words from, and an Italian page names the
+English ones.
 
 **No page compares.** No page names a competing product, compares Report
 with one, or says of Report "the only", "unlike", "first" or "best". No count

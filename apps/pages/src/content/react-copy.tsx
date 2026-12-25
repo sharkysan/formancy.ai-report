@@ -78,8 +78,8 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report für React',
     h1: 'Ein Reportdesigner, nativ für React gebaut',
     lead: 'Ihre React-Anwendung bekommt einen eigenen visuellen Reportdesigner, für React 19 geschrieben. Wer einen Bericht gestaltet, legt eine Rechnung, eine Offerte oder einen Verkaufsbericht in Ihrer Anwendung an; Ihre Anwendung übergibt die Daten, und der Renderer druckt das PDF, im Browser oder auf Ihrem Server, oder schreibt eine Word-Datei. Angular kommt nicht mit.',
-    standing: 'Der React-Builder ist im neuesten Release enthalten; im Studio wählen Sie dafür Builder: React.',
-    actions: { studio: 'Im Studio ausprobieren (Builder: React)', more: { to: TO.mount, words: 'In Ihre React-Anwendung einbinden (README, Englisch)' } },
+    standing: 'Der React-Builder ist im neuesten Release enthalten; im Studio wählen Sie dafür Editor: React.',
+    actions: { studio: 'Im Studio ausprobieren (Editor: React)', more: { to: TO.mount, words: 'In Ihre React-Anwendung einbinden (README, Englisch)' } },
     does: {
       heading: 'Was es kann',
       cards: [
@@ -120,7 +120,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: 'Ein PDF auch im Browser',
-          text: 'Der Renderer hat einen Einstieg für den Browser. Im Studio ist die Vorschau das PDF, das er in der Seite gedruckt hat, und Download PDF gibt genau diese Datei.',
+          text: 'Der Renderer hat einen Einstieg für den Browser. Im Studio ist die Vorschau das PDF, das er in der Seite gedruckt hat, und PDF speichern gibt genau diese Datei.',
           evidence: EVIDENCE.browser,
         },
       ],
@@ -133,7 +133,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Wählen Sie im Studio unter Builder React, und jede Startvorlage öffnet sich im React-Builder. Die Einführung installiert ${version}, das neueste Release, und bindet den Editor in eine React-Seite ein (Englisch).`,
+        `Wählen Sie im Studio unter Editor React, und jede Startvorlage öffnet sich im React-Builder. Die Einführung installiert ${version}, das neueste Release, und bindet den Editor in eine React-Seite ein (Englisch).`,
       links: [
         { to: TO.guide, words: 'Den Editor in React einbetten (Einführung, Englisch)' },
         { to: TO.tests, words: 'Was die Tests des React-Builders zeigen (README, Englisch)' },
@@ -171,9 +171,9 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
     eyebrow: 'Formancy Report pour React',
     h1: 'Un concepteur de rapports conçu nativement pour React',
     lead: 'Votre application React reçoit son propre concepteur visuel de rapports, écrit pour React 19. La personne qui conçoit un rapport met en page une facture, une offre ou un rapport de ventes dans votre application ; votre application fournit les données, et le moteur de rendu imprime le PDF, dans le navigateur ou sur votre serveur, ou écrit un fichier Word. Angular ne vient pas avec.',
-    standing: 'Le builder React figure dans la version la plus récente ; dans le Studio en ligne, choisissez Builder : React.',
+    standing: 'Le builder React figure dans la version la plus récente ; dans le Studio en ligne, choisissez Éditeur : React.',
     actions: {
-      studio: "L'essayer dans le Studio (Builder : React)",
+      studio: "L'essayer dans le Studio (Éditeur : React)",
       more: { to: TO.mount, words: "L'intégrer dans votre application React (README, en anglais)" },
     },
     does: {
@@ -216,7 +216,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: 'Un PDF aussi dans le navigateur',
-          text: "Le moteur de rendu a une entrée pour le navigateur. Dans le Studio, l'aperçu est le PDF qu'il a imprimé dans la page, et Download PDF donne ce fichier même.",
+          text: "Le moteur de rendu a une entrée pour le navigateur. Dans le Studio, l'aperçu est le PDF qu'il a imprimé dans la page, et Télécharger PDF donne ce fichier même.",
           evidence: EVIDENCE.browser,
         },
       ],
@@ -229,7 +229,7 @@ export const REACT_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, choisissez React sous Builder, et chaque modèle de départ s'ouvre dans le builder React. Le guide de démarrage installe ${version}, la version la plus récente, et intègre l'éditeur dans une page React (en anglais).`,
+        `Dans le Studio, choisissez React sous Éditeur, et chaque modèle de départ s'ouvre dans le builder React. Le guide de démarrage installe ${version}, la version la plus récente, et intègre l'éditeur dans une page React (en anglais).`,
       links: [
         { to: TO.guide, words: "Intégrer l'éditeur dans React (guide de démarrage, en anglais)" },
         { to: TO.tests, words: 'Ce que montrent les tests du builder React (README, en anglais)' },

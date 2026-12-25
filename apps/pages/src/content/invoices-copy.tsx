@@ -109,7 +109,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
     lead: 'Für Teams, die die Rechnungsstellung in ihre eigene Anwendung einbauen: Rechnungen, die Ihre Kundschaft per Scan bezahlt, oder E-Rechnungen, die Ihre Anwendung verschickt. Formancy Report druckt sie aus Ihren eigenen Daten, in Ihrer Anwendung, auf Ihrem Server oder im Browser. Jede Summe wird aus exakten Ziffern berechnet und einmal gerundet, und ein Zahlungscode wird nach seinen Regeln geprüft, bevor das PDF entsteht. Report schreibt die Rechnung; Ihre Anwendung verschickt sie.',
     standing: 'Jede dieser Rechnungen ist im neuesten Release enthalten und öffnet sich im Studio online als Startvorlage.',
     actions: {
-      studio: 'Im Studio ausprobieren (Startvorlage Invoice)',
+      studio: 'Im Studio ausprobieren (Startvorlage Rechnung)',
       more: { to: TO.samples, words: 'Die Beispiele als PDF und Word-Datei (GitHub, Englisch)' },
     },
     does: {
@@ -142,7 +142,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: 'Mahnungen, mit QR-Rechnung',
-          text: 'Die Startvorlage Payment reminder druckt, was überfällig ist und was bezahlt wurde, je in einer eigenen Tabelle, und eine QR-Rechnung über den offenen Betrag, in jeder Sprache, in der sie geschrieben ist. Ihre Tests rechnen jede Summe aus den Daten nach.',
+          text: 'Die Startvorlage Mahnung druckt, was überfällig ist und was bezahlt wurde, je in einer eigenen Tabelle, und eine QR-Rechnung über den offenen Betrag, in jeder Sprache, in der sie geschrieben ist. Ihre Tests rechnen jede Summe aus den Daten nach.',
           evidence: EVIDENCE.reminder,
         },
         {
@@ -164,7 +164,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Wählen Sie im Studio unter Starter eine Startvorlage: Invoice für die QR-Rechnung, Euro invoice für den EPC-QR-Code, E-invoice (Factur-X) oder E-invoice (XRechnung) für eine E-Rechnung und Payment reminder für eine Mahnung. Die Vorschau zeigt das PDF, wie der Renderer es erzeugt hat; ist Final angekreuzt, gibt Download XML das XML einer E-Rechnung. Die Einführung installiert ${version}, das neueste Release, das sie alle druckt.`,
+        `Wählen Sie im Studio unter Vorlage eine Startvorlage: Rechnung für die QR-Rechnung, Euro-Rechnung für den EPC-QR-Code, E-Rechnung (Factur-X) oder E-Rechnung (XRechnung) und Mahnung für eine Zahlungserinnerung. Die Vorschau zeigt das PDF, wie der Renderer es erzeugt hat; ist Endfassung angekreuzt, gibt XML speichern das XML einer E-Rechnung. Die Einführung installiert ${version}, das neueste Release, das sie alle druckt.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.de.invoices },
         { to: TO.germanDemo, words: DEMO_COPY.de.germany },
@@ -206,7 +206,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
     lead: "Pour les équipes qui intègrent la facturation à leur propre application : des factures que vos clients paient en scannant un code, ou des factures Factur-X et XRechnung que votre application envoie. Formancy Report les imprime à partir de vos propres données, dans votre application, sur votre serveur ou dans le navigateur. Chaque total est calculé à partir de chiffres exacts et arrondi une seule fois, et un code de paiement est vérifié selon ses règles avant que le PDF soit produit. Report écrit la facture ; votre application l'envoie.",
     standing: "Chacune de ces factures figure dans la version la plus récente et s'ouvre comme modèle de départ dans le Studio en ligne.",
     actions: {
-      studio: "L'essayer dans le Studio (modèle de départ Invoice)",
+      studio: "L'essayer dans le Studio (modèle de départ Facture)",
       more: { to: TO.samples, words: 'Les exemples en PDF et en fichier Word (GitHub, en anglais)' },
     },
     does: {
@@ -239,7 +239,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
         },
         {
           title: 'Des rappels de paiement, avec la facture QR',
-          text: 'Le modèle de départ Payment reminder imprime ce qui est échu et ce qui a été payé, chacun dans son tableau, et une facture QR pour le montant dû, dans chaque langue où il est écrit. Ses tests recalculent chaque total à partir des données.',
+          text: 'Le modèle de départ Rappel de paiement imprime ce qui est échu et ce qui a été payé, chacun dans son tableau, et une facture QR pour le montant dû, dans chaque langue où il est écrit. Ses tests recalculent chaque total à partir des données.',
           evidence: EVIDENCE.reminder,
         },
         {
@@ -261,7 +261,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, choisissez un modèle de départ sous Starter : Invoice pour la facture QR, Euro invoice pour le QR code SEPA, E-invoice (Factur-X) ou E-invoice (XRechnung), et Payment reminder pour un rappel. L'aperçu montre le PDF tel que le moteur de rendu l'a produit ; avec Final coché, Download XML donne le XML d'une facture Factur-X ou XRechnung. Le guide de démarrage installe ${version}, la version la plus récente, qui les imprime toutes.`,
+        `Dans le Studio, choisissez un modèle de départ sous Modèle : Facture pour la facture QR, Facture en euros pour le QR code SEPA, Facture électronique (Factur-X) ou Facture électronique (XRechnung), et Rappel de paiement pour un rappel. L'aperçu montre le PDF tel que le moteur de rendu l'a produit ; avec Version finale cochée, Télécharger XML donne le XML d'une facture Factur-X ou XRechnung. Le guide de démarrage installe ${version}, la version la plus récente, qui les imprime toutes.`,
       links: [
         { to: TO.demo, words: DEMO_COPY.fr.invoices },
         { to: TO.germanDemo, words: DEMO_COPY.fr.germany },

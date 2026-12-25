@@ -15,8 +15,8 @@
  * QR code SEPA, as a reader there meets the transfer. The PSA's words are
  * the PSA's: "Zahlen mit Code", the caption its frame prints. A Studio word
  * the page names, the starter "Euro invoice" under "Starter" and the
- * insert menu's "EPC payment code", is the Studio's, held to its recorded
- * pictures by checks/studio-words.ts (0056). No translation is reviewed by
+ * insert menu's "EPC payment code", is the Studio's in the page's
+ * language, held to it by checks/studio-words.ts (0056). No translation is reviewed by
  * a native speaker; the German is Switzerland's spelling, as every German
  * page's. Reviewed by a person, not a test, for meaning; the suite holds
  * what can be measured (checks/).
@@ -146,7 +146,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     h1: 'EPC-QR-Codes auf Ihren Rechnungen, geprüft nach den Regeln des EPC',
     lead: 'Formancy Report druckt auf Ihre Rechnungen als PDF den QR-Code für Überweisungen, auch SEPA-QR-Code genannt, mit dem eine Banking-App eine SEPA-Überweisung vorausfüllt, so wie der European Payments Council ihn in EPC069-12 festlegt. Ihre Anwendung übergibt die Daten; bevor das PDF entsteht, werden IBAN, BIC, Referenz und jeder Text nach den Regeln des EPC geprüft, und der Betrag wird exakt aus den Werten der Rechnung berechnet, in den Beispielen ihr Rechnungsbetrag.',
     standing: 'Der EPC-QR-Code ist online im Studio zu sehen und im neuesten Release enthalten.',
-    actions: { studio: 'Im Studio ausprobieren (Startvorlage Euro invoice)', samples: 'Die Beispiele ansehen' },
+    actions: { studio: 'Im Studio ausprobieren (Startvorlage Euro-Rechnung)', samples: 'Die Beispiele ansehen' },
     does: {
       heading: 'Was es kann',
       cards: [
@@ -185,7 +185,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     samples: {
       heading: 'Beispiele: eine Rechnung in Euro aus Deutschland, Österreich, Frankreich, Italien, Spanien, den Niederlanden und Irland',
       intro: (date) =>
-        `Das deutsche Beispiel ist die Startvorlage Euro invoice des Studios und stellt die Wartung einer Gastherme in Rechnung. Die anderen verkaufen Ersatzteile für eine Heizung an eine Privatperson, jedes von einer erfundenen Firma seines Landes und zum Normalsatz der Umsatzsteuer seines Landes, wie ihn die Tabelle des EU-Portals Your Europe am ${date} angab; sie verkaufen Teile statt Wartung, weil Arbeiten an einer Wohnung in mehreren dieser Länder zu einem ermässigten Satz besteuert werden können. Beträge und Datumsangaben stehen so, wie die Laufzeit sie für die Locale des Beispiels formatiert (de-DE, de-AT, fr-FR, it-IT, es-ES, nl-NL oder en-IE), und das österreichische trägt Österreichs Rahmen. Ein Skript hat jedes Bild aus dem PDF gezeichnet, das der Renderer erzeugt hat.`,
+        `Das deutsche Beispiel ist die Startvorlage Euro-Rechnung des Studios und stellt die Wartung einer Gastherme in Rechnung. Die anderen verkaufen Ersatzteile für eine Heizung an eine Privatperson, jedes von einer erfundenen Firma seines Landes und zum Normalsatz der Umsatzsteuer seines Landes, wie ihn die Tabelle des EU-Portals Your Europe am ${date} angab; sie verkaufen Teile statt Wartung, weil Arbeiten an einer Wohnung in mehreren dieser Länder zu einem ermässigten Satz besteuert werden können. Beträge und Datumsangaben stehen so, wie die Laufzeit sie für die Locale des Beispiels formatiert (de-DE, de-AT, fr-FR, it-IT, es-ES, nl-NL oder en-IE), und das österreichische trägt Österreichs Rahmen. Ein Skript hat jedes Bild aus dem PDF gezeichnet, das der Renderer erzeugt hat.`,
       accounts: (date) =>
         `Die Firmen und ihre Kundschaft sind erfunden. Jedes Konto hat richtige Prüfziffern. Die Bankcodes der Konten aus Deutschland, Österreich, Frankreich, Spanien und den Niederlanden führt keine Bank in den Registern dieser Länder, gelesen am ${date}. Die Register Italiens und Irlands konnten nicht gelesen werden: Das italienische Konto ist mit der ABI 00000 gebildet und das irische mit dem Bankcode FMNC und dem Sort Code 000000, und mehr wird von ihnen nicht gesagt.`,
       record: 'Entscheid 0028 nennt die Quelle jedes Satzes und jedes Registers, mit ihrer Adresse (Englisch).',
@@ -193,7 +193,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Ausprobieren',
       text: (version) =>
-        `Im Studio ist das deutsche Beispiel die Startvorlage Euro invoice: Wählen Sie sie unter Starter, und die Vorschau zeigt das PDF mit seinem EPC-QR-Code, so wie der Renderer es erzeugt hat. Die Builder des Studios sind englisch, und in ihrem Menü Insert heisst der Code EPC payment code. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit EPC-QR-Code druckt. Wie ein Bericht seinen Code trägt und wie der Renderer ihn zeichnet, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
+        `Im Studio ist das deutsche Beispiel die Startvorlage Euro-Rechnung: Wählen Sie sie unter Vorlage, und die Vorschau zeigt das PDF mit seinem EPC-QR-Code, so wie der Renderer es erzeugt hat. Das Studio öffnet sich in der Sprache Ihres Browsers, auf Deutsch, Französisch oder Englisch; auf Deutsch heisst der Code im Menü Einfügen EPC-Zahlcode. Die Einführung installiert ${version}, das neueste Release, das einen Bericht mit EPC-QR-Code druckt. Wie ein Bericht seinen Code trägt und wie der Renderer ihn zeichnet, beschreibt die Dokumentation auf GitHub, auf Englisch.`,
       links: {
         studio: 'Das Studio öffnen',
         spec: 'Der EPC-QR-Code im Berichtsformat (report-spec, Englisch)',
@@ -241,7 +241,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     h1: "Le QR code SEPA sur vos factures, vérifié selon les règles de l'EPC",
     lead: "Formancy Report imprime sur vos factures en PDF le QR code à partir duquel une application bancaire préremplit un virement SEPA, tel que l'European Payments Council le définit dans EPC069-12, et que l'on appelle souvent QR code EPC. Votre application fournit les données ; avant que le PDF soit produit, l'IBAN, le BIC, la référence et chaque texte sont vérifiés selon les règles de l'EPC, et le montant est calculé de manière exacte à partir des valeurs de la facture, son total dans les exemples.",
     standing: 'Le QR code SEPA se découvre en ligne dans le Studio et figure dans la version la plus récente.',
-    actions: { studio: "L'essayer dans le Studio (modèle de départ Euro invoice)", samples: 'Voir les exemples' },
+    actions: { studio: "L'essayer dans le Studio (modèle de départ Facture en euros)", samples: 'Voir les exemples' },
     does: {
       heading: "Ce qu'il fait",
       cards: [
@@ -280,7 +280,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     samples: {
       heading: "Exemples : une facture en euros d'Allemagne, d'Autriche, de France, d'Italie, d'Espagne, des Pays-Bas et d'Irlande",
       intro: (date) =>
-        `L'exemple allemand est le modèle de départ Euro invoice du Studio et facture l'entretien d'une chaudière à gaz. Les autres vendent des pièces de chauffage à un particulier, chacun d'une entreprise fictive de son pays et au taux normal de TVA de son pays, tel que le tableau du portail Your Europe de l'UE le donnait le ${date} ; ils vendent des pièces plutôt que l'entretien, parce que des travaux dans un logement peuvent être imposés à un taux réduit dans plusieurs de ces pays. Les montants et les dates sont tels que le runtime les formate pour les paramètres régionaux de l'exemple (de-DE, de-AT, fr-FR, it-IT, es-ES, nl-NL ou en-IE), et l'exemple autrichien porte le cadre autrichien. Un script a dessiné chaque image à partir du PDF produit par le moteur de rendu.`,
+        `L'exemple allemand est le modèle de départ Facture en euros du Studio et facture l'entretien d'une chaudière à gaz. Les autres vendent des pièces de chauffage à un particulier, chacun d'une entreprise fictive de son pays et au taux normal de TVA de son pays, tel que le tableau du portail Your Europe de l'UE le donnait le ${date} ; ils vendent des pièces plutôt que l'entretien, parce que des travaux dans un logement peuvent être imposés à un taux réduit dans plusieurs de ces pays. Les montants et les dates sont tels que le runtime les formate pour les paramètres régionaux de l'exemple (de-DE, de-AT, fr-FR, it-IT, es-ES, nl-NL ou en-IE), et l'exemple autrichien porte le cadre autrichien. Un script a dessiné chaque image à partir du PDF produit par le moteur de rendu.`,
       accounts: (date) =>
         `Les entreprises et leurs clients sont fictifs. Chaque compte a des chiffres de contrôle corrects. Les codes banque des comptes d'Allemagne, d'Autriche, de France, d'Espagne et des Pays-Bas ne sont ceux d'aucune banque dans les registres de ces pays, consultés le ${date}. Les registres de l'Italie et de l'Irlande n'ont pas pu être lus : le compte italien est formé avec l'ABI 00000 et le compte irlandais avec le code banque FMNC et le sort code 000000, et rien de plus n'est dit d'eux.`,
       record: 'La décision 0028 cite la source de chaque taux et de chaque registre, avec son adresse (en anglais).',
@@ -288,7 +288,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: "L'essayer",
       text: (version) =>
-        `Dans le Studio, l'exemple allemand est le modèle de départ Euro invoice : choisissez-le sous Starter, et l'aperçu montre le PDF avec son QR code SEPA, tel que le moteur de rendu l'a produit. Les builders du Studio sont en anglais, et dans leur menu Insert le code s'appelle EPC payment code. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec un QR code SEPA. La documentation sur GitHub, en anglais, explique comment un rapport porte son code et comment le moteur de rendu le dessine.`,
+        `Dans le Studio, l'exemple allemand est le modèle de départ Facture en euros : choisissez-le sous Modèle, et l'aperçu montre le PDF avec son QR code SEPA, tel que le moteur de rendu l'a produit. Le Studio s'ouvre dans la langue de votre navigateur, en français, en allemand ou en anglais ; en français, le code s'appelle Code de paiement EPC dans le menu Insérer. Le guide de démarrage installe ${version}, la version la plus récente, qui imprime un rapport avec un QR code SEPA. La documentation sur GitHub, en anglais, explique comment un rapport porte son code et comment le moteur de rendu le dessine.`,
       links: {
         studio: 'Ouvrir le Studio',
         spec: 'Le QR code SEPA dans le format des rapports (report-spec, en anglais)',
@@ -383,7 +383,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Provarlo',
       text: (version) =>
-        `Nello Studio, l'esempio tedesco è il modello iniziale Euro invoice: sceglietelo sotto Starter, e l'anteprima mostra il PDF con il suo QR code SEPA, così come l'ha prodotto il renderer. I builder dello Studio sono in inglese, e nel loro menu Insert il codice si chiama EPC payment code. La guida introduttiva installa ${version}, la versione più recente, che stampa un report con un QR code SEPA. La documentazione su GitHub, in inglese, spiega come un report porta il suo codice e come il renderer lo disegna.`,
+        `Nello Studio, l'esempio tedesco è il modello iniziale Euro invoice: sceglietelo sotto Starter, e l'anteprima mostra il PDF con il suo QR code SEPA, così come l'ha prodotto il renderer. Lo Studio è in inglese, tedesco e francese, non ancora in italiano; in inglese, nel menu Insert il codice si chiama EPC payment code. La guida introduttiva installa ${version}, la versione più recente, che stampa un report con un QR code SEPA. La documentazione su GitHub, in inglese, spiega come un report porta il suo codice e come il renderer lo disegna.`,
       links: {
         studio: 'Aprire lo Studio',
         spec: 'Il QR code SEPA nel formato dei report (report-spec, in inglese)',
@@ -477,7 +477,7 @@ export const EPC_QR_CODE_COPY: Readonly<Record<Language, EpcQrCodeCopy>> = {
     tryIt: {
       heading: 'Try it',
       text: (version) =>
-        `In the Studio, the German sample is the Euro invoice starter: choose it under Starter, and the preview shows the PDF with its EPC QR code as the renderer produced it. The Studio's builders are in English, and their Insert menu calls the code EPC payment code. The getting-started guide installs ${version}, the newest release, which prints a report with an EPC QR code. The documentation on GitHub says how a report carries its code, and how the renderer draws it.`,
+        `In the Studio, the German sample is the Euro invoice starter: choose it under Starter, and the preview shows the PDF with its EPC QR code as the renderer produced it. The Studio opens in your browser's language, in English, German or French; in English, its Insert menu calls the code EPC payment code. The getting-started guide installs ${version}, the newest release, which prints a report with an EPC QR code. The documentation on GitHub says how a report carries its code, and how the renderer draws it.`,
       links: {
         studio: 'Open the Studio',
         spec: 'The EPC QR code in the report format (report-spec)',
