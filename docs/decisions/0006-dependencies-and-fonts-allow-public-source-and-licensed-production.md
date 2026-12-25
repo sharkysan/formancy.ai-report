@@ -73,7 +73,7 @@
 
   An admission nothing installs is refused. On the real tree, the
   provider's closure holds `@formancy/data-client` and
-  `@formancy/data-core` 0.5.0, each with the file read, and nothing else
+  `@formancy/data-core` 0.8.0, each with the file read, and nothing else
   reaches them. The rules were watched failing one at a time, as 0016
   lists.
 
@@ -374,6 +374,15 @@ package it was for, and holds no other. data-core 0.5.0 brings
 `@formancy/spec` and `@formancy/expressions` 0.13.0, formancy's, under
 Apache-2.0, which the policy allows as any package, and the walk found
 every other package, font and profile of the tree allowed or read.
+
+**Added 2026-12-25: Formancy Data 0.8.0, admitted in place of 0.5.0.** The
+provider and the server moved to it
+([0016](0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md),
+[0047](0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)).
+The `LICENSE.md` of each of the three tarballs, taken from the registry that
+day, is the Formancy Data Source-Available Licence Version 1.1 with the SHA-256
+the admissions before it hold, and `FORMANCY_DATA` admits the three at 0.8.0 by
+it, each for the package it was for, and holds no other.
 
 **Added 2026-11-27: pdfjs-dist, for report-mcp, and fonts never loaded,
 admitted by the owner on 2026-11-28.** `@formancy/report-mcp` reads the PDF its render check

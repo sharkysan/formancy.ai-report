@@ -12,7 +12,7 @@
     client is refused from the server, as it is from anything but the
     provider. On the real tree: the admissions are exactly Data's client
     and core for the provider and Data's data-identity for the server, all
-    three at 0.5.0 since 2026-11-27 (below), every Data package the walk
+    three at 0.8.0 since 2026-12-25 (below), every Data package the walk
     meets is one of them, each with the file the review read, and each
     reached from its own package and no other. Watched failing on the real
     tree before the first admission: the command exited 1 with "`@formancy/data-identity@0.3.0` is SEE LICENSE IN
@@ -23,7 +23,7 @@
     range, a `workspace:` link or a path for any `@formancy/data-*`
     dependency, and an exemption from pnpm's release age the lockfile does
     not install; `pnpm-workspace.yaml` exempted 0.3.0, adopted on its first
-    day, and exempts nothing for 0.5.0, taken past the age.
+    day, and 0.8.0, taken on its own.
   - **Data's rules, through Report.** `packages/report-server/src/identity.test.ts`
     runs formancy.ai-data 0014's refusals through the verifier data-identity
     builds (0046), and the compact form it holds a token to from 0.4.0
@@ -31,10 +31,10 @@
     the settings and the key set read again on SIGHUP (formancy.ai-data 0059), under
     Report's names.
   - **From the registry.** The install gate's `server` host installs the
-    packed server, and npm installs data-identity 0.5.0 from the registry
+    packed server, and npm installs data-identity 0.8.0 from the registry
     beside it; the consumer type-checks with `skipLibCheck` off and verifies
     a token through it (`scripts/install-fixture/server.ts`). The README's
-    generated table lists data-identity at 0.5.0
+    generated table lists data-identity at 0.8.0
     (`scripts/release-report/tested-on.test.mjs`).
   - **Not mechanically enforced:** that data-identity imports nothing but
     jose and Node's built-ins, which its manifest says and Data's 0091
@@ -154,6 +154,13 @@ wrapper, watched failing at 0.3.0, which verified the padded signature. No
 token this repository signs is refused by it: the tests sign with jose's
 `SignJWT`, and the install gate and the container gate with Node's
 `base64url`, which pads nothing.
+
+**Added 2026-12-25: data-identity 0.8.0.** The server moves with the provider
+([0016](0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)), so
+that both read one release of Data. The verifier's source is 0.5.0's, compared
+between Data's tags v0.5.0 and v0.8.0: no token is judged otherwise. Its
+`LICENSE.md` is the same bytes, and `FORMANCY_DATA` admits it at 0.8.0 for
+`@formancy/report-server` alone (0006).
 
 ## Alternatives considered
 

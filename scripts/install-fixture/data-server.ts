@@ -1,9 +1,9 @@
 /*
- * A data server answering Formancy Data 0.5.0's runtime routes, which the
+ * A data server answering Formancy Data 0.8.0's runtime routes, which the
  * install gate's Data provider reads the quotation from (0016): the two
  * published forms, the menu that makes the lines the quotation's
  * children, the quotation's one record and its lines, every value as Data
- * spells it, each answer in Data 0.5.0's shape, which the real
+ * spells it, each answer in Data 0.8.0's shape, which the real
  * @formancy/data-client checks. The lines come `PAGE` a page, each page
  * after the row the one before ended with (formancy.ai-data 0108): fewer
  * than the provider asks for, which Data does not answer while more
@@ -19,7 +19,7 @@ type Answers = Readonly<Record<string, unknown>>
 /** The lines a page holds. */
 const PAGE = 6
 
-/** A form this person may read and list and nothing else, at spec 5, as Data 0.5.0 answers `GET /v1/forms/:id` for it. */
+/** A form this person may read and list and nothing else, at spec 5, as Data 0.8.0 answers `GET /v1/forms/:id` for it. */
 const formOf = (id: string, keys: readonly string[]): PublishedForm => ({
   form: {
     specVersion: '5',
@@ -40,11 +40,11 @@ const formOf = (id: string, keys: readonly string[]): PublishedForm => ({
   opens: [],
   together: null,
   actions: [],
-  bulk: { delete: false, update: null },
+  bulk: { delete: false, update: null, create: false },
 })
 
 /**
- * Makes the global fetch answer for `server` as a Data 0.5.0 server holding
+ * Makes the global fetch answer for `server` as a Data 0.8.0 server holding
  * the quotation `header` under the token `record` and its `lines` as that
  * record's children, a cursor it never gave refused `409 cursor-gone`. Any
  * other route is a 404. Says how many pages of lines it answered.

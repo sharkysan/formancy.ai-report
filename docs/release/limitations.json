@@ -28,7 +28,7 @@
         },
         {
           "area": "data",
-          "says": "Report reads Formancy Data only at the release its provider was built against, 0.5.0, from a Data server of that release, so a Data upgrade reaches a host only through a release of this module that moves the version.",
+          "says": "Report reads Formancy Data only at the release its provider was built against, 0.8.0, from a Data server of that release, so a Data upgrade reaches a host only through a release of this module that moves the version.",
           "heldBy": "scripts/upstream-deps.test.mjs"
         }
       ]
@@ -91,7 +91,7 @@
       ]
     },
     "0006": {
-      "reviewed": "sha256:8715d66ebbbc8d338219847850dcdd89278596aa45f57ed1d9c75d079d139e82",
+      "reviewed": "sha256:10fdd05752947fb1564cc2a1d6918739abb79bc446f6a85a87a852424ecffcb7",
       "limitations": [
         {
           "area": "licence",
@@ -383,7 +383,7 @@
       ]
     },
     "0016": {
-      "reviewed": "sha256:1b5c7b6914599401c554760493df2360a822ecd8dd7e789b7a3b4eb62b72bdec",
+      "reviewed": "sha256:121ba027dedbb4deb764f797ebfb495b13190e3326c7121c861072c9d4abb7ce",
       "limitations": [
         {
           "area": "data",
@@ -405,11 +405,11 @@
         },
         {
           "area": "testing",
-          "says": "The Formancy Data provider has run against a server that answers Data 0.5.0's routes in Data's shapes, never against a real Data server, its policy or its databases."
+          "says": "The Formancy Data provider has run against a server that answers Data 0.8.0's routes in Data's shapes, never against a real Data server, its policy or its databases."
         },
         {
           "area": "data",
-          "says": "The Formancy Data provider reads from a Formancy Data 0.5.0 server alone: Data's client and server are one release, and 0.5.0's client takes an older server's answers as unexpected, so a host on an earlier Data server cannot use this release's provider."
+          "says": "The Formancy Data provider reads from a Formancy Data 0.8.0 server alone: Data's client and server are one release, and 0.8.0's client takes an older server's answers as unexpected, so a host on an earlier Data server cannot use this release's provider."
         }
       ]
     },
@@ -1333,10 +1333,6 @@
       "reviewed": "sha256:280b5577c93af0a29330959acbe229c9f6c882a9ef53b5e471e62abd61be47bc",
       "limitations": [
         {
-          "area": "data",
-          "says": "A consumer of `@formancy/report-data-provider` installs two releases of `@formancy/spec`, 0.15.0 through `@formancy/report-spec` and 0.13.0 through `@formancy/data-client` and `@formancy/data-core` 0.5.0, which pin it exactly, and two of `@formancy/expressions`, 0.15.0 through `@formancy/report-runtime` and 0.13.0 through `@formancy/data-core`, until Formancy Data releases against 0.15.0; no object of one reaches the other in the provider."
-        },
-        {
           "area": "release",
           "says": "The Studio's demo and the product pages at formancy.ai/report/ wear formancy's room as `@formancy/themes` 0.6.0 has it, so a colour formancy moves after 0.6.0 reaches them only with the bump of `@formancy/themes` that takes the release that moves it.",
           "heldBy": "scripts/palette.test.mjs"
@@ -1620,7 +1616,7 @@
         },
         {
           "area": "data",
-          "says": "The manifest of data read from Formancy Data names the published forms each dataset was read from, and neither the record a report printed nor which publication of each form answered, which Data 0.5.0 does not say.",
+          "says": "The manifest of data read from Formancy Data names the published forms each dataset was read from, and neither the record a report printed nor which publication of each form answered, which Data 0.8.0 does not say.",
           "heldBy": "packages/report-data-provider/src/read.test.ts"
         },
         {
@@ -1634,7 +1630,7 @@
         },
         {
           "area": "data",
-          "says": "The Data provider refuses, as `unexpected-form` and before any record is read, a form a server answers under another id than the one the binding names, which 0.2.0's provider read; Data 0.5.0 answers a form under its own id.",
+          "says": "The Data provider refuses, as `unexpected-form` and before any record is read, a form a server answers under another id than the one the binding names, which 0.2.0's provider read; Data 0.8.0 answers a form under its own id.",
           "heldBy": "packages/report-data-provider/src/read.test.ts"
         },
         {
@@ -2041,7 +2037,7 @@
       ]
     },
     "0047": {
-      "reviewed": "sha256:750cb4d96dd3a7bae0aebd36124be7dcb0c23b963509e34d6d6f4878b89ae58d",
+      "reviewed": "sha256:1400328345309200234337a7f9eb72d42fffb9f271246b79e182c6eac6997c04",
       "limitations": [
         {
           "area": "licence",
@@ -2050,7 +2046,7 @@
         },
         {
           "area": "server",
-          "says": "The server verifies tokens under exactly Data 0.5.0’s rules, through its verifier at that version, so a rule Data changes later reaches Report only through a release of report-server that moves the pin.",
+          "says": "The server verifies tokens under exactly Data 0.8.0’s rules, through its verifier at that version, so a rule Data changes later reaches Report only through a release of report-server that moves the pin.",
           "heldBy": "scripts/upstream-deps.test.mjs"
         },
         {

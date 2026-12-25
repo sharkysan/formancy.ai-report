@@ -42,7 +42,7 @@ Taken by a script from the built Studio and held to the text it shows, as every 
 - **See what each customer reads**: under a sentence stands how a few sample customers of yours will read it, and what a missing value does there ([0119](./docs/decisions/0119-under-a-text-stands-what-each-of-a-hosts-sample-customers-reads-as-the-runtime-prints-it-and-no-model-is-told.md)).
 - **No sentence with a hole in it**: a text says what prints when a value is missing -- nothing, another text, or no report until it is there -- and one that does not is warned of ([0113](./docs/decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md)).
 - **Lay it out**: several tables over one list of lines, a first page of its own, text above or below the line, fonts your application approves, and SVG logos of shapes alone, no text and no embedded picture ([0062](./docs/decisions/0062-a-report-holds-several-tables-over-its-detail-rows-each-printing-and-totalling-the-rows-its-condition-selects.md), [0060](./docs/decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md), [0061](./docs/decisions/0061-a-paragraphs-run-may-be-set-below-or-above-the-line-in-any-character-its-face-draws-and-prints-only-beside-a-run-on-the-line.md), [0043](./docs/decisions/0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md), [0030](./docs/decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
-- **Read your data where it lives**: your application's JSON, a formancy form's submissions against the version that collected each, with photos and a drawn signature in the report's header, or a Formancy Data 0.5.0 server, best-effort ([0042](./docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md), [0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md), [0016](./docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
+- **Read your data where it lives**: your application's JSON, a formancy form's submissions against the version that collected each, with photos and a drawn signature in the report's header, or a Formancy Data 0.8.0 server, best-effort ([0042](./docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md), [0070](./docs/decisions/0070-a-formancy-forms-signature-and-photos-print-as-image-fields-a-drawn-mark-as-the-drawing-of-its-strokes-and-each-photo-from-the-bytes-the-host-hands-over.md), [0016](./docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
 - **Give a coding agent Report's checks**: an MCP server that validates a report, applies commands, reads a render back from its PDF and asks for missing words as a model is asked; given your server and a person's token, it saves drafts as that person, never publishing ([0088](./docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md), [0089](./docs/decisions/0089-the-mcps-render-check-reads-the-pdf-back-with-pdfjs-at-the-corpuss-pin-the-first-published-package-that-carries-it.md), [0085](./docs/decisions/0085-a-model-is-asked-only-for-the-words-a-language-lacks-and-its-answer-is-one-batch-held-to-the-format-and-the-compiler-before-a-person-sees-it.md)).
 - **Keep drafts on a server**: it verifies your application's token offline, keeps each tenant's drafts and images, and asks your model for an author; it renders nothing yet ([0046](./docs/decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md), [0049](./docs/decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md), [0084](./docs/decisions/0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md)).
 
@@ -316,7 +316,7 @@ Formancy Report.
 | [`@formancy/report-render-pdf`](./packages/report-render-pdf/README.md) | Draws that document with pdfmake, in Node and in a browser, or refuses it whole |
 | [`@formancy/report-render-docx`](./packages/report-render-docx/README.md) | Writes that document as a Word file, the same bytes for the same document, and refuses what belongs to its PDF |
 | [`@formancy/report-signing`](./packages/report-signing/README.md) | Writes a final render and the places it reports as the envelope a signing service takes, which your application posts with its own account, or as the payload a self-hosted one takes beside the PDF; sends nothing |
-| [`@formancy/report-data-provider`](./packages/report-data-provider/README.md) | Reads a report's data from a Formancy Data 0.5.0 server, best-effort |
+| [`@formancy/report-data-provider`](./packages/report-data-provider/README.md) | Reads a report's data from a Formancy Data 0.8.0 server, best-effort |
 | [`@formancy/report-forms`](./packages/report-forms/README.md) | Reads a formancy form's submissions against the version that collected each, its photos and its drawn signature as images, starts a report from a version, and reviews a new one |
 | [`@formancy/report-server-core`](./packages/report-server-core/README.md) | Who may do what to a tenant's reports, the wire, and the use cases for drafts, images and the model; no framework, no Node |
 | [`@formancy/report-server`](./packages/report-server/README.md) | The server, on Fastify: your application's token verified offline, a template's draft and its images, and the model your application gives it, asked under Report's briefings |
@@ -416,13 +416,11 @@ and every run ends in a release report
 | `@formancy/builder-core` | 0.17.0 | `0.17.0` |
 | `@formancy/challenge` (transitive) | 0.17.0 |  |
 | `@formancy/core` (transitive) | 0.17.0 |  |
-| `@formancy/data-client` | 0.5.0 | `0.5.0` |
-| `@formancy/data-core` (transitive) | 0.5.0 |  |
-| `@formancy/data-identity` | 0.5.0 | `0.5.0` |
-| `@formancy/expressions` (transitive) | 0.13.0 |  |
+| `@formancy/data-client` | 0.8.0 | `0.8.0` |
+| `@formancy/data-core` (transitive) | 0.8.0 |  |
+| `@formancy/data-identity` | 0.8.0 | `0.8.0` |
 | `@formancy/expressions` | 0.17.0 | `0.17.0` |
 | `@formancy/server-core` | 0.17.0 | `0.17.0` |
-| `@formancy/spec` (transitive) | 0.13.0 |  |
 | `@formancy/spec` | 0.17.0 | `0.17.0` |
 | `@formancy/themes` | 0.17.0 | `0.17.0` |
 | `@noble/hashes`, by `@formancy/report-ai` | 2.5.1 | `2.5.1` |

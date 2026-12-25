@@ -1,15 +1,15 @@
 # @formancy/report-data-provider
 
 Formancy Report's Formancy Data provider. It reads a report's data from a
-[Formancy Data](https://github.com/sharkysan/formancy.ai-data) 0.5.0
-server through `@formancy/data-client` at exactly 0.5.0, as the person
-whose token the client carries. The server must be 0.5.0 too: Data's client
-and server are one release, and 0.5.0's client takes an older server's
+[Formancy Data](https://github.com/sharkysan/formancy.ai-data) 0.8.0
+server through `@formancy/data-client` at exactly 0.8.0, as the person
+whose token the client carries. The server must be 0.8.0 too: Data's client
+and server are one release, and 0.8.0's client takes an older server's
 answers as `unexpected` (formancy.ai-data 0108, 0173), so a host upgrades
 its Data server first, walking every *Upgrade from* section of
-[Data's changelog](https://github.com/sharkysan/formancy.ai-data/blob/v0.5.0/CHANGELOG.md) from the release it runs. So
+[Data's changelog](https://github.com/sharkysan/formancy.ai-data/blob/v0.8.0/CHANGELOG.md) from the release it runs. So
 must the host's own `@formancy/data-client`, which it makes the client
-with: `readReportData` takes 0.5.0's `DataClient`. It reads the header's
+with: `readReportData` takes 0.8.0's `DataClient`. It reads the header's
 one record, the detail rows a page at a time and each lookup's label, and
 hands over the data
 `@formancy/report-runtime` renders from, or every reason it will not. No
@@ -20,7 +20,7 @@ verifier alone, and reads no record
 What it decides, and why, is decision
 [0016](../../docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md).
 
-**Best-effort.** Data 0.5.0 has no snapshot export, so the header, each
+**Best-effort.** Data 0.8.0 has no snapshot export, so the header, each
 page and each label are read at different moments. The data says so in
 its `consistency`, and the render's manifest carries it. Each page is asked
 for after the last row of the one before, which Data finds again by its
@@ -42,11 +42,11 @@ from, by the id the binding addressed it by -- `{ provider:
 'formancy-data', forms: { header: 'quotation', detail: 'quotation-line' }
 }` -- and the render's manifest carries it as `source`
 ([0041](../../docs/decisions/0041-a-renders-manifest-names-where-its-data-came-from-by-identifiers-alone.md)).
-Data 0.5.0 publishes a form only under its own id, so a form answered
+Data 0.8.0 publishes a form only under its own id, so a form answered
 under another is refused, below. A report that reads no dataset names no
 source. It names no record: a record's token spells the record's key
 (formancy.ai-data 0012), and a key can be the customer's own data. Nor
-which publication of a form answered, which Data 0.5.0 does not say.
+which publication of a form answered, which Data 0.8.0 does not say.
 
 ## Read a report's data
 
@@ -64,7 +64,7 @@ const resolution = resolveReport(quotation, provided.data, { mode: 'final', imag
 ```
 
 The install gate runs these lines from the packed packages, against a
-server that answers Data 0.5.0's routes, and they are held to it
+server that answers Data 0.8.0's routes, and they are held to it
 (`scripts/readme-example.test.mjs`). Data hands over the data and nothing
 else: `images` is the host's own lookup of its approved assets, as in
 [the repository's README](../../README.md#render-a-report), here for the
@@ -85,7 +85,7 @@ A report field reads the form field with the same key.
 - each form Data answers is published under the id the binding names,
   a formancy form id, or it is refused as `unexpected-form`;
 - every field the report declares is one the form lets this person read;
-- no field is an image, since Data 0.5.0 holds no approved asset;
+- no field is an image, since Data 0.8.0 holds no approved asset;
 - the detail form offers this person a list;
 - the menu names the parent exactly once.
 
@@ -130,8 +130,8 @@ a record two pages hold, as `repeated-row`.
   refuses one. A time of day, `HH:MM`, can be printed as a `string`.
 - **Read a repeater's rows.** A report field reads an answer at the top of
   a record, or inside a group or a page.
-- **Speak to any other Data release.** It is built against 0.5.0's routes,
-  so a host runs a Data 0.5.0 server, and a Data upgrade reaches it only
+- **Speak to any other Data release.** It is built against 0.8.0's routes,
+  so a host runs a Data 0.8.0 server, and a Data upgrade reaches it only
   through a release of this package (0002).
 
 **Licence.** Source-available, not open source: see

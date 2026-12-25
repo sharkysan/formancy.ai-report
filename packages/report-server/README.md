@@ -22,7 +22,7 @@ and for the model, decision [0084](../../docs/decisions/0084-a-model-is-asked-th
 
 **Identity is the host's.** The host signs a short-lived JWT for a person;
 the server verifies it with Formancy Data's own verifier,
-`@formancy/data-identity` at exactly 0.5.0
+`@formancy/data-identity` at exactly 0.8.0
 ([0047](../../docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)),
 under Data's rules: the token in its compact form alone, three base64url
 parts with no padding or space, the algorithm pinned by the key's kind,
