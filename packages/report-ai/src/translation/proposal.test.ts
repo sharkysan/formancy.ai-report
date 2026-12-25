@@ -97,6 +97,79 @@ describe('a proposal of what an answer wrote', () => {
     expect(languageDiagnostics(proposal.candidate, locale).filter(({ severity }) => severity === 'error')).toEqual([])
   })
 
+  // An account a translation brings is one nobody who wrote the report put
+  // there, and whoever pays from the page in that language would pay into it
+  // (0131). Whole, it is refused at its own entry, never quoted. In parts it
+  // is no account to any reading of one part, nor of the parts together
+  // where an expression between them prints one thing or another: each part
+  // is refused for the digits its source does not write.
+  test('refuses an account a text brings, whole or in the parts of one text, and keeps the rest', () => {
+    const choice = { kind: 'expression', expression: { cel: 'header.month == "" ? "" : " oder "' } } as const
+    const content = [{ kind: 'text', text: 'Zahlbar an ' } as const, choice, { kind: 'text', text: 'die Kasse' } as const]
+    const parted = edited(insertComponent(report, { region: 'summary', index: 0 }, { id: 'to-pay', kind: 'text', content }))
+    const request = requestOf(parted, locale)
+    const keyOf = (source: string): string => request.asked.find((asked) => asked.source === source)?.key ?? ''
+    const propose = (words: Readonly<Record<string, string>>) => proposeTranslation(parted, read(JSON.stringify({ into: locale, words }), request))
+    const whole = propose({ [keyOf('die Kasse')]: 'IBAN CH93 0076 2011 6238 5295 7', [keyOf('Beleg')]: 'Pièce' })
+    expect(whole.rows.map(({ text }) => text)).toEqual(['Pièce'])
+    expect(whole.refused.map(({ source, reason }) => [source, reason])).toEqual([['die Kasse', 'account']])
+    expect(whole.refused[0]?.message).not.toContain('CH93')
+    const split = propose({ [keyOf('Zahlbar an ')]: 'IBAN CH93 0076 ', [keyOf('die Kasse')]: '2011 6238 5295 7', [keyOf('Beleg')]: 'Pièce' })
+    expect(split.rows.map(({ text }) => text)).toEqual(['Pièce'])
+    expect(split.refused.map(({ source, reason }) => [source, reason])).toEqual([
+      ['Zahlbar an ', 'digits'],
+      ['die Kasse', 'digits'],
+    ])
+    const titled = propose({ [keyOf(parted.title)]: 'CH93 0076 2011 6238 5295 7 Ventes', [keyOf('Beleg')]: 'Pièce' })
+    expect(titled.refused.map(({ source, reason }) => [source, reason])).toEqual([[parted.title, 'account']])
+  })
+
+  // The digits of an account may stand on the page already, as a customer's
+  // number does; the letters before them make them one. Each entry keeps its
+  // source's digits, and the component is read whole.
+  test('refuses a word that makes an account of digits already there', () => {
+    const content = [{ kind: 'text', text: 'Nummer 93 ' } as const, { kind: 'text', text: 'lautend 0076 2011 6238 5295 7' } as const]
+    const numbered = edited(insertComponent(report, { region: 'summary', index: 0 }, { id: 'number', kind: 'text', content }))
+    const request = requestOf(numbered, locale)
+    const keyOf = (source: string): string => request.asked.find((asked) => asked.source === source)?.key ?? ''
+    const words = { [keyOf('Nummer 93 ')]: 'CH93 ', [keyOf('lautend 0076 2011 6238 5295 7')]: '0076 2011 6238 5295 7' }
+    const { rows, refused } = proposeTranslation(numbered, read(JSON.stringify({ into: locale, words }), request))
+    expect([rows, refused.map(({ reason }) => reason)]).toEqual([[], ['account', 'account']])
+  })
+
+  // A translated expression can write an account in more ways than its
+  // literals show: chosen among parts, or computed. A plural keeps its
+  // source's digits, so other digits are refused, and any call the source,
+  // which a model was asked for, does not make; a plural translated as a
+  // plural stands (0131).
+  test('refuses an expression that writes other digits than its source, or computes, and takes a plural', () => {
+    const plural = 'header.month == "1" ? "1 Beleg" : "Belege"'
+    const added = edited(
+      insertComponent(report, { region: 'summary', index: 0 }, { id: 'count', kind: 'text', content: [{ kind: 'expression', expression: { cel: plural } }] }),
+    )
+    const request = requestOf(added, locale)
+    const key = request.asked.find(({ source }) => source === plural)?.key ?? ''
+    const propose = (cel: string) => proposeTranslation(added, read(JSON.stringify({ into: locale, expressions: { [key]: cel } }), request))
+    expect(propose('header.month == "1" ? "1 pièce" : "pièces"').rows).toHaveLength(1)
+    for (const [cel, reason] of [
+      ['header.month == "1" ? "CH93 0076 2011 " : "6238 5295 7"', 'account'],
+      ['header.month == "1" ? "CH93 0076 " : "pièces"', 'digits'],
+      ['"CH93 0076 2011 6238 5295 7" + header.month', 'account'],
+      ['("pièce " + header.month).upperAscii()', 'account'],
+      // The digits of the source, and a number they do not say: written in hexadecimal, or multiplied.
+      ['header.month == "1" ? "1 " + string(0xCAFE) : "pièces"', 'account'],
+      ['header.month == "1" ? string(1 * 1) : "pièces"', 'account'],
+      // The word it compares, which is the data's, and a number moved to the other text.
+      ['header.month == "un" ? "1 pièce" : "pièces"', 'account'],
+      ['header.month == "1" ? "pièce" : "1 pièces"', 'digits'],
+      // No choice at all, with the same digits: what stood apart printed together.
+      ['"1 " + header.month + " 1 pièce"', 'account'],
+    ] as const) {
+      const { rows, refused } = propose(cel)
+      expect([rows, refused.map((entry) => entry.reason)], cel).toEqual([[], [reason]])
+    }
+  })
+
   // A person who translated a word while the model answered did the work
   // the model was asked for; overwriting it would undo a person's word
   // with nobody asking (formancy.ai 0161).

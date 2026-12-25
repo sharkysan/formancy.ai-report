@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { celLiteralText, celPrinting, escapedPoints } from './cel-literals.js'
+import { celFrame, celLiteralText, celPrinting, celTexts, escapedPoints } from './cel-literals.js'
 
 /**
  * What a CEL source writes by its literals, read without the compiler:
@@ -127,5 +127,92 @@ describe('how a CEL source prints', () => {
     ),
   ])('reads a string with a prefix, %s, as computed', (_what, cel) => {
     expect(celPrinting(cel)).toBe('computed')
+  })
+})
+
+describe('the frame of a source, and its words', () => {
+  // A translation of a choice changes the words it prints (0131): a number
+  // written another way, an operator or a name that is another is another
+  // frame; white space, a comment and the kind of quote are none.
+  test('parts what a source does from what it says', () => {
+    const plural = 'a.n == 1 ? "1 Beleg" : "Belege"'
+    expect(celFrame(plural)).toEqual({ frame: 'a.n==1?"":""', words: ['1 Beleg', 'Belege'] })
+    for (const same of ["a.n==1 ? '1 pièce' : 'pièces'", 'a.n == 1 ? "a \\" b" : "" // plural']) expect(celFrame(same).frame, same).toBe(celFrame(plural).frame)
+    for (const other of ['a.n == 0x1 ? "1" : ""', 'a.n == 1 ? "1" + a.n : ""', 'a.n * 1 == 1 ? "1" : ""'])
+      expect(celFrame(other).frame, other).not.toBe(celFrame(plural).frame)
+  })
+
+  // A word a condition compares is the data's: translated with the words
+  // beside it, `status == "open"` would never be true again, and every
+  // customer would read the other text.
+  test('keeps a word that is compared, looked for or an index in the frame', () => {
+    expect(celFrame('a.s == "open" ? "offen" : "bezahlt"')).toEqual({ frame: 'a.s=="open"?"":""', words: ['offen', 'bezahlt'] })
+    for (const [cel, words] of [
+      ['"open" != a.s ? "x" : "y"', ['x', 'y']],
+      ['a.s in ["open", "sent"] ? "x" : "y"', ['x', 'y']],
+      ['"open" in a.list ? "x" : "y"', ['x', 'y']],
+      ['a["open"] + " x"', [' x']],
+      ['a.s == ("open") ? "x" : "y"', ['x', 'y']],
+      ['a.s == "op" + "open" ? "x" : "y"', ['x', 'y']],
+      ['(a.b || a.s == "open") ? "x" : "y"', ['x', 'y']],
+      ['{"open": "x"}[a.s] + "y"', ['y']],
+      ['a.s.startsWith("open") ? "x" : "y"', ['x', 'y']],
+      ['"open".size() > a.n ? "x" : "y"', ['x', 'y']],
+      ['"open" + a.s == a.t ? "x" : "y"', ['x', 'y']],
+      ['a.n > 1 ? (a.s == "open" ? "x" : "y") : "z" + string(a.n)', ['x', 'y', 'z']],
+    ] as const)
+      expect([celFrame(cel).words, celFrame(cel).frame.includes('"open"')], cel).toEqual([words, true])
+  })
+
+  // A model's answer is read before the compiler sees it: brackets that
+  // match nothing, or thousands of them, are read and no error.
+  test('reads a source no compiler takes', () => {
+    for (const broken of [')"a"(', '"a" ? (', ']]"a"', `${'('.repeat(20_000)}"a"`]) expect(() => celFrame(broken), broken.slice(0, 20)).not.toThrow()
+    expect(celFrame('a in b').frame).not.toBe(celFrame('ainb').frame)
+  })
+})
+
+describe('the texts a source may print', () => {
+  // An account parted between a branch and the text around it is found only
+  // where each branch is read as it prints, its own parts joined and the
+  // other branch's words left out.
+  test('says each answer a conditional may give, what is joined in it together', () => {
+    for (const [cel, texts] of [
+      ['a.n == 1 ? "1 Beleg" : "Belege"', ['1 Beleg', 'Belege']],
+      ['a.n > 1 ? "CH93 " + "0076" : string(a.n) + " x"', ['CH93 0076', ' x']],
+      ['"CH" + (a.b ? "93" : "94") + " 0076"', ['CH93 0076', 'CH94 0076']],
+      ['a.n == 1 ? "x" : a.n == 2 ? "y" : 7', ['x', 'y', '7']],
+      ['a.s', ['']],
+    ] as const)
+      expect(celTexts(cel, 9), cel).toEqual(texts)
+  })
+
+  // A model's answer or an untrusted report may hold more choices than
+  // anything should read: a reader of them is told so, and reads none.
+  test('says nothing past the most it is asked for', () => {
+    const choices = (count: number): string => Array.from({ length: count }, () => '(a.b ? "x" : "yy")').join(' + ')
+    expect(celTexts(choices(3), 8)).toHaveLength(8)
+    expect(celTexts(choices(4), 8)).toBeUndefined()
+    expect(celTexts(choices(200), 81)).toBeUndefined()
+    expect(celTexts(`${'('.repeat(20_000)}"a"`, 81)).toBeUndefined()
+  })
+
+  // What a list, a map or a call prints of a literal is not worked out: said
+  // as nothing, the end of an account in one would pass unseen, and said as
+  // unknown, a table that rounds to 2 places would keep its headings from a
+  // model (0131).
+  test('says each literal of what it does not follow by itself, and nothing', () => {
+    for (const [cel, texts] of [
+      ['["5295 7", "1"][a.n]', ['', '1', '5295 7']],
+      ['{"a": "5295 7"}[a.s]', ['', '5295 7', 'a']],
+      ['(a.b ? "5295 7" : "1").trim()', ['', '1', '5295 7']],
+      ['"x" + ["5295 7"][0]', ['x', 'x0', 'x5295 7', 'x5295 70']],
+      ['round(a.n * dec("1.081"), 2)', ['', '1.081', '2']],
+      ['a.n * 2', ['', '2']],
+      // A condition prints nothing, whatever it compares.
+      ['a.s in ["1", "2"] ? "x" : "y"', ['x', 'y']],
+    ] as const)
+      expect([...(celTexts(cel, 81) ?? [])].sort(), cel).toEqual(texts)
+    expect(celTexts(`[${Array.from({ length: 90 }, (_, index) => `"${String(index)}"`).join(', ')}][a.n]`, 81)).toBeUndefined()
   })
 })

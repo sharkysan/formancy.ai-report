@@ -8,7 +8,7 @@ import type { ReportDefinition, Translation } from '@formancy/report-spec'
 import type { Diagnostic } from './codes.js'
 import { diagnosis } from './diagnosis.js'
 import type { Diagnosis } from './diagnosis.js'
-import { inLanguage, lackedIn } from './words.js'
+import { inLanguage, lackedIn, wordsForPerson } from './words.js'
 import type { MissingWords } from './words.js'
 
 /**
@@ -66,12 +66,13 @@ export interface DiagnosisByLanguage {
 export function diagnoseByLanguage(report: ReportDefinition): DiagnosisByLanguage {
   const { own, languages } = byLanguage(report)
   const sites = wordExpressionSites(report)
+  const personal = wordsForPerson(report)
   return {
     diagnostics: own.diagnostics,
     languages: languages.map(({ translation, diagnostics }) => ({
       locale: translation.locale,
       diagnostics,
-      missing: lackedIn(report, translation, sites, own),
+      missing: lackedIn(report, translation, sites, own, personal),
     })),
   }
 }

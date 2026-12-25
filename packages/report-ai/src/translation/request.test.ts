@@ -63,17 +63,31 @@ const payloadOf = (request: TranslationRequest): Payload => JSON.parse(request.u
 const inPaymentPart = (path: string): boolean => path.startsWith('/paymentPart/')
 
 /**
+ * The words of the corpus's starters that stand beside an account, stated
+ * rather than found: the account the German firm prints by its bank details,
+ * and its letterhead, whose post code, town and VAT number run together the
+ * detector reads as one, on the safe side (0131).
+ */
+const BESIDE_ACCOUNTS: ReadonlySet<string> = new Set([
+  'IBAN: DE83 0123 4567 0012 3456 78',
+  'Formancy Haustechnik GmbH · Industriestraße 7 · 50735 Köln · USt-IdNr. DE123456789',
+])
+/** Whether a word or an expression that stands at `path` is a person's to write: by where it stands, or by the list above. */
+const isPersons = ({ path, source }: { readonly path: string; readonly source: string }): boolean => inPaymentPart(path) || BESIDE_ACCOUNTS.has(source)
+
+/**
  * What `word-missing` says the language lacks, read back to each source
  * through report-spec's walk, apart from the request under test: the
- * sources standing anywhere in the payment part, and the rest.
+ * sources standing anywhere in the payment part or beside an account, and
+ * the rest.
  */
 function missingOf({ report, locale }: Variant): { readonly asked: readonly string[]; readonly forPerson: readonly string[] } {
   const places = [
-    ...reportWords(report).map(({ path, text }) => ({ path, entry: `word ${text}` })),
-    ...wordExpressionSites(report).map(({ path, cel }) => ({ path, entry: `expression ${cel}` })),
+    ...reportWords(report).map(({ path, text }) => ({ path, source: text, entry: `word ${text}` })),
+    ...wordExpressionSites(report).map(({ path, cel }) => ({ path, source: cel, entry: `expression ${cel}` })),
   ]
   const at = new Map(places.map(({ path, entry }) => [path, entry]))
-  const touching = new Set(places.filter(({ path }) => inPaymentPart(path)).map(({ entry }) => entry))
+  const touching = new Set(places.filter(isPersons).map(({ entry }) => entry))
   const missing = languageDiagnostics(report, locale)
     .filter(({ code }) => code === 'word-missing')
     .map(({ path }) => at.get(path) as string)
@@ -163,7 +177,7 @@ describe('what a translation request asks for', () => {
   // word-missing says, would ask again for what a person translated, and
   // for an expression that prints no words, which the format refuses to
   // translate (0063).
-  test.each(VARIANTS)("asks for exactly what word-missing names, but the payment part's: $name", (variant) => {
+  test.each(VARIANTS)("asks for exactly what word-missing names, but a person's: $name", (variant) => {
     const request = requestOf(variant)
     const missing = missingOf(variant)
     expect(request.asked.map(({ kind, source }) => `${kind} ${source}`)).toEqual(missing.asked)
@@ -192,11 +206,11 @@ describe('what a translation request asks for', () => {
   // The words so far are the register to match, and nothing else of the
   // language: one of the payment part's among them would send the slip's
   // message after all.
-  test.each(VARIANTS)("sends the language's words so far, but the payment part's: $name", (variant) => {
+  test.each(VARIANTS)("sends the language's words so far, but a person's: $name", (variant) => {
     const translation = variant.report.translations?.find(({ locale }) => locale === variant.locale)
     const touching = new Set([
-      ...reportWords(variant.report).flatMap(({ path, text }) => (inPaymentPart(path) ? [text] : [])),
-      ...wordExpressionSites(variant.report).flatMap(({ path, cel }) => (inPaymentPart(path) ? [cel] : [])),
+      ...reportWords(variant.report).flatMap(({ path, text }) => (isPersons({ path, source: text }) ? [text] : [])),
+      ...wordExpressionSites(variant.report).flatMap(({ path, cel }) => (isPersons({ path, source: cel }) ? [cel] : [])),
     ])
     const expected = [
       ...(translation?.words ?? []).filter(({ word }) => !touching.has(word)).map(({ word, text }) => ({ source: word, text })),
@@ -266,6 +280,25 @@ describe('what a translation request never carries', () => {
     const checked = partStrings.filter(({ text }) => !insideCarried(request, variant.report, text))
     expect(checked.length).toBeGreaterThan(0)
     expect(checked.filter(({ text }) => holds(request.user, text))).toEqual([])
+  })
+
+  // An invoice prints the account it is paid into as a line of text beside
+  // its code: the line, the words beside it and what a language says of them
+  // so far reach no model, and are a person's to write (0131).
+  test('holds no word beside an account, nor what the language says of one', () => {
+    const base = withLanguage(salesReport())
+    const line = [
+      { kind: 'text', text: 'Payable to the workshop: ' },
+      { kind: 'text', text: 'IBAN CH93 0076 2011 6238 5295 7' },
+    ] as const
+    const inserted = insertComponent(base.report, { region: 'summary', index: 0 }, { id: 'to-pay', kind: 'text', content: line })
+    const said = inserted.ok ? translateWord(inserted.report, base.locale, 'Payable to the workshop: ', 'À payer à l’atelier : ') : inserted
+    if (!said.ok) throw new Error(said.message)
+    const made = translationRequest(said.report, base.locale)
+    if (!made.ok) throw new Error('refused')
+    expect(made.request.forPerson.map(({ source }) => source)).toEqual(['IBAN CH93 0076 2011 6238 5295 7'])
+    expect(made.request.asked.length).toBeGreaterThan(0)
+    for (const text of ['Payable to the workshop', 'atelier', 'CH93']) expect(made.request.user).not.toContain(text)
   })
 
   // The payment reminder pays by a QR-bill whose message is a word the

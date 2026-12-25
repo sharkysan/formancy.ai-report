@@ -130,7 +130,7 @@ export function changeNotes(proposal: ChangeProposal, held: ChangeProposal, word
     .map(({ key, message }) => t('change.refused', { step: t('change.step', { n: stepNumber(key) }), reason: message }))
   if (proposal.rows.length === 0) return notes
   for (const { locale: tag, missing } of held.languages) {
-    const count = missing.paymentPart.length + missing.rest.length
+    const count = missing.forPerson.length + missing.rest.length
     notes.push(t(count === 0 ? 'change.lacksNothing' : 'change.lacks', { language: languageName(tag, locale), count }))
   }
   return notes

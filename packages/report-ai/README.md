@@ -56,9 +56,11 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   room for under `MAX_WORDS`; the rest is `later`, and a list with no room
   left is named in `noRoom`, in the request and in the answer. `translationRequest` takes a report and a locale, so no data,
   parameter value, asset or font can reach it.
-- **The payment part is never sent.** A word or an expression standing in
-  it anywhere is `forPerson`, for a person to write, and none of the
-  language's words so far that stand in it is sent either. The rule is
+- **What says where to pay is never sent.** A word or an expression standing
+  in the payment part, or beside an account the page prints, is `forPerson`,
+  for a person to write, and none of the language's words so far that stand
+  there is sent either; and an account a translation writes is refused
+  ([0131](../../docs/decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)). The rule is
   report-core's `missingWords`, which report-mcp's verdict for an agent's
   own model reads too, so its translate prompt leaves the same words to a
   person. Nor is any

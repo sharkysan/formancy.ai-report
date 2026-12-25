@@ -29,9 +29,10 @@
  * another language, and the runtime refuses a render in a language whose
  * errors are not all answered.
  */
-import { reportWords, wordExpressionSites, writtenIn } from '@formancy/report-spec'
+import { celPrinting, holdsAccount, reportWords, wordExpressionSites, writtenIn } from '@formancy/report-spec'
 import type { ReportDefinition, Translation, WordExpressionSite } from '@formancy/report-spec'
 import type { CompiledExpression } from '../expressions/compile-site.js'
+import { accountHolders } from '../reach-accounts.js'
 import { diagnostic } from './codes.js'
 import { sentence } from './sentences.js'
 import type { SentenceValue } from './sentences.js'
@@ -202,14 +203,10 @@ export interface MissingWord {
   readonly at: string
 }
 
-/** What a language lacks, by where it stands. */
+/** What a language lacks, by who writes it. */
 export interface MissingWords {
-  /**
-   * Each that stands anywhere in the payment part, a word that also stands
-   * elsewhere among them, since a word is translated once wherever it
-   * stands: a person's to write, and no model's or agent's to translate.
-   */
-  readonly paymentPart: readonly MissingWord[]
+  /** Each that is a person's to write, by `wordsForPerson`, and no model's or agent's to translate. */
+  readonly forPerson: readonly MissingWord[]
   /** Every other. */
   readonly rest: readonly MissingWord[]
 }
@@ -231,24 +228,67 @@ function bySource(places: readonly { readonly path: string; readonly source: str
  * words first: by its source, with every place it stands, read back
  * through report-spec's one walk of a report's words, and matched at any
  * of them, since an expression's diagnostic stands at its first site that
- * prints words; those standing anywhere in the payment part apart. The one
- * rule report-ai's request and report-mcp's verdict leave the payment part
- * to a person by (0085, 0088). Nothing for the report's own language, or
- * one it does not declare.
+ * prints words; a person's apart (`wordsForPerson`). The one rule
+ * report-ai's request and report-mcp's verdict leave those to a person by
+ * (0085, 0088, 0131). Nothing for the report's own language, or one it
+ * does not declare.
  */
 export function missingWords(report: ReportDefinition, locale: string): MissingWords {
   const translation = report.translations?.find((held) => held.locale === locale)
-  if (translation === undefined) return { paymentPart: [], rest: [] }
-  return lackedIn(report, translation, wordExpressionSites(report), diagnosis(report))
+  if (translation === undefined) return { forPerson: [], rest: [] }
+  return lackedIn(report, translation, wordExpressionSites(report), diagnosis(report), wordsForPerson(report))
+}
+
+/**
+ * The source of every word and word expression of `report` that a person
+ * writes in each language, and no model or agent translates:
+ *
+ * - one that stands anywhere in the payment part, which prints on the slip
+ *   and is encoded in the code a bank reads (0085);
+ * - one that stands in a component that holds an account (`accountHolders`),
+ *   the account itself among them: a line that says where to pay sends
+ *   whoever pays from the page, and a word beside the account says whose it
+ *   is as much as its digits do (0131). The title stands in no component,
+ *   and is read alone, in its own words and as each language says it;
+ * - an expression whose literals hold an account, or that computes with a
+ *   call what it prints (`celPrinting`), wherever it stands: what a
+ *   translation of it prints could not be told. One that merely chooses, a
+ *   plural by a number, is a model's: its translation is held to its digits.
+ *
+ * A word is translated once, wherever it stands, so one of either kind is a
+ * person's everywhere.
+ */
+export function wordsForPerson(report: ReportDefinition): ReadonlySet<string> {
+  const places = [
+    ...reportWords(report).map(({ path, text, componentId }) => ({ kind: 'word' as const, path, source: text, componentId })),
+    ...wordExpressionSites(report).map(({ path, cel, componentId }) => ({ kind: 'expression' as const, path, source: cel, componentId })),
+  ]
+  const holding = accountHolders(report)
+  const alone = (source: string): boolean =>
+    [source, ...(report.translations ?? []).flatMap(({ words }) => words.flatMap(({ word, text }) => (word === source ? [text] : [])))].some(holdsAccount)
+  const personal = places.filter(
+    ({ kind, path, source, componentId }) =>
+      inPaymentPart(path) ||
+      // A component's texts are read whole, each word of it and each expression's literals among them.
+      (componentId === undefined ? alone(source) : holding.has(componentId)) ||
+      (kind === 'expression' && celPrinting(source) === 'computed'),
+  )
+  return new Set(personal.map(({ source }) => source))
 }
 
 /**
  * What `translation` lacks of `report`, as `missingWords` says it, from
- * `own`, the report's diagnosis in its own language, and `sites`, its word
- * expressions' sites: so that every declared language's is read from one
- * diagnosis (`diagnoseByLanguage`).
+ * `own`, the report's diagnosis in its own language, `sites`, its word
+ * expressions' sites, and `personal`, its `wordsForPerson`: so that every
+ * declared language's is read from one diagnosis (`diagnoseByLanguage`).
  */
-export function lackedIn(report: ReportDefinition, translation: Translation, sites: readonly WordExpressionSite[], own: Diagnosis): MissingWords {
+export function lackedIn(
+  report: ReportDefinition,
+  translation: Translation,
+  sites: readonly WordExpressionSite[],
+  own: Diagnosis,
+  personal: ReadonlySet<string>,
+): MissingWords {
   const missingAt = new Set(missing(report, translation, sites, own).map(({ path }) => path))
   const of = (kind: MissingWord['kind'], places: readonly { readonly path: string; readonly source: string }[]): MissingWord[] =>
     [...bySource(places)].flatMap(([source, paths]) => {
@@ -265,7 +305,7 @@ export function lackedIn(report: ReportDefinition, translation: Translation, sit
       sites.map(({ path, cel }) => ({ path, source: cel })),
     ),
   ]
-  return { paymentPart: all.filter(({ paths }) => paths.some(inPaymentPart)), rest: all.filter(({ paths }) => !paths.some(inPaymentPart)) }
+  return { forPerson: all.filter(({ source }) => personal.has(source)), rest: all.filter(({ source }) => !personal.has(source)) }
 }
 
 /**

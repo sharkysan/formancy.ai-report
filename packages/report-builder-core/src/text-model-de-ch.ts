@@ -51,7 +51,7 @@ export const MODEL_DE_CH: ModelCatalogue = {
   'translation.dropped.gone': 'Nicht geschrieben, weil der Bericht sie nicht mehr druckt: {list}',
   'translation.dropped.printsNoWords': 'Nicht geschrieben, weil der Ausdruck keine Wörter mehr druckt: {list}',
   'translation.dropped.noRoom': 'Nicht geschrieben, weil {language} keinen Platz mehr für sie hat: {list}',
-  'translation.forPerson': 'Von einer Person zu schreiben, weil sie im Zahlteil stehen: {list}',
+  'translation.forPerson': 'Von einer Person zu schreiben, weil sie im Zahlteil oder bei einer Kontonummer stehen: {list}',
   'translation.later': 'Für einen weiteren Lauf gelassen, sobald diese übernommen sind, Wörter: {count}',
   'translation.unasked': 'In diesem Lauf nicht gefragt, Wörter: {count}',
   'translation.noRoom.word': '{language} enthält so viele Wörter, wie eine Sprache darf, {max}: Weitere werden erst gefragt, wenn einige entfernt sind.',

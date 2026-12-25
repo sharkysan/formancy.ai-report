@@ -41,7 +41,7 @@ export const TOOL_DEFINITIONS = {
     'errors refuse every render; then each declared language’s, whose errors refuse a render in that language alone. Each comes back ' +
     'with its code, its JSON Pointer path and its sentence, and a valid report with its hash and its size. A save also asks what only ' +
     'Report’s server knows, which this does not check: that the report’s id is the template’s, that every image it declares is kept ' +
-    'there, and that it maps no font. Of what a language lacks, a word that stands in the payment part is listed in its forPerson: ' +
+    'there, and that it maps no font. Of what a language lacks, a word that stands in the payment part or beside an account is listed in its forPerson: ' +
     'a person writes it, never an agent. Call it after every change you write by hand, and before you show a report to anyone.',
   describe_commands:
     'List every editing command of report-core, the ones both builders run, each written as { "command": name, "args": [...] } with ' +
@@ -70,8 +70,8 @@ export const TOOL_DEFINITIONS = {
     'prints words, with no translation in that language, under a key of the request’s own -- w1, e1 -- with where it stands, an ' +
     'expression with the type it gives and the members it reads, which its translation must keep, and the language’s words so far, ' +
     'for their register; beside it the briefing that says how to answer, and its digest. Also how many more are left -- asked once ' +
-    'these land, or, for the lists in noRoom, which have no room left, once a person makes room -- and, in forPerson, the payment ' +
-    'part’s words, which a person writes and are never asked. ' +
+    'these land, or, for the lists in noRoom, which have no room left, once a person makes room -- and, in forPerson, the words ' +
+    'of the payment part and those beside an account, which a person writes and are never asked. ' +
     'Call it once the language is added, answer the request as the briefing says, and pass the answer to propose_translation with ' +
     'the hash this answers.',
   propose_translation:
@@ -97,7 +97,7 @@ export const TOOL_DEFINITIONS = {
     'Save a report as a template’s next draft on Report’s server, as the person whose token this server holds. It runs validate_report first ' +
     'and sends nothing with what you can fix: the validator’s errors, a report past MAX_REPORT_BYTES, a diagnostic error of its own, or a ' +
     'declared language’s error other than word-missing. A draft whose languages still lack words is saved, and the answer names each ' +
-    'such language and, in forPerson, the words of the payment part, which a person writes: ask the person for those, and never write ' +
+    'such language and, in forPerson, the words of the payment part and beside an account, which a person writes: ask the person for those, and never write ' +
     'them yourself. Pass from, the { revision, digest } read_draft or the last save_draft answered, to replace that ' +
     'draft; leave it out for a template not yet saved. A save from a draft that is no longer the newest -- somebody saved since -- is ' +
     'refused draft-changed with the revision that stands, and writes nothing: read the draft again and make the change on it. It ' +
@@ -286,8 +286,8 @@ export const PROMPTS = {
       '2. Write the report: its datasets and their fields first, then what each region prints.',
       '3. Call `validate_report`. Fix what the validator gives first, by each error’s path; then each diagnostic error, which',
       '   refuses every render; then each language’s.',
-      `   Call it again until it answers ok, or nothing is left but the words it lists in ${FOR_PERSON}: they stand in the payment part,`,
-      '   which a person writes, so name those to the person and write none of them.',
+      `   Call it again until it answers ok, or nothing is left but the words it lists in ${FOR_PERSON}: they stand in the payment part`,
+      '   or beside an account, which a person writes, so name those to the person and write none of them.',
       '4. For every change after that, call `describe_commands` once, then `apply_commands` with the commands and the hash the',
       '   last answer gave, rather than writing the report again: a command changes only what it names.',
       '5. Call `render_check` with a sample of rows shaped like the real data, a few hundred and never the whole data, and read each',
@@ -319,7 +319,7 @@ export const PROMPTS = {
         `2. Call \`missing_words\` with the report and ${language}. It answers a request -- each word and expression the language lacks,`,
         '   under a key of its own, with where it stands and what an expression gives and reads -- and the briefing that says how to',
         `   answer it. It never asks for what it lists in ${FOR_PERSON}: that stands in the payment part, which prints on the QR-bill’s slip`,
-        '   and is encoded in the code a bank reads, so a person writes it. Never translate it; name each to the person.',
+        '   and is encoded in the code a bank reads, or beside an account the page prints, so a person writes it. Never translate it; name each to the person.',
         '3. Answer the request as the briefing says: one JSON object, a text for each key, and "" for one you are unsure of.',
         '4. Call `propose_translation` with the report, the language, your answer and the hash `missing_words` answered. It answers the',
         '   commands that stand and the expectedHash they are applied with, and each entry it refused or dropped, with why.',

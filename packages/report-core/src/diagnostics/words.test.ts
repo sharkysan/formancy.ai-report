@@ -8,11 +8,12 @@
 import { componentAt, reportWords, validateReport, wordExpressionSites } from '@formancy/report-spec'
 import type { ReportDefinition, Translation } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
+import { accountHolders } from '../reach-accounts.js'
 import { thawed } from '../snapshot.js'
 import type { Mutable } from '../snapshot.js'
 import { eInvoiceSample, sampleReport, setAt, worded } from '../test-support.js'
 import { diagnose } from './diagnose.js'
-import { inPaymentPart, languageDiagnostics, missingWords, wordExpressions } from './words.js'
+import { inPaymentPart, languageDiagnostics, missingWords, wordExpressions, wordsForPerson } from './words.js'
 
 const INTRO = 'header.customer + " x" + string(params.copies)'
 const GROUP = '" (" + string(group.lines) + ")"'
@@ -337,8 +338,8 @@ describe('missingWords', () => {
   test('gives each word and expression word-missing names, by its source, with every place it stands and the one the diagnostic stands at', () => {
     const report = translated((edited) => ({ ...french(edited, [GROUP, MESSAGE]), words: french(edited).words.filter(({ word }) => word !== 'Qty') }))
     const said = languageDiagnostics(report, 'fr-CH').flatMap(({ code, path }) => (code === 'word-missing' ? [path] : []))
-    const { paymentPart, rest } = missingWords(report, 'fr-CH')
-    expect(paymentPart).toEqual([])
+    const { forPerson, rest } = missingWords(report, 'fr-CH')
+    expect(forPerson).toEqual([])
     expect(rest).toEqual([
       { kind: 'word', source: 'Qty', paths: ['/regions/body/2/columns/1/header'], at: '/regions/body/2/columns/1/header' },
       { kind: 'expression', source: INTRO, paths: ['/regions/body/0/content/2/expression/cel'], at: '/regions/body/0/content/2/expression/cel' },
@@ -356,13 +357,173 @@ describe('missingWords', () => {
       (edited) => ({ ...french(edited, [INTRO, GROUP]), words: french(edited).words.filter(({ word }) => word !== 'Total') }),
       (draft) => setAt(draft, '/paymentPart/message/0/text', 'Total'),
     )
-    const { paymentPart, rest } = missingWords(report, 'fr-CH')
-    expect(paymentPart.map(({ kind, source, at }) => `${kind} ${source} ${at}`)).toEqual([
+    const { forPerson, rest } = missingWords(report, 'fr-CH')
+    expect(forPerson.map(({ kind, source, at }) => `${kind} ${source} ${at}`)).toEqual([
       'word Total /regions/body/2/totals/0/cells/0/value/text',
       `expression ${MESSAGE} /paymentPart/message/1/expression/cel`,
     ])
-    expect(paymentPart[0]?.paths.at(-1)).toBe('/paymentPart/message/0/text')
+    expect(forPerson[0]?.paths.at(-1)).toBe('/paymentPart/message/0/text')
     expect(rest).toEqual([])
+  })
+
+  // A line that prints an account tells whoever pays where to pay, and a
+  // word beside the account whose it is: every word of such a component is a
+  // person's, and so is the same word where it stands elsewhere (0131). The
+  // account is found as reach.ts finds it, across the runs of one text; the
+  // title, which stands in no component, is read alone.
+  test('gives every word beside an account apart, and the same word wherever else it stands', () => {
+    const paying = translated(
+      (edited) => ({ ...french(edited, []), words: [] }),
+      (draft) => {
+        const content = draft.regions.body[0] as Mutable<{ content: unknown[] }>
+        content.content.push({ kind: 'text', text: 'Qty' }, { kind: 'text', text: 'IBAN CH93 0076 2011 ' }, { kind: 'text', text: '6238 5295 7' })
+      },
+    )
+    const { forPerson, rest } = missingWords(paying, 'fr-CH')
+    const beside = reportWords(paying).flatMap(({ path, text }) => (path.startsWith('/regions/body/0/') ? [text] : []))
+    expect(beside).toEqual(expect.arrayContaining(['Qty', 'IBAN CH93 0076 2011 ']))
+    const personal = forPerson.map(({ source }) => source)
+    expect([...beside, INTRO].filter((source) => !personal.includes(source))).toEqual([])
+    expect(forPerson.find(({ source }) => source === 'Qty')?.paths).toContain('/regions/body/2/columns/1/header')
+    expect(rest.length).toBeGreaterThan(0)
+    expect(rest.filter(({ source }) => beside.includes(source))).toEqual([])
+  })
+
+  // The rule is asked of every report a language is diagnosed of, an
+  // untrusted one among them: texts written to cost the detector the most
+  // are read up to one bound for the report whole, and past it a text that
+  // holds a digit is a person's, unread, rather than a model's.
+  test('reads a report written to cost the most within a bound, and keeps what is past it for a person', () => {
+    const costly = translated(
+      (edited) => ({ ...french(edited, []), words: [] }),
+      (draft) => {
+        const body = draft.regions.body as unknown[]
+        for (let index = 0; index < 60; index += 1)
+          body.push({ id: `costly-${String(index)}`, kind: 'text', content: [{ kind: 'text', text: `${String(index)} ${'11O1'.repeat(990)}` }] })
+      },
+    )
+    const started = Date.now()
+    const holding = accountHolders(costly)
+    expect(Date.now() - started).toBeLessThan(10_000)
+    expect([holding.has('costly-0'), holding.has('costly-59')]).toEqual([false, true])
+    // Past the bound it holds itself to: Vitest's own 5 seconds would end it before that is asked.
+  }, 30_000)
+
+  // A column's value is an expression by itself, in no list of runs: read as
+  // its literals joined alone, an account between its branches would leave the
+  // heading over it to a model.
+  test('reads an expression that stands alone branch by branch too', () => {
+    const cells = (cel: string): boolean => {
+      const { regions } = translated(
+        (edited) => ({ ...french(edited), words: [] }),
+        (draft) => setAt(draft, '/regions/body/2/columns/0/value', { kind: 'expression', expression: { cel } }),
+      )
+      return accountHolders({ ...translated((edited) => french(edited)), regions }).has(regions.body[2]?.id ?? '')
+    }
+    expect(cells('header.a ? "CH93 0076 2011 6238 5295 " + "7" : "1"')).toBe(true)
+    expect(cells('header.a ? "1 order" : "orders"')).toBe(false)
+  })
+
+  // Each way a few choices print together reads the whole text again: a long
+  // one with four of them, over and over, would be read 81 times over.
+  test('reads long texts with choices within a bound, and keeps one past it for a person', () => {
+    const choice = { kind: 'expression', expression: { cel: 'header.a ? "order" : "orders"' } }
+    const costly = translated(
+      (edited) => ({ ...french(edited), words: [] }),
+      (draft) => {
+        for (let index = 0; index < 40; index += 1)
+          (draft.regions.body as unknown[]).push({
+            id: `long-${String(index)}`,
+            kind: 'text',
+            content: [{ kind: 'text', text: `${String(index)} ${'ab cd '.repeat(660)}` }, choice, choice, choice, choice],
+          })
+      },
+    )
+    const started = Date.now()
+    const holding = accountHolders(costly)
+    expect(Date.now() - started).toBeLessThan(10_000)
+    expect([holding.has('long-0'), holding.has('long-39')]).toEqual([false, true])
+  }, 30_000)
+
+  // The title stands in no component, and prints in a reader's window and
+  // where a text reads it: one that holds an account is a person's too.
+  test('gives a title that holds an account apart', () => {
+    const titled = translated(
+      (edited) => ({ ...french(edited), words: [] }),
+      (draft) => setAt(draft, '/title', 'Pay CH93 0076 2011 6238 5295 7'),
+    )
+    expect(missingWords(titled, 'fr-CH').forPerson.map(({ source }) => source)).toContain('Pay CH93 0076 2011 6238 5295 7')
+    // A person may have written it in one language alone: the title is a person's in every other.
+    const said = translated((edited) => ({ ...french(edited), words: [{ word: 'Orders by site', text: 'CH93 0076 2011 6238 5295 7' }] }))
+    expect(wordsForPerson(said).has('Orders by site')).toBe(true)
+  })
+
+  // A choice between the parts of an account may print as nothing: read as its literals alone, it would hide the account it stands in.
+  test('finds an account around a choice that may print nothing', () => {
+    const parted = translated(
+      (edited) => ({ ...french(edited), words: [] }),
+      (draft) => {
+        const content = draft.regions.body[0] as Mutable<{ content: unknown[] }>
+        const choice = { kind: 'expression', expression: { cel: 'params.draft ? "" : " or "' } }
+        content.content.push({ kind: 'text', text: 'CH93 0076 2011' }, choice, { kind: 'text', text: ' 6238 5295 7' })
+      },
+    )
+    expect(accountHolders(parted).has(parted.regions.body[0]?.id ?? '')).toBe(true)
+  })
+
+  // A branch may hold the end of an account the text beside it begins: read
+  // joined, "5" and "5295 7" print "55295 7", which no bank gave out, and a
+  // model would be asked for the words beside an account a customer pays.
+  test('finds an account only a branch of a choice completes', () => {
+    const texts = (...contents: (readonly unknown[])[]): ReportDefinition =>
+      translated(
+        (edited) => ({ ...french(edited), words: [] }),
+        (draft) => {
+          for (const [index, content] of contents.entries()) (draft.regions.body as unknown[]).push({ id: `parted-${String(index)}`, kind: 'text', content })
+        },
+      )
+    const says = (text: string): unknown => ({ kind: 'text', text })
+    const chooses = (cel: string): unknown => ({ kind: 'expression', expression: { cel } })
+    const plural = (index: number): unknown => chooses(`header.a${String(index)} == header.b ? "order" : "orders"`)
+    const held = accountHolders(
+      texts(
+        [says('CH93 0076 2011 6238 '), chooses('header.month == "1" ? "5" : "5295 7"')],
+        [says('CH93 0076 2011 '), chooses('header.a ? "1" : "6238 "'), chooses('header.b ? "5" : "5295 7"')],
+        [says('4 lines, '), plural(1)],
+        // More choices than are read together: a digit among them, or none.
+        [says('4 '), ...[1, 2, 3, 4, 5].map(plural)],
+        [says('Of them '), ...[1, 2, 3, 4, 5].map(plural)],
+        // A branch of several parts, and a choice within a sum.
+        [says('CH93 0076 '), chooses('header.a ? "2011 " + "6238 5295 7" : "0000"')],
+        [chooses('"CH93 0076 2011 " + (header.a ? "0000" : "6238 ") + "5295 7"')],
+        // A part a list holds is read as one it may print.
+        [says('CH93 0076 2011 6238 '), chooses('["5295 7", ""][header.a]')],
+        [says('Of them '), chooses('["order", "orders"][header.a]')],
+      ),
+    )
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => held.has(`parted-${String(index)}`))).toEqual([true, true, false, true, false, true, true, true, false])
+  })
+
+  // reach.ts takes a conditional beside any digit for one that may print an
+  // account, and refuses a change there. Read so, a table whose cell chooses
+  // a plural by a number would keep every header of an invoice from a model:
+  // words are kept for an account that is found, and of the expressions the
+  // one alone that computes what it prints, which nobody can read.
+  test('keeps an expression that computes what it prints, and neither a plural nor the words beside them', () => {
+    const [plural, computed] = ['params.copies == 1 ? "1 copy" : "copies"', '("Kunde " + header.customer).upperAscii()']
+    const report = translated(
+      (edited) => ({ ...french(edited, []), words: [] }),
+      (draft) => {
+        const content = draft.regions.body[0] as Mutable<{ content: unknown[] }>
+        content.content.push(...[plural, computed].map((cel) => ({ kind: 'expression', expression: { cel } })))
+      },
+    )
+    const { forPerson, rest } = missingWords(report, 'fr-CH')
+    const [personal, models] = [forPerson.map(({ source }) => source), rest.map(({ source }) => source)]
+    expect([personal.includes(computed), models.includes(plural)]).toEqual([true, true])
+    const beside = reportWords(report).flatMap(({ path, text }) => (path.startsWith('/regions/body/0/') ? [text] : []))
+    expect(beside.length).toBeGreaterThan(0)
+    expect(beside.filter((text) => !models.includes(text))).toEqual([])
   })
 
   // word-missing names an expression at its first site that prints words,
@@ -378,8 +539,8 @@ describe('missingWords', () => {
         content.content.push({ kind: 'expression', expression: { cel: MESSAGE }, format: { kind: 'number', scale: 2, grouping: true } })
       },
     )
-    const { paymentPart, rest } = missingWords(report, 'fr-CH')
-    expect(paymentPart).toEqual([
+    const { forPerson, rest } = missingWords(report, 'fr-CH')
+    expect(forPerson).toEqual([
       {
         kind: 'expression',
         source: MESSAGE,
@@ -395,8 +556,8 @@ describe('missingWords', () => {
   test("gives nothing of the report's own language, or of one it does not declare", () => {
     const report = translated((edited) => ({ ...french(edited), words: [] }))
     expect([missingWords(report, 'de-CH'), missingWords(report, 'it-CH')]).toEqual([
-      { paymentPart: [], rest: [] },
-      { paymentPart: [], rest: [] },
+      { forPerson: [], rest: [] },
+      { forPerson: [], rest: [] },
     ])
   })
 })

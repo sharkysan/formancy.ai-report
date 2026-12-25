@@ -3881,7 +3881,7 @@
       ]
     },
     "0085": {
-      "reviewed": "sha256:ad344fa51c090e88a2fa1b511363a6c9ba6b42dd3ce543a70baf6f89df64537d",
+      "reviewed": "sha256:39592f42768cb821cef563993dae0855776803f75063b1268e4691dadefaf81a",
       "limitations": [
         {
           "area": "editing",
@@ -5088,6 +5088,16 @@
           "area": "format",
           "says": "A final invoice gives its payments on account as one sum and their details as one text the host writes, which nothing adds up; the BMF's letter of 15 October 2026 takes that until 30 June 2030.",
           "heldBy": "packages/report-corpus/src/starters/e-invoice.test.ts"
+        }
+      ]
+    },
+    "0131": {
+      "reviewed": "sha256:df700670a21120144f11394465e48cbc896cf1bad7b1d9229df119246f313691",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "The words of a component that prints an account, and an expression that rounds, cuts or otherwise computes what it prints, are a person's to translate: no model is asked for them, though the reading takes a post code, a town and a VAT number that run together for an account.",
+          "heldBy": "packages/report-ai/src/translation/request.test.ts"
         }
       ]
     }

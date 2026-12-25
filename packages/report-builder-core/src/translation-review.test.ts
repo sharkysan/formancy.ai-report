@@ -708,7 +708,7 @@ describe('what an answer says outside its rows', () => {
     expect(notes).toEqual([
       expect.stringMatching(/^Refused, “הקדמה” for “Introduction”: it holds U\+05D4, of a script a report does not print/),
       'Not written, because nobody asked for them: “w99”',
-      'For a person to write, since they stand in the payment part: “Orders”',
+      'For a person to write, since they stand in the payment part or beside an account: “Orders”',
     ])
   })
 
@@ -739,7 +739,9 @@ describe('what an answer says outside its rows', () => {
     await run
     const { notes, review } = translation(editor)
     expect(review?.rows.map((row) => row.source)).not.toContain('Introduction')
-    expect(notes.filter((note) => note.includes('“Introduction”'))).toEqual(['For a person to write, since they stand in the payment part: “Introduction”'])
+    expect(notes.filter((note) => note.includes('“Introduction”'))).toEqual([
+      'For a person to write, since they stand in the payment part or beside an account: “Introduction”',
+    ])
   })
 
   // A language with no room left that still lacks words is not one that
@@ -798,12 +800,14 @@ describe('an answer with nothing to apply', () => {
   // A language that lacks more words than one batch holds is asked for a
   // batch, and the rest is said as left for the next run, once these land.
   test('says what is left for another run past one batch', async () => {
+    // Told apart by letters: hundreds of digits in one text would read as an account somewhere, and its words as a person's (0131).
+    const lettered = (index: number): string => String(index).replace(/\d/g, (digit) => 'abcdefghij'.charAt(Number(digit)))
     const held = heldModel()
     const report = inTwoLanguages()
     const texts = Array.from({ length: Math.ceil((MAX_BATCH_COMMANDS + 1) / MAX_INLINES) }, (_, text): TextComponent => ({
       id: `words-${String(text)}`,
       kind: 'text',
-      content: Array.from({ length: MAX_INLINES }, (_, run) => ({ kind: 'text', text: `Wort ${String(text * MAX_INLINES + run)} ` })),
+      content: Array.from({ length: MAX_INLINES }, (_, run) => ({ kind: 'text', text: `Wort ${lettered(text * MAX_INLINES + run)} ` })),
     }))
     const { editor } = editing(held.model, { ...report, regions: { ...report.regions, body: [...report.regions.body, ...texts] } })
     const lacking = missing(editor)

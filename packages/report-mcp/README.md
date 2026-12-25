@@ -127,7 +127,8 @@ request is too large for one turn, a few of the `word-missing`
 diagnostics by hand, through `translateWord` and
 `translateExpression`. It leaves what `missing_words` and
 `validate_report` list in `forPerson` -- the QR-bill's message, which
-prints on the slip and in the code a bank reads -- to a person, by
+prints on the slip and in the code a bank reads, and the words beside an
+account the page prints -- to a person, by
 report-core's `missingWords`, the rule report-ai's request reads.
 
 ## As a library

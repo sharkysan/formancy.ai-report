@@ -248,7 +248,7 @@ describe('save_draft', () => {
     }
     // French lacks the slip's message alone; Italian, whose person wrote the slip's words too, lacks nothing and is not named.
     const french = writing(INVOICE.report, 'fr-CH', ({ rest }) => rest)
-    const report = writing(french, 'it-CH', ({ rest, paymentPart }) => [...rest, ...paymentPart])
+    const report = writing(french, 'it-CH', ({ rest, forPerson }) => [...rest, ...forPerson])
     const saved = await saveDraft(clientAs(), 'invoice', report)
     expect(saved.ok).toBe(true)
     expect(saved.data).toMatchObject({

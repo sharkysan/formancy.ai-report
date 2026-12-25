@@ -1056,7 +1056,11 @@ word's spaces at either end -- then the validator through `tryEdit` and
 `languageDiagnostics`, refusing an entry alone, and gives one batch against
 the report's hash. That payment-part rule is report-core's
 `missingWords`, which report-mcp's verdict reads too, so its translate
-prompt leaves the same words to a person; and report-mcp's
+prompt leaves the same words to a person, and by `wordsForPerson` so are
+those beside an account the page prints, and an expression that computes
+what it prints, while a translation that writes an account is refused
+(`texts.ts`'s `accountRefusal`,
+[0131](docs/decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)); and report-mcp's
 `missing_words` and `propose_translation` ask a coding agent this
 request and read its answer by this reader (0088). The recorded answers
 are `fixtures/answers/`

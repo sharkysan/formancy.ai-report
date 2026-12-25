@@ -404,11 +404,14 @@ one.
   `missingWords(report, locale)` reads the `word-missing` back to their
   sources, each with every place it stands and the one the diagnostic
   stands at, which for an expression is its first site that prints
-  words, and gives apart those standing anywhere in the payment part,
-  `inPaymentPart` of a place: the QR-bill's message prints on the slip
-  and in the code a bank reads, so it is a person's to write, and
-  report-ai's request and report-mcp's verdict both leave it so by this
-  one rule (0085, 0088). `diagnoseByLanguage(report)` gives both at once,
+  words, and gives apart, `forPerson`, those a person writes, by
+  `wordsForPerson(report)`: those standing anywhere in the payment part,
+  `inPaymentPart` of a place, since the QR-bill's message prints on the
+  slip and in the code a bank reads; those of a component that holds an
+  account, `accountHolders(report)`; a title that holds one; and an
+  expression that computes what it prints. report-ai's request and
+  report-mcp's verdict both leave them so by this one rule (0085, 0088,
+  [0131](../../docs/decisions/0131-a-word-beside-an-account-is-a-persons-in-every-language-and-no-translation-writes-an-account.md)). `diagnoseByLanguage(report)` gives both at once,
   from one diagnosis of the report: `diagnose`'s diagnostics split into
   the report's own, `DiagnosisByLanguage`'s `diagnostics`, and each
   declared language's, a `LanguageDiagnosis` -- its `locale`, its
