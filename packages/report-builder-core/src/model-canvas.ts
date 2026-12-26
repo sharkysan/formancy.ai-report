@@ -59,6 +59,13 @@ export interface CanvasBox {
    * language, which a builder gives the box as its description (0063).
    */
   readonly missing?: string
+  /**
+   * Whether its label is drawn in it. A container's stands at its top end,
+   * so one that holds a named part there (0133), or a word, draws none: the
+   * two stood one over the other. The box is still named, and its row in
+   * the outline says what it is.
+   */
+  readonly labelled: boolean
   readonly pt: Box
   readonly px: Box
 }

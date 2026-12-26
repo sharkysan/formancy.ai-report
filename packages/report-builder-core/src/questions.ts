@@ -26,6 +26,8 @@ export interface PagePart {
   /** Unique among the parts: the key of its outline row, or of the first row it stands for. */
   readonly key: string
   readonly name: string
+  /** Whether a person gave it that name (0126); else it is the first words in it. */
+  readonly named: boolean
   /** The path its kind's icon is drawn from. */
   readonly icon: string
   /** What of it a person can be asked about, as the outline's rows, in the order they print; none for a part of the report's own level. */
@@ -74,7 +76,8 @@ function together(nodes: readonly OutlineNode[], named?: OutlineNode): PagePart[
   return [
     {
       key: called.key,
-      name: called.label,
+      name: called.name ?? called.label,
+      named: called.name !== null,
       icon: (holds[0] as OutlineNode).icon,
       holds,
       selected: rows.some(({ selected }) => selected),
@@ -97,7 +100,7 @@ function isLine({ children }: OutlineNode): boolean {
   return (
     holds.length === children.filter(({ kind }) => !SILENT.has(kind)).length &&
     new Set(holds.map(({ slot }) => slot)).size === holds.length &&
-    holds.every(({ kind, named }) => kind === 'text' && !named)
+    holds.every(({ kind, name }) => kind === 'text' && name === null)
   )
 }
 
@@ -106,7 +109,7 @@ function slotsOf(block: OutlineNode): PagePart[] {
   if (isLine(block)) return together(block.children)
   return [...new Set(block.children.map(({ slot }) => slot))].flatMap((slot) => {
     const stack = block.children.filter((child) => child.slot === slot)
-    return stack.some(({ named }) => named) ? partsOf(stack) : together(stack)
+    return stack.some(({ name }) => name !== null) ? partsOf(stack) : together(stack)
   })
 }
 
@@ -117,7 +120,7 @@ function endOf(nodes: readonly OutlineNode[], from: number): number {
     let next = at + 1
     while (SILENT.has(nodes[next]?.kind ?? '')) next += 1
     const led = nodes[next]
-    if (led === undefined || all([led]).some(({ named }) => named)) break
+    if (led === undefined || all([led]).some(({ name }) => name !== null)) break
     at = next
   }
   return at + 1
@@ -128,8 +131,8 @@ function partsOf(nodes: readonly OutlineNode[]): PagePart[] {
   const parts: PagePart[] = []
   for (let at = 0; at < nodes.length;) {
     const node = nodes[at] as OutlineNode
-    const end = node.named ? at + 1 : endOf(nodes, at)
-    if (node.named) parts.push(...together([node], node))
+    const end = node.name !== null ? at + 1 : endOf(nodes, at)
+    if (node.name !== null) parts.push(...together([node], node))
     else if (end > at + 1 || !HOLDERS.has(node.kind) || opensWithHeading(node)) parts.push(...together(nodes.slice(at, end)))
     else parts.push(...framed(node, node.kind === 'columns' ? slotsOf(node) : partsOf(node.children)))
     at = end
@@ -139,7 +142,7 @@ function partsOf(nodes: readonly OutlineNode[]): PagePart[] {
 
 /** Whether `frame` is a section or a kept block that a heading opens, with no part in it a person named. */
 const opensWithHeading = (frame: OutlineNode): boolean =>
-  frame.kind !== 'columns' && asked(frame.children)[0]?.leads === true && !all(frame.children).some(({ named }) => named)
+  frame.kind !== 'columns' && asked(frame.children)[0]?.leads === true && !all(frame.children).some(({ name }) => name !== null)
 
 /** The parts of the page `state` edits. */
 export function pageParts({ outline, outlineParts }: Pick<EditorState, 'outline' | 'outlineParts'>): PageParts {
@@ -147,6 +150,7 @@ export function pageParts({ outline, outlineParts }: Pick<EditorState, 'outline'
   const own = outlineParts.map(({ part, key, label, icon, selected, problems, severity }): PagePart => ({
     key,
     name: label,
+    named: false,
     icon,
     holds: [],
     part,

@@ -44,7 +44,7 @@ export const quotation: ReportDefinition = {
       fields: [
         { id: 'number', type: 'string', label: 'Nummer', nullable: false },
         { id: 'quotedOn', type: 'date', label: 'Datum', nullable: false },
-        { id: 'validUntil', type: 'date', label: 'Gültig bis', nullable: false },
+        { id: 'validUntil', type: 'date', label: 'Gültig bis', nullable: true },
         { id: 'customer', type: 'string', label: 'Kunde', nullable: false },
         { id: 'street', type: 'string', label: 'Strasse', nullable: false },
         { id: 'postcode', type: 'string', label: 'PLZ', nullable: false },
@@ -88,10 +88,11 @@ export const quotation: ReportDefinition = {
           { kind: 'text', text: 'Offerte ' },
           { kind: 'field', field: { dataset: 'header', field: 'number' } },
         ],
+        name: 'Kopfzeile',
       },
     ],
     reportHeader: [
-      { id: 'logo', kind: 'image', source: { kind: 'asset', asset: 'logo' }, width: 42.52, height: 42.52, fit: 'contain' },
+      { id: 'logo', kind: 'image', source: { kind: 'asset', asset: 'logo' }, width: 42.52, height: 42.52, fit: 'contain', name: 'Logo' },
       { id: 'logo-gap', kind: 'spacer', height: 12 },
       {
         id: 'sender',
@@ -105,6 +106,7 @@ export const quotation: ReportDefinition = {
           { kind: 'field', field: { dataset: 'header', field: 'supplierUid' } },
           { kind: 'text', text: ' MWST' },
         ],
+        name: 'Absender',
       },
       { id: 'sender-gap', kind: 'spacer', height: 12 },
       {
@@ -114,26 +116,33 @@ export const quotation: ReportDefinition = {
           {
             width: 'fill',
             components: [
-              { id: 'customer', kind: 'text', style: 'address', content: [{ kind: 'field', field: { dataset: 'header', field: 'customer' } }] },
               {
-                id: 'contact',
-                kind: 'text',
-                style: 'address',
-                visibleWhen: { cel: 'header.contact != null' },
-                content: [
-                  { kind: 'text', text: 'z. Hd. ' },
-                  { kind: 'field', field: { dataset: 'header', field: 'contact' } },
-                ],
-              },
-              { id: 'street', kind: 'text', style: 'address', content: [{ kind: 'field', field: { dataset: 'header', field: 'street' } }] },
-              {
-                id: 'city',
-                kind: 'text',
-                style: 'address',
-                content: [
-                  { kind: 'field', field: { dataset: 'header', field: 'postcode' } },
-                  { kind: 'text', text: ' ' },
-                  { kind: 'field', field: { dataset: 'header', field: 'city' } },
+                id: 'recipient',
+                kind: 'section',
+                name: 'Adresse des Kunden',
+                components: [
+                  { id: 'customer', kind: 'text', style: 'address', content: [{ kind: 'field', field: { dataset: 'header', field: 'customer' } }] },
+                  {
+                    id: 'contact',
+                    kind: 'text',
+                    style: 'address',
+                    visibleWhen: { cel: 'header.contact != null' },
+                    content: [
+                      { kind: 'text', text: 'z. Hd. ' },
+                      { kind: 'field', field: { dataset: 'header', field: 'contact' } },
+                    ],
+                  },
+                  { id: 'street', kind: 'text', style: 'address', content: [{ kind: 'field', field: { dataset: 'header', field: 'street' } }] },
+                  {
+                    id: 'city',
+                    kind: 'text',
+                    style: 'address',
+                    content: [
+                      { kind: 'field', field: { dataset: 'header', field: 'postcode' } },
+                      { kind: 'text', text: ' ' },
+                      { kind: 'field', field: { dataset: 'header', field: 'city' } },
+                    ],
+                  },
                 ],
               },
             ],
@@ -141,29 +150,37 @@ export const quotation: ReportDefinition = {
           {
             width: 190,
             components: [
-              { id: 'title', kind: 'text', style: 'title', content: [{ kind: 'text', text: 'Offerte' }] },
               {
-                id: 'number',
-                kind: 'text',
-                content: [
-                  { kind: 'text', text: 'Nummer: ' },
-                  { kind: 'field', field: { dataset: 'header', field: 'number' } },
-                ],
-              },
-              {
-                id: 'quoted-on',
-                kind: 'text',
-                content: [
-                  { kind: 'text', text: 'Datum: ' },
-                  { kind: 'field', field: { dataset: 'header', field: 'quotedOn' }, format: { kind: 'date', style: 'medium' } },
-                ],
-              },
-              {
-                id: 'valid-until',
-                kind: 'text',
-                content: [
-                  { kind: 'text', text: 'Gültig bis: ' },
-                  { kind: 'field', field: { dataset: 'header', field: 'validUntil' }, format: { kind: 'date', style: 'medium' } },
+                id: 'offer-facts',
+                kind: 'section',
+                name: 'Angaben zur Offerte',
+                components: [
+                  { id: 'title', kind: 'text', style: 'title', content: [{ kind: 'text', text: 'Offerte' }] },
+                  {
+                    id: 'number',
+                    kind: 'text',
+                    content: [
+                      { kind: 'text', text: 'Nummer: ' },
+                      { kind: 'field', field: { dataset: 'header', field: 'number' } },
+                    ],
+                  },
+                  {
+                    id: 'quoted-on',
+                    kind: 'text',
+                    content: [
+                      { kind: 'text', text: 'Datum: ' },
+                      { kind: 'field', field: { dataset: 'header', field: 'quotedOn' }, format: { kind: 'date', style: 'medium' } },
+                    ],
+                  },
+                  {
+                    id: 'valid-until',
+                    kind: 'text',
+                    whenMissing: { kind: 'omit' },
+                    content: [
+                      { kind: 'text', text: 'Gültig bis: ' },
+                      { kind: 'field', field: { dataset: 'header', field: 'validUntil' }, format: { kind: 'date', style: 'medium' } },
+                    ],
+                  },
                 ],
               },
             ],
@@ -277,6 +294,7 @@ export const quotation: ReportDefinition = {
         ],
         emptyText: 'Keine Positionen.',
         repeatHeader: true,
+        name: 'Positionen und Total',
       },
     ],
     summary: [
@@ -284,13 +302,15 @@ export const quotation: ReportDefinition = {
       {
         id: 'validity',
         kind: 'text',
+        whenMissing: { kind: 'refuse' },
         content: [
           { kind: 'text', text: 'Diese Offerte ist gültig bis ' },
           { kind: 'field', field: { dataset: 'header', field: 'validUntil' }, format: { kind: 'date', style: 'long' } },
           { kind: 'text', text: '.' },
         ],
+        name: 'Gültigkeit',
       },
-      { id: 'terms', kind: 'text', content: [{ kind: 'text', text: 'Zahlbar innert 30 Tagen netto.' }] },
+      { id: 'terms', kind: 'text', content: [{ kind: 'text', text: 'Zahlbar innert 30 Tagen netto.' }], name: 'Zahlungsfrist' },
     ],
     pageFooter: [
       {
@@ -298,6 +318,7 @@ export const quotation: ReportDefinition = {
         kind: 'text',
         style: 'footer',
         content: [{ kind: 'text', text: 'Seite ' }, { kind: 'pageNumber' }, { kind: 'text', text: ' von ' }, { kind: 'pageCount' }],
+        name: 'Seitenzahl',
       },
     ],
   },

@@ -260,7 +260,7 @@ describe('what a proposal refuses, entry by entry', () => {
   test("refuses a word past a column header's bound with the validator's sentence, and keeps the rest", () => {
     const proposal = proposeTranslation(report, answer('header-past-its-bound'))
     expect(proposal.refused.map(({ key, reason }) => [key, reason])).toEqual([['w17', 'invalid']])
-    expect(proposal.refused[0]?.message).toMatch(/^written in fr-CH, where it stands at \/regions\/body\/\d+\/columns\/0\/header, /)
+    expect(proposal.refused[0]?.message).toMatch(/^written in fr-CH, where it stands at \/regions\/body\/\d+\/(components\/\d+\/)?columns\/0\/header, /)
     expect(proposal.rows).toHaveLength(28)
   })
 

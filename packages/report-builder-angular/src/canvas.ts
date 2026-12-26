@@ -76,7 +76,7 @@ import { ReportEditorRoot } from './root'
           (dblclick)="write(box)"
           (dragstart)="drag(box, $event)"
           (dragend)="root.dragEnded()"
-        ><span data-report-part="box-label">{{ box.label }}</span>@if (box.problems > 0) {<span data-report-part="badge" [attr.data-severity]="box.severity ?? null" aria-hidden="true">{{ box.problems }}</span>}</div>
+        >@if (box.labelled) {<span data-report-part="box-label">{{ box.label }}</span>}@if (box.problems > 0) {<span data-report-part="badge" [attr.data-severity]="box.severity ?? null" aria-hidden="true">{{ box.problems }}</span>}</div>
       }
       <!-- Where a payment part's slip prints, below every region: a picture
            named as SIX names the part, as a box is named by its label, which

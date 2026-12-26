@@ -4,6 +4,8 @@ import type { Edition, Party } from './invoice-words.js'
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { lineAmount } from './quotation.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The invoice with a QR payment part, "Rechnung mit QR-Zahlteil": who
@@ -44,10 +46,20 @@ const text = (value: string) => [{ kind: 'text', text: value }] as const
 export const sender = (firm: Party, vatNumber: string): string =>
   `${firm.name} · ${firm.street} ${firm.buildingNumber} · ${firm.postalCode} ${firm.town} · CHE-123.456.789 ${vatNumber}`
 
+/** What a person calls the invoice’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'street', 'city']],
+  ['invoice-facts', 'Angaben zur Rechnung', ['title', 'number', 'issued-on', 'due-on']],
+  ['positions', 'Positionen und Total'],
+  ['terms', 'Zahlungsfrist'],
+]
+
 /** The invoice's report in the edition's words, its slip in the edition's language. */
 function report(edition: Edition): ReportDefinition {
   const { labels, columns, creditor } = edition
-  return {
+  const template: ReportDefinition = {
     reportSpecVersion: '0',
     id: edition.id,
     title: edition.title,
@@ -256,6 +268,7 @@ function report(edition: Edition): ReportDefinition {
     },
     provenance: { kind: 'blank' },
   }
+  return nameParts(template, PARTS)
 }
 
 /** The edition's line items, its article numbers from 2001 up, given in the reverse of the order the report prints them in. */

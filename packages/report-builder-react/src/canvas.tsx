@@ -112,7 +112,7 @@ export function Canvas({ editor, ids, state, t, canvas: canvasRef, sheet: sheetR
             }}
             onDoubleClick={() => act({ ...selection(box), type: 'write' }, 'writing')}
           >
-            <span data-report-part="box-label">{box.label}</span>
+            {box.labelled ? <span data-report-part="box-label">{box.label}</span> : null}
             {box.problems > 0 ? (
               <span data-report-part="badge" data-severity={box.severity} aria-hidden="true">
                 {box.problems}

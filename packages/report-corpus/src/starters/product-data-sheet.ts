@@ -5,6 +5,8 @@ import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { ENGLISH_SHEET, FRENCH_SHEET, GERMAN_SHEET, ITALIAN_SHEET, UNITS } from './product-data-sheet-words.js'
 import type { SheetWords } from './product-data-sheet-words.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The product data sheet (0064): the firm's technical sheet for a board it
@@ -50,9 +52,27 @@ function row(id: string, label: readonly Run[], value: readonly Run[]): Componen
   }
 }
 
+/** What a person calls the sheet’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['title', 'Titel'],
+  ['product', 'Produkt'],
+  ['article', 'Artikelnummer'],
+  ['description', 'Beschreibung'],
+  [
+    'technical-part',
+    'Technische Daten',
+    ['technical', 'thickness-row', 'density-row', 'conductivity-row', 'resistance-row', 'transmittance-row', 'compressive-row', 'fire-row'],
+  ],
+  ['environment-part', 'Ökobilanz', ['environment', 'warming-row']],
+  ['notes', 'Fussnoten', ['note-1', 'note-2']],
+  ['issued', 'Stand'],
+]
+
 /** The sheet written in `words`' language alone, with no translations. */
 function sheet(words: SheetWords): ReportDefinition {
-  return {
+  const report: ReportDefinition = {
     reportSpecVersion: '0',
     id: 'product-data-sheet',
     title: words.title,
@@ -144,6 +164,7 @@ function sheet(words: SheetWords): ReportDefinition {
     },
     provenance: { kind: 'blank' },
   }
+  return nameParts(report, PARTS)
 }
 
 /** The editions the sheet is written in, its own language first. */

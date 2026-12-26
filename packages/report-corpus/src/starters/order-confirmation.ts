@@ -4,6 +4,8 @@ import { GERMAN } from './invoice-words.js'
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { lineAmount } from './quotation.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The order confirmation, "Auftragsbestätigung" (0064): the firm confirms
@@ -79,6 +81,21 @@ const sum = (id: string, label: string, value: Extract<Component, { kind: 'text'
   style,
   content: [text(label), value],
 })
+
+/** What a person calls the confirmation’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'street', 'city']],
+  ['order-facts', 'Angaben zum Auftrag', ['title', 'number', 'confirmed-on', 'customer-order']],
+  ['goods-part', 'Waren', ['goods-heading', 'goods']],
+  ['services-part', 'Leistungen', ['services-heading', 'services']],
+  ['returns-part', 'Rücknahmen', ['returns-heading', 'returns']],
+  ['totals', 'Total', ['net', 'vat', 'total']],
+  ['terms', 'Schlusssatz'],
+  ['running-head', 'Kopfzeile'],
+  ['page-of', 'Seitenzahl'],
+]
 
 const REPORT: ReportDefinition = {
   reportSpecVersion: '0',
@@ -423,7 +440,7 @@ export const ORDER_CONFIRMATION: Starter = {
   title: 'Auftragsbestätigung',
   proves:
     'several tables over one list of lines, each picking its lines by their kind and totalling its own; a delivery’s header kept with its first three lines; and a letterhead on page 1 in place of the running header the later pages print',
-  report: REPORT,
+  report: nameParts(REPORT, PARTS),
   data: orderConfirmationData(),
   parameters: {},
 }

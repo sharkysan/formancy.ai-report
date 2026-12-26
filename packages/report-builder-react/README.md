@@ -227,6 +227,19 @@ it, the design view -- or the host's view in its place --
 the properties and the problems sharing the third column, and a bar below
 with the live region.
 
+## A panel of your own
+
+`EditorField` draws one field of what the editor has selected, as the builder's
+properties draw it: hand it the editor and a field of `state.properties`, such as one
+report-builder-core's `askedFields` gives, with a label of your own if you like. What a
+person types is taken 600 ms after the last key and when they leave the field, and one
+visit to it is one undo step. `EditorSamples` draws what the sample customers read of the
+text selected. Stand several in a `form` or a `fieldset` you name. In a page without
+`workbench.css`'s panes, `report-builder.css` gives their buttons a look from the same
+`--wb-*` variables. The Studio opens on such a panel
+([0133](../../docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+report-builder-angular has no such parts yet.
+
 ## A text written on a page of your own
 
 `Sentence` is the field a text's words are typed in, exported for a page that

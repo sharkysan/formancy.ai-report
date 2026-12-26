@@ -34,7 +34,7 @@
  * region is already named Preview, so the pane is not a second one, and it
  * fills the box the builder lends it.
  */
-import { useId, useState, useMemo } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { EditorLocale, HostViewPlace } from '@formancy/report-builder-core'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
@@ -45,6 +45,7 @@ import { forCustomer } from '../starters/codec.js'
 import { counted, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
+import type { Print } from '../questions/answers.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
@@ -114,12 +115,18 @@ export function PreviewPane({
   opened,
   images,
   select,
+  onPrint,
+  quiet = false,
 }: {
   id: string
   place: HostViewPlace
   opened: Opened
   images: ImageResolver
   select: (target: ProblemTarget) => void
+  /** Told what came of each print: what each text says on the paper, and what is in the way of printing it (0133). */
+  onPrint?: ((print: Print) => void) | undefined
+  /** Beside the questions (0133): a preview alone, and the few tools somebody needs who adapts a page. */
+  quiet?: boolean
 }): ReactElement {
   const words = useStudioText()
   const { t } = words
@@ -157,6 +164,19 @@ export function PreviewPane({
         : outcome.kind === 'refused'
           ? runtimeProblems(outcome.errors, 'error', outline)
           : [renderProblem(outcome.refusal, outline)]
+
+  // Beside the questions a page that cannot be printed as it is leaves the last that could on the paper: whoever wrote one
+  // letter too many sees where they were, and not an empty desk.
+  const [last, setLast] = useState<Shown | null>(null)
+  if (printed !== null && last !== printed) setLast(printed)
+  const paper = printed ?? (quiet ? last : null)
+  const stopped = quiet && outcome !== undefined && outcome.kind !== 'printed'
+  const read = paper?.outcome.kind === 'printed' ? paper.outcome.words : null
+  const targets = problems.flatMap(({ target }) => (target === null ? [] : [target.id])).join(' ')
+  useEffect(() => {
+    const found = targets === '' ? [] : targets.split(' ')
+    onPrint?.({ words: read, stops: stopped ? found : [], lacks: stopped ? [] : found })
+  }, [onPrint, read, targets, stopped])
 
   /** What a click on the paper printed, selected in the builder where its outline has it; the keyboard stays on the paper. */
   const pick = (subject: BoxSubject): void => {
@@ -200,21 +220,31 @@ export function PreviewPane({
   // In the middle, the builder's region is the Preview's: one of the same name inside it would be said twice.
   const Pane = place === 'beside' ? 'section' : 'div'
   return (
-    <Pane id={id} className="studio-preview" data-place={place} aria-labelledby={place === 'beside' ? heading : undefined}>
+    <Pane
+      id={id}
+      className="studio-preview"
+      data-place={place}
+      data-quiet={quiet ? 'true' : undefined}
+      aria-labelledby={place === 'beside' ? heading : undefined}
+    >
       <header className="preview-head">
         <h2 id={heading}>{t('preview')}</h2>
-        <label className="check" title={t('final.says')}>
-          <input
-            type="checkbox"
-            aria-describedby={finalSays}
-            checked={mode === 'final'}
-            onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')}
-          />
-          {t('final')}
-        </label>
-        <span id={finalSays} hidden>
-          {t('final.says')}
-        </span>
+        {quiet ? null : (
+          <>
+            <label className="check" title={t('final.says')}>
+              <input
+                type="checkbox"
+                aria-describedby={finalSays}
+                checked={mode === 'final'}
+                onChange={(event) => setMode(event.target.checked ? 'final' : 'preview')}
+              />
+              {t('final')}
+            </label>
+            <span id={finalSays} hidden>
+              {t('final.says')}
+            </span>
+          </>
+        )}
         {(starter.customers ?? []).length < 2 ? null : (
           <label className="customer">
             {t('customer')}
@@ -241,7 +271,12 @@ export function PreviewPane({
             onChange={(report) => setAsIs(report === 'as-it-is')}
           />
         )}
-        <p role="status" className="preview-status" data-outcome={outcome?.kind ?? 'none'}>
+        <p
+          role="status"
+          className="preview-status"
+          data-outcome={outcome?.kind ?? 'none'}
+          data-calm={stopped || (outcome?.kind === 'printed' && !rendering && described === shown && fault === null) ? 'true' : undefined}
+        >
           {said(described, rendering || described !== shown ? 'rendering' : fault === null ? null : 'failed', problems.length, review, words)}
         </p>
       </header>
@@ -250,27 +285,37 @@ export function PreviewPane({
           {t('preview.failed', { reason: fault })}
         </p>
       )}
+      {stopped ? (
+        <p role="alert" className="print-note">
+          {t(paper === null ? 'questions.stopped' : 'questions.stoppedLast')}
+        </p>
+      ) : quiet && opened.session.document().eInvoice !== undefined ? (
+        <p className="print-note" data-calm="true">
+          {t('questions.eInvoice')}
+        </p>
+      ) : null}
       {/* Named apart from the builder's own "Problems", which are the
           editor's diagnostics: these are what printing found, named for
           the render that found them. */}
-      {problems.length === 0 || described === null ? null : (
+      {quiet || problems.length === 0 || described === null ? null : (
         <Problems problems={problems} label={t(`${outcome?.kind === 'printed' ? 'lacks' : 'refused'}.${renderOf(described)}`)} select={select} />
       )}
-      {printed?.outcome.kind === 'printed' ? (
+      {paper?.outcome.kind === 'printed' ? (
         <PdfView
-          pdf={printed.outcome.pdf}
-          boxes={printed.outcome.boxes}
-          texts={printed.outcome.texts}
-          faces={printed.outcome.faces}
+          pdf={paper.outcome.pdf}
+          boxes={paper.outcome.boxes}
+          texts={paper.outcome.texts}
+          faces={paper.outcome.faces}
           selected={selection}
           pick={pick}
           writer={writer}
-          xml={printed.outcome.xml}
-          word={printed.outcome.word}
-          bill={printed.outcome.bill}
+          quiet={quiet}
+          xml={paper.outcome.xml}
+          word={paper.outcome.word}
+          bill={!quiet && paper.outcome.bill}
           name={opened.starter.id}
-          stale={rendering}
-          onLoaded={(pdf) => setOnPaper((was) => (printed.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
+          stale={rendering || printed === null}
+          onLoaded={(pdf) => setOnPaper((was) => (printed?.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
         />
       ) : null}
     </Pane>

@@ -21,14 +21,31 @@ later.
   the database had not accepted something. The page says what it is and what to do,
   in every language of the demo
   ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+- **The Studio opens on the page and what an office would change on it.** Whoever
+  wanted another payment term found an outline, a design view and fourteen fields. Now
+  the parts of the page stand beside it by their names, each with what it says today:
+  press one, in the list or on the page, write, and the page shows it. A table asks which
+  columns your customer sees, and a text what prints when a value is missing. The builder
+  as it was is one press away, "All settings", over the same report and the same undo
+  ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+- **In the design view no label stands under another.** A named part and the columns block
+  round it wrote their names in the same corner. The part keeps its own, and
+  `state.canvas.boxes` says of each box whether its label is drawn (`labelled`): a builder
+  of your own reads it
+  ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+- **For a panel of your own:** `@formancy/report-builder-react` exports `EditorField` and
+  `EditorSamples`, one field of the editor's state and what the sample customers read,
+  drawn as its builder draws them; `@formancy/report-core` exports `missingValues`, the
+  values of a text that may be missing. A template's parts are best named: `name` on a
+  component, or on a section around several.
 - **A page as a list of its parts, for a panel of your own.** The outline shows a
   report's structure, and somebody who only wants another date finds nothing in it.
   `@formancy/report-builder-core` works out what a reader would call the parts of the
   page, a total with its amount or a heading with its table one part each
   (`pageParts`), says which few of a part's fields are asked of them (`askedFields`),
   and which of a table's columns may be hidden (`columnChoices`, and the action
-  `showColumn`, one undo step). The outline's rows say whether a person `named` them and
-  whether one `leads` what follows. No builder draws it yet; the Studio is next
+  `showColumn`, one undo step). The outline's rows have the `name` a person gave them and
+  say whether one `leads` what follows. The Studio opens on it now
   ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
 - **Report runs on formancy 0.18.0**, each `@formancy/*` package at exactly that
   release, from 0.17.0, for what it mends in formancy itself: if you run formancy's

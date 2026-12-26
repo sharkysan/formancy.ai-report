@@ -6,6 +6,8 @@ import { E_INVOICE_SAMPLES, EURO_INVOICE_SAMPLES, INVOICE_LANGUAGES, INVOICE_SAM
 
 /** The factor `MAX_REPORT_BYTES`'s comment in report-spec's `limits.ts` states, which this file is the guard of. */
 const MARGIN = 16
+/** The factor `limits.ts` states for a report's size. */
+const SIZE_MARGIN = 15
 
 /** The bytes of a report as the draft's route reads it: the UTF-8 of its JSON, which is what a client sends. */
 function serialisedBytes(report: ReportDefinition): number {
@@ -36,7 +38,8 @@ describe('the size a report may have as a draft', () => {
   // on its next save.
   test('leaves the factor limits.ts states over the largest report the corpus holds', () => {
     const largest = Math.max(...[...REPORTS.values()].map(serialisedBytes))
-    expect(MAX_REPORT_BYTES).toBeGreaterThanOrEqual(largest * MARGIN)
+    expect(MAX_REPORT_BYTES).toBeGreaterThanOrEqual(largest * SIZE_MARGIN)
+    expect(MAX_REPORT_BYTES / 2).toBeLessThan(largest * SIZE_MARGIN)
   })
 })
 

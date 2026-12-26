@@ -52,9 +52,8 @@ import {
 /** What a fixture states of its pages, which no check of a chart reads. */
 const PAGES = 99
 
-/** The sales report's bar chart by its row's name, and the same chart once it is a line. */
-const BAR = said('label.kindDetail', { kind: said('chart.bar'), detail: 'Umsatz nach Sparte' })
-const LINE = said('label.kindDetail', { kind: said('chart.line'), detail: 'Umsatz nach Sparte' })
+/** The sales report's bar chart by its row's name, which is its own (0133) and says no kind. */
+const BAR = 'Umsatz nach Sparte'
 
 /**
  * Where the Preview's Download PDF and Download Word point now, read once
@@ -142,7 +141,7 @@ async function madeALine(gate, page, framework) {
   const held = await heldTo(edited, await afterEdit(page, before))
   check(`${framework}: made a line, the Download PDF draws the line the runtime resolves, read back with PDF.js`, held.pdf)
   check(`${framework}: and the Download Word holds it as Word's own chart, its part held to the same block`, held.word)
-  check(`${framework}: and its row is named by its new kind`, await rowThere(editor, LINE, false))
+  check(`${framework}: and its row keeps the name it has, selected`, await rowThere(editor, BAR, true))
   await undone(page, editor)
 }
 

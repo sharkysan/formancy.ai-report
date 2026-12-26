@@ -2,6 +2,7 @@ import type { ReportDefinition, TableComponent } from '@formancy/report-spec'
 import { componentAt } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import type { EditorOutcome } from './model-actions.js'
+import type { OutlineNode, OutlineRegion } from './model.js'
 import { columnChoices } from './table-columns.js'
 import { eInvoiceReport } from './image-test-support.js'
 import { editorOver, richReport } from './test-support.js'
@@ -17,10 +18,18 @@ function ok(outcome: EditorOutcome): void {
 const tableIn = (report: ReportDefinition, id = 'lines'): TableComponent => componentAt(report, id)?.component as TableComponent
 
 /** The ticks of `id`, as the editor's words say them. */
+/** The outline's row of the component `id`. */
+function rowOf(outline: readonly OutlineRegion[], id: string): OutlineNode {
+  const walk = (nodes: readonly OutlineNode[]): OutlineNode | undefined =>
+    nodes.flatMap((node) => (node.id === id && node.column === undefined ? [node] : (walk(node.children) ?? [])))[0]
+  const found = outline.map(({ nodes }) => walk(nodes)).find((node) => node !== undefined)
+  if (found === undefined) throw new Error(`no row ${id}`)
+  return found
+}
+
 function ticks(report: ReportDefinition, id = 'lines', locale: EditorLocale = 'en') {
   const { editor } = editorOver(report, { locale })
-  const labels = new Map(editor.state().canvas.boxes.map(({ key, label }) => [key, label]))
-  return columnChoices(report, id, labels, editorText(locale))
+  return columnChoices(report, rowOf(editor.state().outline, id), editorText(locale))
 }
 
 describe('a table’s columns, shown or not', () => {
@@ -59,7 +68,7 @@ describe('a table’s columns, shown or not', () => {
       [true, false, 'A table shows at least one column.'],
       [false, true, null],
     ])
-    expect(columnChoices(report, 'intro', new Map(), editorText('en'))).toEqual([])
+    expect(columnChoices(report, rowOf(editorOver(report).editor.state().outline, 'intro'), editorText('en'))).toEqual([])
   })
 
   // Hidden and shown again, a report is the one it was, to its hash: a

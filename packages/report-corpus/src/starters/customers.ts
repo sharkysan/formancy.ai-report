@@ -41,7 +41,17 @@ export const STARTER_CUSTOMERS: Readonly<Record<string, readonly StarterCustomer
         validUntil: '2027-01-17',
       },
     },
-    { name: LONG, header: { customer: LONG, street: 'Brünnenstrasse 126', postcode: '3018', city: 'Bern', contact: 'Frau Dr. Nadine Aeschlimann-Zurbriggen' } },
+    {
+      name: LONG,
+      header: {
+        customer: LONG,
+        street: 'Brünnenstrasse 126',
+        postcode: '3018',
+        city: 'Bern',
+        contact: 'Frau Dr. Nadine Aeschlimann-Zurbriggen',
+        validUntil: null,
+      },
+    },
   ],
   'grouped-equipment': [
     { name: 'Formancy Facility Services AG', header: {} },

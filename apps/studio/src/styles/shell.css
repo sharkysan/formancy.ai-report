@@ -63,6 +63,7 @@
    it: named to whoever does not see it, and to whoever does by the
    language's own name, which needs no label of 68 pixels before it. */
 .language {
+  order: 2;
   margin-inline-start: auto;
 }
 
@@ -96,9 +97,12 @@
   white-space: normal;
 }
 
-/* What the starter shows, on a line of its own under the controls. */
+/* What the starter shows, on a line under the controls: on its own, or
+   beside the ones a window under them had no room for on the first (0133),
+   so that the bar is two lines high and never three. */
 .proves {
-  flex-basis: 100%;
+  flex: 1 1 24rem;
+  order: 1;
   margin: 0;
   color: var(--muted);
   font-size: 0.8125rem;

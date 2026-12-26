@@ -42,6 +42,7 @@ createRoot(root).render(
       workspace={createWorkspace(listed, { locale, images: images.store, assets: images.resolve })}
       images={images.resolve}
       locale={locale}
+      opensWith="questions"
     />
   </StrictMode>,
 )

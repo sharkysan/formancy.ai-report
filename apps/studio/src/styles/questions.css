@@ -1,0 +1,551 @@
+/* ---------------------------------------------------------- the questions
+ *
+ * The page's parts beside the page (0133): a list a person reads twice a
+ * year, so its words are the size of a letter's and a row is as high as a
+ * thumb. No box in a box: the parts are told apart by a line, and the one
+ * that is open by the colour of what is chosen. The fields in it are the
+ * builder's, by report-builder.css; here they only get the width of the
+ * column, their name over them.
+ */
+
+.studio-main[data-view='questions'] {
+  /* A third of a tablet's window, and no more than a line of the list is long. */
+  grid-template-columns: clamp(19rem, 32vw, 26rem) minmax(0, 1fr);
+}
+
+.questions {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--glass);
+}
+
+.questions-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.questions-head {
+  padding: 1rem 1.25rem;
+}
+
+.questions-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.questions-head p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* What was done, and its undo: under the list and always in sight. */
+.questions-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.625rem 1.25rem;
+  border-block-start: 1px solid var(--edge);
+  background: var(--glass);
+}
+
+.questions-foot > p {
+  flex: 1 1 6rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.questions .tool[aria-disabled='true'] {
+  border-color: var(--edge);
+}
+
+/* The page stands beside the questions: nothing to bring into sight. */
+.see-page {
+  display: none;
+}
+
+.parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts-title {
+  margin: 0;
+  padding: 1.25rem 1.25rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.part {
+  border-block-start: 1px solid var(--edge);
+}
+
+.part:last-child {
+  border-block-end: 1px solid var(--edge);
+}
+
+.part[data-open='true'] {
+  background: color-mix(in srgb, var(--chosen) 55%, var(--glass));
+}
+
+.part h3 {
+  margin: 0;
+}
+
+.part h3 > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.625rem 2.75rem 0.625rem 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Which way it opens, drawn rather than written. */
+.part h3 > button::after {
+  position: absolute;
+  inset-block-start: calc(50% - 0.375rem);
+  inset-inline-end: 1.375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.part[data-open='true'] h3 > button::after {
+  inset-block-start: calc(50% - 0.125rem);
+  transform: rotate(225deg);
+}
+
+.part h3 > button:hover {
+  background: var(--chosen);
+}
+
+.part h3 > button:focus-visible,
+.line > button:focus-visible {
+  outline: 2px solid var(--client);
+  outline-offset: -2px;
+}
+
+.part-name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-says {
+  grid-row: 2;
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-problem {
+  grid-row: 1;
+  grid-column: 2;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn) 12%, var(--glass));
+  color: var(--warn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.part-says ~ .part-problem {
+  grid-row: 1 / span 2;
+}
+
+.part-problem[data-severity='error'] {
+  background: color-mix(in srgb, var(--invalid) 10%, var(--glass));
+  color: var(--invalid);
+}
+
+.part-body {
+  padding: 0 1.25rem 1.25rem;
+}
+
+/* Why a part is marked, in the editor's own sentence, over what it asks. */
+.wrong {
+  margin: 0 0 0.75rem;
+  color: var(--warn);
+  font-size: 0.875rem;
+}
+
+.wrong[data-severity='error'] {
+  color: var(--invalid);
+}
+
+.elsewhere {
+  margin-block-start: 0.5rem;
+}
+
+.elsewhere > p {
+  margin: 0 0 0.625rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* A part of several texts: each a line that opens, told apart by a rule as
+   the parts are, and the one that is open on a sheet of its own. */
+.line {
+  border-block-start: 1px solid var(--edge);
+}
+
+.line[data-chosen='true'] {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 8px;
+  background: var(--glass);
+}
+
+.line > button {
+  position: relative;
+  display: block;
+  width: calc(100% + 1rem);
+  min-height: 2.75rem;
+  margin-inline: -0.5rem;
+  padding: 0.625rem 2.25rem 0.625rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.line > button::after {
+  position: absolute;
+  inset-block-start: 1.0625rem;
+  inset-inline-end: 0.625rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.line[data-chosen='true'] > button::after {
+  inset-block-start: 1.25rem;
+  transform: rotate(225deg);
+}
+
+.line > button:hover {
+  color: var(--client);
+}
+
+.line > button[aria-expanded='true'] {
+  font-weight: 600;
+}
+
+.line > button small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.line > .asked {
+  padding-block-end: 0.75rem;
+}
+
+/* The builder's fields, at this column's width and size: the name over the
+   answer, and no line between two that belong together. */
+.asked [data-report-part='property'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  padding-block: 0.5rem;
+  border-width: 0;
+}
+
+.asked [data-report-part='property'] > :is(label, span) {
+  font-size: 0.875rem;
+}
+
+.asked [data-report-part='property'] :is(input, select, textarea, [data-report-part='sentence-text']) {
+  padding: 0.5rem 0.625rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.asked [data-report-part='samples'] {
+  margin-block-start: 0.5rem;
+}
+
+:is(.columns-asked, .missing-asked) {
+  min-width: 0;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+:is(.columns-asked, .missing-asked) legend {
+  padding: 0 0 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* What prints when a value is missing: every answer in sight, and what the chosen one does. */
+.missing-asked > label {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 8px;
+  background: var(--glass);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.missing-asked > label + label {
+  margin-block-start: 0.375rem;
+}
+
+.missing-asked > label:hover {
+  border-color: var(--client);
+}
+
+.missing-asked > label[data-chosen='true'] {
+  border-color: var(--client);
+  background: var(--chosen);
+}
+
+.missing-asked > p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.column-asked label {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+:is(.column-asked, .missing-asked) input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  margin: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--client);
+}
+
+.column-asked label:has([aria-disabled='true']) {
+  color: var(--muted);
+}
+
+.column-asked input[aria-disabled='true'] {
+  accent-color: var(--muted);
+  cursor: not-allowed;
+}
+
+.column-asked small {
+  display: block;
+  padding: 0 0 0.375rem 1.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* The button that puts a value among the words, and its menu, at this column's size. */
+.asked [data-report-part='sentence-insert'] {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
+
+.asked [data-report-part='sentence-item'] {
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+/* The page beside them, its head and its few tools on one line, so that the
+   paper starts where the eye does. What became of the print is said to a
+   screen reader at every edit, and shown where it is not up to date. */
+.studio-preview[data-quiet='true'] {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.studio-preview[data-quiet='true'] .preview-head {
+  grid-area: 1 / 1;
+  padding-block: 0.5rem;
+}
+
+.studio-preview[data-quiet='true'] > .viewer {
+  display: contents;
+}
+
+.studio-preview[data-quiet='true'] .viewer-tools {
+  grid-area: 1 / 2;
+  padding-block: 0.5rem;
+}
+
+.studio-preview[data-quiet='true'] > :is(.print-note, .problem-box) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.studio-preview[data-quiet='true'] .paper {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+.studio-preview[data-quiet='true'] .preview-status {
+  flex-basis: auto;
+}
+
+.studio-preview[data-quiet='true'] .preview-status[data-calm='true'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.studio-preview[data-quiet='true'] .viewer[data-stale='true'] .paper-page {
+  opacity: 0.55;
+}
+
+/* Where the head has no room for the customer and the downloads on one
+   line, asked of its own width and not of the window's: the downloads under
+   the customer, whose choice was squeezed to its arrow between them. */
+.studio-main[data-view='questions'] > .studio-preview {
+  container: quiet-preview / inline-size;
+}
+
+@container quiet-preview (max-width: 56rem) {
+  .studio-preview[data-quiet='true'] .preview-head {
+    grid-column: 1 / -1;
+    border-block-end: 0;
+  }
+
+  .studio-preview[data-quiet='true'] .viewer-tools {
+    grid-area: 2 / 1 / auto / -1;
+    padding-block-start: 0;
+  }
+
+  .studio-preview[data-quiet='true'] .download {
+    margin-inline-start: 0;
+  }
+}
+
+/* What keeps the page from printing, or what it is no final print of: a sentence over the paper. */
+.print-note {
+  margin: 0;
+  padding: 0.625rem 1rem;
+  border-block-end: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--warn) 9%, var(--glass));
+  color: var(--warn);
+  font-size: 0.875rem;
+}
+
+.print-note[data-calm='true'] {
+  background: var(--glass);
+  color: var(--muted);
+}
+
+/* What the template shows off is for whoever looks at Report; whoever
+   adapts a page has the line back for it. Said to a screen reader still,
+   which hears it of the picker. */
+.studio:has(.studio-main[data-view='questions']) .proves {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* No room for both side by side: the questions first, the page under them,
+   and the window scrolls. */
+@media (max-width: 48rem) {
+  .studio:has(.studio-main[data-view='questions']) {
+    grid-template-rows: auto auto;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .studio-main[data-view='questions'] {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .questions {
+    overflow: visible;
+  }
+
+  .questions-list {
+    overflow: visible;
+  }
+
+  /* At the window's foot while the list is read, with the way to the page under it. */
+  .questions-foot {
+    position: sticky;
+    z-index: 2;
+    inset-block-end: 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* What was done on a line of its own, so that no button moves as it is said. */
+  .questions-foot > p {
+    flex-basis: 100%;
+  }
+
+  /* The keyboard's place, kept clear of the foot that stands over the list. */
+  html:has(.studio-main[data-view='questions']) {
+    scroll-padding-block: 1rem 8rem;
+  }
+
+  .see-page {
+    display: inline-flex;
+    margin-inline-end: auto;
+  }
+
+  .studio-preview[data-quiet='true'] .paper {
+    min-height: 20rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .questions .tool,
+  .column-asked label,
+  .elsewhere .quiet {
+    min-height: 2.75rem;
+  }
+}

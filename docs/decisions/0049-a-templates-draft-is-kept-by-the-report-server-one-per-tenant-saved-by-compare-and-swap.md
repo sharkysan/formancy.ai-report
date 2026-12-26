@@ -149,7 +149,7 @@
     lacks a method of the port refused before anything is built.
   - **The limit.** `packages/report-corpus/src/report-size.test.ts`: every
     report the corpus holds within `MAX_REPORT_BYTES`, and the limit at
-    least sixteen times the largest. Watched failing with the limit at
+    least fifteen times the largest. Watched failing with the limit at
     200,000 ("expected 200000 to be greater than or equal to 260064") and
     at 16,000 ("expected 16254 to be less than or equal to 16000", for the
     XRechnung sample, and for the next).
@@ -374,6 +374,8 @@ mebibyte Fastify reads by default. The factor is chosen; the format's
 bounds allow far larger reports, which validate and are not kept as
 drafts. `report-size.test.ts` holds every report there to the
 limit, and the limit to the factor. This is what 0046's bodies waited for.
+Since 26 December 2026 the largest is the XRechnung whose parts have names (0133),
+16,659 bytes, and the bound is fifteen times it and no longer sixteen.
 
 **A draft is served as it was saved.** A record is
 `{ "format": 1, "digest": …, "savedBy": …, "report": … }`, where `digest`

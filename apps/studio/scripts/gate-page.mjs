@@ -478,14 +478,16 @@ async function footOverFields(page) {
   })
 }
 
-/** The layout, the colours and the targets of the state the page is in, said under `state`. */
-export async function measured(gate, page, state) {
+/** The layout, the colours and the targets of the state the page is in, said under `state`; without what is asked of a builder's panes where the caller says that none is drawn (0133). */
+export async function measured(gate, page, state, { builder = true } = {}) {
   const { check } = gate
   const width = await measureWidth(page)
   check(`${state}: no sideways scroll`, width.overflow > 0 ? `${String(width.overflow)}px of horizontal overflow` : null)
   check(`${state}: nothing past either edge`, width.past.length === 0 ? null : width.past.join('; '))
-  check(`${state}: the toolbar's switch says which panes are drawn`, await switchedOtherwise(page))
-  check(`${state}: the pane's foot, where a model is asked, covers no field and leaves them room`, await footOverFields(page))
+  if (builder) {
+    check(`${state}: the toolbar's switch says which panes are drawn`, await switchedOtherwise(page))
+    check(`${state}: the pane's foot, where a model is asked, covers no field and leaves them room`, await footOverFields(page))
+  }
   // The pane scrolls the sheet, and the gate's edges count what it paints;
   // a sentence it cuts is read by nobody, so it wraps to the pane instead.
   const cut = await noteCut(page)

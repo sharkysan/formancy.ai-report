@@ -131,6 +131,26 @@
   text-align: start;
 }
 
+/* A field in a panel of a host's own (0133), where no pane of the workbench
+   dresses its buttons: as a pane's are, and weaker than any rule of the
+   host's, which may size them to its panel. */
+:where([data-report-part='property']:not(.wb *)) :is([data-report-part='sentence-insert'], [data-report-part='sentence-item']) {
+  font: inherit;
+  color: var(--wb-ink);
+  cursor: pointer;
+}
+
+:where([data-report-part='property']:not(.wb *)) [data-report-part='sentence-insert'] {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--wb-field-edge, var(--wb-rule));
+  border-radius: 6px;
+  background: var(--wb-surface);
+}
+
+:where([data-report-part='property']:not(.wb *)) [data-report-part='sentence-insert']:hover {
+  border-color: var(--wb-signal);
+}
+
 [data-report-part='sentence-menu'] [data-report-part='sentence-item']:hover,
 [data-report-part='sentence-menu'] [data-report-part='sentence-item']:focus-visible {
   background: color-mix(in srgb, var(--wb-signal) 12%, transparent);

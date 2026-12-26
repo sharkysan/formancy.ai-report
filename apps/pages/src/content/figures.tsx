@@ -27,7 +27,7 @@ export interface Figure {
   readonly caption: Readonly<Record<Language, string>>
 }
 
-/** The Studio, as the README opens with it. */
+/** The Studio's builder: its "All settings", since it opens on the page's parts (0133). */
 export const STUDIO: Figure = {
   picture: 'readme/studio-react.webp',
   quotes: [],

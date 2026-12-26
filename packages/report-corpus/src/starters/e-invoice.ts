@@ -5,6 +5,8 @@ import { dated, EUR, EURO_PAGE, EURO_STYLES, payment, positions, recipient, send
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { lineAmount } from './quotation.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The e-invoice, "Rechnung (ZUGFeRD)": the euro invoice's heating firm
@@ -512,12 +514,27 @@ const ADDRESSED_REPORT: ReportDefinition = {
   },
 }
 
+/** What a person calls the e-invoice’s parts. */
+export const E_INVOICE_PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'street', 'city', 'customer-vat-id']],
+  ['invoice-facts', 'Angaben zur Rechnung', ['title', 'number', 'issued-on', 'served-on', 'period', 'due-on']],
+  ['positions', 'Positionen'],
+  ['totals', 'Beträge und Steuer', ['net', 'vat-standard', 'vat-reduced', 'vat-exempt', 'vat-reverse', 'vat-total', 'grand', 'prepaid', 'due']],
+  ['terms', 'Zahlungsfrist'],
+  ['payment', 'Bankverbindung und Zahlcode'],
+]
+
+/** The e-invoice's report before its parts have names: what the XRechnung and the invoices that follow one are made of. */
+export const E_INVOICE_REPORT = REPORT
+
 export const E_INVOICE: Starter = {
   id: 'e-invoice',
   title: 'Rechnung (ZUGFeRD)',
   proves:
     'an EN 16931 e-invoice: its totals and VAT breakdown computed once for the page and the XML, at 19 % and 7 %, with a delivery date, paid by SEPA credit transfer and an EPC code for the amount due',
-  report: REPORT,
+  report: nameParts(REPORT, E_INVOICE_PARTS),
   data: eInvoiceData(),
   parameters: {},
 }

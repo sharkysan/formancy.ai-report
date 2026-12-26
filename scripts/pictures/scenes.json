@@ -1,13 +1,32 @@
 [
   {
-    "id": "studio-react",
+    "id": "studio-questions",
     "app": "studio",
     "placement": "hero",
-    "title": "The quotation in the React builder",
-    "caption": "The quotation starter in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).",
-    "alt": "The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Image: logo” first in its outline, and the Preview, “Preview: up to date.”, with the quotation on white paper.",
+    "title": "The parts of the quotation's page",
+    "caption": "The Studio as it opens: the parts of the quotation's page by the names its template gives them, “Positionen und Total” open on what the customer sees of each row, beside the page the renderer prints. What stands here is what an office changes; the builder, with everything else, is one press away, under “All settings” ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).",
+    "alt": "The Studio: the view switch on Change, a list of the page's parts from Logo on with Positionen und Total open, a box to tick for each of its columns, and beside it the quotation on white paper, its table outlined.",
     "quotes": {
-      "Image: logo": [
+      "Positionen und Total": [
+        "Parts"
+      ],
+      "All settings": [
+        "Bar"
+      ]
+    }
+  },
+  {
+    "id": "studio-react",
+    "app": "studio",
+    "placement": "inline",
+    "title": "The quotation in the React builder",
+    "caption": "The quotation starter in “All settings”, in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).",
+    "alt": "The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Logo” first in its outline, and the Preview, “Preview: up to date.”, with the quotation on white paper.",
+    "quotes": {
+      "All settings": [
+        "Bar"
+      ],
+      "Logo": [
         "Builder"
       ],
       "Total CHF 3'143.00": [
@@ -133,10 +152,10 @@
     "app": "studio",
     "placement": "inline",
     "title": "The sales report and its charts",
-    "caption": "The sales report, its bar chart selected as “Bar chart: Umsatz nach Sparte”, its own properties beside it from “Kind of chart” on. Each bar's label is its product line's total in the table, “63'482.00” over “Total Heizung CHF 63'482.00”, and each legend entry a region's total and share, as “Stadt Bern: 38'209.70 (30.6%)” ([0093](./docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md), [0067](./docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).",
+    "caption": "The sales report, its bar chart selected by its name, “Umsatz nach Sparte”, its own properties beside it from “Kind of chart” on. Each bar's label is its product line's total in the table, “63'482.00” over “Total Heizung CHF 63'482.00”, and each legend entry a region's total and share, as “Stadt Bern: 38'209.70 (30.6%)” ([0093](./docs/decisions/0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md), [0067](./docs/decisions/0067-a-monthly-sales-report-is-a-starter-whose-bar-chart-and-pie-print-the-totals-its-table-prints.md), [0058](./docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md)).",
     "alt": "The builder with the sales report's bar chart selected and its properties shown, beside the Preview printing its first page: a bar chart, a pie with its legend, and the month's lines.",
     "quotes": {
-      "Bar chart: Umsatz nach Sparte": [
+      "Umsatz nach Sparte": [
         "Builder"
       ],
       "Kind of chart": [
@@ -371,19 +390,46 @@
     "quotes": {}
   },
   {
+    "id": "handbook-parts",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-vorlage-anpassen.md",
+    "title": "Die Teile der Seite",
+    "caption": "Die Teile der Offerte, jeder mit dem, was heute auf der Seite steht.",
+    "alt": "Eine Liste von Teilen, von Logo über Adresse des Kunden bis Zahlungsfrist, unter jedem Namen sein heutiger Text.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-part",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-vorlage-anpassen.md",
+    "title": "Ein Teil, geöffnet",
+    "caption": "«Gültigkeit», geöffnet: der Text, und was gedruckt wird, wenn das Datum fehlt.",
+    "alt": "Der Teil Gültigkeit mit einem Textfeld, darunter vier Antworten zur Auswahl für den Fall, dass die Angabe fehlt, und was die Beispielkunden lesen.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-columns",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-vorlage-anpassen.md",
+    "title": "Die Spalten der Tabelle",
+    "caption": "Ein Häkchen für jede Spalte: Was Sie wegnehmen, sieht Ihr Kunde nicht mehr.",
+    "alt": "Die sechs Spalten der Tabelle, jede mit einem Häkchen. Unter Artikel und Betrag steht, dass die Totale in dieser Spalte stehen.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",
     "title": "At a phone's width",
     "width": 390,
-    "caption": "At 390 pixels wide, the Studio as it opens, on the invoice: one pane at a time, the Preview in the design view's place, “Page 1 of 1”. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0029](./docs/decisions/0029-the-preview-stands-in-the-design-views-place-where-it-does-not-fit-beside-the-builder.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).",
-    "alt": "The Studio at a phone's width: the picker and the builder switch a line each, the Preview's toggle beside Example changes, the picker on Invoice, and the builder showing the Preview as its one pane, “Preview: up to date.”, with the invoice's page down to its total, its QR-bill below, out of the picture.",
+    "caption": "At 390 pixels wide, the Studio as it opens, on the invoice: its parts one under another, and at the window's foot “See the page” and Undo. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).",
+    "alt": "The Studio at a phone's width: the picker and the view switch, and under them the list of the invoice's parts from Logo on, each with what it says today.",
     "quotes": {
-      "Page 1 of 1": [
-        "Builder"
-      ],
-      "Preview: up to date.": [
-        "Builder"
+      "See the page": [
+        "Parts"
       ]
     }
   }

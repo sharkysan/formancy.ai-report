@@ -58,6 +58,12 @@
 //     the Download PDF -- read back with PDF.js in Node -- both hold the edit,
 //     and so does the Download Word, read back by the corpus's reader
 //     (gate-switch.mjs);
+//   - the Studio opens on the page's parts beside the page (0133): both
+//     measured at every pass, and in each whole one a part's words typed
+//     with real keys, printed while the keyboard is in them and undone, a
+//     column left out, and a press on the page opening its part
+//     (gate-questions.mjs). "All settings" is chosen after it, where every
+//     other check is made;
 //   - in each builder: a pointer drags a palette entry onto an outline row
 //     and the component is inserted there, selected and focused; Enter on a
 //     palette entry opens the place chooser with the keyboard on its first
@@ -200,13 +206,15 @@ import { downloadXmlChecks } from './gate-e-invoice.mjs'
 import { editorLocaleChecks } from './gate-editor-locale.mjs'
 import { fixChecks } from './gate-fix.mjs'
 import { interactions } from './gate-interactions.mjs'
-import { audit, connectionHints, describeFocus, fontProblem, fromTheTop, listenForRefusals, paletteProblem, refusalsOf } from './gate-measure.mjs'
+import { keyboard } from './gate-keyboard.mjs'
+import { connectionHints, describeFocus, fontProblem, listenForRefusals, paletteProblem, refusalsOf } from './gate-measure.mjs'
 import { app, downloaded, drawnPages, measured, passes, rulesOnThePaper } from './gate-page.mjs'
 import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
+import { questionsChecks } from './gate-questions.mjs'
 import { gateRecorder } from './gate-results.mjs'
 import { translateChecks } from './gate-translate.mjs'
-import { builder, editorOf, open, previewInView, previewOf, selectRow, setField, settled, WITHIN } from './gate-steps.mjs'
+import { builder, editorOf, open, previewInView, previewOf, selectRow, setField, settled, view, WITHIN } from './gate-steps.mjs'
 import { frameworkSwitch } from './gate-switch.mjs'
 import { wordChecks } from './gate-word.mjs'
 
@@ -303,60 +311,6 @@ async function paperRules(gate, page) {
 }
 
 /**
- * From the top of the page: the skip link, on screen and as axe finds it
- * shown, then <main>, then its first control, each a check of its own: a
- * first Tab that went elsewhere fails the first alone. The pages' gate's
- * keyboard path (apps/pages/scripts/browser-test.mjs, 0053), from the
- * Studio's `fromTheTop`.
- */
-async function keyboard(gate, page) {
-  const { check } = gate
-  await fromTheTop(page)
-  const skip = page.getByRole('link', { name: 'Skip to the builder', exact: true })
-  const links = await skip.count()
-  await page.keyboard.press('Tab')
-  if (links !== 1) {
-    check('the first Tab reaches the skip link', `the page has ${String(links)} links named "Skip to the builder", where it has one skip link`)
-    return
-  }
-  const focused = await skip.evaluate((link) => link === document.activeElement)
-  check('the first Tab reaches the skip link', focused ? null : `focus went to ${await describeFocus(page)} first`)
-  // What follows is of the skip link itself. Where the first Tab went
-  // elsewhere, the link is given the focus, so that Enter is pressed on it
-  // and never on whatever had the focus: a control there -- the starter
-  // picker, the bar's Preview -- would change the page every check after
-  // it measures, and a link would take the page away.
-  if (!focused) await skip.focus()
-  const onScreen = await skip.evaluate((link) => {
-    const box = link.getBoundingClientRect()
-    return box.top >= 0 && box.left >= 0 && box.right <= document.documentElement.clientWidth
-  })
-  check('which is on screen while it has focus', onScreen ? null : 'it stayed off screen')
-  // Off screen, axe leaves the link's contrast out, so shown is where it is measured, or by nobody.
-  const skipAudit = await audit(page, skip)
-  check(
-    'the skip link, shown: axe finds nothing, and measured its contrast',
-    skipAudit.violations.length > 0
-      ? skipAudit.violations.join('; ')
-      : skipAudit.measured.includes('color-contrast')
-        ? null
-        : 'axe measured no contrast on it, so its colours were read by nobody',
-  )
-  await page.keyboard.press('Enter')
-  const main = page.getByRole('main')
-  check(
-    'Enter on it puts the keyboard on <main>',
-    (await main.evaluate((element) => element === document.activeElement)) ? null : `the focus is on ${await describeFocus(page)}`,
-  )
-  await page.keyboard.press('Tab')
-  const into = await main.evaluate((element) => {
-    const tabbable = [...element.querySelectorAll('*')].filter((each) => each.tabIndex >= 0 && !each.disabled && each.getClientRects().length > 0)
-    return tabbable[0] === document.activeElement
-  })
-  check('and the next Tab reaches the first control in it', into ? null : `the focus is on ${await describeFocus(page)}`)
-}
-
-/**
  * A refusal in the state the page is in, measured, and its "Select …"
  * button pressed with Enter: `edit` brings the refusal, `outcome` is what
  * the status then says, `away` a row selected before the press so the
@@ -387,7 +341,7 @@ async function refusal(gate, page, { state, edit, outcome, away, button, target 
  * fonts. Returns the starters the picker offers.
  */
 async function journey(gate, page, picker, { refuseFonts }) {
-  await keyboard(gate, page)
+  await keyboard(gate, page, 'Skip to the builder')
   const starters = await picker.locator('option').evaluateAll((options) => options.map((option) => ({ id: option.value, label: option.textContent })))
   const unlisted = PICTURED.filter((picture) => !starters.some((starter) => starter.id === picture.starter))
   gate.check(
@@ -455,8 +409,8 @@ async function journey(gate, page, picker, { refuseFonts }) {
     },
     outcome: /^Preview: not printed, 1 problem\.$/,
     away: 'Description',
-    button: 'Select Table',
-    target: 'Table',
+    button: 'Select Equipment list',
+    target: 'Equipment list',
   })
   // Every check of a Word file is of what the writer does under Node: a pass in which it wrote none, or refused none, held half of them to nothing.
   gate.check(
@@ -502,6 +456,8 @@ async function pass(gate, browser, url, entry) {
     const picker = page.getByRole('combobox', { name: 'Starter', exact: true })
     await picker.waitFor()
     gate.check('the page wears the released room, every variable and the colour scheme of the installed room.css as it has them', await paletteProblem(page))
+    await questionsChecks(gate, page, { measured, whole: !light })
+    await view(page, 'All settings')
     for (const framework of ['React', 'Angular']) {
       await builder(page, framework)
       await placeChecks(gate, page, framework, entry, { measured })

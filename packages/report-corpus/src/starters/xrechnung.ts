@@ -1,5 +1,6 @@
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
-import { BUSINESS_PROCESS, CONTACT, data, E_INVOICE, FIRM_INBOX, INVOICE as FACTUR_X_INVOICE, lines, PAYMENT } from './e-invoice.js'
+import { BUSINESS_PROCESS, CONTACT, data, E_INVOICE_PARTS, E_INVOICE_REPORT, FIRM_INBOX, INVOICE as FACTUR_X_INVOICE, lines, PAYMENT } from './e-invoice.js'
+import { nameParts } from './parts.js'
 import type { Starter } from './starter.js'
 
 /**
@@ -55,7 +56,7 @@ function withLeitwegId(components: readonly Component[]): Component[] {
   return [...components, { id: 'leitweg-id', kind: 'text', content: [{ kind: 'text', text: 'Leitweg-ID: ' }, ...LEITWEG_ID] }]
 }
 
-const BASE = E_INVOICE.report
+const BASE = E_INVOICE_REPORT
 const HEADER = BASE.datasets.header as NonNullable<ReportDefinition['datasets']['header']>
 
 const REPORT: ReportDefinition = {
@@ -107,7 +108,7 @@ export const XRECHNUNG_SAMPLE: Starter = {
   title: 'Rechnung (XRechnung)',
   proves:
     'an XRechnung 3.0 for a German public buyer: its XML the invoice a host takes, its Leitweg-ID the buyer’s reference and its electronic address, and its PDF a copy labelled so on every page',
-  report: REPORT,
+  report: nameParts(REPORT, [...E_INVOICE_PARTS, ['leitweg-id', 'Leitweg-ID']]),
   data: xrechnungData(),
   parameters: {},
 }

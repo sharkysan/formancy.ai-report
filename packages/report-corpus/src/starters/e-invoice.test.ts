@@ -4,7 +4,16 @@ import type { Block, Columns, ResolvedDocument, Table } from '@formancy/report-r
 import { describe, expect, test } from 'vitest'
 import { elementsAt, readCii, textAt, textsAt } from '../testing/cii.js'
 import type { CiiElement } from '../testing/cii.js'
-import { E_INVOICE, E_INVOICE_ADDRESSED, E_INVOICE_EXEMPT_PAID, E_INVOICE_REVERSE_CHARGE, sellerAddress } from './e-invoice.js'
+import {
+  E_INVOICE,
+  E_INVOICE_ADDRESSED,
+  E_INVOICE_EXEMPT_PAID,
+  E_INVOICE_PARTS,
+  E_INVOICE_REPORT,
+  E_INVOICE_REVERSE_CHARGE,
+  sellerAddress,
+} from './e-invoice.js'
+import { nameParts } from './parts.js'
 import { E_INVOICE_CORRECTION, E_INVOICE_FINAL } from './e-invoice-following.js'
 import { E_INVOICE_SAMPLES } from './e-invoice-samples.js'
 import { EURO_INVOICE } from './euro-invoice.js'
@@ -90,10 +99,10 @@ describe('the e-invoice samples', () => {
       const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()
       return keys.flatMap((key) => differences((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], `${at}/${key}`))
     }
-    expect(E_INVOICE_EXEMPT_PAID.report).toBe(E_INVOICE.report)
-    expect(differences(E_INVOICE.report, E_INVOICE_REVERSE_CHARGE.report)).toEqual(['/eInvoice/payment/means', '/id'])
+    expect(E_INVOICE_EXEMPT_PAID.report).toBe(E_INVOICE_REPORT)
+    expect(differences(E_INVOICE_REPORT, E_INVOICE_REVERSE_CHARGE.report)).toEqual(['/eInvoice/payment/means', '/id'])
     expect([E_INVOICE.report.eInvoice?.payment?.means, E_INVOICE_REVERSE_CHARGE.report.eInvoice?.payment?.means]).toEqual(['58', '30'])
-    expect(differences(E_INVOICE.report, E_INVOICE_ADDRESSED.report)).toEqual([
+    expect(differences(E_INVOICE_REPORT, E_INVOICE_ADDRESSED.report)).toEqual([
       '/datasets/header/fields/14',
       '/eInvoice/businessProcess',
       '/eInvoice/buyer/electronicAddress',
@@ -101,6 +110,8 @@ describe('the e-invoice samples', () => {
       '/eInvoice/seller/electronicAddress',
       '/id',
     ])
+    // The starter is that template with names on its parts, which print nowhere.
+    expect(E_INVOICE.report).toEqual(nameParts(E_INVOICE_REPORT, E_INVOICE_PARTS))
   })
 
   // One firm, one account: the e-invoice's seller, account and BIC are the
@@ -536,7 +547,14 @@ describe("the samples' pages, against their XML", () => {
             `Datum: ${issued}`,
           ]
         : [sample === E_INVOICE_FINAL ? 'Schlussrechnung' : 'Rechnung', `Rechnungsnummer: ${number}`, `Rechnungsdatum: ${issued}`]
-    expect(columns[0]?.columns.map((slot) => slot.blocks.map(textOf))).toEqual([
+    // The starter's lines stand in a section with a name (0126), and a sample's in the column itself.
+    expect(
+      columns[0]?.columns.map((slot) =>
+        everyBlock(slot.blocks)
+          .filter((block) => block.kind === 'paragraph')
+          .map(textOf),
+      ),
+    ).toEqual([
       [
         textAt(root, `${buyer}/ram:Name`),
         textAt(root, `${buyer}/ram:PostalTradeAddress/ram:LineOne`),

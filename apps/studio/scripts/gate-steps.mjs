@@ -52,6 +52,17 @@ export const editorOf = (page) => page.getByRole('region', { name: 'Report edito
  */
 export const previewOf = (page) => page.getByRole('region', { name: 'Preview', exact: true })
 
+/**
+ * The view named `name` chosen in the bar: the Studio opens on the page's
+ * parts (0133), and every check of the builders is of "All settings",
+ * where they stand.
+ */
+export async function view(page, name) {
+  const choice = page.getByRole('group', { name: 'View', exact: true }).getByRole('radio', { name, exact: true })
+  await choice.check()
+  await (name === 'All settings' ? editorOf(page) : page.getByRole('region', { name: 'What would you like to change?', exact: true })).waitFor()
+}
+
 /** The bar's Preview, which shows and hides it. */
 export const toggleOf = (page) => page.getByRole('button', { name: 'Preview', exact: true })
 

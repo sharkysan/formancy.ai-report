@@ -1,5 +1,6 @@
 import {
   E_INVOICE,
+  E_INVOICE_REPORT,
   E_INVOICE_SAMPLES,
   elementsAt,
   LOGO,
@@ -507,7 +508,8 @@ describe('the comparison, watched failing', () => {
   test(
     'a template printing a total of its own parts from its XML at that total, by a cent, and nowhere else',
     async () => {
-      const { report } = E_INVOICE
+      // The template without the starter's sections (0133): its total rows stand side by side.
+      const report = E_INVOICE_REPORT
       const own: ReportDefinition = {
         ...report,
         id: 'e-invoice-own-total',

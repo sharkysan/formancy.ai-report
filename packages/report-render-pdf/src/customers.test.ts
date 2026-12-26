@@ -20,8 +20,11 @@ describe('the starters for their sample customers', () => {
   test.each(others)(
     '$id prints for $name',
     async ({ starter, customer }) => {
-      const resolved = resolveReport(starter.report, dataOf(starter, customer), {
-        mode: 'final',
+      const data = dataOf(starter, customer)
+      // One offer has no date yet and waits for it: the Preview shows that page, and no final render is made of it (0133).
+      const waits = starter.id === 'quotation' && data.header?.['validUntil'] === null
+      const resolved = resolveReport(starter.report, data, {
+        mode: waits ? 'preview' : 'final',
         parameters: starter.parameters,
         images: ({ asset, digest }) => STARTER_IMAGES.find((image) => image.asset === asset && image.digest === digest),
         creationDate: '2026-12-24T08:00:00Z',
