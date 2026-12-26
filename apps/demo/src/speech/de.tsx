@@ -25,7 +25,7 @@ export const GERMAN: Words = {
     wait: 'Ihre Beispielfirma wird vorbereitet. Das dauert ungefähr fünfzehn Sekunden.',
     waitAgain: 'Ihre Beispielfirma wird wieder geöffnet.',
     hintAgain: 'Ihre Kopie ist noch da, mit allem, was Sie geändert haben, wenn Ihr letzter Klick erst wenige Minuten her ist.',
-    hint: 'Ohne Anmeldung. Wenige Minuten nach Ihrem letzten Klick wird Ihre Kopie gelöscht.',
+    hint: 'Ohne Anmeldung. Ihre Kopie wird wenige Minuten nach Ihrem letzten Klick gelöscht, spätestens nach einer Stunde.',
   },
   sample: {
     file: 'Beispielrechnung.pdf',
@@ -155,7 +155,7 @@ export const GERMAN: Words = {
   },
 
   refusals: {
-    gone: 'Ihre Beispielfirma gibt es nicht mehr: Sie wird wenige Minuten nach dem letzten Klick gelöscht. Starten Sie die Demo noch einmal.',
+    gone: 'Ihre Beispielfirma gibt es nicht mehr: Sie wird wenige Minuten nach dem letzten Klick gelöscht, spätestens nach einer Stunde. Starten Sie die Demo noch einmal.',
     expired: 'Die Demo war eine Stunde offen und ist jetzt zu Ende. Starten Sie sie noch einmal.',
     full: 'Gerade probieren zu viele die Demo aus. Versuchen Sie es in ein paar Minuten noch einmal.',
     unreached: 'Die Datenbank antwortet nicht. Prüfen Sie Ihre Verbindung.',

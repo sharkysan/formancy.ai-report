@@ -10,6 +10,13 @@ later.
 
 ## Unreleased
 
+- **The demo says that a copy lives an hour at most.** Formancy Data's live demo
+  now deletes a visitor's copy an hour after it was made, also while it is used, so
+  that nobody holds a place for good. The page said a copy goes a few minutes after
+  the last click, and told a visitor who had clicked all along the same. It says
+  both now, before the copy is made and once it is gone
+  ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+
 ## 0.5.0 — 2026-12-26
 
 **In short.** The fifth release, still a developer preview: for evaluating

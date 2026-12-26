@@ -26,7 +26,7 @@ export const ITALIAN: Words = {
     wait: 'La vostra azienda di prova è in preparazione. Ci vogliono circa quindici secondi.',
     waitAgain: 'La vostra azienda di prova viene riaperta.',
     hintAgain: 'La vostra copia c’è ancora, con tutto ciò che avete modificato, se l’ultimo clic risale a pochi minuti fa.',
-    hint: 'Senza registrazione. La vostra copia viene eliminata pochi minuti dopo l’ultimo clic.',
+    hint: 'Senza registrazione. La vostra copia viene eliminata pochi minuti dopo l’ultimo clic, al più tardi dopo un’ora.',
   },
   sample: {
     file: 'Fattura-esempio.pdf',
@@ -156,7 +156,7 @@ export const ITALIAN: Words = {
   },
 
   refusals: {
-    gone: 'La vostra azienda di prova non esiste più: viene eliminata pochi minuti dopo l’ultimo clic. Avviate di nuovo la demo.',
+    gone: 'La vostra azienda di prova non esiste più: viene eliminata pochi minuti dopo l’ultimo clic, al più tardi dopo un’ora. Avviate di nuovo la demo.',
     expired: 'La demo è rimasta aperta un’ora e ora è terminata. Avviatela di nuovo.',
     full: 'In questo momento troppe persone provano la demo. Riprovate tra qualche minuto.',
     unreached: 'Il database non risponde. Controllate la connessione.',
