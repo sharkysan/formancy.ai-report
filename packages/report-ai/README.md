@@ -292,11 +292,11 @@ if (!asked.ok) throw new Error(`the run ended ${asked.ended}: ${asked.reason ?? 
   builders draw the turn and the Studio gives one to each starter's editor
   ([0087](../../docs/decisions/0087-in-the-studio-a-person-carries-the-models-turn-and-the-same-reader-reads-the-pasted-answer.md)).
 
-Every name and shape of the turn is formancy 0.17.0's, its
+Every name and shape of the turn is formancy 0.18.0's, its
 `AuthoringPrompt` named `ModelPrompt` and generic over the kind, and
 `src/turn/against-formancy.test.ts` holds them to that release. The install
 gate runs the example's lines from the packed package
 (`scripts/install-fixture/model-turn.ts`). It depends on `@formancy/spec`
-at exactly 0.17.0, on report-spec and report-core, and on `@noble/hashes`
+at exactly 0.18.0, on report-spec and report-core, and on `@noble/hashes`
 at exactly 2.4.0, for a briefing's digest and a request's bytes. The
 package declares the source-available licence, in `LICENSE.md`.

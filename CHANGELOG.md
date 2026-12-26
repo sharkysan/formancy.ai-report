@@ -24,6 +24,15 @@ later.
   `showColumn`, one undo step). The outline's rows say whether a person `named` them and
   whether one `leads` what follows. No builder draws it yet; the Studio is next
   ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
+- **Report runs on formancy 0.18.0**, each `@formancy/*` package at exactly that
+  release, from 0.17.0, for what it mends in formancy itself: if you run formancy's
+  server for a public form, take it there first, by its own changelog. In a report
+  nothing changes: no expression, no hash and no colour. What gave a form too much to
+  work out, `matches()` with a pattern from an answer among it, no report could ever
+  call. One form version is read no longer: one published with an option's picture
+  whose address begins with `/\`, which a browser takes for another site
+  ([0042](docs/decisions/0042-a-report-reads-a-formancy-forms-submissions-against-the-exact-version-that-collected-them-as-the-host-hands-them-over.md)). `@formancy/report-data-provider` installs a second
+  `@formancy/spec` until Formancy Data moves too.
 - **The demo says that a copy lives an hour at most.** Formancy Data's live demo
   now deletes a visitor's copy an hour after it was made, also while it is used, so
   that nobody holds a place for good. The page said a copy goes a few minutes after

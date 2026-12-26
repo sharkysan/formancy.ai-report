@@ -103,3 +103,32 @@ describe('a version’s scopes', () => {
     )
   })
 })
+
+describe('a version formancy’s validator no longer takes', () => {
+  /** The path and the message of each error `form` is refused by; none where it is read. */
+  const refusals = (form: unknown): string[] => {
+    const f = new Findings()
+    readVersion(f, form, '/form')
+    return f.errors().map(({ path, message }) => `${path} ${message}`)
+  }
+  const pictured = (src: string): unknown => ({
+    key: 'choice',
+    type: 'radio',
+    label: 'Choice',
+    options: [{ value: 'a', label: 'A', image: { src, alt: 'A' } }],
+  })
+
+  // Published before formancy 0.18.0, it prints no more after an upgrade: said
+  // in 0042, so that a host looks for such a version before and not after it.
+  test('is refused with a picture whose address a browser reads as another site’s', () => {
+    expect(refusals(formOf([pictured('/pictures/a.png')], {}, '7'))).toEqual([])
+    expect(refusals(formOf([pictured('/\\elsewhere.example/a.png')], {}, '7'))).toEqual([
+      expect.stringContaining("image/src formancy's validator refuses the form: shape.imageSource"),
+    ])
+  })
+
+  // Only publishing looks into a pattern: a version that is out prints as before.
+  test('is read with a pattern formancy cannot analyse, a field’s own', () => {
+    expect(refusals(formOf([{ key: 'code', type: 'text', label: 'Code', pattern: '(?i:ab)+' }], {}, '7'))).toEqual([])
+  })
+})

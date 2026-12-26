@@ -35,12 +35,12 @@
   "dependencies": {
     "@formancy/report-core": "workspace:*",
     "@formancy/report-spec": "workspace:*",
-    "@formancy/spec": "0.17.0",
+    "@formancy/spec": "0.18.0",
     "@noble/hashes": "2.5.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@formancy/builder-core": "0.17.0",
+    "@formancy/builder-core": "0.18.0",
     "@formancy/report-corpus": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

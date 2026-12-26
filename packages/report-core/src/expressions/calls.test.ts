@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { CALLS_OF_SPEC_VERSION } from './calls.js'
 
 /**
- * What `CALLS_OF_SPEC_VERSION` stands on, as @formancy/expressions 0.17.0
+ * What `CALLS_OF_SPEC_VERSION` stands on, as @formancy/expressions 0.18.0
  * has it (0009). Naming spec 6 keeps out only the calls upstream's
  * `ADDED_CALLS` gives a later version; a call a release registers for
  * every version, as upstream's 0255 says one may be, gets past it, and a

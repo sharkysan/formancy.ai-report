@@ -39,7 +39,7 @@
     "check:pkg": "publint && attw --pack . --profile esm-only"
   },
   "dependencies": {
-    "@formancy/expressions": "0.17.0",
+    "@formancy/expressions": "0.18.0",
     "@formancy/report-core": "workspace:*",
     "@formancy/report-spec": "workspace:*",
     "uqr": "0.1.3"

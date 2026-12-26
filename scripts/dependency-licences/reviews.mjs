@@ -71,7 +71,7 @@ export const EXCEPTIONS = Object.freeze({
  * - Data 0.8.0, published 2026-12-25, admitted in place of 0.5.0 that day:
  *   the same three, each with a `LICENSE.md` of the same bytes, read from the
  *   registry's tarballs. data-core brings `@formancy/spec` and
- *   `@formancy/expressions` 0.17.0, the release this repository takes.
+ *   `@formancy/expressions` 0.18.0, the release this repository takes.
  */
 export const FORMANCY_DATA = Object.freeze({
   '@formancy/data-client@0.8.0': {
