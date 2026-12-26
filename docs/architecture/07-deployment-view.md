@@ -148,6 +148,8 @@ a v* tag pushed
    ├─ tag          decides once whether this run publishes; refuses a tag the
    │               manifests' version disagrees with
    ├─ npm-token    the token is set and accepted, checked beside the gates
+   ├─ npm-identity whether npm takes the workflow's identity in its place, for
+   │               each package; a no is a warning, and the token stands in
    ├─ gates        verify · test · browser · install · e-invoice · container ──▶ report, which
    │               fails the run on anything it cannot show
    ▼
@@ -162,9 +164,14 @@ check-sbom         read-only, no secret, and cdxgen never ran in it: the tarball
    │               those pinned; the SBOM names what the report says and what npm
    │               installs of them, and nothing else; its sha256 pinned
    ▼
-publish            only on a tag, the one job that can write: refuses anything not
-                   pinned; signs the SBOM and the report; publishes the tarballs
-                   with provenance, in dependency order; creates the release
+sign               only on a tag, as the two below it, and each refuses anything not
+   │               pinned: signs the SBOM and the report, and pins the signatures
+   ▼
+publish            the one job whose identity npm takes, and nothing of somebody
+   │               else's runs in it: the tarballs, with provenance, in
+   │               dependency order
+   ▼
+github-release     the one job that can write to the repository: creates the release
 ```
 
 A release passes exactly what CI passes, because both call `gates.yml`; it
@@ -172,6 +179,8 @@ restores no cache, and nothing published is other than what `check` and
 `check-sbom` pinned
 ([0014](../decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md),
 [0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)).
+What signs, what npm trusts and what writes to the repository are a job each
+([0134](../decisions/0134-npm-is-asked-to-take-the-releases-own-identity-and-what-signs-and-publishes-is-a-job-each.md)).
 The GitHub release's body is the version's changelog section and the
 report's summary; a section that folds its detail into a `<details>`
 block, as 0.3.0's does, is carried as its summary and one line linking
@@ -183,8 +192,8 @@ read ([`RELEASING.md`](../../RELEASING.md)).
 
 Before the tag, the same workflow is rehearsed: a `workflow_dispatch` on
 any branch runs `tag`, the gates and the three checks as a tag would, names the
-release `dry-run`, and skips `npm-token` and `publish`, so it holds no
-secret and can neither sign nor publish. And a release commit has one step
+release `dry-run`, and skips `npm-token`, `npm-identity` and the three jobs
+after `check-sbom`, so it holds no secret and can neither sign nor publish. And a release commit has one step
 no gate writes for it: the start page says what the newest release holds
 and what Formancy Report does not do yet, the QR-bill page and the EPC
 QR code page each say which release holds their code, and the invoices,

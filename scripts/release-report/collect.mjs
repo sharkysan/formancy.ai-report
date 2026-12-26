@@ -97,7 +97,7 @@ export function appsWith(root, script) {
 }
 
 /** Every published package -- under packages/, not private -- with its directory and manifest. */
-function publishedPackages(root) {
+export function publishedPackages(root) {
   const folder = join(root, 'packages')
   if (!existsSync(folder)) return []
   return readdirSync(folder)

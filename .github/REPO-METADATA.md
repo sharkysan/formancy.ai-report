@@ -111,6 +111,9 @@ has read the sitemap or indexed a page. The Studio itself, at
 | `CODECOV_TOKEN` | `gates.yml`'s coverage upload, passed by `ci.yml` and never by `release.yml`. A repository secret | The upload step is skipped, visibly; with the token set, a failed upload fails that package's `test` job |
 | `NPM_TOKEN` | `release.yml`'s `npm-token` and `publish` jobs, on a tag only. A secret of the **`npm` environment**, not of the repository, so a workflow pushed to any other branch or tag cannot read it | A tag push is red in `npm-token`, which runs beside the gates rather than after them, and nothing is published; a rehearsal does not need it |
 
-Both jobs that read `NPM_TOKEN` name the `npm` environment, which
-`scripts/workflows.test.mjs` holds. The environment's deployment policy is a
+Both jobs that read `NPM_TOKEN` name the `npm` environment, and so does
+`npm-identity`, which reads no secret: npm's trust in the release, set on npm
+for each package and read by no test here, names that environment
+([RELEASING.md](../RELEASING.md#npms-trust)). `scripts/workflows.test.mjs` holds
+that those three name it and no other job does. The environment's deployment policy is a
 setting of the repository, which no test here can read.

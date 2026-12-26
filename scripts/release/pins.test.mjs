@@ -11,11 +11,11 @@ import { packageTarball } from './test-archive.mjs'
 
 /**
  * What release.yml's `check` job checks of the report, the tarballs and the
- * SBOM, and what its `publish` job refuses: anything downloaded that is not,
+ * SBOM, and what the jobs after it refuse: anything downloaded that is not,
  * byte for byte, what `check` pinned, and a report that is not this run's,
- * green and whole (0014). Every job of a run can write to its artefacts, so
- * the job that holds the npm token takes nobody's word for what it was
- * handed. The functions pure; the command line run as the release runs it,
+ * green and whole (0014), and a signature `sign` did not make (0134). Every
+ * job of a run can write to its artefacts, so none that signs, publishes or
+ * attaches takes anybody's word for what it was handed. The functions pure; the command line run as the release runs it,
  * on files this file writes. A release has run them once, for 0.1.0, and
  * they refused nothing.
  */
@@ -183,10 +183,10 @@ describe('the command line, as the release runs it', () => {
     )
   })
 
-  // publish refuses, before it signs anything, a download that is not what
+  // sign refuses, before it signs anything, a download that is not what
   // was pinned -- the body swapped after check read it -- and passes the
   // same downloads untouched.
-  test('passes, at publish, exactly what check pinned, and refuses a file changed since', () => {
+  test('passes, at downloads, exactly what check pinned, and refuses a file changed since', () => {
     const dir = release()
     const env = { CHECKED: checked(dir), CHECKED_SBOM: sbomPin(dir) }
     const args = [...DOWNLOADS, '--sbom', 'release-sbom']
@@ -269,5 +269,50 @@ describe('the command line, as the release runs it', () => {
     const again = run(dir, DOWNLOADS, env)
     expect(again.status).toBe(1)
     expect(again.stderr).toContain('release-tarballs/formancy-report-spec-0.1.0.tgz is not the file the check job checked')
+  })
+
+  // The signatures cross from the job that makes them to the one that
+  // attaches them, through artefacts any job of the run can write. One
+  // swapped on the way is attached to the release, and every customer's
+  // check of it then fails.
+  test('pins the signatures sign made, and refuses at the GitHub release one changed, one missing and one added', () => {
+    const dir = release()
+    const signatures = join(dir, 'release-signatures')
+    mkdirSync(signatures)
+    writeFileSync(join(signatures, 'sbom.cdx.json.sigstore'), '{"of":"the sbom"}')
+    writeFileSync(join(signatures, 'report.md.sigstore'), '{"of":"the report"}')
+    const pinned = run(dir, ['signatures', 'release-signatures'])
+    expect(pinned.status).toBe(0)
+    const env = { CHECKED: checked(dir), CHECKED_SBOM: sbomPin(dir), CHECKED_SIGNATURES: /^checked=(.+)$/m.exec(pinned.stdout)[1] }
+    const args = [...DOWNLOADS, '--sbom', 'release-sbom']
+    const attach = (given = env) => run(dir, [...args, '--signatures', 'release-signatures'], given)
+    expect(attach().status).toBe(0)
+    expect(attach({ ...env, CHECKED_SIGNATURES: '' }).stderr).toContain('the sign job pinned no file')
+    writeFileSync(join(signatures, 'sbom.cdx.json.sigstore'), '{"of":"something else"}')
+    rmSync(join(signatures, 'report.md.sigstore'))
+    writeFileSync(join(signatures, 'extra.sigstore'), '{}')
+    const swapped = attach()
+    expect(swapped.status).toBe(1)
+    expect(swapped.stderr).toContain('release-signatures/sbom.cdx.json.sigstore is not the file the sign job checked')
+    expect(swapped.stderr).toContain('release-signatures/report.md.sigstore was checked but did not arrive')
+    expect(swapped.stderr).toContain('release-signatures/extra.sigstore was not checked by the sign job')
+  })
+
+  // cosign that wrote nothing, or something else beside its bundles, would
+  // leave a release without a signature, or with a file nobody named.
+  test('pins no signature where sign made none, or left anything else among them', () => {
+    const dir = release()
+    const signatures = join(dir, 'release-signatures')
+    mkdirSync(signatures)
+    const none = run(dir, ['signatures', 'release-signatures'])
+    expect(none.status).toBe(1)
+    expect(none.stderr).toContain('release-signatures holds no signature')
+    writeFileSync(join(signatures, 'empty.sigstore'), '')
+    writeFileSync(join(signatures, 'cosign.key'), 'x')
+    const wrong = run(dir, ['signatures', 'release-signatures'])
+    expect(wrong.status).toBe(1)
+    expect(wrong.stdout).not.toContain('checked=')
+    expect(wrong.stderr).toContain('release-signatures/empty.sigstore is empty')
+    expect(wrong.stderr).toContain('release-signatures/cosign.key is not a signature')
   })
 })

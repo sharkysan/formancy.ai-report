@@ -155,12 +155,13 @@ dependency graph does not give each published package each runtime
 dependency it declares at the version its suites loaded; or that names a
 package npm's lockfile of the same tarballs, written there, does not hold, or
 leaves out one it holds and npm does not call optional
-([0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)). It pins the SBOM. The
-`publish` job refuses anything it downloaded that is not what was pinned,
+([0116](../decisions/0116-the-sbom-is-judged-in-another-job-than-the-one-that-makes-it.md)). It pins the SBOM. `sign`, `publish` and
+`github-release` each refuse anything they downloaded that is not what was pinned,
 each artefact in a directory of its own and none over the checkout whose
-scripts judge it, and the report again, before it signs the SBOM and the
-report and before npm receives anything (`scripts/release/pins.mjs`,
-`publish.mjs`).
+scripts judge it, and the report again, before the SBOM and the report are
+signed, before npm receives anything and before anything is attached
+(`scripts/release/pins.mjs`, `publish.mjs`;
+[0134](../decisions/0134-npm-is-asked-to-take-the-releases-own-identity-and-what-signs-and-publishes-is-a-job-each.md)).
 
 ## The two registers
 
