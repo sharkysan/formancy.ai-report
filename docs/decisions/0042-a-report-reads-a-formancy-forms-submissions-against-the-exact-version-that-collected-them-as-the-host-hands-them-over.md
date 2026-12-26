@@ -559,6 +559,16 @@ question, and a report is of that version
 formancy 0.17.0 changes nothing else the bridge reads: no spec version, no
 answer's shape, and `schemaHash` gives the starter's version the hash it had.
 
+**Added 2026-12-26: a form version formancy no longer takes is not read.** The
+bridge validates each version by the `@formancy/spec` it pins, and 0.18.0 refuses an
+option's picture whose address begins with `/\`, which a browser reads as another
+site's and 0.17.0 took. The submissions of a version published with one are refused,
+and a report prints them no more (`version.test.ts`). A document nested more than a
+hundred levels deep, which 0.18.0 refuses too, was refused here before, by
+`MAX_DOCUMENT_DEPTH`. A pattern formancy cannot analyse is refused where a form is
+published and not here: such a version reads as before. Nothing that is answered
+changed its shape, and no hash changed.
+
 ## Alternatives considered
 
 **Read formancy's server with a client of Report's own.** Rejected (FB-Q2):

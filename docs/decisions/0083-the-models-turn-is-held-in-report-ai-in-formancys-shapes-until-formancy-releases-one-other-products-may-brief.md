@@ -6,7 +6,7 @@
 - **Verified by:**
   - **Held to formancy's released turn.**
     `packages/report-ai/src/turn/against-formancy.test.ts`, with
-    `@formancy/builder-core` at exactly 0.17.0 as a devDependency of
+    `@formancy/builder-core` at exactly 0.18.0 as a devDependency of
     report-ai's suite alone. Report's types, instantiated for formancy's
     three kinds, are held equal to formancy's own -- the prompt, the ask,
     the turn, the stop, the relay, its turn and its answers, a run's
@@ -262,6 +262,10 @@ report-spec's `@formancy/spec` 0.15.0, it failed.
 **Added 2026-12-25: held to formancy 0.17.0.** formancy's turn did not
 change between `v0.15.0` and `v0.17.0`, read by `git diff` on that day, so
 `src/turn/` did not either, and every case passed unchanged.
+
+**Added 2026-12-26: held to formancy 0.18.0.** The turn did not change between
+`v0.17.0` and `v0.18.0`, read by `git diff` on that day, and every case passed
+unchanged.
 
 ## Alternatives considered
 

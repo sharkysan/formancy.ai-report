@@ -38,7 +38,7 @@
     origin cannot read.
   - **The port, held to formancy's.**
     `packages/report-server-core/src/against-formancy.test.ts`, with
-    `@formancy/server-core` at exactly 0.17.0 as a devDependency of
+    `@formancy/server-core` at exactly 0.18.0 as a devDependency of
     report-server-core for that suite alone: `CompletionPrompt`,
     `Cancellation`, `Completion` and `Completer` each held equal to
     formancy's own by `expectTypeOf`, which `pnpm typecheck` checks through
@@ -435,6 +435,9 @@ recheck at the same range, and the lockfile still installs recheck
 not change between `v0.15.0` and `v0.17.0`, read by `git diff` on that day.
 What changed there is its storage, its drafts and its files, none of which
 Report holds.
+
+**Added 2026-12-26: held to formancy 0.18.0.** `model.ts` did not change between
+`v0.17.0` and `v0.18.0`, read by `git diff` on that day.
 
 ## Alternatives considered
 

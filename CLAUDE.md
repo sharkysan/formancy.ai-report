@@ -37,17 +37,17 @@ Three things follow, and each has a guard:
   merge across the format, `scripts/prettier-merge.mjs` and its test, is
   Formancy Data's, which no release replaces, so a change to it is made in
   both repositories. The other two are in packages:
-  `packages/report-ai/src/turn/` is formancy 0.17.0's model turn, generic
+  `packages/report-ai/src/turn/` is formancy 0.18.0's model turn, generic
   over the kind, importing nothing of Report's (`generic.test.ts`), held
   by `against-formancy.test.ts` to `@formancy/builder-core` at exactly
-  0.17.0, a devDependency of that suite alone, which moves with every
+  0.18.0, a devDependency of that suite alone, which moves with every
   formancy bump; it stays until formancy releases a turn other products
   may brief, and is then deleted for an exact dependency
   ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md));
-  and report-server-core's `model.ts` holds formancy 0.17.0's server-core
+  and report-server-core's `model.ts` holds formancy 0.18.0's server-core
   completer port, `CompletionPrompt`, `Cancellation`, `Completion` and
   `Completer`, member for member, held to it by `against-formancy.test.ts`,
-  types alone, over `@formancy/server-core` at exactly 0.17.0, a
+  types alone, over `@formancy/server-core` at exactly 0.18.0, a
   devDependency of that suite alone, recheck's platform builds kept out of
   the install by `ignoredOptionalDependencies` and
   `scripts/ignored-optional.test.mjs`, until formancy releases a completer
@@ -1036,7 +1036,7 @@ not registered and the instructions say why
 ([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)).
 A verdict reads report-core's `diagnoseByLanguage`, every declared
 language's diagnostics and missing words from one diagnosis.
-`@formancy/report-ai` holds a model's turn, formancy 0.17.0's own,
+`@formancy/report-ai` holds a model's turn, formancy 0.18.0's own,
 generic over the kind: `askChecked`, `readAnswer`, `createStop`,
 `declinedAnswer`, `ModelBusyError`, `createRelay` and `relayMessage`,
 on `@formancy/spec` alone, for `DECLINE_KEY`, with no framework, DOM,

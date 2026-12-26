@@ -375,7 +375,7 @@ Report depends on the released `@formancy/*` packages at exact versions and
 copies none of their code
 ([0002](./docs/decisions/0002-depend-on-upstream-never-copy-it.md)), but
 for formancy's model turn, which formancy does not export: `@formancy/report-ai`
-holds it in formancy's shapes, held to formancy 0.17.0's by a test, until
+holds it in formancy's shapes, held to formancy 0.18.0's by a test, until
 formancy releases one other products may brief
 ([0083](./docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md)).
 Formancy Data is optional: one package reads its records as the person whose
@@ -423,16 +423,18 @@ and every run ends in a release report
 
 | | Tested with | Declared as |
 | --- | --- | --- |
-| `@formancy/builder-core` | 0.17.0 | `0.17.0` |
-| `@formancy/challenge` (transitive) | 0.17.0 |  |
-| `@formancy/core` (transitive) | 0.17.0 |  |
+| `@formancy/builder-core` | 0.18.0 | `0.18.0` |
+| `@formancy/challenge` (transitive) | 0.18.0 |  |
+| `@formancy/core` (transitive) | 0.18.0 |  |
 | `@formancy/data-client` | 0.8.0 | `0.8.0` |
 | `@formancy/data-core` (transitive) | 0.8.0 |  |
 | `@formancy/data-identity` | 0.8.0 | `0.8.0` |
-| `@formancy/expressions` | 0.17.0 | `0.17.0` |
-| `@formancy/server-core` | 0.17.0 | `0.17.0` |
-| `@formancy/spec` | 0.17.0 | `0.17.0` |
-| `@formancy/themes` | 0.17.0 | `0.17.0` |
+| `@formancy/expressions` (transitive) | 0.17.0 |  |
+| `@formancy/expressions` | 0.18.0 | `0.18.0` |
+| `@formancy/server-core` | 0.18.0 | `0.18.0` |
+| `@formancy/spec` (transitive) | 0.17.0 |  |
+| `@formancy/spec` | 0.18.0 | `0.18.0` |
+| `@formancy/themes` | 0.18.0 | `0.18.0` |
 | `@noble/hashes`, by `@formancy/report-ai` | 2.5.1 | `2.5.1` |
 | `tslib`, by `@formancy/report-builder-angular` | 2.9.1 | `^2.8.0` |
 | `@pdfme/pdf-lib`, by `@formancy/report-documents` | 6.2.8 | `6.2.8` |
