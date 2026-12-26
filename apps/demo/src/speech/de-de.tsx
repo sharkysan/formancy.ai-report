@@ -208,6 +208,8 @@ export const GERMAN_IN_GERMANY: Words = {
     gone: 'Ihre Beispielfirma gibt es nicht mehr: Sie wird wenige Minuten nach dem letzten Klick gelöscht, spätestens nach einer Stunde. Starten Sie die Demo noch einmal.',
     expired: 'Die Demo war eine Stunde offen und ist jetzt zu Ende. Starten Sie sie noch einmal.',
     full: 'Gerade probieren zu viele die Demo aus. Versuchen Sie es in ein paar Minuten noch einmal.',
+    connection:
+      'Von Ihrem Internetanschluss aus sind schon so viele Demos offen, wie zugleich möglich sind. Machen Sie in einem offenen Fenster weiter, oder versuchen Sie es in ein paar Minuten noch einmal.',
     unreached: 'Die Datenbank antwortet nicht. Prüfen Sie Ihre Verbindung.',
     refused: 'Die Datenbank hat das nicht angenommen.',
     moved: 'Dieser Auftrag wurde inzwischen geändert.',

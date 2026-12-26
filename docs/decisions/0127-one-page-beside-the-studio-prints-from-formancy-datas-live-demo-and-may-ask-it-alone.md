@@ -73,7 +73,8 @@ for otherwise.
 - **It works only while Data's demo does**, and speaks to the release that demo runs:
   a Data release that changes its answers breaks this page until the provider moves.
 - **Ten visitors at once**, shared with Data's own page; the eleventh is told to come
-  back. A start takes about ten seconds.
+  back, as is a fourth from one internet connection (formancy.ai-data 0227), an office's
+  among them. A start takes about ten seconds.
 - **A visitor's copy is gone** some minutes after the last press, and an hour after it was
   made at the latest (formancy.ai-data 0225), and with it what they
   did. How many is that demo's to say, so the page names no number.

@@ -159,6 +159,8 @@ export const FRENCH: Words = {
     gone: 'Votre entreprise fictive n’existe plus\u00a0: elle est supprimée quelques minutes après le dernier clic, au plus tard après une heure. Démarrez la démo encore une fois.',
     expired: 'La démo est restée ouverte une heure et se termine ici. Démarrez-la encore une fois.',
     full: 'Trop de personnes essaient la démo en ce moment. Réessayez dans quelques minutes.',
+    connection:
+      'Votre connexion Internet a déjà ouvert autant de démos qu’elle peut en avoir à la fois. Continuez dans une fenêtre ouverte, ou réessayez dans quelques minutes.',
     unreached: 'La base de données ne répond pas. Vérifiez votre connexion.',
     refused: 'La base de données n’a pas accepté cela.',
     moved: 'Cette commande a été modifiée entre-temps.',

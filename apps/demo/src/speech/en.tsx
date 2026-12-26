@@ -159,6 +159,8 @@ export const ENGLISH: Words = {
     gone: 'Your example firm is no longer there: it is deleted a few minutes after the last click, and after an hour at the latest. Start the demo once more.',
     expired: 'The demo was open for an hour and is over now. Start it once more.',
     full: 'Too many people are trying the demo right now. Try again in a few minutes.',
+    connection:
+      'Your internet connection already has as many demos open as it may have at once. Go on in a window that is open, or try again in a few minutes.',
     unreached: 'The database does not answer. Check your connection.',
     refused: 'The database did not accept that.',
     moved: 'This order has been changed in the meantime.',

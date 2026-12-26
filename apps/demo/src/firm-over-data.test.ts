@@ -97,6 +97,20 @@ describe('opening a copy', () => {
       { '/session': [503, { code: 'unavailable', message: 'No demo server could be started just now.' }] as Reply },
       'Gerade probieren zu viele die Demo aus',
     ],
+    // One connection may have three copies (formancy.ai-data 0227), and places are free for others: told that too
+    // many are trying it, or that the database did not accept something, a visitor has nothing to do about it.
+    [
+      'the visitor’s own connection has as many as it may',
+      { '/session': [429, { code: 'demo-connection-full', message: 'Your internet connection already runs three demo servers.' }] as Reply },
+      'Von Ihrem Internetanschluss aus sind schon so viele Demos offen',
+    ],
+    // Any other 429 is a limit nobody here knows, and no word on the visitor's connection.
+    [
+      'something else is asked too often',
+      { '/session': [429, { code: 'rate-limited', message: 'Slow down.' }] as Reply },
+      'Die Datenbank hat das nicht angenommen',
+    ],
+    ['a refusal says nothing it can read', { '/session': [429, null] as unknown as Reply }, 'Die Datenbank hat das nicht angenommen'],
     [
       'nothing answers',
       {
