@@ -10,6 +10,12 @@ later.
 
 ## Unreleased
 
+- **The demo says what it keeps of a visitor.** To give each internet connection three
+  copies at once, Data's live demo keeps a code made from the visitor's IP address, a
+  little over an hour at the most. Data's own page says so before a start, and ours
+  started copies in the same demo without a word of it. It says it now, under the
+  button, in every language of the demo
+  ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
 - **The demo says when an internet connection has no copy left.** Data's live demo
   gives one connection three copies at once now. Whoever asked for a fourth read that
   the database had not accepted something. The page says what it is and what to do,

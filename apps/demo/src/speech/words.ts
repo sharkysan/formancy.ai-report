@@ -80,6 +80,8 @@ export interface Words {
     /** The same two where a copy was opened in this tab before. */
     readonly waitAgain: string
     readonly hintAgain: string
+    /** What is kept of a visitor to count the copies their connection has open, and for how long (formancy.ai-data 0227). */
+    readonly keeps: string
   }
   /** The sheet that lies there before a copy is opened. */
   readonly sample: { readonly file: string; readonly label: string; readonly caption: string }

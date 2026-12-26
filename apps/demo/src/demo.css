@@ -313,6 +313,13 @@
   flex-basis: 100%;
 }
 
+/* What is kept of whoever starts a copy: read once, before the press or after it, and no louder than that. */
+.keeps {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .on-desk {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

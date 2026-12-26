@@ -26,6 +26,8 @@ export const ENGLISH: Words = {
     wait: 'Your example firm is being prepared. This takes about fifteen seconds.',
     waitAgain: 'Your example firm is being opened again.',
     hintAgain: 'Your copy is still there, with everything you changed, if your last click was only a few minutes ago.',
+    keeps:
+      'One internet connection can have three copies at once. To count them, the demo keeps a code made from your IP address, and deletes it a little over an hour after the start at the latest. It does not keep the address itself. Until then, whoever runs the demo could work it out from the code.',
     hint: 'Nothing to sign up for. Your copy is deleted a few minutes after your last click, and after an hour at the latest.',
   },
   sample: {
