@@ -159,6 +159,8 @@ export const ITALIAN: Words = {
     gone: 'La vostra azienda di prova non esiste più: viene eliminata pochi minuti dopo l’ultimo clic, al più tardi dopo un’ora. Avviate di nuovo la demo.',
     expired: 'La demo è rimasta aperta un’ora e ora è terminata. Avviatela di nuovo.',
     full: 'In questo momento troppe persone provano la demo. Riprovate tra qualche minuto.',
+    connection:
+      'Dalla vostra connessione Internet sono già aperte tutte le demo che può avere insieme. Continuate in una finestra aperta, o riprovate tra qualche minuto.',
     unreached: 'Il database non risponde. Controllate la connessione.',
     refused: 'Il database non lo ha accettato.',
     moved: 'Nel frattempo questo ordine è stato modificato.',

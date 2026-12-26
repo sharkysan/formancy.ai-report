@@ -191,6 +191,8 @@ export interface Words {
     readonly gone: string
     readonly expired: string
     readonly full: string
+    /** The visitor's own internet connection has as many copies open as one may. */
+    readonly connection: string
     readonly unreached: string
     readonly refused: string
     readonly moved: string

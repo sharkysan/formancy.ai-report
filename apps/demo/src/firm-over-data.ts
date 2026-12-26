@@ -150,6 +150,18 @@ export function firmOver(client: DataClient, reports: PrintedReports, refusals: 
   }
 }
 
+/** The code a refusal of the demo's Worker carries, or nothing where its body is none of its. */
+async function codeOf(answer: Response): Promise<unknown> {
+  const body = (await answer.json().catch(() => null)) as { readonly code?: unknown } | null
+  return body?.code
+}
+
+/** Why no copy was opened: none is free for anybody, or none more for the visitor's own connection (formancy.ai-data 0227). */
+function notOpened(refusals: Refusals, status: number, code: unknown): string {
+  if (status === 503) return refusals.full
+  return status === 429 && code === 'demo-connection-full' ? refusals.connection : refusals.refused
+}
+
 /** Signs in as the bookkeeper, which starts the visitor's own server where none runs, and answers the firm behind it. */
 export const openFirmOverData =
   (reports: PrintedReports, refusals: Refusals, country: Country = 'CH', ask: typeof fetch = (input, init) => fetch(input, init)): OpenFirm =>
@@ -163,7 +175,7 @@ export const openFirmOverData =
         cache: 'no-store',
         redirect: 'error',
       })
-      if (!answer.ok) return { ok: false, says: answer.status === 503 ? refusals.full : refusals.refused, gone: true }
+      if (!answer.ok) return { ok: false, says: notOpened(refusals, answer.status, await codeOf(answer)), gone: true }
       token = ((await answer.json()) as { readonly token?: unknown } | null)?.token
     } catch {
       return { ok: false, says: refusals.unreached, gone: true }

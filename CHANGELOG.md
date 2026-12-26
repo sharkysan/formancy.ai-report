@@ -10,6 +10,11 @@ later.
 
 ## Unreleased
 
+- **The demo says when an internet connection has no copy left.** Data's live demo
+  gives one connection three copies at once now. Whoever asked for a fourth read that
+  the database had not accepted something. The page says what it is and what to do,
+  in every language of the demo
+  ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
 - **A page as a list of its parts, for a panel of your own.** The outline shows a
   report's structure, and somebody who only wants another date finds nothing in it.
   `@formancy/report-builder-core` works out what a reader would call the parts of the
