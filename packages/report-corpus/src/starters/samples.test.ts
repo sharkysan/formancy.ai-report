@@ -93,13 +93,13 @@ describe('the invoice samples', () => {
   // JSON.stringify, is what it was before the samples were made from it.
   // A generalisation that moved one word or one key of it would move its
   // README picture, the Studio's pictures and what the browser gate reads,
-  // with nobody having retaken them. The digest is of the starter with the
-  // firm's mark at the head of its first page (0032, 18 October 2026), whose
-  // pictures were retaken with it; 0fe4b36f, at 5495089, was the starter
-  // before it. A change to the starter retakes those pictures and states
-  // the new digest here.
+  // with nobody having retaken them. The digest is of the starter with names
+  // on its parts (0133, 26 December 2026), whose README pictures were
+  // retaken with it; the names print nowhere, and what it prints was left as
+  // it was. A change to the starter retakes those pictures and states the
+  // new digest here.
   test('leave the starter as it was, byte for byte', () => {
-    expect(createHash('sha256').update(JSON.stringify(INVOICE)).digest('hex')).toBe('b0d3cf77fbd2828ba6bc42285e9e5fe61614831bb70cc9a5fe208cf5dfa4e619')
+    expect(createHash('sha256').update(JSON.stringify(INVOICE)).digest('hex')).toBe('977bddf536eafcfea97a4ad091550a91fa5ebc3f7ac6b84b8780a74774113094')
   })
 
   // A sample the validator refuses, or whose expressions the editor marks,

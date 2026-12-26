@@ -15,10 +15,12 @@
 
 import { readPdf } from '@formancy/report-corpus'
 import { offeredPdf, offeredWord } from './gate-download.mjs'
-import { builder, editorOf, open, present, previewOf, selectRow, setField, settled, showing, untilLine, WITHIN } from './gate-steps.mjs'
+import { builder, editorOf, open, present, previewOf, said, selectRow, setField, settled, showing, untilLine, WITHIN } from './gate-steps.mjs'
 import { wordHolds } from './gate-word.mjs'
 
 /** The quotation's payment line, and what the switch check makes of it. */
+/** The line's row, by the name it has (0133): an edit of its words is seen in its field and never in its row. */
+const ROW = 'Zahlungsfrist'
 const PAYMENT = 'Zahlbar innert 30 Tagen netto.'
 const EDITED = 'Zahlbar innert 10 Tagen netto.'
 
@@ -73,7 +75,7 @@ export async function frameworkSwitch(gate, page) {
   const editor = editorOf(page)
   await open(page, 'quotation')
   await settled(page)
-  await selectRow(editor, PAYMENT)
+  await selectRow(editor, ROW)
   await setField(editor, 'Text', EDITED)
   const first = await firstSettled(page)
   check(
@@ -89,8 +91,9 @@ export async function frameworkSwitch(gate, page) {
   await builder(page, 'Angular')
   const angular = await editor.evaluate((element) => element.closest('report-builder') !== null)
   check('the switch: the builder shown is Angular’s', angular ? null : 'the region "Report editor" is not inside <report-builder>')
-  const outline = () => showing(editor, 'Outline', editor.getByRole('tree', { name: 'Outline', exact: true }))
-  check('and the edit made in React is in it', await present((await outline()).getByRole('treeitem', { name: EDITED, exact: true }), `outline row "${EDITED}"`))
+  const line = () => showing(editor, 'Properties', editor.getByRole('textbox', { name: said('field.text'), exact: true }))
+  const says = async (words) => present((await line()).filter({ hasText: words }), `field that says "${words}"`)
+  check('and the edit made in React is in it, its line still selected', await says(EDITED))
   const undo = editor.getByRole('button', { name: 'Undo', exact: true })
   check(
     'and so is its history: Undo is offered',
@@ -104,10 +107,7 @@ export async function frameworkSwitch(gate, page) {
   await builder(page, 'React')
   const back = await editor.evaluate((element) => element.closest('report-builder') === null)
   check('switched back, the builder shown is React’s', back ? null : 'the region "Report editor" is still inside <report-builder>')
-  check(
-    'and it shows the line as Angular left it',
-    await present((await outline()).getByRole('treeitem', { name: PAYMENT, exact: true }), `outline row "${PAYMENT}"`),
-  )
+  check('and it shows the line as Angular left it', await says(PAYMENT))
   check(
     'and offers Redo of the edit made before the switch',
     await present(editor.getByRole('button', { name: 'Redo', exact: true, disabled: false }), 'Redo that is not disabled'),

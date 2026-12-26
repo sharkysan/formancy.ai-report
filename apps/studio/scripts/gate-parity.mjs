@@ -77,7 +77,7 @@ import { decode } from '../../../scripts/pictures/aria-text.mjs'
 import { FONT_FILE } from '../../../scripts/web-fonts.mjs'
 import { difference, pruned, treeLines } from './accessible-tree.mjs'
 import { changeAnswer } from './gate-carry.mjs'
-import { builder, designViewOf, editorOf, frames, insertItem, open, said, showing } from './gate-steps.mjs'
+import { builder, designViewOf, editorOf, frames, insertItem, open, said, showing, view } from './gate-steps.mjs'
 import { answerTo } from './gate-translate.mjs'
 
 const FRAMEWORKS = ['React', 'Angular']
@@ -130,6 +130,7 @@ const STATES = [
     state: 'the starter opened',
     step: async ({ page, url, id, framework, editor }) => {
       await page.goto(url, { waitUntil: 'load' })
+      await view(page, 'All settings')
       await open(page, id)
       await builder(page, framework)
       await tools(editor).waitFor()

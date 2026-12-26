@@ -19,6 +19,7 @@ import type { EditorOutcome } from './model-actions.js'
 import { DONE } from './model-actions.js'
 import { columnKey } from './labels.js'
 import type { PartLent } from './part-actions.js'
+import type { OutlineNode } from './model.js'
 import type { EditorText, MessageId } from './text.js'
 
 /** The condition that hides a column, whatever the data. */
@@ -56,8 +57,8 @@ const tableOf = (report: ReportDefinition, id: string): TableComponent | undefin
   return found?.kind === 'table' ? found : undefined
 }
 
-/** The ticks for the columns of the table `id`, in their order; none for what is no table. */
-export function columnChoices(report: ReportDefinition, id: string, labels: ReadonlyMap<string, string>, t: EditorText): readonly ColumnChoice[] {
+/** The ticks for the columns of the table `id`, in their order, each called by `labelOf`; none for what is no table. */
+function choicesOf(report: ReportDefinition, id: string, labelOf: (column: string) => string | undefined, t: EditorText): readonly ColumnChoice[] {
   const table = tableOf(report, id)
   if (table === undefined) return []
   const totals = totalled(table)
@@ -65,12 +66,17 @@ export function columnChoices(report: ReportDefinition, id: string, labels: Read
     const why = kept(table, column, totals)
     return {
       column: column.id,
-      label: labels.get(columnKey(id, column.id)) ?? column.id,
+      label: labelOf(column.id) ?? column.id,
       shown: !hidden(column),
       available: why === undefined,
       note: why === undefined ? null : t(why),
     }
   })
+}
+
+/** The ticks for the columns of the table whose outline row is `table`, each called as its own row is; none for what is no table. */
+export function columnChoices(report: ReportDefinition, table: OutlineNode, t: EditorText): readonly ColumnChoice[] {
+  return choicesOf(report, table.id, (column) => table.children.find((child) => child.column === column)?.label, t)
 }
 
 /** Shows or hides a column of the table `id`, one undo step; refused, saying why, where no tick is offered for it. */
@@ -80,7 +86,7 @@ export function showColumn(
   { id, column, shown }: { readonly id: string; readonly column: string; readonly shown: boolean },
 ): EditorOutcome {
   const { report, labels } = lent.current()
-  const choice = columnChoices(report, id, labels, t).find((each) => each.column === column)
+  const choice = choicesOf(report, id, (each) => labels.get(columnKey(id, each)), t).find((each) => each.column === column)
   if (choice === undefined) return lent.refuse('not-found', t('status.notFound', { name: columnKey(id, column) }))
   if (choice.shown === shown) return DONE
   if (choice.note !== null) return lent.refuse('unavailable', choice.note)

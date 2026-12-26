@@ -20,6 +20,7 @@ export {
   E_INVOICE,
   E_INVOICE_ADDRESSED,
   E_INVOICE_EXEMPT_PAID,
+  E_INVOICE_REPORT,
   E_INVOICE_REVERSE_CHARGE,
   eInvoiceData,
   exemptPaidData,

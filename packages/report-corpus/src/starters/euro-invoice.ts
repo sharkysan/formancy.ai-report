@@ -6,6 +6,8 @@ import type { EuroWords } from './euro-invoice-words.js'
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { lineAmount } from './quotation.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The invoice paid by an EPC QR code, "Rechnung mit SEPA-Zahlcode": a
@@ -434,7 +436,21 @@ export function euroInvoiceData(): ReportData {
   return data(EURO_COUNTRIES.DE, EURO_WORDS.DE)
 }
 
-export const EURO_INVOICE: Starter = euroInvoice('DE')
+/** What a person calls the invoice’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'street', 'city']],
+  ['invoice-facts', 'Angaben zur Rechnung', ['title', 'number', 'issued-on', 'served-on', 'due-on']],
+  ['positions', 'Positionen und Total'],
+  ['terms', 'Zahlungsfrist'],
+  ['retention', 'Hinweis zur Aufbewahrung'],
+  ['payment', 'Bankverbindung und Zahlcode'],
+]
+
+const GERMAN = euroInvoice('DE')
+
+export const EURO_INVOICE: Starter = { ...GERMAN, report: nameParts(GERMAN.report, PARTS) }
 
 /** The euro invoice from Austria, in the PSA's frame: a sample, which the Studio's picker does not offer. A sample has a starter's shape. */
 export const EURO_INVOICE_AT: Starter = euroInvoice('AT')

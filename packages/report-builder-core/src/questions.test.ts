@@ -136,6 +136,15 @@ describe('the parts of a page', () => {
     ])
   })
 
+  // A heading "Meters" over a part somebody named "Meters" made the list say
+  // "Meters (meters-part)": the id is the template's, and no word of a reader's.
+  test('are called by the name a person gave, also where something in them is called the same', () => {
+    const report = letter()
+    const body = [{ id: 'meters-part', kind: 'section', name: 'Meters', components: [text('heading', 'Meters'), text('power', 'Power: 7')] }]
+    const { page } = pageParts(editorOver({ ...report, regions: { ...report.regions, body } } as unknown as ReportDefinition).editor.state())
+    expect(page.at(-1)).toMatchObject({ name: 'Meters', named: true })
+  })
+
   // The QR-bill prints at the foot of the last page and an e-invoice not at
   // all: both are the report's own, and a list without them would say the
   // page has no way to be paid.

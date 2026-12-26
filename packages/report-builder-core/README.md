@@ -866,7 +866,8 @@ with a change's request.
 ## A page's parts
 
 For somebody who adapts a template twice a year, and to whom an outline says
-nothing ([0132](../../docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)). No builder of ours draws it yet.
+nothing ([0132](../../docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
+The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)); neither builder draws it.
 
 - `pageParts(state)` gives `page` and `everyPage`, what prints once and what
   prints at the head and the foot of every page, in the order they print. A part
@@ -876,7 +877,8 @@ nothing ([0132](../../docs/decisions/0132-a-page-is-asked-about-part-by-part-eac
 - `askedFields(kind, state.properties.fields)` is what is asked of the component
   selected, each the very field the form has. Set it with `setProperty`. Where it
   is empty, lead to the whole form.
-- `columnChoices(report, id, labels, t)` is a table's columns as ticks, each
+- `columnChoices(report, row, t)` is the columns of the table whose outline row
+  is `row` as ticks, `t` being `editorText(locale)`, each
   `shown` or not, and with a `note` where it is not `available`. The action
   `showColumn` hides or shows one, in one undo step.
 
@@ -1283,7 +1285,9 @@ so the choices are made here.
   keyboard is on leaves the keyboard on the problem it was on.
 - **The canvas:** a region named `canvas.label`, one tab stop so a
   keyboard can scroll it, with the note that says it is not the PDF. Each
-  box is an `img` named by its label; a click selects it and moves focus to
+  box is an `img` named by its label, which is drawn in it, a `span` with
+  `data-report-part="box-label"`, where the box is `labelled`: a container
+  that holds a named part at its top end draws none of its own; a click selects it and moves focus to
   its outline row, and a double click dispatches `write` and moves focus to
   the first word opened. A box's `title` is what describes it beyond its name:
   `canvas.overflow` where it runs over, and its `missing` sentence, joined

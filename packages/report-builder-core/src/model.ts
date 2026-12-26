@@ -77,8 +77,8 @@ export interface OutlineNode {
    * see the icon. Null where the label says it, "Image: logo".
    */
   readonly kindLabel: string | null
-  /** Whether a person gave it a name (0126), which its label then is. */
-  readonly named: boolean
+  /** The name a person gave it (0126), as they gave it: its label is that name, with its id where another is called so too. Null where nobody did. */
+  readonly name: string | null
   /** Whether it is a text the report keeps with what follows it, as a heading is (0132). */
   readonly leads: boolean
   /** What a pointer resting on the label reads: its words whole, which the label cuts and a narrow pane cuts again, and its kind. */

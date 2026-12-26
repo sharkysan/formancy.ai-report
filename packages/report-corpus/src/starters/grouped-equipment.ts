@@ -1,5 +1,7 @@
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The grouped equipment register (plan 7): operational records grouped by
@@ -11,6 +13,15 @@ import type { Starter } from './starter.js'
 const header = (field: string) => ({ dataset: 'header', field }) as const
 const detail = (field: string) => ({ dataset: 'detail', field }) as const
 const CHF = { kind: 'currency', currency: { kind: 'code', code: 'CHF' }, scale: 2 } as const
+
+/** What a person calls the register’s parts. */
+const PARTS: readonly PartName[] = [
+  ['title', 'Title'],
+  ['as-of', 'Company and date'],
+  ['equipment', 'Equipment list'],
+  ['running-head', 'Header'],
+  ['page-of', 'Page number'],
+]
 
 const REPORT: ReportDefinition = {
   reportSpecVersion: '0',
@@ -180,7 +191,7 @@ export const GROUPED_EQUIPMENT: Starter = {
   id: 'grouped-equipment',
   title: 'Equipment register',
   proves: 'a stable order, one grouping level headed by its key, a count and sum per group, a grand total and an empty state',
-  report: REPORT,
+  report: nameParts(REPORT, PARTS),
   data: equipmentData(),
   parameters: { asOf: '2026-10-15' },
 }

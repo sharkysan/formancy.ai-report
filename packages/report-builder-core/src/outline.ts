@@ -46,7 +46,7 @@ type Building = { -readonly [K in keyof OutlineNode]: OutlineNode[K] } & { child
 /** The outline: every region the report holds in reading order, each with its components as a tree; a first page header only where the report has one (0060). */
 export function buildOutline(report: ReportDefinition, inputs: OutlineInputs, t: EditorText): readonly OutlineRegion[] {
   const chosen = inputs.selection === null ? undefined : selectionKey(inputs.selection)
-  const row = (key: string, id: string, kind: OutlineNode['kind'], depth: number, named = false, leads = false): Building => {
+  const row = (key: string, id: string, kind: OutlineNode['kind'], depth: number, name: string | null = null, leads = false): Building => {
     const severity = inputs.severities.get(key)
     const label = inputs.labels.get(key) ?? key
     return {
@@ -55,8 +55,8 @@ export function buildOutline(report: ReportDefinition, inputs: OutlineInputs, t:
       kind,
       icon: KIND_ICONS[kind],
       label,
-      kindLabel: unnamedKind(kind, label, named, t),
-      named,
+      kindLabel: unnamedKind(kind, label, name !== null, t),
+      name,
       leads,
       title: inputs.titles.get(key) ?? label,
       depth,
@@ -72,7 +72,7 @@ export function buildOutline(report: ReportDefinition, inputs: OutlineInputs, t:
   const byPath = new Map<string, Building>()
   for (const { component, region, path, depth } of walkComponents(report)) {
     const leads = component.kind === 'text' && component.keepWithNext === true
-    const node = row(component.id, component.id, component.kind, depth, component.name !== undefined, leads)
+    const node = row(component.id, component.id, component.kind, depth, component.name ?? null, leads)
     if (component.kind === 'table') {
       node.children = component.columns.map((column) => ({
         ...row(columnKey(component.id, column.id), component.id, 'tableColumn', depth + 1),

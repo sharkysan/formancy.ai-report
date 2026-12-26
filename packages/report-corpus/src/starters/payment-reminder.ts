@@ -5,6 +5,8 @@ import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { ENGLISH_REMINDER, FRENCH_REMINDER, GERMAN_REMINDER, ITALIAN_REMINDER } from './payment-reminder-words.js'
 import type { ReminderWords } from './payment-reminder-words.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The payment reminder, "Mahnung" (0066): the firm reminds a customer of
@@ -74,10 +76,24 @@ const sum = (id: string, label: string, value: Extract<Component, { kind: 'text'
 /** The firm the reminder is from: the invoices' firm, in Zollikofen. */
 const FIRM = GERMAN.creditor
 
+/** What a person calls the reminder’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'street', 'city']],
+  ['reminder-facts', 'Angaben zur Mahnung', ['title', 'number', 'issued-on']],
+  ['intro', 'Einleitung'],
+  ['overdue-part', 'Überfällige Rechnungen', ['overdue-heading', 'overdue']],
+  ['received-part', 'Zahlungen und Gutschriften', ['received-heading', 'received']],
+  ['balance', 'Zu bezahlen', ['fee', 'due']],
+  ['terms', 'Zahlungsaufforderung'],
+  ['running-head', 'Kopfzeile'],
+]
+
 /** The reminder written in `words`' language alone, with no translations. */
 function reminder(words: ReminderWords): ReportDefinition {
   const [invoice, date, dueOn, days, amount] = words.columns
-  return {
+  const report: ReportDefinition = {
     reportSpecVersion: '0',
     id: 'payment-reminder',
     title: words.title,
@@ -278,6 +294,7 @@ function reminder(words: ReminderWords): ReportDefinition {
     },
     provenance: { kind: 'blank' },
   }
+  return nameParts(report, PARTS)
 }
 
 /** The editions the reminder is written in, its own language first. */

@@ -202,10 +202,18 @@ describe('the order confirmation', () => {
           (key) => pdf.pages.find((page) => pageLines(page).some((line) => ` ${line.text} `.startsWith(` ${key} `)))?.number ?? 0,
         )
       expect(kept(await rendered(document))).toEqual([2, 2, 2, 2])
-      const goods = document.body.find((block) => block.kind === 'table' && block.id === 'goods')
+      // The tables stand in the sections their parts are (0133).
+      const under = (blocks: readonly Block[]): Block[] => blocks.flatMap((block) => (block.kind === 'section' ? under(block.blocks) : [block]))
+      const goods = under(document.body).find((block) => block.kind === 'table' && block.id === 'goods')
       expect(goods?.kind === 'table' && goods.rows.filter((row) => row.kind === 'groupHeader').map((row) => row.keepWithRows)).toEqual([3, 3, 3])
       const strip = (blocks: readonly Block[]): Block[] =>
-        blocks.map((block) => (block.kind === 'table' ? { ...block, rows: block.rows.map(({ keepWithRows: _kept, ...row }) => row) } : block))
+        blocks.map((block) =>
+          block.kind === 'table'
+            ? { ...block, rows: block.rows.map(({ keepWithRows: _kept, ...row }) => row) }
+            : block.kind === 'section'
+              ? { ...block, blocks: strip(block.blocks) }
+              : block,
+        )
       expect(kept(await rendered({ ...document, body: strip(document.body) }))).toEqual([1, 1, 1, 2])
     },
     TIMEOUT,

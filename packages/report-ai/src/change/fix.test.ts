@@ -258,15 +258,15 @@ describe('a problem a typo makes', () => {
     expect(fixRefusal(report, problem)).toEqual({ reason: 'account' })
   })
 
-  // Read whole, the description of the inspection's broken condition
+  // Read whole, the description of the reverse charge's broken condition
   // holds an account the detector finds across its pointer and the words
   // beside it, which nobody wrote: each string of the problem's own is
   // read alone, as the request reads each of its strings, or a typo in
-  // the inspection's defects could never be offered a fix.
+  // that condition could never be offered a fix.
   test("reads each string of the problem's own alone, never the description whole", () => {
-    const inspection = corpus('service-inspection')
-    const place = placesOf(inspection).find(({ id }) => id === 'defects') as Place
-    const { report, problem } = broken(inspection, writing(inspection, place, `${place.cel} &&`))
+    const invoice = corpus('e-invoice-reverse-charge')
+    const place = placesOf(invoice).find(({ id }) => id === 'vat-reverse') as Place
+    const { report, problem } = broken(invoice, writing(invoice, place, `${place.cel} &&`))
     expect(holdsAccount(fixDescription(problem))).toBe(true)
     expect(fixRefusal(report, problem)).toBeUndefined()
   })

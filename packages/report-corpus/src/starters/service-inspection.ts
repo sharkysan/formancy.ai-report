@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import { encodePng } from '../fixtures/png.js'
 import type { Starter, StarterImage } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The service or inspection report (plan 7): what a technician recorded on
@@ -31,6 +33,20 @@ export const INSPECTION_PHOTO: StarterImage = {
   mediaType: 'image/png',
   bytes: PHOTO_BYTES,
 }
+
+/** What a person calls the report’s parts. */
+const PARTS: readonly PartName[] = [
+  ['title', 'Title'],
+  ['visited', 'Customer and site', ['customer', 'site']],
+  ['visit-facts', 'Date and inspector', ['date', 'inspector']],
+  ['notes-part', 'Notes', ['notes-heading', 'notes']],
+  ['defects', 'Defect'],
+  ['photo-part', 'Photo', ['photo-heading', 'photo']],
+  ['statement', 'Statement'],
+  ['signatures', 'Signatures'],
+  ['running-head', 'Header'],
+  ['page-of', 'Page number'],
+]
 
 const REPORT: ReportDefinition = {
   reportSpecVersion: '0',
@@ -260,7 +276,7 @@ export const SERVICE_INSPECTION: Starter = {
   id: 'service-inspection',
   title: 'Service inspection report',
   proves: 'long text over pages, a section shown only when a defect exists, a bounded photo from the data, a signature line',
-  report: REPORT,
+  report: nameParts(REPORT, PARTS),
   data: inspectionData(),
   parameters: {},
 }

@@ -1,5 +1,5 @@
 import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
-import { componentAt, MAX_TEXT_LENGTH } from '@formancy/report-spec'
+import { MAX_TEXT_LENGTH, componentAt, walkComponents } from '@formancy/report-spec'
 import type { TextComponent } from '@formancy/report-spec'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -209,10 +209,7 @@ describe('a text written on the paper', () => {
   test('is not offered of what is no text, of nothing, and in another language than the report’s own', async () => {
     const over = await opened('payment-reminder')
     expect([tool().getAttribute('aria-disabled'), why()]).toEqual(['true', 'Select a text first.'])
-    const table = over.editor
-      .state()
-      .outline.flatMap(({ nodes }) => nodes)
-      .find(({ kind }) => kind === 'table')!
+    const table = [...walkComponents(over.session.document())].map(({ component }) => component).find(({ kind }) => kind === 'table')!
     select(over, table.id)
     expect(why()).toBe('This is no text. It is edited in the properties.')
     act(() => void over.editor.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))

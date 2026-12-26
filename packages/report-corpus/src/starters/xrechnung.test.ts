@@ -80,7 +80,8 @@ describe('the XRechnung sample', () => {
       '/eInvoice/seller/electronicAddress',
       '/eInvoice/version',
       '/id',
-      '/regions/reportHeader/4/columns/1/components/6',
+      // Its Leitweg-ID, after the section of the invoice's particulars.
+      '/regions/reportHeader/4/columns/1/components/1',
       '/title',
     ])
     const [addressed, xrechnung] = [E_INVOICE_ADDRESSED.report.eInvoice, XRECHNUNG_SAMPLE.report.eInvoice]

@@ -4,6 +4,8 @@ import { GERMAN } from './invoice-words.js'
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import { lineAmount } from './quotation.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The monthly sales report, "Umsatzbericht" (0067): the firm's sales of
@@ -72,6 +74,20 @@ const chartOf = (id: string, chart: 'bar' | 'pie', category: string, width: numb
   ...(chart === 'bar' ? { valueTitle: 'CHF' } : {}),
   valueLabels: true,
 })
+
+/** What a person calls the report’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['period-part', 'Titel und Zeitraum', ['title', 'period', 'issued-on']],
+  ['key-figures', 'Umsatz'],
+  ['by-category', 'Umsatz nach Sparte'],
+  ['by-region', 'Umsatz nach Region'],
+  ['lines-part', 'Belege nach Sparte', ['lines-heading', 'lines']],
+  ['note', 'Hinweis'],
+  ['running-head', 'Kopfzeile'],
+  ['page-of', 'Seitenzahl'],
+]
 
 const REPORT: ReportDefinition = {
   reportSpecVersion: '0',
@@ -351,7 +367,7 @@ export const SALES_REPORT: Starter = {
   title: 'Umsatzbericht',
   proves:
     'a bar chart and a pie chart of the detail rows beside a table of the same rows grouped by the bar chart’s category, each bar’s label the total its group prints and each slice’s share its region’s total over the month’s, rounded once; and a letterhead on page 1 in place of the running header the later pages print',
-  report: REPORT,
+  report: nameParts(REPORT, PARTS),
   data: salesReportData(),
   parameters: {},
 }

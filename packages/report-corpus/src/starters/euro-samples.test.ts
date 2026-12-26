@@ -161,9 +161,13 @@ function resolved(sample: Starter): ResolvedDocument {
 /** The first paragraphs of the body's first columns block, each as one text: the customer's address, as the runtime resolved it. */
 function addressOf(document: ResolvedDocument): string[] {
   const columns = document.body.find((block): block is Extract<Block, { kind: 'columns' }> => block.kind === 'columns')
-  return (columns?.columns[0]?.blocks ?? []).flatMap((block) =>
-    block.kind === 'paragraph' ? [block.runs.map((run) => ('text' in run ? run.text : '')).join('')] : [],
-  )
+  // The starter's lines stand in a section, which has a name (0126); a sample's do not.
+  const lines = (blocks: readonly Block[]): string[] =>
+    blocks.flatMap((block) => {
+      if (block.kind === 'section') return lines(block.blocks)
+      return block.kind === 'paragraph' ? [block.runs.map((run) => ('text' in run ? run.text : '')).join('')] : []
+    })
+  return lines(columns?.columns[0]?.blocks ?? [])
 }
 
 /**
@@ -227,13 +231,13 @@ describe('the euro invoice samples', () => {
   // JSON.stringify, is what it was before the samples were made from it: a
   // generalisation that moved one word or one key would move its README
   // picture, the Studio's pictures and what the browser gate reads, with
-  // nobody having retaken them. The digest is of the starter with the
-  // firm's mark at the head of its first page (0032, 18 October 2026), whose
-  // pictures were retaken with it; 27583910, at c212358, was the starter
-  // before it. A change to the starter retakes those pictures and states
-  // the new digest here.
+  // nobody having retaken them. The digest is of the starter with names on
+  // its parts (0133, 26 December 2026), whose README picture was retaken
+  // with it; the names print nowhere, and what it prints was left as it
+  // was. A change to the starter retakes those pictures and states the new
+  // digest here.
   test('leave the starter as it was, byte for byte', () => {
-    expect(createHash('sha256').update(JSON.stringify(EURO_INVOICE)).digest('hex')).toBe('46574c6ec8909f12936ec5a0a88a7b1b55f6753b0f9bf4367e6e3103c8a41111')
+    expect(createHash('sha256').update(JSON.stringify(EURO_INVOICE)).digest('hex')).toBe('ae7da64a8856dab763b712512f098f29269a4bf77fd02ce0b68d8a7cab5a6609')
   })
 
   // A sample the validator refuses, or whose expressions the editor marks,

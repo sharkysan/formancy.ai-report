@@ -1,6 +1,6 @@
 # Direkt auf der Seite schreiben
 
-In der **Vorschau** liegt die Seite, wie sie gedruckt wird. Einen Text ändern Sie
+Neben den Fragen liegt die Seite, wie sie gedruckt wird. Einen Text ändern Sie
 gleich dort: Sie schreiben an der Stelle, an der er steht, in derselben Schrift
 und mit denselben Zeilen wie im Druck.
 
@@ -20,8 +20,8 @@ Sie geklickt haben.
 Ist die Seite sehr klein dargestellt, wird sie beim Öffnen grösser gezeichnet.
 Mit **Seitenbreite** passt sie danach wieder ins Fenster.
 
-Ohne Maus geht es so: Wählen Sie den Text in der **Gliederung** aus und drücken Sie
-über dem Papier auf **Auf der Seite schreiben**.
+Ohne Maus geht es so: Öffnen Sie den Teil in der Liste links und drücken Sie über
+dem Papier auf **Auf der Seite schreiben**.
 
 ## Schreiben und fertig werden
 
@@ -34,7 +34,7 @@ weiter, genau dort, wo auch der Druck umbricht.
 | doch nichts ändern | Escape drücken |
 | eine neue Zeile beginnen | Enter drücken |
 | eine Angabe aus den Daten einsetzen | unter dem Text auf **Angabe einfügen** klicken |
-| alles zurücknehmen | oben auf **Rückgängig** klicken |
+| alles zurücknehmen | auf **Rückgängig** klicken |
 
 Danach wird die Seite neu gezeichnet. Bis dahin bleibt stehen, was Sie geschrieben
 haben. Rückt weiter unten etwas nach, sehen Sie es nach etwa einer Sekunde.
@@ -45,11 +45,12 @@ was dieser Kunde liest. Beim nächsten steht dort sein eigener Wert. Mehr dazu:
 
 ## Wenn sich ein Text nicht öffnet
 
-Dann steht über dem Papier, warum. Sie ändern ihn rechts in den **Eigenschaften**.
+Dann steht über dem Papier, warum. Sie ändern ihn in der Liste links oder unter
+**Alle Einstellungen**.
 
 | Das ist der Grund | Das heisst es |
 | --- | --- |
-| Es ist kein Text. | Eine Tabelle oder ein Bild ändern Sie in den Eigenschaften. |
+| Es ist kein Text. | Eine Tabelle oder ein Bild ändern Sie nicht auf der Seite. |
 | Dieser Kunde liest etwas anderes. | Ihm fehlt eine Angabe, darum steht bei ihm ein anderer Text oder keiner. Wählen Sie unter **Beispiel** einen anderen Kunden. |
 | Der Text läuft auf der nächsten Seite weiter. | Er steht nur zum Teil auf dieser Seite. |
 | Der Bericht wird in einer anderen Sprache gezeigt. | Auf der Seite schreiben Sie in der Sprache, in der der Bericht entstanden ist. |
@@ -69,4 +70,5 @@ Dann steht über dem Papier, warum. Sie ändern ihn rechts in den **Eigenschafte
   neuen Text.
 - **Eine Änderung ist ein Schritt:** Einmal **Rückgängig** nimmt alles zurück, was
   Sie seit dem Öffnen geschrieben haben.
-- **Sehen Sie die Vorschau nicht,** schalten Sie sie oben mit **Vorschau** ein.
+- **Unter Alle Einstellungen** heisst die Seite **Vorschau**. Sehen Sie sie dort
+  nicht, schalten Sie sie oben mit **Vorschau** ein.

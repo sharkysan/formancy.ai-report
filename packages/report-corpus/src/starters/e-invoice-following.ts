@@ -1,5 +1,5 @@
 import type { ReportDefinition } from '@formancy/report-runtime'
-import { data, E_INVOICE, INVOICE, lines } from './e-invoice.js'
+import { data, E_INVOICE_REPORT, INVOICE, lines } from './e-invoice.js'
 import { dated } from './euro-invoice.js'
 import type { Starter } from './starter.js'
 
@@ -30,7 +30,7 @@ type Component = ReportDefinition['regions']['body'][number]
 type Inline = Extract<Component, { kind: 'text' }>['content'][number]
 type Regions = ReportDefinition['regions']
 
-const REPORT = E_INVOICE.report
+const REPORT = E_INVOICE_REPORT
 const text = (value: string): Inline[] => [{ kind: 'text', text: value }]
 const field = (name: string): Inline => ({ kind: 'field', field: { dataset: 'header', field: name } })
 

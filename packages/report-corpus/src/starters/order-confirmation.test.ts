@@ -1,6 +1,7 @@
 import { diagnose } from '@formancy/report-core'
 import { resolveReport } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-runtime'
+import { walkComponents } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { starterImages } from './index.js'
 import { ORDER_CONFIRMATION, orderConfirmationData, orderConfirmationLines } from './order-confirmation.js'
@@ -17,7 +18,8 @@ import { ORDER_CONFIRMATION, orderConfirmationData, orderConfirmationLines } fro
 type Component = ReportDefinition['regions']['body'][number]
 type Table = Extract<Component, { kind: 'table' }>
 
-const tables = (): Table[] => ORDER_CONFIRMATION.report.regions.body.filter((component): component is Table => component.kind === 'table')
+const tables = (): Table[] =>
+  [...walkComponents(ORDER_CONFIRMATION.report)].map(({ component }) => component).filter((component): component is Table => component.kind === 'table')
 
 describe('the order confirmation', () => {
   // Three tables over one list, each picking its lines by their kind: a

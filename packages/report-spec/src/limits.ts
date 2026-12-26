@@ -116,14 +116,14 @@ export const MAX_ASSET_BYTES = 20 * 1024 * 1024
  * The most bytes a report may have as a draft: the UTF-8 length of its
  * JSON, which is what a client sends and a server can count before it
  * parses anything, so a route can bound its body by this one constant.
- * 256 KiB, the least power of two that is at least sixteen times the
+ * 256 KiB, the least power of two that is at least fifteen times the
  * largest report definition the corpus exports, starters, samples and the
- * site visit's report among them. That is the XRechnung sample, 16,286
- * bytes, an e-invoice being the report with the most terms to state; the
- * next is 16,059 and the smallest 3,957 (measured on 2026-12-24 under
- * Node 26.15.1, as
+ * site visit's report among them. That is the XRechnung starter, 16,659
+ * bytes, an e-invoice being the report with the most terms to state, and
+ * its parts having names since 0133, which left it sixteen times the
+ * largest no more (measured on 2026-12-26 under Node 26.15.1, as
  * `new TextEncoder().encode(JSON.stringify(report)).byteLength`). A
- * report sixteen times the richest one is a document that should be
+ * report fifteen times the richest one is a document that should be
  * several, and the limit is a quarter of the mebibyte Fastify reads by
  * default, which a draft's request should not need to exceed.
  *

@@ -15,7 +15,7 @@ import type { Diagnostic, DiagnosticSeverity } from '@formancy/report-core'
 import { heldRegions, walkComponents, writtenIn } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { duplicate, indent, moveBy, outdent } from './edits.js'
-import { layoutReport, MAX_ZOOM, MIN_ZOOM, pageGeometry, PX_PER_PT, rulerTicks, toPx } from './geometry.js'
+import { drawnLabels, layoutReport, MAX_ZOOM, MIN_ZOOM, pageGeometry, PX_PER_PT, rulerTicks, toPx } from './geometry.js'
 import type { Layout } from './geometry.js'
 import { addRefusal, imageLibrary } from './images.js'
 import type { Images } from './images.js'
@@ -243,6 +243,25 @@ function canvasOf(derived: Derived, local: Local, t: EditorText, locale: EditorL
   const shown = drawn === null ? derived.written : derived.edited.translation === undefined ? drawn : writtenIn(drawn, derived.edited.locale)
   const layout = drawn === null ? derived.layout : layoutReport(shown)
   const chosen = local.selection === null ? undefined : selectionKey(local.selection)
+  const boxes = layout.parts.map((part) => {
+    const severity = severities.get(part.key)
+    return {
+      key: part.key,
+      id: part.id,
+      ...(part.column === undefined ? {} : { column: part.column }),
+      kind: part.kind,
+      label: labels.get(part.key) ?? part.key,
+      depth: part.depth,
+      selected: part.key === chosen,
+      problems: problems.get(part.key) ?? 0,
+      ...(severity === undefined ? {} : { severity }),
+      overflows: part.overflows,
+      ...missingIn(derived, part.key, t),
+      pt: part.box,
+      px: toPx(part.box, local.zoom),
+    }
+  })
+  const labelled = drawnLabels(boxes)
   return {
     label: t('canvas.label'),
     note: t('canvas.note'),
@@ -250,24 +269,7 @@ function canvasOf(derived: Derived, local: Local, t: EditorText, locale: EditorL
     sheet: { pt: layout.sheet, px: toPx(layout.sheet, local.zoom) },
     regions: layout.regions.map(({ region, box, empty }) => ({ region, label: regionLabel(region, t), empty, pt: box, px: toPx(box, local.zoom) })),
     paymentPart: layout.paymentPart === null ? null : paymentBand(derived, layout.paymentPart, chosen, local.zoom, t),
-    boxes: layout.parts.map((part) => {
-      const severity = severities.get(part.key)
-      return {
-        key: part.key,
-        id: part.id,
-        ...(part.column === undefined ? {} : { column: part.column }),
-        kind: part.kind,
-        label: labels.get(part.key) ?? part.key,
-        depth: part.depth,
-        selected: part.key === chosen,
-        problems: problems.get(part.key) ?? 0,
-        ...(severity === undefined ? {} : { severity }),
-        overflows: part.overflows,
-        ...missingIn(derived, part.key, t),
-        pt: part.box,
-        px: toPx(part.box, local.zoom),
-      }
-    }),
+    boxes: boxes.map((box, at) => ({ ...box, labelled: labelled[at] === true })),
     edges: canvasEdges(derived, local, shown, layout, t, locale),
     writing: chosen === undefined ? null : writingOf(derived, local, fields, labels.get(chosen) ?? chosen, t),
     rulers: { horizontal: rulerTicks(layout.sheet.width, local.zoom), vertical: rulerTicks(layout.sheet.height, local.zoom) },

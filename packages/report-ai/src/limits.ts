@@ -34,9 +34,10 @@ import type { ModelRequest } from './ask-through.js'
  * A change's request is held to it too, with no second number (0095).
  * The largest body a change makes of a report the corpus holds, with a
  * description of `MAX_TEXT_LENGTH` characters and the longest complaint
- * after it, is the XRechnung sample's, 50,212 bytes, a fifth of the
- * bound, measured on 2026-12-16 on the same machine and Node:
- * `change/bounds.test.ts` holds the corpus's to that fifth. A report as
+ * after it, is the XRechnung starter's, 54,079 bytes, its parts named
+ * (0133), measured on 2026-12-26 on the same machine under Node 26.15.1:
+ * a little over a fifth of the bound, and `change/bounds.test.ts` holds
+ * the corpus's to a quarter. A report as
  * large as the bound can make a request past it, since the request is
  * JSON escaped inside JSON, and is refused, not asked in parts.
  */

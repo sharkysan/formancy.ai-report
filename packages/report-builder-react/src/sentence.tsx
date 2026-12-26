@@ -20,7 +20,7 @@
  * places they print, a value as what it prints, for a page a person writes
  * on. No builder gives one: a host does, over the paper it draws.
  */
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { AriaAttributes, ClipboardEvent, FocusEvent, FormEvent, KeyboardEvent, ReactElement } from 'react'
 import {
   copiedSentence,
@@ -203,6 +203,9 @@ function select(box: HTMLElement, { start, end }: SentenceRange): void {
   document.getSelection()?.setBaseAndExtent(...at(start), ...at(end))
 }
 
+/** How long typing rests before a live field takes it, in milliseconds. Chosen, not measured: longer than a person looks for a key, shorter than they wonder. */
+export const TYPING_PAUSE = 600
+
 /** What was last copied out of a sentence in this page, for a paste to know the values in it again. */
 let copied: SentenceCopy | null = null
 
@@ -225,9 +228,11 @@ export interface SentenceProps {
   /** The lines and the places its words print at, where it is drawn over the print (0123). */
   readonly setting?: SentenceSetting
   readonly commit: (value: string) => void
+  /** Whether what is typed is taken after a pause too, and not on leaving alone (0133). */
+  readonly live?: boolean
 }
 
-export function Sentence({ field, id, validity, insert, setting, commit }: SentenceProps): ReactElement {
+export function Sentence({ field, id, validity, insert, setting, commit, live = false }: SentenceProps): ReactElement {
   const { sentence: parts } = field
   const held = String(field.value)
   const menu = useId()
@@ -259,6 +264,17 @@ export function Sentence({ field, id, validity, insert, setting, commit }: Sente
     typed.current = selectedIn(typed.current, (box.current === null ? null : selectionIn(box.current)) ?? typed.current)
     return typed.current
   }
+  const paused = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  /** Takes what is typed once a pause follows it; nothing while it is empty, which is how a text is begun anew, or while a letter is composed. */
+  function takeSoon(): void {
+    if (!live) return
+    clearTimeout(paused.current)
+    paused.current = setTimeout(() => {
+      const { text } = typed.current
+      if (!composing.current && text.trim() !== '' && text !== was.current) commit(text)
+    }, TYPING_PAUSE)
+  }
+  useEffect(() => () => clearTimeout(paused.current), [])
   /** Draws `next`, the keyboard in the field. */
   function write(next: SentenceDraft): void {
     box.current?.focus()
@@ -294,6 +310,7 @@ export function Sentence({ field, id, validity, insert, setting, commit }: Sente
   function onInput(event: FormEvent<HTMLElement>): void {
     const text = textIn(event.currentTarget)
     show(typedInto(typed.current, text, selectionIn(event.currentTarget)?.end ?? text.length))
+    takeSoon()
   }
   /** An arrow, Backspace or Delete beside a value, or where one line ends and the next begins: past it, or with it, in one press. Whether it was. */
   function stepped(element: HTMLElement, { key, shiftKey }: KeyboardEvent): boolean {
@@ -302,7 +319,10 @@ export function Sentence({ field, id, validity, insert, setting, commit }: Sente
     const to = pastValue(typed.current.text, ends.focus, key, parts) ?? pastBreak(typed.current.text, ends.focus, key, set.current)
     if (to === undefined) return false
     if (key.startsWith('Arrow')) select(element, { start: shiftKey ? ends.anchor : to, end: to })
-    else show(putInto(selectedIn(typed.current, { start: Math.min(ends.focus, to), end: Math.max(ends.focus, to) }), ''))
+    else {
+      show(putInto(selectedIn(typed.current, { start: Math.min(ends.focus, to), end: Math.max(ends.focus, to) }), ''))
+      takeSoon()
+    }
     return true
   }
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
@@ -314,6 +334,7 @@ export function Sentence({ field, id, validity, insert, setting, commit }: Sente
     else if (key === 'enter' && !command) {
       event.preventDefault()
       show(putInto(now(), '\n'))
+      takeSoon()
     } else if (command && (key === 'z' || key === 'y')) {
       event.preventDefault()
       write(key === 'y' || event.shiftKey ? madeAgain(now()) : takenBack(now()))
@@ -326,6 +347,7 @@ export function Sentence({ field, id, validity, insert, setting, commit }: Sente
   function onPaste(event: ClipboardEvent<HTMLElement>): void {
     event.preventDefault()
     show(putInto(now(), pastedSentence(event.clipboardData.getData('text/plain'), copied, parts)))
+    takeSoon()
   }
   function onBlur(event: FocusEvent<HTMLElement>): void {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
