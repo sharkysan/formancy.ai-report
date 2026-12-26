@@ -26,7 +26,7 @@ export const FRENCH: Words = {
     wait: 'Votre entreprise fictive se prépare. Cela prend une quinzaine de secondes.',
     waitAgain: 'Votre entreprise fictive est en cours de réouverture.',
     hintAgain: 'Votre copie est toujours là, avec tout ce que vous avez modifié, si votre dernier clic ne remonte qu’à quelques minutes.',
-    hint: 'Sans inscription. Votre copie est supprimée quelques minutes après votre dernier clic.',
+    hint: 'Sans inscription. Votre copie est supprimée quelques minutes après votre dernier clic, au plus tard après une heure.',
   },
   sample: {
     file: 'Facture-exemple.pdf',
@@ -156,7 +156,7 @@ export const FRENCH: Words = {
   },
 
   refusals: {
-    gone: 'Votre entreprise fictive n’existe plus\u00a0: elle est supprimée quelques minutes après le dernier clic. Démarrez la démo encore une fois.',
+    gone: 'Votre entreprise fictive n’existe plus\u00a0: elle est supprimée quelques minutes après le dernier clic, au plus tard après une heure. Démarrez la démo encore une fois.',
     expired: 'La démo est restée ouverte une heure et se termine ici. Démarrez-la encore une fois.',
     full: 'Trop de personnes essaient la démo en ce moment. Réessayez dans quelques minutes.',
     unreached: 'La base de données ne répond pas. Vérifiez votre connexion.',

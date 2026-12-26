@@ -103,6 +103,22 @@ describe('the page’s words', () => {
     },
   )
 
+  // Data deletes a copy an hour after it was made, in use or not. A visitor who
+  // had clicked all along read that it went for want of a click.
+  test('say in every language that a copy lives an hour at most, before it is made and once it is gone', () => {
+    const hour = {
+      'de-CH': 'spätestens nach einer Stunde',
+      'de-DE': 'spätestens nach einer Stunde',
+      'fr-CH': 'au plus tard après une heure',
+      'it-CH': 'al più tardi dopo un’ora',
+    }
+    const silent = [...LANGUAGES.map((language) => speak(language)), speak('de', 'DE')].flatMap(({ locale, words }) => {
+      const says = (hour as Record<string, string>)[locale] ?? 'after an hour at the latest'
+      return [words.opening.hint, words.refusals.gone].filter((text) => !text.includes(says)).map((text) => [locale, text])
+    })
+    expect(silent).toEqual([])
+  })
+
   // French sets a no-break space before a double mark: an ordinary one leaves
   // a lone "?" at the head of the next line.
   test('in French keep a double mark with its word', () => {

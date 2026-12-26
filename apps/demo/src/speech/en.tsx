@@ -26,7 +26,7 @@ export const ENGLISH: Words = {
     wait: 'Your example firm is being prepared. This takes about fifteen seconds.',
     waitAgain: 'Your example firm is being opened again.',
     hintAgain: 'Your copy is still there, with everything you changed, if your last click was only a few minutes ago.',
-    hint: 'Nothing to sign up for. Your copy is deleted a few minutes after your last click.',
+    hint: 'Nothing to sign up for. Your copy is deleted a few minutes after your last click, and after an hour at the latest.',
   },
   sample: {
     file: 'Example-invoice.pdf',
@@ -156,7 +156,7 @@ export const ENGLISH: Words = {
   },
 
   refusals: {
-    gone: 'Your example firm is no longer there: it is deleted a few minutes after the last click. Start the demo once more.',
+    gone: 'Your example firm is no longer there: it is deleted a few minutes after the last click, and after an hour at the latest. Start the demo once more.',
     expired: 'The demo was open for an hour and is over now. Start it once more.',
     full: 'Too many people are trying the demo right now. Try again in a few minutes.',
     unreached: 'The database does not answer. Check your connection.',
