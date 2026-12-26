@@ -30,6 +30,8 @@ export type EditorAction =
   | { readonly type: 'insert'; readonly kind: ComponentKind; readonly target: Location }
   | { readonly type: 'move'; readonly id: string; readonly target: Location }
   | { readonly type: 'setProperty'; readonly key: string; readonly value: string | boolean }
+  /** Shows or hides a column of the table `id`, whatever is selected (0132). */
+  | { readonly type: 'showColumn'; readonly id: string; readonly column: string; readonly shown: boolean }
   /** Opens the words of the component or column on the page, where they stand, and selects it; without an id, of what is selected: F2 in the outline (0108). */
   | { readonly type: 'write'; readonly id?: string; readonly column?: string }
   | { readonly type: 'stopWriting' }

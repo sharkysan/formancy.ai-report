@@ -863,6 +863,23 @@ run. A change's turn is the same, `change.relay`, while a change's run
 waits, whatever the language edited, and its `leaves` says what leaves
 with a change's request.
 
+## A page's parts
+
+For somebody who adapts a template twice a year, and to whom an outline says
+nothing ([0132](../../docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)). No builder of ours draws it yet.
+
+- `pageParts(state)` gives `page` and `everyPage`, what prints once and what
+  prints at the head and the foot of every page, in the order they print. A part
+  has its `name`, its `icon`, how many `problems` stand in it, whether it is
+  `selected`, and what it `holds`, as the outline's rows: select one by its
+  `id`, or, for the QR-bill and the e-invoice, by the part's own `part`.
+- `askedFields(kind, state.properties.fields)` is what is asked of the component
+  selected, each the very field the form has. Set it with `setProperty`. Where it
+  is empty, lead to the whole form.
+- `columnChoices(report, id, labels, t)` is a table's columns as ticks, each
+  `shown` or not, and with a `note` where it is not `available`. The action
+  `showColumn` hides or shows one, in one undo step.
+
 ## A described change
 
 Given a model, the editor asks it for the commands of a change a person

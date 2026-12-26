@@ -269,6 +269,7 @@ one line for each ([0110](../decisions/0110-an-outline-row-shows-its-kind-by-the
 |---|---|
 | The core: an icon a kind and no two alike, the kind in words where the label does not name it, a title that holds a cut text whole | `report-builder-core/src/outline.test.ts`, `insert-menu.test.ts` |
 | A part's name ([0126](../decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)): held by the format on every kind and printed nowhere, reaching no payer, what the editor calls the part by, and typed in both builders | `report-spec/src/validate-name.test.ts`, `report-core/src/reach.test.ts`, `report-builder-core/src/outline.test.ts`, `scenario-names.ts` |
+| A page's parts and what each asks ([0132](../decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)): their order, a named component, a stack, a line and a heading with what it leads one part each, every problem on one of them, the fields asked by kind, and a column hidden and shown again | `report-builder-core/src/questions.test.ts`, `table-columns.test.ts` |
 | Each builder: a text's row described by its kind | The scenarios, in both |
 | The packed packages, drawn on a server | The install gate's `scripts/install-fixture/structure.ts`: each row's icon and title, and each item's icon |
 | Every row one line high, in both builders at every pass | The browser gate's `apps/studio/scripts/gate-interactions.mjs` |

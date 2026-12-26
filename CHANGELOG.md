@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **A page as a list of its parts, for a panel of your own.** The outline shows a
+  report's structure, and somebody who only wants another date finds nothing in it.
+  `@formancy/report-builder-core` works out what a reader would call the parts of the
+  page, a total with its amount or a heading with its table one part each
+  (`pageParts`), says which few of a part's fields are asked of them (`askedFields`),
+  and which of a table's columns may be hidden (`columnChoices`, and the action
+  `showColumn`, one undo step). The outline's rows say whether a person `named` them and
+  whether one `leads` what follows. No builder draws it yet; the Studio is next
+  ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
 - **The demo says that a copy lives an hour at most.** Formancy Data's live demo
   now deletes a visitor's copy an hour after it was made, also while it is used, so
   that nobody holds a place for good. The page said a copy goes a few minutes after

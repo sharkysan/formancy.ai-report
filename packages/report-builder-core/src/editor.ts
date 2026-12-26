@@ -57,6 +57,7 @@ import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import type { EditorLocale } from './text.js'
+import { showColumn } from './table-columns.js'
 import { useValue } from './typed-values.js'
 import { modelActions } from './model-wiring.js'
 import type { EditorModel } from './model-wiring.js'
@@ -520,6 +521,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     zoomIn: () => views.zoomIn(),
     zoomOut: () => views.zoomOut(),
     ...insertActions(setLocal),
+    showColumn: (action) => showColumn({ current, local: () => local, refuse, applyEdit }, t, action),
     startDrag: (action) => dragging.startDrag(action.subject, action.via ?? 'pointer'),
     updateDrag: (action) => dragging.updateDrag(action.over),
     drop: () => dragging.drop(),

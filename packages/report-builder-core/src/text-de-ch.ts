@@ -6,6 +6,7 @@ import type { Catalogue } from './text-en.js'
 import { CHANGE_DE_CH } from './text-change-de-ch.js'
 import { CHART_DE_CH } from './text-chart-de-ch.js'
 import { DATA_DE_CH } from './text-data-de-ch.js'
+import { QUESTIONS_DE_CH } from './text-questions-de-ch.js'
 import { PAGE_DE_CH } from './text-page-de-ch.js'
 import { MODEL_DE_CH } from './text-model-de-ch.js'
 
@@ -484,6 +485,7 @@ export const DE_CH: Catalogue = {
   'status.notOptionalRun': '{name} gehört zum Text: Hinzugefügt und entfernt wird im Text selbst.',
   ...CHART_DE_CH,
   ...DATA_DE_CH,
+  ...QUESTIONS_DE_CH,
   ...PAGE_DE_CH,
   ...MODEL_DE_CH,
   ...CHANGE_DE_CH,
