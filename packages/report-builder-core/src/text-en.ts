@@ -9,6 +9,7 @@
 import { CHANGE_EN } from './text-change-en.js'
 import { CHART_EN } from './text-chart-en.js'
 import { DATA_EN } from './text-data-en.js'
+import { QUESTIONS_EN } from './text-questions-en.js'
 import { PAGE_EN } from './text-page-en.js'
 import { MODEL_EN } from './text-model-en.js'
 
@@ -531,6 +532,7 @@ export const EN = {
   'status.notOptionalRun': '{name} is part of the text: it is added and removed in the text itself.',
   ...CHART_EN,
   ...DATA_EN,
+  ...QUESTIONS_EN,
   ...PAGE_EN,
   ...MODEL_EN,
   ...CHANGE_EN,

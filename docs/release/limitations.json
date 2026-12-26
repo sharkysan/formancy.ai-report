@@ -5100,6 +5100,16 @@
           "heldBy": "packages/report-ai/src/translation/request.test.ts"
         }
       ]
+    },
+    "0132": {
+      "reviewed": "sha256:9ba3f81c3b904f7f2cd6a907aa925fe28b70f47372f92b236806b2798e70cc3a",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A page's parts are worked out from a template's frames and headings: a template without names, or with a heading it does not keep with what follows, is a longer list, and no builder draws the list yet.",
+          "heldBy": "packages/report-builder-core/src/questions.test.ts"
+        }
+      ]
     }
   }
 }

@@ -364,6 +364,14 @@ nowhere and no translation owes a word for (`validate-components.ts`,
 the editor says one, its kind beside it, and both builders edit it as every
 component's last field (`scenario-names.ts`)
 ([0126](docs/decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md)).
+For somebody who adapts a template now and then, builder-core works a list
+of the page's parts out of the outline, `questions.ts`'s `pageParts`, a
+named component, a stack in a column, a line of texts and a heading with
+what it `leads` one part each; `askedFields` is the few of a component's
+fields asked there, by a table over every kind, and `table-columns.ts` a
+table's columns as ticks, `showColumn`, a hidden one a condition that says
+no; no builder draws it yet
+([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects

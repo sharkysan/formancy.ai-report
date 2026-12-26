@@ -79,6 +79,10 @@ export {
 } from './sentence-draft.js'
 export type { SentenceCopy, SentenceDraft, SentencePiece } from './sentence-draft.js'
 // The same sentence in the lines it prints in, for a page a person writes on (0123).
+export { askedFields, pageParts } from './questions.js'
+export { columnChoices } from './table-columns.js'
+export type { ColumnChoice } from './table-columns.js'
+export type { PagePart, PageParts } from './questions.js'
 export { pastBreak, sentenceLines } from './sentence-lines.js'
 export type { LaidLine, LaidPiece, SentenceRun, SentenceSetting, SetLine, SetPiece } from './sentence-lines.js'
 export type { Sentence, SentenceRange } from './sentence.js'
