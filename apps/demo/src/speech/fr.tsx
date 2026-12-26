@@ -26,6 +26,8 @@ export const FRENCH: Words = {
     wait: 'Votre entreprise fictive se prépare. Cela prend une quinzaine de secondes.',
     waitAgain: 'Votre entreprise fictive est en cours de réouverture.',
     hintAgain: 'Votre copie est toujours là, avec tout ce que vous avez modifié, si votre dernier clic ne remonte qu’à quelques minutes.',
+    keeps:
+      'Une connexion Internet peut avoir trois copies à la fois. Pour les compter, la démo garde un code calculé à partir de votre adresse IP et l’efface au plus tard un peu plus d’une heure après le démarrage. Elle ne garde pas l’adresse elle-même. Jusque-là, qui exploite la démo pourrait la retrouver à partir du code.',
     hint: 'Sans inscription. Votre copie est supprimée quelques minutes après votre dernier clic, au plus tard après une heure.',
   },
   sample: {

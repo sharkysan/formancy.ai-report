@@ -30,6 +30,8 @@ export const GERMAN_IN_GERMANY: Words = {
     wait: 'Ihre Beispielfirma wird vorbereitet. Das dauert ungefähr fünfzehn Sekunden.',
     waitAgain: 'Ihre Beispielfirma wird wieder geöffnet.',
     hintAgain: 'Ihre Kopie ist noch da, mit allem, was Sie geändert haben, wenn Ihr letzter Klick erst wenige Minuten her ist.',
+    keeps:
+      'Von einem Internetanschluss aus sind drei Kopien zugleich möglich. Um sie zu zählen, speichert die Demo einen Code, der aus Ihrer IP-Adresse berechnet ist, und löscht ihn spätestens gut eine Stunde nach dem Start. Die Adresse selbst speichert sie nicht. Wer die Demo betreibt, könnte sie bis dahin aus dem Code errechnen.',
     hint: 'Ohne Anmeldung. Ihre Kopie wird wenige Minuten nach Ihrem letzten Klick gelöscht, spätestens nach einer Stunde.',
   },
   sample: {

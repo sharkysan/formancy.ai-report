@@ -119,6 +119,22 @@ describe('the page’s words', () => {
     expect(silent).toEqual([])
   })
 
+  // The demo keeps a code made from the visitor's address while it counts
+  // their copies (formancy.ai-data 0227). Whoever starts one is told so before
+  // they do, in their language, with what the code gives away.
+  test('say in every language, before the start, what is kept of a visitor to count their copies', () => {
+    const says: Readonly<Record<string, readonly string[]>> = {
+      'de-CH': ['IP-Adresse', 'eine Stunde', 'errechnen'],
+      'de-DE': ['IP-Adresse', 'eine Stunde', 'errechnen'],
+      'fr-CH': ['adresse IP', 'une heure', 'retrouver'],
+      'it-CH': ['indirizzo IP', 'un’ora', 'risalire'],
+    }
+    const silent = [...LANGUAGES.map((language) => speak(language)), speak('de', 'DE')].flatMap(({ locale, words }) =>
+      (says[locale] ?? ['IP address', 'an hour', 'work it out']).filter((word) => !words.opening.keeps.includes(word)).map((word) => [locale, word]),
+    )
+    expect(silent).toEqual([])
+  })
+
   // French sets a no-break space before a double mark: an ordinary one leaves
   // a lone "?" at the head of the next line.
   test('in French keep a double mark with its word', () => {

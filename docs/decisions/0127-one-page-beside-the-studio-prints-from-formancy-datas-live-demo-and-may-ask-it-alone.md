@@ -74,7 +74,10 @@ for otherwise.
   a Data release that changes its answers breaks this page until the provider moves.
 - **Ten visitors at once**, shared with Data's own page; the eleventh is told to come
   back, as is a fourth from one internet connection (formancy.ai-data 0227), an office's
-  among them. A start takes about ten seconds.
+  among them. The page says so before a start, with what is kept to count them: a code made
+  from the visitor's address, a little over an hour at the most, from which whoever runs
+  the demo could work the address out. Three and the hour are that demo's, written here as
+  read on 26 December 2026, and nothing fails when it changes them. A start takes about ten seconds.
 - **A visitor's copy is gone** some minutes after the last press, and an hour after it was
   made at the latest (formancy.ai-data 0225), and with it what they
   did. How many is that demo's to say, so the page names no number.

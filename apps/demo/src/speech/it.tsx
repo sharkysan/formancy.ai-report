@@ -26,6 +26,8 @@ export const ITALIAN: Words = {
     wait: 'La vostra azienda di prova è in preparazione. Ci vogliono circa quindici secondi.',
     waitAgain: 'La vostra azienda di prova viene riaperta.',
     hintAgain: 'La vostra copia c’è ancora, con tutto ciò che avete modificato, se l’ultimo clic risale a pochi minuti fa.',
+    keeps:
+      'Da una connessione Internet sono possibili tre copie insieme. Per contarle, la demo conserva un codice calcolato dal vostro indirizzo IP e lo cancella al più tardi poco più di un’ora dopo l’avvio. L’indirizzo stesso non lo conserva. Fino ad allora, chi gestisce la demo potrebbe risalire all’indirizzo dal codice.',
     hint: 'Senza registrazione. La vostra copia viene eliminata pochi minuti dopo l’ultimo clic, al più tardi dopo un’ora.',
   },
   sample: {

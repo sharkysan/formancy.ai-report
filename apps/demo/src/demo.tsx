@@ -178,6 +178,7 @@ function Opening({ opening, problem, start }: { readonly opening: boolean; reado
             {opening ? (again ? says.waitAgain : says.wait) : again ? says.hintAgain : says.hint}
           </p>
         </div>
+        <p className="keeps">{says.keeps}</p>
       </div>
     </>
   )
