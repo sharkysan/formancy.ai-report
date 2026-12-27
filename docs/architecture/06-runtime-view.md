@@ -881,8 +881,10 @@ builder writes all of them by the one command a review finds by its name
 ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
 Which places share the account, and whether one reads it from the data, is
 the command's to say: the builder asks it before committing, and where one
-reads the data the field writes its own account alone, which the validator
-holds to the places that are written and the render to the data's.
+reads the data the field writes its own account and the places that wrote the
+same one (`payment-places.ts`), and the render compares them with the data's.
+The lines that print the account follow in the same edit
+([0135](../decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
 `report-builder-core/src/e-invoice.test.ts` holds both ways, and
 `report-core/src/commands/e-invoice.test.ts` a code nested in a columns
 block and one behind a condition changed in the one edit.

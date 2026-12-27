@@ -46,7 +46,7 @@ was dieser Kunde liest. Beim nächsten steht dort sein eigener Wert. Mehr dazu:
 ## Wenn sich ein Text nicht öffnet
 
 Dann steht über dem Papier, warum. Sie ändern ihn in der Liste links oder unter
-**Alle Einstellungen**.
+**Vorlage bauen**.
 
 | Das ist der Grund | Das heisst es |
 | --- | --- |
@@ -70,5 +70,5 @@ Dann steht über dem Papier, warum. Sie ändern ihn in der Liste links oder unte
   neuen Text.
 - **Eine Änderung ist ein Schritt:** Einmal **Rückgängig** nimmt alles zurück, was
   Sie seit dem Öffnen geschrieben haben.
-- **Unter Alle Einstellungen** heisst die Seite **Vorschau**. Sehen Sie sie dort
+- **Unter Vorlage bauen** heisst die Seite **Vorschau**. Sehen Sie sie dort
   nicht, schalten Sie sie oben mit **Vorschau** ein.

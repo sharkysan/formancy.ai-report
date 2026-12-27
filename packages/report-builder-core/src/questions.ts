@@ -165,8 +165,8 @@ export function pageParts({ outline, outlineParts }: Pick<EditorState, 'outline'
  * What of each kind's fields is asked beside the page, by the field's key:
  * its words, and what stands there when a value or a row is missing. A
  * table over every kind, so that a new one is decided here and not left
- * out unseen; none where nothing is asked, a payment or a code's text and a
- * designer's measures among it, which are in all settings alone, as how a
+ * out unseen; none where nothing is asked, a code's text and a designer's
+ * measures among it, which stand where the template is built alone, as how a
  * value among the words is written is, and the words of another language.
  */
 const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
@@ -177,6 +177,7 @@ const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
   chart: ['/title', '/emptyText'],
   signingPlace: ['/caption'],
   qrCode: [],
+  // A payment asks by a table of its own (`payment-question.ts`).
   epcQrCode: [],
   columns: [],
   section: [],
@@ -187,7 +188,7 @@ const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
   pageBreak: [],
 }
 
-/** The fields of a component's form that are asked beside the page, each the very field all settings have, in their order. */
+/** The fields of a component's form that are asked beside the page, each the very field the properties have, in their order. */
 export function askedFields(kind: OutlineNode['kind'], fields: readonly PropertyField[]): readonly PropertyField[] {
   return fields.filter(({ key }) => ASKED[kind].includes(key))
 }

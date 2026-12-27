@@ -4,6 +4,7 @@
  * `model.ts`'s state because actions change for reasons of their own.
  */
 import type { Location, Refusal } from '@formancy/report-core'
+import type { AccountAnswer } from './payment-question.js'
 import type { BaselineShift, ComponentKind, Inline } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
 import type { EditorLocale } from './text.js'
@@ -32,6 +33,10 @@ export type EditorAction =
   | { readonly type: 'setProperty'; readonly key: string; readonly value: string | boolean }
   /** Shows or hides a column of the table `id`, whatever is selected (0132). */
   | { readonly type: 'showColumn'; readonly id: string; readonly column: string; readonly shown: boolean }
+  /** Writes a new account into the payment that is selected, and into all that names the same one: the codes, the e-invoice and the lines that print it (0135). */
+  | ({ readonly type: 'setAccount' } & AccountAnswer)
+  /** Makes an image a step larger or smaller, its proportions kept (0135). */
+  | { readonly type: 'resizeImage'; readonly id: string; readonly larger: boolean }
   /** Opens the words of the component or column on the page, where they stand, and selects it; without an id, of what is selected: F2 in the outline (0108). */
   | { readonly type: 'write'; readonly id?: string; readonly column?: string }
   | { readonly type: 'stopWriting' }

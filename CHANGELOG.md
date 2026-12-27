@@ -26,8 +26,28 @@ later.
   the parts of the page stand beside it by their names, each with what it says today:
   press one, in the list or on the page, write, and the page shows it. A table asks which
   columns your customer sees, and a text what prints when a value is missing. The builder
-  as it was is one press away, "All settings", over the same report and the same undo
+  as it was is one press away, "Build the template", over the same report and the same undo
   ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+- **A new account or a new logo, without the builder.** The Studio's first view asks for
+  the IBAN your customers pay to and checks it as you type: a wrong digit is told in
+  plain words. Nothing changes until you have seen the old and the new one together and
+  taken it, and one you leave half done says that it waits. A logo is exchanged where it
+  stands, in its own proportions, and made larger or smaller
+  ([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- **A payment's account is changed wherever the page names it.** The line "IBAN: …" beside a
+  payment code was words of its own: a new account in the code left the old one printed
+  next to it, in either builder. An account, its BIC and its name now change the bill,
+  the e-invoice, the codes and the lines that print them as one step, in every language
+  of the report. A line you type over by hand changes no code
+  ([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- **An ordinary IBAN on a QR-bill whose reference comes from the data prints again.** The
+  reference belongs to the QR-IBAN and stayed behind, and every bill was refused. It goes
+  with it now ([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- **For a panel of your own:** `@formancy/report-builder-core` exports `checkAccount`, which
+  says what an account would do before it does it, with the action `setAccount`;
+  `askedPayment` and `termProblem` for the words beside it; `accountLine`; and
+  `imageSteps` with the action `resizeImage`. `editor.addImage(file, id)` exchanges the
+  picture of the image `id`.
 - **In the design view no label stands under another.** A named part and the columns block
   round it wrote their names in the same corner. The part keeps its own, and
   `state.canvas.boxes` says of each box whether its label is drawn (`labelled`): a builder

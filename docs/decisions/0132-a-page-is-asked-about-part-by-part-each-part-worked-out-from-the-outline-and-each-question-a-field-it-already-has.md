@@ -1,6 +1,7 @@
 # 0132 — A page is asked about part by part, each part worked out from the outline and each question a field it already has
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
+  under which a payment and a picture are asked about too
 - **Date:** 2026-12-26
 - **Deciders:** Daniel Bacher
 - **Verified by:**

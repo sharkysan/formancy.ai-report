@@ -57,6 +57,8 @@ import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import type { EditorLocale } from './text.js'
+import { resizeImage } from './image-size.js'
+import { setAccount } from './payment-question.js'
 import { showColumn } from './table-columns.js'
 import { useValue } from './typed-values.js'
 import { modelActions } from './model-wiring.js'
@@ -108,9 +110,10 @@ export interface ReportEditor {
    * alone, checked as the format and the renderer read it, an SVG cleaned
    * (0030), its digest taken, kept by the host's store, and only then
    * declared. Resolves with the outcome, as `dispatch` returns one; rejects
-   * only with what a listener threw, once the add is done.
+   * only with what a listener threw, once the add is done. With `into`, the
+   * image component of that id draws it in place of its own, in the same step (0135).
    */
-  addImage(file: ImageFile): Promise<EditorOutcome>
+  addImage(file: ImageFile, into?: string): Promise<EditorOutcome>
   /**
    * Asks the editor's model for the words the language edited lacks, and
    * holds its answer for review in that language, or says why not (0086).
@@ -522,6 +525,8 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     zoomOut: () => views.zoomOut(),
     ...insertActions(setLocal),
     showColumn: (action) => showColumn({ current, local: () => local, refuse, applyEdit }, t, action),
+    setAccount: (answer) => setAccount({ current, local: () => local, refuse, applyEdit }, words, answer),
+    resizeImage: (action) => resizeImage({ current, local: () => local, refuse, applyEdit }, t, action),
     startDrag: (action) => dragging.startDrag(action.subject, action.via ?? 'pointer'),
     updateDrag: (action) => dragging.updateDrag(action.over),
     drop: () => dragging.drop(),
@@ -579,7 +584,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
       raise(errors)
       return outcome as EditorOutcome
     },
-    addImage: (file) => imaging.addImage(file),
+    addImage: (file, into) => imaging.addImage(file, into),
     askTranslation: () => models.askTranslation(),
     askChange: () => models.askChange(),
     askFix: (key) => models.askFix(key),

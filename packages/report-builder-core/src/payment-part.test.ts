@@ -485,13 +485,14 @@ describe('the payment part’s properties', () => {
   })
 
   // What the IBAN's edit leaves of the reference it does not have to
-  // change: an IBAN of the same kind keeps it; a reference computed, as
-  // one read from the data is, or an account computed, is the render's to
-  // judge, and the reference stays as it was. A QR-IBAN in
+  // change: an IBAN of the same kind keeps it, and an account computed is
+  // the render's to judge. One the data gives to a QR-IBAN is a QR
+  // reference, whatever else would never have printed: left beside an IBAN
+  // it refused every bill, and the page was gone (0135). A QR-IBAN in
   // a bill in euro is refused even with a QR reference given it -- both
   // are for francs alone -- on the IBAN's field, in the validator's words,
   // the report unchanged.
-  test('leave the reference where the IBAN does not change its kind or the data gives it, and refuse a QR-IBAN in euro', () => {
+  test('leave the reference where the IBAN does not change its kind, take the QR reference the data gives with the QR-IBAN, and refuse a QR-IBAN in euro', () => {
     const kept = selectedBill()
     const reference = billOf(kept.session.document()).reference
     ok(kept.editor.dispatch({ type: 'setProperty', key: '/account/0/text', value: 'CH58 3000 0000 0000 0000 0' }))
@@ -499,13 +500,15 @@ describe('the payment part’s properties', () => {
     expect(kept.editor.state().status.text).toBe('Changed IBAN.')
     const bound = {
       ...billedReport(),
-      paymentPart: { ...billOf(billedReport()), reference: [{ kind: 'expression', expression: { cel: '"RF18 5390 0754 7034"' } }] },
+      paymentPart: { ...billOf(billedReport()), reference: [{ kind: 'expression', expression: { cel: '"21 00000 00003 13947 14300 09017"' } }] },
     } as ReportDefinition
     const data = editorOver(bound)
     ok(data.editor.dispatch({ type: 'select', part: 'paymentPart' }))
-    const read = billOf(data.session.document()).reference
     ok(data.editor.dispatch({ type: 'setProperty', key: '/account/0/text', value: 'CH93 0076 2011 6238 5295 7' }))
-    expect(billOf(data.session.document()).reference).toBe(read)
+    expect(billOf(data.session.document()).reference).toBeUndefined()
+    expect(data.editor.state().status.text).toBe(editorText('en')('status.changedToIban', { field: 'IBAN' }))
+    ok(data.editor.dispatch({ type: 'undo' }))
+    expect(billOf(data.session.document()).reference).toEqual(billOf(bound).reference)
     const reckoned = {
       ...billedReport(),
       paymentPart: { ...billOf(billedReport()), account: [{ kind: 'expression', expression: { cel: '"CH44 3199 9123 0008 8901 2"' } }] },

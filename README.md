@@ -19,7 +19,7 @@ packages; you host it, and you hand it the data.
 
 <img src="./docs/images/readme/studio-questions.webp" width="2100" alt="The Studio: the view switch on Change, a list of the page's parts from Logo on with Positionen und Total open, a box to tick for each of its columns, and beside it the quotation on white paper, its table outlined.">
 
-*The Studio as it opens: the parts of the quotation's page by the names its template gives them, “Positionen und Total” open on what the customer sees of each row, beside the page the renderer prints. What stands here is what an office changes; the builder, with everything else, is one press away, under “All settings” ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).*
+*The Studio as it opens: the parts of the quotation's page by the names its template gives them, “Positionen und Total” open on what the customer sees of each row, beside the page the renderer prints. What stands here is what an office changes; the builder, with everything else, is one press away, under “Build the template” ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).*
 
 Taken by a script from the built Studio and held to the text it shows, as every picture under [The Studio](#the-studio) is.
 
@@ -154,8 +154,10 @@ For the people who adapt a report rather than build with the packages, there is 
 `apps/studio` is the playground. It opens on the page and, beside it, the
 parts of the page by their names: press one, and it asks the few things an
 office changes, in the page's own words
-([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
-"All settings" is one press away: both builders over one session and the
+([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)),
+the account its payment code pays and the logo among them
+([0135](./docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+"Build the template" is one press away: both builders over one session and the
 PDF they print, beside them or in the design view's place where the window
 has no room
 ([0013](./docs/decisions/0013-the-studio-is-the-same-room-and-its-pictures-are-taken-by-a-script.md),
@@ -188,7 +190,7 @@ asked until *Ask a model* is pressed.
 
 <img src="./docs/images/readme/studio-react.webp" width="2100" alt="The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Logo” first in its outline, and the Preview, “Preview: up to date.”, with the quotation on white paper.">
 
-*The quotation starter in “All settings”, in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).*
+*The quotation starter in “Build the template”, in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).*
 
 <img src="./docs/images/readme/studio-change.webp" width="2100" alt="The builder with the invoice's title selected and a described change under review in its properties, its answer pasted by hand: the description, the step that would set the account said first, Step 1 accepted and Step 2 not, beside the Preview printing the invoice with the accepted step, “With the accepted changes” chosen.">
 

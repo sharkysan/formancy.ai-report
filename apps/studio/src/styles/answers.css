@@ -1,0 +1,176 @@
+/* ------------------------------------------------------- answers of their own
+ *
+ * What the questions ask beside the page that no field of the builder's asks
+ * the same way (0135): the account a payment reaches, whose it is, and a
+ * picture. The list they stand in is questions.css's.
+ */
+/* The account a payment reaches: the one field here that takes nothing
+   until it is pressed, so it is as large as a statement prints it. */
+.account label,
+.picture-size > span {
+  display: block;
+  margin-block-end: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.account input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 8px;
+  background: var(--glass);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.account input:focus-visible {
+  outline: 2px solid var(--client);
+  outline-offset: 1px;
+}
+
+.account input[aria-invalid='true'] {
+  border-color: var(--invalid);
+}
+
+.account .wrong {
+  margin: 0.375rem 0 0;
+}
+
+/* The old over the new, each digit under its own. */
+.account-change {
+  margin-block-start: 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid var(--client);
+  border-radius: 8px;
+  background: var(--chosen);
+}
+
+.account-change dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-change dt {
+  color: var(--muted);
+}
+
+.account-change dd {
+  margin: 0;
+}
+
+.account-change dd:last-of-type {
+  font-weight: 600;
+}
+
+/* The new bank's own code, asked where the new account is read. */
+.account-bank {
+  margin-block-start: 0.75rem;
+}
+
+.account-bank > small {
+  display: block;
+  margin-block-start: 0.375rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.account-change p {
+  margin: 0.625rem 0 0;
+  font-size: 0.875rem;
+}
+
+.account-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.questions .tool[data-first='true'] {
+  border-color: var(--client);
+  color: var(--client);
+  font-weight: 600;
+}
+
+/* Whose account it is, set as an address is written: a number beside its street, a postcode before its town. */
+.terms {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.term {
+  grid-column: 1 / -1;
+}
+
+.term[data-term='street'] {
+  grid-column: span 4;
+}
+
+.term[data-term='buildingNumber'],
+.term[data-term='postalCode'] {
+  grid-column: span 2;
+}
+
+.term[data-term='town'] {
+  grid-column: span 4;
+}
+
+.aside,
+.picture > small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.picture {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.picture > .wrong {
+  margin: 0;
+}
+
+.picture-size {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-start: 0.5rem;
+}
+
+.picture-size > span {
+  margin: 0 0.25rem 0 0;
+}
+
+/* A line that prints a payment's account says so before its words are typed over. */
+.asked > .elsewhere:not(:last-child) {
+  margin-block: 0 1rem;
+}
+
+.elsewhere > .wrong {
+  color: var(--warn);
+}
+
+/* No room for the account beside its name: it stands under it, whole. */
+@container questions (max-width: 23rem) {
+  .account-change dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 0.75rem;
+  }
+
+  .account-change dt:not(:first-child) {
+    margin-block-start: 0.5rem;
+  }
+}

@@ -11,7 +11,10 @@
   and by
   [0068](0068-a-report-is-written-as-a-word-file-by-a-writer-of-its-own-and-what-belongs-to-its-pdf-is-refused.md),
   under which `imageHeader` says how a JPEG's first Exif block turns or
-  mirrors it, `orientation`, absent on an upright one
+  mirrors it, `orientation`, absent on an upright one; and by
+  [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
+  under which `addImage` may draw the image it adds in the place of another,
+  in one step
 - **Date:** 2026-10-19
 - **Deciders:** Daniel Bacher
 - **Verified by:**

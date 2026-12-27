@@ -36,6 +36,7 @@
  */
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
+import { differingLine } from '@formancy/report-builder-core'
 import type { EditorLocale, HostViewPlace } from '@formancy/report-builder-core'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
 import { useEditorState } from '@formancy/report-builder-react'
@@ -46,6 +47,8 @@ import { counted, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import type { Print } from '../questions/answers.js'
+import { anyWaits, lineSays, NOTHING_KEPT } from '../questions/draft.js'
+import type { Kept } from '../questions/draft.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
@@ -117,6 +120,7 @@ export function PreviewPane({
   select,
   onPrint,
   quiet = false,
+  kept = NOTHING_KEPT,
 }: {
   id: string
   place: HostViewPlace
@@ -127,9 +131,11 @@ export function PreviewPane({
   onPrint?: ((print: Print) => void) | undefined
   /** Beside the questions (0133): a preview alone, and the few tools somebody needs who adapts a page. */
   quiet?: boolean
+  /** What was typed beside it and is not on it yet (0135). */
+  kept?: Kept
 }): ReactElement {
   const words = useStudioText()
-  const { t } = words
+  const { t, locale } = words
   const [mode, setMode] = useState<DataMode>('preview')
   const [asIs, setAsIs] = useState(false)
   // Whose page is printed, by their place among the starter's sample customers (0119).
@@ -171,6 +177,7 @@ export function PreviewPane({
   if (printed !== null && last !== printed) setLast(printed)
   const paper = printed ?? (quiet ? last : null)
   const stopped = quiet && outcome !== undefined && outcome.kind !== 'printed'
+  const differs = quiet ? differingLine(opened.session.document()) : null
   const read = paper?.outcome.kind === 'printed' ? paper.outcome.words : null
   const targets = problems.flatMap(({ target }) => (target === null ? [] : [target.id])).join(' ')
   useEffect(() => {
@@ -289,6 +296,10 @@ export function PreviewPane({
         <p role="alert" className="print-note">
           {t(paper === null ? 'questions.stopped' : 'questions.stoppedLast')}
         </p>
+      ) : quiet && anyWaits(opened.session.document(), kept, locale) ? (
+        <p className="print-note">{t('payment.waitsOnPage')}</p>
+      ) : differs !== null ? (
+        <p className="print-note">{`${t(lineSays(differs))} ${t('payment.scanned')}`}</p>
       ) : quiet && opened.session.document().eInvoice !== undefined ? (
         <p className="print-note" data-calm="true">
           {t('questions.eInvoice')}

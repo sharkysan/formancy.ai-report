@@ -24,7 +24,9 @@
   background: var(--glass);
 }
 
+/* Named, so that what stands in it is laid out by its width and not the window's. */
 .questions-list {
+  container: questions / inline-size;
   min-height: 0;
   overflow-y: auto;
 }
@@ -547,5 +549,15 @@
   .column-asked label,
   .elsewhere .quiet {
     min-height: 2.75rem;
+  }
+}
+
+/* No room for a mark beside a part's name: it stands under both. */
+@container questions (max-width: 23rem) {
+  .part-problem,
+  .part-says ~ .part-problem {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
   }
 }

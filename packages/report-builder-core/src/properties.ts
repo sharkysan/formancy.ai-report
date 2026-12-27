@@ -41,6 +41,7 @@ import { columnKey, kindLabel, partLabel } from './labels.js'
 import type { Selection } from './model.js'
 import type { PropertyField, PropertyGroup, PropertyPanel, PropertyRow } from './model-properties.js'
 import { pairedReference } from './payment-part.js'
+import { followed, followers } from './payment-places.js'
 import { paymentPartFields } from './payment-part-fields.js'
 import { buttonName, flatFields, groupName, isGroup } from './property-fields.js'
 import type { GroupSpec, PanelSpec } from './property-fields.js'
@@ -244,8 +245,30 @@ function sharedAccount(report: ReportDefinition, runs: readonly Inline[] | undef
   return { command: (r) => setPaymentAccount(r, text), said: 'status.accountShared' }
 }
 
-/** The change that puts `next` at `at` in the target, in `report`: report-core's own command, typed for what it changes. */
+/** Whether `at` writes what a payment is known by: its account, its bank's BIC, or whose it is. */
+const names = (target: PropertyTarget, at: string): boolean =>
+  target.kind === 'part'
+    ? ['/account', '/creditor/name', '/payment/iban', '/payment/bic', '/payment/accountName'].some((term) => within(at, term))
+    : target.kind === 'component' && target.component.kind === 'epcQrCode' && ['/iban', '/bic', '/beneficiary'].some((term) => within(at, term))
+
+/**
+ * The change that puts `next` at `at` in the target, in `report`, and in
+ * every place that named the same payment and every line that prints it,
+ * where that is what it writes (`payment-places.ts`, 0135).
+ */
 export function propertyChange(report: ReportDefinition, target: PropertyTarget, at: string, next: unknown): PropertyChange {
+  const change = ownChange(report, target, at, next)
+  if (!names(target, at)) return change
+  const selection = target.kind === 'part' ? { part: target.part } : target.kind === 'component' ? { id: target.component.id } : undefined
+  if (selection === undefined) return change
+  const command = followed(change.command, selection)
+  const outcome = command(report)
+  const more = change.said === undefined && outcome.ok && followers(report, outcome.report, selection).length > 0
+  return { ...change, command, ...(more ? { said: 'status.changedAlong' as const } : {}) }
+}
+
+/** The change that puts `next` at `at` in the target alone, in `report`: report-core's own command, typed for what it changes. */
+function ownChange(report: ReportDefinition, target: PropertyTarget, at: string, next: unknown): PropertyChange {
   switch (target.kind) {
     case 'report': {
       const [top, ...rest] = at.split('/').slice(1)

@@ -373,12 +373,26 @@ table's columns as ticks, `showColumn`, a hidden one a condition that says
 no
 ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
 The Studio opens on that list beside the page, `apps/studio/src/questions/`,
-over the editor its other view, "All settings", draws a builder of: each part
+over the editor its other view, "Build the template", draws a builder of: each part
 says what it prints today, and asks through report-builder-react's
 `EditorField` and `EditorSamples`, words taken as they are typed and one undo
 a visit; report-core's `missingValues` says which values of a text may be
 missing; and the starters name their parts by report-corpus's `nameParts`
 ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+A payment and a picture are asked there too. A payment is one thing wherever
+the page names it: builder-core's `followed` (`payment-places.ts`), which every
+edit of an account, a BIC or an account's name goes through, changes the bill,
+the e-invoice and each code that named the same payment, and the lines that
+print it, in every language, and `accountLine` says where a line prints another
+account than the code beside it. `checkAccount` (`payment-question.ts`) says
+what an account typed would do before it does it, and nothing changes until
+the new one, shown under the old, is taken by `setAccount`, its bank's BIC with
+it; an IBAN typed over a QR-IBAN takes the QR reference with it, one the data
+gives too (`payment-part.ts`'s `pairedReference`); what is typed and not taken
+is kept and said to wait (`draft.ts`); and `addImage(file, into)` exchanges a
+picture where it stands, in its own proportions, `resizeImage` steps its size
+(`image-size.ts`)
+([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1680,9 +1694,13 @@ What holds this section:
   the view the Studio opens on, the page's parts, measured at every pass,
   and in each whole one a part's words typed with real keys, printed while
   the keyboard is in them and undone, a column left out, and a press on the
-  page opening its part, each read from the Download PDF, before every
-  other check opens "All settings" (`gate-questions.mjs`,
-  [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)),
+  page opening its part, each read from the Download PDF, an account typed
+  there wrong and then right, left waiting, taken, and decoded from that
+  PDF's pixels, on the euro invoice beside the line that prints it, and a
+  logo exchanged through the platform's file chooser, both undone, before
+  every other check opens "Build the template" (`gate-questions.mjs`,
+  [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
+  [0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)),
   a line of the order confirmation typed as one sentence in each builder, a
   value put in from its menu and one cut and pasted by real keys, each
   Download held to the document resolved under Node (`gate-sentence.mjs`,

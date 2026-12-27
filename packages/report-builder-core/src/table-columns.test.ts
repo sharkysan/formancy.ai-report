@@ -72,7 +72,7 @@ describe('a table’s columns, shown or not', () => {
   })
 
   // Hidden and shown again, a report is the one it was, to its hash: a
-  // condition left behind would show in "all settings" as one somebody
+  // condition left behind would show in the builder as one somebody
   // wrote. One step each way, whatever is selected.
   test('are hidden and shown again by one undo step each, and leave nothing behind', () => {
     const report = richReport()

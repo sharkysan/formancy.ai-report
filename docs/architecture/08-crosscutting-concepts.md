@@ -733,8 +733,10 @@ are reviewed ([0048](../decisions/0048-a-form-version-that-removes-moves-or-rety
 and an EPC code's account is an `updateComponent` of its `iban`. In a
 report with an e-invoice the one account is changed everywhere at once,
 by `setPaymentAccount`, wherever a person types it where every place
-writes it in the report -- where one reads it from the data, each field
-writes its own -- and a review finds that command by its name ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)). The checks are report-spec's, the
+writes it in the report -- where one reads it from the data, it is left to
+the data -- and a review finds that command by its name ([0044](../decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)). With it, in
+any report, go the places that named the same payment and the lines that
+print its account, its BIC and its name ([0135](../decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)). The checks are report-spec's, the
 same for a literal the editor refuses and data the runtime refuses: an IBAN's
 country, length and check digits, the QR-IBAN's pairing with its reference,
 and, with an e-invoice, one account for the page and its XML
