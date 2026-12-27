@@ -15,7 +15,7 @@ import type { Opened, Workspace } from '../workspace.js'
 /**
  * The questions beside the page (0133), in German, as somebody in an office
  * has them: the parts of the offer by their names, what each says today,
- * and an answer given in one of them, over the editor all settings show.
+ * and an answer given in one of them, over the editor the builder shows.
  *
  * Found by role and accessible name. PDF.js draws no page in jsdom, so its
  * document is stood in for; what the list says of a text is still the
@@ -199,9 +199,9 @@ describe('the questions beside the page', () => {
     expect(editor.state().history.canUndo).toBe(false)
   })
 
-  // One draft, one undo: an answer here is the edit all settings show, and
+  // One draft, one undo: an answer here is the edit the builder shows, and
   // whoever changes to them stands where they were.
-  test('take an answer as the edit it is in all settings, and open them on the same part', async () => {
+  test('take an answer as the edit it is in the builder, and open it on the same part', async () => {
     const { session } = mount()
     const user = userEvent.setup()
     await user.click(part(/^Zahlungsfrist/))

@@ -130,7 +130,7 @@ const STATES = [
     state: 'the starter opened',
     step: async ({ page, url, id, framework, editor }) => {
       await page.goto(url, { waitUntil: 'load' })
-      await view(page, 'All settings')
+      await view(page, 'Build the template')
       await open(page, id)
       await builder(page, framework)
       await tools(editor).waitFor()

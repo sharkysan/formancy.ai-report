@@ -497,12 +497,13 @@ describe('the account the e-invoice shares with its payment codes', () => {
     expect(opened.session.document().paymentPart).toBe(before.paymentPart)
   })
 
-  // Where the e-invoice reads its account from the data, a code's account
-  // and the bill's are each the field's own to write (0044), and the render
-  // compares each with the data's (0027): the shared edit, which would
-  // write over the binding, is refused whole, so a field that sent it
-  // could never change its code's account at all.
-  test('is each code’s own where the e-invoice reads its account from the data', () => {
+  // Where the e-invoice reads its account from the data, what a code and the
+  // bill pay is written over by neither (0044), and the render compares it
+  // with the data's (0027): the shared edit, which would write over the
+  // binding, is refused whole, so a field that sent it could never change
+  // its code's account at all. The code and the bill are one payment still,
+  // and changed as one (0135).
+  test('is the code’s and the bill’s where the e-invoice reads its own from the data', () => {
     const report = invoicedScenarioReport()
     const invoice = invoiceOf(report) as FacturXInvoice
     const bound: ReportDefinition = {
@@ -517,12 +518,8 @@ describe('the account the e-invoice shares with its payment codes', () => {
     ok(opened.editor.dispatch({ type: 'select', id: 'pay-code' }))
     const before = opened.session.document()
     ok(set(opened, 'IBAN', 'CH56 0483 5012 3456 7800 9'))
-    expect(opened.editor.state().status.text).toBe('Changed IBAN.')
+    expect(opened.editor.state().status.text).toBe('Changed IBAN, everywhere in this payment.')
     expect(codeAccounts(opened.session.document())).toEqual(['CH56 0483 5012 3456 7800 9'])
-    expect([opened.session.document().eInvoice, opened.session.document().paymentPart]).toEqual([before.eInvoice, before.paymentPart])
-    ok(opened.editor.dispatch({ type: 'select', part: 'paymentPart' }))
-    ok(set(opened, 'IBAN', 'CH56 0483 5012 3456 7800 9'))
-    expect(opened.editor.state().status.text).toBe('Changed IBAN.')
     expect(text(opened.session.document().paymentPart?.account)).toBe('CH56 0483 5012 3456 7800 9')
     expect(opened.session.document().eInvoice).toBe(before.eInvoice)
   })
@@ -552,11 +549,10 @@ describe('the account the e-invoice shares with its payment codes', () => {
     expect(opened.session.document().regions).toBe(before.regions)
   })
 
-  // What that leaves (0044's cost): where one place reads its account from
-  // the data and two others are written, each written one is held to the
-  // other, so one changed alone is refused on its field, in the words of
-  // the rule that holds them together.
-  test('refuses one of two written accounts changed alone, where a third reads its account from the data', () => {
+  // Each written place is held to the other, so one changed alone was refused
+  // on its field, and no edit of a person's could change either (0044's
+  // cost, until 0135).
+  test('is changed in both places that write it, where a third reads it from the data', () => {
     const report = invoicedScenarioReport()
     const bound: ReportDefinition = {
       ...report,
@@ -572,9 +568,10 @@ describe('the account the e-invoice shares with its payment codes', () => {
     }
     const opened = selectedInvoice(bound)
     const before = opened.session.document()
-    expect(set(opened, 'IBAN', 'CH56 0483 5012 3456 7800 9')).toMatchObject({ ok: false, code: 'refused' })
-    expect(field(opened.editor.state(), 'IBAN').error).toMatch(/^the QR-bill asks to be paid to another account than the e-invoice's payment account \(BT-84\)/)
-    expect(opened.session.document()).toBe(before)
+    ok(set(opened, 'IBAN', 'CH56 0483 5012 3456 7800 9'))
+    const after = opened.session.document()
+    expect([text(invoiceOf(after).payment?.iban), text(after.paymentPart?.account)]).toEqual(Array(2).fill('CH56 0483 5012 3456 7800 9'))
+    expect(after.regions).toEqual(before.regions)
   })
 
   // Without an e-invoice no account is shared: an EPC code's IBAN is its

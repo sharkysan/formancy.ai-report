@@ -155,7 +155,7 @@ describe('the parts of a page', () => {
     expect(parts.page.filter(({ part }) => part === undefined).every(({ holds }) => holds.length > 0)).toBe(true)
   })
 
-  // One selection for the list, the page and all settings: a part is the
+  // One selection for the list, the page and the builder: a part is the
   // chosen one while anything in it is, a frame around it or a table's
   // column among it.
   test('say which one holds what is selected, and how many problems stand in it', () => {
@@ -192,7 +192,7 @@ describe('the parts of a page', () => {
 })
 
 describe('what a part asks', () => {
-  /** The keys asked of `component`, and how many fields all settings have for it. */
+  /** The keys asked of `component`, and how many fields the properties have for it. */
   const askedOf = (component: Component): readonly [readonly string[], number] => {
     const { editor } = editorOver({ ...letter(), regions: { ...letter().regions, body: [component] } })
     ok(editor.dispatch({ type: 'select', id: component.id }))
@@ -203,7 +203,7 @@ describe('what a part asks', () => {
   // Fourteen fields beside a sentence, a CEL condition among them, are why
   // somebody who only wants another date asks a developer. What is asked is
   // what prints and what happens when it is not there; the rest is one press
-  // away, in all settings.
+  // away, in the builder.
   test('is what prints, and what does when a value is missing', () => {
     const [sentence, all] = askedOf(
       text('valid', 'Until May', {
@@ -225,7 +225,7 @@ describe('what a part asks', () => {
   })
 
   // A code's text pays somebody, and a rule's thickness is a designer's: a
-  // part that asks nothing says so by an empty list, and leads to all settings.
+  // part that asks nothing says so by an empty list, and leads to the builder.
   test('is nothing of a code or of what prints no words', () => {
     const code = { id: 'code', kind: 'qrCode', content: [{ kind: 'text', text: 'x' }], size: 80, errorCorrection: 'M' } as Component
     expect(askedOf(code)).toEqual([[], expect.any(Number)])

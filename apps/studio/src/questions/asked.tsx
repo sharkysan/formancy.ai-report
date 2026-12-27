@@ -3,20 +3,26 @@
  * (`askedFields`, 0132), each the builder's own field under a name for
  * whoever knows no word of the format's; a table's columns as ticks; what
  * is wrong there, in the editor's own sentences; and, where it asks
- * nothing or something is wrong that is mended elsewhere, the way to all
- * settings.
+ * nothing or something is wrong that is mended elsewhere, the way to where
+ * the template is built.
  */
 import { useId } from 'react'
 import type { ReactElement } from 'react'
-import { askedFields, columnChoices, editorText } from '@formancy/report-builder-core'
+import { lineSays } from './draft.js'
+import { accountLine, askedFields, columnChoices, editorText } from '@formancy/report-builder-core'
 import type { EditorState, OutlineNode, PropertyField, ReportEditor } from '@formancy/report-builder-core'
 import { EditorField, EditorSamples } from '@formancy/report-builder-react'
 import { missingValues } from '@formancy/report-core'
 import type { DiagnosticCode } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
+import { focusWhenDrawn } from '../focus.js'
 import { useStudioText } from '../text/text.js'
+import type { KeptProps } from './account.js'
 import { unprintable } from './answers.js'
+import { Elsewhere } from './elsewhere.js'
 import { Missing } from './missing.js'
+import { Payment } from './payment.js'
+import { Picture } from './picture.js'
 
 /** The columns of a table as ticks: "What does the customer see of each row?" */
 function Columns({ editor, report, table }: { readonly editor: ReportEditor; readonly report: ReportDefinition; readonly table: OutlineNode }): ReactElement {
@@ -44,6 +50,44 @@ function Columns({ editor, report, table }: { readonly editor: ReportEditor; rea
   )
 }
 
+/** That a line prints the account of a payment, or another than the code beside it pays, and the way to where the two are changed as one (0135). */
+function AccountLine({ editor, report, id }: { readonly editor: ReportEditor; readonly report: ReportDefinition; readonly id: string }): ReactElement | null {
+  const { t } = useStudioText()
+  const line = accountLine(report, id)
+  if (line === null) return null
+  return (
+    <div className="elsewhere" data-differs={line.differs ? 'true' : undefined}>
+      <p className={line.differs ? 'wrong' : undefined} data-severity={line.differs ? 'warning' : undefined}>
+        {t(lineSays(line))}
+      </p>
+      <button
+        type="button"
+        className="quiet"
+        onClick={() => {
+          editor.dispatch({ type: 'select', ...line.selection })
+          focusWhenDrawn(() => document.querySelector<HTMLElement>('.account > input'))
+        }}
+      >
+        {t('payment.toAccount')}
+      </button>
+    </div>
+  )
+}
+
+/** What is wrong, each in the editor's own sentence, but for SIX's examples, which nobody here has heard of. */
+export function Wrong({ of }: { readonly of: EditorState['diagnostics'] }): ReactElement {
+  const { t } = useStudioText()
+  return (
+    <>
+      {of.map(({ key, code, severity, message }) => (
+        <p key={key} className="wrong" data-severity={severity}>
+          {code === 'example-payment-part' ? t('payment.example') : message}
+        </p>
+      ))}
+    </>
+  )
+}
+
 /** The words a person typed in `field`, its values left out. */
 const wordsOf = ({ sentence, value }: PropertyField): string =>
   sentence === undefined ? String(value) : sentence.held.content.map((run) => (run.kind === 'text' ? run.text : '')).join('')
@@ -54,20 +98,7 @@ const SAID_BY_THE_QUESTION: ReadonlySet<string> = new Set<DiagnosticCode>(['gap-
 /** Whether `field` is a choice of one: nothing to ask. */
 const settled = ({ kind, options = [] }: PropertyField): boolean => kind === 'select' && options.length < 2
 
-/** That something is set in all settings, and the button that opens them there. */
-export function Elsewhere({ says, openSettings }: { readonly says?: string; readonly openSettings: () => void }): ReactElement {
-  const { t } = useStudioText()
-  return (
-    <div className="elsewhere">
-      {says === undefined ? null : <p>{says}</p>}
-      <button type="button" className="quiet" onClick={openSettings}>
-        {t('questions.open')}
-      </button>
-    </div>
-  )
-}
-
-export interface AskedProps {
+export interface AskedProps extends KeptProps {
   readonly editor: ReportEditor
   readonly state: EditorState
   readonly report: ReportDefinition
@@ -75,7 +106,7 @@ export interface AskedProps {
   readonly openSettings: () => void
 }
 
-export function Asked({ editor, state, report, node, openSettings }: AskedProps): ReactElement {
+export function Asked({ editor, state, report, node, openSettings, kept, keep }: AskedProps): ReactElement {
   const { t } = useStudioText()
   const { selection, properties, diagnostics } = state
   const column = selection !== null && 'id' in selection ? selection.column : undefined
@@ -94,23 +125,34 @@ export function Asked({ editor, state, report, node, openSettings }: AskedProps)
   const asksMissing = missing !== undefined && (values.length > 0 || missing.value !== '')
   // What the question of a missing value already says is said once.
   const wrong = diagnostics.filter(({ target, code }) => target !== null && 'id' in target && target.id === node.id && !SAID_BY_THE_QUESTION.has(code))
-  const nothing = asked.length === 0 && node.kind !== 'table'
+  const nothing = asked.length === 0 && node.kind !== 'table' && node.kind !== 'image'
+  if (node.kind === 'epcQrCode')
+    return (
+      <Payment
+        editor={editor}
+        state={state}
+        report={report}
+        selection={{ id: node.id }}
+        of="epcQrCode"
+        label={t('payment.code')}
+        wrong={<Wrong of={wrong} />}
+        openSettings={openSettings}
+        kept={kept}
+        keep={keep}
+      />
+    )
   return (
     <form className="asked" aria-label={node.label} onSubmit={(event) => event.preventDefault()}>
-      {wrong.map(({ key, severity, message }) => (
-        <p key={key} className="wrong" data-severity={severity}>
-          {message}
-        </p>
-      ))}
+      <Wrong of={wrong} />
+      {node.kind === 'text' ? <AccountLine editor={editor} report={report} id={node.id} /> : null}
+      {node.kind === 'image' ? <Picture key={node.key} editor={editor} state={state} report={report} id={node.id} /> : null}
       {node.kind === 'table' ? <Columns editor={editor} report={report} table={node} /> : null}
       {plain.map((field) => (
         <EditorField key={`${node.key} ${column ?? ''} ${field.key}`} editor={editor} field={named(field)} />
       ))}
       {!asksMissing ? null : <Missing editor={editor} field={missing} other={other === undefined ? undefined : named(other)} names={values} />}
       <EditorSamples editor={editor} />
-      {nothing || wrong.length > 0 ? (
-        <Elsewhere {...(nothing ? { says: t(node.kind === 'image' ? 'questions.image' : 'questions.elsewhere') } : {})} openSettings={openSettings} />
-      ) : null}
+      {nothing || wrong.length > 0 ? <Elsewhere {...(nothing ? { says: t('questions.elsewhere') } : {})} openSettings={openSettings} /> : null}
     </form>
   )
 }

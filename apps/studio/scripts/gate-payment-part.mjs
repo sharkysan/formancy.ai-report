@@ -42,14 +42,15 @@ const MISTYPED = 'CH44 3199 9123 0008 8901 3'
  * Until the Download PDF the Preview offers holds one Swiss QR Code whose
  * account is `account`, as the page prints after an edit: null, or why
  * not, with the accounts last read. Each PDF the Preview offers has an
- * address of its own: one read already is not read again.
+ * address of its own: one read already is not read again. `bring` brings
+ * the page into sight, where a builder may hide it.
  */
-async function untilAccount(page, account) {
+export async function untilAccount(page, account, bring = previewInView) {
   const deadline = Date.now() + WITHIN
   let seen = 'no PDF'
   let read = null
   for (;;) {
-    await previewInView(page)
+    await bring(page)
     const pdf = await offeredPdf(page, previewOf(page), { besides: read })
     if (pdf !== null) {
       read = pdf.href

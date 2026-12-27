@@ -499,6 +499,29 @@ const acts = {
     return { parts: { Columns } }
   },
 
+  // The chapter on a new account, on the invoice's bill: an ordinary IBAN typed over the one it has, before it is taken.
+  'handbook-account': async (page) => {
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('invoice')
+    const Parts = partsOf(page, DE_CH)
+    const button = page.getByRole('button', { name: new RegExp(`^${german('canvas.paymentPart')}`) })
+    await button.click()
+    const Iban = Parts.getByRole('textbox', { name: DE_CH['payment.iban'], exact: true })
+    await Iban.fill('CH93 0076 2011 6238 5295 7')
+    const Change = Parts.getByRole('group', { name: DE_CH['payment.change'], exact: true })
+    await Change.waitFor()
+    // From the field's name down to what is pressed: the whole part is taller than the page.
+    return { parts: { Name: Parts.getByText(DE_CH['payment.iban'], { exact: true }), Iban, Change } }
+  },
+
+  'handbook-picture': async (page) => {
+    const Parts = partsOf(page, DE_CH)
+    await Parts.getByRole('button', { name: DE_CH['payment.keep'], exact: true }).click()
+    const button = page.getByRole('button', { name: /^Logo/ })
+    await button.click()
+    await Parts.getByRole('button', { name: DE_CH['picture.exchange'], exact: true }).waitFor()
+    return { parts: { Part: Parts.getByRole('listitem').filter({ has: button }) } }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()

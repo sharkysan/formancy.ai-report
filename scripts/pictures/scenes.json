@@ -4,13 +4,13 @@
     "app": "studio",
     "placement": "hero",
     "title": "The parts of the quotation's page",
-    "caption": "The Studio as it opens: the parts of the quotation's page by the names its template gives them, “Positionen und Total” open on what the customer sees of each row, beside the page the renderer prints. What stands here is what an office changes; the builder, with everything else, is one press away, under “All settings” ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).",
+    "caption": "The Studio as it opens: the parts of the quotation's page by the names its template gives them, “Positionen und Total” open on what the customer sees of each row, beside the page the renderer prints. What stands here is what an office changes; the builder, with everything else, is one press away, under “Build the template” ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).",
     "alt": "The Studio: the view switch on Change, a list of the page's parts from Logo on with Positionen und Total open, a box to tick for each of its columns, and beside it the quotation on white paper, its table outlined.",
     "quotes": {
       "Positionen und Total": [
         "Parts"
       ],
-      "All settings": [
+      "Build the template": [
         "Bar"
       ]
     }
@@ -20,10 +20,10 @@
     "app": "studio",
     "placement": "inline",
     "title": "The quotation in the React builder",
-    "caption": "The quotation starter in “All settings”, in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).",
+    "caption": "The quotation starter in “Build the template”, in the React builder, and beside it the Preview: the PDF the runtime and the renderer print from the same session, down to “Total CHF 3'143.00” ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md), [0011](./docs/decisions/0011-report-render-pdf-draws-the-document-and-refuses-what-it-cannot.md)).",
     "alt": "The Studio: the starter picker on Quotation and the builder switch on React, the React builder with “Logo” first in its outline, and the Preview, “Preview: up to date.”, with the quotation on white paper.",
     "quotes": {
-      "All settings": [
+      "Build the template": [
         "Bar"
       ],
       "Logo": [
@@ -417,6 +417,26 @@
     "title": "Die Spalten der Tabelle",
     "caption": "Ein Häkchen für jede Spalte: Was Sie wegnehmen, sieht Ihr Kunde nicht mehr.",
     "alt": "Die sechs Spalten der Tabelle, jede mit einem Häkchen. Unter Artikel und Betrag steht, dass die Totale in dieser Spalte stehen.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-account",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/ein-neues-konto-eintragen.md",
+    "title": "Die alte und die neue IBAN",
+    "caption": "Bisher und Neu untereinander: Erst mit dem Klick auf «Neue IBAN verwenden» gilt das neue Konto.",
+    "alt": "Das Feld für die IBAN, darunter die bisherige und die neue Nummer in Vierergruppen, der Hinweis zur QR-Referenz und zwei Knöpfe.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-picture",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-vorlage-anpassen.md",
+    "title": "Der Teil mit dem Logo",
+    "caption": "Das Logo austauschen und seine Grösse ändern.",
+    "alt": "Der Teil Logo mit dem Knopf Anderes Bild wählen und den Knöpfen Kleiner und Grösser.",
     "quotes": {}
   },
   {

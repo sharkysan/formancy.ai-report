@@ -3,7 +3,13 @@
 // whole pass, one part's words typed with the keyboard, taken without
 // leaving the field, printed and undone from the list's foot, a column a
 // customer does not see left out and brought back, a press on the page that
-// opens its part, and all settings opened on it.
+// opens its part, and the builder opened on it. On the invoice, which the
+// page opens with, the account its bill pays is typed (0135): a wrong digit
+// told in words, the old and the new measured one over the other, the new
+// left waiting and said to wait, taken by a second Enter and never by the
+// first, and read from the Swiss QR Code on the PDF's pixels; its mark is
+// exchanged through the platform's file chooser; and on the euro invoice,
+// which prints its account beside its code, one edit changes both.
 //
 // What the page prints is read from its Download PDF with PDF.js, never
 // from the list, which says a text as that print has it. The words are the
@@ -13,10 +19,11 @@
 // Found by role and accessible name, but for the text layer PDF.js draws
 // over the page, which has neither and is what a person presses.
 
-import { readPdf } from '@formancy/report-corpus'
+import { rasterPixels, readCodes, readPdf } from '@formancy/report-corpus'
 import { offeredPdf } from './gate-download.mjs'
 import { keyboard } from './gate-keyboard.mjs'
 import { describeFocus } from './gate-measure.mjs'
+import { untilAccount } from './gate-payment-part.mjs'
 import { editorOf, present, previewOf, printed, said, showing, view, WITHIN } from './gate-steps.mjs'
 
 const STARTER = 'quotation'
@@ -29,6 +36,17 @@ const COLUMN = 'Menge'
 /** The part pressed on the page, by its words there. */
 const TERMS = 'Zahlungsfrist'
 const TERMS_SAY = 'Zahlbar innert 30 Tagen netto.'
+
+/** An ordinary IBAN, from the bank whose example it is, and one with its last digit wrong. */
+const ORDINARY = 'CH93 0076 2011 6238 5295 7'
+const MISREAD = 'CH93 0076 2011 6238 5295 8'
+/** The part of the euro invoice that holds its code, an account at another bank and that bank's BIC, and the BIC it had. */
+const PAID = 'Bankverbindung und Zahlcode'
+const EURO = 'DE89 3704 0044 0532 0130 00'
+const EURO_BIC = 'COBADEFFXXX'
+const OLD_BIC = 'FMNCDEF0XXX'
+/** A mark of one red patch, which no starter prints. */
+const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#c8102e"/></svg>'
 
 const partsOf = (page) => page.getByRole('region', { name: 'What would you like to change?', exact: true })
 /** A part's button: named by the part and what it says today. */
@@ -76,6 +94,7 @@ export async function questionsChecks(gate, page, { measured, whole }) {
   check('and on no builder', (await editorOf(page).count()) === 0 ? null : 'the builder is drawn beside it')
   await printed(page)
   await measured(gate, page, 'the page’s parts, as the Studio opens', { builder: false })
+  await payment(gate, page, { measured, whole })
   const picker = page.getByRole('combobox', { name: 'Starter', exact: true })
   const opened = await picker.inputValue()
   await picker.selectOption(STARTER)
@@ -84,8 +103,105 @@ export async function questionsChecks(gate, page, { measured, whole }) {
   check('a part pressed asks for its words', await present(words, 'field "What it says here"'))
   await printed(page)
   await measured(gate, page, 'the page’s parts, one open', { builder: false })
-  if (whole) await answered(gate, page, words)
+  if (whole) {
+    await answered(gate, page, words)
+    await view(page, 'Change')
+    await picker.selectOption('euro-invoice')
+    await agreeing(gate, page)
+  }
   await picker.selectOption(opened)
+}
+
+/** The invoice's bill, on which the page opens: its account asked, the old and the new measured one over the other, and, in a whole pass, taken with Enter, read from the code on the page's PDF and undone; and its mark exchanged. */
+async function payment(gate, page, { measured, whole }) {
+  const { check } = gate
+  await part(page, 'Payment part').click()
+  const iban = partsOf(page).getByRole('textbox', { name: 'IBAN your customers pay to', exact: true })
+  check('the payment part asks for the account', await present(iban, 'field for the IBAN'))
+  await iban.fill(MISREAD)
+  check(
+    'a wrong digit is told in words',
+    await present(partsOf(page).getByRole('alert').filter({ hasText: 'a digit is wrong' }), 'sentence that says a digit is wrong'),
+  )
+  await iban.fill(ORDINARY)
+  const take = partsOf(page).getByRole('button', { name: 'Use the new IBAN', exact: true })
+  check('the old and the new account stand one over the other', await present(take, 'button that takes the new IBAN'))
+  await measured(gate, page, 'the page’s parts, an account about to change', { builder: false })
+  if (!whole) {
+    await partsOf(page).getByRole('button', { name: 'Keep the old one', exact: true }).click()
+    // Closed, so that nothing of the invoice is selected: what follows opens the builder on the report's own properties.
+    await part(page, 'Payment part').click()
+    return
+  }
+  await part(page, 'Logo').click()
+  const waits = previewOf(page).getByText('The new IBAN does not count yet. Payments still go to the old one.', { exact: true })
+  check('left there, it is said over the page to wait', await present(waits, 'sentence that the new IBAN does not count yet'))
+  await part(page, 'Payment part').click()
+  await iban.focus()
+  await page.keyboard.press('Enter')
+  check(
+    'the first Enter leads to the button that takes it',
+    (await take.evaluate((button) => button === document.activeElement)) ? null : `the keyboard is on ${await describeFocus(page)}`,
+  )
+  await page.keyboard.press('Enter')
+  check('the second takes it, and the Swiss QR Code on the page’s PDF pays it', await untilAccount(page, ORDINARY.replaceAll(' ', ''), printed))
+  const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
+  await undo.click()
+  check('undone, it pays the account it did', await untilAccount(page, 'CH4431999123000889012', printed))
+
+  await part(page, 'Logo').click()
+  const chosen = page.waitForEvent('filechooser')
+  await partsOf(page).getByRole('button', { name: 'Choose another picture…', exact: true }).press('Enter')
+  await (await chosen).setFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(MARK) })
+  check('another picture chosen stands where the mark stood, on the page’s PDF', await untilRed(page, true))
+  await undo.click()
+  check('and undone, the mark is back', await untilRed(page, false))
+  // Closed as it was found, for the checks of the builder that follow.
+  await part(page, 'Logo').click()
+}
+
+/** The euro invoice, whose page prints its account in a line beside the code that pays it: one edit, and both say the new one. */
+async function agreeing(gate, page) {
+  const { check } = gate
+  await part(page, PAID).click()
+  await partsOf(page).getByRole('textbox', { name: 'IBAN your customers pay to', exact: true }).fill(EURO)
+  await page.keyboard.press('Enter')
+  await page.keyboard.type(EURO_BIC)
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  check('an account taken on the euro invoice is in the line that prints it', await untilSays(page, EURO, true))
+  const file = await offeredPdf(page, previewOf(page))
+  const paid = file === null ? [] : (await readCodes(file.bytes, 1)).filter(({ text }) => text.startsWith('BCD\n')).map(({ text }) => text.split('\n'))
+  check(
+    'and its QR code pays it, at the bank typed with it',
+    paid.length === 1 && paid[0][6] === EURO.replaceAll(' ', '') && paid[0][4] === EURO_BIC ? null : `the codes hold ${JSON.stringify(paid)}`,
+  )
+  const { says } = await print(page)
+  check('and the page names the old bank nowhere', says.includes(EURO_BIC) && !says.includes(OLD_BIC) ? null : `the page says ${says.slice(-400)}`)
+  await partsOf(page).getByRole('button', { name: 'Undo', exact: true }).click()
+  check('one press of Undo gives all of it back', await untilSays(page, EURO, false))
+  await part(page, PAID).click()
+}
+
+/** Until the page's PDF has, or no longer has, a patch of MARK's red on its first page; null, or how much of it there is. */
+async function untilRed(page, wanted) {
+  const deadline = Date.now() + WITHIN
+  let read = null
+  let seen = 'no newer PDF'
+  for (;;) {
+    await printed(page)
+    const file = await offeredPdf(page, previewOf(page), { besides: read })
+    if (file !== null) {
+      read = file.href
+      const { data } = await rasterPixels(file.bytes, 1, 1)
+      let red = 0
+      for (let at = 0; at < data.length; at += 4) if (data[at] > 170 && data[at + 1] < 60 && data[at + 2] < 60) red += 1
+      if (red > 200 === wanted) return null
+      seen = `${String(red)} red pixels`
+    }
+    if (Date.now() > deadline) return `it has ${seen}`
+    await page.waitForTimeout(100)
+  }
 }
 
 /** What a person does there, in the quotation, whose validity stands open with its `words`. */
@@ -118,8 +234,8 @@ async function answered(gate, page, words) {
     `a press on "${TERMS_SAY}" on the page opens ${TERMS} in the list`,
     await present(partsOf(page).getByRole('button', { name: new RegExp(`^${TERMS}`), expanded: true }), `${TERMS} open`),
   )
-  await view(page, 'All settings')
+  await view(page, 'Build the template')
   const editor = editorOf(page)
   const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: said('pane.outline'), exact: true }))
-  check('and all settings open on it', await present(tree.getByRole('treeitem', { name: TERMS, exact: true, selected: true }), `row "${TERMS}" selected`))
+  check('and the builder opens on it', await present(tree.getByRole('treeitem', { name: TERMS, exact: true, selected: true }), `row "${TERMS}" selected`))
 }

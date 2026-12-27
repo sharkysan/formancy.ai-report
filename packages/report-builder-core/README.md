@@ -618,7 +618,10 @@ lets a person add an image keeps the bytes itself, through the
 once the host has kept them
 ([0033](../../docs/decisions/0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md)).
 A builder only turns the file a person chose into `editor.addImage(file)`:
-a DOM `File` is an `ImageFile` as it stands.
+a DOM `File` is an `ImageFile` as it stands. `editor.addImage(file, id)` draws it in
+the image component `id` in place of what that drew, and lets go of the asset it
+drew where nothing else draws it, all in one undo step; the box takes the new
+picture's proportions and as much of the page as before ([0135](../../docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
 
 `addImage` takes one file at a time, in this order, and refuses with the
 report unchanged and the reason in the live region:
@@ -881,6 +884,21 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   is `row` as ticks, `t` being `editorText(locale)`, each
   `shown` or not, and with a `note` where it is not `available`. The action
   `showColumn` hides or shows one, in one undo step.
+- `askedPayment(of, state.properties.fields)` is the same for the QR-bill, the
+  e-invoice and an EPC QR code: whose account it is and the words beside it. The
+  account is asked apart, by `checkAccount(report, selection, { account, bic }, locale)`,
+  which says what the answer would do and does nothing: `wrong`, or `unfinished`,
+  or what else changes with it (`says`), beside the account as it stands (`now`).
+  Where `bic` is not null, ask for the bank's BIC. Show the old and the new, and
+  once it is `ready` send the same answer as the action `setAccount`. A bill's
+  `reference` that goes with a QR-IBAN is yours to keep and to give back in a later
+  answer. `termProblem(key, typed, t)` says what is wrong with one of the other
+  words, `accountLine(report, id)` whether a text prints a payment's account or BIC,
+  or another than the code beside it, and `differingLine(report)` the first that does
+  ([0135](../../docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- The action `resizeImage` makes an image a step larger or smaller, and
+  `imageSteps(report, id)` says which way it may go. `editor.addImage(file, id)`
+  exchanges its picture.
 
 ## A described change
 
@@ -1790,16 +1808,16 @@ takes the diagnostic's own `message`
   person adds to one -- a contact, payment instructions, an exempt or
   reverse-charged category -- holds the editor's placeholders, which reach
   nobody and are written into the XML until they are replaced, and nothing
-  warns of them. The shared account changes no BIC, so an EPC QR code
-  whose BIC is of another country refuses the new account until its BIC is
-  changed or emptied; and where one place reads its account from the
-  data, each field writes its own, so where two others are written beside
-  it, one changed alone is refused until they are bound alike or the
-  third is written. What a template prints beside the totals in its own
-  words is not changed with the e-invoice's rate or account, and what it
-  prints of the parties, the dates and the bank is held to nothing: an
-  edit of the e-invoice's seller, issue date or BIC is accepted with no
-  warning where the page names them in its own text ([0044](../../docs/decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
+  warns of them. An IBAN typed into its field changes no BIC, so an EPC QR
+  code whose BIC is of another country refuses the new account until its BIC
+  is changed or emptied; the action `setAccount` takes both at once. An
+  account, a BIC and an account's name are changed in the lines that print
+  them too, a BIC and a name where the line stands beside the account
+  ([0135](../../docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)). What a template prints beside the
+  totals in its own words is not changed with the e-invoice's rate, and what
+  it prints of the parties and the dates is held to nothing: an edit of the
+  e-invoice's seller or issue date is accepted with no warning where the page
+  names them in its own text ([0044](../../docs/decisions/0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md)).
 - **Not every property is editable yet.** These need editors of their own,
   and have none:
   - a table's sort, its group but for the rows its header is kept with

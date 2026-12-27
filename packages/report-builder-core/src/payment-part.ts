@@ -91,15 +91,18 @@ export interface PairedPatch {
  * holds -- report-spec's `qrBillPairing` says when. A QR-IBAN, over a bill
  * with no QR reference, is given SIX's example QR reference, which is
  * warned of until it is the creditor's own; an IBAN, over a QR reference,
- * has it taken away. A patch that writes no account, or the reference too,
- * an account or a reference the data gives, and an account that is no
- * account yet, are left as they are: the validator says what it makes of
- * them.
+ * has it taken away, one the data gives too: it was paid to a QR-IBAN, and
+ * the bill would be refused at every print. A patch that writes no account,
+ * or the reference too, an account the data gives, a reference it gives to
+ * an IBAN, and an account that is no account yet, are left as they are: the
+ * validator says what it makes of them.
  */
 export function pairedReference(bill: SwissQrBill, patch: PaymentPartPatch): PairedPatch {
   if (patch.account === undefined || Object.hasOwn(patch, 'reference')) return { patch }
   const kind = accountKind(patch.account)
-  const clash = qrBillPairing(kind, referenceType(bill.reference), patch.currency ?? bill.currency).some((broken) => broken.field === 'reference')
+  // A QR-IBAN is paid to with a QR reference alone, so what the data gives as the reference to one is one (0135).
+  const reference = referenceType(bill.reference) ?? (accountKind(bill.account) === 'qrIban' ? 'QRR' : undefined)
+  const clash = qrBillPairing(kind, reference, patch.currency ?? bill.currency).some((broken) => broken.field === 'reference')
   if (!clash) return { patch }
   return kind === 'qrIban'
     ? { patch: { ...patch, reference: said(QR_BILL_EXAMPLE.reference) }, said: 'status.changedToQrIban' }

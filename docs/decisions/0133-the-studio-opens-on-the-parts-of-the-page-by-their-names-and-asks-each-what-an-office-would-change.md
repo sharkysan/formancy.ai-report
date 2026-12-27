@@ -1,6 +1,8 @@
 # 0133 — The Studio opens on the parts of the page by their names, and asks each what an office would change
 
-- **Status:** accepted
+- **Status:** accepted; extended by [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
+  under which this view asks for an account and a picture too, and "All settings" is called
+  "Build the template"
 - **Date:** 2026-12-26
 - **Deciders:** Daniel Bacher
 - **Verified by:**

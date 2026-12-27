@@ -1262,7 +1262,7 @@
       ]
     },
     "0033": {
-      "reviewed": "sha256:4177794ad102250884efe20ad1a9af8a112aeddfbca08a55b17b2214838eae0e",
+      "reviewed": "sha256:8e375af74824e124781da78fd646c85af3af90be52952adf007f8befb359f768",
       "limitations": [
         {
           "area": "builders",
@@ -1477,7 +1477,7 @@
       ]
     },
     "0039": {
-      "reviewed": "sha256:a9a9467d89fb1774736dddc8ef58523d378ee4a54d91aaca91fcde4b838a7acf",
+      "reviewed": "sha256:57bc9e44ecb4556c4acbbc25612c7acca73da46724c30a7b2a1636494c151747",
       "limitations": [
         {
           "area": "builders",
@@ -1831,7 +1831,7 @@
       ]
     },
     "0044": {
-      "reviewed": "sha256:85f210371429a1c1812c23141edb1086035dcfc7b2f808fb97ddfccbaf204095",
+      "reviewed": "sha256:f033a036fd8439f2ebe55aa62f7275f5f857b40d652535b653f41c4100263c47",
       "limitations": [
         {
           "area": "editing",
@@ -1850,12 +1850,12 @@
         },
         {
           "area": "builders",
-          "says": "Where any of the e-invoice, its QR-bill and its EPC QR codes reads its account from the data, a builder's IBAN field writes its own place's account alone, which the render compares with the data's, and where two others are written, one changed alone is refused until the person binds them alike or writes the third.",
+          "says": "Where any of the e-invoice, its QR-bill and its EPC QR codes reads its account from the data, a builder's IBAN field writes the places that write the account and leaves that one to the data, and only the render compares them with the data's.",
           "heldBy": "packages/report-builder-core/src/e-invoice.test.ts"
         },
         {
           "area": "editing",
-          "says": "report-core holds an e-invoice's totals and its lines to the page and no other term, so the seller's name, address or VAT identifier, the issue or due date, the BIC or the account's name, changed in a builder, is accepted with no warning where the page prints it in its own words, as the e-invoice starter does, and the XML then says another thing than the page, which § 14c UStG may count as a second invoice: the person changes both."
+          "says": "report-core holds an e-invoice's totals and its lines to the page and no other term, so the seller's name, address or VAT identifier, or the issue or due date, changed in a builder, is accepted with no warning where the page prints it in its own words, as the e-invoice starter does, and the XML then says another thing than the page, which § 14c UStG may count as a second invoice: the person changes both."
         },
         {
           "area": "builders",
@@ -5102,7 +5102,7 @@
       ]
     },
     "0132": {
-      "reviewed": "sha256:e84b04a63e68f94959eaedf7a842d770414ba01f167de4b0d9060bbb8705818b",
+      "reviewed": "sha256:37d6d0e6a82f6623abdac3cf095817f3ccabae74e867e28799a65f0dafe59044",
       "limitations": [
         {
           "area": "editing",
@@ -5112,11 +5112,11 @@
       ]
     },
     "0133": {
-      "reviewed": "sha256:717ec40733ff58a9fbafa791ed6f44d718571824a40c56886ef4dc617449cce5",
+      "reviewed": "sha256:976e8b24c21893daf261fd0ad6baf00f1c2bc6588ac46674ebd6e5d9cf1f29b0",
       "limitations": [
         {
           "area": "editing",
-          "says": "The Studio's first view asks a text's words, what a missing value prints, a table's columns and a few titles; a picture, a measure, a font, a new part, a payment and another language are changed in \"All settings\" alone.",
+          "says": "The Studio's first view asks a text's words, what a missing value prints, a table's columns and a few titles; a measure, a font, a new part and another language are changed in \"Build the template\" alone, and so are a payment's amount, payer and reference.",
           "heldBy": "apps/studio/src/questions/questions.test.tsx"
         },
         {
@@ -5129,6 +5129,31 @@
     "0134": {
       "reviewed": "sha256:d314ef70196b52613024073049ad572d592caeed1af8925185192005c4d9d30d",
       "none": "How a release shows npm who it is, and which of its jobs does what: the packages npm serves, their signatures and their provenance are as before, but for the publisher npm names."
+    },
+    "0135": {
+      "reviewed": "sha256:487154683869a55a823b5d54df350739224d56b4fb3f8c5109d03c517df58e2f",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "An account typed right and somebody else's is taken: the check digits find a slip of the hand alone, and the Studio's first view shows the old and the new one and asks for a look.",
+          "heldBy": "packages/report-builder-core/src/payment-question.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "An account changed in a QR-bill, an e-invoice or an EPC QR code is changed in the lines of text that print it, and in no table, chart or picture, nor in a line that puts it together from several runs or reads it from the data.",
+          "heldBy": "packages/report-builder-core/src/payment-places.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A line typed over by hand changes no code: that it prints another account than the code beside it is said in the Studio's first view alone, and in no builder, no final render and no answer to an agent.",
+          "heldBy": "packages/report-builder-core/src/payment-places.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A picture exchanged for another keeps the room the old one had in its own proportions, is not cut or moved there, and leaves the old one's bytes with the host, which undo needs.",
+          "heldBy": "packages/report-builder-core/src/image-size.test.ts"
+        }
+      ]
     }
   }
 }

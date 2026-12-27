@@ -18,11 +18,12 @@
  * taken, what its bytes are, and what became of it once the host answered.
  * Each phase is one action to the listeners, told once when it is done.
  */
-import { addAsset, nextAssetId, removeAsset } from '@formancy/report-core'
+import { addAsset, nextAssetId, removeAsset, updateComponent } from '@formancy/report-core'
 import type { Command, CommandOutcome, Refusal } from '@formancy/report-core'
 import {
   ASSET_MEDIA_TYPES,
   assetDigest,
+  componentAt,
   cleanSvg,
   imageHeader,
   isFontMediaType,
@@ -35,6 +36,7 @@ import {
 import type { AssetMediaType, ReportDefinition, SvgRefusalCode, SvgRemoval, SvgRemovalKind } from '@formancy/report-spec'
 import { assetBase } from './asset-name.js'
 import { stepLabel } from './history.js'
+import { boxFor } from './image-size.js'
 import type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
@@ -127,6 +129,10 @@ export function addRefusal(
   if (report.assets.length >= MAX_ASSETS) return { code: 'unavailable', message: t('images.full', { count: number.format(MAX_ASSETS) }) }
   return undefined
 }
+
+/** Whether any image of `report` draws the asset `id`. */
+const drawsAsset = (report: ReportDefinition, id: string): boolean =>
+  walkComponents(report).some(({ component }) => component.kind === 'image' && component.source.kind === 'asset' && component.source.asset === id)
 
 /** The labels of what draws each of the report's images, by asset, in the outline's order. */
 function drawers(derived: Derived): ReadonlyMap<string, readonly string[]> {
@@ -313,14 +319,37 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return { image: { asset, mediaType, digest, bytes: found.bytes, fileName: name, width, height }, ...(cleaned === undefined ? {} : { cleaned }) }
   }
 
+  /** Draws the asset `asset`, declared first where the report does not hold it, in the image component `id`, and lets go of the one it drew where nothing else draws that: one step (0135). */
+  function exchanged(id: string, asset: string, image: AddedImage, declaring: boolean): CommandOutcome {
+    const drew = componentAt(editing.current().report, id)?.component
+    const before = drew?.kind === 'image' && drew.source.kind === 'asset' ? drew.source.asset : undefined
+    return editing.commit(
+      (report) => {
+        const held: CommandOutcome<object> = declaring ? addAsset(report, asset, { mediaType: image.mediaType, digest: image.digest }) : { ok: true, report }
+        if (!held.ok) return held
+        const drawn = updateComponent(held.report, id, 'image', { source: { kind: 'asset', asset }, ...boxFor(report, id, image) })
+        if (!drawn.ok || before === undefined || before === asset) return drawn
+        const without = removeAsset(drawn.report, before)
+        return without.ok && !drawsAsset(drawn.report, before) ? without : drawn
+      },
+      stepLabel({ do: 'said', id: 'history.imageExchanged' }),
+    )
+  }
+
   /** The last: the asset declared, once the host kept its bytes, or why not. */
-  function declare(name: string, image: AddedImage, cleaned: string | undefined, answer: KeptImage | undefined): EditorOutcome {
+  function declare(name: string, image: AddedImage, cleaned: string | undefined, answer: KeptImage | undefined, into: string | undefined): EditorOutcome {
     if (editing.disposed()) return disposed()
     if (answer?.ok !== true)
       return refused('not-kept', name, answer?.ok === false && typeof answer.message === 'string' ? answer.message : t('images.reason.notKept'))
     kept.set(image.asset, bytesOf(image))
     // Declared already, or meanwhile by another editor of the session: the report holds it.
     const already = declared(image)
+    if (into !== undefined) {
+      const outcome = exchanged(into, already ?? image.asset, image, already === undefined)
+      if (!outcome.ok) return refused('refused', name, refusalMessage(outcome, '/assets'), outcome)
+      const said = t('status.imageExchanged', { name: editing.current().labels.get(into) ?? into })
+      return end(DONE, cleaned === undefined ? said : `${said} ${cleaned}`)
+    }
     if (already !== undefined) return end(DONE, t('images.already', { id: already }))
     const outcome = editing.commit(
       (report) => addAsset(report, image.asset, { mediaType: image.mediaType, digest: image.digest }),
@@ -335,7 +364,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return refused('refused', name, refusalMessage(outcome, '/assets'), outcome)
   }
 
-  async function phases(file: ImageFile, name: string, store: HeldStore, errors: unknown[]): Promise<EditorOutcome | undefined> {
+  async function phases(file: ImageFile, name: string, store: HeldStore, errors: unknown[], into: string | undefined): Promise<EditorOutcome | undefined> {
     let bytes: Uint8Array
     try {
       bytes = new Uint8Array(await file.arrayBuffer())
@@ -350,7 +379,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     } catch {
       answer = undefined
     }
-    return editing.act(() => declare(name, checked.image, checked.cleaned, answer), errors)
+    return editing.act(() => declare(name, checked.image, checked.cleaned, answer, into), errors)
   }
 
   return {
@@ -372,7 +401,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     },
 
     /** `ReportEditor.addImage`. */
-    async addImage(file: ImageFile): Promise<EditorOutcome> {
+    async addImage(file: ImageFile, into?: string): Promise<EditorOutcome> {
       if (editing.disposed()) return disposed()
       const errors: unknown[] = []
       const name = String(file?.name ?? '')
@@ -384,7 +413,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
       }
       let outcome: EditorOutcome | undefined
       try {
-        outcome = await phases(file, name, store, errors)
+        outcome = await phases(file, name, store, errors, into)
       } finally {
         // An add that ended by a throw lets go of its file all the same.
         if (editing.local().adding !== null) editing.act(() => editing.setLocal({ adding: null }), errors)

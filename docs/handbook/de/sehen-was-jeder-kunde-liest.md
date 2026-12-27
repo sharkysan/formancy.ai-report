@@ -7,7 +7,7 @@ Beispielkunden.
 
 ## Was unter dem Satz steht
 
-Wählen Sie unter **Alle Einstellungen** einen Text aus. In den **Eigenschaften** steht
+Wählen Sie unter **Vorlage bauen** einen Text aus. In den **Eigenschaften** steht
 unter dem Satz **Das lesen Ihre Beispielkunden**: für jeden eine Zeile mit dem Satz, wie er bei ihm
 gedruckt wird.
 
@@ -62,8 +62,8 @@ sehen Sie so an der Stelle, an der er steht.
 ## Ausprobieren
 
 1. Öffnen Sie das Studio auf <https://formancy.ai/report/> und wählen Sie als
-   **Vorlage** die **Wohnungsübergabe**. Klicken Sie daneben auf **Alle
-   Einstellungen**.
+   **Vorlage** die **Wohnungsübergabe**. Klicken Sie daneben auf **Vorlage
+   bauen**.
 2. Klicken Sie links in der **Gliederung** auf «[Adresse], [Stockwerk]», die
    zweite Zeile unter **Seitenkopf der ersten Seite**.
 3. Lesen Sie rechts die drei Zeilen. Bei Mia Frei fehlt das Stockwerk, darum

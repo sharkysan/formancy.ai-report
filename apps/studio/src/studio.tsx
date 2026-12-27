@@ -34,6 +34,8 @@ import { PreviewPane } from './preview/preview-pane.js'
 import type { ProblemTarget } from './preview/problems.js'
 import { ChangeExamples } from './change-examples.js'
 import type { Print } from './questions/answers.js'
+import { NOTHING_KEPT } from './questions/draft.js'
+import type { Kept } from './questions/draft.js'
 import { QuestionsPane } from './questions/questions-pane.js'
 import { Segmented } from './segmented.js'
 import type { StudioStarter } from './starters/codec.js'
@@ -66,7 +68,7 @@ export function Studio({
   images: ImageResolver
   /** The language the page opens in, the workspace's; English when absent. */
   locale?: EditorLocale
-  /** What the page opens with; all settings when absent. */
+  /** What the page opens with; the builder when absent. */
   opensWith?: StudioView
 }): ReactElement {
   const [locale, setLocale] = useState(opensIn)
@@ -76,6 +78,9 @@ export function Studio({
   const [framework, setFramework] = useState<Framework>('react')
   const [view, setView] = useState(opensWith)
   const [print, setPrint] = useState<Print | null>(null)
+  /** What was typed and not taken yet, by starter: it outlives its part, the view and the picker (0135). */
+  const [keeps, setKeeps] = useState<ReadonlyMap<string, Kept>>(new Map())
+  const kept = keeps.get(starterId) ?? NOTHING_KEPT
   const asks = view === 'questions'
   const builder = useRef<HTMLDivElement>(null)
   /** The element the keyboard last stood on below the bar, for a Preview moved from under it to take it along. */
@@ -130,7 +135,7 @@ export function Studio({
     })
   }
 
-  /** From the questions to all settings, on what is selected, the keyboard on the first thing it is asked there. */
+  /** From the questions to where the template is built, on what is selected, the keyboard on the first thing it is asked there. */
   function openSettings(): void {
     setView('settings')
     editor.dispatch({ type: 'openPanel', panel: 'properties' })
@@ -182,6 +187,7 @@ export function Studio({
       select={select}
       onPrint={asks ? setPrint : undefined}
       quiet={asks}
+      kept={kept}
     />
   )
   const proves = `${starterId}-proves`
@@ -253,7 +259,15 @@ export function Studio({
           }}
         >
           {asks ? (
-            <QuestionsPane key={`questions ${starterId}`} opened={opened} print={print} openSettings={openSettings} seePage={seePage} />
+            <QuestionsPane
+              key={`questions ${starterId}`}
+              opened={opened}
+              print={print}
+              openSettings={openSettings}
+              seePage={seePage}
+              kept={kept}
+              keep={(next) => setKeeps((before) => new Map(before).set(starterId, next))}
+            />
           ) : (
             <div ref={builder} className="studio-builder">
               <BuilderPane key={starterId} framework={framework} editor={editor} hostView={pane('middle')} />
