@@ -31,15 +31,18 @@ import {
   MAX_ASSET_SIDE,
   MAX_ASSETS,
   sniffImage,
+  printableArea,
   walkComponents,
 } from '@formancy/report-spec'
 import type { AssetMediaType, ReportDefinition, SvgRefusalCode, SvgRemoval, SvgRemovalKind } from '@formancy/report-spec'
 import { assetBase } from './asset-name.js'
 import { stepLabel } from './history.js'
-import { boxFor } from './image-size.js'
+import { boxFor, shaped } from './image-size.js'
 import type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
+import { blocksNow, putOnPage } from './page-blocks.js'
+import { imageOf } from './palette.js'
 import { refusalMessage } from './properties.js'
 import type { Derived, Local } from './state.js'
 import type { MessageId } from './text.js'
@@ -129,6 +132,9 @@ export function addRefusal(
   if (report.assets.length >= MAX_ASSETS) return { code: 'unavailable', message: t('images.full', { count: number.format(MAX_ASSETS) }) }
   return undefined
 }
+
+/** Where an image a person adds goes: into the image component of an id, in place of what that draws, or to a place of the page, by its index (0136). */
+export type ImageGoes = string | { readonly place: number }
 
 /** Whether any image of `report` draws the asset `id`. */
 const drawsAsset = (report: ReportDefinition, id: string): boolean =>
@@ -319,13 +325,37 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return { image: { asset, mediaType, digest, bytes: found.bytes, fileName: name, width, height }, ...(cleaned === undefined ? {} : { cleaned }) }
   }
 
+  /** `report` with the asset `asset` declared for `image`, or as it is where it holds it. */
+  const declaredIn = (report: ReportDefinition, asset: string, image: AddedImage, declaring: boolean): CommandOutcome<object> =>
+    declaring ? addAsset(report, asset, { mediaType: image.mediaType, digest: image.digest }) : { ok: true, report }
+
+  /** Puts `image` on the page at the place `place`, in its own proportions, its asset `asset` declared first where the report does not hold it: one step (0136). Undefined where there is no such place. */
+  function placed(place: number, asset: string, image: AddedImage, declaring: boolean): { readonly outcome: CommandOutcome; readonly id: string } | undefined {
+    const now = editing.current()
+    const fresh = imageOf(now.report, { kind: 'asset', asset })
+    if (fresh.kind !== 'image') return undefined
+    const component = { ...fresh, name: t('kind.image'), ...shaped(fresh, image, printableArea(now.report.page)) }
+    // Which of a place's two regions takes it is asked of the report that holds the picture already.
+    const held = declaredIn(now.report, asset, image, declaring)
+    const put = held.ok ? putOnPage(held.report, blocksNow(now, t), place, component) : undefined
+    if (held.ok && put === undefined) return undefined
+    const outcome = editing.commit(
+      (report) => {
+        const with_ = declaredIn(report, asset, image, declaring)
+        return with_.ok && put !== undefined ? put(with_.report) : with_
+      },
+      stepLabel({ do: 'insert', kind: 'image' }),
+    )
+    return { outcome, id: component.id }
+  }
+
   /** Draws the asset `asset`, declared first where the report does not hold it, in the image component `id`, and lets go of the one it drew where nothing else draws that: one step (0135). */
   function exchanged(id: string, asset: string, image: AddedImage, declaring: boolean): CommandOutcome {
     const drew = componentAt(editing.current().report, id)?.component
     const before = drew?.kind === 'image' && drew.source.kind === 'asset' ? drew.source.asset : undefined
     return editing.commit(
       (report) => {
-        const held: CommandOutcome<object> = declaring ? addAsset(report, asset, { mediaType: image.mediaType, digest: image.digest }) : { ok: true, report }
+        const held = declaredIn(report, asset, image, declaring)
         if (!held.ok) return held
         const drawn = updateComponent(held.report, id, 'image', { source: { kind: 'asset', asset }, ...boxFor(report, id, image) })
         if (!drawn.ok || before === undefined || before === asset) return drawn
@@ -337,13 +367,21 @@ export function imageActions(images: Images, editing: ImageEditing) {
   }
 
   /** The last: the asset declared, once the host kept its bytes, or why not. */
-  function declare(name: string, image: AddedImage, cleaned: string | undefined, answer: KeptImage | undefined, into: string | undefined): EditorOutcome {
+  function declare(name: string, image: AddedImage, cleaned: string | undefined, answer: KeptImage | undefined, into: ImageGoes | undefined): EditorOutcome {
     if (editing.disposed()) return disposed()
     if (answer?.ok !== true)
       return refused('not-kept', name, answer?.ok === false && typeof answer.message === 'string' ? answer.message : t('images.reason.notKept'))
     kept.set(image.asset, bytesOf(image))
     // Declared already, or meanwhile by another editor of the session: the report holds it.
     const already = declared(image)
+    if (typeof into === 'object') {
+      const put = placed(into.place, already ?? image.asset, image, already === undefined)
+      if (put === undefined) return refused('refused', name, t('status.notMoved'))
+      if (!put.outcome.ok) return refused('refused', name, refusalMessage(put.outcome, '/assets'), put.outcome)
+      editing.setLocal({ selection: { id: put.id }, errors: new Map() })
+      const said = t('status.inserted', { name: t('kind.image') })
+      return end(DONE, cleaned === undefined ? said : `${said} ${cleaned}`)
+    }
     if (into !== undefined) {
       const outcome = exchanged(into, already ?? image.asset, image, already === undefined)
       if (!outcome.ok) return refused('refused', name, refusalMessage(outcome, '/assets'), outcome)
@@ -364,7 +402,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return refused('refused', name, refusalMessage(outcome, '/assets'), outcome)
   }
 
-  async function phases(file: ImageFile, name: string, store: HeldStore, errors: unknown[], into: string | undefined): Promise<EditorOutcome | undefined> {
+  async function phases(file: ImageFile, name: string, store: HeldStore, errors: unknown[], into: ImageGoes | undefined): Promise<EditorOutcome | undefined> {
     let bytes: Uint8Array
     try {
       bytes = new Uint8Array(await file.arrayBuffer())
@@ -401,7 +439,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
     },
 
     /** `ReportEditor.addImage`. */
-    async addImage(file: ImageFile, into?: string): Promise<EditorOutcome> {
+    async addImage(file: ImageFile, into?: ImageGoes): Promise<EditorOutcome> {
       if (editing.disposed()) return disposed()
       const errors: unknown[] = []
       const name = String(file?.name ?? '')

@@ -49,6 +49,7 @@ import type { Opened } from '../workspace.js'
 import type { Print } from '../questions/answers.js'
 import { anyWaits, lineSays, NOTHING_KEPT } from '../questions/draft.js'
 import type { Kept } from '../questions/draft.js'
+import { arrangingOf } from '../questions/arranging.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
@@ -142,7 +143,8 @@ export function PreviewPane({
   const [customer, setCustomer] = useState(0)
   const { starter } = opened
   const printing = useMemo(() => forCustomer(starter, starter.customers?.[customer]), [starter, customer])
-  const { outline, change, selection, properties, languages } = useEditorState(opened.editor)
+  const state = useEditorState(opened.editor)
+  const { outline, change, selection, properties, languages } = state
   const review = change?.review ?? null
   const after = review?.after ?? null
   // A change offered again, once no row was accepted, shows first, whatever the person chose before it went.
@@ -177,6 +179,8 @@ export function PreviewPane({
   if (printed !== null && last !== printed) setLast(printed)
   const paper = printed ?? (quiet ? last : null)
   const stopped = quiet && outcome !== undefined && outcome.kind !== 'printed'
+  const held = opened.session.document()
+  const arranging = useMemo(() => (quiet ? arrangingOf(opened.editor, state, held, locale) : undefined), [quiet, opened.editor, state, held, locale])
   const differs = quiet ? differingLine(opened.session.document()) : null
   const read = paper?.outcome.kind === 'printed' ? paper.outcome.words : null
   const targets = problems.flatMap(({ target }) => (target === null ? [] : [target.id])).join(' ')
@@ -192,8 +196,11 @@ export function PreviewPane({
       return
     }
     const target = targetOf(outline, subject.component, subject.column)
+    // Whoever adapts a page takes a table for one thing (0136): of one column marked, "Remove" took all of it.
     if (target !== null)
-      opened.editor.dispatch(target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column })
+      opened.editor.dispatch(
+        quiet || target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column },
+      )
   }
 
   /** What the paper is lent for the words of the text selected to be written on it (0123). */
@@ -282,7 +289,11 @@ export function PreviewPane({
           role="status"
           className="preview-status"
           data-outcome={outcome?.kind ?? 'none'}
-          data-calm={stopped || (outcome?.kind === 'printed' && !rendering && described === shown && fault === null) ? 'true' : undefined}
+          data-calm={
+            stopped || (quiet && fault === null && paper !== null) || (outcome?.kind === 'printed' && !rendering && described === shown && fault === null)
+              ? 'true'
+              : undefined
+          }
         >
           {said(described, rendering || described !== shown ? 'rendering' : fault === null ? null : 'failed', problems.length, review, words)}
         </p>
@@ -321,6 +332,7 @@ export function PreviewPane({
           pick={pick}
           writer={writer}
           quiet={quiet}
+          arranging={arranging}
           xml={paper.outcome.xml}
           word={paper.outcome.word}
           bill={!quiet && paper.outcome.bill}

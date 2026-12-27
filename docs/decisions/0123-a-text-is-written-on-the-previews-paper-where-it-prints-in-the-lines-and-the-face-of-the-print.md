@@ -1,6 +1,8 @@
 # 0123 — A text is written on the Preview's paper, where it prints, in the lines and the face of the print
 
-- **Status:** accepted; extends [0102](0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md) (a second click on the paper writes what the first selected, and a second thing of the room's lies over the page), [0118](0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md) (the same field, set in lines), [0121](0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md) and [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md), which it was made for
+- **Status:** accepted; extends [0102](0102-a-click-on-the-previews-paper-selects-what-printed-there-and-the-paper-outlines-the-selection-where-the-renderer-says-each-component-landed.md) (a second click on the paper writes what the first selected, and a second thing of the room's lies over the page), [0118](0118-a-texts-words-and-the-values-among-them-are-typed-as-one-sentence-a-value-one-character-of-it.md) (the same field, set in lines), [0121](0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md) and [0122](0122-a-render-says-where-each-paragraph-stands-and-how-it-is-set-and-hands-over-the-faces-it-prints-in.md), which it was made for; extended by
+  [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  under which Escape keeps the words in the Studio's first view, and a click there opens them
 - **Date:** 2026-12-24
 - **Deciders:** Daniel Bacher
 - **Verified by:**

@@ -39,6 +39,7 @@ import { clampZoom } from './geometry.js'
 import { shownLabel, stepLabel } from './history.js'
 import type { ImageFile, ImageStore } from './image-store.js'
 import { imageActions, imagesOf } from './images.js'
+import type { ImageGoes } from './images.js'
 import { stillThere } from './data-fields.js'
 import { columnKey, kindLabel, partLabel } from './labels.js'
 import { editedLanguage, languageActions } from './languages.js'
@@ -57,9 +58,7 @@ import type { Selected } from './selection.js'
 import { buildState, derive, viewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import type { EditorLocale } from './text.js'
-import { resizeImage } from './image-size.js'
-import { setAccount } from './payment-question.js'
-import { showColumn } from './table-columns.js'
+import { adaptActions } from './page-actions.js'
 import { useValue } from './typed-values.js'
 import { modelActions } from './model-wiring.js'
 import type { EditorModel } from './model-wiring.js'
@@ -111,9 +110,10 @@ export interface ReportEditor {
    * (0030), its digest taken, kept by the host's store, and only then
    * declared. Resolves with the outcome, as `dispatch` returns one; rejects
    * only with what a listener threw, once the add is done. With `into`, the
-   * image component of that id draws it in place of its own, in the same step (0135).
+   * image component of that id draws it in place of its own, or it stands at a
+   * place of the page, in the same step (0135, 0136).
    */
-  addImage(file: ImageFile, into?: string): Promise<EditorOutcome>
+  addImage(file: ImageFile, into?: ImageGoes): Promise<EditorOutcome>
   /**
    * Asks the editor's model for the words the language edited lacks, and
    * holds its answer for review in that language, or says why not (0086).
@@ -524,9 +524,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     zoomIn: () => views.zoomIn(),
     zoomOut: () => views.zoomOut(),
     ...insertActions(setLocal),
-    showColumn: (action) => showColumn({ current, local: () => local, refuse, applyEdit }, t, action),
-    setAccount: (answer) => setAccount({ current, local: () => local, refuse, applyEdit }, words, answer),
-    resizeImage: (action) => resizeImage({ current, local: () => local, refuse, applyEdit }, t, action),
+    ...adaptActions({ current, local: () => local, refuse, applyEdit }, words),
     startDrag: (action) => dragging.startDrag(action.subject, action.via ?? 'pointer'),
     updateDrag: (action) => dragging.updateDrag(action.over),
     drop: () => dragging.drop(),

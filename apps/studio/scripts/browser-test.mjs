@@ -62,7 +62,10 @@
 //     measured at every pass, and in each whole one a part's words typed
 //     with real keys, printed while the keyboard is in them and undone, a
 //     column left out, and a press on the page opening its part
-//     (gate-questions.mjs). "Build the template" is chosen after it, where every
+//     (gate-questions.mjs); and the page worked on where it is printed (0136),
+//     its "+", the bar at a part, which covers no word, a text put there and
+//     typed over, and one taken by the mouse, read from the Download PDF
+//     (gate-arranging.mjs). "Build the template" is chosen after it, where every
 //     other check is made;
 //   - in each builder: a pointer drags a palette entry onto an outline row
 //     and the component is inserted there, selected and focused; Enter on a
@@ -211,6 +214,7 @@ import { connectionHints, describeFocus, fontProblem, listenForRefusals, palette
 import { app, downloaded, drawnPages, measured, passes, rulesOnThePaper } from './gate-page.mjs'
 import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
+import { arrangingChecks } from './gate-arranging.mjs'
 import { questionsChecks } from './gate-questions.mjs'
 import { gateRecorder } from './gate-results.mjs'
 import { translateChecks } from './gate-translate.mjs'
@@ -457,6 +461,7 @@ async function pass(gate, browser, url, entry) {
     await picker.waitFor()
     gate.check('the page wears the released room, every variable and the colour scheme of the installed room.css as it has them', await paletteProblem(page))
     await questionsChecks(gate, page, { measured, whole: !light })
+    await arrangingChecks(gate, page, { measured, whole: !light })
     await view(page, 'Build the template')
     for (const framework of ['React', 'Angular']) {
       await builder(page, framework)

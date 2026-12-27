@@ -393,6 +393,15 @@ is kept and said to wait (`draft.ts`); and `addImage(file, into)` exchanges a
 picture where it stands, in its own proportions, `resizeImage` steps its size
 (`image-size.ts`)
 ([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+That page is worked on where it is printed: builder-core's `page-blocks.ts`
+makes a sequence of blocks of the regions that print once, `pageBlocks`, with
+a place before, between and after them, `pagePlaces`, and `insertOnPage`,
+`moveOnPage`, `removeFromPage` and `addImage(file, { place })` put, move and take
+off, the page's white left where it was; the Studio draws a "+" at each place, a
+bar that covers no ink and a drag over the paper (`preview/use-arranging.tsx`,
+`page-places.ts`), and the same acts under each part of the list
+(`questions/part-acts.tsx`)
+([0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1697,7 +1706,11 @@ What holds this section:
   page opening its part, each read from the Download PDF, an account typed
   there wrong and then right, left waiting, taken, and decoded from that
   PDF's pixels, on the euro invoice beside the line that prints it, and a
-  logo exchanged through the platform's file chooser, both undone, before
+  logo exchanged through the platform's file chooser, both undone, and
+  the page worked on, a text put at a "+" with real keys and taken over the
+  payment term by a real mouse, the bar at a part covering no word
+  (`gate-arranging.mjs`,
+  [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)), before
   every other check opens "Build the template" (`gate-questions.mjs`,
   [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
   [0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)),

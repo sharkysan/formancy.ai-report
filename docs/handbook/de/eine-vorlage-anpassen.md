@@ -97,7 +97,10 @@ zurück.
 
 ## Wenn Sie mehr ändern möchten
 
-Schriften, Masse und neue Teile stehen unter **Vorlage bauen**. Der Knopf dafür ist oben neben der Vorlage. Was Sie ausgewählt
+Neues einfügen und Teile verschieben können Sie direkt auf der Seite:
+[Etwas dazutun oder verschieben](./etwas-dazutun-oder-verschieben.md).
+
+Schriften und Masse stehen unter **Vorlage bauen**. Der Knopf dafür ist oben neben der Vorlage. Was Sie ausgewählt
 haben, bleibt ausgewählt, und zurück geht es mit **Anpassen**.
 
 ## Ausprobieren

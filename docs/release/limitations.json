@@ -5016,7 +5016,7 @@
       ]
     },
     "0123": {
-      "reviewed": "sha256:44a4cbee00ca73da9de8111ba7a2e2f289fac624ef085c3fc8420cced29671bc",
+      "reviewed": "sha256:59aca2a16520bc170833a7c865060766d094a9636398eade7b55cd76c8762033",
       "limitations": [
         {
           "area": "editing",
@@ -5102,7 +5102,7 @@
       ]
     },
     "0132": {
-      "reviewed": "sha256:37d6d0e6a82f6623abdac3cf095817f3ccabae74e867e28799a65f0dafe59044",
+      "reviewed": "sha256:532a8bdd6d0b2aec5b86181955fa99bd0d1ad0547a32c9ed4f9f00b4be820631",
       "limitations": [
         {
           "area": "editing",
@@ -5112,7 +5112,7 @@
       ]
     },
     "0133": {
-      "reviewed": "sha256:976e8b24c21893daf261fd0ad6baf00f1c2bc6588ac46674ebd6e5d9cf1f29b0",
+      "reviewed": "sha256:ca4be4ff126cf762b3c7579e7bfc0c0589dce216174c07d9ab03acbd7e74cebe",
       "limitations": [
         {
           "area": "editing",
@@ -5131,7 +5131,7 @@
       "none": "How a release shows npm who it is, and which of its jobs does what: the packages npm serves, their signatures and their provenance are as before, but for the publisher npm names."
     },
     "0135": {
-      "reviewed": "sha256:487154683869a55a823b5d54df350739224d56b4fb3f8c5109d03c517df58e2f",
+      "reviewed": "sha256:d3d41153d2b53c5629adb72af81e8427d0394f8f4b7318158a99e94b066b3186",
       "limitations": [
         {
           "area": "editing",
@@ -5152,6 +5152,26 @@
           "area": "editing",
           "says": "A picture exchanged for another keeps the room the old one had in its own proportions, is not cut or moved there, and leaves the old one's bytes with the host, which undo needs.",
           "heldBy": "packages/report-builder-core/src/image-size.test.ts"
+        }
+      ]
+    },
+    "0136": {
+      "reviewed": "sha256:c62b5394c7751ce8d9c200e02f70fb6d7173abfae4022db455a5ebe8642dca8d",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "On the page of the Studio's first view a part stands before, between or after others: it is placed by no measure and beside no other part, and nothing is put in the head or the foot of every page there.",
+          "heldBy": "packages/report-builder-core/src/page-blocks.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A part moved and moved back may leave more white between two parts than there was, where one of them met a table or a picture meanwhile; undo leaves none.",
+          "heldBy": "packages/report-builder-core/src/page-blocks.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The page a person works on is the Studio's and in no published package: report-builder-core exports its blocks, its places and its acts, and neither builder draws them. Its text cannot be marked and copied in that view, and on a phone, or where the page is drawn small, the list beside it is worked on instead.",
+          "heldBy": "apps/studio/src/questions/arranging.test.tsx"
         }
       ]
     }

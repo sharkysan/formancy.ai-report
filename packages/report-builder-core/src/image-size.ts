@@ -54,11 +54,15 @@ function stepped(report: ReportDefinition, id: string, larger: boolean): { reado
 export function boxFor(report: ReportDefinition, id: string, drawn: Size): Size | undefined {
   const component = componentAt(report, id)?.component
   if (component?.kind !== 'image') return undefined
-  const [area, ratio] = [component.width * component.height, drawn.width / drawn.height]
   // The same proportions within a hundredth are the same: the box is left to the point.
-  if (Math.abs(component.width / component.height / ratio - 1) < 0.01) return { width: component.width, height: component.height }
+  if (Math.abs(((component.width / component.height) * drawn.height) / drawn.width - 1) < 0.01) return { width: component.width, height: component.height }
+  return shaped(component, drawn, roomFor(report, id))
+}
+
+/** A box as large to the eye as `like`, in the proportions of `drawn`, smaller where `room` has none for that. */
+export function shaped(like: Size, drawn: Size, room: Size): Size {
+  const [area, ratio] = [like.width * like.height, drawn.width / drawn.height]
   const [width, height] = [Math.sqrt(area * ratio), Math.sqrt(area / ratio)]
-  const room = roomFor(report, id)
   const fits = Math.min(1, room.width / width, room.height / height)
   return { width: Math.min(tenths(width * fits), room.width), height: tenths(height * fits) }
 }

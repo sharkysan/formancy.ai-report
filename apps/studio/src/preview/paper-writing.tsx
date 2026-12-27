@@ -31,6 +31,12 @@ export interface PaperWritingProps {
   readonly ground: string
   /** Where on the page the pointer opened them, in points: the caret goes there. */
   readonly at: { readonly x: number; readonly y: number } | null
+  /** Whether all of them are chosen as they open, to be typed over. */
+  readonly all: boolean
+  /** Whether Escape keeps what was typed, as every other way out does; else it leaves what the report holds. */
+  readonly keeps: boolean
+  /** Where the button that puts a value among them stands. */
+  readonly insertAt: 'under' | 'over' | 'none'
   /** Whether they are written, and only wait for the page to be drawn anew. */
   readonly written: boolean
   readonly commit: (value: string) => boolean
@@ -48,7 +54,22 @@ function caretAt({ x, y }: { readonly x: number; readonly y: number }): void {
   else if (range != null) document.getSelection()?.collapse(range.startContainer, range.startOffset)
 }
 
-export function PaperWriting({ text, scale, look, setting, field, names, ground, at, written, commit, leave }: PaperWritingProps): ReactElement {
+export function PaperWriting({
+  text,
+  scale,
+  look,
+  setting,
+  field,
+  names,
+  ground,
+  at,
+  all,
+  keeps,
+  insertAt,
+  written,
+  commit,
+  leave,
+}: PaperWritingProps): ReactElement {
   const over = useRef<HTMLDivElement>(null)
   const refused = useRef(false)
   const writingOut = useRef(false)
@@ -58,6 +79,8 @@ export function PaperWriting({ text, scale, look, setting, field, names, ground,
 
   useLayoutEffect(() => {
     words()?.focus()
+    const own = words()
+    if (all && own !== null) document.getSelection()?.selectAllChildren(own)
     // Where it stands now: the keyboard coming to it scrolled it into sight, and it may have been drawn larger.
     const box = over.current?.getBoundingClientRect()
     const point = opened.current
@@ -70,19 +93,27 @@ export function PaperWriting({ text, scale, look, setting, field, names, ground,
     if (over.current !== null) over.current.inert = written
   }, [written])
 
+  /** Writes the words out, and gives the keyboard back once they are taken. */
+  function writeOut(event: KeyboardEvent<HTMLElement>): void {
+    event.preventDefault()
+    refused.current = false
+    writingOut.current = true
+    words()?.blur()
+    writingOut.current = false
+    if (refused.current) words()?.focus()
+    else leave(true)
+  }
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
     if (event.key === 'Escape') {
       event.preventDefault()
       leave(true)
-    } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      refused.current = false
-      writingOut.current = true
-      words()?.blur()
-      writingOut.current = false
-      if (refused.current) words()?.focus()
-      else leave(true)
-    }
+    } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) writeOut(event)
+  }
+  // Before the words' own field hears of it, which gives back what the report holds: beside the parts, Undo does that, and it is said.
+  function onKeyDownCapture(event: KeyboardEvent<HTMLElement>): void {
+    if (!keeps || event.key !== 'Escape' || event.target !== words()) return
+    event.stopPropagation()
+    writeOut(event)
   }
   const style = {
     left: `${text.left * scale}px`,
@@ -103,8 +134,10 @@ export function PaperWriting({ text, scale, look, setting, field, names, ground,
       ref={over}
       className="paper-writing"
       data-written={written}
+      data-insert={insertAt}
       style={style}
       onKeyDown={onKeyDown}
+      onKeyDownCapture={onKeyDownCapture}
       // Its own clicks are no click on the page.
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}

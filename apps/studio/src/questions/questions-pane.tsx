@@ -11,20 +11,25 @@
  * the builder opens on it. So there is one selection, and one part open. What
  * was done and its undo stand at the list's foot, which never scrolls.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { accountLine, editorText, pageParts } from '@formancy/report-builder-core'
 import type { EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
+import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { useStudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import type { KeptProps } from './account.js'
-import { answerOf, saysOf, stopsPrinting } from './answers.js'
+import { answerOf, saysOf, stillNew, stopsPrinting } from './answers.js'
 import type { Print } from './answers.js'
 import { Asked, Wrong } from './asked.js'
+import { arrangingOf, movableOf } from './arranging.js'
+import type { Arranging } from './arranging.js'
 import { anyWaits, waits } from './draft.js'
 import { Elsewhere } from './elsewhere.js'
+import { InsertChoice } from './insert-choice.js'
+import { PartActs, toNew } from './part-acts.js'
 import { Payment } from './payment.js'
 
 /** What a part is called and what stands under it. A text nobody named is called by its words, which the page says better than the template, unless it is not on the page. */
@@ -34,6 +39,7 @@ function calledOf(part: PagePart, answer: string, notPrinted: string): readonly 
 }
 
 interface PartProps extends KeptProps {
+  readonly arranging: Arranging
   readonly part: PagePart
   readonly editor: ReportEditor
   readonly state: EditorState
@@ -78,7 +84,7 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep }: 
   return (
     <>
       {part.holds.map((node) => {
-        const says = saysOf(node, report, print?.words ?? null, locale)
+        const says = saysOf(node, report, print, locale)
         const absent = says === t('questions.notPrinted')
         return (
           <div key={node.key} className="line" data-chosen={node.id === chosen ? 'true' : undefined}>
@@ -97,7 +103,7 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep }: 
 }
 
 function Part(props: PartProps): ReactElement {
-  const { part, editor, report, print, kept } = props
+  const { part, editor, report, print, kept, arranging } = props
   const { t, locale } = useStudioText()
   const body = useId()
   const item = useRef<HTMLLIElement>(null)
@@ -106,11 +112,13 @@ function Part(props: PartProps): ReactElement {
   useEffect(() => {
     if (open) item.current?.scrollIntoView?.({ block: 'nearest' })
   }, [open])
-  const [name, says] = calledOf(part, answerOf(part, report, print?.words ?? null, locale), t('questions.notPrinted'))
+  const [name, says] = calledOf(part, answerOf(part, report, print, locale), t('questions.notPrinted'))
   const stops = part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
   const lacks = part.holds.some(({ id }) => print?.lacks.includes(id) === true)
+  const movable = open ? movableOf(part, arranging.blocks, report, locale) : null
   const waiting = paymentsOf(part).some((selection) => waits(report, kept, selection, locale))
-  const differs = part.holds.some(({ kind, id }) => kind === 'text' && accountLine(report, id)?.differs === true)
+  const differs = part.holds.some((node) => node.kind === 'text' && accountLine(report, node.id)?.differs === true)
+  const fresh = part.holds.some((node) => stillNew(node, report))
   const toggle = (): void => {
     const first = firstOf(part)
     if (open) editor.dispatch({ type: 'select', id: null })
@@ -126,9 +134,9 @@ function Part(props: PartProps): ReactElement {
           {says === '' || (open && part.holds.length > 1) ? null : <span className="part-says">{says}</span>}
           {waiting ? (
             <span className="part-problem">{t('payment.waits')}</span>
-          ) : part.problems === 0 && !stops && !lacks && !differs ? null : (
-            <span className="part-problem" data-severity={stops ? 'error' : part.severity}>
-              {t(part.problems === 0 && !stops && !differs ? 'questions.lacks' : 'questions.look')}
+          ) : part.problems === 0 && !stops && !lacks && !differs && !fresh ? null : (
+            <span className="part-problem" data-new={fresh ? 'true' : undefined} data-severity={stops ? 'error' : part.severity}>
+              {t(part.problems === 0 && !stops && !differs && !fresh ? 'questions.lacks' : 'questions.look')}
             </span>
           )}
         </button>
@@ -136,6 +144,7 @@ function Part(props: PartProps): ReactElement {
       {open ? (
         <div id={body} className="part-body">
           <Body {...props} />
+          {movable === null ? null : <PartActs arranging={arranging} part={movable} />}
         </div>
       ) : null}
     </li>
@@ -164,12 +173,30 @@ export function QuestionsPane({
   const everyPage = useId()
   const report = session.document()
   const { page, everyPage: running } = pageParts(state)
+  const arranging = useMemo(() => arrangingOf(editor, state, report, locale), [editor, state, report, locale])
   const list = (parts: readonly PagePart[]): ReactElement[] =>
     parts.map((part) => (
-      <Part key={part.key} part={part} editor={editor} state={state} report={report} print={print} openSettings={openSettings} kept={kept} keep={keep} />
+      <Part
+        key={part.key}
+        part={part}
+        editor={editor}
+        state={state}
+        report={report}
+        print={said}
+        openSettings={openSettings}
+        kept={kept}
+        keep={keep}
+        arranging={arranging}
+      />
     ))
+  const words = useMemo(() => editorText(locale), [locale])
   const { canUndo, canRedo, undoLabel, redoLabel } = state.history
   const open = [...page, ...running].find(({ selected }) => selected)
+  // What a part says is what was printed: of one that is on no print yet, nothing is known.
+  const ids = useMemo(() => new Set(walkComponents(report).map(({ component }) => component.id)), [report])
+  const [known, setKnown] = useState<{ readonly print: Print | null; readonly ids: ReadonlySet<string> }>({ print, ids })
+  if (known.print !== print) setKnown({ print, ids })
+  const said = useMemo(() => (print === null ? null : { ...print, known: known.ids }), [print, known])
   /** What was done last, by the part it was done to; a table's, a picture's and a payment's in the editor's words, which say what of it. */
   const [done, setDone] = useState<string | null>(null)
   const last = useRef(state.revision)
@@ -180,17 +207,21 @@ export function QuestionsPane({
     setDone(
       back.current
         ? t('questions.undone')
-        : open === undefined || ['table', 'image'].includes(open.holds[0]?.kind ?? '') || paymentsOf(open).length > 0
+        : open === undefined ||
+            ['table', 'image'].includes(open.holds[0]?.kind ?? '') ||
+            paymentsOf(open).length > 0 ||
+            // What was done to the part as a whole is said as what it was; its words, by its name.
+            !state.properties.fields.some(({ label }) => state.status.text === words('status.changed', { field: label }))
           ? state.status.text
           : t('questions.changed', { name: open.name }),
     )
     back.current = false
-  }, [state.revision, state.status.text, open, t])
+  }, [state.revision, state.status.text, state.properties.fields, open, t, words])
   // What was typed and not taken is said last, and never beside the words that an account was: they would be of the one before.
   // A payment's word that was refused is not on the page either; in a text, a field may be marked for what is still to be written.
   const refused = open !== undefined && paymentsOf(open).length > 0 && state.properties.fields.some(({ error }) => error !== undefined)
   const waiting = anyWaits(report, kept, locale)
-  const before = waiting && done === editorText(locale)('status.accountTaken') ? null : done
+  const before = waiting && done === words('status.accountTaken') ? null : done
   const foot = refused
     ? t('questions.notTaken')
     : waiting
@@ -201,7 +232,23 @@ export function QuestionsPane({
     editor.dispatch({ type: 'undo' })
   }
   return (
-    <section className="questions" aria-labelledby={heading}>
+    <section
+      className="questions"
+      aria-labelledby={heading}
+      onKeyDownCapture={(event) => {
+        // Words are taken a moment after the last key: Escape within it takes them, and does not lose them.
+        const { target } = event
+        if (event.key !== 'Escape' || !(target instanceof HTMLElement) || !target.matches('.asked [role="textbox"]')) return
+        target.blur()
+      }}
+      onKeyDown={(event) => {
+        // What was opened by a press is closed by Escape, from anything in it that does not close first.
+        if (event.key !== 'Escape' || event.defaultPrevented || open === undefined) return
+        editor.dispatch({ type: 'select', id: null })
+        const at = event.currentTarget.querySelector<HTMLElement>('.part[data-open="true"] h3 > button')
+        at?.focus()
+      }}
+    >
       <div
         className="questions-list"
         // The menu of values opens under its button, which may be the last thing in sight.
@@ -209,9 +256,17 @@ export function QuestionsPane({
       >
         <header className="questions-head">
           <h2 id={heading}>{t('questions.heading')}</h2>
-          <p>{t('questions.how')}</p>
+          {/* On a phone the page is under the list, and what is done to it is done here. */}
+          <p className="how-page">{t(page.length === 0 ? 'questions.empty' : 'questions.howPage')}</p>
+          <p className="how-list">{t(page.length === 0 ? 'questions.empty' : 'questions.how')}</p>
         </header>
-        <ul className="parts">{list(page)}</ul>
+        {page.length > 0 ? (
+          <ul className="parts">{list(page)}</ul>
+        ) : (
+          <div className="parts-none">
+            <InsertChoice arranging={arranging} place={0} open close={() => undefined} inserted={() => toNew()} />
+          </div>
+        )}
         {running.length === 0 ? null : (
           <>
             <h3 id={everyPage} className="parts-title">

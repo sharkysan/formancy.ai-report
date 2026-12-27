@@ -77,7 +77,11 @@ export function Picture({
               // Cleared, so that the same file chosen again is a change again.
               chosen.value = ''
               if (file !== undefined)
-                void editor.addImage(file, id).then((outcome) => setRefused(outcome.ok ? null : `${outcome.message} ${t('picture.stays')}`))
+                void editor
+                  .addImage(file, id)
+                  .then((outcome) =>
+                    setRefused(outcome.ok ? null : `${outcome.message} ${/\.svg$/i.test(file.name) ? `${t('picture.tryPng')} ` : ''}${t('picture.stays')}`),
+                  )
             }}
           />
           {refused === null ? null : (

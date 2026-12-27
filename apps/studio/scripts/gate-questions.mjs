@@ -48,12 +48,12 @@ const OLD_BIC = 'FMNCDEF0XXX'
 /** A mark of one red patch, which no starter prints. */
 const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#c8102e"/></svg>'
 
-const partsOf = (page) => page.getByRole('region', { name: 'What would you like to change?', exact: true })
+export const partsOf = (page) => page.getByRole('region', { name: 'What would you like to change?', exact: true })
 /** A part's button: named by the part and what it says today. */
-const part = (page, name) => partsOf(page).getByRole('button', { name: new RegExp(`^${name}`) })
+export const part = (page, name) => partsOf(page).getByRole('button', { name: new RegExp(`^${name}`) })
 
 /** What the page's Download PDF says, its runs joined by spaces, and where it was read; `besides` an address read before, waited past. */
-async function print(page, besides = null) {
+export async function print(page, besides = null) {
   const deadline = Date.now() + WITHIN
   for (;;) {
     await printed(page)
@@ -74,7 +74,7 @@ async function print(page, besides = null) {
 }
 
 /** Until the page's PDF says, or no longer says, `words`; null, or what it says instead. The typing of an edit may print more than once. */
-async function untilSays(page, words, wanted) {
+export async function untilSays(page, words, wanted) {
   const deadline = Date.now() + WITHIN
   let last = await print(page)
   while (last.says.includes(words) !== wanted) {

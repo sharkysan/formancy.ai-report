@@ -1,0 +1,129 @@
+import type { PageBlock, PagePlace } from '@formancy/report-builder-core'
+import type { DrawnBox } from '@formancy/report-render-pdf/browser'
+import { describe, expect, test } from 'vitest'
+import { barAt, nearestMark, placeMarks, seatsOf, spanOf, spansOf, whiteOf } from './page-places.js'
+import type { PlaceMark, Seat, Whites } from './page-places.js'
+
+/** Where a place is seen on the paper (0136), from where each block drew. */
+
+const SHEET = { width: 595, height: 842, margins: { top: 57, right: 57, bottom: 57, left: 57 } }
+const block = (key: string): PageBlock => ({ key, region: 'body', parts: [], names: [key], ids: [key], draws: [key] })
+const drew = (component: string, page: number, top: number, height: number, left = 57, width = 200): DrawnBox => ({
+  subject: { component },
+  page,
+  depth: 0,
+  box: { left, top, width, height },
+})
+const places = (...keys: readonly string[]): PagePlace[] =>
+  [...keys, null].map((before, index) => ({ index, after: keys[index - 1] ?? null, before, label: String(index) }))
+const spans = (keys: readonly string[], boxes: readonly DrawnBox[], whites: Whites = new Map()) => spansOf(keys.map(block), boxes, SHEET, whites)
+const marksOf = (keys: readonly string[], boxes: readonly DrawnBox[], whites?: Whites) =>
+  placeMarks(places(...keys), spans(keys, boxes, whites), SHEET).map(({ place, page, y }) => [place.index, page, y])
+
+describe('a place on the paper', () => {
+  test('stands half way between two blocks, and a little off the first and the last', () => {
+    const boxes = [drew('a', 1, 100, 20), drew('b', 1, 140, 10), drew('c', 1, 160, 40)]
+    expect(marksOf(['a', 'b', 'c'], boxes)).toEqual([
+      [0, 1, 91],
+      [1, 1, 130],
+      [2, 1, 155],
+      [3, 1, 209],
+    ])
+  })
+
+  // A table of three pages: the place after it was drawn on the first,
+  // through its rows.
+  test('stands after the end of what runs over pages, on the page it ends on', () => {
+    const boxes = [drew('a', 1, 100, 600), drew('a', 2, 57, 300), drew('b', 3, 57, 20)]
+    expect(spanOf(block('a'), boxes)).toEqual({ from: { page: 1, top: 100 }, to: { page: 2, bottom: 357 } })
+    expect(marksOf(['a', 'b'], boxes)[1]).toEqual([1, 2, 366])
+  })
+
+  // A sentence that prints for some customers alone has no place of its
+  // own on another's page: two marks would stand in one spot.
+  test('is left out beside what printed nothing, but for the one over it', () => {
+    const boxes = [drew('a', 1, 100, 20), drew('c', 1, 160, 40)]
+    expect(marksOf(['a', 'b', 'c'], boxes).map(([index]) => index)).toEqual([0, 1, 3])
+  })
+
+  test('stands at the top of a page with nothing on it', () => {
+    expect(marksOf([], [])).toEqual([[0, 1, 66]])
+  })
+
+  test('is the nearest one to the pointer, on the page under it', () => {
+    const marks = placeMarks(places('a', 'b'), spans(['a', 'b'], [drew('a', 1, 100, 20), drew('b', 1, 140, 10)]), SHEET)
+    expect(nearestMark(marks, 1, 128)?.place.index).toBe(1)
+    expect(nearestMark(marks, 1, 400)?.place.index).toBe(2)
+    expect(nearestMark(marks, 2, 128)).toBeNull()
+  })
+
+  // On a paper 611 pixels wide the "+" after the logo and the one after the
+  // sender stood over each other by half (0136): in a margin without room
+  // for a second column, a thumb and axe both hit the wrong one.
+  test('seats no two buttons over each other, whatever the margin has room for', () => {
+    const at = (...ys: number[]): PlaceMark[] => ys.map((y, index) => ({ place: { index, after: null, before: null, label: String(index) }, page: 1, y }))
+    const seated = (margin: number, ...ys: number[]) => seatsOf(at(...ys), { scale: 1, margin, size: 24 })
+    const apart = (seats: readonly Seat[]): boolean =>
+      seats.every((one, index) => seats.slice(index + 1).every((other) => Math.abs(one.left - other.left) >= 24 || Math.abs(one.top - other.top) >= 24))
+    // Room to spare: one column in the middle of the margin, and the one too near beside it.
+    expect(seated(82, 60, 80, 140).map(({ left, top }) => [left, top])).toEqual([
+      [29, 48],
+      [3, 68],
+      [29, 128],
+    ])
+    // Two columns and no more, side by side.
+    expect(seated(54, 60, 80).map(({ left }) => left)).toEqual([28, 2])
+    // One column: the second a little lower than its line; one that would be further from it than half a button is left to the list.
+    expect(seated(50, 60, 76).map(({ top }) => top)).toEqual([48, 72])
+    expect(seated(50, 60, 70, 80).map(({ mark }) => mark.y)).toEqual([60, 80])
+    for (const margin of [40, 50, 54, 60, 82]) expect(apart(seated(margin, 20, 31, 42, 53, 64, 90)), String(margin)).toBe(true)
+  })
+})
+
+describe('white that prints nothing', () => {
+  // Put there and set to 40 mm, it was nowhere to be seen on the page, and
+  // as the last thing on it, it took the place after it along.
+  test('is seen between what is over and under it, and as tall as it is where nothing follows', () => {
+    const keys = ['a', 'white', 'b']
+    const blocks = keys.map(block)
+    const own = blocks[1] as PageBlock
+    const whites = new Map([['white', 40]])
+    const both = [drew('a', 1, 100, 20), drew('b', 1, 180, 10)]
+    expect(whiteOf(own, blocks, spans(keys, both, whites), SHEET)).toEqual({ page: 1, left: 57, top: 120, width: 481, height: 60 })
+    expect(whiteOf(own, blocks, spans(keys, [drew('a', 1, 700, 20), drew('b', 2, 57, 10)], whites), SHEET)).toMatchObject({ page: 1, top: 720, height: 40 })
+    expect(marksOf(['a', 'white'], [drew('a', 1, 100, 20)], whites)).toEqual([
+      [0, 1, 91],
+      [1, 1, 120],
+      [2, 1, 169],
+    ])
+    expect(marksOf(['white'], [], whites).map(([index]) => index)).toEqual([0, 1])
+  })
+})
+
+describe('the bar at a part', () => {
+  const size = { width: 190, height: 22 }
+
+  test('stands right of a short text', () => {
+    const own = drew('a', 1, 400, 14)
+    expect(barAt(own.box, size, [own], 1, SHEET)).toMatchObject({ left: 265, top: 396 })
+  })
+
+  // Drawn over the total it stands beside, the one number everybody looks
+  // for was gone while the part was selected.
+  test('never covers what the page prints: under it, over it, or nowhere', () => {
+    const own = drew('a', 1, 400, 14, 57, 480)
+    const under = drew('b', 1, 420, 14, 57, 480)
+    expect(barAt(own.box, size, [own, under], 1, SHEET)).toMatchObject({ left: 57, top: 372 })
+    expect(barAt(own.box, size, [own, under, drew('c', 1, 380, 14, 57, 480)], 1, SHEET)).toBeNull()
+    expect(barAt(own.box, size, [own], 1, SHEET)).toMatchObject({ left: 57, top: 420 })
+  })
+
+  // At 1280 by 720 the bar of the address ended two pixels in the word beside
+  // it: what just fits by a reckoned width does not by the one it is drawn in.
+  test('keeps a little clear of what the page prints', () => {
+    const own = drew('a', 1, 400, 14)
+    const beside = (left: number): DrawnBox => drew('b', 1, 400, 14, left, 60)
+    expect(barAt(own.box, size, [own, beside(460)], 1, SHEET)).toMatchObject({ left: 265 })
+    expect(barAt(own.box, size, [own, beside(457)], 1, SHEET)).toMatchObject({ left: 57, top: 420 })
+  })
+})

@@ -6,7 +6,7 @@
  * what they mean is the viewer's.
  */
 import { useEffect, useRef } from 'react'
-import type { CSSProperties, MouseEvent, ReactElement } from 'react'
+import type { CSSProperties, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { PX_PER_PT } from '@formancy/report-builder-core'
 import type { DrawnBox, DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
 import type { LoadedPdf } from './pdf-document.js'
@@ -43,7 +43,9 @@ export function Page({
   marks,
   point,
   write,
+  press,
   over,
+  tools,
 }: {
   loaded: Loaded
   number: number
@@ -51,12 +53,16 @@ export function Page({
   drawn: (of: Loaded, zoom: number, page: number) => void
   /** The boxes on this page that are the selection's. */
   marks: readonly DrawnBox[]
-  /** Told of a click on the page, at its point in points from the page's top-left corner. */
-  point: (page: number, x: number, y: number) => void
+  /** Told of a click on the page, at its point in points from the page's top-left corner, and whether a mouse made it. */
+  point: (page: number, x: number, y: number, mouse: boolean) => void
   /** Told of a double click, at the same point. */
   write: (page: number, x: number, y: number) => void
+  /** Told of the pointer going down on it, at the same point. */
+  press?: ((event: PointerEvent<HTMLElement>, page: number, x: number, y: number) => void) | undefined
   /** What lies over the page: a text's words, being written. */
   over: ReactElement | null
+  /** What the page is worked on with (0136). */
+  tools?: ReactElement | null
 }): ReactElement {
   const { locale } = useStudioText()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -90,9 +96,10 @@ export function Page({
     const corner = event.currentTarget.getBoundingClientRect()
     return [(event.clientX - corner.left) / scale, (event.clientY - corner.top) / scale]
   }
+  const mouse = useRef(true)
   const click = (event: MouseEvent<HTMLElement>): void => {
     if (document.getSelection()?.isCollapsed === false) return
-    point(number, ...at(event))
+    point(number, ...at(event), mouse.current)
   }
   return (
     // A pointer's way to select what printed; the keyboard's is the builder's outline (0102).
@@ -102,6 +109,10 @@ export function Page({
       aria-label={pageOf(locale, number, loaded.sizes.length)}
       data-page={number}
       style={style}
+      onPointerDown={(event) => {
+        mouse.current = event.pointerType !== 'touch' && event.pointerType !== 'pen'
+        press?.(event, number, ...at(event))
+      }}
       onClick={click}
       onDoubleClick={(event) => write(number, ...at(event))}
     >
@@ -121,6 +132,7 @@ export function Page({
       ))}
       <div ref={text} className="paper-text" />
       {over}
+      {tools}
     </div>
   )
 }
