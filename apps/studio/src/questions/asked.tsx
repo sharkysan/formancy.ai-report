@@ -18,7 +18,7 @@ import type { ReportDefinition } from '@formancy/report-spec'
 import { focusWhenDrawn } from '../focus.js'
 import { useStudioText } from '../text/text.js'
 import type { KeptProps } from './account.js'
-import { unprintable } from './answers.js'
+import { stillNew, wordsHere, unprintable } from './answers.js'
 import { Elsewhere } from './elsewhere.js'
 import { Missing } from './missing.js'
 import { Payment } from './payment.js'
@@ -144,15 +144,23 @@ export function Asked({ editor, state, report, node, openSettings, kept, keep }:
   return (
     <form className="asked" aria-label={node.label} onSubmit={(event) => event.preventDefault()}>
       <Wrong of={wrong} />
+      {!stillNew(node, report) ? null : (
+        <p className="wrong still-new" data-severity="warning">
+          {t('place.stillNew', { words: wordsHere(node, report) })}
+        </p>
+      )}
       {node.kind === 'text' ? <AccountLine editor={editor} report={report} id={node.id} /> : null}
       {node.kind === 'image' ? <Picture key={node.key} editor={editor} state={state} report={report} id={node.id} /> : null}
       {node.kind === 'table' ? <Columns editor={editor} report={report} table={node} /> : null}
-      {plain.map((field) => (
+      {/* A picture is asked for as one: which of the report's files it draws is the builder's to say. */}
+      {(node.kind === 'image' ? [] : plain).map((field) => (
         <EditorField key={`${node.key} ${column ?? ''} ${field.key}`} editor={editor} field={named(field)} />
       ))}
       {!asksMissing ? null : <Missing editor={editor} field={missing} other={other === undefined ? undefined : named(other)} names={values} />}
       <EditorSamples editor={editor} />
-      {nothing || wrong.length > 0 ? <Elsewhere {...(nothing ? { says: t('questions.elsewhere') } : {})} openSettings={openSettings} /> : null}
+      {nothing || wrong.length > 0 ? (
+        <Elsewhere {...(nothing ? { says: t(node.kind === 'line' ? 'questions.elsewhereLine' : 'questions.elsewhere') } : {})} openSettings={openSettings} />
+      ) : null}
     </form>
   )
 }

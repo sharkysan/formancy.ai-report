@@ -23,8 +23,9 @@
  * the keyboard goes there; nothing is asked until the visitor presses Ask
  * (0087, 0095).
  */
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
+import { pageParts } from '@formancy/report-builder-core'
 import type { EditorLocale, HostViewPlace, Selection } from '@formancy/report-builder-core'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { BuilderPane, FRAMEWORKS } from './builder/builder-pane.js'
@@ -32,6 +33,7 @@ import type { Framework } from './builder/builder-pane.js'
 import { focusWhenDrawn } from './focus.js'
 import { PreviewPane } from './preview/preview-pane.js'
 import type { ProblemTarget } from './preview/problems.js'
+import { LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
 import { ChangeExamples } from './change-examples.js'
 import type { Print } from './questions/answers.js'
 import { NOTHING_KEPT } from './questions/draft.js'
@@ -42,10 +44,36 @@ import type { StudioStarter } from './starters/codec.js'
 import { exampleActions } from './starters/examples.js'
 import { starterExamples, starterLabel, starterShows } from './starters/words.js'
 import { LANGUAGES, StudioLocale, studioText } from './text/text.js'
-import type { Workspace } from './workspace.js'
+import type { Opened, Workspace } from './workspace.js'
 
 /** What stands beside the page: the few things it asks, or the whole builder (0133). */
 export type StudioView = 'questions' | 'settings'
+
+/**
+ * The keys of whoever adapts a page (0136), wherever the keyboard is, for a
+ * press leaves it on nothing as often as not: Ctrl+Z and Ctrl+Y (Cmd on a
+ * Mac), and Delete, which takes the open part off the page. In a field they
+ * are the field's own.
+ */
+function adapts(event: KeyboardEvent, editor: Opened['editor']): void {
+  const { target } = event
+  const typed =
+    target instanceof Element &&
+    target.closest('[contenteditable]:not([contenteditable="false"]), textarea, select, input:not([type="checkbox"], [type="radio"])') !== null
+  if (typed || event.altKey || event.defaultPrevented) return
+  const [held, key] = [event.ctrlKey || event.metaKey, event.key.toLowerCase()]
+  if (held && (key === 'z' || key === 'y')) {
+    event.preventDefault()
+    editor.dispatch({ type: key === 'y' || event.shiftKey ? 'redo' : 'undo' })
+    return
+  }
+  const state = editor.state()
+  const open = pageParts(state).page.find(({ selected }) => selected)
+  // The payment part and the e-invoice are taken off where the template is built.
+  if (held || key !== 'delete' || open === undefined || open.part !== undefined) return
+  event.preventDefault()
+  editor.dispatch({ type: 'removeFromPage', key: open.key })
+}
 
 /** The Preview's id, for the bar's toggle to say what it shows and hides. */
 const PREVIEW = 'studio-preview'
@@ -101,6 +129,13 @@ export function Studio({
     if (beside || !(last instanceof Node) || last.isConnected || !dropped) return
     focusWhenDrawn(() => builder.current?.querySelector<HTMLElement>('[data-report-part="view"]') ?? null)
   }, [beside])
+
+  useEffect(() => {
+    if (!asks) return undefined
+    const press = (event: KeyboardEvent): void => adapts(event, editor)
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [asks, editor])
 
   // A screen reader pronounces the page as it says it is written.
   useLayoutEffect(() => {
@@ -244,6 +279,11 @@ export function Studio({
               </option>
             ))}
           </select>
+          {/* Reached by whoever arrives here first: no page of the site stands over this one. */}
+          <nav className="legal" aria-label={t('legal')}>
+            <a href={LEGAL_NOTICE}>{t('legal.notice')}</a>
+            <a href={PRIVACY_NOTICE}>{t('legal.privacy')}</a>
+          </nav>
           <p id={proves} className="proves">
             {t('shows', { what: starterShows(opened.starter, locale) })}
           </p>

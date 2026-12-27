@@ -1,7 +1,9 @@
 # 0132 — A page is asked about part by part, each part worked out from the outline and each question a field it already has
 
 - **Status:** accepted; extended by [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
-  under which a payment and a picture are asked about too
+  under which a payment and a picture are asked about too; extended by
+  [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  under which what somebody put on the page with a name, a line or white, is a part of it too
 - **Date:** 2026-12-26
 - **Deciders:** Daniel Bacher
 - **Verified by:**

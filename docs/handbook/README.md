@@ -13,11 +13,12 @@ Whoever builds Report into an application starts at
 ## Deutsch
 
 1. [Eine Vorlage anpassen](./de/eine-vorlage-anpassen.md)
-2. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
-3. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
-4. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
-5. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
-6. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
+2. [Etwas dazutun oder verschieben](./de/etwas-dazutun-oder-verschieben.md)
+3. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
+4. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
+5. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
+6. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
+7. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

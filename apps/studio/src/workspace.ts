@@ -33,6 +33,8 @@ import { createReportEditor } from '@formancy/report-builder-core'
 import type { EditorLocale, ImageStore, RelayChat, ReportEditor, SampleCustomer } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
 import type { ReportSession } from '@formancy/report-core'
+import { walkComponents } from '@formancy/report-spec'
+import type { ReportDefinition } from '@formancy/report-spec'
 import { MIDDLE, placeIn, PREVIEW_NAMES } from './layout.js'
 import { readTexts, readValues } from '@formancy/report-runtime'
 import type { ImageResolver } from '@formancy/report-runtime'
@@ -91,6 +93,17 @@ const customersOf = (starter: StudioStarter, images: ImageResolver | undefined):
     }
   })
 
+/**
+ * `report` as somebody reading the Studio in `locale` begins it: a page with
+ * nothing on it is in their language (0136), its first words, its dates and
+ * its amounts theirs. One in that language already keeps its region: English
+ * alone would print British dates the American way.
+ */
+function begunIn(report: ReportDefinition, locale: EditorLocale): ReportDefinition {
+  const inIt = new Intl.Locale(report.locale).language === new Intl.Locale(locale).language
+  return inIt || walkComponents(report).length > 0 ? report : { ...report, locale }
+}
+
 export function createWorkspace(
   starters: readonly StudioStarter[],
   { locale: start = 'en', room = window.matchMedia(MIDDLE), images, assets }: WorkspaceOptions = {},
@@ -110,7 +123,7 @@ export function createWorkspace(
       if (known !== undefined) return known
       const starter = starters.find((each) => each.id === id)
       if (starter === undefined) throw new RangeError(`the Studio has no starter '${id}'`)
-      const opening = openReportSession(starter.report)
+      const opening = openReportSession(begunIn(starter.report, locale))
       if (!opening.ok)
         throw new Error(`the starter '${id}' is not a valid report: ${opening.errors.map((error) => `${error.path} ${error.message}`).join('; ')}`)
       // Each starter opens with its PDF in sight, where the window has room for it, and asks a relay of its own.

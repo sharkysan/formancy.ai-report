@@ -80,6 +80,8 @@ export {
 export type { SentenceCopy, SentenceDraft, SentencePiece } from './sentence-draft.js'
 // The same sentence in the lines it prints in, for a page a person writes on (0123).
 export { askedFields, pageParts } from './questions.js'
+export { blockOf, PAGE_KINDS, pageBlocks, pageMoves, pagePlaces, placesFor } from './page-blocks.js'
+export type { PageBlock, PageKind, PagePlace } from './page-blocks.js'
 export { imageSteps } from './image-size.js'
 export { askedPayment, checkAccount, termProblem } from './payment-question.js'
 export type { AccountAnswer, AccountCheck } from './payment-question.js'

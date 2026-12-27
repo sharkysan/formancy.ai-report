@@ -28,6 +28,13 @@ later.
   columns your customer sees, and a text what prints when a value is missing. The builder
   as it was is one press away, "Build the template", over the same report and the same undo
   ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
+- **Add something to the page, and move what is on it, right there.** The Studio showed the
+  page as it prints and let nobody touch it. Now a "+" stands between its parts: press it
+  and choose a text, a picture, a line, spacing or a place for a signature. Click a text
+  and write in it. Take a part with the mouse and let it go where the line shows, or use
+  Up, Down and Remove. On a phone and by the keyboard the list does the same. The bar
+  links the legal notice and the privacy notice
+  ([0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
 - **A new account or a new logo, without the builder.** The Studio's first view asks for
   the IBAN your customers pay to and checks it as you type: a wrong digit is told in
   plain words. Nothing changes until you have seen the old and the new one together and
@@ -47,7 +54,9 @@ later.
   says what an account would do before it does it, with the action `setAccount`;
   `askedPayment` and `termProblem` for the words beside it; `accountLine`; and
   `imageSteps` with the action `resizeImage`. `editor.addImage(file, id)` exchanges the
-  picture of the image `id`.
+  picture of the image `id`. `pageBlocks`, `pagePlaces`, `placesFor` and `pageMoves`, with
+  the actions `insertOnPage`, `moveOnPage` and `removeFromPage`, are the page as a
+  sequence of what a reader sees.
 - **In the design view no label stands under another.** A named part and the columns block
   round it wrote their names in the same corner. The part keeps its own, and
   `state.canvas.boxes` says of each box whether its label is drawn (`labelled`): a builder

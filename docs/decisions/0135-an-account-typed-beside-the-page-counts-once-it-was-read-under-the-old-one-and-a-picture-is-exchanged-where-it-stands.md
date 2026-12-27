@@ -8,7 +8,9 @@
   which left a reference the data gives beside a QR-IBAN where it was, and
   [0044](0044-a-person-edits-a-reports-e-invoice-in-either-builder-one-term-a-field-in-groups.md),
   under which two places that write one account, beside a third that reads it from the
-  data, could not be changed
+  data, could not be changed; extended by
+  [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  under which `addImage` puts a picture at a place of the page too
 - **Date:** 2026-12-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**

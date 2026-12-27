@@ -552,6 +552,21 @@
   }
 }
 
+/* What is done on the page is said where the page is beside the list. */
+.how-list {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .how-page {
+    display: none;
+  }
+
+  .how-list {
+    display: block;
+  }
+}
+
 /* No room for a mark beside a part's name: it stands under both. */
 @container questions (max-width: 23rem) {
   .part-problem,

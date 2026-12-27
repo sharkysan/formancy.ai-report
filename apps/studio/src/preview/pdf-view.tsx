@@ -41,7 +41,10 @@ import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import { Page } from './paper-page.js'
 import type { Loaded } from './paper-page.js'
+import { toNew } from '../questions/part-acts.js'
+import { useArranging } from './use-arranging.js'
 import { usePaperWriting } from './use-paper-writing.js'
+import type { Arranging } from '../questions/arranging.js'
 import type { PaperWriter } from './use-paper-writing.js'
 import { billScroll, billZoom, fitZoom, slipHeight } from './view.js'
 
@@ -152,6 +155,7 @@ export function PdfView({
   selected = null,
   pick,
   writer,
+  arranging,
   quiet = false,
   onLoaded,
 }: {
@@ -162,6 +166,8 @@ export function PdfView({
   selected?: Selection | null
   pick?: (subject: BoxSubject) => void
   writer?: PaperWriter
+  /** What the page is worked on with, for whoever adapts it (0136): places, a bar at the open part, and dragging. */
+  arranging?: Arranging | undefined
   /** Fewer tools, for whoever adapts a page and does not study it (0133): no zoom, and the pages' only where there are several. */
   quiet?: boolean
   xml?: string | undefined
@@ -363,26 +369,49 @@ export function PdfView({
   const chosenAt = chosen === undefined ? undefined : `${String(chosen.page)} ${String(chosen.box.top)}`
   useEffect(() => {
     const element = paper.current
-    if (!quiet || chosenAt === undefined || element === null) return
-    const mark = element.querySelector('.paper-mark')
-    if (mark === null) return
-    const [seen, box] = [element.getBoundingClientRect(), mark.getBoundingClientRect()]
-    if (box.top >= seen.top && box.top < seen.bottom - 48) return
-    element.scrollTop += box.top - seen.top - seen.height / 3
-  }, [quiet, chosenAt])
+    // Not while a newer print is on its way: what was moved is still seen where it was, and the paper went back there.
+    if (!quiet || busy || chosenAt === undefined || element === null) return
+    const seen = element.getBoundingClientRect()
+    const boxes = [...element.querySelectorAll('.paper-mark')].map((mark) => mark.getBoundingClientRect())
+    const [first] = boxes
+    // What runs over pages is in sight where any of it is: a press on its second page went back to the first.
+    if (first === undefined || boxes.some((box) => box.top < seen.bottom - 48 && box.bottom > seen.top + 24)) return
+    element.scrollTop += first.top - seen.top - seen.height / 3
+  }, [quiet, busy, chosenAt])
   const at = useCallback(
     (page: number, x: number, y: number): BoxSubject | undefined =>
       loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))?.subject,
     [loaded, shown],
   )
-  const point = useCallback(
-    (page: number, x: number, y: number): void => {
-      const subject = at(page, x, y)
-      if (subject !== undefined) pick?.(subject)
+  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge, sheet: arranging?.sheet })
+  const onPage = useArranging({
+    loaded,
+    scale: shown * PX_PER_PT,
+    busy,
+    arranging,
+    current,
+    paper,
+    writing: writing.open !== null,
+    written: (id) => {
+      // It is in the list at once, and on the page a second later: what is typed meanwhile is typed there, and stays there.
+      const field = (): HTMLElement | null => document.querySelector('.part[data-open="true"] [role="textbox"]')
+      let first: string | null = null
+      toNew(() => (first = field()?.textContent ?? null))
+      writing.begin(id, () => first === null || field()?.textContent === first)
     },
-    [at, pick],
-  )
-  const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge })
+  })
+  const point = (page: number, x: number, y: number, mouse: boolean): void => {
+    if (onPage.dragged()) return
+    const subject = at(page, x, y)
+    if (subject === undefined) {
+      // Pressed on white, whoever adapts a page wants something there.
+      if (mouse) onPage.near(page, y)
+      return
+    }
+    pick?.(subject)
+    // Whoever adapts a page writes where they pressed (0136): on a phone a touch selects, and the words are typed in the list.
+    if (arranging !== undefined && mouse && 'component' in subject && subject.column === undefined) writing.offer(subject.component, page, { x, y })
+  }
   // The first click of the two selected it, unless it ended a selection of the page's text, as the second always does.
   const write = (page: number, x: number, y: number): void => {
     const subject = at(page, x, y)
@@ -398,7 +427,7 @@ export function PdfView({
   }
 
   return (
-    <div className="viewer" data-stale={stale}>
+    <div className="viewer" data-stale={stale} data-arranging={arranging === undefined ? undefined : 'true'}>
       <div className="viewer-tools">
         {quiet && pages <= 1 ? null : (
           <div role="group" aria-label={t('pdf.pages')} className="tool-group">
@@ -415,7 +444,8 @@ export function PdfView({
             <Tool label={t('pdf.fit')} pressed={zoom === 'fit'} onPress={() => choose('fit')} />
           </div>
         )}
-        {writer === undefined || (quiet && writing.why !== undefined && writing.refused === null) ? null : (
+        {/* Beside the parts a click on the words opens them (0136). */}
+        {writer === undefined || arranging !== undefined || (quiet && writing.why !== undefined && writing.refused === null) ? null : (
           <div className="tool-group">
             <Tool
               label={t('write.tool')}
@@ -451,9 +481,9 @@ export function PdfView({
         )}
         {/* Named by its own words: a note takes no name from what it holds,
             and a test, the gate and a screen reader's list find it by one. */}
-        {quiet || noWord === undefined ? null : (
+        {noWord === undefined ? null : (
           <p role="note" id={note} aria-labelledby={note} className="word-note">
-            {t('word.none', { reason: noWord })}
+            {quiet ? t(arranging?.signs === true ? 'word.noneSigned' : 'word.noneHere') : t('word.none', { reason: noWord })}
           </p>
         )}
       </div>
@@ -490,6 +520,15 @@ export function PdfView({
                 marks={marked.filter(({ page }) => page === index + 1 && page !== writing.open?.page)}
                 point={point}
                 write={write}
+                press={
+                  arranging === undefined
+                    ? undefined
+                    : (event, page, x, y) => {
+                        const subject = at(page, x, y)
+                        onPage.press(event, subject !== undefined && 'component' in subject ? subject.component : undefined)
+                      }
+                }
+                tools={onPage.over(index + 1)}
                 over={writing.over(index + 1)}
               />
             ))}

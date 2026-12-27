@@ -90,13 +90,20 @@ function panels(page) {
 const printedAs = (status) => ({
   test(said) {
     if (!said.split('\n').some((line) => line.trim() === `- status: "${status}"`)) return false
-    const pages = [...said.matchAll(/group "Page \d+ of (\d+)": /g)]
+    // Its text alone, or before the tools the page is worked on with (0136).
+    const pages = [...said.matchAll(/group "Page \d+ of (\d+)":(?: |\n\s*- text: )/g)]
     return pages.length > 0 && pages.length === Number(pages[0][1])
   },
 })
 
 const untilPrinted = (preview, status = 'Preview: up to date.') =>
   untilSnapshot(preview, printedAs(status), { within: WITHIN, what: `the preview printed as “${status}”, with every page’s text` })
+
+/** An open part scrolled to its foot in the list, so that nothing of it lies under what stands below the list. */
+async function inSight(part) {
+  await part.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  return part
+}
 
 /** What the Preview's status says once Final is on and the render printed. */
 const FINAL = 'Final render: up to date.'
@@ -488,7 +495,8 @@ const acts = {
     const button = page.getByRole('button', { name: new RegExp(`^${VALIDITY}`) })
     await button.click()
     await Parts.getByRole('textbox', { name: DE_CH['questions.text'], exact: true }).waitFor()
-    return { parts: { Part: Parts.getByRole('listitem').filter({ has: button }) } }
+    // Its name and what it asks: with what is done to it as a whole, the part is taller than the list.
+    return { parts: { Name: button, Asked: await inSight(Parts.getByRole('form').first()) } }
   },
 
   'handbook-columns': async (page) => {
@@ -519,7 +527,16 @@ const acts = {
     const button = page.getByRole('button', { name: /^Logo/ })
     await button.click()
     await Parts.getByRole('button', { name: DE_CH['picture.exchange'], exact: true }).waitFor()
-    return { parts: { Part: Parts.getByRole('listitem').filter({ has: button }) } }
+    return { parts: { Part: await inSight(Parts.getByRole('listitem').filter({ has: button })) } }
+  },
+
+  // The chapter on adding something: the invoice's page, asked what should stand under the payment term.
+  'handbook-insert-here': async (page) => {
+    const preview = page.getByRole('region', { name: DE_CH.preview, exact: true })
+    const Page = preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true })
+    await preview.getByRole('button', { name: 'Nach «Zahlungsfrist» einfügen', exact: true }).click()
+    await Page.getByRole('menu', { name: DE_CH['place.what'], exact: true }).waitFor()
+    return { parts: { Page }, keepFocus: true }
   },
 
   'studio-narrow': async (page) => {

@@ -896,6 +896,14 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   words, `accountLine(report, id)` whether a text prints a payment's account or BIC,
   or another than the code beside it, and `differingLine(report)` the first that does
   ([0135](../../docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- `pageBlocks(state)` is what moves as one on the page, from its top, and
+  `pagePlaces(blocks, locale)` the places before, between and after them, each with a
+  `label` for its button. The actions `insertOnPage`, `moveOnPage` and
+  `removeFromPage` put something new at a place, move what holds a part there and take
+  a part off, one undo step each; `placesFor(report, blocks, key)` says where a block
+  may go, and `pageMoves` one up and one down. `PAGE_KINDS` are what is offered there.
+  `editor.addImage(file, { place })` puts a picture at one
+  ([0136](../../docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
 - The action `resizeImage` makes an image a step larger or smaller, and
   `imageSteps(report, id)` says which way it may go. `editor.addImage(file, id)`
   exchanges its picture.

@@ -8,7 +8,7 @@ const placeholders = (message: string): string[] => [...message.matchAll(/\{(\w+
 
 /** Words that are the same in a language and in English. */
 const ALIKE: { readonly [locale: string]: readonly StudioMessage[] } = {
-  'de-CH': ['status.says', 'pdf.zoom'],
+  'de-CH': ['place.text', 'status.says', 'pdf.zoom'],
   'fr-CH': ['pdf.zoom', 'pdf.pages'],
 }
 

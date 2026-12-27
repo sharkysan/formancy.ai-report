@@ -1,9 +1,10 @@
 import { SCENARIO_PNG } from '@formancy/report-builder-core'
-import type { AddedImage } from '@formancy/report-builder-core'
+import type { AddedImage, EditorLocale } from '@formancy/report-builder-core'
 import { setTitle } from '@formancy/report-core'
+import { STARTERS } from '@formancy/report-corpus'
 import { describe, expect, test, vi } from 'vitest'
 import { MIDDLE } from './layout.js'
-import { BLANK } from './starters/starters.js'
+import { BLANK, studioStarters } from './starters/starters.js'
 import { setWidth } from './test-width.js'
 import { createWorkspace, STUDIO_CHAT } from './workspace.js'
 
@@ -89,6 +90,18 @@ describe('the workspace', () => {
   // A starter the list does not have is a bug in the page, said as one.
   test('refuses a starter it does not have', () => {
     expect(() => createWorkspace([BLANK]).open('missing')).toThrow(/missing/)
+  })
+
+  // Begun from nothing by somebody who reads German, a report whose first
+  // words are English is theirs to put right, with its dates and amounts. And
+  // English for British English would print the days of its dates after the
+  // months (0136). A report with something on it is in the language it has.
+  test('opens a report with nothing on it in the language the Studio is read in, and any other in its own', () => {
+    const language = (id: string, locale: EditorLocale): string => createWorkspace(studioStarters(STARTERS), { locale }).open(id).editor.state().document.locale
+    expect(language('blank', 'de-CH')).toBe('de-CH')
+    expect(language('blank', 'fr-CH')).toBe('fr-CH')
+    expect(language('blank', 'en')).toBe('en-GB')
+    expect(language('invoice', 'fr-CH')).toBe('de-CH')
   })
 
   // Every starter opens with its PDF in sight (0029): in the design view's

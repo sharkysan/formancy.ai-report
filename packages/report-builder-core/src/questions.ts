@@ -13,7 +13,8 @@
  *   section or a kept block nobody named is only what it holds, or one part
  *   where a heading opens it;
  * - what has nothing to ask -- a spacer, a line, a rectangle, a page
- *   break -- is in none, and a column of nothing else is no part;
+ *   break -- is in none, and a column of nothing else is no part; but for
+ *   one with a name, which somebody put there and will look for (0136);
  * - what prints on every page stands apart, after what prints once.
  */
 import type { DiagnosticSeverity } from '@formancy/report-core'
@@ -32,6 +33,8 @@ export interface PagePart {
   readonly icon: string
   /** What of it a person can be asked about, as the outline's rows, in the order they print; none for a part of the report's own level. */
   readonly holds: readonly OutlineNode[]
+  /** The components it is made of, each whole, by their ids: what goes when it is removed (0136). */
+  readonly made: readonly string[]
   /** Set for a part of the report's own level, the QR-bill or the e-invoice, by which it is selected. */
   readonly part?: ReportLevelPart
   /** Whether what is selected is in it. */
@@ -50,11 +53,14 @@ export interface PageParts {
 }
 
 /** The regions that print once, in the order they stand. */
-const ONCE: readonly RegionName[] = ['firstPageHeader', 'reportHeader', 'body', 'summary']
+export const ONCE: readonly RegionName[] = ['firstPageHeader', 'reportHeader', 'body', 'summary']
 const EVERY_PAGE: readonly RegionName[] = ['pageHeader', 'pageFooter']
 
 /** The kinds that ask nothing of whoever adapts a page: white, a rule and where a page ends. */
 const SILENT: ReadonlySet<string> = new Set<ComponentKind>(['spacer', 'line', 'rectangle', 'pageBreak'])
+
+/** Whether `node` is no part to a reader: white, a rule or a page's end that nobody named. */
+export const isSilent = ({ kind, name }: OutlineNode): boolean => SILENT.has(kind) && name === null
 
 /** The kinds that hold components, and print nothing a person would look for. */
 const HOLDERS: ReadonlySet<string> = new Set<ComponentKind>(['columns', 'section', 'keepTogether'])
@@ -64,7 +70,7 @@ const all = (nodes: readonly OutlineNode[]): OutlineNode[] => nodes.flatMap((nod
 
 /** What can be asked about in `nodes`: every component that holds none and is not silent, in order. */
 const asked = (nodes: readonly OutlineNode[]): OutlineNode[] =>
-  nodes.flatMap((node) => (HOLDERS.has(node.kind) ? asked(node.children) : SILENT.has(node.kind) ? [] : [node]))
+  nodes.flatMap((node) => (HOLDERS.has(node.kind) ? asked(node.children) : isSilent(node) ? [] : [node]))
 
 /** `nodes` as one part, called by `named`, or by the first thing in it; none where it has nothing to ask. */
 function together(nodes: readonly OutlineNode[], named?: OutlineNode): PagePart[] {
@@ -80,6 +86,7 @@ function together(nodes: readonly OutlineNode[], named?: OutlineNode): PagePart[
       named: called.name !== null,
       icon: (holds[0] as OutlineNode).icon,
       holds,
+      made: nodes.map(({ id }) => id),
       selected: rows.some(({ selected }) => selected),
       problems,
       ...(problems === 0 ? {} : { severity: rows.some(({ severity }) => severity === 'error') ? 'error' : 'warning' }),
@@ -98,7 +105,7 @@ function framed(frame: OutlineNode, [first, ...rest]: PagePart[]): PagePart[] {
 function isLine({ children }: OutlineNode): boolean {
   const holds = asked(children)
   return (
-    holds.length === children.filter(({ kind }) => !SILENT.has(kind)).length &&
+    holds.length === children.filter((child) => !isSilent(child)).length &&
     new Set(holds.map(({ slot }) => slot)).size === holds.length &&
     holds.every(({ kind, name }) => kind === 'text' && name === null)
   )
@@ -114,11 +121,11 @@ function slotsOf(block: OutlineNode): PagePart[] {
 }
 
 /** Where the part that a heading at `from` of `nodes` opens ends: past what it leads, or past itself where that is nothing or a person named it. */
-function endOf(nodes: readonly OutlineNode[], from: number): number {
+export function endOf(nodes: readonly OutlineNode[], from: number): number {
   let at = from
   while (nodes[at]?.leads === true) {
     let next = at + 1
-    while (SILENT.has(nodes[next]?.kind ?? '')) next += 1
+    for (let over = nodes[next]; over !== undefined && isSilent(over); over = nodes[next]) next += 1
     const led = nodes[next]
     if (led === undefined || all([led]).some(({ name }) => name !== null)) break
     at = next
@@ -127,7 +134,7 @@ function endOf(nodes: readonly OutlineNode[], from: number): number {
 }
 
 /** The parts `nodes` are: one for a component somebody named, for each that holds none and for a heading with what it leads, and for a nameless frame, what it holds. */
-function partsOf(nodes: readonly OutlineNode[]): PagePart[] {
+export function partsOf(nodes: readonly OutlineNode[]): PagePart[] {
   const parts: PagePart[] = []
   for (let at = 0; at < nodes.length;) {
     const node = nodes[at] as OutlineNode
@@ -153,6 +160,7 @@ export function pageParts({ outline, outlineParts }: Pick<EditorState, 'outline'
     named: false,
     icon,
     holds: [],
+    made: [],
     part,
     selected,
     problems,
@@ -182,7 +190,8 @@ const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
   columns: [],
   section: [],
   keepTogether: [],
-  spacer: [],
+  // White somebody put there is as tall as they say (0136).
+  spacer: ['/height'],
   line: [],
   rectangle: [],
   pageBreak: [],

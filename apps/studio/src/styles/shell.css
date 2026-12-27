@@ -63,8 +63,24 @@
    it: named to whoever does not see it, and to whoever does by the
    language's own name, which needs no label of 68 pixels before it. */
 .language {
+  order: 3;
+}
+
+/* Whose page it is, and what it keeps: beside the language, or on the line of what the starter shows, so that it adds none to the bar. */
+.legal {
+  display: flex;
   order: 2;
+  gap: 1rem;
   margin-inline-start: auto;
+  font-size: 0.8125rem;
+}
+
+.legal > a {
+  color: var(--muted);
+}
+
+.legal > a:hover {
+  color: var(--client);
 }
 
 /* The starter's example changes (0095): one button on the controls' line,

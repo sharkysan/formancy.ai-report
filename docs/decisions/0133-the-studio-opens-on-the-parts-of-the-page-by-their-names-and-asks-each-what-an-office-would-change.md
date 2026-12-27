@@ -2,7 +2,9 @@
 
 - **Status:** accepted; extended by [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
   under which this view asks for an account and a picture too, and "All settings" is called
-  "Build the template"
+  "Build the template"; extended by
+  [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  under which something new is put on the page, and a part moved and taken off it, there
 - **Date:** 2026-12-26
 - **Deciders:** Daniel Bacher
 - **Verified by:**
