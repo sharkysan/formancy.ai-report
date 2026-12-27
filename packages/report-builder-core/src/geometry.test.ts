@@ -1,4 +1,4 @@
-import { pageDimensions, printableArea } from '@formancy/report-spec'
+import { pageDimensions, printableArea, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { clampZoom, MAX_ZOOM, MIN_ZOOM, PX_PER_PT, zoomedIn, zoomedOut, ZOOM_STEPS } from './geometry.js'
@@ -324,5 +324,43 @@ describe('the canvas', () => {
       expect(labelled.length).toBeGreaterThan(1)
       for (const [index, tick] of labelled.slice(1).entries()) expect(tick.at - (labelled[index] as typeof tick).at, `zoom ${zoom}`).toBeGreaterThanOrEqual(40)
     }
+  })
+})
+
+// A starter's parts are named sections (0133), and in a columns block the
+// last stands at the block's own top end, where its label does: the two
+// labels were drawn one over the other, and the browser gate's axe could
+// not tell the colour behind either. So were a section's and the word at
+// its top end, a total's amount beside its own word.
+describe('the labels the design view draws', () => {
+  type Component = ReportDefinition['regions']['body'][number]
+  const word = (id: string): Component => ({ id, kind: 'text', content: [{ kind: 'text', text: id }] })
+  const part = (id: string, name: string): Component => ({ id, kind: 'section', name, components: [word(`${id}-1`), word(`${id}-2`), word(`${id}-3`)] })
+  const labelled = (body: readonly Component[]): readonly string[] => {
+    const report = richReport()
+    const { editor } = editorOver({ ...report, regions: { ...report.regions, body } })
+    const own = new Set(walkComponents({ ...report, regions: { ...report.regions, body } }).map(({ component }) => component.id))
+    return editor.state().canvas.boxes.flatMap(({ key, labelled }) => (labelled && own.has(key) ? [key] : []))
+  }
+  const side = (last: number | 'fill', ...components: readonly Component[]): Component => ({
+    id: 'side',
+    kind: 'columns',
+    columns: components.map((component, at) => ({ width: at === 0 ? 'fill' : last, components: [component] })),
+  })
+
+  test('are a named part’s and not the columns block’s whose corner it stands in', () => {
+    const drawn = labelled([side('fill', part('left', 'Links'), part('right', 'Rechts'))])
+    expect([drawn.includes('side'), drawn.includes('left'), drawn.includes('right'), drawn.includes('left-1')]).toEqual([false, true, true, true])
+  })
+
+  test('are a word’s and not the part’s round it, where the word stands at the part’s top end', () => {
+    // The last column as narrow as a total's amount is.
+    const amounts: Component = { id: 'amounts', kind: 'section', name: 'Beträge', components: [side(60, word('net'), word('amount')), word('rest')] }
+    expect(labelled([amounts])).toEqual(expect.arrayContaining(['net', 'amount', 'rest']))
+    expect(labelled([amounts])).not.toContain('amounts')
+  })
+
+  test('keep a container’s where nothing it holds stands there', () => {
+    expect(labelled([part('alone', 'Allein')])).toContain('alone')
   })
 })

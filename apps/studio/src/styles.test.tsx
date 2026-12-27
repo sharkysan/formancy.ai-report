@@ -232,7 +232,15 @@ describe("the Studio's stylesheets", () => {
   // would pass them forever.
   test('are read, every file and the rules inside @media', () => {
     const read = rules()
-    expect(files()).toEqual(['styles/room.css', 'styles/controls.css', 'styles/shell.css', 'styles/builder.css', 'styles/preview.css', 'styles/narrow.css'])
+    expect(files()).toEqual([
+      'styles/room.css',
+      'styles/controls.css',
+      'styles/shell.css',
+      'styles/builder.css',
+      'styles/preview.css',
+      'styles/questions.css',
+      'styles/narrow.css',
+    ])
     expect(read.length).toBeGreaterThan(50)
     expect(read.filter((rule) => rule.file === 'styles/narrow.css').length).toBeGreaterThan(5)
     // and each rule's declarations, which the colour check reads.

@@ -43,6 +43,23 @@ function gapsOf(report: ReportDefinition, text: TextComponent, proven: ReadonlyS
   return [...new Set(missing.filter(({ member }) => !proven.has(member)).map(({ label }) => label))]
 }
 
+/**
+ * The labels of what the text `id` reads that may be missing, each once,
+ * where no condition of its own or around it proves it there: what
+ * `whenMissing` is a question about (0113). Of any other value the data
+ * without it is refused, and the text says nothing of it.
+ */
+export function missingValues(report: ReportDefinition, id: string): readonly string[] {
+  const conditioned: { readonly path: string; readonly proven: ReadonlySet<string> }[] = []
+  for (const { component, path } of walkComponents(report)) {
+    if (component.visibleWhen !== undefined) conditioned.push({ path, proven: provenPresent(component.visibleWhen.cel) })
+    if (component.id !== id || component.kind !== 'text') continue
+    const proven = new Set(conditioned.filter((outer) => path === outer.path || path.startsWith(`${outer.path}/`)).flatMap((outer) => [...outer.proven]))
+    return [...new Set(component.content.flatMap((run) => mayMiss(report, run) ?? []).flatMap(({ member, label }) => (proven.has(member) ? [] : [label])))]
+  }
+  return []
+}
+
 export function gapDiagnostics(report: ReportDefinition): Diagnostic[] {
   const found: Diagnostic[] = []
   const conditioned: { readonly path: string; readonly proven: ReadonlySet<string> }[] = []

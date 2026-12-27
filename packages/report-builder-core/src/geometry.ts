@@ -76,6 +76,48 @@ export function toPx(box: Box, zoom: number): Box {
   return rounded({ x: box.x * scale, y: box.y * scale, width: box.width * scale, height: box.height * scale })
 }
 
+/** A label in a box, in CSS pixels: its line's height, and what a letter of it takes, by a rule of thumb. The stylesheet draws it. */
+const LABEL = { height: 14, letter: 7, padding: 8 } as const
+
+/** The kinds that hold others, whose label stands at their top end and not at their start. A table's own columns' stand a line under it. */
+const HOLDS: ReadonlySet<PartKind> = new Set<PartKind>(['section', 'columns', 'keepTogether', 'table'])
+
+interface Labelled {
+  readonly kind: PartKind
+  readonly label: string
+  readonly depth: number
+  readonly px: Box
+}
+
+/** Where on its line `box`'s label begins and ends. */
+function labelOf({ kind, label, px }: Labelled): readonly [start: number, end: number] {
+  const width = Math.min(px.width, label.length * LABEL.letter + LABEL.padding)
+  return HOLDS.has(kind) ? [px.x + px.width - width, px.x + px.width] : [px.x, px.x + width]
+}
+
+/**
+ * Whether each of `boxes`, in the walk's order, draws its label: a
+ * container does not where the label of something it holds stands in the
+ * same place. The innermost keeps its own, which says more: a named part
+ * rather than the columns block round it.
+ */
+export function drawnLabels(boxes: readonly Labelled[]): readonly boolean[] {
+  // Shorter than its label, or a container than two, the stylesheet draws none in it.
+  const drawn = boxes.map(({ kind, px }) => px.height >= LABEL.height * (HOLDS.has(kind) ? 2 : 1))
+  for (let at = boxes.length - 1; at >= 0; at -= 1) {
+    const box = boxes[at] as Labelled
+    if (!HOLDS.has(box.kind)) continue
+    const [start, end] = labelOf(box)
+    for (let inside = at + 1; inside < boxes.length && (boxes[inside] as Labelled).depth > box.depth; inside += 1) {
+      const other = boxes[inside] as Labelled
+      if (drawn[inside] !== true || other.kind === 'tableColumn') continue
+      const [from, to] = labelOf(other)
+      if (Math.abs(other.px.y - box.px.y) < LABEL.height && from < end && to > start) drawn[at] = false
+    }
+  }
+  return drawn
+}
+
 /** A box, laid out, for one component or table column. */
 export interface LaidPart {
   readonly key: string

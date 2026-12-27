@@ -2164,7 +2164,7 @@
       ]
     },
     "0049": {
-      "reviewed": "sha256:0198f1d8708fde317d20c5255caf776e502fe83d1e1a4fd3f760da4d75504935",
+      "reviewed": "sha256:9c558f4070a3d7002c31be429c685f826992a6baf3cf984ff94f1df76d182748",
       "limitations": [
         {
           "area": "server",
@@ -2216,7 +2216,7 @@
         },
         {
           "area": "server",
-          "says": "A report larger than report-spec’s MAX_REPORT_BYTES of JSON, the least power of two at least sixteen times the largest report the corpus held when it was measured, is refused 413 report-too-large as a draft however valid it is.",
+          "says": "A report larger than report-spec’s MAX_REPORT_BYTES of JSON, the least power of two at least fifteen times the largest report the corpus held when it was measured, is refused 413 report-too-large as a draft however valid it is.",
           "heldBy": "packages/report-server/src/drafts.test.ts"
         },
         {
@@ -4921,7 +4921,7 @@
       "limitations": [
         {
           "area": "builders",
-          "says": "The handbook is in German alone, has three chapters, on a value that is missing, on a value put into a text and on what each sample customer reads, and is read in the repository: neither the Studio nor the product's pages link it.",
+          "says": "The handbook is in German alone, has a few short chapters for the people who adapt a report, and is read in the repository: neither the Studio nor the product's pages link it.",
           "heldBy": "apps/studio/src/handbook.test.ts"
         }
       ]
@@ -5102,12 +5102,27 @@
       ]
     },
     "0132": {
-      "reviewed": "sha256:9ba3f81c3b904f7f2cd6a907aa925fe28b70f47372f92b236806b2798e70cc3a",
+      "reviewed": "sha256:e84b04a63e68f94959eaedf7a842d770414ba01f167de4b0d9060bbb8705818b",
       "limitations": [
         {
           "area": "editing",
-          "says": "A page's parts are worked out from a template's frames and headings: a template without names, or with a heading it does not keep with what follows, is a longer list, and no builder draws the list yet.",
+          "says": "A page's parts are worked out from a template's frames and headings: a template without names, or with a heading it does not keep with what follows, is a longer list.",
           "heldBy": "packages/report-builder-core/src/questions.test.ts"
+        }
+      ]
+    },
+    "0133": {
+      "reviewed": "sha256:717ec40733ff58a9fbafa791ed6f44d718571824a40c56886ef4dc617449cce5",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "The Studio's first view asks a text's words, what a missing value prints, a table's columns and a few titles; a picture, a measure, a font, a new part, a payment and another language are changed in \"All settings\" alone.",
+          "heldBy": "apps/studio/src/questions/questions.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The view on the page's parts is the Studio's and in no published package: report-builder-react exports the fields it is made of, report-builder-angular does not, and nobody from an office has tried it yet.",
+          "heldBy": "apps/studio/src/questions/questions.test.tsx"
         }
       ]
     },

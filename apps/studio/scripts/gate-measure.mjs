@@ -60,8 +60,10 @@ export function measureWidth(page) {
  * over an image, or is too short to measure); elsewhere, scrolled out of
  * its pane, wholly or in part, which axe cannot see past -- the tall pass
  * brings the panes' rows into view -- and for which it gives either reason
- * it has for a text it cannot see whole; anything else is a text nobody
- * measured, and fails.
+ * it has for a text it cannot see whole, or behind the foot of the page's
+ * parts or on it, which stays at a narrow window's edge while the list
+ * scrolls under it (0133), where a wide window's stands over nothing;
+ * anything else is a text nobody measured, and fails.
  */
 export async function audit(page, target) {
   if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(AXE)
@@ -91,9 +93,16 @@ export async function audit(page, target) {
       const shown = Math.max(0, right - left) * Math.max(0, bottom - top)
       return shown < box.width * box.height - 1
     }
+    // On the foot that sticks to the window's edge, or behind it, in part or wholly.
+    const atTheFoot = (node) => {
+      const [text, foot] = [elementOf(node), document.querySelector('.questions-foot')]
+      if (text === null || foot === null || getComputedStyle(foot).position !== 'sticky') return false
+      const [under, over] = [text.getBoundingClientRect(), foot.getBoundingClientRect()]
+      return under.top < over.bottom && under.bottom > over.top && under.left < over.right && under.right > over.left
+    }
     const undecided = nodes(results.incomplete, 'color-contrast')
     const overThePdf = undecided.filter(onThePaper)
-    const hidden = undecided.filter((node) => !overThePdf.includes(node) && clipped(node))
+    const hidden = undecided.filter((node) => !overThePdf.includes(node) && (clipped(node) || atTheFoot(node)))
     return {
       axe: window.axe.version,
       violations: results.violations.map((rule) => `${rule.id} (${String(rule.nodes.length)}): ${rule.nodes[0]?.html.slice(0, 90) ?? ''}`),

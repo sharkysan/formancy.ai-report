@@ -73,6 +73,7 @@ export type { ExpressionMember, Members, ScopeName } from './expressions/members
 export { UNREPRODUCIBLE_FUNCTIONS } from './expressions/reproducible.js'
 export type { UnreproducibleFunction } from './expressions/reproducible.js'
 export { diagnose, diagnoseByLanguage } from './diagnostics/diagnose.js'
+export { missingValues } from './diagnostics/gaps.js'
 export type { DiagnosisByLanguage, LanguageDiagnosis } from './diagnostics/diagnose.js'
 export { inPaymentPart, languageDiagnostics, missingWords, wordExpressions, wordsForPerson } from './diagnostics/words.js'
 export type { MissingWord, MissingWords } from './diagnostics/words.js'

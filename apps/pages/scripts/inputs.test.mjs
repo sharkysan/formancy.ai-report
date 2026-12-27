@@ -274,7 +274,7 @@ describe('the inputs as the repository holds them', () => {
       expect.objectContaining({
         name: 'readme/studio-angular.webp',
         from: 'docs/images/readme/studio-angular.webp',
-        lines: expect.arrayContaining([expect.stringContaining('"Zahlbar innert 10 Tagen netto."')]),
+        lines: expect.arrayContaining([expect.stringContaining('Zahlbar innert 10 Tagen netto.')]),
       }),
     ])
     expect(inputs.read).toEqual(expect.arrayContaining(['docs/images/readme/captured.json']))

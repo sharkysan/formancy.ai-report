@@ -60,8 +60,9 @@ Studio draws it from the state it already has.
 - **A list depends on the frames of a template.** Two that print alike may be asked
   differently.
 - **A hidden column is a condition** that a person finds in all settings as `false`.
-- **Nothing draws it yet.** The Studio's panel is the next step, and no person from an
-  office has tried it.
+- **No person from an office has tried it.** The Studio draws it since
+  [0133](./0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
+  whose starters have names.
 
 ## Alternatives considered
 

@@ -34,10 +34,10 @@
  * text the report holds and to nothing else. The keyboard then goes where
  * the editor's outcome says.
  */
-import { useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import type { EditorAction, EditorState, PropertyAction, PropertyField, PropertyGroup, SampleLines } from '@formancy/report-builder-core'
-import { Sentence, sentenceSelection } from './sentence.js'
+import type { EditorAction, EditorState, PropertyAction, PropertyField, PropertyGroup, ReportEditor, SampleLines } from '@formancy/report-builder-core'
+import { Sentence, sentenceSelection, TYPING_PAUSE } from './sentence.js'
 
 export interface PropertiesProps {
   readonly state: EditorState
@@ -63,6 +63,8 @@ interface ControlProps {
   readonly commit: (value: string | boolean) => void
   /** The name of a sentence's menu of values, where it is not the field's own (0118). */
   readonly insert?: string
+  /** Whether what is typed is taken after a pause too (0133). */
+  readonly live?: boolean
 }
 
 /** A text, a sentence, a colour, an expression, a number or a length: typed, then committed. */
@@ -71,13 +73,19 @@ export function Typed(props: ControlProps): ReactElement {
   return sentence === undefined ? <Input {...props} /> : <Sentence {...props} field={{ ...props.field, sentence }} />
 }
 
-function Input({ field, id, validity, commit }: ControlProps): ReactElement {
+function Input({ field, id, validity, commit, live = false }: ControlProps): ReactElement {
   const held = String(field.value)
   const [draft, setDraft] = useState<string | null>(null)
   const finish = (): void => {
     if (draft !== null && draft !== held) commit(draft)
     setDraft(null)
   }
+  // Taken once a pause follows it, the words still the person's to go on with; nothing while it is empty.
+  useEffect(() => {
+    if (!live || draft === null || draft === held || draft.trim() === '') return undefined
+    const paused = setTimeout(() => commit(draft), TYPING_PAUSE)
+    return () => clearTimeout(paused)
+  })
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     if (event.key === 'Escape') setDraft(null)
     else if (event.key === 'Enter' && field.kind !== 'multiline') {
@@ -136,11 +144,13 @@ function Row({
   at,
   ids,
   act,
+  live = false,
 }: {
   readonly field: PropertyField
   readonly at: number
   readonly ids: string
   readonly act: PropertiesProps['act']
+  readonly live?: boolean
 }): ReactElement {
   const id = `${ids}-field-${at}`
   const error = `${id}-error`
@@ -162,7 +172,7 @@ function Row({
           {field.label}
         </span>
       )}
-      <Control field={field} id={id} validity={validity} commit={(value) => act({ type: 'setProperty', key: field.key, value })} />
+      <Control field={field} id={id} validity={validity} live={live} commit={(value) => act({ type: 'setProperty', key: field.key, value })} />
       {field.error === undefined ? null : (
         <p id={error} data-report-part="property-error">
           {field.error}
@@ -260,6 +270,44 @@ function Samples({ samples, press }: { readonly samples: SampleLines; readonly p
       ))}
     </div>
   )
+}
+
+/**
+ * One field of what `editor` has selected, the very one the properties
+ * draw: for a panel of a host's own that asks a few of them, in its own
+ * order (`askedFields`, 0133). Its label may be the host's: hand the field
+ * with another. Beside others it stands in a form or a group the host
+ * names.
+ *
+ * What is typed here is taken after a pause too, so that a page beside the
+ * field follows the person writing, and all of one visit to the field is
+ * one step: what a pause took before is taken back as the next is made.
+ */
+export function EditorField({ editor, field }: { readonly editor: ReportEditor; readonly field: PropertyField }): ReactElement {
+  /** The revision this visit's step left; another since, and the step is no more the last. */
+  const step = useRef<number | null>(null)
+  const act = (action: EditorAction): void => {
+    const again = step.current !== null && step.current === editor.state().revision
+    if (again) editor.dispatch({ type: 'undo' })
+    if (editor.dispatch(action).ok) step.current = editor.state().revision
+    else if (again) editor.dispatch({ type: 'redo' })
+  }
+  return (
+    <div
+      style={{ display: 'contents' }}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) step.current = null
+      }}
+    >
+      <Row field={field} at={0} ids={useId()} act={act} live />
+    </div>
+  )
+}
+
+/** What the sample customers of `editor` read of the text selected (0119), as the properties draw it; nothing where it was given none, or no text is. */
+export function EditorSamples({ editor }: { readonly editor: ReportEditor }): ReactElement | null {
+  const { samples } = editor.state().properties
+  return samples === undefined ? null : <Samples samples={samples} press={({ action }) => void editor.dispatch(action)} />
 }
 
 export function Properties({ state, ids, act, press, library }: PropertiesProps): ReactElement {

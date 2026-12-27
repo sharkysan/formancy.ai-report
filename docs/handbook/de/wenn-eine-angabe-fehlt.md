@@ -9,6 +9,10 @@ Damit kein Kunde das zu lesen bekommt, fragt der Editor bei jedem Text, der eine
 Angabe enthält, was dann gedruckt werden soll. Sie antworten einmal. Danach gilt
 es für alle, die den Bericht bekommen.
 
+Unter **Anpassen** steht die Frage gleich unter dem Text, mit kürzeren Antworten:
+[Eine Vorlage anpassen](./eine-vorlage-anpassen.md). Dieses Kapitel zeigt sie unter
+**Alle Einstellungen**. Der Knopf dafür ist oben neben der Vorlage.
+
 ## Woran Sie es merken
 
 Kann ein Text eine Lücke drucken, steht unter **Probleme** eine Warnung. Sie
@@ -54,7 +58,8 @@ Der Bericht druckt dann wie bisher, und die Warnung bleibt.
 
 1. Öffnen Sie das Studio auf <https://formancy.ai/report/>. Es ist in der Sprache
    Ihres Browsers. Rechts oben können Sie **Deutsch** wählen.
-2. Wählen Sie als **Vorlage** die **Wohnungsübergabe**.
+2. Wählen Sie als **Vorlage** die **Wohnungsübergabe** und klicken Sie daneben auf
+   **Alle Einstellungen**.
 3. Klicken Sie links in der **Gliederung** auf «[Adresse], [Stockwerk]», die
    zweite Zeile unter **Seitenkopf der ersten Seite**.
 4. Ändern Sie die Antwort auf **Noch offen: es entsteht eine Lücke**, und die

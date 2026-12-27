@@ -1,6 +1,8 @@
 import type { ReportData, ReportDefinition } from '@formancy/report-runtime'
 import { LETTERHEAD, LOGO_ASSET } from './logo.js'
 import type { Starter } from './starter.js'
+import { nameParts } from './parts.js'
+import type { PartName } from './parts.js'
 
 /**
  * The quotation (plan 7): who quotes and to whom, line items, and the
@@ -31,6 +33,19 @@ const header = (field: string) => ({ dataset: 'header', field }) as const
 const detail = (field: string) => ({ dataset: 'detail', field }) as const
 const CHF = { kind: 'currency', currency: { kind: 'code', code: 'CHF' }, scale: 2 } as const
 
+/** What a person calls the offer’s parts. */
+const PARTS: readonly PartName[] = [
+  ['logo', 'Logo'],
+  ['sender', 'Absender'],
+  ['recipient', 'Adresse des Kunden', ['customer', 'contact', 'street', 'city']],
+  ['offer-facts', 'Angaben zur Offerte', ['title', 'number', 'quoted-on', 'valid-until']],
+  ['positions', 'Positionen und Total'],
+  ['validity', 'Gültigkeit'],
+  ['terms', 'Zahlungsfrist'],
+  ['running-head', 'Kopfzeile'],
+  ['page-of', 'Seitenzahl'],
+]
+
 const REPORT: ReportDefinition = {
   reportSpecVersion: '0',
   id: 'quotation',
@@ -51,7 +66,7 @@ const REPORT: ReportDefinition = {
       fields: [
         { id: 'number', type: 'string', label: 'Nummer', nullable: false },
         { id: 'quotedOn', type: 'date', label: 'Datum', nullable: false },
-        { id: 'validUntil', type: 'date', label: 'Gültig bis', nullable: false },
+        { id: 'validUntil', type: 'date', label: 'Gültig bis', nullable: true },
         { id: 'customer', type: 'string', label: 'Kunde', nullable: false },
         { id: 'street', type: 'string', label: 'Strasse', nullable: false },
         { id: 'postcode', type: 'string', label: 'PLZ', nullable: false },
@@ -167,6 +182,8 @@ const REPORT: ReportDefinition = {
               {
                 id: 'valid-until',
                 kind: 'text',
+                // An offer without a date has no such line, and its sentence below waits for one.
+                whenMissing: { kind: 'omit' },
                 content: [
                   { kind: 'text', text: 'Gültig bis: ' },
                   { kind: 'field', field: header('validUntil'), format: { kind: 'date', style: 'medium' } },
@@ -237,6 +254,7 @@ const REPORT: ReportDefinition = {
       {
         id: 'validity',
         kind: 'text',
+        whenMissing: { kind: 'refuse' },
         content: [
           { kind: 'text', text: 'Diese Offerte ist gültig bis ' },
           { kind: 'field', field: header('validUntil'), format: { kind: 'date', style: 'long' } },
@@ -329,7 +347,7 @@ export const QUOTATION: Starter = {
   id: 'quotation',
   title: 'Offerte',
   proves: 'a repeated table header, exact totals with a VAT line and cash rounding, Swiss franc formatting and a page footer',
-  report: REPORT,
+  report: nameParts(REPORT, PARTS),
   data: quotationData(),
   parameters: {},
 }

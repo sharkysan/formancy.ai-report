@@ -27,7 +27,9 @@ describe('the starters’ sample customers', () => {
     const read = (STARTER_CUSTOMERS[starter.id] ?? []).map((customer) => {
       const data = dataOf(starter, customer)
       const final = resolveReport(starter.report, data, { ...NOW, parameters: starter.parameters, mode: 'final' })
-      expect(final.ok ? [] : final.errors.map((error) => error.message), customer.name).toEqual([])
+      // One offer has no date yet, and says it waits for one: what a person answers to that is seen on this customer's page.
+      const waits = starter.id === 'quotation' && dataOf(starter, customer).header?.['validUntil'] === null
+      expect(final.ok ? [] : final.errors.map(({ code }) => code), customer.name).toEqual(waits ? ['no-text-value'] : [])
       const texts = readTexts(starter.report, data, { ...NOW, parameters: starter.parameters })
       return texts.ok ? [...texts.texts.values()].map(({ text }) => text).join('\n') : ''
     })
@@ -42,6 +44,8 @@ describe('the starters’ sample customers', () => {
         return read.ok && [...read.texts.values()].some(({ missing }) => missing.length > 0) ? [`${starter.id}: ${customer.name}`] : []
       }),
     )
-    expect(lacking).toEqual(expect.arrayContaining(['flat-handover: Mia Frei', 'site-visit: Dorfplatz 1']))
+    expect(lacking).toEqual(
+      expect.arrayContaining(['flat-handover: Mia Frei', 'site-visit: Dorfplatz 1', 'quotation: Stiftung für Wohnen und Arbeiten im Alter Bümpliz']),
+    )
   })
 })

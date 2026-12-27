@@ -370,8 +370,15 @@ named component, a stack in a column, a line of texts and a heading with
 what it `leads` one part each; `askedFields` is the few of a component's
 fields asked there, by a table over every kind, and `table-columns.ts` a
 table's columns as ticks, `showColumn`, a hidden one a condition that says
-no; no builder draws it yet
+no
 ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
+The Studio opens on that list beside the page, `apps/studio/src/questions/`,
+over the editor its other view, "All settings", draws a builder of: each part
+says what it prints today, and asks through report-builder-react's
+`EditorField` and `EditorSamples`, words taken as they are typed and one undo
+a visit; report-core's `missingValues` says which values of a text may be
+missing; and the starters name their parts by report-corpus's `nameParts`
+([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1670,6 +1677,12 @@ What holds this section:
   writer's sentence there, and undone, nothing sent
   (`gate-signing-place.mjs`,
   [0094](docs/decisions/0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md)),
+  the view the Studio opens on, the page's parts, measured at every pass,
+  and in each whole one a part's words typed with real keys, printed while
+  the keyboard is in them and undone, a column left out, and a press on the
+  page opening its part, each read from the Download PDF, before every
+  other check opens "All settings" (`gate-questions.mjs`,
+  [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)),
   a line of the order confirmation typed as one sentence in each builder, a
   value put in from its menu and one cut and pasted by real keys, each
   Download held to the document resolved under Node (`gate-sentence.mjs`,

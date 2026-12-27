@@ -97,6 +97,12 @@ function readDrawing(bytes: Uint8Array): {
   return { elements, texts }
 }
 
+/** `component` without the name a person calls it by (0126), which a starter's mark has and a sample's has not, and which prints nowhere. */
+function unnamed(component: ReportDefinition['regions']['body'][number] | undefined): unknown {
+  const { name: _name, ...rest } = component ?? {}
+  return rest
+}
+
 describe("the firm's mark", () => {
   // The mark is the drawing a reviewer read in 0030's corpus, as approval
   // writes it: the mark as a drawing program saved it, cleaned by the
@@ -185,12 +191,13 @@ describe('the letterhead', () => {
     const { report } = EVERY.find((starter) => starter.id === id) as Starter
     expect(report.assets).toEqual([{ id: 'logo', mediaType: 'image/svg+xml', digest: LOGO.digest }])
     const fifteenMillimetres = Math.round(((15 * 72) / 25.4) * 100) / 100
-    expect(report.regions.reportHeader.slice(0, 3)).toEqual([
+    const [mark, ...rest] = report.regions.reportHeader
+    expect([unnamed(mark), ...rest.slice(0, 2)]).toEqual([
       { id: 'logo', kind: 'image', source: { kind: 'asset', asset: 'logo' }, width: fifteenMillimetres, height: fifteenMillimetres, fit: 'contain' },
       { id: 'logo-gap', kind: 'spacer', height: 12 },
       expect.objectContaining({ id: 'sender', kind: 'text' }),
     ])
-    expect(report.regions.reportHeader.slice(0, 2)).toEqual(LETTERHEAD)
+    expect([unnamed(mark), rest[0]]).toEqual(LETTERHEAD)
     expect(report.regions.pageHeader.filter((component) => component.kind === 'image')).toEqual([])
   })
 
@@ -205,7 +212,8 @@ describe('the letterhead', () => {
   test.each(MARKED_ON_PAGE_ONE)('%s declares the mark alone and begins page 1’s own header with it', (id) => {
     const { report } = EVERY.find((starter) => starter.id === id) as Starter
     expect(report.assets).toEqual([{ id: 'logo', mediaType: 'image/svg+xml', digest: LOGO.digest }])
-    expect(report.regions.firstPageHeader?.slice(0, 3)).toEqual([...LETTERHEAD, expect.objectContaining({ id: 'sender', kind: 'text' })])
+    const [mark, ...rest] = report.regions.firstPageHeader ?? []
+    expect([unnamed(mark), ...rest.slice(0, 2)]).toEqual([...LETTERHEAD, expect.objectContaining({ id: 'sender', kind: 'text' })])
     expect([...report.regions.reportHeader, ...report.regions.pageHeader].filter((component) => component.kind === 'image')).toEqual([])
   })
 

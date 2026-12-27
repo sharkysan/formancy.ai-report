@@ -23,7 +23,14 @@ type ChartComponent = Extract<Component, { kind: 'chart' }>
 
 /** Every component of `components`, a columns block's own among them, in document order. */
 const flat = (components: readonly Component[]): Component[] =>
-  components.flatMap((component) => [component, ...(component.kind === 'columns' ? flat(component.columns.flatMap((slot) => slot.components)) : [])])
+  components.flatMap((component) => [
+    component,
+    ...(component.kind === 'columns'
+      ? flat(component.columns.flatMap((slot) => slot.components))
+      : component.kind === 'section'
+        ? flat(component.components)
+        : []),
+  ])
 
 const body = (): Component[] => flat(SALES_REPORT.report.regions.body)
 const charts = (): ChartComponent[] => body().filter((component): component is ChartComponent => component.kind === 'chart')

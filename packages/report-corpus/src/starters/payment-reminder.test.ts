@@ -1,7 +1,7 @@
 import { diagnose } from '@formancy/report-core'
 import { checkReport, resolveReport } from '@formancy/report-runtime'
 import type { ReportDefinition } from '@formancy/report-runtime'
-import { reportIn, validateReport } from '@formancy/report-spec'
+import { reportIn, validateReport, walkComponents } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { starterImages } from './index.js'
 import { PAYMENT_REMINDER, paymentReminderAlone, paymentReminderData, paymentReminderItems, REMINDER_EDITIONS } from './payment-reminder.js'
@@ -23,7 +23,8 @@ import type { PaymentReminderItem } from './payment-reminder.js'
 type Component = ReportDefinition['regions']['body'][number]
 type Table = Extract<Component, { kind: 'table' }>
 
-const tables = (): Table[] => PAYMENT_REMINDER.report.regions.body.filter((component): component is Table => component.kind === 'table')
+const tables = (): Table[] =>
+  [...walkComponents(PAYMENT_REMINDER.report)].map(({ component }) => component).filter((component): component is Table => component.kind === 'table')
 const ITEMS = paymentReminderItems()
 const of = (...kinds: PaymentReminderItem['kind'][]): PaymentReminderItem[] => ITEMS.filter((item) => kinds.includes(item.kind))
 const cents = (amount: string): bigint => BigInt(amount.replace('.', ''))

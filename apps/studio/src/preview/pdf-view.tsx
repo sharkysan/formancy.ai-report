@@ -30,39 +30,20 @@
  * chosen no zoom: after it, nothing moves the paper but the person.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { editorText, formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formancy/report-builder-core'
 import type { Selection } from '@formancy/report-builder-core'
 import { boxAt } from '@formancy/report-render-pdf/browser'
 import type { BoxSubject, DrawnBox, DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
-import type { LoadedPdf, PdfLoading } from './pdf-document.js'
+import type { PdfLoading } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
 import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
+import { Page } from './paper-page.js'
+import type { Loaded } from './paper-page.js'
 import { usePaperWriting } from './use-paper-writing.js'
 import type { PaperWriter } from './use-paper-writing.js'
 import { billScroll, billZoom, fitZoom, slipHeight } from './view.js'
-
-interface Size {
-  readonly width: number
-  readonly height: number
-}
-
-interface Loaded {
-  readonly pdf: LoadedPdf
-  readonly sizes: readonly Size[]
-  /** The bytes PDF.js loaded: what the pages show, and so what Download PDF gives. */
-  readonly from: Uint8Array
-  /** Where each component landed on `from`, as the render that drew it says: what a click selects by, and the selection is outlined by. */
-  readonly boxes: readonly DrawnBox[]
-  /** Where each paragraph stands on `from`, and the faces it prints in: what its words are written over it by (0123). */
-  readonly texts: readonly DrawnText[]
-  readonly faces: ReadonlyMap<string, DrawnFace>
-  /** The e-invoice's XML the render of `from` wrote, if it wrote one: what Download XML gives. */
-  readonly xml: string | undefined
-  /** The Word file the render of `from` wrote, or why it wrote none: what Download Word gives, or the note in its place says. */
-  readonly word: WordFile
-}
 
 /** Which pages of `of` have been drawn at `zoom`: the paper is busy until every one has. */
 interface Drawn {
@@ -90,6 +71,9 @@ const isSelected = (subject: BoxSubject, selected: Selection): boolean =>
 
 /** The media type Word registered for a .docx, which a browser saves the file as. */
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** How large a page is drawn at the most beside the questions: a letter's size on a desk, and a little more. */
+const QUIET_ZOOM = 1.15
 
 /** The paper's width less its padding: the room a page is fitted to. */
 const roomOf = (paper: HTMLElement): number => paper.clientWidth - 2 * parseFloat(getComputedStyle(paper).paddingInlineStart || '0')
@@ -131,96 +115,6 @@ function Tool({
   )
 }
 
-function Page({
-  loaded,
-  number,
-  zoom,
-  drawn,
-  marks,
-  point,
-  write,
-  over,
-}: {
-  loaded: Loaded
-  number: number
-  zoom: number
-  drawn: (of: Loaded, zoom: number, page: number) => void
-  /** The boxes on this page that are the selection's. */
-  marks: readonly DrawnBox[]
-  /** Told of a click on the page, at its point in points from the page's top-left corner. */
-  point: (page: number, x: number, y: number) => void
-  /** Told of a double click, at the same point. */
-  write: (page: number, x: number, y: number) => void
-  /** What lies over the page: a text's words, being written. */
-  over: ReactElement | null
-}): ReactElement {
-  const { locale } = useStudioText()
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const text = useRef<HTMLDivElement>(null)
-  const size = loaded.sizes[number - 1] ?? { width: 0, height: 0 }
-  useEffect(() => {
-    if (canvas.current === null || text.current === null) return undefined
-    let live = true
-    const drawing = loaded.pdf.drawPage(number, zoom * PX_PER_PT, canvas.current, text.current)
-    // A draw that is cancelled rejects, or ends having drawn nothing; that is
-    // the point of cancelling it, and it is not said to be drawn.
-    drawing.done.then(
-      () => (live ? drawn(loaded, zoom, number) : undefined),
-      () => undefined,
-    )
-    return () => {
-      live = false
-      drawing.cancel()
-    }
-  }, [loaded, number, zoom, drawn])
-  const scale = zoom * PX_PER_PT
-  const style = {
-    width: `${String(Math.floor(size.width * scale))}px`,
-    height: `${String(Math.floor(size.height * scale))}px`,
-    '--total-scale-factor': String(scale),
-    '--scale-round-x': '1px',
-    '--scale-round-y': '1px',
-  } as CSSProperties
-  // A click that ends a selection of the page's text is that selection's, not a pick.
-  const at = (event: MouseEvent<HTMLElement>): readonly [number, number] => {
-    const corner = event.currentTarget.getBoundingClientRect()
-    return [(event.clientX - corner.left) / scale, (event.clientY - corner.top) / scale]
-  }
-  const click = (event: MouseEvent<HTMLElement>): void => {
-    if (document.getSelection()?.isCollapsed === false) return
-    point(number, ...at(event))
-  }
-  return (
-    // A pointer's way to select what printed; the keyboard's is the builder's outline (0102).
-    <div
-      className="paper-page"
-      role="group"
-      aria-label={pageOf(locale, number, loaded.sizes.length)}
-      data-page={number}
-      style={style}
-      onClick={click}
-      onDoubleClick={(event) => write(number, ...at(event))}
-    >
-      <canvas ref={canvas} aria-hidden="true" />
-      {marks.map(({ box }, index) => (
-        <div
-          key={index}
-          className="paper-mark"
-          aria-hidden="true"
-          style={{
-            left: `${String(box.left * scale)}px`,
-            top: `${String(box.top * scale)}px`,
-            width: `${String(box.width * scale)}px`,
-            height: `${String(box.height * scale)}px`,
-          }}
-        />
-      ))}
-      <div ref={text} className="paper-text" />
-      {over}
-    </div>
-  )
-}
-
 /** A download the viewer offers: the object URL of `content` while there is some, made once and let go of when it changes or the viewer goes. */
 function useObjectUrl(content: BlobPart | undefined, type: string): string | undefined {
   const url = useMemo(() => (content === undefined ? undefined : URL.createObjectURL(new Blob([content], { type }))), [content, type])
@@ -258,6 +152,7 @@ export function PdfView({
   selected = null,
   pick,
   writer,
+  quiet = false,
   onLoaded,
 }: {
   pdf: Uint8Array
@@ -267,6 +162,8 @@ export function PdfView({
   selected?: Selection | null
   pick?: (subject: BoxSubject) => void
   writer?: PaperWriter
+  /** Fewer tools, for whoever adapts a page and does not study it (0133): no zoom, and the pages' only where there are several. */
+  quiet?: boolean
   xml?: string | undefined
   word: WordFile
   name: string
@@ -393,7 +290,9 @@ export function PdfView({
 
   const pages = loaded?.sizes.length ?? 0
   const widest = Math.max(0, ...(loaded?.sizes.map((size) => size.width) ?? []))
-  const shown = zoom === 'fit' ? fitZoom(room, widest) : zoom
+  const fitted = fitZoom(room, widest)
+  // On a wide screen a page as wide as the room shows half of itself, and here nothing makes it smaller.
+  const shown = zoom !== 'fit' ? zoom : quiet ? Math.min(fitted, QUIET_ZOOM) : fitted
   // Busy from the moment a newer render is on its way until PDF.js has the
   // newest PDF and has drawn every page of it at the zoom shown: what is on
   // the paper is, until then, an earlier document, or none.
@@ -458,6 +357,19 @@ export function PdfView({
 
   // The boxes of the PDF on the paper, not of a newer one PDF.js is still opening.
   const marked = loaded === null || selected === null ? [] : loaded.boxes.filter(({ subject }) => isSelected(subject, selected))
+  // Beside the questions, what is chosen in the list is brought into sight on the paper, where it stands past its edge:
+  // the paper's own scroll alone, so that on a phone, where the page is under the list, the window stays where it is.
+  const chosen = marked[0]
+  const chosenAt = chosen === undefined ? undefined : `${String(chosen.page)} ${String(chosen.box.top)}`
+  useEffect(() => {
+    const element = paper.current
+    if (!quiet || chosenAt === undefined || element === null) return
+    const mark = element.querySelector('.paper-mark')
+    if (mark === null) return
+    const [seen, box] = [element.getBoundingClientRect(), mark.getBoundingClientRect()]
+    if (box.top >= seen.top && box.top < seen.bottom - 48) return
+    element.scrollTop += box.top - seen.top - seen.height / 3
+  }, [quiet, chosenAt])
   const at = useCallback(
     (page: number, x: number, y: number): BoxSubject | undefined =>
       loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))?.subject,
@@ -488,18 +400,22 @@ export function PdfView({
   return (
     <div className="viewer" data-stale={stale}>
       <div className="viewer-tools">
-        <div role="group" aria-label={t('pdf.pages')} className="tool-group">
-          <Tool label={t('pdf.previous')} unavailable={current <= 1} onPress={() => go(current - 1)} />
-          <span className="tool-value">{pages === 0 ? '' : pageOf(locale, current, pages)}</span>
-          <Tool label={t('pdf.next')} unavailable={current >= pages} onPress={() => go(current + 1)} />
-        </div>
-        <div role="group" aria-label={t('pdf.zoom')} className="tool-group">
-          <Tool label={builder('action.zoomOut')} unavailable={zoomedOut(shown) === shown} onPress={() => choose(zoomedOut(shown))} />
-          <span className="tool-value">{formatZoom(shown, locale)}</span>
-          <Tool label={builder('action.zoomIn')} unavailable={zoomedIn(shown) === shown} onPress={() => choose(zoomedIn(shown))} />
-          <Tool label={t('pdf.fit')} pressed={zoom === 'fit'} onPress={() => choose('fit')} />
-        </div>
-        {writer === undefined ? null : (
+        {quiet && pages <= 1 ? null : (
+          <div role="group" aria-label={t('pdf.pages')} className="tool-group">
+            <Tool label={t('pdf.previous')} unavailable={current <= 1} onPress={() => go(current - 1)} />
+            <span className="tool-value">{pages === 0 ? '' : pageOf(locale, current, pages)}</span>
+            <Tool label={t('pdf.next')} unavailable={current >= pages} onPress={() => go(current + 1)} />
+          </div>
+        )}
+        {quiet ? null : (
+          <div role="group" aria-label={t('pdf.zoom')} className="tool-group">
+            <Tool label={builder('action.zoomOut')} unavailable={zoomedOut(shown) === shown} onPress={() => choose(zoomedOut(shown))} />
+            <span className="tool-value">{formatZoom(shown, locale)}</span>
+            <Tool label={builder('action.zoomIn')} unavailable={zoomedIn(shown) === shown} onPress={() => choose(zoomedIn(shown))} />
+            <Tool label={t('pdf.fit')} pressed={zoom === 'fit'} onPress={() => choose('fit')} />
+          </div>
+        )}
+        {writer === undefined || (quiet && writing.why !== undefined && writing.refused === null) ? null : (
           <div className="tool-group">
             <Tool
               label={t('write.tool')}
@@ -535,7 +451,7 @@ export function PdfView({
         )}
         {/* Named by its own words: a note takes no name from what it holds,
             and a test, the gate and a screen reader's list find it by one. */}
-        {noWord === undefined ? null : (
+        {quiet || noWord === undefined ? null : (
           <p role="note" id={note} aria-labelledby={note} className="word-note">
             {t('word.none', { reason: noWord })}
           </p>

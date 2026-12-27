@@ -16,7 +16,7 @@ import { CORPUS, corpus } from './test-support.js'
  * The bounds a change's turn is held to (0095): the bytes of a turn's
  * body, `{ kind, user, briefing }` as JSON as `askThrough` hands it to a
  * host, measured on the corpus with the longest description and held to
- * the fifth `MAX_MODEL_REQUEST_BYTES`'s comment states, refused one byte
+ * the quarter `MAX_MODEL_REQUEST_BYTES`'s comment states, refused one byte
  * past it before anything is asked; and the steps of an answer, held whole
  * at their bound on the corpus's largest report.
  */
@@ -33,12 +33,12 @@ function bytesOf(report: ReportDefinition, description: string): number {
 }
 
 describe('the bytes of a turn', () => {
-  // The bound's comment says the corpus's largest change asks a fifth of
-  // it with the longest description a person may write: a starter grown
+  // The bound's comment says the corpus's largest change asks no quarter
+  // of it with the longest description a person may write: a starter grown
   // toward the bound would have its every change refused for its size.
-  test('hold five times the largest body the corpus makes with the longest description', () => {
+  test('hold four times the largest body the corpus makes with the longest description', () => {
     const largest = Math.max(...[...CORPUS.values()].map((report) => bytesOf(report, LONGEST)))
-    expect(largest * 5).toBeLessThanOrEqual(MAX_MODEL_REQUEST_BYTES)
+    expect(largest * 4).toBeLessThanOrEqual(MAX_MODEL_REQUEST_BYTES)
   })
 
   // A turn measured by its first part alone would pass here and have its

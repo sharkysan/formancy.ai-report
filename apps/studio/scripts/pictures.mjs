@@ -8,7 +8,10 @@
 // build carries.
 //
 // One session: the acts run in their table's order, each starting where the
-// last one left the Studio, as a person would go: the quotation in React;
+// last one left the Studio, as a person would go: the quotation as the
+// Studio opens it, its parts beside its page with one of them open; all
+// settings, where every act after it is but the two of the handbook's
+// chapter on the parts, and the last; the quotation in React;
 // starters opened from the picker -- the sales report with its bar chart
 // selected, the product data sheet switched to French, the XRechnung with
 // its e-invoice selected and Final on, the invoice's Preview with its
@@ -25,7 +28,7 @@
 // builder's Problems hidden so that the review stands whole; the flat
 // handover's date place selected, its fields shown, and the Preview turned to
 // the page it prints on; and, on a page opened
-// afresh at a phone's width, the narrow layout. An act that needs Final on or off says
+// afresh at a phone's width, the Studio as it opens there. An act that needs Final on or off says
 // so itself, since the switch outlives the starter it was set for. Elements
 // are found by role and accessible name; the starter is chosen by its
 // option's value, the corpus's id.
@@ -40,6 +43,7 @@ import { fileURLToPath } from 'node:url'
 import { editorText } from '@formancy/report-builder-core'
 import { pictures, untilSnapshot } from '../../../scripts/pictures/session.mjs'
 import { DE_CH } from '../src/text/de-ch.ts'
+import { EN } from '../src/text/en.ts'
 import { changeAnswer, changePartOf, TITLE, WORDS } from './gate-carry.mjs'
 import { DESCRIPTION, STEPS } from './gate-change.mjs'
 import { BROKEN } from './gate-fix.mjs'
@@ -53,13 +57,15 @@ const ORIGIN = 'http://studio.invalid'
 const WITHIN = 30_000
 
 /** The summary line of the quotation, and what the edit in React makes of it. */
-const PAYMENT = 'Zahlbar innert 30 Tagen netto.'
 const EDITED = 'Zahlbar innert 10 Tagen netto.'
 /** The builder's words in German, for the handbook's scenes, and the flat handover's text that prints the address and the floor. */
 const german = editorText('de-CH')
 const HANDOVER_FLAT = '[Adresse], [Stockwerk]'
 /** The quotation's line on how long it is valid, as its row shows it, cut where a row's words end. */
-const VALIDITY = 'Diese Offerte ist gültig bis [Gültig bis…'
+const VALIDITY = 'Gültigkeit'
+/** The quotation's payment line and its table, by the names they have (0133). */
+const TERMS = 'Zahlungsfrist'
+const LINES = 'Positionen und Total'
 /** The condition Book value is given: a column's condition has no row to read. */
 const CONDITION = 'row.value > 1000'
 
@@ -127,8 +133,26 @@ async function hideProblems(builder) {
   await hide.waitFor({ state: 'detached' })
 }
 
+/** The page's parts beside the page, which the Studio opens on (0133), in the bar's language. */
+const partsOf = (page, words) => page.getByRole('region', { name: words['questions.heading'], exact: true })
+
+/** The view the bar's switch names `name`. */
+const view = (page, words, name) => page.getByRole('group', { name: words.view, exact: true }).getByRole('radio', { name: words[name], exact: true }).check()
+
 const acts = {
+  'studio-questions': async (page) => {
+    await open(page, 'quotation')
+    const [Parts, { Bar, Preview }] = [partsOf(page, EN), panels(page)]
+    await untilPrinted(Preview)
+    await Parts.getByRole('button', { name: new RegExp(`^${LINES}`) }).click()
+    // The caption: which of its columns the customer sees.
+    await Parts.getByRole('group', { name: EN['questions.columns'], exact: true }).waitFor()
+    await untilPrinted(Preview)
+    return { parts: { Bar, Parts, Preview } }
+  },
+
   'studio-react': async (page) => {
+    await view(page, EN, 'view.settings')
     await open(page, 'quotation')
     const parts = panels(page)
     await untilPrinted(parts.Preview)
@@ -140,8 +164,8 @@ const acts = {
     await final(page, false)
     await open(page, 'sales-report')
     await untilPrinted(Preview)
-    // The caption: the bar chart's row selected by its kind and title, which the design view draws as a box, and its own properties shown.
-    await select(Builder, 'Bar chart: Umsatz nach Sparte')
+    // The caption: the bar chart's row selected by its name, which the design view draws as a box, and its own properties shown.
+    await select(Builder, 'Umsatz nach Sparte')
     await untilPrinted(Preview)
     return { parts: { Builder, Preview } }
   },
@@ -210,7 +234,7 @@ const acts = {
     await final(page, false)
     await open(page, 'quotation')
     await untilPrinted(parts.Preview)
-    await parts.Builder.getByRole('treeitem', { name: PAYMENT, exact: true }).click()
+    await parts.Builder.getByRole('treeitem', { name: TERMS, exact: true }).click()
     const text = parts.Builder.getByRole('textbox', { name: 'Text', exact: true })
     await text.fill(EDITED)
     await text.press('Tab')
@@ -219,7 +243,8 @@ const acts = {
     await untilSnapshot(parts.Preview, new RegExp(EDITED.replaceAll('.', '\\.')), { within: WITHIN, what: 'the edited line in the PDF' })
     await builder(page, 'Angular')
     // The caption: Angular's builder shows the edit selected, and offers its Undo.
-    await parts.Builder.getByRole('treeitem', { name: EDITED, exact: true, selected: true }).waitFor()
+    await parts.Builder.getByRole('treeitem', { name: TERMS, exact: true, selected: true }).waitFor()
+    await parts.Builder.getByRole('textbox', { name: 'Text', exact: true }).filter({ hasText: EDITED }).waitFor()
     await parts.Builder.getByRole('button', { name: 'Undo', exact: true, disabled: false }).waitFor()
     await untilPrinted(parts.Preview)
     return { parts }
@@ -445,14 +470,43 @@ const acts = {
     return { parts: { Page: preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true }) }, keepFocus: true }
   },
 
+  // The handbook's chapter on adapting a template, on a page opened afresh, as its reader has it: the parts of the quotation's page,
+  // one of them open on its words, and what the table asks.
+  'handbook-parts': async (page) => {
+    await page.reload()
+    await page.getByRole('combobox', { name: EN.language, exact: true }).selectOption({ label: 'Deutsch' })
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('quotation')
+    const Parts = partsOf(page, DE_CH)
+    // Each part says what the page prints, once it has.
+    await untilSnapshot(Parts, /gültig bis 14\. November 2026\./, { within: WITHIN, what: 'the parts with what they say' })
+    return { parts: { Parts } }
+  },
+
+  'handbook-part': async (page) => {
+    const Parts = partsOf(page, DE_CH)
+    // Asked of the page, not of the list: a locator inside another's filter is looked for within the item.
+    const button = page.getByRole('button', { name: new RegExp(`^${VALIDITY}`) })
+    await button.click()
+    await Parts.getByRole('textbox', { name: DE_CH['questions.text'], exact: true }).waitFor()
+    return { parts: { Part: Parts.getByRole('listitem').filter({ has: button }) } }
+  },
+
+  'handbook-columns': async (page) => {
+    const Parts = partsOf(page, DE_CH)
+    await Parts.getByRole('button', { name: new RegExp(`^${LINES}`) }).click()
+    const Columns = Parts.getByRole('group', { name: DE_CH['questions.columns'], exact: true })
+    await Columns.waitFor()
+    return { parts: { Columns } }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()
-    const { Bar, Builder, Preview } = panels(page)
+    const { Bar, Preview } = panels(page)
+    const Parts = partsOf(page, EN)
+    await Parts.waitFor()
     await untilPrinted(Preview)
-    // At a phone's width the Preview stands in the builder's middle, the
-    // pane the builder shows (0029): the builder holds it, and its text.
-    return { parts: { Bar, Builder } }
+    return { parts: { Bar, Parts } }
   },
 }
 
