@@ -1,6 +1,7 @@
 # 0014 — A release report is derived from the run that gated the release, and says what it did not test
 
-- **Status:** accepted. Where it says G3 is open, partly evidenced, because
+- **Status:** accepted. Its `publish` job is split in three by
+  [0134](0134-npm-is-asked-to-take-the-releases-own-identity-and-what-signs-and-publishes-is-a-job-each.md). Where it says G3 is open, partly evidenced, because
   nothing compares the two builders' accessible trees, it describes the
   register before that comparison: since it was added later that day
   ([0012](0012-the-builders-are-native-and-share-one-session.md)'s

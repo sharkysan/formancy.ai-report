@@ -47,6 +47,11 @@ later.
   `showColumn`, one undo step). The outline's rows have the `name` a person gave them and
   say whether one `leads` what follows. The Studio opens on it now
   ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)).
+- **A release asks npm to take its own identity in the token's place**, and says for which
+  packages npm does not. The token stays until one release has gone out without it.
+  Signing, npm and the GitHub release are a job each. What is published is as before;
+  npm will name `GitHub Actions` as its publisher
+  ([0134](docs/decisions/0134-npm-is-asked-to-take-the-releases-own-identity-and-what-signs-and-publishes-is-a-job-each.md)).
 - **Report runs on formancy 0.18.0**, each `@formancy/*` package at exactly that
   release, from 0.17.0, for what it mends in formancy itself: if you run formancy's
   server for a public form, take it there first, by its own changelog. In a report

@@ -12,11 +12,11 @@ import { collectStep, expectedKeys, gateJobs, readWorkflow } from './workflows.m
  * last job builds the release report from it; the release decides once
  * whether it publishes; every check on what it would publish -- the report
  * among them -- runs in a job that holds `contents: read` and no secret, and
- * pins what it checked; and everything permanent is in one job behind one
- * condition, which publishes only what was pinned, with npm, which nothing
- * can undo, as late as it can be. This holds the shape, not the behaviour:
- * the publish job has run twice, for 0.1.0 and 0.2.0, and a rehearsal exercises
- * everything else.
+ * pins what it checked; and everything permanent is in three jobs behind one
+ * condition, which sign, publish and attach only what was pinned, with npm,
+ * which nothing can undo, in a job of its own and as late as it can be (0134).
+ * This holds the shape, not the behaviour: a rehearsal exercises everything
+ * before those three, and no release had run them as three by 26 December 2026.
  */
 const gates = readWorkflow(undefined, '.github/workflows/gates.yml')
 const ci = readWorkflow(undefined, '.github/workflows/ci.yml')
@@ -121,11 +121,14 @@ describe('the scripts that run without an install', () => {
       for (const step of job.steps) for (const [, script] of String(step.run ?? '').matchAll(/\bnode (scripts\/\S+\.mjs)/g)) scripts.push({ id, script })
     }
     expect(scripts.map(({ id, script }) => `${id}: ${script}`)).toEqual([
+      'npm-identity: scripts/release/trust.mjs',
       'check: scripts/release/pins.mjs',
       'check-sbom: scripts/release/pins.mjs',
       'check-sbom: scripts/release/pins.mjs',
-      'publish: scripts/release/pins.mjs',
+      'sign: scripts/release/pins.mjs',
+      'sign: scripts/release/pins.mjs',
       'publish: scripts/release/publish.mjs',
+      'github-release: scripts/release/pins.mjs',
     ])
     expect([...scripts.map(({ script }) => script), 'scripts/release-report/collect.mjs'].flatMap((script) => foreignImports(join(repo, script)))).toEqual([])
   })
@@ -209,8 +212,8 @@ describe('ci.yml', () => {
 describe('release.yml', () => {
   // A job added beside these would run with whatever it is given, outside
   // the order this file is about.
-  test('has exactly its seven jobs, on a version tag and on a dispatch', () => {
-    expect(Object.keys(release.jobs)).toEqual(['tag', 'npm-token', 'gates', 'check', 'sbom', 'check-sbom', 'publish'])
+  test('has exactly these jobs, on a version tag and on a dispatch', () => {
+    expect(Object.keys(release.jobs)).toEqual(['tag', 'npm-token', 'npm-identity', 'gates', 'check', 'sbom', 'check-sbom', 'sign', 'publish', 'github-release'])
     expect(release.on.push.tags).toEqual(['v*'])
     expect(Object.keys(release.on)).toEqual(['push', 'workflow_dispatch'])
     expect(release.permissions).toEqual({ contents: 'read' })
@@ -240,24 +243,62 @@ describe('release.yml', () => {
   // A repository secret is readable by a workflow on any branch a
   // collaborator pushes; one in an environment whose deployment policy
   // admits only `v*` tags is not. The policy is a repository setting no test
-  // here can see (REPO-METADATA.md); that the two jobs ask for it is held here.
-  test('reads the npm token from the npm environment, in the two jobs that need it and no other', () => {
+  // here can see (REPO-METADATA.md); that the jobs ask for it is held here. npm's
+  // trust names the environment too, so a job that signs must not name it.
+  test('names the npm environment in the jobs that read the token or show npm an identity, and no other', () => {
     expect(
       Object.entries(release.jobs)
         .filter(([, job]) => job.environment !== undefined)
         .map(([id, job]) => `${id}: ${String(job.environment)}`),
-    ).toEqual(['npm-token: npm', 'publish: npm'])
+    ).toEqual(['npm-token: npm', 'npm-identity: npm', 'publish: npm'])
   })
 
-  // The job that installs and builds holds nothing it could misuse; only the
-  // job behind the condition may write or sign. No image yet, so no
-  // `packages: write`.
-  test('gives publish, and only publish, more than reading the repository', () => {
-    for (const [id, job] of Object.entries(release.jobs)) {
-      if (id === 'publish' || id === 'gates') continue
-      expect(job.permissions ?? { contents: 'read' }, id).toEqual({ contents: 'read' })
+  // An identity lets a step sign or publish, and a right to write lets it
+  // change the repository. A job that holds more than it needs hands both to
+  // every action it runs. The jobs a rehearsal runs hold none. No image yet, so
+  // no `packages: write`.
+  test('gives each job the permission it needs and no other, and none before the condition', () => {
+    const MORE = {
+      'npm-identity': { contents: 'read', 'id-token': 'write' },
+      sign: { contents: 'read', 'id-token': 'write' },
+      publish: { contents: 'read', 'id-token': 'write' },
+      'github-release': { contents: 'write' },
     }
-    expect(release.jobs.publish.permissions).toEqual({ contents: 'write', 'id-token': 'write' })
+    for (const [id, job] of Object.entries(release.jobs)) {
+      if (id === 'gates') continue
+      expect(job.permissions ?? { contents: 'read' }, id).toEqual(MORE[id] ?? { contents: 'read' })
+      if (id in MORE) expect(job.if, id).toBe(ONLY_WHEN_PUBLISHING)
+    }
+  })
+
+  // npm trusts this workflow in the `npm` environment, so any step of a job
+  // that names it and may have an identity can publish, whatever that step is
+  // for (0134). The action that installs cosign and the one that makes the
+  // GitHub release were such steps. Watched failing with cosign installed in
+  // `publish`.
+  test('runs nothing but GitHub’s own actions and one script where npm takes the identity', () => {
+    const named = Object.entries(release.jobs).filter(([, job]) => job.environment === 'npm' && job.permissions?.['id-token'] === 'write')
+    expect(named.map(([id, job]) => [id, runs(job)])).toEqual([
+      ['npm-identity', ['actions/checkout', 'actions/setup-node', 'node scripts/release/trust.mjs --token-stands-in']],
+      [
+        'publish',
+        [
+          'actions/checkout',
+          'actions/setup-node',
+          'actions/download-artifact',
+          'actions/download-artifact',
+          'node scripts/release/publish.mjs --tarballs release-tarballs --report release-report',
+        ],
+      ],
+    ])
+  })
+
+  // A no of npm's is a warning while the token is there to go on with, and
+  // the release goes out. Once no job reads the token there is nothing to go
+  // on with, and a no found out by `npm publish` is a release in part.
+  test('lets npm refuse the identity exactly as long as a job reads the token', () => {
+    const asks = release.jobs['npm-identity'].steps.find((step) => String(step.run).includes('trust.mjs')).run
+    expect(asks.includes('--token-stands-in')).toBe(JSON.stringify(release.jobs.publish).includes('secrets.NPM_TOKEN'))
   })
 
   // A release passes no secret to the gates, so the coverage upload never
@@ -271,34 +312,39 @@ describe('release.yml', () => {
   // Every check on the content -- the gates, the report, the tarballs, the
   // SBOM, the body -- runs before the first permanent step, and npm, whose
   // versions nothing can delete, comes after the signatures and before only
-  // the GitHub release, which can be edited.
-  test('publishes after every check, in one job, with npm second to last', () => {
-    const publish = release.jobs.publish
-    expect(publish.needs).toEqual(expect.arrayContaining(['tag', 'npm-token', 'gates', 'check', 'check-sbom']))
-    expect(publish.steps.filter((step) => step.if !== undefined).map((step) => step.id ?? step.name)).toEqual([])
-    const ids = publish.steps.map((step) => step.id)
-    const order = ['downloads-checked', 'sign-sbom', 'sign-report', 'npm-publish', 'github-release']
-    expect(ids.filter((id) => order.includes(id))).toEqual(order)
+  // the GitHub release, which can be edited. A step with a condition of its own
+  // could be skipped and leave its job green.
+  test('signs, publishes and makes the release, in that order and after every check', () => {
+    const { sign, publish, 'github-release': made } = release.jobs
+    expect(sign.needs).toEqual(['tag', 'npm-token', 'npm-identity', 'gates', 'check', 'check-sbom'])
+    expect(publish.needs).toEqual(['tag', 'npm-token', 'npm-identity', 'check', 'sign'])
+    expect(made.needs).toEqual(['tag', 'check', 'check-sbom', 'sign', 'publish'])
+    const permanent = [sign, publish, made]
+    expect(permanent.flatMap((job) => job.steps).filter((step) => step.if !== undefined)).toEqual([])
+    expect(permanent.map((job) => job.steps.map((step) => step.id).filter((id) => id !== undefined))).toEqual([
+      ['downloads-checked', 'cosign', 'sign-sbom', 'sign-report', 'signatures-pinned'],
+      ['npm-publish'],
+      ['downloads-checked', 'named', 'github-release'],
+    ])
   })
 
-  // npm's versions cannot be taken back, so the token reaches one step: the
-  // one after every check and both signatures. Another step of the publish
-  // job holding a secret, or running npm itself, could publish before the
-  // signatures, or publish what no check passed; the order of the steps by
-  // id alone does not see it.
+  // npm's versions cannot be taken back, so the token reaches one step.
+  // Another step of the publish job holding a secret, or running npm itself,
+  // could publish what no check passed; the order of the steps by id alone
+  // does not see it.
   test('hands the npm token to the npm step alone, and runs no package manager in publish', () => {
     expect(npmReach(release)).toEqual(['npm-publish'])
     const early = structuredClone(release)
-    const cosign = early.jobs.publish.steps.findIndex((step) => step.id === 'cosign')
-    early.jobs.publish.steps.splice(cosign, 0, {
+    const first = early.jobs.publish.steps.findIndex((step) => step.id === 'npm-publish')
+    early.jobs.publish.steps.splice(first, 0, {
       name: 'early',
       env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' },
       run: 'for f in release-tarballs/*.tgz; do npm publish "$f" --access public; done',
     })
     expect(npmReach(early)).toEqual(['early', 'npm-publish'])
-    early.jobs.publish.steps[cosign].env = {}
+    early.jobs.publish.steps[first].env = {}
     expect(npmReach(early)).toEqual(['early', 'npm-publish'])
-    early.jobs.publish.steps.splice(cosign, 1)
+    early.jobs.publish.steps.splice(first, 1)
     early.jobs.publish.env.NODE_AUTH_TOKEN = '${{ secrets.NPM_TOKEN }}'
     expect(npmReach(early)).toEqual(['(the job’s env)', 'npm-publish'])
   })
@@ -309,7 +355,7 @@ describe('release.yml', () => {
   // and sign for the first time in a release (0124).
   test('signs with a Cosign named by its version, and not whichever the installer takes by default', () => {
     const installs = steps(release).filter(({ step }) => String(step.uses).startsWith('sigstore/cosign-installer@'))
-    expect(installs.map(({ job, step }) => [job, step.with?.['cosign-release']])).toEqual([['publish', expect.stringMatching(/^v2\.\d+\.\d+$/)]])
+    expect(installs.map(({ job, step }) => [job, step.with?.['cosign-release']])).toEqual([['sign', expect.stringMatching(/^v2\.\d+\.\d+$/)]])
   })
 
   // cdxgen reading the workspace named vitest and Playwright as required,
@@ -386,11 +432,11 @@ describe('release.yml', () => {
   // Every job of a run can write to its artefacts, and cdxgen has dependencies
   // nothing locks. So `check` holds the report to this run and pins it and
   // the tarballs before cdxgen runs in any job; `check-sbom` pins the SBOM
-  // once it is checked against the report and an install; and `publish`
-  // refuses, before it signs anything and again before npm, whatever it
-  // downloads that is not what was pinned, or a report that is not this
-  // run's, green and whole.
-  test('pins the report and the tarballs before cdxgen runs, and publishes nothing else', () => {
+  // once it is checked against the report and an install; `sign` pins its
+  // signatures; and each job after them refuses, before it does anything else,
+  // whatever it downloads that is not what was pinned, or a report that is not
+  // this run's, green and whole.
+  test('pins the report and the tarballs before cdxgen runs, and signs, publishes and attaches nothing else', () => {
     const check = release.jobs.check
     expect(check.needs).toEqual(['tag', 'gates'])
     expect(check.outputs).toEqual({ checked: '${{ steps.report-checked.outputs.checked }}' })
@@ -405,25 +451,31 @@ describe('release.yml', () => {
       'release-report',
       'release-tarballs',
     ])
-    const publish = release.jobs.publish
-    expect(publish.env).toMatchObject({
-      CHECKED: '${{ needs.check.outputs.checked }}',
-      CHECKED_SBOM: '${{ needs.check-sbom.outputs.checked }}',
-      RELEASE: '${{ needs.tag.outputs.release }}',
-      VERSION: '${{ needs.tag.outputs.version }}',
-    })
-    const downloads = publish.steps.findIndex((step) => step.id === 'downloads-checked')
-    expect(
-      publish.steps
-        .slice(0, downloads)
-        .filter((step) => String(step.uses).startsWith('actions/download-artifact'))
-        .map((step) => step.with.name),
-    ).toEqual(['release-report', 'release-tarballs', 'release-sbom'])
-    expect(publish.steps[downloads].run).toBe(`${DOWNLOADS} --sbom release-sbom`)
-    expect(publish.steps.slice(downloads + 1).filter((step) => String(step.uses).startsWith('actions/download-artifact'))).toEqual([])
-    expect(publish.steps.find((step) => step.id === 'npm-publish').run).toBe(
-      'node scripts/release/publish.mjs --tarballs release-tarballs --report release-report',
-    )
+    const { sign, publish, 'github-release': made } = release.jobs
+    expect(sign.outputs).toEqual({ signatures: '${{ steps.signatures-pinned.outputs.checked }}' })
+    expect(commands(sign, 'signatures-pinned')).toEqual(['node scripts/release/pins.mjs signatures release-signatures >> "$GITHUB_OUTPUT"'])
+    const fetches = (job) => job.steps.filter((step) => String(step.uses).startsWith('actions/download-artifact')).map((step) => step.with.name)
+    expect([sign, publish, made].map(fetches)).toEqual([
+      ['release-report', 'release-tarballs', 'release-sbom'],
+      ['release-report', 'release-tarballs'],
+      ['release-report', 'release-tarballs', 'release-sbom', 'release-signatures'],
+    ])
+    for (const job of [sign, publish, made]) {
+      expect(job.env).toMatchObject({
+        CHECKED: '${{ needs.check.outputs.checked }}',
+        RELEASE: '${{ needs.tag.outputs.release }}',
+        VERSION: '${{ needs.tag.outputs.version }}',
+      })
+      // The first thing a job runs of its own comes right after what it downloads.
+      const first = job.steps.findIndex((step) => step.run !== undefined)
+      expect(job.steps.findLastIndex((step) => String(step.uses).startsWith('actions/download-artifact'))).toBe(first - 1)
+    }
+    for (const job of [sign, made]) expect(job.env.CHECKED_SBOM).toBe('${{ needs.check-sbom.outputs.checked }}')
+    expect(made.env.CHECKED_SIGNATURES).toBe('${{ needs.sign.outputs.signatures }}')
+    const first = (job) => job.steps.find((step) => step.run !== undefined).run
+    expect(first(sign)).toBe(`${DOWNLOADS} --sbom release-sbom`)
+    expect(first(publish)).toBe('node scripts/release/publish.mjs --tarballs release-tarballs --report release-report')
+    expect(first(made)).toBe(`${DOWNLOADS} --sbom release-sbom --signatures release-signatures`)
   })
 
   // Any job of a run can write any of its artefacts, with any file in it, and
@@ -443,23 +495,24 @@ describe('release.yml', () => {
   // and measured. A file missing is a release without it, so a missing match
   // fails.
   test('signs the report and attaches it and its signatures to the GitHub release', () => {
-    const publish = release.jobs.publish
-    const sign = publish.steps.find((entry) => entry.id === 'sign-report')
+    const sign = release.jobs.sign.steps.find((entry) => entry.id === 'sign-report')
     expect(sign.run).toContain('for kind in md json')
     expect(sign.run).toContain('release-report/release-report.${kind}')
     expect(sign.run).toContain('cosign sign-blob --yes')
-    const step = publish.steps.find((entry) => entry.id === 'github-release')
+    const step = release.jobs['github-release'].steps.find((entry) => entry.id === 'github-release')
     const files = step.with.files
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
+    // Named in full: a pattern would take whatever else stood there.
+    const name = 'formancy-report-${{ env.RELEASE }}'
     expect(files).toEqual([
-      'release-sbom/formancy-report-*-sbom.cdx.json',
-      'formancy-report-*-sbom.cdx.json.sigstore',
-      'formancy-report-*-release-report.md',
-      'formancy-report-*-release-report.md.sigstore',
-      'formancy-report-*-release-report.json',
-      'formancy-report-*-release-report.json.sigstore',
+      `release-sbom/${name}-sbom.cdx.json`,
+      `${name}-release-report.md`,
+      `${name}-release-report.json`,
+      `release-signatures/${name}-sbom.cdx.json.sigstore`,
+      `release-signatures/${name}-release-report.md.sigstore`,
+      `release-signatures/${name}-release-report.json.sigstore`,
     ])
     expect(step.with.fail_on_unmatched_files).toBe(true)
     expect(step.with.body_path).toBe('release-report/RELEASE_NOTES.md')
@@ -708,9 +761,9 @@ describe('gates.yml', () => {
     expect(continuing({ 'gates.yml': gates, 'ci.yml': ci, 'release.yml': release })).toEqual([])
     const lenient = structuredClone({ 'gates.yml': gates, 'release.yml': release })
     lenient['gates.yml'].jobs.verify.steps.find((step) => step.run === 'pnpm typecheck')['continue-on-error'] = true
-    lenient['release.yml'].jobs.publish.steps.find((step) => step.id === 'sign-report')['continue-on-error'] = true
+    lenient['release.yml'].jobs.sign.steps.find((step) => step.id === 'sign-report')['continue-on-error'] = true
     lenient['release.yml'].jobs.check['continue-on-error'] = true
-    expect(continuing(lenient)).toEqual(['gates.yml: verify: pnpm typecheck', 'release.yml: check', 'release.yml: publish: sign-report'])
+    expect(continuing(lenient)).toEqual(['gates.yml: verify: pnpm typecheck', 'release.yml: check', 'release.yml: sign: sign-report'])
   })
 
   // An expression inside a script is text a matrix value or a tag name can
