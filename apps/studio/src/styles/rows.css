@@ -44,7 +44,7 @@
   cursor: grabbing;
 }
 
-/* What stands right of the edge goes along. */
+/* What stands on either side of the edge goes along with it, over what is printed there. */
 .paper-slid {
   position: absolute;
   overflow: hidden;

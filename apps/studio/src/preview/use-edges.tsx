@@ -2,7 +2,7 @@
  * The edge between two parts beside each other, drawn on the page (0138):
  * dashed under the pointer and in the row of the part that is open, taken
  * by the mouse, with both widths over the row while it goes. The words are
- * broken anew where they print: until then the line alone has moved.
+ * broken anew where they print: until then a picture of them goes along.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
@@ -15,7 +15,7 @@ import type { Loaded } from './paper-page.js'
 import { saidOn, widestIn } from './measured.js'
 import type { Rect } from './page-places.js'
 import { flanksOf } from './sides.js'
-import type { Arranging } from '../questions/arranging.js'
+import type { Arranging, Movable } from '../questions/arranging.js'
 import { measured } from '../questions/measure.js'
 import { useStudioText } from '../text/text.js'
 
@@ -42,19 +42,36 @@ export interface Edges {
 
 const keyOf = ({ row, after }: RowEdge): string => `${row} ${String(after)}`
 
-/** What stands right of an edge, a picture of what is printed there, taken along as that is drawn: its words are broken anew once they are printed. */
-function Slid({
+/**
+ * How far what drew in `ink` goes along with an edge pulled to `left`, in points, by where it stands in its column: at the
+ * right it stays by that column's end. The two columns begin at `from`; null for what is in neither.
+ */
+export function slid(
+  ink: Rect,
+  from: number,
+  edge: Pick<RowEdge, 'left' | 'right' | 'gap'>,
+  left: number,
+  aligned: Movable['aligned'] | undefined,
+): number | null {
+  const [x, by] = [ink.left + ink.width / 2 - from, left - edge.left]
+  if (x < 0 || x > edge.left + edge.gap + edge.right) return null
+  const share = aligned === 'right' ? 1 : aligned === 'center' ? 0.5 : 0
+  return by * (x < edge.left + edge.gap / 2 ? share : 1 - share)
+}
+
+/** What is printed at `at`, a picture of it, `x` points from the left of what it is drawn in: its words are broken anew once they are printed. */
+function Print({
   of,
   page,
   at,
-  by,
+  x,
   scale,
   paper,
 }: {
   of: Loaded
   page: number
   at: Rect
-  by: number
+  x: number
   scale: number
   paper: RefObject<HTMLElement | null>
 }): ReactElement {
@@ -71,21 +88,7 @@ function Slid({
     own.height = Math.max(1, Math.round(height * fine))
     context.drawImage(drawn, Math.round(left * fine), Math.round(top * fine), own.width, own.height, 0, 0, own.width, own.height)
   }, [of, page, left, top, width, height, scale, paper])
-  const start = Math.min(left, left + by)
-  return (
-    <div
-      className="paper-slid"
-      aria-hidden="true"
-      style={{
-        left: `${String(start * scale)}px`,
-        top: `${String(top * scale)}px`,
-        width: `${String((left + width - start) * scale)}px`,
-        height: `${String(height * scale)}px`,
-      }}
-    >
-      <canvas ref={picture} style={{ left: `${String((left + by - start) * scale)}px`, width: `${String(width * scale)}px`, height: '100%' }} />
-    </div>
-  )
+  return <canvas ref={picture} style={{ left: `${String(x * scale)}px`, width: `${String(width * scale)}px`, height: `${String(height * scale)}px` }} />
 }
 
 export function useEdges({
@@ -191,14 +194,22 @@ export function useEdges({
                 onPointerLeave={() => setUnder((was) => (was === key ? null : was))}
               />
               {drawn === null || loaded === null ? null : (
-                <Slid
-                  of={loaded}
-                  page={page}
-                  at={{ left: from + edge.left + edge.gap, top: top - CLEAR, width: edge.right, height: foot - top + 2 * CLEAR }}
-                  by={left - edge.left}
-                  scale={scale}
-                  paper={paper}
-                />
+                <div
+                  className="paper-slid"
+                  aria-hidden="true"
+                  style={{
+                    left: `${String(from * scale)}px`,
+                    top: `${String((top - CLEAR) * scale)}px`,
+                    width: `${String((edge.left + edge.gap + edge.right) * scale)}px`,
+                    height: `${String((foot - top + 2 * CLEAR) * scale)}px`,
+                  }}
+                >
+                  {own.map(({ key: part, ink }) => {
+                    const column = slid(ink, from, edge, left, arranging.movable(part)?.aligned)
+                    const at = { left: ink.left - 1, top: top - CLEAR, width: ink.width + 2, height: foot - top + 2 * CLEAR }
+                    return column === null ? null : <Print key={part} of={loaded} page={page} at={at} x={at.left + column - from} scale={scale} paper={paper} />
+                  })}
+                </div>
               )}
               {drawn === null
                 ? null

@@ -16,7 +16,8 @@
     `check-docx-blocks.ts` for every Word file, and two documents of `MALFORMED` both engines refuse.
   - **The Studio,** `src/preview/printed-rows.test.ts`: where the logo and a text stand on the
     quotation's PDF, to a point, with the whole page and its Word file held by the corpus's own
-    checks; `src/preview/sides.test.ts`: which part a pointer is beside; `src/questions/arranging.test.tsx`:
+    checks; `src/preview/sides.test.ts`: which part a pointer is beside;
+    `src/preview/use-edges.test.ts`: what goes along with an edge; `src/questions/arranging.test.tsx`:
     all of it by the keyboard from the list, and by a drag, an edge and a pull to the side.
   - **In Chromium,** `scripts/gate-arranging.mjs`: the logo pulled beside the sender, the edge
     between them and a text at the right, each held to the Download PDF, and undone.
@@ -71,8 +72,8 @@ alone is drawn, at the one it goes beside. What cannot be says so, in grey, and 
 row a part pulled a little to the side stays in that.
 Level with itself a part goes to the left, the middle or the right of the room it has. To the side
 is sixty pixels, and a third of its way up or down: a hand that takes a part down drifts. The edge
-is dashed in the middle of the gap, says both widths while it goes, takes what stands right of it
-along, and stops where it would break a word.
+is dashed in the middle of the gap, says both widths while it goes, takes what stands on either
+side of it along, and stops where it would break a word.
 
 **A part under the pointer is ringed, with a grip beside it,** or nobody learns that it can be
 taken. The bar at a part is not drawn until the hand has gone on after a pull: it opened under it,
@@ -92,7 +93,7 @@ is, the words that are not broken and the pull to the side that stays in the row
 
 **What it costs.**
 - **The words are broken anew only where they print.** While the edge goes, the page under it is
-  the one from before, and what stands right of it a picture of itself.
+  the one from before, and what stands beside it a picture of itself.
 - **How wide words are is read from the page,** by the lines they are printed in; from the list,
   where there is no page, it is reckoned from their number, and a word may break there.
 - **A row that had too little room does not remember who gave it.** The part taken out again, its
