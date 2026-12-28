@@ -115,7 +115,7 @@ function Part(props: PartProps): ReactElement {
   const [name, says] = calledOf(part, answerOf(part, report, print, locale), t('questions.notPrinted'))
   const stops = part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
   const lacks = part.holds.some(({ id }) => print?.lacks.includes(id) === true)
-  const movable = open ? movableOf(part, arranging.blocks, report, locale) : null
+  const movable = open ? movableOf(part, arranging, locale) : null
   const waiting = paymentsOf(part).some((selection) => waits(report, kept, selection, locale))
   const differs = part.holds.some((node) => node.kind === 'text' && accountLine(report, node.id)?.differs === true)
   const fresh = part.holds.some((node) => stillNew(node, report))
@@ -201,9 +201,17 @@ export function QuestionsPane({
   const [done, setDone] = useState<string | null>(null)
   const last = useRef(state.revision)
   const back = useRef(false)
+  /** How many pages there were before what was done last: that there are more now is seen by nobody who looks at the first. */
+  const [before, setBefore] = useState<number | null>(null)
+  const pages = print?.pages ?? 0
+  const printed = useRef(pages)
+  useEffect(() => {
+    printed.current = pages
+  }, [pages])
   useEffect(() => {
     if (last.current === state.revision) return
     last.current = state.revision
+    setBefore(printed.current)
     setDone(
       back.current
         ? t('questions.undone')
@@ -221,12 +229,17 @@ export function QuestionsPane({
   // A payment's word that was refused is not on the page either; in a text, a field may be marked for what is still to be written.
   const refused = open !== undefined && paymentsOf(open).length > 0 && state.properties.fields.some(({ error }) => error !== undefined)
   const waiting = anyWaits(report, kept, locale)
-  const before = waiting && done === words('status.accountTaken') ? null : done
+  const taken = waiting && done === words('status.accountTaken') ? null : done
   const foot = refused
     ? t('questions.notTaken')
     : waiting
-      ? [before, t('payment.waitsAtFoot')].filter((says) => says !== null).join(' ')
-      : (done ?? t('questions.kept'))
+      ? [taken, t('payment.waitsAtFoot')].filter((says) => says !== null).join(' ')
+      : [
+          done ?? t('questions.kept'),
+          before === null || pages === 0 || pages === before ? null : t(pages === 1 ? 'questions.onePage' : 'questions.pages', { pages }),
+        ]
+          .filter((says) => says !== null)
+          .join(' ')
   const undo = (): void => {
     back.current = canUndo
     editor.dispatch({ type: 'undo' })

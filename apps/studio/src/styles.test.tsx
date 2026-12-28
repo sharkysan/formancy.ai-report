@@ -241,6 +241,7 @@ describe("the Studio's stylesheets", () => {
       'styles/questions.css',
       'styles/answers.css',
       'styles/arrange.css',
+      'styles/whites.css',
       'styles/narrow.css',
     ])
     expect(read.length).toBeGreaterThan(50)

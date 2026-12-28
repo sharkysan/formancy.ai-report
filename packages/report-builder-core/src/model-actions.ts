@@ -40,6 +40,8 @@ export type EditorAction =
   | { readonly type: 'insertOnPage'; readonly kind: PageKind; readonly place: number }
   /** Moves what holds the component or the part `key` to one of the page's places, with what stands beside it and the white over it (0136). */
   | { readonly type: 'moveOnPage'; readonly key: string; readonly place: number }
+  /** Makes the white over the component `key` so many millimetres, all of it between that and what stands over it, none among them (0137). */
+  | { readonly type: 'setWhite'; readonly key: string; readonly millimetres: number }
   /** Takes the part `key` off the page, with the white over it (0136). */
   | { readonly type: 'removeFromPage'; readonly key: string }
   /** Makes an image a step larger or smaller, its proportions kept (0135). */

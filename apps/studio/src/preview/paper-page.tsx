@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react'
 import type { CSSProperties, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { PX_PER_PT } from '@formancy/report-builder-core'
 import type { DrawnBox, DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
+import type { ReportDefinition } from '@formancy/report-spec'
 import type { LoadedPdf } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
 import { pageOf, useStudioText } from '../text/text.js'
@@ -29,6 +30,8 @@ export interface Loaded {
   /** Where each paragraph stands on `from`, and the faces it prints in: what its words are written over it by (0123). */
   readonly texts: readonly DrawnText[]
   readonly faces: ReadonlyMap<string, DrawnFace>
+  /** The report `from` is a print of, where the page is worked on (0136). */
+  readonly report?: ReportDefinition | undefined
   /** The e-invoice's XML the render of `from` wrote, if it wrote one: what Download XML gives. */
   readonly xml: string | undefined
   /** The Word file the render of `from` wrote, or why it wrote none: what Download Word gives, or the note in its place says. */

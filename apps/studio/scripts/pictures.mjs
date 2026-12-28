@@ -539,6 +539,22 @@ const acts = {
     return { parts: { Page }, keepFocus: true }
   },
 
+  // And on the space between two parts: the payment term open, the white over it hatched, with its number.
+  'handbook-space': async (page) => {
+    const preview = page.getByRole('region', { name: DE_CH.preview, exact: true })
+    const Page = preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true })
+    await page.keyboard.press('Escape')
+    await partsOf(page, DE_CH)
+      .getByRole('button', { name: /^Zahlungsfrist/ })
+      .click()
+    const number = Page.getByRole('textbox', { name: 'Abstand zwischen «Positionen und Total» und «Zahlungsfrist», in Millimetern', exact: true })
+    await number.fill('15')
+    await number.press('Enter')
+    // What stands under it is a picture of itself until the print is there.
+    await page.waitForFunction(() => document.querySelector('.paper-lift') === null && document.querySelector('.paper')?.getAttribute('aria-busy') === 'false')
+    return { parts: { Page }, keepFocus: true }
+  },
+
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.
     await page.reload()

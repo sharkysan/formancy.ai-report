@@ -125,7 +125,8 @@ export function Asked({ editor, state, report, node, openSettings, kept, keep }:
   const asksMissing = missing !== undefined && (values.length > 0 || missing.value !== '')
   // What the question of a missing value already says is said once.
   const wrong = diagnostics.filter(({ target, code }) => target !== null && 'id' in target && target.id === node.id && !SAID_BY_THE_QUESTION.has(code))
-  const nothing = asked.length === 0 && node.kind !== 'table' && node.kind !== 'image'
+  // White is asked for by its measure, under this (0137).
+  const nothing = asked.length === 0 && !['table', 'image', 'spacer'].includes(node.kind)
   if (node.kind === 'epcQrCode')
     return (
       <Payment

@@ -441,7 +441,8 @@
   white-space: nowrap;
 }
 
-.studio-preview[data-quiet='true'] .viewer[data-stale='true'] .paper-page {
+/* But for a white that was drawn: that page is seen as it will be. */
+.studio-preview[data-quiet='true'] .viewer[data-stale='true'] .paper-page:not(:has(> .paper-tools[data-drawing='true'])) {
   opacity: 0.55;
 }
 

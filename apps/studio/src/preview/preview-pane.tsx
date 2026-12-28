@@ -183,11 +183,12 @@ export function PreviewPane({
   const arranging = useMemo(() => (quiet ? arrangingOf(opened.editor, state, held, locale) : undefined), [quiet, opened.editor, state, held, locale])
   const differs = quiet ? differingLine(opened.session.document()) : null
   const read = paper?.outcome.kind === 'printed' ? paper.outcome.words : null
+  const pages = paper?.outcome.kind === 'printed' ? paper.outcome.boxes.reduce((most, { page }) => Math.max(most, page), 1) : 0
   const targets = problems.flatMap(({ target }) => (target === null ? [] : [target.id])).join(' ')
   useEffect(() => {
     const found = targets === '' ? [] : targets.split(' ')
-    onPrint?.({ words: read, stops: stopped ? found : [], lacks: stopped ? [] : found })
-  }, [onPrint, read, targets, stopped])
+    onPrint?.({ words: read, stops: stopped ? found : [], lacks: stopped ? [] : found, pages })
+  }, [onPrint, read, targets, stopped, pages])
 
   /** What a click on the paper printed, selected in the builder where its outline has it; the keyboard stays on the paper. */
   const pick = (subject: BoxSubject): void => {
@@ -328,6 +329,7 @@ export function PreviewPane({
           boxes={paper.outcome.boxes}
           texts={paper.outcome.texts}
           faces={paper.outcome.faces}
+          report={paper.report}
           selected={selection}
           pick={pick}
           writer={writer}

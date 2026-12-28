@@ -82,6 +82,8 @@ export type { SentenceCopy, SentenceDraft, SentencePiece } from './sentence-draf
 export { askedFields, pageParts } from './questions.js'
 export { blockOf, PAGE_KINDS, pageBlocks, pageMoves, pagePlaces, placesFor } from './page-blocks.js'
 export type { PageBlock, PageKind, PagePlace } from './page-blocks.js'
+export { pageWhites, whiteRange } from './page-whites.js'
+export type { PageWhite } from './page-whites.js'
 export { imageSteps } from './image-size.js'
 export { askedPayment, checkAccount, termProblem } from './payment-question.js'
 export type { AccountAnswer, AccountCheck } from './payment-question.js'

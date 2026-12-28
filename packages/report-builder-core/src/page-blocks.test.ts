@@ -188,21 +188,20 @@ describe('something new on the page', () => {
     expect(blank.session.document().regions.reportHeader.map(({ kind }) => kind)).toEqual(['text'])
   })
 
-  // A line and white are in no list of the page's parts: put there by
-  // somebody, they could never be found, moved or taken away again.
+  // A line is in no list of the page's parts: put there by somebody, it
+  // could never be found, moved or taken away again.
   test('that prints no words has a name, and is a part of the page', () => {
     const { editor } = editorOver(page())
-    for (const kind of ['line', 'spacer'] as const) editor.dispatch({ type: 'insertOnPage', kind, place: 5 })
-    const names = pageParts(editor.state()).page.map(({ name }) => name)
-    expect(names.slice(-2).toSorted()).toEqual(['Line', 'Spacer'])
-    expect(editor.state().status.text).toBe('Inserted Spacer.')
+    editor.dispatch({ type: 'insertOnPage', kind: 'line', place: 5 })
+    expect(pageParts(editor.state()).page.at(-1)?.name).toBe('Line')
+    expect(editor.state().status.text).toBe('Inserted Line.')
   })
 
   test('is refused where there is no such place or kind, and changes nothing', () => {
     const { editor, session } = editorOver(page())
     const before = session.document()
     expect(editor.dispatch({ type: 'insertOnPage', kind: 'text', place: 6 }).ok).toBe(false)
-    expect(editor.dispatch({ type: 'insertOnPage', kind: 'chart' as 'text', place: 0 }).ok).toBe(false)
+    for (const kind of ['chart', 'spacer']) expect(editor.dispatch({ type: 'insertOnPage', kind: kind as 'text', place: 0 }).ok).toBe(false)
     expect(session.document()).toBe(before)
   })
 })

@@ -1,5 +1,5 @@
 import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
-import { walkComponents } from '@formancy/report-spec'
+import { componentAt, mmToPt, walkComponents } from '@formancy/report-spec'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import axe from 'axe-core'
@@ -166,8 +166,12 @@ describe('a part as a whole', () => {
       fireEvent.pointerMove(window, { clientX: 90 * scale, clientY: to })
       end()
     }
-    // A hand that shakes, a word marked across, and a part brought back to where it stands move nothing: each put it over the table.
-    for (const to of [from + 6, from, from + 14]) drag(to, () => fireEvent.pointerUp(window))
+    // A hand that shakes, a word marked across, and a part brought back to where it stood move nothing: each put it over the table.
+    for (const to of [from + 6, from]) drag(to, () => fireEvent.pointerUp(window))
+    drag(tops.at(-3) ?? 0, () => {
+      fireEvent.pointerMove(window, { clientX: 90 * scale, clientY: from + 1 })
+      fireEvent.pointerUp(window)
+    })
     expect(opened.session.document()).toBe(before)
     drag(tops.at(-3) ?? 0, () => fireEvent.keyDown(window, { key: 'Escape' }))
     fireEvent.pointerUp(window)
@@ -178,6 +182,203 @@ describe('a part as a whole', () => {
     })
     expect(summary(opened)).not.toContain('terms')
     expect(within(list()).getByText('«Zahlungsfrist» steht jetzt unter «Adresse des Kunden und Angaben zur Rechnung».')).toBeTruthy()
+  })
+})
+
+describe('the space between two parts', () => {
+  /** How much white the report has over the payment term, in points. */
+  const overTerms = ({ session }: Opened): number =>
+    session
+      .document()
+      .regions.summary.slice(
+        0,
+        session.document().regions.summary.findIndex(({ id }) => id === 'terms'),
+      )
+      .reduce((sum, component) => sum + (component.kind === 'spacer' ? component.height : 0), 0)
+  const LABEL = 'Abstand zwischen «Positionen und Total» und «Zahlungsfrist», in Millimetern'
+
+  // The one way to it was a spacer nobody can see, in an outline, in points.
+  test('is typed in millimetres in the list, with a comma or an arrow, taken by Enter, and given back by Escape', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Zahlungsfrist/))
+    const field = within(list()).getByRole<HTMLInputElement>('textbox', { name: t('space.over') })
+    // Under it stands the payment part, at the foot of its page whatever is over it.
+    expect([field.value, within(list()).queryByRole('textbox', { name: t('space.under') })]).toEqual(['4.2', null])
+    const before = opened.session.document()
+    await user.click(field)
+    await user.keyboard('40{Escape}')
+    // Left and entered as it is, the hundredth it stands for stays: 12 points are 4.23 millimetres.
+    await user.keyboard('{Enter}')
+    expect([field.value, opened.session.document()]).toEqual(['4.2', before])
+    expect(part(/^Zahlungsfrist/).getAttribute('aria-expanded')).toBe('true')
+    await user.clear(field)
+    await user.type(field, '7,5{Enter}')
+    expect([overTerms(opened), field.value]).toEqual([mmToPt(7.5), '7.5'])
+    expect(within(list()).getByText('Abstand: 7.5 mm.')).toBeTruthy()
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowDown}{Enter}')
+    expect(overTerms(opened)).toBe(mmToPt(8))
+    // The field gave its number back, the page did not, and leaving the field set the old one as something new.
+    await user.keyboard('{Control>}z{/Control}')
+    expect([overTerms(opened), field.value]).toEqual([mmToPt(7.5), '7.5'])
+    expect((await axe.run(list(), { rules: { 'color-contrast': { enabled: false } } })).violations.map(({ id }) => id)).toEqual([])
+  })
+
+  // What no page has room for was refused where the list says nothing of it.
+  test('says why it takes no more than a page has room for, and takes no word for a number', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Zahlungsfrist/))
+    const field = within(list()).getByRole<HTMLInputElement>('textbox', { name: t('space.over') })
+    const before = opened.session.document()
+    await user.clear(field)
+    await user.type(field, '400{Enter}')
+    expect(within(list()).getByRole('alert').textContent).toBe('Es ist Platz für höchstens 257 mm.')
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    await user.clear(field)
+    await user.type(field, 'viel{Enter}')
+    expect([field.value, within(list()).queryByRole('alert'), opened.session.document()]).toEqual(['4.2', null, before])
+    // A ruler has both, and "1.5 cm" was dropped without a word.
+    await user.clear(field)
+    await user.type(field, '1,5 cm{Enter}')
+    expect([field.value, overTerms(opened)]).toEqual(['15', mmToPt(15)])
+  })
+
+  test('is drawn on the page by its white in whole millimetres, its number at the pointer, in one step, and Escape lets it be', async () => {
+    const opened = mount('invoice')
+    const before = opened.session.document()
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    // White prints nothing, and is found by nobody but a pointer: the list has the same for the keyboard.
+    const white = shown.querySelector('[data-white="terms"]') as HTMLElement
+    const drag = (millimetres: number, end: () => void): void => {
+      fireEvent.pointerDown(white, { button: 0, pointerType: 'mouse', clientX: 300, clientY: 500 })
+      fireEvent.pointerMove(window, { clientX: 300, clientY: 500 + mmToPt(millimetres) * scale })
+      end()
+    }
+    drag(0.5, () => fireEvent.pointerUp(window))
+    drag(20, () => {
+      expect(within(shown).getByText('24 mm')).toBeTruthy()
+      fireEvent.keyDown(window, { key: 'Escape' })
+    })
+    // The button let go after it is a click on the page, which asked what should stand there.
+    await new Promise((after) => setTimeout(after, 5))
+    fireEvent.pointerUp(window)
+    fireEvent.click(white)
+    expect([opened.session.document(), screen.queryByRole('menu')]).toEqual([before, null])
+    drag(20, () => fireEvent.pointerUp(window))
+    expect(overTerms(opened)).toBe(mmToPt(24))
+    fireEvent.click(within(list()).getByRole('button', { name: t('questions.undo') }))
+    expect(opened.session.document()).toEqual(before)
+  })
+
+  // "Pull, then correct": for a second after the first the page looked ready, and took nothing.
+  test('is pulled again at once, before the first is printed, and goes on from where it is seen', async () => {
+    const opened = mount('invoice')
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const scale = Number(within(shown).getByRole('group', { name: 'Seite 1 von 1' }).style.getPropertyValue('--total-scale-factor'))
+    const pull = (millimetres: number): string | null => {
+      fireEvent.pointerDown(shown.querySelector('[data-white="terms"]') as HTMLElement, { button: 0, pointerType: 'mouse', clientX: 300, clientY: 500 })
+      fireEvent.pointerMove(window, { clientX: 300, clientY: 500 + mmToPt(millimetres) * scale })
+      const says = shown.querySelector('.paper-taken')?.textContent ?? null
+      fireEvent.pointerUp(window)
+      return says
+    }
+    expect([pull(20), pull(-10), pull(5)]).toEqual(['24 mm', '14 mm', '19 mm'])
+    expect(shown.querySelector('.paper-tools[data-busy]')).not.toBeNull()
+    expect(overTerms(opened)).toBe(mmToPt(19))
+  })
+
+  // On the quotation the white over its first line is every page's: it was pulled again and again, and said nothing.
+  test('says why, where what is pulled does not move', async () => {
+    mount('quotation')
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 900, 1270))
+    fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 300, clientY: 20 })
+    fireEvent.pointerMove(window, { clientX: 300, clientY: 60 })
+    expect(within(shown).getByText(t('pull.everyPage'))).toBeTruthy()
+    fireEvent.pointerUp(window)
+    fireEvent.click(page, { clientX: 300, clientY: 60 })
+    expect([within(shown).queryByText(t('pull.everyPage')), screen.queryByRole('menu')]).toEqual([null, null])
+  })
+
+  // Whoever wants the sentence lower takes the sentence: it sprang back, and "it cannot be done".
+  test('is what a part pulled a little changes, as long as no other place is nearer', async () => {
+    const opened = mount('invoice')
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
+    const tops = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12)
+    const from = ((tops.at(-1) ?? 0) + (tops.at(-2) ?? 0)) / 2
+    fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: from })
+    fireEvent.pointerMove(window, { clientX: 90 * scale, clientY: from + mmToPt(20) * scale })
+    expect(within(shown).getByText('24 mm')).toBeTruthy()
+    fireEvent.pointerUp(window)
+    expect([overTerms(opened), summary(opened).at(-1)]).toEqual([mmToPt(24), 'terms'])
+  })
+
+  // The margin a letterhead needs is the paper's white over the logo: it answered in eight pixels, and said 0 under it.
+  test('is over the first part what stands between it and the paper’s edge', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Logo/))
+    const field = within(list()).getByRole<HTMLInputElement>('textbox', { name: t('space.edge') })
+    expect(field.value).toBe('20')
+    await user.clear(field)
+    await user.type(field, '45{Enter}')
+    expect(opened.session.document().regions.reportHeader[0]).toMatchObject({ kind: 'spacer', height: mmToPt(25) })
+    await user.clear(field)
+    await user.type(field, '10{Enter}')
+    expect(within(list()).getByRole('alert').textContent).toBe('Hier bleiben mindestens 20 mm.')
+  })
+
+  test('is a number at the open part on the page too, called by what it is between', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Zahlungsfrist/))
+    const field = await within(await paper()).findByRole<HTMLInputElement>('textbox', { name: LABEL })
+    await user.clear(field)
+    await user.type(field, '12{Enter}')
+    expect(overTerms(opened)).toBe(mmToPt(12))
+  })
+
+  // "Spacing" put a part nobody can see on the page, beside the white that was there: two numbers for one gap.
+  test('is what "Abstand" opens at a place, a little more than it was, for a number to be typed', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    const shown = await paper()
+    const plus = await within(shown).findByRole('button', { name: 'Nach «Positionen und Total» einfügen' })
+    await waitFor(() => expect(plus.closest('.paper-tools')?.getAttribute('data-busy')).toBeNull())
+    const spacers = kinds(opened).filter((kind) => kind === 'spacer').length
+    await user.click(plus)
+    await user.click(screen.getByRole('menuitem', { name: t('place.spacer') }))
+    const field = within(shown).getByRole<HTMLInputElement>('textbox', { name: LABEL })
+    expect([document.activeElement, field.value, overTerms(opened)]).toEqual([field, '9', 12])
+    await user.keyboard('15{Enter}')
+    expect([overTerms(opened), kinds(opened).filter((kind) => kind === 'spacer').length]).toEqual([mmToPt(15), spacers])
+    // Under the last there is nothing it could be over.
+    await user.click(within(shown).getByRole('button', { name: 'Nach «Zahlungsfrist» einfügen' }))
+    expect(screen.queryByRole('menuitem', { name: t('place.spacer') })).toBeNull()
+  })
+
+  test('is opened under a part from the list as well', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Positionen und Total/))
+    await user.click(within(list()).getByRole('button', { name: t('part.below') }))
+    await user.click(screen.getByRole('menuitem', { name: t('place.spacer') }))
+    const field = within(list()).getByRole<HTMLInputElement>('textbox', { name: t('space.under') })
+    expect([document.activeElement, field.value]).toEqual([field, '9'])
+    // Left by the keyboard, it is taken.
+    await user.tab()
+    expect([overTerms(opened), componentAt(opened.session.document(), 'summary-gap') === undefined]).toEqual([mmToPt(9), false])
   })
 })
 
