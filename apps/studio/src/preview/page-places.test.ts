@@ -1,7 +1,7 @@
 import type { PageBlock, PagePlace } from '@formancy/report-builder-core'
 import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import { describe, expect, test } from 'vitest'
-import { barAt, nearestMark, placeMarks, seatsOf, spanOf, spansOf, whiteOf } from './page-places.js'
+import { barAt, nearestMark, placeMarks, seatsOf, spanOf, spansOf } from './page-places.js'
 import type { PlaceMark, Seat, Whites } from './page-places.js'
 
 /** Where a place is seen on the paper (0136), from where each block drew. */
@@ -81,16 +81,9 @@ describe('a place on the paper', () => {
 })
 
 describe('white that prints nothing', () => {
-  // Put there and set to 40 mm, it was nowhere to be seen on the page, and
-  // as the last thing on it, it took the place after it along.
-  test('is seen between what is over and under it, and as tall as it is where nothing follows', () => {
-    const keys = ['a', 'white', 'b']
-    const blocks = keys.map(block)
-    const own = blocks[1] as PageBlock
+  // As the last thing on the page, it took the place after it along.
+  test('has its places over and under it all the same', () => {
     const whites = new Map([['white', 40]])
-    const both = [drew('a', 1, 100, 20), drew('b', 1, 180, 10)]
-    expect(whiteOf(own, blocks, spans(keys, both, whites), SHEET)).toEqual({ page: 1, left: 57, top: 120, width: 481, height: 60 })
-    expect(whiteOf(own, blocks, spans(keys, [drew('a', 1, 700, 20), drew('b', 2, 57, 10)], whites), SHEET)).toMatchObject({ page: 1, top: 720, height: 40 })
     expect(marksOf(['a', 'white'], [drew('a', 1, 100, 20)], whites)).toEqual([
       [0, 1, 91],
       [1, 1, 120],

@@ -14,6 +14,11 @@
   pointer-events: none;
 }
 
+/* Nothing on it is marked by a hand that draws, but in a field: what is marked, the browser drags in its place. */
+.paper-tools :not(input) {
+  user-select: none;
+}
+
 .paper-tools :is(button, .paper-grip, .paper-choice) {
   pointer-events: auto;
 }
@@ -78,18 +83,6 @@
   border-block-start-width: 3px;
 }
 
-/* White that is open prints nothing: its extent is hatched, or nobody would see what they set. */
-.paper-white {
-  position: absolute;
-  border-radius: 3px;
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--client) 22%, transparent) 0 1px,
-    color-mix(in srgb, var(--client) 6%, transparent) 1px 7px
-  );
-  outline: 1px dashed var(--client);
-}
-
 /* While a part is in the hand, only where it lands is of interest. */
 .paper-tools[data-dragging='true'] .paper-plus {
   visibility: hidden;
@@ -97,6 +90,7 @@
 
 .paper-bar {
   position: absolute;
+  z-index: 2;
   display: flex;
   align-items: stretch;
   height: 2.125rem;
@@ -154,13 +148,25 @@
   stroke-width: 2.6;
 }
 
-/* In the margin, where the words have no room: the signs alone, one under another. */
-.paper-bar[data-narrow='true'] {
+/* Where the words have no room, the signs alone. */
+.paper-bar[data-form='signs'] {
+  height: 1.75rem;
+}
+
+.paper-bar[data-form='signs'] > * {
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.25rem;
+  padding: 0;
+}
+
+/* And in the margin, one under another. */
+.paper-bar[data-form='margin'] {
   flex-direction: column;
   height: auto;
 }
 
-.paper-bar[data-narrow='true'] > * {
+.paper-bar[data-form='margin'] > * {
   justify-content: center;
   width: 1.875rem;
   height: 1.75rem;
@@ -169,7 +175,7 @@
   border-block-start: 1px solid var(--edge);
 }
 
-.paper-bar[data-narrow='true'] > :first-child {
+.paper-bar[data-form='margin'] > :first-child {
   border-block-start: 0;
 }
 
@@ -193,7 +199,6 @@
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .paper-taken[data-lands='true'] {

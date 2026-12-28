@@ -3,8 +3,8 @@
  * places between, what may be put there and what a part may do, from
  * report-builder-core, as the page and the list beside it both offer them.
  */
-import { blockOf, PAGE_KINDS, pageBlocks, pageMoves, pageParts, pagePlaces, placesFor } from '@formancy/report-builder-core'
-import type { EditorLocale, EditorState, PageBlock, PageKind, PagePart, PagePlace, ReportEditor } from '@formancy/report-builder-core'
+import { blockOf, PAGE_KINDS, pageBlocks, pageMoves, pageParts, pagePlaces, pageWhites, placesFor } from '@formancy/report-builder-core'
+import type { EditorLocale, EditorState, PageBlock, PageKind, PagePart, PagePlace, PageWhite, ReportEditor } from '@formancy/report-builder-core'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { componentAt, walkComponents } from '@formancy/report-spec'
 import type { Sheet, Whites } from '../preview/page-places.js'
@@ -26,6 +26,10 @@ export interface Movable {
   readonly holds: readonly string[]
   /** What goes with it as it is moved, itself among it, each by its name. */
   readonly whole: string
+  /** The white over it and under it, as the page has it; for white somebody named, the one it is in, alone. */
+  readonly over: PageWhite | null
+  readonly under: PageWhite | null
+  readonly own: PageWhite | null
   /** The places one up and one down; null at an end, and where the report takes it on neither. */
   readonly up: number | null
   readonly down: number | null
@@ -37,6 +41,9 @@ export interface Arranging {
   readonly blocks: readonly PageBlock[]
   readonly places: readonly PagePlace[]
   readonly sheet: Sheet
+  /** The white between what stands on it, from its top (0137). */
+  readonly spaces: readonly PageWhite[]
+  /** How tall each block is that is white somebody named. */
   readonly whites: Whites
   readonly offers: readonly Offered[]
   /** The file chooser's `accept` for a picture. */
@@ -55,20 +62,27 @@ export interface Arranging {
   readonly insert: (kind: PageKind, place: number) => { readonly id: string } | { readonly why: string }
   readonly put: (file: File, place: number) => Promise<{ readonly why: string } | null>
   readonly move: (key: string, place: number) => void
+  /** Makes the white `key` so many millimetres; why not, or null. */
+  readonly space: (key: string, millimetres: number) => string | null
   readonly remove: (key: string) => void
 }
 
 /** `part` as something that moves; null for what stands where it stands. */
-export function movableOf(part: PagePart, blocks: readonly PageBlock[], report: ReportDefinition, locale: EditorLocale): Movable | null {
+export function movableOf(part: PagePart, { blocks, spaces, report }: Pick<Arranging, 'blocks' | 'spaces' | 'report'>, locale: EditorLocale): Movable | null {
   const block = part.part === undefined ? blockOf(blocks, part.key) : undefined
   if (block === undefined) return null
   const moves = pageMoves(report, blocks, block.key)
+  const own = spaces.find(({ made }) => made.includes(block.key)) ?? null
+  const under = spaces[spaces.findIndex(({ key }) => key === block.ids.at(-1)) + 1]
   return {
     key: part.key,
     name: part.name,
     block,
     holds: part.holds.map(({ id }) => id),
     whole: new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.names),
+    own,
+    over: spaces.find(({ key }) => key === block.key) ?? null,
+    under: own !== null || under === undefined || under.begins ? null : under,
     up: moves?.up ?? null,
     down: moves?.down ?? null,
   }
@@ -77,6 +91,8 @@ export function movableOf(part: PagePart, blocks: readonly PageBlock[], report: 
 export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale): Arranging {
   const blocks = pageBlocks(state)
   const { page } = pageParts(state)
+  const spaces = pageWhites(report, state, blocks, locale)
+  const on = { blocks, spaces, report }
   const open = page.find(({ selected }) => selected)
   const { store, accept, unavailable: busy } = state.images
   const selected = (): string => {
@@ -84,8 +100,7 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
     return selection !== null && 'id' in selection ? selection.id : ''
   }
   return {
-    report,
-    blocks,
+    ...on,
     places: pagePlaces(blocks, locale),
     sheet: state.document.page,
     whites: new Map(
@@ -101,10 +116,10 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
       return [{ kind, icon: entry.icon, unavailable: kind === 'image' ? busy : entry.component === null ? entry.unavailable : undefined }]
     }),
     accept,
-    open: open === undefined ? null : movableOf(open, blocks, report, locale),
+    open: open === undefined ? null : movableOf(open, on, locale),
     movable: (component) => {
       const part = page.find(({ holds, made }) => holds.some(({ id }) => id === component) || made.includes(component))
-      return part === undefined ? null : movableOf(part, blocks, report, locale)
+      return part === undefined ? null : movableOf(part, on, locale)
     },
     chosen: state.selection !== null,
     close: () => void editor.dispatch({ type: 'select', id: null }),
@@ -119,6 +134,10 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
       return outcome.ok ? null : { why: outcome.message }
     },
     move: (key, place) => void editor.dispatch({ type: 'moveOnPage', key, place }),
+    space: (key, millimetres) => {
+      const outcome = editor.dispatch({ type: 'setWhite', key, millimetres })
+      return outcome.ok ? null : outcome.message
+    },
     remove: (key) => void editor.dispatch({ type: 'removeFromPage', key }),
   }
 }

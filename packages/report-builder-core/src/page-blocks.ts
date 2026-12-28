@@ -15,14 +15,15 @@
  *
  * Each act is one undo step, made of report-core's own commands.
  */
-import { insertComponent, locationOf, moveComponent, removeComponent, tryEdit, updateComponent } from '@formancy/report-core'
+import { insertComponent, moveComponent, removeComponent, tryEdit } from '@formancy/report-core'
 import type { Command, CommandOutcome } from '@formancy/report-core'
-import { componentAt, mmToPt } from '@formancy/report-spec'
+import { mmToPt } from '@formancy/report-spec'
 import type { Component, RegionName, ReportDefinition } from '@formancy/report-spec'
 import { kindLabel } from './labels.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { EditorState, OutlineNode, Selection } from './model.js'
 import { buildOutline } from './outline.js'
+import { inTurn, lastOf, pageWhites, START, whiteOver, whiteRange, whiteSet, whitesKept, withWhite, withWhiteOver } from './page-whites.js'
 import type { PartLent } from './part-actions.js'
 import { siblingsAt } from './places.js'
 import { endOf, isSilent, ONCE, partsOf } from './questions.js'
@@ -57,8 +58,8 @@ export interface PagePlace {
   readonly label: string
 }
 
-/** The kinds somebody puts on a page beside its parts, in the order they are offered: every other is where the template is built. */
-export const PAGE_KINDS = ['text', 'image', 'line', 'spacer', 'signingPlace'] as const
+/** The kinds somebody puts on a page beside its parts, in the order they are offered: every other is where the template is built. White is none of them: there is some at every place, and it is set (0137). */
+export const PAGE_KINDS = ['text', 'image', 'line', 'signingPlace'] as const
 export type PageKind = (typeof PAGE_KINDS)[number]
 
 /** Where a block stands: a region, and the component of it that is before it, null for none. */
@@ -66,9 +67,6 @@ interface Spot {
   readonly region: RegionName
   readonly after: string | null
 }
-
-/** The white put over something new, in points, where the page shows no measure of its own: about a line. */
-const WHITE = 12
 
 const every = (nodes: readonly OutlineNode[]): string[] => nodes.flatMap(({ id, children }) => [id, ...every(children)])
 
@@ -120,9 +118,6 @@ export function pagePlaces(blocks: readonly PageBlock[], locale: EditorLocale): 
   })
 }
 
-/** The last component of `block`. */
-const lastOf = ({ ids }: PageBlock): string => ids.at(-1) as string
-
 /**
  * The spots the place `index` may be, the likelier first. Between two
  * regions it is the end of one or the start of the other, which print one
@@ -139,8 +134,6 @@ function spotsAt(blocks: readonly PageBlock[], index: number): readonly Spot[] {
     spots.unshift({ region: 'reportHeader', after: null })
   return spots.toSorted((one, other) => Number(one.region === 'body') - Number(other.region === 'body'))
 }
-
-const START = (report: ReportDefinition): CommandOutcome<object> => ({ ok: true, report })
 
 /** Puts `each` in order at `spot`, by `put`, which is told where in the region's list. */
 function inOrder<T>(
@@ -214,94 +207,6 @@ export function pageMoves(
   return { up: may(at - 1), down: may(at + 2) }
 }
 
-/** A component id no component of the report nor of `beside` has. */
-function freshId(report: ReportDefinition, base: string, beside: readonly Component[] = []): string {
-  for (let number = 1; ; number += 1) {
-    const id = `${base}-${String(number)}`
-    if (componentAt(report, id) === undefined && !beside.some((component) => component.id === id)) return id
-  }
-}
-
-/** The white over a block, in points, and the spacer it is; `fixed` where it is more than one thing, a rule among it, and is left as it is. */
-interface White {
-  readonly height: number
-  readonly id: string | null
-  readonly fixed: boolean
-}
-
-/** The components of the list of `region`, in order. */
-const listOf = (report: ReportDefinition, region: RegionName): readonly Component[] => report.regions[region] ?? []
-
-/** The white over `block`: what stands over it in its region, or, for the first of one, what the region before it ends with. */
-function whiteOver(report: ReportDefinition, blocks: readonly PageBlock[], block: PageBlock | undefined): White {
-  if (block === undefined) return { height: 0, id: null, fixed: false }
-  const own = block.ids.slice(0, block.ids.indexOf(block.key))
-  const before = blocks[blocks.indexOf(block) - 1]
-  const list = before === undefined ? [] : listOf(report, before.region)
-  const over =
-    own.length > 0 || before === undefined || before.region === block.region
-      ? own
-      : list.slice(list.findIndex(({ id }) => id === lastOf(before)) + 1).map(({ id }) => id)
-  const [only, ...more] = over.map((id) => componentAt(report, id)?.component)
-  if (only === undefined) return { height: 0, id: null, fixed: false }
-  return only.kind === 'spacer' && more.length === 0 ? { height: only.height, id: only.id, fixed: false } : { height: 0, id: null, fixed: true }
-}
-
-/** Whether `block` is a line of text, which may stand under another with no white between. */
-const isWords = (report: ReportDefinition, { ids, key }: PageBlock): boolean => ids.at(-1) === key && componentAt(report, key)?.component.kind === 'text'
-
-/** The command that makes the white over the component `key`, which now is `white`, `height` tall: a spacer set, put there or taken away. */
-function withWhiteOver(key: string, white: White, height: number): Command<object> {
-  return (report) => {
-    if (white.fixed || white.height === height) return START(report)
-    if (white.id !== null) return height === 0 ? removeComponent(report, white.id) : updateComponent(report, white.id, 'spacer', { height })
-    const location = locationOf(report, key)
-    return location === undefined ? START(report) : insertComponent(report, location, { id: freshId(report, 'space'), kind: 'spacer', height })
-  }
-}
-
-/** `steps` as one command, refused by the first that refuses. */
-const inTurn =
-  (steps: readonly Command<object>[]): Command<object> =>
-  (start) =>
-    steps.reduce<CommandOutcome<object>>((outcome, step) => (outcome.ok ? step(outcome.report) : outcome), START(start))
-
-/**
- * The page's white once its blocks stand in the order `after`: each place
- * keeps what it had, and where a block now meets one it did not, and either
- * is more than a line of text, there is white between them.
- */
-function whitesKept(report: ReportDefinition, before: readonly PageBlock[], after: readonly PageBlock[]): Command<object> {
-  const whites = before.map((block) => whiteOver(report, before, block))
-  return (moved) => {
-    // Where each stands now: a block may have gone from one region into another, and the white over it with it or not.
-    const now = after.map((block) => ({ ...block, region: locationOf(moved, block.key)?.region ?? block.region }))
-    const steps = now.map((block, at) => {
-      const own = whiteOver(moved, now, block)
-      const over = now[at - 1]
-      const [was, wasOver] = [before.findIndex(({ key }) => key === block.key), before.findIndex(({ key }) => key === over?.key)]
-      const there = whites[at]?.fixed === true ? own.height : (whites[at]?.height ?? 0)
-      const tight = there === 0 && over !== undefined && was !== wasOver + 1 && !(isWords(moved, block) && isWords(moved, over))
-      return withWhiteOver(block.key, own, tight ? WHITE : there)
-    })
-    return inTurn(steps)(moved)
-  }
-}
-
-/**
- * `component` at the place `index`, with white between it and its
- * neighbours as the page has it: over it, as much as over what follows, or
- * under it, where it is the first on the page and what follows has none.
- */
-function withWhite(report: ReportDefinition, blocks: readonly PageBlock[], index: number, component: Component): readonly Component[] {
-  if (component.kind === 'spacer') return [component]
-  const [after, before] = [blocks[index - 1], blocks[index]]
-  const height = [before, after].map((block) => whiteOver(report, blocks, block).height).find((white) => white > 0) ?? WHITE
-  const white = (): Component => ({ id: freshId(report, 'space', [component]), kind: 'spacer', height })
-  if (after !== undefined) return [white(), component]
-  return before === undefined || whiteOver(report, blocks, before).height > 0 ? [component] : [component, white()]
-}
-
 /** The command that puts `component` on the page at the place `index`. */
 export function putOnPage(report: ReportDefinition, blocks: readonly PageBlock[], index: number, component: Component): Command<object> | undefined {
   if (!Number.isInteger(index) || index < 0 || index > blocks.length) return undefined
@@ -312,20 +217,23 @@ export function putOnPage(report: ReportDefinition, blocks: readonly PageBlock[]
   )
 }
 
-/** The blocks of the page as the editor holds it now, for an act on them. */
-export function blocksNow({ report, labels, titles, problems, severities, overflowing }: Derived, t: EditorText): readonly PageBlock[] {
-  return pageBlocks({ outline: buildOutline(report, { labels, titles, selection: null, problems, severities, overflowing }, t) })
+/** The page as the editor holds it now, for an act on it: its outline and its blocks. */
+function pageNow({ report, labels, titles, problems, severities, overflowing }: Derived, t: EditorText): Outline & { readonly blocks: readonly PageBlock[] } {
+  const outline = buildOutline(report, { labels, titles, selection: null, problems, severities, overflowing }, t)
+  return { outline, blocks: pageBlocks({ outline }) }
 }
 
+/** The blocks of it alone. */
+export const blocksNow = (now: Derived, t: EditorText): readonly PageBlock[] => pageNow(now, t).blocks
+
 /**
- * `component`, new on the page, called as it was chosen by: a line and white
- * are in no list without a name, and a picture's file or a signer's role
- * says nothing to whoever put it there. White is a whole measure.
+ * `component`, new on the page, called as it was chosen by: a line is in no
+ * list without a name, and a picture's file or a signer's role says nothing
+ * to whoever put it there.
  */
 export function named(component: Component, t: EditorText): Component {
   if (component.kind === 'text') return component
-  const name = component.kind === 'signingPlace' ? t('place.forSignature') : kindLabel(component.kind, t)
-  return component.kind === 'spacer' ? { ...component, name, height: mmToPt(5) } : { ...component, name }
+  return { ...component, name: component.kind === 'signingPlace' ? t('place.forSignature') : kindLabel(component.kind, t) }
 }
 
 /** The editor's acts on the page's blocks. */
@@ -407,5 +315,32 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     )
   }
 
-  return { insertOnPage, moveOnPage, removeFromPage }
+  /** Makes the white over the component `key` so many millimetres; what is selected stays so, but for white that went. */
+  function setWhite(key: string, millimetres: number): EditorOutcome {
+    const { report } = lent.current()
+    const { blocks, ...page } = pageNow(lent.current(), t)
+    const white = pageWhites(report, page, blocks, words.locale).find((each) => each.key === key)
+    if (white === undefined) return lent.refuse('not-found', t('status.notFound', { name: key }))
+    if (!Number.isFinite(millimetres) || millimetres < 0) return lent.refuse('unavailable', t('input.number'))
+    const { most, least } = whiteRange(report, white)
+    if (millimetres > most) return lent.refuse('unavailable', t('white.most', { most: words.number.format(most) }))
+    if (millimetres < least) return lent.refuse('unavailable', t('white.least', { least: words.number.format(least) }))
+    // The least is said to a tenth, and is what the print leaves of itself to the hundredth.
+    const height = millimetres === least ? white.least : mmToPt(millimetres)
+    const { selection } = lent.local()
+    const gone = height === white.least && selection !== null && 'id' in selection && white.made.includes(selection.id)
+    return lent.applyEdit(
+      {
+        command: whiteSet(report, white, height),
+        step: { do: 'said', id: 'history.whiteSet' },
+        ...(millimetres === 0
+          ? { announce: 'status.whiteGone' as const }
+          : { announce: 'status.whiteSet' as const, values: { millimetres: words.number.format(millimetres) } }),
+        then: () => (gone ? null : selection),
+      },
+      () => white.label,
+    )
+  }
+
+  return { insertOnPage, moveOnPage, removeFromPage, setWhite }
 }

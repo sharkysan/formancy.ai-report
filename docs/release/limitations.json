@@ -5156,11 +5156,11 @@
       ]
     },
     "0136": {
-      "reviewed": "sha256:c62b5394c7751ce8d9c200e02f70fb6d7173abfae4022db455a5ebe8642dca8d",
+      "reviewed": "sha256:e8b25769e761941f51eddf4f87b7046c54413f11d547b97af84983b7bf38f956",
       "limitations": [
         {
           "area": "editing",
-          "says": "On the page of the Studio's first view a part stands before, between or after others: it is placed by no measure and beside no other part, and nothing is put in the head or the foot of every page there.",
+          "says": "On the page of the Studio's first view a part stands before, between or after others: it is placed beside no other part and at no place of its own, and nothing is put in the head or the foot of every page there.",
           "heldBy": "packages/report-builder-core/src/page-blocks.test.ts"
         },
         {
@@ -5171,6 +5171,26 @@
         {
           "area": "builders",
           "says": "The page a person works on is the Studio's and in no published package: report-builder-core exports its blocks, its places and its acts, and neither builder draws them. Its text cannot be marked and copied in that view, and on a phone, or where the page is drawn small, the list beside it is worked on instead.",
+          "heldBy": "apps/studio/src/questions/arranging.test.tsx"
+        }
+      ]
+    },
+    "0137": {
+      "reviewed": "sha256:97158750602185a2790c2b9c34d2ec7fd4e5978a0450f6789bb48a1d0e3f44e6",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "The space somebody sets between two parts of the page is the white between them and no place on the paper: what stands over it moves it. The white inside a part, in a section or a column, is set in \"Build the template\" alone, and the white over the payment part is not set at all.",
+          "heldBy": "packages/report-builder-core/src/page-whites.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The number beside the space is to a table's own edge, 0.9 mm from its words, and under it a photo, a place to sign and a framed section begin with room of their own. On a report that prints a page header, the first part's space is what stands under that, and the header stays where the template has it.",
+          "heldBy": "apps/studio/src/preview/printed-whites.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The space is drawn with the mouse on the Studio's page and in no published package: report-builder-core exports `pageWhites` and the action `setWhite`, and neither builder draws them.",
           "heldBy": "apps/studio/src/questions/arranging.test.tsx"
         }
       ]

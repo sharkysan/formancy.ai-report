@@ -35,6 +35,7 @@ import { editorText, formatZoom, PX_PER_PT, zoomedIn, zoomedOut } from '@formanc
 import type { Selection } from '@formancy/report-builder-core'
 import { boxAt } from '@formancy/report-render-pdf/browser'
 import type { BoxSubject, DrawnBox, DrawnFace, DrawnText } from '@formancy/report-render-pdf/browser'
+import type { ReportDefinition } from '@formancy/report-spec'
 import type { PdfLoading } from './pdf-document.js'
 import type { WordFile } from './pipeline.js'
 import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
@@ -152,6 +153,7 @@ export function PdfView({
   boxes = NO_BOXES,
   texts = NO_TEXTS,
   faces = NO_FACES,
+  report,
   selected = null,
   pick,
   writer,
@@ -163,6 +165,8 @@ export function PdfView({
   boxes?: readonly DrawnBox[]
   texts?: readonly DrawnText[]
   faces?: ReadonlyMap<string, DrawnFace>
+  /** The report `pdf` is a print of: what is worked on over the page is of that one, until the next is printed. */
+  report?: ReportDefinition
   selected?: Selection | null
   pick?: (subject: BoxSubject) => void
   writer?: PaperWriter
@@ -240,7 +244,7 @@ export function PdfView({
         onPaper.current = loading ?? null
         toBill.current = opening.current && bill
         opening.current = false
-        setLoaded({ pdf: document, sizes, from: pdf, boxes, texts, faces, xml, word })
+        setLoaded({ pdf: document, sizes, from: pdf, boxes, texts, faces, report, xml, word })
         setFailed(null)
         setCurrent((page) => Math.min(page, sizes.length))
         told.current?.(pdf)
@@ -255,7 +259,7 @@ export function PdfView({
       // One still loading is let go of; the one on the paper stays there until another replaces it.
       if (loading !== onPaper.current) loading?.destroy()
     }
-  }, [pdf, boxes, texts, faces, xml, word, bill])
+  }, [pdf, boxes, texts, faces, report, xml, word, bill])
 
   // The paper's width, for Fit width: measured once laid out, and again
   // whenever the pane changes size. One out of sight, as a phone's is
@@ -378,11 +382,6 @@ export function PdfView({
     if (first === undefined || boxes.some((box) => box.top < seen.bottom - 48 && box.bottom > seen.top + 24)) return
     element.scrollTop += first.top - seen.top - seen.height / 3
   }, [quiet, busy, chosenAt])
-  const at = useCallback(
-    (page: number, x: number, y: number): BoxSubject | undefined =>
-      loaded === null ? undefined : boxAt(loaded.boxes, page, x, y, PICK_SLOP / (shown * PX_PER_PT))?.subject,
-    [loaded, shown],
-  )
   const writing = usePaperWriting({ on: loaded, scale: shown * PX_PER_PT, busy, writer, paper, enlarge, sheet: arranging?.sheet })
   const onPage = useArranging({
     loaded,
@@ -400,6 +399,11 @@ export function PdfView({
       writing.begin(id, () => first === null || field()?.textContent === first)
     },
   })
+  // Of the page as it is seen: while a white is drawn, what stands under it is further down than it was printed.
+  const at = (page: number, x: number, y: number): BoxSubject | undefined => {
+    const seen = onPage.loaded ?? loaded
+    return seen === null ? undefined : boxAt(seen.boxes, page, x, onPage.printedAt(page, y), PICK_SLOP / (shown * PX_PER_PT))?.subject
+  }
   const point = (page: number, x: number, y: number, mouse: boolean): void => {
     if (onPage.dragged()) return
     const subject = at(page, x, y)
@@ -516,16 +520,15 @@ export function PdfView({
                 number={index + 1}
                 zoom={shown}
                 drawn={pageDrawn}
-                // Its words open, the text is ringed by them.
-                marks={marked.filter(({ page }) => page === index + 1 && page !== writing.open?.page)}
+                // Its words open, the text is ringed by them; and while it moves with the white over it, the ring would stay behind.
+                marks={onPage.drawing ? [] : marked.filter(({ page }) => page === index + 1 && page !== writing.open?.page)}
                 point={point}
                 write={write}
                 press={
                   arranging === undefined
                     ? undefined
                     : (event, page, x, y) => {
-                        const subject = at(page, x, y)
-                        onPage.press(event, subject !== undefined && 'component' in subject ? subject.component : undefined)
+                        onPage.press(event, at(page, x, y), page, y)
                       }
                 }
                 tools={onPage.over(index + 1)}

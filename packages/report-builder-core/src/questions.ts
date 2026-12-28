@@ -190,8 +190,8 @@ const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
   columns: [],
   section: [],
   keepTogether: [],
-  // White somebody put there is as tall as they say (0136).
-  spacer: ['/height'],
+  // White is asked for as the page's measure, all of it at once and not by the spacer (0137).
+  spacer: [],
   line: [],
   rectangle: [],
   pageBreak: [],

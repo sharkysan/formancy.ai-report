@@ -904,6 +904,14 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   may go, and `pageMoves` one up and one down. `PAGE_KINDS` are what is offered there.
   `editor.addImage(file, { place })` puts a picture at one
   ([0136](../../docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
+- `pageWhites(report, state, blocks, locale)` is the white between two things on the page, one
+  for each thing that stands on it and what is over it: how tall it is on the paper, in points, and
+  how much of that the print leaves of itself (`least`), the ids it `draws` under it to find it by
+  on a render, the `places` it is at, and a `label` for a field.
+  The action `setWhite` makes the one over `key` so many `millimetres`, one spacer or none,
+  in one undo step; more than the page has room for and less than it leaves is refused in a
+  sentence, and `whiteRange(report, white)` gives both
+  ([0137](../../docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
 - The action `resizeImage` makes an image a step larger or smaller, and
   `imageSteps(report, id)` says which way it may go. `editor.addImage(file, id)`
   exchanges its picture.

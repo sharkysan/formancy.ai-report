@@ -3,7 +3,9 @@
 - **Status:** accepted; extends [0123](0123-a-text-is-written-on-the-previews-paper-where-it-prints-in-the-lines-and-the-face-of-the-print.md),
   [0132](0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md),
   [0133](0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)
-  and [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)
+  and [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md);
+  extended by [0137](0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md), which makes the
+  white between two parts a measure and takes "Spacing" from what is inserted
 - **Date:** 2026-12-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**

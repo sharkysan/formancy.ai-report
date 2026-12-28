@@ -23,6 +23,8 @@ export interface Print {
   readonly stops: readonly string[]
   /** The components that lack something of this customer's data, which a final print waits for. */
   readonly lacks: readonly string[]
+  /** How many pages it has. */
+  readonly pages: number
 }
 
 /** The first character of `words` that no report prints. */

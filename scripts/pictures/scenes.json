@@ -446,7 +446,17 @@
     "page": "docs/handbook/de/etwas-dazutun-oder-verschieben.md",
     "title": "Was soll hier stehen?",
     "caption": "Das «+» unter der Zahlungsfrist, angeklickt: Die Linie zeigt die Stelle, darunter wählen Sie, was dort stehen soll.",
-    "alt": "Die Rechnung mit einem Pluszeichen zwischen ihren Teilen am linken Rand. Unter dem Satz zur Zahlungsfrist eine violette Linie und eine Liste: Text, Bild oder Logo, Linie, Abstand, Platz für eine Unterschrift.",
+    "alt": "Die Rechnung mit einem Pluszeichen zwischen ihren Teilen am linken Rand. Unter dem Satz zur Zahlungsfrist eine violette Linie und eine Liste: Text, Bild oder Logo, Linie, Platz für eine Unterschrift.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-space",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/etwas-dazutun-oder-verschieben.md",
+    "title": "Mehr Platz zwischen zwei Teilen",
+    "caption": "Der Raum über der Zahlungsfrist: schraffiert, und rechts am Rand steht, wie hoch er ist.",
+    "alt": "Die Rechnung, zwischen der Tabelle und dem Satz zur Zahlungsfrist ein violett schraffiertes Band und rechts am Rand die Zahl 15 mm.",
     "quotes": {}
   },
   {

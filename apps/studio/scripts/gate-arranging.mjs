@@ -4,14 +4,18 @@
 // prints. In a whole pass a click puts the caret in a text; a "+" puts a new
 // one on the page, typed over with real keys and read from the Download PDF;
 // the mouse takes it over the payment term, by its place on that PDF; and
-// Undo gives the invoice back as it was. Where the paper is too small to be
+// Undo gives the invoice back as it was. The white over the payment term is
+// drawn by the mouse, what stands under it going along, and typed, each
+// measured on that PDF against the number that was said (0137). Where the paper is too small to be
 // worked on, a phone's, the list does the same: a line put under a part, and
 // taken off.
 //
 // Found by role and accessible name, but for the text layer PDF.js draws and
-// the bar's box, which are measured where they stand.
+// the bar's box, which are measured where they stand, and the white between
+// two parts, which prints nothing and which only a pointer finds.
 
 import { readPdf } from '@formancy/report-corpus'
+import { mmToPt } from '@formancy/report-spec'
 import { offeredPdf } from './gate-download.mjs'
 import { describeFocus } from './gate-measure.mjs'
 import { part, partsOf, print, untilSays } from './gate-questions.mjs'
@@ -26,21 +30,27 @@ const TIGHT = ['Adresse des Kunden', 'Positionen und Total', 'Logo', TERMS]
 const wordsOf = (page, words) => previewOf(page).locator('.paper-text span').filter({ hasText: words }).first()
 const plusAfter = (page, name) => previewOf(page).getByRole('button', { name: `Insert after “${name}”`, exact: true })
 
-/** Whether the bar on the page covers a word it prints; null, or the first it does. */
+/** Whether the bar on the page, or a number of the white beside it, covers a word it prints, or the one the other; null, or the first that does. */
 const covered = (page) =>
   previewOf(page).evaluate((preview) => {
-    const bar = preview.querySelector('.paper-bar')?.getBoundingClientRect()
-    if (bar === undefined) return 'no bar stands at the part'
-    for (const word of preview.querySelectorAll('.paper-text span')) {
-      const box = word.getBoundingClientRect()
-      if (word.textContent.trim() === '' || box.width === 0) continue
-      if (box.left < bar.right - 1 && bar.left < box.right - 1 && box.top < bar.bottom - 1 && bar.top < box.bottom - 1) return `it covers "${word.textContent}"`
+    const bar = preview.querySelector('.paper-bar')
+    if (bar === null) return 'no bar stands at the part'
+    const tools = [bar, ...preview.querySelectorAll('.paper-measure')]
+    const words = [...preview.querySelectorAll('.paper-text span')].filter((word) => word.textContent.trim() !== '')
+    for (const [at, tool] of tools.entries()) {
+      const own = tool.getBoundingClientRect()
+      for (const other of [...tools.slice(at + 1), ...words]) {
+        const box = other.getBoundingClientRect()
+        if (box.width === 0) continue
+        if (box.left < own.right - 1 && own.left < box.right - 1 && box.top < own.bottom - 1 && own.top < box.bottom - 1)
+          return `${tool.className} covers "${other.textContent}"`
+      }
     }
     return null
   })
 
-/** Until the page's PDF has `first` over `second`; null, or where they stand. */
-async function untilOver(page, first, second) {
+/** Until what the page's PDF prints is as `wrong` wants it, which says what is wrong with it, or null; null, or the last it said. */
+async function untilPdf(page, wrong) {
   const deadline = Date.now() + WITHIN
   let read = null
   let seen = 'no PDF'
@@ -49,15 +59,23 @@ async function untilOver(page, first, second) {
     const file = await offeredPdf(page, previewOf(page), { besides: read })
     if (file !== null) {
       read = file.href
-      const items = (await readPdf(file.bytes)).pages[0].items
-      const [one, other] = [first, second].map((words) => items.find(({ text }) => text.trim().startsWith(words.slice(0, 12)))?.top)
-      if (one !== undefined && other !== undefined && one < other) return null
-      seen = `"${first}" at ${String(one)} and "${second}" at ${String(other)}`
+      seen = wrong((await readPdf(file.bytes)).pages[0].items)
+      if (seen === null) return null
     }
     if (Date.now() > deadline) return `it has ${seen}`
     await page.waitForTimeout(100)
   }
 }
+
+/** Where `words` stand among what a page prints, in points from its top. */
+const topOf = (items, words) => items.find(({ text }) => text.trim().startsWith(words.slice(0, 12)))?.top
+
+/** Until the page's PDF has `first` over `second`; null, or where they stand. */
+const untilOver = (page, first, second) =>
+  untilPdf(page, (items) => {
+    const [one, other] = [topOf(items, first), topOf(items, second)]
+    return one !== undefined && other !== undefined && one < other ? null : `"${first}" at ${String(one)} and "${second}" at ${String(other)}`
+  })
 
 /** The checks, on the invoice, which the page opens with; it is left as it was, with nothing open. */
 export async function arrangingChecks(gate, page, { measured, whole }) {
@@ -87,6 +105,7 @@ export async function arrangingChecks(gate, page, { measured, whole }) {
     (await plusAfter(page, TERMS).evaluate((button) => button === document.activeElement)) ? null : `the keyboard is on ${await describeFocus(page)}`,
   )
   if (whole) await rearranged(gate, page, before)
+  if (whole) await spaced(gate, page, before)
   await closed(page)
 }
 
@@ -125,6 +144,112 @@ async function rearranged(gate, page, before) {
   check('three presses of Undo take it off again', await untilSays(page, THANKS, false))
   const after = (await print(page)).says
   check('and the invoice says what it did', after === before ? null : `it says "${after.slice(0, 300)}"`)
+}
+
+/** Whether what was let go stays where it was drawn until its print is on the page; null, or that it went back. It lay for a second over the rows above it. */
+const stays = (page) =>
+  previewOf(page).evaluate(
+    (preview) =>
+      new Promise((done) => {
+        const paper = preview.querySelector('.paper')
+        let begun = false
+        const look = () => {
+          const busy = paper.getAttribute('aria-busy') === 'true'
+          begun ||= busy
+          if (busy && preview.querySelector('.paper-lift') === null) done('it went back to where it was')
+          else if (begun && !busy) done(null)
+          else requestAnimationFrame(look)
+        }
+        look()
+      }),
+  )
+
+/** Pulls the white over `key` by `by` pixels, and gives what is said at the pointer before it is let go; `waited` whether its print is waited for. */
+async function pulled(page, key, by, waited = true) {
+  const white = previewOf(page).locator(`[data-white="${key}"]`)
+  await white.scrollIntoViewIfNeeded()
+  const own = await white.boundingBox()
+  await page.mouse.move(own.x + 200, own.y + own.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(own.x + 203, own.y + own.height / 2 + by, { steps: 8 })
+  const says = await previewOf(page).evaluate((preview) => preview.querySelector('.paper-taken')?.textContent ?? null)
+  await page.mouse.up()
+  if (waited) await stays(page)
+  return says
+}
+
+/** The white over the payment term, drawn and typed. */
+async function spaced(gate, page, before) {
+  const { check } = gate
+  let from
+  await untilPdf(page, (items) => {
+    from = topOf(items, TERMS_SAY)
+    return from === undefined ? 'no payment term' : null
+  })
+  const white = previewOf(page).locator('[data-white="terms"]')
+  await white.scrollIntoViewIfNeeded()
+  const own = await white.boundingBox()
+  const is = { x: own.x + 200, y: own.y + own.height / 2 }
+  /** Until the term stands as far down as white of `millimetres` puts it, over what it had, 12 points. */
+  const until = (millimetres) =>
+    untilPdf(page, (items) => {
+      const by = topOf(items, TERMS_SAY) - from
+      return Math.abs(by - (mmToPt(millimetres) - 12)) < 0.1
+        ? null
+        : `the payment term ${String(by)} pt further down, where ${String(millimetres)} mm were said`
+    })
+
+  await page.mouse.move(is.x, is.y)
+  await page.mouse.down()
+  await page.mouse.move(is.x, is.y + 10, { steps: 3 })
+  await page.mouse.move(is.x + 5, is.y + 60, { steps: 6 })
+  const drawing = await previewOf(page).evaluate((preview) => {
+    const picture = preview.querySelector('.paper-lift canvas')
+    const pixels = picture?.getContext('2d').getImageData(0, 0, picture.width, picture.height).data ?? []
+    let dark = 0
+    for (let at = 0; at < pixels.length; at += 4) if (pixels[at + 3] > 0 && pixels[at] < 96) dark += 1
+    return {
+      dark,
+      says: preview.querySelector('.paper-taken')?.textContent,
+      tall: preview.querySelector('[data-white="terms"]').getBoundingClientRect().height,
+    }
+  })
+  check(
+    'drawn by the mouse, what stands under it goes along as it is printed',
+    drawing.dark > 50 ? null : `its picture has ${String(drawing.dark)} dark pixels`,
+  )
+  check(
+    'and it is as much taller as the mouse went',
+    Math.abs(drawing.tall - own.height - 60) <= 3 ? null : `it is ${String(drawing.tall - own.height)} px taller`,
+  )
+  await page.mouse.up()
+  check('let go, it stays as it was drawn until the page is printed so', await stays(page))
+  const said = Number.parseFloat(drawing.says)
+  check('let go, the page’s PDF has it as tall as the number at the pointer said', await until(said))
+
+  await part(page, TERMS).click()
+  const number = previewOf(page).getByRole('textbox', { name: `Space between “Positionen und Total” and “${TERMS}”, in millimetres`, exact: true })
+  check('its number stands at the open part', await present(number, 'number of the white over the payment term'))
+  await number.fill('7.5')
+  await number.press('Enter')
+  check('typed, the PDF has it to the tenth', await until(7.5))
+  const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
+  for (let step = 0; step < 2; step += 1) await undo.click()
+  check('two presses of Undo give back what it was', await until(12 / mmToPt(1)))
+  // Corrected before the first is printed, it was let pass for a second, in which the page looked ready.
+  const corrected = [await pulled(page, 'terms', 60, false), await pulled(page, 'terms', -20)]
+  check('pulled again at once, it goes on from where it is seen', await until(Number.parseFloat(corrected[1] ?? '')))
+  for (let step = 0; step < 2; step += 1) await undo.click()
+  await until(12 / mmToPt(1))
+  // The first left something marked in what is empty, and the browser dragged that in the place of the second.
+  const pulls = [await pulled(page, 'logo', 88), await pulled(page, 'sender', 20), await pulled(page, 'sender', 10)]
+  check(
+    'one white after the other is pulled, each with its number',
+    pulls.every((says) => /^\d+ mm/.test(says ?? '')) ? null : `they said ${JSON.stringify(pulls)}`,
+  )
+  for (let step = 0; step < 3; step += 1) await undo.click()
+  const after = (await print(page)).says
+  check('and the invoice says what it did all along', after === before ? null : `it says "${after.slice(0, 300)}"`)
 }
 
 /** Where the paper is too small to be worked on: the same from the list. */

@@ -10,12 +10,12 @@ import type { PageKind } from '@formancy/report-builder-core'
 import type { StudioMessage } from '../text/en.js'
 import { useStudioText } from '../text/text.js'
 import type { Arranging } from './arranging.js'
+import { SPACE } from './glyphs.js'
 
 const CALLED: { readonly [K in PageKind]: StudioMessage } = {
   text: 'place.text',
   image: 'place.image',
   line: 'place.line',
-  spacer: 'place.spacer',
   signingPlace: 'place.signingPlace',
 }
 
@@ -30,12 +30,15 @@ export function Glyph({ path }: { readonly path: string }): ReactElement {
 export function InsertChoice({
   arranging,
   place,
+  space,
   open = false,
   close,
   inserted,
 }: {
   readonly arranging: Arranging
   readonly place: number
+  /** Makes room there, in millimetres somebody types: the white that is there made taller; undefined where nothing stands under the place. */
+  readonly space?: (() => void) | undefined
   /** Whether it stands open of itself, and takes no keyboard as it is drawn: on a page with nothing on it. */
   readonly open?: boolean
   /** Closes it; `back` where the keyboard is to go where it came from. */
@@ -131,6 +134,12 @@ export function InsertChoice({
             {t(CALLED[kind])}
           </button>
         ))}
+        {space === undefined ? null : (
+          <button type="button" role="menuitem" tabIndex={-1} onClick={(event) => (event.detail > 1 ? undefined : space())}>
+            <Glyph path={SPACE} />
+            {t('place.spacer')}
+          </button>
+        )}
       </div>
       {why === null ? (
         <small>{t('place.elsewhere')}</small>

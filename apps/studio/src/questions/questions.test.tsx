@@ -122,7 +122,7 @@ describe('the questions beside the page', () => {
     await waitFor(() => expect(part(/^Zahlungsfrist/).textContent).toContain('Zahlbar innert'))
     await screen.findByRole('region', { name: t('pdf.paper') })
     await user.click(part(/^Zahlungsfrist/))
-    const sentence = within(list()).getByRole('textbox')
+    const sentence = within(list()).getByRole('textbox', { name: t('questions.text') })
     sentence.focus()
     type(sentence, ' Danke 👍')
     fireEvent.blur(sentence)
@@ -159,7 +159,7 @@ describe('the questions beside the page', () => {
     ).toBeNull()
     expect(within(list()).getByRole('status').textContent).toBe(t('questions.changed', { name: 'Gültigkeit' }))
     act(() => void editor.dispatch({ type: 'select', id: 'customer' }))
-    expect(within(list()).getByRole('textbox')).toBeTruthy()
+    expect(within(list()).getByRole('textbox', { name: t('questions.text') })).toBeTruthy()
     expect(within(list()).queryByRole('radio')).toBeNull()
   })
 
@@ -182,7 +182,7 @@ describe('the questions beside the page', () => {
     const { session, editor } = mount()
     const user = userEvent.setup()
     await user.click(part(/^Zahlungsfrist/))
-    const sentence = within(list()).getByRole('textbox')
+    const sentence = within(list()).getByRole('textbox', { name: t('questions.text') })
     const terms = () => {
       const found = componentAt(session.document(), 'terms')?.component
       return found?.kind === 'text' && found.content[0]?.kind === 'text' ? found.content[0].text : ''
@@ -206,7 +206,7 @@ describe('the questions beside the page', () => {
     const user = userEvent.setup()
     await user.click(part(/^Zahlungsfrist/))
     expect(part(/^Zahlungsfrist/).getAttribute('aria-expanded')).toBe('true')
-    const sentence = within(list()).getByRole('textbox')
+    const sentence = within(list()).getByRole('textbox', { name: t('questions.text') })
     sentence.focus()
     type(sentence, ' Danke.')
     fireEvent.blur(sentence)

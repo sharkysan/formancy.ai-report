@@ -31,13 +31,13 @@ export interface Span {
 /** How far from a block a place with nothing on its other side is drawn, in points. */
 const OFF = 9
 
-const drawnBy = ({ draws }: PageBlock, boxes: readonly DrawnBox[]): readonly DrawnBox[] => {
+const drawnBy = ({ draws }: Pick<PageBlock, 'draws'>, boxes: readonly DrawnBox[]): readonly DrawnBox[] => {
   const own = new Set(draws)
   return boxes.filter(({ subject }) => 'component' in subject && own.has(subject.component))
 }
 
-/** Where `block` drew among `boxes`; undefined where it drew nothing. */
-export function spanOf(block: PageBlock, boxes: readonly DrawnBox[]): Span | undefined {
+/** Where `block`, or whatever else is made of components, drew among `boxes`; undefined where it drew nothing. */
+export function spanOf(block: Pick<PageBlock, 'draws'>, boxes: readonly DrawnBox[]): Span | undefined {
   const own = drawnBy(block, boxes)
   if (own.length === 0) return undefined
   const [first, last] = [Math.min(...own.map(({ page }) => page)), Math.max(...own.map(({ page }) => page))]
@@ -63,24 +63,6 @@ export function spansOf(blocks: readonly PageBlock[], boxes: readonly DrawnBox[]
     foot = span.to
   }
   return spans
-}
-
-/**
- * The white `block` is, across the sheet: from the foot of what is over it
- * to the top of what is under it, or as tall as it is where nothing is.
- */
-export function whiteOf(block: PageBlock, blocks: readonly PageBlock[], spans: ReadonlyMap<string, Span>, sheet: Sheet): Rect & { readonly page: number } {
-  const at = blocks.indexOf(block)
-  const own = spans.get(block.key) ?? { from: { page: 1, top: sheet.margins.top }, to: { page: 1, bottom: sheet.margins.top } }
-  const under = spans.get(blocks[at + 1]?.key ?? '')
-  const bottom = under !== undefined && under.from.page === own.to.page && under.from.top > own.from.top ? under.from.top : own.to.bottom
-  return {
-    page: own.from.page,
-    left: sheet.margins.left,
-    top: own.from.top,
-    width: sheet.width - sheet.margins.left - sheet.margins.right,
-    height: bottom - own.from.top,
-  }
 }
 
 /** Each of `places` that can be seen, by the `spans` of the blocks they stand between, from the top of the paper; the one of a page that prints nothing at the top of its first. */
@@ -158,12 +140,12 @@ const meets = (one: Rect, other: Rect): boolean =>
 /** How far the bar stands from what the page prints, in points: its width is reckoned from its words before it is drawn. */
 const AIR = 4
 
-/** Whether `bar` lies on the sheet and stands clear of `boxes` on `page`; what encloses `part`, a block of columns, is no ink of its own. */
-export function freeAt(bar: Rect, part: Rect, boxes: readonly DrawnBox[], page: number, sheet: Sheet): boolean {
+/** Whether `bar` lies on the sheet and stands, by `air`, clear of `boxes` on `page`; what encloses `part`, a block of columns, is no ink of its own. */
+export function freeAt(bar: Rect, part: Rect, boxes: readonly DrawnBox[], page: number, sheet: Sheet, air = AIR): boolean {
   if (bar.left + bar.width > sheet.width - 4 || bar.top < 2 || bar.top + bar.height > sheet.height - 2) return false
   const encloses = (box: Rect): boolean =>
     box.left <= part.left && box.top <= part.top && box.left + box.width >= part.left + part.width && box.top + box.height >= part.top + part.height
-  const clear = { left: bar.left - AIR, top: bar.top - AIR, width: bar.width + 2 * AIR, height: bar.height + 2 * AIR }
+  const clear = { left: bar.left - air, top: bar.top - air, width: bar.width + 2 * air, height: bar.height + 2 * air }
   return !boxes.some((each) => each.page === page && !encloses(each.box) && meets(clear, each.box))
 }
 
@@ -178,6 +160,7 @@ export function barAt(
   boxes: readonly DrawnBox[],
   page: number,
   sheet: Sheet,
+  { air = AIR }: { readonly air?: number } = {},
 ): Rect | null {
   const [right, middle] = [part.left + part.width, part.top + part.height / 2]
   const edge = Math.max(4, Math.min(part.left, sheet.width - size.width - 4))
@@ -186,5 +169,5 @@ export function barAt(
     { left: edge, top: part.top + part.height + 6, ...size },
     { left: edge, top: part.top - size.height - 6, ...size },
   ]
-  return tries.find((bar) => freeAt(bar, part, boxes, page, sheet)) ?? null
+  return tries.find((bar) => freeAt(bar, part, boxes, page, sheet, air)) ?? null
 }

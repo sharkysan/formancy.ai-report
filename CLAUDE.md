@@ -402,6 +402,13 @@ bar that covers no ink and a drag over the paper (`preview/use-arranging.tsx`,
 `page-places.ts`), and the same acts under each part of the list
 (`questions/part-acts.tsx`)
 ([0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
+The white between two things on it is one measure, however many spacers make
+it: `page-whites.ts`'s `pageWhites`, which `setWhite` makes one spacer of so
+many millimetres, or none; the Studio hatches it where the render says it is
+(`preview/white-bands.ts`), draws its lower edge with what stands under it and
+sets it once it is let go (`preview/use-whites.tsx`), and types it there and in
+the list (`questions/measure.tsx`)
+([0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1708,9 +1715,12 @@ What holds this section:
   PDF's pixels, on the euro invoice beside the line that prints it, and a
   logo exchanged through the platform's file chooser, both undone, and
   the page worked on, a text put at a "+" with real keys and taken over the
-  payment term by a real mouse, the bar at a part covering no word
+  payment term by a real mouse, the bar at a part covering no word, and
+  the white over that term drawn and typed, its place on the PDF held to
+  the number that was said
   (`gate-arranging.mjs`,
-  [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)), before
+  [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  [0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)), before
   every other check opens "Build the template" (`gate-questions.mjs`,
   [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
   [0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)),

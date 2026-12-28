@@ -1,16 +1,20 @@
 /**
- * What can be done with a part as a whole, under what it asks (0136): up,
- * down, something new below it, and off the page. The same acts the page
+ * What can be done with a part as a whole, under what it asks (0136): its
+ * space over and under it in millimetres (0137), up, down, something new
+ * below it, and off the page. The same acts the page
  * has, for the keyboard, and for a phone, where the page is under the list
  * and too small to be worked on.
  */
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { ptToMm } from '@formancy/report-spec'
+import type { PageWhite } from '@formancy/report-builder-core'
 import { focusWhenDrawn } from '../focus.js'
 import { useStudioText } from '../text/text.js'
 import type { Arranging, Movable } from './arranging.js'
 import { Glyph, InsertChoice } from './insert-choice.js'
 import { BELOW, BIN, DOWN, UP } from './glyphs.js'
+import { Measure, roomier } from './measure.js'
 
 /** The keyboard on what is new in the list: its words, all of them chosen, or where it has none, its name; then `there`. */
 export function toNew(there?: () => void): void {
@@ -40,13 +44,58 @@ function toNeighbour(at: number): void {
   )
 }
 
+/** The space over and under a part, each the page's own white and said by what it is to the part. */
+function Spaces({
+  arranging,
+  part,
+  begun,
+  ended,
+}: {
+  readonly arranging: Arranging
+  readonly part: Movable
+  /** Whether the space under it is about to be made taller. */
+  readonly begun: boolean
+  readonly ended: () => void
+}): ReactElement | null {
+  const { t } = useStudioText()
+  const id = useId()
+  const ask = (white: PageWhite | null, called: string, begins = false): ReactElement | null => {
+    if (white === null) return null
+    const millimetres = ptToMm(white.height)
+    return (
+      <div onBlur={begins ? ended : undefined}>
+        <label htmlFor={`${id}-${white.key}`}>{called}</label>
+        <Measure
+          key={begins ? 'begun' : 'now'}
+          id={`${id}-${white.key}`}
+          millimetres={millimetres}
+          begin={begins ? roomier(millimetres) : undefined}
+          set={(to) => arranging.space(white.key, to)}
+        />
+      </div>
+    )
+  }
+  if (part.own !== null) return <div className="part-spaces">{ask(part.own, t('space.own'))}</div>
+  if (part.over === null && part.under === null) return null
+  const last = arranging.blocks.at(-1) === part.block
+  return (
+    <div className="part-spaces">
+      {ask(part.over, t(part.over?.edge === true ? 'space.edge' : 'space.over'))}
+      {ask(part.under, t('space.under'), begun)}
+      {last && arranging.report.paymentPart !== undefined ? <p>{t('space.slip')}</p> : null}
+    </div>
+  )
+}
+
 export function PartActs({ arranging, part }: { readonly arranging: Arranging; readonly part: Movable }): ReactElement {
   const { t } = useStudioText()
   const [choosing, setChoosing] = useState(false)
+  const [spacing, setSpacing] = useState(false)
   const below = useRef<HTMLButtonElement>(null)
   const at = arranging.blocks.indexOf(part.block)
   return (
     <div className="part-acts">
+      <Spaces arranging={arranging} part={part} begun={spacing} ended={() => setSpacing(false)} />
       <div role="group" aria-label={t('part.acts', { name: part.name })}>
         <button
           type="button"
@@ -88,6 +137,14 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
         <InsertChoice
           arranging={arranging}
           place={at + 1}
+          space={
+            part.under === null
+              ? undefined
+              : () => {
+                  setChoosing(false)
+                  setSpacing(true)
+                }
+          }
           close={(back) => {
             setChoosing(false)
             if (back) below.current?.focus()

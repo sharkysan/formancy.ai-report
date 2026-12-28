@@ -53,15 +53,17 @@ export type StudioView = 'questions' | 'settings'
  * The keys of whoever adapts a page (0136), wherever the keyboard is, for a
  * press leaves it on nothing as often as not: Ctrl+Z and Ctrl+Y (Cmd on a
  * Mac), and Delete, which takes the open part off the page. In a field they
- * are the field's own.
+ * are the field's own, but for undoing a measure that is taken: the field
+ * gave the number back, and the page did not (0137).
  */
 function adapts(event: KeyboardEvent, editor: Opened['editor']): void {
   const { target } = event
   const typed =
     target instanceof Element &&
     target.closest('[contenteditable]:not([contenteditable="false"]), textarea, select, input:not([type="checkbox"], [type="radio"])') !== null
-  if (typed || event.altKey || event.defaultPrevented) return
   const [held, key] = [event.ctrlKey || event.metaKey, event.key.toLowerCase()]
+  const taken = held && target instanceof HTMLElement && target.dataset['taken'] === 'true'
+  if ((typed && !taken) || event.altKey || event.defaultPrevented) return
   if (held && (key === 'z' || key === 'y')) {
     event.preventDefault()
     editor.dispatch({ type: key === 'y' || event.shiftKey ? 'redo' : 'undo' })
