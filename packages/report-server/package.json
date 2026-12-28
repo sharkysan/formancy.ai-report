@@ -37,7 +37,7 @@
     "@formancy/report-ai": "workspace:*",
     "@formancy/report-server-core": "workspace:*",
     "@formancy/report-spec": "workspace:*",
-    "fastify": "5.12.7"
+    "fastify": "5.12.10"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
