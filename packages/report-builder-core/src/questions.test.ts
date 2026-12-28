@@ -224,11 +224,11 @@ describe('what a part asks', () => {
     ])
   })
 
-  // A code's text pays somebody, and a rule's thickness is a designer's: a
-  // part that asks nothing says so by an empty list, and leads to the builder.
-  test('is nothing of a code or of what prints no words', () => {
+  // Somebody who puts a code on a page (0139) has an address for it. How it corrects its errors, and a rule's
+  // thickness, are a designer's: a part that asks nothing says so by an empty list, and leads to the builder.
+  test('is what a code holds, and nothing of what prints no words', () => {
     const code = { id: 'code', kind: 'qrCode', content: [{ kind: 'text', text: 'x' }], size: 80, errorCorrection: 'M' } as Component
-    expect(askedOf(code)).toEqual([[], expect.any(Number)])
+    expect(askedOf(code)).toEqual([['/content/0/text'], expect.any(Number)])
     expect(askedOf({ id: 'under', kind: 'line', thickness: 1 })[0]).toEqual([])
   })
 

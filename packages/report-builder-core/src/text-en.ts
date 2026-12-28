@@ -119,6 +119,7 @@ export const EN = {
   'default.epcBeneficiary': 'Name of the beneficiary',
   'default.emptyText': 'No rows.',
   'default.chartEmpty': 'No data.',
+  'default.chartTitle': '{what} by {by}',
   'default.chartCount': 'Count',
   'default.chartSum': 'Sum',
   'default.chartNoCategory': 'None',

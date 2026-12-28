@@ -901,7 +901,9 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   `label` for its button. The actions `insertOnPage`, `moveOnPage` and
   `removeFromPage` put something new at a place, move what holds a part there and take
   a part off, one undo step each; `placesFor(report, blocks, key)` says where a block
-  may go, and `pageMoves` one up and one down. `PAGE_KINDS` are what is offered there.
+  may go, and `pageMoves` one up and one down.
+  `pageOffers(report, blocks, palette, index, locale)` is what may be put at one, each of
+  `PAGE_KINDS` with why it may not stand there, or null.
   `editor.addImage(file, { place })` puts a picture at one
   ([0136](../../docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
 - `pageWhites(report, state, blocks, locale)` is the white between two things on the page, one
@@ -923,7 +925,13 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   left one so many `millimetres`. `alignmentOf(report, part)` is where a part stands in the room it
   has, null for one that fills it, and `alignOnPage` puts it at the `left`, `center` or `right`
   ([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
-- The action `resizeImage` makes an image a step larger or smaller, and
+- A chart put on the page begins as one that prints: `chartFits(report, customers)` makes of the
+  rows a host holds by what the chart may be split and in which form, the most telling first, and
+  `insertOnPage` takes one as `chart`. `chartChoices(report, id, t)` is what a chart is asked, what
+  it shows, by what and in which form, and `showChart` gives it answers; `chartFault` says why it
+  does not print a customer's rows, and `chartSteps` which way it may be stepped and print them
+  ([0139](../../docs/decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)).
+- The action `resizeImage` makes an image, a chart or a QR code a step larger or smaller, and
   `imageSteps(report, id)` says which way it may go. `editor.addImage(file, id)`
   exchanges its picture.
 

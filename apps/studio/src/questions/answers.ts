@@ -4,11 +4,13 @@
  * how many of its columns it shows. Taken from the print, so that the list
  * and the page never say two things.
  */
-import { columnChoices, EDITOR_LOCALES, editorText } from '@formancy/report-builder-core'
-import type { EditorLocale, OutlineNode, PagePart } from '@formancy/report-builder-core'
-import { componentAt, refusedCharacter } from '@formancy/report-spec'
+import { chartChoices, columnChoices, EDITOR_LOCALES, editorText } from '@formancy/report-builder-core'
+import type { ChartQuestion, EditorLocale, OutlineNode, PagePart } from '@formancy/report-builder-core'
+import { componentAt, refusedCharacter, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { studioText } from '../text/text.js'
+import { codeFault } from './code.js'
+import type { CodeFault } from './code.js'
 
 /** What each text's runs say on the page, by the text's id; undefined where a run is the page's own number. Null before anything is printed. */
 export type Printed = ReadonlyMap<string, readonly (string | undefined)[]> | null
@@ -37,18 +39,35 @@ export function stopsPrinting(node: OutlineNode, report: ReportDefinition): bool
   return component?.kind === 'text' && component.content.some((run) => run.kind === 'text' && unprintable(run.text) !== undefined)
 }
 
-/** The literal words of the text of `node`. */
+/** The literal words of the text or the code of `node`. */
 export function wordsHere(node: OutlineNode, report: ReportDefinition): string {
   const component = componentAt(report, node.id)?.component
-  return component?.kind === 'text' ? component.content.map((run) => (run.kind === 'text' ? run.text : '')).join('') : ''
+  return component?.kind === 'text' || component?.kind === 'qrCode' ? component.content.map((run) => (run.kind === 'text' ? run.text : '')).join('') : ''
 }
 
-/** Whether the text of `node` still says what it was put on the page with (0136), and nobody has written it. */
+const isExample = (words: string, of: 'default.text' | 'default.qrCode'): boolean => EDITOR_LOCALES.some((locale) => editorText(locale)(of) === words)
+
+/** What is wrong with what the code of `node` holds, where all of it is somebody's words; null where nothing is, and for what is no code. */
+export function codeFaultOf(node: OutlineNode, report: ReportDefinition): CodeFault | null {
+  const component = componentAt(report, node.id)?.component
+  if (component?.kind !== 'qrCode' || component.content.some(({ kind }) => kind !== 'text')) return null
+  const words = wordsHere(node, report)
+  return codeFault(words, isExample(words, 'default.qrCode'))
+}
+
+/** Whether the text of `node` still says what it was put on the page with (0136), and nobody has written it, or its code is to be seen to (0139): left so, it would lead a firm's customers to this site, or nowhere. */
 export function stillNew(node: OutlineNode, report: ReportDefinition): boolean {
   const component = componentAt(report, node.id)?.component
-  if (component?.kind !== 'text') return false
+  if (component?.kind !== 'text') return codeFaultOf(node, report) !== null
   const [run, ...more] = component.content
-  return run?.kind === 'text' && more.length === 0 && EDITOR_LOCALES.some((locale) => editorText(locale)('default.text') === run.text)
+  return run?.kind === 'text' && more.length === 0 && isExample(run.text, 'default.text')
+}
+
+/** Whether another table over the table `id` prints the same rows: what it is for is to be said. */
+export function furtherTable(report: ReportDefinition, id: string): boolean {
+  const tables = walkComponents(report).flatMap(({ component }) => (component.kind === 'table' ? [component] : []))
+  const at = tables.findIndex((table) => table.id === id)
+  return tables.slice(0, Math.max(at, 0)).some(({ rowsWhen }) => rowsWhen?.cel === tables[at]?.rowsWhen?.cel)
 }
 
 /** `runs` as one line, the page's own number as three dots: it is another on every page. */
@@ -59,7 +78,7 @@ const line = (runs: readonly (string | undefined)[]): string =>
     .replaceAll(/\s+/g, ' ')
     .trim()
 
-/** What the component of `node` says: its words on the page, or that they are not printed, or for what is no text, nothing but a table's columns. */
+/** What the component of `node` says: its words on the page, or that they are not printed, or for what is no text, a table's columns, what a chart shows and where a code leads. */
 export function saysOf(node: OutlineNode, report: ReportDefinition, print: Print | null, locale: EditorLocale): string {
   const t = studioText(locale)
   if (node.kind === 'table') {
@@ -67,6 +86,13 @@ export function saysOf(node: OutlineNode, report: ReportDefinition, print: Print
     const shown = columns.filter((column) => column.shown).length
     return shown === columns.length ? t('questions.allColumns') : t('questions.someColumns', { shown, of: columns.length })
   }
+  if (node.kind === 'chart') {
+    const asked = chartChoices(report, node.id, editorText(locale))
+    const chosen = (of: ChartQuestion | null | undefined): string | undefined => of?.choices.find(({ value }) => value === of.value)?.label
+    const [what, by] = [chosen(asked?.shows), chosen(asked?.by)]
+    return what === undefined || by === undefined ? '' : t('chart.says', { what, by })
+  }
+  if (node.kind === 'qrCode') return wordsHere(node, report)
   if (node.kind !== 'text' || print?.words == null || print.known?.has(node.id) === false) return ''
   const runs = print.words.get(node.id)
   return runs === undefined ? t('questions.notPrinted') : line(runs)

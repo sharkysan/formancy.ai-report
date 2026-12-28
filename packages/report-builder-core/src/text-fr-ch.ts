@@ -101,6 +101,7 @@ export const FR_CH: Catalogue = {
   'default.epcBeneficiary': 'Nom du bénéficiaire',
   'default.emptyText': 'Aucune ligne.',
   'default.chartEmpty': 'Aucune donnée.',
+  'default.chartTitle': '{what} par {by}',
   'default.chartCount': 'Nombre',
   'default.chartSum': 'Somme',
   'default.chartNoCategory': 'Aucune',

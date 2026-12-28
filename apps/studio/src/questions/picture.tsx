@@ -6,11 +6,11 @@
  */
 import { useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { editorText, imageSteps } from '@formancy/report-builder-core'
 import type { EditorState, ReportEditor } from '@formancy/report-builder-core'
 import { componentAt } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { useStudioText } from '../text/text.js'
+import { Size } from './size.js'
 
 export function Picture({
   editor,
@@ -23,29 +23,13 @@ export function Picture({
   readonly report: ReportDefinition
   readonly id: string
 }): ReactElement {
-  const { t, locale } = useStudioText()
+  const { t } = useStudioText()
   const why = useId()
-  const end = useId()
   const input = useRef<HTMLInputElement>(null)
   const [refused, setRefused] = useState<string | null>(null)
   const component = componentAt(report, id)?.component
-  const steps = imageSteps(report, id)
   const { store, accept, adding, unavailable } = state.images
   const own = component?.kind === 'image' && component.source.kind === 'asset'
-  const step = (larger: boolean): ReactElement => (
-    <button
-      type="button"
-      className="tool"
-      aria-disabled={(larger ? steps.larger : steps.smaller) ? undefined : true}
-      aria-describedby={(larger ? steps.larger : steps.smaller) ? undefined : end}
-      onClick={() => {
-        setRefused(null)
-        editor.dispatch({ type: 'resizeImage', id, larger })
-      }}
-    >
-      {t(larger ? 'picture.larger' : 'picture.smaller')}
-    </button>
-  )
   return (
     <div className="picture">
       {!own ? (
@@ -91,12 +75,7 @@ export function Picture({
           )}
         </>
       )}
-      <div role="group" aria-label={t('picture.size')} className="picture-size">
-        <span aria-hidden="true">{t('picture.size')}</span>
-        {step(false)}
-        {step(true)}
-      </div>
-      {steps.larger && steps.smaller ? null : <small id={end}>{editorText(locale)(steps.larger ? 'image.smallest' : 'image.largest')}</small>}
+      <Size editor={editor} report={report} id={id} stepped={() => setRefused(null)} />
     </div>
   )
 }

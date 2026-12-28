@@ -30,7 +30,7 @@ export interface Found {
   readonly says: string | null
 }
 
-const NOTHING: Found = { aside: null, says: null }
+export const NOTHING: Found = { aside: null, says: null }
 /** How far past the words of a part the point is before it is in the free space beside them, and how far beside a part its line stands, in points. */
 const PAST = 8
 const LINE = 6

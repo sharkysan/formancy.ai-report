@@ -3,7 +3,8 @@
 - **Status:** accepted; extended by [0135](0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md),
   under which a payment and a picture are asked about too; extended by
   [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
-  under which what somebody put on the page with a name, a line or white, is a part of it too
+  under which what somebody put on the page with a name, a line or white, is a part of it too;
+  extended by [0139](0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)
 - **Date:** 2026-12-26
 - **Deciders:** Daniel Bacher
 - **Verified by:**

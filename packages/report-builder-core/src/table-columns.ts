@@ -57,6 +57,12 @@ const tableOf = (report: ReportDefinition, id: string): TableComponent | undefin
   return found?.kind === 'table' ? found : undefined
 }
 
+/** `label` without what tells it apart from another table's of the same heading: under its own table there is none. */
+const headed = (label: string, ...ids: readonly string[]): string => {
+  const end = ids.map((id) => ` (${id})`).find((each) => label.endsWith(each))
+  return end === undefined ? label : label.slice(0, -end.length)
+}
+
 /** The ticks for the columns of the table `id`, in their order, each called by `labelOf`; none for what is no table. */
 function choicesOf(report: ReportDefinition, id: string, labelOf: (column: string) => string | undefined, t: EditorText): readonly ColumnChoice[] {
   const table = tableOf(report, id)
@@ -66,7 +72,7 @@ function choicesOf(report: ReportDefinition, id: string, labelOf: (column: strin
     const why = kept(table, column, totals)
     return {
       column: column.id,
-      label: labelOf(column.id) ?? column.id,
+      label: headed(labelOf(column.id) ?? column.id, columnKey(id, column.id), column.id),
       shown: !hidden(column),
       available: why === undefined,
       note: why === undefined ? null : t(why),

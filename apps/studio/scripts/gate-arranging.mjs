@@ -30,7 +30,7 @@ const THANKS = 'Vielen Dank für Ihren Auftrag.'
 const TIGHT = ['Adresse des Kunden', 'Positionen und Total', 'Logo', TERMS]
 
 const wordsOf = (page, words) => previewOf(page).locator('.paper-text span').filter({ hasText: words }).first()
-const plusAfter = (page, name) => previewOf(page).getByRole('button', { name: `Insert after “${name}”`, exact: true })
+export const plusAfter = (page, name) => previewOf(page).getByRole('button', { name: `Insert after “${name}”`, exact: true })
 
 /** Whether the bar on the page, or a number of the white beside it, covers a word it prints, or the one the other; null, or the first that does. */
 const covered = (page) =>
@@ -51,8 +51,8 @@ const covered = (page) =>
     return null
   })
 
-/** Until what the page's PDF prints is as `wrong` wants it, which says what is wrong with it, or null; null, or the last it said. */
-async function untilPdf(page, wrong) {
+/** Until the page's PDF is as `wrong` wants it, which is given what its first page prints, the file and the whole of it read, and says what is wrong with it, or null; null, or the last it said. */
+export async function untilPdf(page, wrong) {
   const deadline = Date.now() + WITHIN
   let read = null
   let seen = 'no PDF'
@@ -61,7 +61,8 @@ async function untilPdf(page, wrong) {
     const file = await offeredPdf(page, previewOf(page), { besides: read })
     if (file !== null) {
       read = file.href
-      seen = wrong((await readPdf(file.bytes)).pages[0].items)
+      const pdf = await readPdf(file.bytes)
+      seen = await wrong(pdf.pages[0].items, file, pdf)
       if (seen === null) return null
     }
     if (Date.now() > deadline) return `it has ${seen}`
@@ -70,7 +71,7 @@ async function untilPdf(page, wrong) {
 }
 
 /** Where `words` stand among what a page prints, in points from its top. */
-const topOf = (items, words) => items.find(({ text }) => text.trim().startsWith(words.slice(0, 12)))?.top
+export const topOf = (items, words) => items.find(({ text }) => text.trim().startsWith(words.slice(0, 12)))?.top
 
 /** Until the page's PDF has `first` over `second`; null, or where they stand. */
 const untilOver = (page, first, second) =>
@@ -113,7 +114,7 @@ export async function arrangingChecks(gate, page, { measured, whole }) {
 }
 
 /** Nothing of the invoice open, as it was found: what follows opens the builder on the report's own properties. */
-async function closed(page) {
+export async function closed(page) {
   const open = partsOf(page).getByRole('button', { expanded: true })
   if ((await open.count()) > 0) await open.first().click()
 }
