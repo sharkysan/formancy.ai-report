@@ -19,7 +19,6 @@ import { insertComponent, moveComponent, tryEdit } from '@formancy/report-core'
 import type { Command, CommandOutcome } from '@formancy/report-core'
 import { mmToPt, ptToMm } from '@formancy/report-spec'
 import type { Alignment, Component, RegionName, ReportDefinition } from '@formancy/report-spec'
-import { kindLabel } from './labels.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { EditorState, OutlineNode, Selection } from './model.js'
 import { buildOutline } from './outline.js'
@@ -27,13 +26,13 @@ import { aligned } from './page-align.js'
 import { beside, edgeSet, rowAround, rowEdges, takenOff, tidied, unitOf } from './page-rows.js'
 import type { Printed } from './page-room.js'
 import type { Unit } from './page-rows.js'
-import { inTurn, lastOf, pageWhites, START, whiteOver, whiteRange, whiteSet, whitesKept, withWhite, withWhiteOver } from './page-whites.js'
+import { endsPage, inTurn, lastOf, pageWhites, START, whiteOver, whiteRange, whiteSet, whitesKept, withWhite, withWhiteOver } from './page-whites.js'
 import type { PartLent } from './part-actions.js'
 import { siblingsAt } from './places.js'
 import { endOf, isSilent, ONCE, partsOf } from './questions.js'
 import type { PagePart } from './questions.js'
 import type { Derived } from './state.js'
-import type { EditorLocale, EditorText } from './text.js'
+import type { EditorLocale, EditorText, MessageId } from './text.js'
 import { editorWords } from './words.js'
 import type { EditorWords } from './words.js'
 
@@ -61,10 +60,6 @@ export interface PagePlace {
   /** What a button there is called: "Insert after Payment term". */
   readonly label: string
 }
-
-/** The kinds somebody puts on a page beside its parts, in the order they are offered: every other is where the template is built. White is none of them: there is some at every place, and it is set (0137). */
-export const PAGE_KINDS = ['text', 'image', 'line', 'signingPlace'] as const
-export type PageKind = (typeof PAGE_KINDS)[number]
 
 /** Where a block stands: a region, and the component of it that is before it, null for none. */
 interface Spot {
@@ -187,16 +182,52 @@ const inserted = (components: readonly Component[], spot: Spot): Command<object>
     (report, component, index) => insertComponent(report, { region: spot.region, index }, component),
   )
 
-const takes = (report: ReportDefinition, command: Command<object>): boolean => tryEdit(report, (draft) => void draft.apply(command)).ok
+export const takes = (report: ReportDefinition, command: Command<object>): boolean => tryEdit(report, (draft) => void draft.apply(command)).ok
 
 /** The first of `commands` the report takes, or the first, to be refused in the report's words. */
 const best = (report: ReportDefinition, commands: readonly Command<object>[]): Command<object> | undefined =>
   commands.find((command) => takes(report, command)) ?? commands[0]
 
+/** Why no page ends at the place `index`, by the message that says so: one of the two would be empty. Null where one may. */
+export function breakWhy(report: ReportDefinition, blocks: readonly PageBlock[], index: number): MessageId | null {
+  const [over, under] = [blocks[index - 1], blocks[index]]
+  if (over === undefined) return 'place.breakFirst'
+  // The slip stands at the foot of the last page, and may have that to itself.
+  if (under === undefined) return report.paymentPart === undefined ? 'place.breakLast' : endsPage(report, over.key) ? 'place.breakTwice' : null
+  const there = under.ids.slice(0, under.ids.indexOf(under.key) + 1)
+  return endsPage(report, over.key) || there.some((id) => endsPage(report, id)) ? 'place.breakTwice' : null
+}
+
+/** The ends of pages with nothing to end or nothing after them, by their ids: each prints an empty page. */
+function emptyEnds(report: ReportDefinition): readonly string[] {
+  const empty: string[] = []
+  let [filled, last] = [false, null as string | null]
+  for (const { id, kind } of ONCE.flatMap((region) => report.regions[region] ?? [])) {
+    if (kind === 'pageBreak') {
+      if (!filled) empty.push(id)
+      else last = id
+      filled = false
+    } else if (kind !== 'spacer') filled = true
+  }
+  return filled || last === null || report.paymentPart !== undefined ? empty : [...empty, last]
+}
+
+/** The command that takes off the ends of pages that have come to print an empty one since `before`: the only thing between two of them was taken away. */
+const noneEmptied =
+  (before: ReportDefinition): Command<object> =>
+  (now) => {
+    const were = new Set(emptyEnds(before))
+    return takenOff(emptyEnds(now).filter((id) => !were.has(id)))(now)
+  }
+
 /** The commands that take `unit` to the place `index`, the likelier first; none where it stands there already. A part leaves its row for the place over and under it too (0138). */
 function movesTo(report: ReportDefinition, blocks: readonly PageBlock[], { block, ids, row, components }: Unit, index: number): readonly Command<object>[] {
   const at = blocks.indexOf(block)
   if (!Number.isInteger(index) || index < 0 || index > blocks.length || (row === null && (index === at || index === at + 1))) return []
+  if (endsPage(report, block.key)) {
+    const others = blocks.filter((each) => each !== block)
+    if (breakWhy(report, others, index > at ? index - 1 : index) !== null) return []
+  }
   const spots = spotsAt(blocks, index)
   if (row === null) return spots.map((spot) => moved(ids, spot))
   const all = withWhite(report, blocks, index, components)
@@ -234,10 +265,9 @@ export function pageMoves(
 /** The command that puts `component` on the page at the place `index`. */
 export function putOnPage(report: ReportDefinition, blocks: readonly PageBlock[], index: number, component: Component): Command<object> | undefined {
   if (!Number.isInteger(index) || index < 0 || index > blocks.length) return undefined
-  const all = withWhite(report, blocks, index, [component])
   return best(
     report,
-    spotsAt(blocks, index).map((spot) => inserted(all, spot)),
+    spotsAt(blocks, index).map((spot) => inserted(withWhite(report, blocks, index, [component], spot.region), spot)),
   )
 }
 
@@ -250,37 +280,11 @@ function pageNow({ report, labels, titles, problems, severities, overflowing }: 
 /** The blocks of it alone. */
 export const blocksNow = (now: Derived, t: EditorText): readonly PageBlock[] => pageNow(now, t).blocks
 
-/**
- * `component`, new on the page, called as it was chosen by: a line is in no
- * list without a name, and a picture's file or a signer's role says nothing
- * to whoever put it there.
- */
-export function named(component: Component, t: EditorText): Component {
-  if (component.kind === 'text') return component
-  return { ...component, name: component.kind === 'signingPlace' ? t('place.forSignature') : kindLabel(component.kind, t) }
-}
-
 /** The editor's acts on the page's blocks. */
 export function pageActions(lent: PartLent, words: EditorWords) {
   const { t } = words
   const held = (): readonly PageBlock[] => blocksNow(lent.current(), t)
   const nameOf = ({ names }: PageBlock): string => words.list.format(names)
-
-  /** Puts a new component of `kind` on the page at the place `index`, and selects it. */
-  function insertOnPage(kind: PageKind, index: number): EditorOutcome {
-    const { report, palette, labels } = lent.current()
-    const entry = palette.find((candidate) => candidate.kind === kind)
-    if (!PAGE_KINDS.includes(kind) || entry?.component == null) {
-      return lent.refuse('unavailable', entry?.unavailable ?? t('status.notFound', { name: String(kind) }))
-    }
-    const component = named(entry.component, t)
-    const command = putOnPage(report, held(), index, component)
-    if (command === undefined) return lent.refuse('no-target', t('status.notMoved'))
-    return lent.applyEdit(
-      { command, step: { do: 'insert', kind }, announce: 'status.inserted', then: () => ({ id: component.id }) },
-      () => component.name ?? lent.current().labels.get(component.id) ?? labels.get(component.id) ?? kindLabel(kind, t),
-    )
-  }
 
   const unitNow = (blocks: readonly PageBlock[], key: string): Unit | undefined =>
     unitOf(lent.current().report, blocks, key, (names) => words.list.format(names))
@@ -310,7 +314,7 @@ export function pageActions(lent: PartLent, words: EditorWords) {
       row === null ? order[order.indexOf(block) - 1]?.names : blocks[index - 1]?.names.filter((each) => blocks[index - 1] !== block || each !== name)
     return lent.applyEdit(
       {
-        command: row === null ? inTurn([command, whitesKept(report, blocks, order)]) : command,
+        command: inTurn([command, ...(row === null ? [whitesKept(report, blocks, order)] : []), noneEmptied(report)]),
         step: { do: 'said', id: 'history.partMoved' },
         ...(above === undefined
           ? { announce: 'status.partFirst' as const }
@@ -391,7 +395,7 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     const kept =
       alone && under !== undefined && own.height < over.height && block.ids.includes(over.id ?? '') ? [withWhiteOver(under.key, own, over.height)] : []
     const column = rowAround(report, part?.made[0] ?? '')?.column
-    const command = inTurn([takenOff(ids), ...kept, ...(alone || column === undefined ? [] : [tidied(block.key, column)])])
+    const command = inTurn([takenOff(ids), ...kept, ...(alone || column === undefined ? [] : [tidied(block.key, column)]), noneEmptied(report)])
     return lent.applyEdit({ command, step: { do: 'said', id: 'history.partRemoved' }, announce: 'status.partRemoved', then: () => null }, () =>
       alone ? nameOf(block) : part.name,
     )
@@ -424,5 +428,5 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     )
   }
 
-  return { insertOnPage, moveOnPage, removeFromPage, setWhite, putBeside, setEdge, alignOnPage }
+  return { moveOnPage, removeFromPage, setWhite, putBeside, setEdge, alignOnPage }
 }

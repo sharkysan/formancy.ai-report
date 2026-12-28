@@ -49,6 +49,15 @@ later.
   stand is drawn before you let go, and no word is broken for it. A table takes nothing beside
   it, and says so
   ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+- **Put a QR code, a chart, a further table or a new page on the page.** A "+" offered a text, a
+  picture and a line, and the rest was where the template is built, in the format's words. A code
+  asks where it leads, and says so while it still leads to our example. A chart begins as one that
+  prints for the rows there are, with a title and a pie's amounts, and asks what it shows, by what
+  it is split and in which form; one without room says why, and offers what has. A
+  further table begins as the one that is there, for a packing list with two of its columns. A new
+  page is drawn on the paper where it begins, and pulled there. What cannot stand at a place says
+  why, and where it could
+  ([0139](docs/decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)).
 - **The format has a gap between columns.** `gap` of a columns block is what stays free between each
   two, in points. Without it a word at the end of one column ran into the first of the next. It
   prints in the PDF and in the Word file, and both builders have a field for it. A report without

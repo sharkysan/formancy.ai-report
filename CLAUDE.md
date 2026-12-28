@@ -418,6 +418,12 @@ the edge (`preview/use-edges.tsx`), where a part will land drawn before it is le
 go (`preview/asides.ts`), by the widths the page prints (`preview/measured.ts`); a columns block's `gap`, points free between each two,
 is the format's, through both writers
 ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+What may be put at a place, a code, a chart, a further table and a new page among
+it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
+the one that is there, and a chart as one the host's rows have room for
+(`chart-question.ts`: `chartFits`), asked what it shows, by what and in which form
+(`chartChoices`, `showChart`), and says why it does not print (`chartFault`); the Studio draws where a page ends (`preview/page-ends.ts`)
+([0139](docs/decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects

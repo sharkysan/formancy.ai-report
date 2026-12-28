@@ -209,7 +209,7 @@
 .paper-choice-at {
   position: absolute;
   z-index: 4;
-  width: min(18rem, 80%);
+  width: min(31rem, 92%);
   padding-block-start: 0.375rem;
 }
 
@@ -224,6 +224,16 @@
 
 .paper-choice-at > .paper-choice {
   box-shadow: 0 8px 28px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* Nine are more than the eye takes in one below the other: two columns, where there is room for them, read down and then across. */
+.paper-choice > [role='menu'] {
+  columns: 2 13.5rem;
+  column-gap: 0.5rem;
+}
+
+.paper-choice > [role='menu'] > button {
+  break-inside: avoid;
 }
 
 .paper-choice > p {
@@ -283,6 +293,15 @@
   border-block-start: 1px solid var(--edge);
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+/* Why what is grey cannot stand here, where the hint was; over the list's foot, which stands on it at a phone's width. */
+.paper-choice > small[data-why] {
+  color: var(--text);
+}
+
+.part-acts > .paper-choice > small {
+  scroll-margin-block-end: 11rem;
 }
 
 .paper-choice > small[data-severity='error'] {
@@ -354,6 +373,46 @@
 
 /* Not said while it is being written: the words of a moment ago are on their way out. */
 .asked:focus-within > .still-new,
-.part:focus-within .part-problem[data-new='true'] {
+.part[data-open='true']:focus-within .part-problem[data-new='true'] {
   display: none;
+}
+
+/* Where a page ends because somebody put an end there: nothing is printed for it. */
+.paper-end {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.625rem;
+  align-items: center;
+  color: var(--client);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.paper-end::before,
+.paper-end::after {
+  border-block-start: 1.5px dashed var(--client);
+  content: '';
+}
+
+.paper-end > b {
+  font-weight: 600;
+}
+
+.elsewhere > .quiet + .quiet {
+  margin-block-start: 0.375rem;
+}
+
+/* Under a code's field: as tall with a note as without one, so that nothing under it moves as the field is left. */
+.code-note {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.25rem;
+}
+
+.code-note > :is(p, small) {
+  flex: 1;
+  margin: 0;
 }

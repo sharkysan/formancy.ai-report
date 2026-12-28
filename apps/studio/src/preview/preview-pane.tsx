@@ -180,7 +180,11 @@ export function PreviewPane({
   const paper = printed ?? (quiet ? last : null)
   const stopped = quiet && outcome !== undefined && outcome.kind !== 'printed'
   const held = opened.session.document()
-  const arranging = useMemo(() => (quiet ? arrangingOf(opened.editor, state, held, locale) : undefined), [quiet, opened.editor, state, held, locale])
+  const { detail: rows } = opened.starter.data
+  const arranging = useMemo(
+    () => (quiet ? arrangingOf(opened.editor, state, held, locale, rows) : undefined),
+    [quiet, opened.editor, state, held, locale, rows],
+  )
   const differs = quiet ? differingLine(opened.session.document()) : null
   const read = paper?.outcome.kind === 'printed' ? paper.outcome.words : null
   const pages = paper?.outcome.kind === 'printed' ? paper.outcome.boxes.reduce((most, { page }) => Math.max(most, page), 1) : 0

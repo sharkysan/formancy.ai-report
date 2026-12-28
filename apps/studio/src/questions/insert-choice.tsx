@@ -4,7 +4,7 @@
  * arrows go from one to the next, Escape closes it, and what else there is
  * is where the template is built, which it says.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 import type { PageKind } from '@formancy/report-builder-core'
 import type { StudioMessage } from '../text/en.js'
@@ -17,6 +17,10 @@ const CALLED: { readonly [K in PageKind]: StudioMessage } = {
   image: 'place.image',
   line: 'place.line',
   signingPlace: 'place.signingPlace',
+  qrCode: 'place.qrCode',
+  chart: 'place.chart',
+  table: 'place.table',
+  pageBreak: 'place.pageBreak',
 }
 
 export function Glyph({ path }: { readonly path: string }): ReactElement {
@@ -48,9 +52,19 @@ export function InsertChoice({
 }): ReactElement {
   const { t } = useStudioText()
   const heading = useId()
+  // Which may stand here is asked of the report once, and not at every key.
+  const offers = useMemo(() => arranging.offers(place), [arranging, place])
   const box = useRef<HTMLDivElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const [why, setWhy] = useState<string | null>(null)
+  /** The kind the pointer or the keyboard is on that cannot stand here: why is said before it is pressed. */
+  const [grey, setGrey] = useState<PageKind | null>(null)
+  const said = useId()
+  const reason = useRef<HTMLElement>(null)
+  const cannot = offers.find(({ kind }) => kind === grey)?.unavailable ?? null
+  useEffect(() => {
+    if (cannot !== null) reason.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [cannot])
   const items = (): HTMLButtonElement[] => [...(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
   useEffect(() => {
     if (open) return
@@ -85,6 +99,15 @@ export function InsertChoice({
       close(true)
       return
     }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      // Into the other of the two columns, to what stands level.
+      const from = document.activeElement as HTMLElement
+      const other = items().filter(({ offsetLeft }) => (event.key === 'ArrowRight' ? offsetLeft > from.offsetLeft : offsetLeft < from.offsetLeft))
+      const level = other.toSorted((one, two) => Math.abs(one.offsetTop - from.offsetTop) - Math.abs(two.offsetTop - from.offsetTop))[0]
+      event.preventDefault()
+      level?.focus()
+      return
+    }
     const step = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[event.key]
     if (step === undefined) return
     event.preventDefault()
@@ -115,37 +138,42 @@ export function InsertChoice({
     >
       <p id={heading}>{t('place.what')}</p>
       <div role="menu" aria-labelledby={heading}>
-        {arranging.offers.map(({ kind, icon, unavailable }, index) => (
-          <button
-            key={kind}
-            type="button"
-            role="menuitem"
-            tabIndex={open && index === 0 ? 0 : -1}
-            aria-disabled={unavailable === undefined ? undefined : true}
-            title={unavailable}
-            onClick={(event) => {
-              // The second half of a double click on the page, which opened this under the pointer, chooses nothing.
-              if (event.detail > 1) return
-              if (unavailable === undefined) choose(kind)
-              else setWhy(unavailable)
-            }}
-          >
-            <Glyph path={icon} />
-            {t(CALLED[kind])}
-          </button>
+        {offers.map(({ kind, icon, unavailable }, index) => (
+          <Fragment key={kind}>
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={open && index === 0 ? 0 : -1}
+              aria-disabled={unavailable === undefined ? undefined : true}
+              aria-describedby={kind === grey && cannot !== null ? said : undefined}
+              onFocus={() => setGrey(kind)}
+              onPointerEnter={() => setGrey(kind)}
+              onClick={(event) => {
+                // The second half of a double click on the page, which opened this under the pointer, chooses nothing.
+                if (event.detail > 1) return
+                if (unavailable === undefined) choose(kind)
+                else setGrey(kind)
+              }}
+            >
+              <Glyph path={icon} />
+              {t(CALLED[kind])}
+            </button>
+            {kind !== 'line' || space === undefined ? null : (
+              <button type="button" role="menuitem" tabIndex={-1} onClick={(event) => (event.detail > 1 ? undefined : space())}>
+                <Glyph path={SPACE} />
+                {t('place.spacer')}
+              </button>
+            )}
+          </Fragment>
         ))}
-        {space === undefined ? null : (
-          <button type="button" role="menuitem" tabIndex={-1} onClick={(event) => (event.detail > 1 ? undefined : space())}>
-            <Glyph path={SPACE} />
-            {t('place.spacer')}
-          </button>
-        )}
       </div>
-      {why === null ? (
-        <small>{t('place.elsewhere')}</small>
-      ) : (
+      {why !== null ? (
         <small role="alert" data-severity="error">
           {why}
+        </small>
+      ) : (
+        <small ref={reason} id={said} data-why={cannot === null ? undefined : 'true'}>
+          {cannot ?? t('place.elsewhere')}
         </small>
       )}
       <input

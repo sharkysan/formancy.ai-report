@@ -8,10 +8,12 @@ import {
   besideLands,
   besideWhy,
   blockOf,
+  chartFits,
   editorText,
-  PAGE_KINDS,
+  imageSteps,
   pageBlocks,
   pageMoves,
+  pageOffers,
   pageParts,
   pagePlaces,
   pageWhites,
@@ -19,6 +21,7 @@ import {
   rowEdges,
 } from '@formancy/report-builder-core'
 import type {
+  ChartRows,
   EditorLocale,
   EditorState,
   NotBeside,
@@ -87,7 +90,10 @@ export interface Arranging {
   readonly edges: readonly RowEdge[]
   /** How tall each block is that is white somebody named. */
   readonly whites: Whites
-  readonly offers: readonly Offered[]
+  /** The blocks that end a page, by their keys (0139): they draw nothing. */
+  readonly ends: ReadonlySet<string>
+  /** What may be put at the place `index`, and why the rest may not. */
+  readonly offers: (place: number) => readonly Offered[]
   /** The file chooser's `accept` for a picture. */
   readonly accept: string
   /** The part that is open, where it is one that moves. */
@@ -176,14 +182,21 @@ function widthOf(column: number, block: PageBlock, { edges, edge: set }: Pick<Ar
   }
 }
 
-export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale): Arranging {
+/** What may be done with the page of `report`; `rows` are the sample customers', which a new chart is made to have room for. */
+export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale, rows: ChartRows | undefined): Arranging {
   const blocks = pageBlocks(state)
   const { page } = pageParts(state)
+  const kindOf = (key: string): string | undefined => componentAt(report, key)?.component.kind
   const spaces = pageWhites(report, state, blocks, locale)
   const words = editorText(locale)
   const nameOf = (each: string): string => page.find((part) => part.key === each)?.name ?? ''
-  const whyNot = (why: NotBeside, key: string, to: string): string =>
-    why === 'none' ? words('status.notMoved') : words(`row.${why}`, { name: nameOf(key), other: nameOf(to) })
+  /** Whether the part is one that is made smaller: a picture, a chart or a code. */
+  const steps = (key: string): boolean => page.find((part) => part.key === key)?.holds.some(({ id }) => imageSteps(report, id).smaller) === true
+  const whyNot = (why: NotBeside, key: string, to: string): string => {
+    if (why === 'none') return words('status.notMoved')
+    const says = words(`row.${why}`, { name: nameOf(key), other: nameOf(to) })
+    return why === 'room' && steps(key) ? `${says} ${words('row.smaller')}` : says
+  }
   const edge: Arranging['edge'] = ({ row, after }, millimetres) => {
     const outcome = editor.dispatch({ type: 'setEdge', row, after, millimetres })
     return outcome.ok ? null : outcome.message
@@ -205,12 +218,13 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
         return component?.kind === 'spacer' ? [[key, component.height] as const] : []
       }),
     ),
-    offers: PAGE_KINDS.flatMap((kind): Offered[] => {
-      const entry = state.palette.find((each) => each.kind === kind)
-      // A picture is a file of the person's own: where the host keeps none, there is none to put.
-      if (entry === undefined || (kind === 'image' && !store)) return []
-      return [{ kind, icon: entry.icon, unavailable: kind === 'image' ? busy : entry.component === null ? entry.unavailable : undefined }]
-    }),
+    offers: (place) =>
+      pageOffers(report, blocks, state.palette, place, locale).flatMap(({ kind, icon, why }): Offered[] => {
+        // A picture is a file of the person's own: where the host keeps none, there is none to put.
+        if (kind === 'image' && !store) return []
+        return [{ kind, icon, unavailable: (kind === 'image' ? busy : why) ?? undefined }]
+      }),
+    ends: new Set(blocks.flatMap(({ key }) => (kindOf(key) === 'pageBreak' ? [key] : []))),
     accept,
     open: open === undefined ? null : movableOf(open, on, locale),
     movable: (component) => {
@@ -237,7 +251,8 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
     },
     align: (key, align) => void editor.dispatch({ type: 'alignOnPage', key, align }),
     insert: (kind, place) => {
-      const outcome = editor.dispatch({ type: 'insertOnPage', kind, place })
+      const chart = kind === 'chart' && rows !== undefined ? chartFits(report, [rows])[0] : undefined
+      const outcome = editor.dispatch({ type: 'insertOnPage', kind, place, ...(chart === undefined ? {} : { chart }) })
       return outcome.ok ? { id: selected() } : { why: outcome.message }
     },
     put: async (file, place) => {

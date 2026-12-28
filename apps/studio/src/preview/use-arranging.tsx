@@ -11,8 +11,10 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement, RefObject } from 'react'
+import { endsOn, withEnds } from './page-ends.js'
 import { nearestMark, placeMarks, seatsOf, spansOf } from './page-places.js'
 import type { PlaceMark, Rect, Seat } from './page-places.js'
+import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import type { Loaded } from './paper-page.js'
 import type { Arranging, Movable } from '../questions/arranging.js'
 import { Glyph, InsertChoice } from '../questions/insert-choice.js'
@@ -24,7 +26,7 @@ import { PointerTag } from './pointer-tag.js'
 import { useStudioText } from '../text/text.js'
 import { useEdges } from './use-edges.js'
 import { useWhites } from './use-whites.js'
-import { asidesOf } from './asides.js'
+import { asidesOf, NOTHING } from './asides.js'
 import { measuredOf, saidOn } from './measured.js'
 import type { Aside } from './asides.js'
 import { flankAt, flanksOf, isOn } from './sides.js'
@@ -43,7 +45,7 @@ const PLUS = 24
 const LEAST = 0.75
 
 /** The first page any of the components `own` is drawn on. */
-const firstPage = ({ boxes }: Loaded, own: ReadonlySet<string>): number | undefined =>
+const firstPage = (boxes: readonly DrawnBox[], own: ReadonlySet<string>): number | undefined =>
   boxes.find(({ subject }) => 'component' in subject && own.has(subject.component))?.page
 
 /** The smallest rectangle around `boxes`. */
@@ -133,8 +135,11 @@ export function useArranging({
 
   const margin = (arranging?.sheet.margins.left ?? 0) * scale
   const shown = arranging !== undefined && loaded !== null && scale >= LEAST
-  const spans = shown ? spansOf(arranging.blocks, loaded.boxes, arranging.sheet, arranging.whites) : new Map<string, never>()
-  const marks = shown ? placeMarks(arranging.places, spans, arranging.sheet) : []
+  // A page's end somebody put there prints nothing, and is pressed and pulled as whatever does.
+  const ends = shown ? endsOn(arranging, loaded.boxes) : []
+  const drawn = withEnds(loaded?.boxes ?? [], ends)
+  const spans = shown ? spansOf(arranging.blocks, drawn, arranging.sheet, arranging.whites) : new Map<string, never>()
+  const marks = shown ? placeMarks(arranging.places, spans, arranging.sheet, arranging.ends) : []
 
   /** The buttons of the places of `page`. */
   const seatsOn = (page: number): readonly Seat[] =>
@@ -184,7 +189,8 @@ export function useArranging({
     const row = flanks.filter(({ block }) => block === own?.block)
     const whole = arranging.sheet.width - arranging.sheet.margins.left - arranging.sheet.margins.right
     const widths = measuredOf(loaded, saidOn(paper.current, scale), (id) => arranging.movable(id)?.width?.room.width ?? whole)
-    const asideAt = asidesOf(part, flanks, arranging, widths, t)
+    // Nothing stands beside a page's end.
+    const asideAt = arranging.ends.has(part.block.key) ? () => NOTHING : asidesOf(part, flanks, arranging, widths, t)
     let over: PlaceMark | null = null
     let aside: Aside | null = null
     let drawn = false
@@ -206,11 +212,20 @@ export function useArranging({
         // What cannot be beside a part lands nowhere, and says why: it said so, and landed over a table.
         // Level with its row it stays in that: a small pull to the side put it on a line of its own.
         const stays = part.inRow && level
+        const refuses = near !== null && !may.has(near.place.index) && near.place.index !== stands && near.place.index !== stands + 1
         over = aside === null && !refused && !drawn && !stays && near !== null && may.has(near.place.index) && inSight(near) ? near : null
         if (drawn) whites.draw(white as string, by, at)
         else whites.rest(false)
         setDrag(
-          drawn ? null : { part, at, over, aside, says: found?.says ?? (over !== null ? landsAt(part, over.place.index) : stays ? t('beside.there') : null) },
+          drawn
+            ? null
+            : {
+                part,
+                at,
+                over,
+                aside,
+                says: found?.says ?? (over !== null ? landsAt(part, over.place.index) : stays ? t('beside.there') : refuses ? t('pull.notHere') : null),
+              },
         )
       },
       ended: (drop) => {
@@ -408,6 +423,13 @@ export function useArranging({
             />
           </>
         )}
+        {ends.map(({ key, page: on, box }) =>
+          on !== page ? null : (
+            <span key={key} aria-hidden="true" className="paper-end" style={placed(box)}>
+              <b>{t('place.pageBreak')}</b>
+            </span>
+          ),
+        )}
         {hovered(page)}
         {drag === null ? null : faded(page, drag.part)}
         {/* While words are written the bar would stand over them. */}
@@ -440,8 +462,7 @@ export function useArranging({
 
   /** Told where the pointer is on `page`, in points, or that it has left. */
   function hover(page: number, x: number, y: number): void {
-    const flank =
-      loaded === null || !shown || writing ? undefined : flanksOf(arranging.blocks, loaded.boxes).find((each) => each.page === page && isOn(each, x, y))
+    const flank = loaded === null || !shown || writing ? undefined : flanksOf(arranging.blocks, drawn).find((each) => each.page === page && isOn(each, x, y))
     setOn(flank?.key ?? null)
   }
 
@@ -449,7 +470,7 @@ export function useArranging({
   function hovered(page: number): ReactElement | null {
     if (on === null || busy || drag !== null || choosing !== null || writing || whites.active || edges.active || loaded === null || arranging === undefined)
       return null
-    const flank = flanksOf(arranging.blocks, loaded.boxes).find(({ key }) => key === on)
+    const flank = flanksOf(arranging.blocks, drawn).find(({ key }) => key === on)
     if (flank === undefined || flank.page !== page || arranging.open?.key === on) return null
     return (
       <span aria-hidden="true" className="paper-hover" style={placed(flank.ink)}>
@@ -460,9 +481,7 @@ export function useArranging({
 
   /** Where the components `own` drew on `page`. */
   function boxesOf(own: readonly string[], page: number): readonly Rect[] {
-    return (loaded?.boxes ?? []).flatMap(({ subject, page: at, box }) =>
-      at === page && 'component' in subject && own.includes(subject.component) ? [box] : [],
-    )
+    return drawn.flatMap(({ subject, page: at, box }) => (at === page && 'component' in subject && own.includes(subject.component) ? [box] : []))
   }
 
   /** What is in the hand, paler where it still stands: all that goes with it. */
@@ -487,10 +506,10 @@ export function useArranging({
     // White somebody named draws nothing: the bar stands at the place it is.
     const span = boxes.length === 0 && open.own !== null ? spans.get(open.block.key) : undefined
     // On the page that is read, where it runs over several.
-    const on = span?.from.page ?? (boxesOf(open.holds, current).length > 0 ? current : firstPage(loaded, own))
+    const on = span?.from.page ?? (boxesOf(open.holds, current).length > 0 ? current : firstPage(drawn, own))
     if (on !== page) return null
     const part = span === undefined ? around(boxes) : { left: sheet.margins.left, top: span.from.top, width: 0, height: span.to.bottom - span.from.top }
-    const printed = loaded.boxes.filter(({ subject }) => !('component' in subject && own.has(subject.component)))
+    const printed = drawn.filter(({ subject }) => !('component' in subject && own.has(subject.component)))
     return barPlace(part, words, open.aligned !== null, { printed, beside: [...numbers, ...edges.boxes(page)], page, sheet, scale })
   }
 
@@ -509,5 +528,6 @@ export function useArranging({
       )
   }
 
-  return { over, press, dragged: () => ended.current, drawing: whites.active || edges.active, near, loaded, printedAt: whites.printedAt, tag, hover }
+  const seen = loaded === null || ends.length === 0 ? loaded : { ...loaded, boxes: drawn }
+  return { over, press, dragged: () => ended.current, drawing: whites.active || edges.active, near, loaded: seen, printedAt: whites.printedAt, tag, hover }
 }

@@ -23,13 +23,16 @@ export function toNew(there?: () => void): void {
     focusWhenDrawn(() => {
       const part = document.querySelector('.part[data-open="true"]')
       const words = part?.querySelector<HTMLElement>('[role="textbox"]')
+      // What has no sentence begins with its first question: where a code leads, what a chart shows, a table's first tick.
+      const first = part?.querySelector<HTMLInputElement | HTMLSelectElement>('.asked :is(input, select, textarea)')
       if (part !== null) {
         queueMicrotask(() => {
           if (words != null) document.getSelection()?.selectAllChildren(words)
+          else if (first instanceof HTMLInputElement && first.type === 'text') first.select()
           there?.()
         })
       }
-      return words ?? part?.querySelector<HTMLElement>('h3 > button') ?? null
+      return words ?? first ?? part?.querySelector<HTMLElement>('h3 > button') ?? null
     }),
   )
 }

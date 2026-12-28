@@ -215,6 +215,7 @@ import { app, downloaded, drawnPages, measured, passes, rulesOnThePaper } from '
 import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
 import { arrangingChecks } from './gate-arranging.mjs'
+import { insertingChecks } from './gate-inserting.mjs'
 import { questionsChecks } from './gate-questions.mjs'
 import { gateRecorder } from './gate-results.mjs'
 import { translateChecks } from './gate-translate.mjs'
@@ -462,6 +463,7 @@ async function pass(gate, browser, url, entry) {
     gate.check('the page wears the released room, every variable and the colour scheme of the installed room.css as it has them', await paletteProblem(page))
     await questionsChecks(gate, page, { measured, whole: !light })
     await arrangingChecks(gate, page, { measured, whole: !light })
+    if (!light) await insertingChecks(gate, page, { measured })
     await view(page, 'Build the template')
     for (const framework of ['React', 'Angular']) {
       await builder(page, framework)

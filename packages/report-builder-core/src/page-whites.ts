@@ -151,6 +151,9 @@ interface White {
   readonly fixed: boolean
 }
 
+/** Whether the component `id` is a page's end. */
+export const endsPage = (report: ReportDefinition, id: string): boolean => componentAt(report, id)?.component.kind === 'pageBreak'
+
 /** The components of the list of `region`, in order. */
 const listOf = (report: ReportDefinition, region: RegionName): readonly Component[] => report.regions[region] ?? []
 
@@ -197,16 +200,21 @@ export const inTurn =
  * is more than a line of text, there is white between them.
  */
 export function whitesKept(report: ReportDefinition, before: readonly PageBlock[], after: readonly PageBlock[]): Command<object> {
-  const whites = before.map((block) => whiteOver(report, before, block))
+  // A page's end takes no white and has none: what stood between the two it came between is over the next page.
+  const flows = (block: PageBlock): boolean => !endsPage(report, block.key)
+  const [was, stays] = [before.filter(flows), after.filter(flows)]
+  const whites = was.map((block) => whiteOver(report, before, block))
   return (moved) => {
     // Where each stands now: a block may have gone from one region into another, and the white over it with it or not.
     const now = after.map((block) => ({ ...block, region: locationOf(moved, block.key)?.region ?? block.region }))
-    const steps = now.map((block, at) => {
+    const steps = now.map((block) => {
       const own = whiteOver(moved, now, block)
-      const over = now[at - 1]
-      const [was, wasOver] = [before.findIndex(({ key }) => key === block.key), before.findIndex(({ key }) => key === over?.key)]
+      const at = stays.findIndex(({ key }) => key === block.key)
+      if (at === -1) return withWhiteOver(block.key, own, 0)
+      const over = stays[at - 1]
+      const [from, fromOver] = [was.findIndex(({ key }) => key === block.key), was.findIndex(({ key }) => key === over?.key)]
       const there = whites[at]?.fixed === true ? own.height : (whites[at]?.height ?? 0)
-      const tight = there === 0 && over !== undefined && was !== wasOver + 1 && !(isWords(moved, block) && isWords(moved, over))
+      const tight = there === 0 && over !== undefined && from !== fromOver + 1 && !(isWords(moved, block) && isWords(moved, over))
       return withWhiteOver(block.key, own, tight ? WHITE : there)
     })
     return inTurn(steps)(moved)
@@ -216,12 +224,23 @@ export function whitesKept(report: ReportDefinition, before: readonly PageBlock[
 /**
  * `components` at the place `index`, with white between them and their
  * neighbours as the page has it: over it, as much as over what follows, or
- * under it, where it is the first on the page and what follows has none.
+ * under it, where it is the first on the page and what follows has none, or
+ * where it is the first in `region` and the one before ends with some.
  */
-export function withWhite(report: ReportDefinition, blocks: readonly PageBlock[], index: number, components: readonly Component[]): readonly Component[] {
+export function withWhite(
+  report: ReportDefinition,
+  blocks: readonly PageBlock[],
+  index: number,
+  components: readonly Component[],
+  region?: RegionName,
+): readonly Component[] {
+  if (components.some(({ kind }) => kind === 'pageBreak')) return components
   const [after, before] = [blocks[index - 1], blocks[index]]
   const height = [before, after].map((block) => whiteOver(report, blocks, block).height).find((white) => white > 0) ?? WHITE
   const white = (): Component => ({ id: freshId(report, 'space', components), kind: 'spacer', height })
+  // Where a region ends with the white over what the next begins with, that is over the new one already: a chart touched the table under it.
+  const above = before !== undefined && region === before.region && region !== after?.region ? whiteOver(report, blocks, before) : NONE
+  if (above.height > 0 && !before?.ids.includes(above.id ?? '')) return [...components, white()]
   if (after !== undefined) return [white(), ...components]
   return before === undefined || whiteOver(report, blocks, before).height > 0 ? components : [...components, white()]
 }

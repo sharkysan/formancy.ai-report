@@ -19,7 +19,8 @@
   applied to a component. Extended by
   [0094](0094-a-person-adds-a-signing-place-in-either-builder-and-edits-its-signer-its-mark-its-box-and-its-caption-one-field-each.md),
   which ends *Signing places stay withheld*: both palettes offer a
-  signing place, and `NOT_OFFERED` is gone.
+  signing place, and `NOT_OFFERED` is gone;
+  extended by [0139](0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)
 - **Date:** 2026-12-12
 - **Deciders:** Daniel Bacher
 - **Verified by:**

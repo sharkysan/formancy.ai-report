@@ -9,20 +9,24 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { lineSays } from './draft.js'
-import { accountLine, askedFields, columnChoices, editorText } from '@formancy/report-builder-core'
-import type { EditorState, OutlineNode, PropertyField, ReportEditor } from '@formancy/report-builder-core'
+import { accountLine, askedFields, chartSteps, columnChoices, editorText } from '@formancy/report-builder-core'
+import type { ChartRows, EditorState, OutlineNode, PropertyField, ReportEditor } from '@formancy/report-builder-core'
 import { EditorField, EditorSamples } from '@formancy/report-builder-react'
 import { missingValues } from '@formancy/report-core'
 import type { DiagnosticCode } from '@formancy/report-core'
+import { componentAt } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { focusWhenDrawn } from '../focus.js'
 import { useStudioText } from '../text/text.js'
 import type { KeptProps } from './account.js'
-import { stillNew, wordsHere, unprintable } from './answers.js'
+import { codeFaultOf, furtherTable, stillNew, wordsHere, unprintable } from './answers.js'
+import { Chart } from './chart.js'
+import { Code } from './code.js'
 import { Elsewhere } from './elsewhere.js'
 import { Missing } from './missing.js'
 import { Payment } from './payment.js'
 import { Picture } from './picture.js'
+import { Size } from './size.js'
 
 /** The columns of a table as ticks: "What does the customer see of each row?" */
 function Columns({ editor, report, table }: { readonly editor: ReportEditor; readonly report: ReportDefinition; readonly table: OutlineNode }): ReactElement {
@@ -74,16 +78,28 @@ function AccountLine({ editor, report, id }: { readonly editor: ReportEditor; re
   )
 }
 
-/** What is wrong, each in the editor's own sentence, but for SIX's examples, which nobody here has heard of. */
+/** What is wrong, each in the editor's own sentence, but for SIX's examples, which nobody here has heard of; and the words other languages lack in one, for they are written where the template is built. */
 export function Wrong({ of }: { readonly of: EditorState['diagnostics'] }): ReactElement {
-  const { t } = useStudioText()
+  const { t, locale } = useStudioText()
+  const lacks = (code: DiagnosticCode): boolean => code === 'word-missing'
+  const languages = [...new Set(of.flatMap(({ code, language }) => (lacks(code) && language !== undefined ? [language] : [])))]
+  const called = new Intl.DisplayNames(locale, { type: 'language' })
   return (
     <>
-      {of.map(({ key, code, severity, message }) => (
-        <p key={key} className="wrong" data-severity={severity}>
-          {code === 'example-payment-part' ? t('payment.example') : message}
+      {of
+        .filter(({ code }) => !lacks(code))
+        .map(({ key, code, severity, message }) => (
+          <p key={key} className="wrong" data-severity={severity}>
+            {code === 'example-payment-part' ? t('payment.example') : message}
+          </p>
+        ))}
+      {languages.length === 0 ? null : (
+        <p className="aside">
+          {t('questions.words', {
+            languages: new Intl.ListFormat(locale, { type: 'conjunction' }).format(languages.map((tag) => called.of(tag.split('-')[0] ?? tag) ?? tag)),
+          })}
         </p>
-      ))}
+      )}
     </>
   )
 }
@@ -103,19 +119,35 @@ export interface AskedProps extends KeptProps {
   readonly state: EditorState
   readonly report: ReportDefinition
   readonly node: OutlineNode
+  /** Whether it keeps the page from being printed. */
+  readonly stops: boolean
+  /** The rows the page is printed with, for a chart of them. */
+  readonly rows: ChartRows | undefined
   readonly openSettings: () => void
 }
 
-export function Asked({ editor, state, report, node, openSettings, kept, keep }: AskedProps): ReactElement {
+export function Asked({ editor, state, report, node, stops, rows, openSettings, kept, keep }: AskedProps): ReactElement {
   const { t } = useStudioText()
   const { selection, properties, diagnostics } = state
   const column = selection !== null && 'id' in selection ? selection.column : undefined
-  const asked = askedFields(column === undefined ? node.kind : 'tableColumn', properties.fields).filter((field) => !settled(field))
-  const NAMES: Readonly<Record<string, string>> = { '/content': t('questions.text'), '/emptyText': t('questions.emptyText') }
+  // A code with a value in it is asked for nothing: its first piece alone would be half an address.
+  const pieces = componentAt(report, node.id)?.component
+  const whole = pieces?.kind !== 'qrCode' || pieces.content.length === 1
+  const asked = (whole ? askedFields(column === undefined ? node.kind : 'tableColumn', properties.fields) : []).filter((field) => !settled(field))
+  const NAMES: Readonly<Record<string, string>> = {
+    '/content': t('questions.text'),
+    '/content/0/text': t('code.says'),
+    '/emptyText': t('questions.emptyText'),
+  }
   /** `field` under the name it has here, and marked where a character in it keeps the page from printing. */
   const named = (field: PropertyField): PropertyField => {
     const character = unprintable(wordsOf(field))
-    return { ...field, label: NAMES[field.key] ?? field.label, ...(character === undefined ? {} : { error: t('questions.character', { character }) }) }
+    return {
+      ...field,
+      ...(field.key === '/content/0/text' ? { kind: 'text' as const } : {}),
+      label: NAMES[field.key] ?? field.label,
+      ...(character === undefined ? {} : { error: t('questions.character', { character }) }),
+    }
   }
   const missing = asked.find(({ key }) => key === '/whenMissing')
   const other = asked.find(({ key }) => key === '/whenMissing/content')
@@ -126,7 +158,7 @@ export function Asked({ editor, state, report, node, openSettings, kept, keep }:
   // What the question of a missing value already says is said once.
   const wrong = diagnostics.filter(({ target, code }) => target !== null && 'id' in target && target.id === node.id && !SAID_BY_THE_QUESTION.has(code))
   // White is asked for by its measure, under this (0137).
-  const nothing = asked.length === 0 && !['table', 'image', 'spacer'].includes(node.kind)
+  const nothing = asked.length === 0 && !['table', 'image', 'spacer', 'pageBreak'].includes(node.kind)
   if (node.kind === 'epcQrCode')
     return (
       <Payment
@@ -145,18 +177,27 @@ export function Asked({ editor, state, report, node, openSettings, kept, keep }:
   return (
     <form className="asked" aria-label={node.label} onSubmit={(event) => event.preventDefault()}>
       <Wrong of={wrong} />
-      {!stillNew(node, report) ? null : (
+      {node.kind === 'qrCode' || !stillNew(node, report) ? null : (
         <p className="wrong still-new" data-severity="warning">
           {t('place.stillNew', { words: wordsHere(node, report) })}
         </p>
       )}
       {node.kind === 'text' ? <AccountLine editor={editor} report={report} id={node.id} /> : null}
       {node.kind === 'image' ? <Picture key={node.key} editor={editor} state={state} report={report} id={node.id} /> : null}
+      {node.kind === 'pageBreak' ? <p className="aside">{t('questions.newPage')}</p> : null}
+      {node.kind === 'chart' ? <Chart editor={editor} report={report} id={node.id} stops={stops} rows={rows} /> : null}
+      {node.kind === 'table' && furtherTable(report, node.id) ? <p className="aside">{t('table.further')}</p> : null}
       {node.kind === 'table' ? <Columns editor={editor} report={report} table={node} /> : null}
       {/* A picture is asked for as one: which of the report's files it draws is the builder's to say. */}
       {(node.kind === 'image' ? [] : plain).map((field) => (
         <EditorField key={`${node.key} ${column ?? ''} ${field.key}`} editor={editor} field={named(field)} />
       ))}
+      {node.kind !== 'qrCode' || nothing ? null : (
+        <Code editor={editor} words={wordsHere(node, report)} fault={stops ? 'code.long' : codeFaultOf(node, report)} />
+      )}
+      {node.kind === 'chart' || node.kind === 'qrCode' ? (
+        <Size editor={editor} report={report} id={node.id} steps={chartSteps(report, node.id, rows === undefined ? [] : [rows])} />
+      ) : null}
       {!asksMissing ? null : <Missing editor={editor} field={missing} other={other === undefined ? undefined : named(other)} names={values} />}
       <EditorSamples editor={editor} />
       {nothing || wrong.length > 0 ? (

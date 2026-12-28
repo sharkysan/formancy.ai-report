@@ -14,7 +14,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { accountLine, editorText, pageParts } from '@formancy/report-builder-core'
-import type { EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
+import type { ChartRows, EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
@@ -40,6 +40,8 @@ function calledOf(part: PagePart, answer: string, notPrinted: string): readonly 
 
 interface PartProps extends KeptProps {
   readonly arranging: Arranging
+  /** The rows the page is printed with. */
+  readonly rows: ChartRows | undefined
   readonly part: PagePart
   readonly editor: ReportEditor
   readonly state: EditorState
@@ -56,7 +58,7 @@ const paymentsOf = (part: PagePart): readonly Selection[] =>
 const firstOf = ({ holds }: PagePart): OutlineNode | undefined => holds.find(({ kind }) => kind === 'epcQrCode') ?? holds[0]
 
 /** What an open part holds: the one thing in it, asked; or each of its texts, the one chosen opened under itself. */
-function Body({ part, editor, state, report, print, openSettings, kept, keep }: PartProps): ReactElement {
+function Body({ part, editor, state, report, print, openSettings, kept, keep, rows }: PartProps): ReactElement {
   const { t, locale } = useStudioText()
   const { selection, diagnostics } = state
   const chosen = selection !== null && 'id' in selection ? selection.id : null
@@ -80,7 +82,19 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep }: 
       />
     )
   if (more.length === 0 && only.id === chosen)
-    return <Asked editor={editor} state={state} report={report} node={only} openSettings={openSettings} kept={kept} keep={keep} />
+    return (
+      <Asked
+        editor={editor}
+        state={state}
+        report={report}
+        node={only}
+        stops={print?.stops.includes(only.id) === true}
+        rows={rows}
+        openSettings={openSettings}
+        kept={kept}
+        keep={keep}
+      />
+    )
   return (
     <>
       {part.holds.map((node) => {
@@ -93,7 +107,17 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep }: 
               {absent ? <small>{says}</small> : null}
             </button>
             {node.id === chosen ? (
-              <Asked editor={editor} state={state} report={report} node={node} openSettings={openSettings} kept={kept} keep={keep} />
+              <Asked
+                editor={editor}
+                state={state}
+                report={report}
+                node={node}
+                stops={print?.stops.includes(node.id) === true}
+                rows={rows}
+                openSettings={openSettings}
+                kept={kept}
+                keep={keep}
+              />
             ) : null}
           </div>
         )
@@ -181,7 +205,8 @@ export function QuestionsPane({
   const everyPage = useId()
   const report = session.document()
   const { page, everyPage: running } = pageParts(state)
-  const arranging = useMemo(() => arrangingOf(editor, state, report, locale), [editor, state, report, locale])
+  const { detail: rows } = opened.starter.data
+  const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows), [editor, state, report, locale, rows])
   const list = (parts: readonly PagePart[]): ReactElement[] =>
     parts.map((part) => (
       <Part
@@ -195,6 +220,7 @@ export function QuestionsPane({
         kept={kept}
         keep={keep}
         arranging={arranging}
+        rows={rows}
       />
     ))
   const words = useMemo(() => editorText(locale), [locale])
@@ -245,6 +271,8 @@ export function QuestionsPane({
       : [
           done ?? t('questions.kept'),
           before === null || pages === 0 || pages === before ? null : t(pages === 1 ? 'questions.onePage' : 'questions.pages', { pages }),
+          // It went to the next page without a word, and the sentence over it says that it is under it.
+          before === null || pages < 2 || pages <= before || report.paymentPart === undefined ? null : t('questions.billMoved'),
         ]
           .filter((says) => says !== null)
           .join(' ')

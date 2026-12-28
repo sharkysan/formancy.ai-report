@@ -7,7 +7,8 @@
   extended by [0137](0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md), which makes the
   white between two parts a measure and takes "Spacing" from what is inserted;
   amended by [0138](0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md): a
-  part beside others moves by itself
+  part beside others moves by itself;
+  and by [0139](0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md): four kinds more are offered
 - **Date:** 2026-12-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**

@@ -4335,7 +4335,7 @@
       ]
     },
     "0093": {
-      "reviewed": "sha256:601a62ad1c9e9873bb699128c4b10bee2bc80f9465778485aebe92a9599a1a76",
+      "reviewed": "sha256:ff1088a718ee2c7f31785f74deea69b48db2f8ea2e939a237860615b20c2bbff",
       "limitations": [
         {
           "area": "builders",
@@ -5102,7 +5102,7 @@
       ]
     },
     "0132": {
-      "reviewed": "sha256:532a8bdd6d0b2aec5b86181955fa99bd0d1ad0547a32c9ed4f9f00b4be820631",
+      "reviewed": "sha256:607115633b6cb8cf39f57ba4a051bcbfbe1d3d2f9737337af3fa744f7035a071",
       "limitations": [
         {
           "area": "editing",
@@ -5156,7 +5156,7 @@
       ]
     },
     "0136": {
-      "reviewed": "sha256:68ea85aaedd6c94edc54e8dff995770036f68cd663c3204557b38460a77381e8",
+      "reviewed": "sha256:ce9a08acf3848b5c785380120358fd7f2f96d645b61ae0a1c8d2b062bc90cf88",
       "limitations": [
         {
           "area": "editing",
@@ -5212,6 +5212,21 @@
           "area": "builders",
           "says": "Pulling one part beside another is on the Studio's page and in no published package: report-builder-core exports `besideWhy`, `rowEdges`, `alignmentOf` and the actions, and neither builder draws them.",
           "heldBy": "apps/studio/src/questions/arranging.test.tsx"
+        }
+      ]
+    },
+    "0139": {
+      "reviewed": "sha256:56132e93f6facd4152c736ef8b255187d4baf76bb7fbaa1cb819c5abf855b01c",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "On the Studio's page a chart is asked for one number of the rows, or how many there are: one of several series, an average, or a code with a value of the data in it is put together in \"Build the template\". A further table prints the rows of the table over it, and an e-invoice takes no second table.",
+          "heldBy": "packages/report-builder-core/src/page-kinds.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A chart whose names do not stand beside each other, or that has more entries than a pie has colours, keeps the page from being printed until it is shown as one of those the Studio offers: a new one is made to fit the rows a host gives, by the number of their letters, and the next customer's may not fit. The names under bars are not broken over lines.",
+          "heldBy": "apps/studio/src/questions/inserting.test.tsx"
         }
       ]
     }

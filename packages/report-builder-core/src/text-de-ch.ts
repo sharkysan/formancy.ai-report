@@ -98,6 +98,7 @@ export const DE_CH: Catalogue = {
   'default.epcBeneficiary': 'Name des Empfängers',
   'default.emptyText': 'Keine Zeilen.',
   'default.chartEmpty': 'Keine Daten.',
+  'default.chartTitle': '{what} nach {by}',
   'default.chartCount': 'Anzahl',
   'default.chartSum': 'Summe',
   'default.chartNoCategory': 'Keine',
