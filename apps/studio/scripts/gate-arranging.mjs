@@ -266,8 +266,10 @@ async function beside(gate, page, before) {
     return from === undefined ? 'no sender' : null
   })
   const paper = previewOf(page).locator('.paper')
-  await paper.evaluate((element) => {
+  const stood = await paper.evaluate((element) => {
+    const { scrollTop } = element
     element.scrollTop = 0
+    return scrollTop
   })
   const sheet = await previewOf(page).locator('.paper-page').first().boundingBox()
   const scale = sheet.width / 595.28
@@ -346,6 +348,10 @@ async function beside(gate, page, before) {
   )
   const after = (await print(page)).says
   check('and the invoice says what it did from the start', after === before ? null : `it says "${after.slice(0, 300)}"`)
+  // Whoever goes on to the builder finds the paper where they left it: the checks of that view begin where the page opened.
+  await paper.evaluate((element, top) => {
+    element.scrollTop = top
+  }, stood)
 }
 
 /** Where the paper is too small to be worked on: the same from the list. */
