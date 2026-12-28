@@ -2,7 +2,8 @@
 
 - **Status:** accepted; amends [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
   in which five things were offered; extends [0132](0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md)
-  and [0093](0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md)
+  and [0093](0093-a-person-adds-a-chart-in-either-builder-and-edits-every-property-it-has-one-field-each-its-series-and-its-colours-lists.md);
+  extended by [0140](0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md), which breaks a name under its bar
 - **Date:** 2026-12-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -86,8 +87,8 @@ which no page was printed. What this record says of them is the mend.
   much wider than the ones the starters print in may still be refused, and is said.
 - **What fits one customer's rows may not fit the next one's.** The Studio's sample customers share
   their rows. A host gives `chartFits` the rows of as many as it has.
-- **Bars by long names do not print.** The names under them are neither turned nor broken, so an
-  invoice's are by article and not by what was bought. The pie has them.
+- **Bars by a long word do not print.** The names under them are broken between their words over
+  three lines (0140), and never within one.
 - **A chart of several series, or of an average, is asked for its split and its form alone,** and a
   code with a value of the data in it for nothing: both are put together where the template is built.
 - **Which rows a further table prints is not asked.** They are those of the table over it. Others
@@ -101,9 +102,8 @@ which no page was printed. What this record says of them is the mend.
 - **A question before the chart stands there,** "What should it show?", and the chart after it. Two
   more presses for whoever would have taken the first answer; and what it shows is seen on the page
   beside the question.
-- **Names broken over lines under their bars, or bars that lie on their side.** Either has room for
-  what was bought. The first is the renderer's and its proof's, the second the format's, the Word
-  file's and both builders' as well. The first is the next step.
+- **Bars that lie on their side,** which have room for any name: the format's, the renderer's, the
+  Word file's and both builders'. Names broken over lines (0140) have it on an invoice.
 - **The new page as a tick at a part,** "begins on a new page". The format has a page break, which
   the builders show and move, and a tick would be a second way to say the same.
 - **An empty table to be filled column by column.** An office wants the list it has, with less in it.

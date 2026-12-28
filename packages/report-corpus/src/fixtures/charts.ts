@@ -311,18 +311,32 @@ const MARKUP: AxisChart = {
 
 export const chartMarkup = fixtureOf('chart-markup', 'Chart words read as markup', [heading('Chart words read as markup'), MARKUP], { maxPagesExpected: 1 })
 
-/** Six regions whose names are wider than their slots, across or turned: refused, never turned, cut or hidden (R6). */
+/** Six regions in 300 points, by names that have no room on one line. */
+const regionsCalled = (id: string, ...categories: readonly string[]): AxisChart => ({
+  ...SALES,
+  id,
+  width: 300,
+  valueLabels: false,
+  categories,
+  series: SALES.series.map(({ color }) => ({ color, values: ['3', '5', '2', '7', '4', '6'].map((exact) => value(exact)) })),
+})
+
+/** Names broken at their spaces, over two lines and three beside one that needs none, a no-break space holding two words together (0140). */
+export const chartNamesOverLines = fixtureOf(
+  'chart-names-over-lines',
+  'Names over lines',
+  [
+    heading('Names over lines'),
+    regionsCalled('long-names', 'Northern Highlands', 'Lowlands of the South', 'Eastern Seaboard', 'West', 'Central Basin', 'Isle\u00a01 and Isle\u00a02'),
+  ],
+  { maxPagesExpected: 1 },
+)
+
+/** Six regions whose names are each one word wider than its slot: refused, never turned, cut within a word or hidden (R6). */
 export const chartLabelsTooWide = refusedOf(
   'chart-labels-too-wide',
   'Category labels too wide',
-  {
-    ...SALES,
-    id: 'wide-labels',
-    width: 300,
-    valueLabels: false,
-    categories: ['Northern Highlands', 'Southern Lowlands', 'Eastern Seaboard', 'Western Plateau', 'Central Basin', 'Outer Islands'],
-    series: SALES.series.map(({ color }) => ({ color, values: ['3', '5', '2', '7', '4', '6'].map((exact) => value(exact)) })),
-  },
+  regionsCalled('wide-labels', 'Buckinghamshire', 'Northumberland', 'Gloucestershire', 'Nottinghamshire', 'Cambridgeshire', 'Worcestershire'),
   'content-too-large',
 )
 
@@ -382,6 +396,7 @@ export const CHART_FIXTURES: readonly Fixture[] = [
   chartInColumns,
   chartHostFont,
   chartMarkup,
+  chartNamesOverLines,
   chartLabelsTooWide,
   chartBarsTooThin,
   chartBarsTooThinLabelled,

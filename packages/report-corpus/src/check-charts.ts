@@ -1,4 +1,5 @@
 import { axisProblems, AXIS_PAINT, categoryProblems, GRID_PAINT } from './check-chart-marks.js'
+import { withWholeNames } from './chart-names.js'
 import { described, meet, MEET, times, within, type ChartRead } from './check-chart-read.js'
 import { labelProblems, legendProblems } from './check-chart-labels.js'
 import { pieProblems } from './check-chart-pie.js'
@@ -61,8 +62,9 @@ import type { PdfBox, PdfPage, PdfTextItem, ReadPdf } from './read-pdf.js'
  *   before it in its flow is sought from the page after the page breaks
  *   before it, so a title and a sentence of its words printed as other
  *   text there would pass for it.
- * - **A word is one run.** One the reader splits into several -- PDF.js
- *   splits a run at a change of script -- is said to be missing.
+ * - **A word is one run,** but for a category's name broken over lines,
+ *   which `chart-names.ts` reads as one. One the reader splits into several
+ *   -- PDF.js splits a run at a change of script -- is said to be missing.
  */
 
 /** Where a drawn chart stands: its page and its box, which an empty chart after it in its flow is sought after. */
@@ -83,7 +85,7 @@ const crosses = (a: PdfBox, b: PdfBox): boolean => a.x < b.x + b.width && b.x < 
  * the page where it is drawn.
  */
 export function chartProblems(pdf: ReadPdf, pages: readonly Page[], expected: readonly ExpectedChart[]): string[] {
-  const placed = pages.flatMap(({ page, charts }) => charts.map((chart) => ({ page, chart })))
+  const placed = withWholeNames(pages, expected).flatMap(({ page, charts }) => charts.map((chart) => ({ page, chart })))
   const taken = new Set<PlacedChart>()
   const used = new Set<PdfTextItem>()
   const problems: string[] = []

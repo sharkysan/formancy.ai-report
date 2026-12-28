@@ -86,6 +86,7 @@ export const QUESTIONS_EN = {
   'history.partRemoved': 'Remove a part',
   'image.largest': 'There is no room for a larger one on the page.',
   'image.smallest': 'A smaller one could hardly be made out.',
+  'image.names': 'Any smaller, and the names under it have no room.',
   'history.imageLarger': 'Make larger',
   'history.imageSmaller': 'Make smaller',
   'history.imageExchanged': 'Exchange a picture',

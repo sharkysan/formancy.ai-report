@@ -153,15 +153,26 @@ describe('a chart', () => {
     expect(list().querySelectorAll('.wrong')).toHaveLength(0)
   })
 
-  // "So lässt sich die Seite nicht drucken", and nothing said what to do about it.
-  test('that has no room says so, and is given one it has room in', async () => {
-    const opened = mount('invoice')
+  // "Kleiner wäre es kaum noch zu erkennen", of bars half a page wide.
+  test('says that it is the names that keep it from being smaller', async () => {
+    mount('invoice')
     const user = userEvent.setup()
     await put(/^Positionen und Total/, t('place.chart'))
     await user.selectOptions(within(list()).getByRole('combobox', { name: t('chart.form') }), 'Balken')
+    const smaller = within(list()).getByRole('button', { name: 'Kleiner' })
+    expect(smaller.getAttribute('aria-disabled')).toBe('true')
+    expect(document.getElementById(smaller.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Noch kleiner haben die Namen darunter keinen Platz.')
+  }, 15000)
+
+  // "So lässt sich die Seite nicht drucken", and nothing said what to do about it.
+  test('that has no room says so, and is given one it has room in', async () => {
+    const opened = mount('quotation')
+    const user = userEvent.setup()
+    await put(/^Positionen und Total/, t('place.chart'))
+    await user.selectOptions(within(list()).getByRole('combobox', { name: t('chart.by') }), 'Beschreibung')
     expect(await within(list()).findByText(t('chart.names'), {}, { timeout: 9000 })).toBeTruthy()
-    await user.click(within(list()).getByRole('button', { name: 'Als Kreis nach «Beschreibung» zeigen' }))
-    expect(last(opened, 'chart')).toMatchObject({ chart: 'pie', category: { field: { field: 'description' } } })
+    await user.click(within(list()).getByRole('button', { name: 'Als Balken nach «Artikel» zeigen' }))
+    expect(last(opened, 'chart')).toMatchObject({ chart: 'bar', category: { field: { field: 'article' } } })
   }, 15000)
 })
 

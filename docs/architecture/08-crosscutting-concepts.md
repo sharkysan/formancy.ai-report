@@ -99,7 +99,7 @@ chart, to be refused there, never cut to fit: the runtime refuses more
 categories than `MAX_CHART_CATEGORIES` and a pie of more slices than its
 palette has colours, before anything is totalled; the renderer refuses,
 as `content-too-large`, a chart whose words would meet, leave its box or
-stand in its plot, whose category labels do not fit across their slots,
+stand in its plot, whose categories' names do not fit across their slots over three lines,
 whose bars would be narrower than `MIN_BAR_WIDTH` or whose pie narrower
 than `MIN_PIE_DIAMETER`, and a render whose
 charts together weigh more than `MAX_CHART_DRAWING`, and never cuts,

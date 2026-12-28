@@ -34,7 +34,7 @@
       ]
     },
     "0003": {
-      "reviewed": "sha256:9ebac5853cb44ee04bececf346ab7e7335c06a5cfebf30d41c3cd1dc7eb70bbc",
+      "reviewed": "sha256:7fdfc59be783453515bfef4c680dd62cd7f931505e500ac5e3d0e16603522d1f",
       "limitations": [
         {
           "area": "testing",
@@ -260,7 +260,7 @@
       ]
     },
     "0011": {
-      "reviewed": "sha256:390758cfbc6cc95687bbfb5445e2c0a39c6fd1410723f1ad6ca94895c5bea54f",
+      "reviewed": "sha256:d1f98e42832891c2135717e051349bbdb704d7384a1b301531837a40bba9c3b0",
       "limitations": [
         {
           "area": "rendering",
@@ -2548,11 +2548,11 @@
       ]
     },
     "0058": {
-      "reviewed": "sha256:34385f8201ebd18cb04931ce05f6d660237ff8fd0c44575dd57d575752f3504f",
+      "reviewed": "sha256:d6644dc1324ccec3c14667e477d524d460223f92656ad5de75cba92a5f6592cc",
       "limitations": [
         {
           "area": "rendering",
-          "says": "A chart's category labels print across, never turned, wrapped or cut: a chart whose labels do not fit across is refused, to be widened or given shorter labels.",
+          "says": "A chart's category names print across, broken at their spaces over at most three lines, never turned nor cut within a word: a chart whose names do not fit so is refused, to be widened or given shorter names.",
           "heldBy": "packages/report-render-pdf/src/chart-draw.test.ts"
         },
         {
@@ -5216,7 +5216,7 @@
       ]
     },
     "0139": {
-      "reviewed": "sha256:56132e93f6facd4152c736ef8b255187d4baf76bb7fbaa1cb819c5abf855b01c",
+      "reviewed": "sha256:1c8772550bff4226099854694c02e4fe6e3b9dbc93111369a764fdb0ca7a4801",
       "limitations": [
         {
           "area": "editing",
@@ -5225,8 +5225,18 @@
         },
         {
           "area": "editing",
-          "says": "A chart whose names do not stand beside each other, or that has more entries than a pie has colours, keeps the page from being printed until it is shown as one of those the Studio offers: a new one is made to fit the rows a host gives, by the number of their letters, and the next customer's may not fit. The names under bars are not broken over lines.",
+          "says": "A chart whose names do not stand beside each other, or that has more entries than a pie has colours, keeps the page from being printed until it is shown as one of those the Studio offers: a new one is made to fit the rows a host gives, by the number of their letters, and the next customer's may not fit. ",
           "heldBy": "apps/studio/src/questions/inserting.test.tsx"
+        }
+      ]
+    },
+    "0140": {
+      "reviewed": "sha256:f013c0715884f2e919e74d4904423bf6b53e6d5c2a522722be2a4d3fb2a181b6",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "A category's name is broken under its bar at its spaces alone: one long word, or one joined by a hyphen or a slash, wider than its slot refuses the chart.",
+          "heldBy": "packages/report-render-pdf/src/chart-draw.test.ts"
         }
       ]
     }

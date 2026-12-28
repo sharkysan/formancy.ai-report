@@ -489,8 +489,9 @@ ECharts' code, which
 `render.ts` loads through `loadOnce` for the first chart with marks, so
 that a browser loads it as a chunk of its own, lays it out three times, a
 pie twice, the plot only snapped, and refuses as `content-too-large` words
-that would meet, leave the box or stand in the plot, category labels that
-do not fit across, which are never turned, a plot too short for two tick
+that would meet, leave the box or stand in the plot, category names that do not fit across
+over three lines, broken at their spaces and never turned
+([0140](docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)), a plot too short for two tick
 labels and bars under `MIN_BAR_WIDTH`, measured, its words held by
 their one rule, `chart-held.ts`, which an empty chart's words meet too;
 `chart-measure.ts`
@@ -1523,7 +1524,8 @@ checks (`packages/report-corpus/src/checks.ts`) are the tools for it.
 - A chart is paths and pdfmake's text, so it is proved by the clip of its
   box, its painted paths and its words
   (`packages/report-corpus/src/check-charts.ts`): each word one run in its
-  box and its face, each bar its value's length, each line through its
+  box and its face, a category's name broken over lines read as one
+  (`chart-names.ts`, [0140](docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)), each bar its value's length, each line through its
   markers, each slice its share's sector on its circle, each legend entry
   beside its swatch
   ([0058](docs/decisions/0058-the-renderer-lays-a-chart-out-with-apache-echarts-and-prints-its-marks-and-its-words-where-echarts-placed-them.md), extending 0003).

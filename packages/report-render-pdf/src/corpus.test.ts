@@ -73,7 +73,7 @@ const CORPUS: readonly Fixture[] = [
 const CHART_REFUSALS: ReadonlyMap<string, RegExp> = new Map([
   [
     'chart-labels-too-wide',
-    /^the chart wide-labels, 300 by 240 points, has category labels too wide for their slots of [\d.]+ points across, and never turned$/,
+    /^the chart wide-labels, 300 by 240 points, has category labels too wide for their slots of [\d.]+ points across, over 3 lines as well, and never turned$/,
   ],
   ['chart-bars-too-thin', /^the chart thin-bars, 300 by 240 points, has bars [\d.]+ points wide, narrower than the 3\.5 points a bar is drawn at least$/],
   [

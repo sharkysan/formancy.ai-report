@@ -83,13 +83,16 @@ export const TITLE_PADDING = 5
 /** Whether `value` is below zero, the one test of it the option and the check make: a bar of it stands down from zero, labelled under its end, and a slice of it is refused (`check-chart.ts`). */
 export const belowZero = (value: ChartValue): boolean => value.exact.startsWith('-')
 
+/** Points: what stands between two lines of one category's name, over their own. Chosen. */
+export const NAME_LEADING = 0.5
+
 /** The value axis's gridlines, one at every tick, and the category axis's line: the renderer's, as a table's rules are. Chosen. */
 export const GRID = { color: '#d9d9d9', width: 0.5 } as const
 export const AXIS = { color: '#000000', width: 0.75 } as const
 
 /** One word a chart may print, by which of its words it is, in the title's face or the words'. */
 export interface ChartWord {
-  /** 'title', 'categoryTitle', 'valueTitle', 'category/i', 'tick/i', 'value/s/i' (series s, category i), 'legend/j', or an empty chart's 'empty'. */
+  /** 'title', 'categoryTitle', 'valueTitle', 'category/i', or 'category/i/l' of one broken over lines (line l), 'tick/i', 'value/s/i' (series s, category i), 'legend/j', or an empty chart's 'empty'. */
   readonly key: string
   readonly text: string
   /** Whether it prints in the title's face. */
@@ -102,6 +105,8 @@ export interface ChartLayout {
   readonly tickEvery: number
   /** Set by the first layout: the title's band at the top, with a value label's line and its distance from its mark where values are labelled, or a line's marker's radius where they are not; the legend's rows at the foot. */
   readonly bands?: { readonly top: number; readonly bottom: number }
+  /** Set by the second, where a category's name is broken over lines (0140): each name's, in order. */
+  readonly names?: readonly (readonly string[])[]
   /** Set by the second: the plot (axis charts) or the pie's square, in points, snapped. */
   readonly plot?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 }
@@ -179,7 +184,7 @@ export const wordOf = (text: string | undefined, id: string): string => (text ==
  * prints nothing, so nothing could prove it printed, and its slot -- a
  * category's, a legend entry's -- stays.
  */
-export function chartWords(chart: Chart, layout?: Pick<ChartLayout, 'tickEvery'>): ChartWord[] {
+export function chartWords(chart: Chart, layout?: Pick<ChartLayout, 'tickEvery' | 'names'>): ChartWord[] {
   const words: ChartWord[] = []
   const push = (key: string, word: string, title = false): void => {
     if (word !== '') words.push({ key, text: word, title })
@@ -192,7 +197,9 @@ export function chartWords(chart: Chart, layout?: Pick<ChartLayout, 'tickEvery'>
     push('categoryTitle', wordOf(chart.categoryTitle, chart.id))
     push('valueTitle', wordOf(chart.valueTitle, chart.id))
     chart.categories.forEach((text, index) => {
-      add(`category/${String(index)}`, text)
+      const lines = layout?.names?.[index]
+      if (lines === undefined) add(`category/${String(index)}`, text)
+      else lines.forEach((line, at) => add(`category/${String(index)}/${String(at)}`, line))
     })
     for (const { index, tick } of labelledTicks(chart, layout?.tickEvery ?? 1)) add(`tick/${String(index)}`, tick.text)
     if (chart.valueLabels)
@@ -382,10 +389,12 @@ function axesOf(chart: AxisChart, words: ChartFace, layout: ChartLayout): Pick<C
         interval: 0,
         margin: CATEGORY_LABEL_MARGIN + (under ? words.line + VALUE_LABEL_DISTANCE : 0),
         ...words.font,
+        // A name's lines apart by a little more than their own, so that no two of them share an edge a rounding could cross.
+        ...(layout.names === undefined ? {} : { lineHeight: words.line + NAME_LEADING }),
         formatter: (key: string, index: number) => {
           const text = nth(chart.categories, index, 'category', chart.id)
           if (key !== categoryKey(index)) throw new Error(`the chart ${chart.id} was asked for category ${String(index)} by another category's key`)
-          return chartText(text, chart.id)
+          return layout.names === undefined ? chartText(text, chart.id) : nth(layout.names, index, 'name', chart.id).join('\n')
         },
       },
     },

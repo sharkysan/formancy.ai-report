@@ -16,35 +16,42 @@ export function Size({
   readonly editor: ReportEditor
   readonly report: ReportDefinition
   readonly id: string
-  /** Which way it may go, where more is known of it than its room. */
-  readonly steps?: { readonly larger: boolean; readonly smaller: boolean } | undefined
+  /** Which way it may go, where more is known of it than its room, and whether it is a chart's names that keep it from being smaller. */
+  readonly steps?: { readonly larger: boolean; readonly smaller: boolean; readonly names?: boolean } | undefined
   /** Told as it is stepped: what was said of it before is over. */
   readonly stepped?: () => void
 }): ReactElement {
   const { t, locale } = useStudioText()
   const end = useId()
-  const step = (larger: boolean): ReactElement => (
+  const why = {
+    larger: steps.larger ? null : 'image.largest',
+    smaller: steps.smaller ? null : steps.names === true ? 'image.names' : 'image.smallest',
+  } as const
+  const step = (way: 'larger' | 'smaller'): ReactElement => (
     <button
       type="button"
       className="tool"
-      aria-disabled={(larger ? steps.larger : steps.smaller) ? undefined : true}
-      aria-describedby={(larger ? steps.larger : steps.smaller) ? undefined : end}
+      aria-disabled={why[way] === null ? undefined : true}
+      aria-describedby={why[way] === null ? undefined : `${end}${way}`}
       onClick={() => {
         stepped?.()
-        editor.dispatch({ type: 'resizeImage', id, larger })
+        editor.dispatch({ type: 'resizeImage', id, larger: way === 'larger' })
       }}
     >
-      {t(larger ? 'picture.larger' : 'picture.smaller')}
+      {t(`picture.${way}`)}
     </button>
   )
+  const said = (way: 'larger' | 'smaller'): ReactElement | null =>
+    why[way] === null ? null : <small id={`${end}${way}`}>{editorText(locale)(why[way])}</small>
   return (
     <>
       <div role="group" aria-label={t('picture.size')} className="picture-size">
         <span aria-hidden="true">{t('picture.size')}</span>
-        {step(false)}
-        {step(true)}
+        {step('smaller')}
+        {step('larger')}
       </div>
-      {steps.larger && steps.smaller ? null : <small id={end}>{editorText(locale)(steps.larger ? 'image.smallest' : 'image.largest')}</small>}
+      {said('smaller')}
+      {said('larger')}
     </>
   )
 }
