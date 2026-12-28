@@ -289,8 +289,14 @@ export function EditorField({ editor, field }: { readonly editor: ReportEditor; 
   const act = (action: EditorAction): void => {
     const again = step.current !== null && step.current === editor.state().revision
     if (again) editor.dispatch({ type: 'undo' })
-    if (editor.dispatch(action).ok) step.current = editor.state().revision
-    else if (again) editor.dispatch({ type: 'redo' })
+    const { revision } = editor.state()
+    if (!editor.dispatch(action).ok) {
+      if (again) editor.dispatch({ type: 'redo' })
+      return
+    }
+    // Typed back to what it said, the visit has no step any more: the last one is somebody's before it.
+    const now = editor.state().revision
+    step.current = now === revision ? null : now
   }
   return (
     <div

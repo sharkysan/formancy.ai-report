@@ -88,6 +88,9 @@ later.
   drawn as its builder draws them; `@formancy/report-core` exports `missingValues`, the
   values of a text that may be missing. A template's parts are best named: `name` on a
   component, or on a section around several.
+- **A word typed and taken away again leaves the step before it alone.** In the Studio's first
+  view, a field typed back to what it said and then typed in once more undid whatever had been
+  done before the visit, without a word.
 - **A page as a list of its parts, for a panel of your own.** The outline shows a
   report's structure, and somebody who only wants another date finds nothing in it.
   `@formancy/report-builder-core` works out what a reader would call the parts of the
