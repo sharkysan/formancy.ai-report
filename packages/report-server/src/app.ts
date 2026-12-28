@@ -147,7 +147,7 @@ function requestForLog(request: FastifyRequest) {
   return { method: request.method, route: request.routeOptions.url ?? null, remoteAddress: address, ...(port === undefined ? {} : { remotePort: port }) }
 }
 
-/** The methods Fastify 5.12.7 reads no body of, whatever media type the request names: its `bodyless` set. */
+/** The methods Fastify 5.12.10 reads no body of, whatever media type the request names: its `bodyless` set. */
 const BODYLESS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'TRACE'])
 
 /** A bearer token in the Authorization header, or undefined: one scheme, one token of the characters a JWT is made of. */
@@ -344,7 +344,7 @@ export async function createReportServer(options: ReportServerOptions): Promise<
       // A body whose client went while its token was checked went with it:
       // Node destroyed the request, and Fastify's reader, which comes next,
       // would wait for it for good, so the request would be neither
-      // answered nor in the trail. Fastify 5.12.7 also reads a request that
+      // answered nor in the trail. Fastify 5.12.10 also reads a request that
       // names its media type and carries none, Content-Length 0, unless its
       // method is one it reads no body of, GET, HEAD or TRACE, which its
       // route answers as ever. It is answered here, to nobody, as a request

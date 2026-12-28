@@ -134,6 +134,9 @@ later.
   the last click, and told a visitor who had clicked all along the same. It says
   both now, before the copy is made and once it is gone
   ([0127](docs/decisions/0127-one-page-beside-the-studio-prints-from-formancy-datas-live-demo-and-may-ask-it-alone.md)).
+- **The server runs on Fastify 5.12.10.** Fastify's three releases since 5.12.7 mend
+  security defects of Fastify's own. Who installs `@formancy/report-server` has them with
+  the next release, and who builds its image from this repository builds it again.
 
 ## 0.5.0 — 2026-12-26
 

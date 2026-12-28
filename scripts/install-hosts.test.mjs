@@ -46,7 +46,7 @@ const manifests = new Map([
   ],
   ['@formancy/report-ai', { dependencies: { '@formancy/report-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   ['@formancy/report-server-core', { dependencies: {} }],
-  ['@formancy/report-server', { dependencies: { '@formancy/report-ai': '0.1.0', '@formancy/report-server-core': '0.1.0', fastify: '5.12.7' } }],
+  ['@formancy/report-server', { dependencies: { '@formancy/report-ai': '0.1.0', '@formancy/report-server-core': '0.1.0', fastify: '5.12.10' } }],
   ['@formancy/report-client', { dependencies: { '@formancy/report-server-core': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   ['@formancy/report-signing', { dependencies: { '@formancy/report-runtime': '0.1.0', '@formancy/report-spec': '0.1.0' } }],
   [

@@ -468,7 +468,7 @@ and every run ends in a release report
 | `zrender`, by `@formancy/report-render-pdf` | 6.1.0 | `6.1.0` |
 | `uqr`, by `@formancy/report-runtime` | 0.1.3 | `0.1.3` |
 | `@fastify/rate-limit`, by `@formancy/report-server` | 11.3.0 | `11.3.0` |
-| `fastify`, by `@formancy/report-server` | 5.12.7 | `5.12.7` |
+| `fastify`, by `@formancy/report-server` | 5.12.10 | `5.12.10` |
 | `@noble/hashes`, by `@formancy/report-spec` | 2.5.1 | `2.5.1` |
 | `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.3.4, in its suites | `^22.0.0` |
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
