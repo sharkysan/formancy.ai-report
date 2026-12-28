@@ -55,6 +55,14 @@ updates:
         patterns:
           - echarts
           - zrender
+      # The renderer trial's three (0005), each asking for the others' latest,
+      # in no published package. The parser that is in some, `@pdfme/pdf-lib`,
+      # still comes alone.
+      pdfme-trial:
+        patterns:
+          - '@pdfme/common'
+          - '@pdfme/generator'
+          - '@pdfme/schemas'
       # Everything else that is not a major. A major comes alone, because it
       # is read alone; so does what a published package pins exactly, each
       # with a test or a review of its own to finish.
