@@ -31,7 +31,7 @@
     "@formancy/report-spec": "workspace:*",
     "@pdfme/common": "6.2.4",
     "@pdfme/generator": "6.2.4",
-    "@pdfme/schemas": "6.2.4",
+    "@pdfme/schemas": "6.2.8",
     "@types/node": "catalog:",
     "@types/pdfmake": "0.3.3",
     "@vitest/coverage-v8": "catalog:",
