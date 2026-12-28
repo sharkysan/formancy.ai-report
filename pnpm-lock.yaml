@@ -819,14 +819,14 @@ importers:
         specifier: workspace:*
         version: link:../report-spec
       '@pdfme/common':
-        specifier: 6.2.4
-        version: 6.2.4
+        specifier: 6.2.8
+        version: 6.2.8
       '@pdfme/generator':
         specifier: 6.2.4
-        version: 6.2.4(@pdfme/common@6.2.4)(@pdfme/schemas@6.2.4(@pdfme/common@6.2.4))
+        version: 6.2.4(@pdfme/common@6.2.8)(@pdfme/schemas@6.2.4(@pdfme/common@6.2.8))
       '@pdfme/schemas':
         specifier: 6.2.4
-        version: 6.2.4(@pdfme/common@6.2.4)
+        version: 6.2.4(@pdfme/common@6.2.8)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -2740,8 +2740,8 @@ packages:
   '@pdf-lib/upng@1.0.1':
     resolution: {integrity: sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==}
 
-  '@pdfme/common@6.2.4':
-    resolution: {integrity: sha512-QtyB1WkXIVgUZrlAE4x3pjQkpv/REwq7C5c28BCFShM7Ar4qRy/d8Fdz/aUe2aOI/HPDohfR/zMQaLTSKR5j6A==}
+  '@pdfme/common@6.2.8':
+    resolution: {integrity: sha512-sFouYpYe7+X/D6C4aJtiQCp+/S645KtftnoJqNGMaXXReKBOqHc1SskJlko4WKvPvQS+cWY1FufFl68vV8e62w==}
 
   '@pdfme/generator@6.2.4':
     resolution: {integrity: sha512-tLZozFPlthGtyqzoE0dUEwC7uqGWGw4mpHq3a1CMV12sOgdXJAUIriWOVMenWAmNwN5y599N3OptDxCNTLbKkQ==}
@@ -7269,18 +7269,18 @@ snapshots:
     dependencies:
       pako: 1.0.11
 
-  '@pdfme/common@6.2.4':
+  '@pdfme/common@6.2.8':
     dependencies:
       '@pdfme/pdf-lib': 6.2.8
       acorn: 8.19.0
       buffer: 6.0.3
       zod: 4.6.7
 
-  '@pdfme/generator@6.2.4(@pdfme/common@6.2.4)(@pdfme/schemas@6.2.4(@pdfme/common@6.2.4))':
+  '@pdfme/generator@6.2.4(@pdfme/common@6.2.8)(@pdfme/schemas@6.2.4(@pdfme/common@6.2.8))':
     dependencies:
-      '@pdfme/common': 6.2.4
+      '@pdfme/common': 6.2.8
       '@pdfme/pdf-lib': 6.2.8
-      '@pdfme/schemas': 6.2.4(@pdfme/common@6.2.4)
+      '@pdfme/schemas': 6.2.4(@pdfme/common@6.2.8)
       fontkit: 2.0.4
 
   '@pdfme/pdf-lib@6.2.8':
@@ -7291,10 +7291,10 @@ snapshots:
       node-html-better-parser: 1.5.9
       pako: 3.0.2
 
-  '@pdfme/schemas@6.2.4(@pdfme/common@6.2.4)':
+  '@pdfme/schemas@6.2.4(@pdfme/common@6.2.8)':
     dependencies:
       '@pdf-lib/upng': 1.0.1
-      '@pdfme/common': 6.2.4
+      '@pdfme/common': 6.2.8
       '@pdfme/pdf-lib': 6.2.8
       air-datepicker: 3.6.0
       bwip-js: 4.11.4
