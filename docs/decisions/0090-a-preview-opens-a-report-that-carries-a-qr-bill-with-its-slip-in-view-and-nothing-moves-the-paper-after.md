@@ -30,6 +30,10 @@
     from the pixels PDF.js draws, and the receipt's and the payment part's
     titles stand below report-spec's `QR_BILL_TOP` on its last page, the
     box the Preview opens on.
+  - **As the builder takes the parts' place.** The same suite's *goes to the
+    bill as the builder takes the place of the parts, and stays where it is
+    put after*, which failed at the top of the page before 29 December 2026;
+    the browser gate's width past the widest breakpoint found it.
   - **In Chromium.** The browser gate's first viewport
     (`apps/studio/scripts/gate-place.mjs`), at every pass `passes()` marks
     one, in both builders, on the invoice as the Studio opens: the
@@ -166,7 +170,10 @@ nothing moves on the screen, no motion is made and no ancestor of the
 paper, the window among them, is scrolled. The first PDF of each viewer
 alone, and only while the person has chosen no zoom: every later PDF that
 viewer shows -- an edit's, Final's -- and every zoom leave the paper where
-the person put it, and a viewer drawn anew opens at the bill again. A
+the person put it, and a viewer drawn anew opens at the bill again. So
+does the viewer that stands beside the page's parts (0133) as the builder
+takes their place, on a screen wide enough to keep it where it is: there
+it stayed where the parts had left it, until 29 December 2026. A
 report with no QR-bill opens as before, at fit width at its top; so does a
 paper with no height, drawn out of sight. Nothing in a package changes.
 
