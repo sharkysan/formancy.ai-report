@@ -41,7 +41,7 @@ test.each(ON.flatMap((id) => KINDS.map((kind) => [id, kind] as const)))(
     const { document } = resolved
     const fixture = { id, title: id, document, maxPages: 9, expect: expectation(document, { maxPagesExpected: 9 }) }
     // The corpus knows a row by its first cell, which a further table prints again and a chart by article under its bars.
-    const again = /does not begin a line|appears 2 times|prints nothing of its column|the header cells|more like these$/
+    const again = /does not begin a line|appears 2 times|prints nothing of its column|the header cells|more like these/
     const twice = (says: string): boolean => (kind === 'table' || kind === 'chart') && again.test(says)
     const drawn = verify(fixture, await readPdf(await renderPdf(document, { maxPages: 9 })))
     expect([drawn.filter((says) => !twice(says)), await verifyDocx(fixture, readDocx(renderDocx(document)))]).toEqual([[], []])

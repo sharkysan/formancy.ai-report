@@ -226,7 +226,7 @@ export function tellingChart(report: ReportDefinition, chart: ChartComponent, sp
   return { ...made, title: titleOf(report, made) }
 }
 
-const FORM_WORDS: { readonly [K in ChartKind]: MessageId } = { bar: 'chart.bars', line: 'chart.line', pie: 'chart.pie' }
+const FORM_WORDS: { readonly [K in ChartKind]: MessageId } = { bar: 'chartForm.bar', line: 'chartForm.line', pie: 'chartForm.pie' }
 
 /** What the chart `id` is asked, and its answers; null for what is no chart. */
 export function chartChoices(report: ReportDefinition, id: string, t: EditorText): ChartQuestions | null {

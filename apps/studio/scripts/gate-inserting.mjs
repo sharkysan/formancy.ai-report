@@ -59,7 +59,7 @@ export async function insertingChecks(gate, page, { measured }) {
     'and a phone reads that from the PDF',
     await untilPdf(page, async (_, { bytes }) => {
       codes = (await readCodes(bytes, 1)).map(({ text }) => text)
-      return codes.includes(ADDRESS) ? null : `the codes ${JSON.stringify(codes.map((text) => text.slice(0, 40)))}`
+      return codes.some((text) => text === ADDRESS) ? null : `the codes ${JSON.stringify(codes.map((text) => text.slice(0, 40)))}`
     }),
   )
   await measured(gate, page, 'the page’s parts, a code put there open', { builder: false })
