@@ -101,10 +101,11 @@ function framed(frame: OutlineNode, [first, ...rest]: PagePart[]): PagePart[] {
   return [{ ...first, problems: first.problems + frame.problems, severity: first.severity === 'error' ? 'error' : (frame.severity ?? 'warning') }, ...rest]
 }
 
-/** Whether `block` is one line to a reader: texts side by side, one a column at most, and none a person named. */
+/** Whether `block` is one line to a reader: texts side by side, one a column at most, and none a person named, nor framed to be told apart (0138). */
 function isLine({ children }: OutlineNode): boolean {
   const holds = asked(children)
   return (
+    children.every((child) => isSilent(child) || child.kind === 'text') &&
     holds.length === children.filter((child) => !isSilent(child)).length &&
     new Set(holds.map(({ slot }) => slot)).size === holds.length &&
     holds.every(({ kind, name }) => kind === 'text' && name === null)

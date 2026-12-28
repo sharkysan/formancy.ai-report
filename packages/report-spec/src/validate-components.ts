@@ -254,18 +254,21 @@ const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind
   },
   columns: {
     required: ['columns'],
+    optional: ['gap'],
     holds: 'layout',
     read: (c, o, path, scope, base) => {
       const where = at(path, 'columns')
       const read = readList(c.f, o.columns, where, MIN_COLUMNS, MAX_COLUMNS)?.map((item, index) => readSlot(c, item, at(where, index), scope))
+      const gap = points(c.f, o.gap, at(path, 'gap'), 'zero')
       if (read !== undefined)
         checkFixedWidths(
           c,
           read.map(({ width: slotWidth }) => slotWidth),
           where,
+          gap,
         )
       const columns = read && all(read.map(({ slot }) => slot))
-      return base && columns && { ...base, kind: 'columns', columns }
+      return base && columns && { ...base, kind: 'columns', columns, ...optional('gap', gap) }
     },
   },
   section: {

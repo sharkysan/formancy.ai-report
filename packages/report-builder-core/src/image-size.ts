@@ -6,10 +6,12 @@
  * stand in the properties.
  */
 import { locationOf, updateComponent } from '@formancy/report-core'
+import type { Command } from '@formancy/report-core'
 import { componentAt, mmToPt, printableArea, ptToMm } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { layoutReport, listKey } from './geometry.js'
 import type { EditorOutcome } from './model-actions.js'
+import { rowOfOwn } from './page-rows.js'
 import type { PartLent } from './part-actions.js'
 import type { EditorText } from './text.js'
 
@@ -26,10 +28,10 @@ interface Size {
 /** `side` in whole tenths of a millimetre, so that a step back is where it was to the eye. */
 const tenths = (side: number): number => mmToPt(Math.round(ptToMm(side) * 10) / 10)
 
-/** What the image `id` may take up at the most: the column it stands in, and the page's height. */
+/** What the image `id` may take up at the most: the column it stands in, or the room around it in the row it has to stand at a side, and the page's height. */
 function roomFor(report: ReportDefinition, id: string): Size {
   const page = printableArea(report.page)
-  const location = locationOf(report, id)
+  const location = locationOf(report, rowOfOwn(report, id)?.id ?? id)
   return { width: (location === undefined ? undefined : layoutReport(report).lists.get(listKey(location))?.width) ?? page.width, height: page.height }
 }
 
@@ -67,6 +69,19 @@ export function shaped(like: Size, drawn: Size, room: Size): Size {
   return { width: Math.min(tenths(width * fits), room.width), height: tenths(height * fits) }
 }
 
+/** The command that makes the image `id` `size`, and the column it has to itself, to stand at a side (0138), as wide. */
+export const resized =
+  (id: string, { width, height }: Size): Command<object> =>
+  (report) => {
+    const row = rowOfOwn(report, id)
+    const outcome = updateComponent(report, id, 'image', { width, height })
+    const now = row === null || !outcome.ok ? undefined : componentAt(outcome.report, row.id)?.component
+    if (!outcome.ok || now?.kind !== 'columns') return outcome
+    return updateComponent(outcome.report, now.id, 'columns', {
+      columns: now.columns.map((slot) => (slot.components.length === 0 ? slot : { ...slot, width })),
+    })
+  }
+
 /** Which way the image `id` may be stepped. */
 export function imageSteps(report: ReportDefinition, id: string): { readonly larger: boolean; readonly smaller: boolean } {
   return { larger: stepped(report, id, true) !== undefined, smaller: stepped(report, id, false) !== undefined }
@@ -81,7 +96,7 @@ export function resizeImage(lent: PartLent, t: EditorText, { id, larger }: { rea
   if (size === undefined) return lent.refuse('unavailable', t(larger ? 'image.largest' : 'image.smallest'))
   return lent.applyEdit(
     {
-      command: (current) => updateComponent(current, id, 'image', size),
+      command: resized(id, size),
       step: { do: 'said', id: larger ? 'history.imageLarger' : 'history.imageSmaller' },
       announce: larger ? 'status.imageLarger' : 'status.imageSmaller',
       then: () => lent.local().selection,

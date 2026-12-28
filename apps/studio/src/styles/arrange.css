@@ -299,6 +299,12 @@
   cursor: pointer;
 }
 
+/* What was moved is not printed where it stands now: until it is, nothing is taken. */
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools[data-waits='true']),
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools[data-waits='true']) .paper-text :is(span, br) {
+  cursor: progress;
+}
+
 /* The button that puts a value among the words stands where nothing is printed, or, beside the list that has it too, nowhere. */
 .paper-writing[data-insert='over'] [data-report-part='sentence-insert'] {
   inset-block: auto calc(100% + 0.5rem);

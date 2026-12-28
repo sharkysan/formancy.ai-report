@@ -22,11 +22,21 @@ import { EDGE, follow } from './follow.js'
 import type { Point } from './follow.js'
 import { PointerTag } from './pointer-tag.js'
 import { useStudioText } from '../text/text.js'
+import { useEdges } from './use-edges.js'
 import { useWhites } from './use-whites.js'
+import { asidesOf } from './asides.js'
+import { measuredOf, saidOn } from './measured.js'
+import type { Aside } from './asides.js'
+import { flankAt, flanksOf, isOn } from './sides.js'
+import { GRIP } from '../questions/glyphs.js'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
 
 /** How far up or down the pointer goes with a part before it is a drag and no click, in CSS pixels: a hand that shakes, or marks a word, moves nothing. */
 const TAKEN = 8
+/** How far to the side a part goes before it is one that goes beside another, in CSS pixels, and no less than a third of its way up or down: a hand that takes it down drifts. */
+const ASIDE = 60
+/** How far the hand goes, once it has let go, before the bar is drawn, in CSS pixels. */
+const RESTS = 12
 /** A place's button, in CSS pixels. */
 const PLUS = 24
 /** The least scale the page is worked on at, in CSS pixels a point: under it, a phone's, the buttons stand over each other and the bar over the amounts, and the list does the same. */
@@ -46,6 +56,9 @@ function around(boxes: readonly Rect[]): Rect {
 interface Drag {
   readonly part: Movable
   readonly at: Point
+  /** What is said under its name: beside what it lands, or why it does not. */
+  readonly says: string | null
+  readonly aside: Aside | null
   /** Where it lands if it is let go; null where that is where it stands, and where nothing takes it. */
   readonly over: PlaceMark | null
 }
@@ -57,6 +70,10 @@ export interface OnPage {
   readonly loaded: Loaded | null
   /** Where on that print the point is that is seen `y` points down `page`. */
   readonly printedAt: (page: number, y: number) => number
+  /** What is said at the pointer, over the pages. */
+  readonly tag: ReactElement | null
+  /** Told where the pointer is on a page, in points. */
+  readonly hover: (page: number, x: number, y: number) => void
   /** Told of the pointer going down on a page, at what is there, and how far down it, in points. */
   readonly press: (event: ReactPointerEvent<HTMLElement>, subject: BoxSubject | undefined, page: number, y: number) => void
   /** Whether the click that follows was the end of a drag, or closed what stood open. */
@@ -89,7 +106,10 @@ export function useArranging({
   /** Something new stands on the page, to be written once it is printed: its id. */
   readonly written: (id: string) => void
 }): OnPage {
-  const { t } = useStudioText()
+  const { t, locale } = useStudioText()
+  const [calm, setCalm] = useState(false)
+  /** The part the pointer is on, by its key. */
+  const [on, setOn] = useState<string | null>(null)
   const words = useBarWords()
   const [choosing, setChoosing] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -124,11 +144,11 @@ export function useArranging({
     )
 
   /** The page under the pointer and how far down it, in points. */
-  function under(x: number, y: number): { readonly page: number; readonly y: number } | null {
+  function under(x: number, y: number): { readonly page: number; readonly x: number; readonly y: number } | null {
     for (const page of paper.current?.querySelectorAll<HTMLElement>('[data-page]') ?? []) {
       const box = page.getBoundingClientRect()
       if (y >= box.top && y <= box.bottom && x >= box.left - EDGE && x <= box.right + EDGE)
-        return { page: Number(page.dataset['page']), y: (y - box.top) / scale }
+        return { page: Number(page.dataset['page']), x: (x - box.left) / scale, y: (y - box.top) / scale }
     }
     return null
   }
@@ -145,39 +165,96 @@ export function useArranging({
   /**
    * A part taken by the mouse. As long as the place nearest to the pointer
    * is where it stands, it goes up and down there, and the white over it
-   * with it (0137); at any other it is let go at the violet line.
+   * with it (0137); at any other it is let go at the violet line. Taken to
+   * the side it lands beside the part it is level with, at an upright line,
+   * or, level with none, at that side of the room it has (0138).
    */
   function take(part: Movable, start: Point): void {
-    if (arranging === undefined || !inOrder) return
-    const may = new Set(arranging.mayGo(part.block.key))
-    const stands = arranging.blocks.indexOf(part.block)
+    if (arranging === undefined || loaded === null || !inOrder) return
+    setOn(null)
+    const { mayGo, blocks } = arranging
+    const may = new Set(mayGo(part.key))
+    const stands = blocks.indexOf(part.block)
     const white = (part.own ?? part.over)?.key
+    // As they are seen now, a white drawn and not printed yet with them. What goes along with the hand from here on is no measure
+    // for it: the next place went down as fast as the part did, and was never reached.
+    const places = marks.map((mark) => ({ ...mark, y: mark.y + whites.lower(mark.page, mark.y) }))
+    const flanks = flanksOf(blocks, loaded.boxes).map(({ ink, ...flank }) => ({ ...flank, ink: { ...ink, top: ink.top + whites.lower(flank.page, ink.top) } }))
+    const own = flanks.find(({ key }) => key === part.key)
+    const row = flanks.filter(({ block }) => block === own?.block)
+    const whole = arranging.sheet.width - arranging.sheet.margins.left - arranging.sheet.margins.right
+    const widths = measuredOf(loaded, saidOn(paper.current, scale), (id) => arranging.movable(id)?.width?.room.width ?? whole)
+    const asideAt = asidesOf(part, flanks, arranging, widths, t)
     let over: PlaceMark | null = null
+    let aside: Aside | null = null
     let drawn = false
     stop.current = follow(paper.current, start, {
       taken: TAKEN,
+      way: 'both',
       moved: (at, by) => {
-        const page = under(at.x, at.y)
-        const near = page === null ? null : nearestMark(seen.current, page.page, page.y)
-        // Past the foot of the paper it goes on as it was.
-        const here = near === null ? drawn : near.place.index === stands || near.place.index === stands + 1
-        drawn = here && white !== undefined
-        over = near !== null && may.has(near.place.index) && inSight(near) ? near : null
+        const point = under(at.x, at.y)
+        const near = point === null ? null : nearestMark(places, point.page, point.y)
+        const across = Math.abs(at.x - start.x)
+        // Past the foot of the paper it goes on as it was. Beside others it is out of their row once the pointer is.
+        const level = point !== null && flankAt(row, point.page, own?.ink.left ?? 0, point.y) !== null
+        const here = near === null ? drawn : (near.place.index === stands || near.place.index === stands + 1) && (!part.inRow || level)
+        const found = point === null ? null : asideAt(point, across >= Math.max(ASIDE, Math.abs(by) / 3), here)
+        aside = found?.aside ?? null
+        const refused = aside === null && found !== null && found.says !== null
+        // On its way to the side it takes no white along: the page went up and down under it.
+        drawn = aside === null && !refused && here && white !== undefined && Math.abs(by) >= TAKEN && across < Math.max(ASIDE, Math.abs(by))
+        // What cannot be beside a part lands nowhere, and says why: it said so, and landed over a table.
+        // Level with its row it stays in that: a small pull to the side put it on a line of its own.
+        const stays = part.inRow && level
+        over = aside === null && !refused && !drawn && !stays && near !== null && may.has(near.place.index) && inSight(near) ? near : null
         if (drawn) whites.draw(white as string, by, at)
         else whites.rest(false)
-        setDrag(drawn ? null : { part, at, over })
+        setDrag(
+          drawn ? null : { part, at, over, aside, says: found?.says ?? (over !== null ? landsAt(part, over.place.index) : stays ? t('beside.there') : null) },
+        )
       },
       ended: (drop) => {
         setDrag(null)
         whites.rest(drop && drawn)
-        if (drop && !drawn && over !== null) arranging.move(part.key, over.place.index)
+        if (!drop || drawn) return
+        const goal = aside?.goal
+        if (goal !== undefined && 'to' in goal) arranging.beside(part.key, goal.to, goal.side, goal.printed)
+        else if (goal !== undefined) arranging.align(part.key, goal.align)
+        else if (over !== null) arranging.move(part.key, over.place.index)
       },
       spent,
     })
   }
 
+  /** Where a part lands at the place `index`, said by what is over it, or under it at the top; itself is no neighbour of its own. */
+  function landsAt(part: Movable, index: number): string | null {
+    const [over, under] = [arranging?.blocks[index - 1], arranging?.blocks[index]]
+    const names = (over ?? under)?.names.filter((name) => (over ?? under) !== part.block || name !== part.name) ?? []
+    return names.length === 0
+      ? null
+      : t(over === undefined ? 'lands.over' : 'lands.under', { name: new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) })
+  }
+
+  /** Until the hand has gone somewhere the bar is not drawn: it opened under it, and the next press took the part off the page. */
+  function rested(): void {
+    let from: Point | null = null
+    const move = ({ clientX: x, clientY: y }: PointerEvent): void => {
+      from ??= { x, y }
+      if (Math.hypot(x - from.x, y - from.y) < RESTS) return
+      stop()
+    }
+    const stop = (): void => {
+      window.removeEventListener('pointermove', move)
+      setCalm(false)
+    }
+    setCalm(true)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('keydown', stop, { once: true })
+  }
+
   /** The click a browser sends after this is no press on the page. */
   function spent(): void {
+    rested()
     ended.current = true
     setTimeout(() => {
       ended.current = false
@@ -194,10 +271,14 @@ export function useArranging({
     spent,
   })
 
-  /** The places as they are seen, for the hand that pulls, whatever is printed meanwhile. */
-  const seen = useRef<readonly PlaceMark[]>([])
-  useEffect(() => {
-    seen.current = marks.map((mark) => ({ ...mark, y: mark.y + whites.lower(mark.page, mark.y) }))
+  const edges = useEdges({
+    loaded,
+    scale,
+    arranging: shown ? arranging : undefined,
+    now: latest,
+    still: drag === null && choosing === null && !writing && !whites.active,
+    paper,
+    spent,
   })
 
   /** Why what is pulled at a point of `page` does not move; null where there is nothing to say. */
@@ -208,24 +289,30 @@ export function useArranging({
     const last = Math.max(0, ...spansHere.filter(({ to }) => to.page === page).map(({ to }) => to.bottom))
     if (slip !== undefined && y > last) return t('pull.slip')
     const first = Math.min(...spansHere.filter(({ from }) => from.page === page).map(({ from }) => from.top))
-    return subject !== undefined || (y < first && arranging.report.regions.pageHeader.length > 0) ? t('pull.everyPage') : null
+    // The free space in a row is the row's, and nobody's part.
+    const once = subject !== undefined && 'component' in subject && arranging.blocks.some(({ draws }) => draws.includes(subject.component))
+    return !once && (subject !== undefined || (y < first && arranging.report.regions.pageHeader.length > 0)) ? t('pull.everyPage') : null
   }
 
   const press: OnPage['press'] = (event, subject, page, y) => {
     const component = subject !== undefined && 'component' in subject ? subject.component : undefined
     stood.current = choosing !== null || writing
-    if (writing) return
+    // What lies over the page is pressed for itself.
+    if (writing || (event.target instanceof Element && event.target.closest('button, .paper-bar, .paper-choice') !== null)) return
     if (!shown || event.button !== 0 || event.pointerType !== 'mouse') return
     const start = { x: event.clientX, y: event.clientY }
     const white = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-white]')?.dataset['white'] : undefined
+    const edge = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-edge]')?.dataset['edge'] : undefined
     const part = component === undefined ? null : arranging.movable(component)
-    if (white !== undefined) whites.take(white, start)
-    else if (part !== null) take(part, start)
+    if (edge !== undefined) edges.take(edge, start)
+    else if (white !== undefined) whites.take(white, start)
+    else if (part !== null && inOrder) take(part, start)
     else {
-      // Pulled where nothing moves, it was asked what should stand there, or nothing was said.
-      const why = whyFast(subject, page, y)
+      // Pulled where nothing moves, or not yet, it was asked what should stand there, or nothing was said.
+      const why = inOrder ? whyFast(subject, page, y) : t('pull.wait')
       stop.current = follow(paper.current, start, {
         taken: TAKEN,
+        way: 'both',
         moved: (at) => setFast(why === null ? null : { at, why }),
         ended: () => setFast(null),
         spent,
@@ -248,15 +335,19 @@ export function useArranging({
     if (!shown) return null
     const { sheet, open } = arranging
     const inPage = { left: `${String(sheet.margins.left * scale)}px`, width: `${String((sheet.width - sheet.margins.left - sheet.margins.right) * scale)}px` }
-    const at = open === null || drag !== null || choosing !== null || writing || whites.active ? null : barOn(page, open, whites.numbers(page))
+    const at =
+      open === null || drag !== null || choosing !== null || writing || calm || whites.active || edges.active ? null : barOn(page, open, whites.numbers(page))
     return (
       <div
         className="paper-tools"
         data-busy={busy ? 'true' : undefined}
+        data-waits={inOrder ? undefined : 'true'}
         data-dragging={drag === null ? undefined : 'true'}
         data-drawing={whites.active ? 'true' : undefined}
+        data-pulled={calm ? 'true' : undefined}
       >
-        {whites.over(page, at?.beside !== false)}
+        {edges.active ? null : whites.over(page, at?.beside !== false)}
+        {edges.over(page)}
         {seatsOn(page).map(({ mark: { place, y }, left, top }) => {
           const chosen = choosing === place.index
           return (
@@ -303,6 +394,21 @@ export function useArranging({
         {drag?.over?.page !== page ? null : (
           <span aria-hidden="true" className="paper-line" data-lands="true" style={{ ...inPage, top: `${String(drag.over.y * scale)}px` }} />
         )}
+        {drag?.aside?.page !== page ? null : (
+          <>
+            {drag.aside.ghost === null ? null : <span aria-hidden="true" className="paper-ghost" style={placed(drag.aside.ghost)} />}
+            <span
+              aria-hidden="true"
+              className="paper-upright"
+              style={{
+                left: `${String(drag.aside.line.x * scale)}px`,
+                top: `${String(drag.aside.line.top * scale)}px`,
+                height: `${String(drag.aside.line.height * scale)}px`,
+              }}
+            />
+          </>
+        )}
+        {hovered(page)}
         {drag === null ? null : faded(page, drag.part)}
         {/* While words are written the bar would stand over them. */}
         {at === null || open === null || (!at.beside && whites.lit) ? null : (
@@ -310,6 +416,7 @@ export function useArranging({
             open={open}
             place={at}
             move={(place) => arranging.move(open.key, place)}
+            align={(align) => arranging.align(open.key, align)}
             remove={() => {
               arranging.remove(open.key)
               paper.current?.focus({ preventScroll: true })
@@ -317,9 +424,37 @@ export function useArranging({
             take={(start) => take(open, start)}
           />
         )}
-        {drag === null || page !== 1 ? null : <PointerTag at={drag.at} says={drag.part.whole} lands={drag.over !== null} />}
-        {fast === null || page !== 1 ? null : <PointerTag at={fast.at} says={fast.why} lands={false} />}
       </div>
+    )
+  }
+
+  /** What is said at the pointer: over every page, or on the second it stood behind the sheet. */
+  const tag =
+    drag !== null ? (
+      <PointerTag at={drag.at} says={drag.part.whole} more={drag.says} lands={drag.over !== null || drag.aside !== null} />
+    ) : fast !== null ? (
+      <PointerTag at={fast.at} says={fast.why} lands={false} />
+    ) : (
+      whites.tag
+    )
+
+  /** Told where the pointer is on `page`, in points, or that it has left. */
+  function hover(page: number, x: number, y: number): void {
+    const flank =
+      loaded === null || !shown || writing ? undefined : flanksOf(arranging.blocks, loaded.boxes).find((each) => each.page === page && isOn(each, x, y))
+    setOn(flank?.key ?? null)
+  }
+
+  /** The part the pointer is on, ringed, with a grip beside it: nothing said that it can be taken. */
+  function hovered(page: number): ReactElement | null {
+    if (on === null || busy || drag !== null || choosing !== null || writing || whites.active || edges.active || loaded === null || arranging === undefined)
+      return null
+    const flank = flanksOf(arranging.blocks, loaded.boxes).find(({ key }) => key === on)
+    if (flank === undefined || flank.page !== page || arranging.open?.key === on) return null
+    return (
+      <span aria-hidden="true" className="paper-hover" style={placed(flank.ink)}>
+        <Glyph path={GRIP} />
+      </span>
     )
   }
 
@@ -332,7 +467,7 @@ export function useArranging({
 
   /** What is in the hand, paler where it still stands: all that goes with it. */
   function faded(page: number, part: Movable): ReactElement | null {
-    const boxes = boxesOf(part.block.draws, page)
+    const boxes = boxesOf(part.inRow ? part.holds : part.block.draws, page)
     return boxes.length === 0 ? null : <span aria-hidden="true" className="paper-held" style={placed(around(boxes))} />
   }
 
@@ -356,7 +491,7 @@ export function useArranging({
     if (on !== page) return null
     const part = span === undefined ? around(boxes) : { left: sheet.margins.left, top: span.from.top, width: 0, height: span.to.bottom - span.from.top }
     const printed = loaded.boxes.filter(({ subject }) => !('component' in subject && own.has(subject.component)))
-    return barPlace(part, words, { printed, beside: numbers, page, sheet, scale })
+    return barPlace(part, words, open.aligned !== null, { printed, beside: [...numbers, ...edges.boxes(page)], page, sheet, scale })
   }
 
   const near = (page: number, y: number): void => {
@@ -374,5 +509,5 @@ export function useArranging({
       )
   }
 
-  return { over, press, dragged: () => ended.current, drawing: whites.active, near, loaded, printedAt: whites.printedAt }
+  return { over, press, dragged: () => ended.current, drawing: whites.active || edges.active, near, loaded, printedAt: whites.printedAt, tag, hover }
 }

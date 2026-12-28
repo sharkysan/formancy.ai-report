@@ -71,6 +71,7 @@ const LOWER: { readonly [K in ComponentKind]: Lowerer<K> } = {
       width: slot.width,
       blocks: blocksOf(render, slot.components, `${path}/columns/${index}/components`, style),
     })),
+    ...optional('gap', columns.gap),
   }),
   section: (section, { render, path, style }) => ({
     kind: 'section',

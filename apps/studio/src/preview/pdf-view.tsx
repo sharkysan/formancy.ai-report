@@ -531,10 +531,12 @@ export function PdfView({
                         onPage.press(event, at(page, x, y), page, y)
                       }
                 }
+                hover={arranging === undefined ? undefined : onPage.hover}
                 tools={onPage.over(index + 1)}
                 over={writing.over(index + 1)}
               />
             ))}
+        {onPage.tag}
       </div>
     </div>
   )

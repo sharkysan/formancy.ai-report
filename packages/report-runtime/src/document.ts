@@ -328,8 +328,8 @@ export interface ColumnSlot {
 
 /**
  * Two to four columns side by side, each laying its blocks out down its own
- * width, with no gap between them but what their widths leave. The block is
- * as tall as its tallest column. When it does not fit on what is left of the
+ * width, with `gap` points free between each two, none where it is absent.
+ * The block is as tall as its tallest column. When it does not fit on what is left of the
  * page, the engine continues its columns on the next page or refuses with
  * `content-too-large`, and never clips them.
  */
@@ -338,6 +338,8 @@ export interface Columns {
   /** The component it was resolved from, which a click on a printed page selects (0102); none where the runtime wrote it itself, as a copy's label. */
   readonly id?: string
   readonly columns: readonly ColumnSlot[]
+  /** Points between each two (0138). */
+  readonly gap?: number
 }
 
 /**

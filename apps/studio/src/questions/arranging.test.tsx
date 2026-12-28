@@ -1,5 +1,5 @@
 import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
-import { componentAt, mmToPt, walkComponents } from '@formancy/report-spec'
+import { componentAt, mmToPt, ptToMm, walkComponents } from '@formancy/report-spec'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import axe from 'axe-core'
@@ -379,6 +379,192 @@ describe('the space between two parts', () => {
     // Left by the keyboard, it is taken.
     await user.tab()
     expect([overTerms(opened), componentAt(opened.session.document(), 'summary-gap') === undefined]).toEqual([mmToPt(9), false])
+  })
+})
+
+describe('parts beside each other', () => {
+  /** What stands in the invoice's head, a row as its columns' widths and what is in them, white left out. */
+  const head = ({ session }: Opened): readonly string[] =>
+    session
+      .document()
+      .regions.reportHeader.flatMap((component) =>
+        component.kind === 'spacer'
+          ? []
+          : component.kind === 'columns'
+            ? [
+                component.columns
+                  .map(
+                    ({ width, components }) =>
+                      `${width === 'fill' ? 'rest' : String(Math.round(ptToMm(width)))} ${components.map(({ id }) => id).join() || '-'}`,
+                  )
+                  .join(' | '),
+              ]
+            : [component.id],
+      )
+
+  // The report's own word for it is a columns block, in an outline, with a width in points.
+  test('are put so from the list, their widths typed, and taken apart, all by the keyboard', async () => {
+    const opened = mount('invoice')
+    const user = userEvent.setup()
+    await user.click(part(/^Logo/))
+    expect(within(list()).queryByRole('textbox', { name: t('row.width') })).toBeNull()
+    within(list()).getByRole('button', { name: 'Rechts neben «Absender»' }).focus()
+    await user.keyboard('{Enter}')
+    // The sender keeps its one line: it is more than half the page.
+    const [first] = head(opened)
+    expect(first).toMatch(/^1\d\d sender \| rest logo$/)
+    expect(within(list()).getByText('«Logo» steht jetzt neben «Absender».')).toBeTruthy()
+    const width = within(list()).getByRole<HTMLInputElement>('textbox', { name: t('row.width') })
+    // The button went with it, and left the keyboard on nothing.
+    await waitFor(() => expect(document.activeElement).toBe(width))
+    expect(part(/^Absender/).textContent).toContain('neben Logo')
+    await user.clear(width)
+    await user.type(width, '50{Enter}')
+    // Of the last it is the edge at its left that goes.
+    expect(head(opened)[0]).toBe('115 sender | rest logo')
+    await user.clear(width)
+    await user.type(width, '168{Enter}')
+    expect(within(list()).getByRole('alert').textContent).toBe('Hier passen 15 bis 155 mm.')
+    await user.keyboard('{Escape}')
+    const at = within(list()).getByRole('group', { name: 'Wo «Logo» steht' })
+    await user.click(within(at).getByRole('button', { name: t('align.right') }))
+    expect(within(at).getByRole('button', { pressed: true }).textContent).toBe(t('align.right'))
+    expect((await axe.run(list(), { rules: { 'color-contrast': { enabled: false } } })).violations.map(({ id }) => id)).toEqual([])
+    await user.click(within(list()).getByRole('button', { name: t('part.up') }))
+    expect(head(opened).slice(0, 2)).toEqual(['rest - | 15 logo', 'sender'])
+  })
+
+  test('are put so by the mouse, at the line beside the part it is level with, and Escape lets them be', async () => {
+    const opened = mount('invoice')
+    const before = opened.session.document()
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
+    const [, afterLogo = 0, afterSender = 0, afterTop = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map(
+      (plus) => Number.parseFloat(plus.style.top) + 12,
+    )
+    const drag = (x: number, y: number, end: () => void): void => {
+      fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: 70 * scale })
+      fireEvent.pointerMove(window, { clientX: x * scale, clientY: y })
+      end()
+    }
+    const level = (afterLogo + afterSender) / 2
+    drag(480, level, () => {
+      expect(within(shown).getByText('rechts neben «Absender»')).toBeTruthy()
+      expect(shown.querySelector('.paper-upright, .paper-ghost')).not.toBeNull()
+      fireEvent.keyDown(window, { key: 'Escape' })
+    })
+    fireEvent.pointerUp(window)
+    expect(opened.session.document()).toBe(before)
+    // Beside a table nothing stands: it says so, and lands nowhere. It said so, and stood over the table.
+    drag(480, afterTop + 60 * scale, () => {
+      expect(within(shown).getByText('Eine Tabelle braucht die ganze Breite. Daneben steht nichts.')).toBeTruthy()
+      fireEvent.pointerUp(window)
+    })
+    expect(opened.session.document()).toBe(before)
+    // Let go in the middle of what is free beside it, it stands there; near the sender, right beside it.
+    drag(480, level, () => fireEvent.pointerUp(window))
+    expect(head(opened)[0]).toMatch(/^1\d\d sender \| rest place-1$/)
+    fireEvent.click(within(list()).getByRole('button', { name: t('questions.undo') }))
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    drag(405, level, () => fireEvent.pointerUp(window))
+    expect(head(opened)[0]).toMatch(/^1\d\d sender \| rest logo$/)
+  })
+
+  // Nothing said that a part can be taken; the bar opened under the hand that had just let go, its bin where the next
+  // press fell; and a second pull, before the first was printed, went for one of another part.
+  test('one under the mouse shows a grip, says where it lands, and leaves the hand alone once it is let go', async () => {
+    const opened = mount('invoice')
+    const shown = await paper()
+    const ready = (): Promise<void> => waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    await ready()
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
+    const at = { pointerType: 'mouse', clientX: 70 * scale, clientY: 70 * scale }
+    fireEvent.pointerMove(page, at)
+    expect(shown.querySelector('.paper-hover svg')).not.toBeNull()
+    fireEvent.pointerMove(page, { ...at, clientX: 5 })
+    expect(shown.querySelector('.paper-hover')).toBeNull()
+
+    const foot = Math.max(...[...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12))
+    fireEvent.pointerDown(page, { ...at, button: 0 })
+    fireEvent.pointerMove(window, { clientX: 74 * scale, clientY: foot })
+    const tag = within(shown).getByText('unter «Zahlungsfrist»')
+    // Drawn over every page: inside the first one it lay behind the second.
+    expect(tag.closest('.paper-page')).toBeNull()
+    // Opened in the list, which stands over the page where there is no room beside it, it took the page from under the hand.
+    const shows = vi.fn()
+    HTMLElement.prototype.scrollIntoView = shows
+    fireEvent.pointerUp(window)
+    expect(summary(opened)).toContain('image')
+    await waitFor(() => expect(part(/^Logo/).getAttribute('aria-expanded')).toBe('true'))
+    expect(shows).not.toHaveBeenCalled()
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+
+    // At once again: the page is not the report's yet, and it says so.
+    const moved = opened.session.document()
+    fireEvent.pointerDown(page, { ...at, button: 0, clientY: 150 * scale })
+    fireEvent.pointerMove(window, { clientX: 300 * scale, clientY: 150 * scale })
+    const waits = within(shown).queryByText(t('pull.wait'))
+    fireEvent.pointerUp(window)
+    expect([waits === null, opened.session.document()]).toEqual([false, moved])
+    await ready()
+    expect(within(shown).queryByRole('button', { name: t('part.remove') })).toBeNull()
+    fireEvent.pointerMove(window, { clientX: 300, clientY: 300 })
+    fireEvent.pointerMove(window, { clientX: 320, clientY: 300 })
+    expect(within(shown).getByRole('button', { name: t('part.remove') })).toBeTruthy()
+  })
+
+  // A pull of a finger's width to the side put the address on a line of its own, and the facts under it.
+  test('stay beside each other as one is pulled a little to the side', async () => {
+    const opened = mount('invoice')
+    const before = opened.session.document()
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
+    const [, , over = 0, under = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12)
+    const y = over + (under - over) / 4
+    fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: y })
+    fireEvent.pointerMove(window, { clientX: 70 * scale + 40, clientY: y })
+    expect(shown.querySelector('.paper-taken')?.textContent).toBe('Adresse des KundenSteht schon dort.')
+    fireEvent.pointerUp(window)
+    expect(opened.session.document()).toBe(before)
+  })
+
+  // "Pull the logo to the right" is what anybody does who wants it at the right.
+  test('one pulled to the side by itself stands there', async () => {
+    const opened = mount('invoice')
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
+    fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: 70 * scale })
+    fireEvent.pointerMove(window, { clientX: 500 * scale, clientY: 74 * scale })
+    expect(within(shown).getByText(t('align.right'))).toBeTruthy()
+    fireEvent.pointerUp(window)
+    expect(head(opened)[0]).toBe('rest - | 15 logo')
+    expect(within(list()).getByText('«Logo» steht jetzt rechts.')).toBeTruthy()
+  })
+
+  test('have an edge between them that the mouse pulls, both widths said', async () => {
+    const opened = mount('invoice')
+    const shown = await paper()
+    await waitFor(() => expect(shown.querySelector('.paper-tools:not([data-busy])')).not.toBeNull())
+    const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
+    const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
+    const edge = shown.querySelector('[data-edge]') as HTMLElement
+    fireEvent.pointerDown(edge, { button: 0, pointerType: 'mouse', clientX: 400, clientY: 300 })
+    fireEvent.pointerMove(window, { clientX: 400 - mmToPt(13) * scale, clientY: 302 })
+    const said = [...shown.querySelectorAll('.paper-span')].map((span) => span.textContent)
+    fireEvent.pointerUp(window)
+    expect(said).toEqual(['90 mm', '80 mm'])
+    expect(head(opened).at(-1)).toBe('rest recipient | 80 invoice-facts')
   })
 })
 

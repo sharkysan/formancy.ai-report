@@ -6,7 +6,9 @@
 // the mouse takes it over the payment term, by its place on that PDF; and
 // Undo gives the invoice back as it was. The white over the payment term is
 // drawn by the mouse, what stands under it going along, and typed, each
-// measured on that PDF against the number that was said (0137). Where the paper is too small to be
+// measured on that PDF against the number that was said (0137). The logo is
+// pulled beside the sender, the edge between them to one side and the
+// payment term to the right, each held to where that PDF has them (0138). Where the paper is too small to be
 // worked on, a phone's, the list does the same: a line put under a part, and
 // taken off.
 //
@@ -106,6 +108,7 @@ export async function arrangingChecks(gate, page, { measured, whole }) {
   )
   if (whole) await rearranged(gate, page, before)
   if (whole) await spaced(gate, page, before)
+  if (whole) await beside(gate, page, before)
   await closed(page)
 }
 
@@ -250,6 +253,105 @@ async function spaced(gate, page, before) {
   for (let step = 0; step < 3; step += 1) await undo.click()
   const after = (await print(page)).says
   check('and the invoice says what it did all along', after === before ? null : `it says "${after.slice(0, 300)}"`)
+}
+
+/** The logo put beside the sender, the edge between them, and a text at the right. */
+async function beside(gate, page, before) {
+  const { check } = gate
+  const SENDER = 'Formancy Haustechnik'
+  const MARGIN = mmToPt(20)
+  let from
+  await untilPdf(page, (items) => {
+    from = topOf(items, SENDER)
+    return from === undefined ? 'no sender' : null
+  })
+  const paper = previewOf(page).locator('.paper')
+  const stood = await paper.evaluate((element) => {
+    const { scrollTop } = element
+    element.scrollTop = 0
+    return scrollTop
+  })
+  const sheet = await previewOf(page).locator('.paper-page').first().boundingBox()
+  const scale = sheet.width / 595.28
+  const sender = await wordsOf(page, SENDER).boundingBox()
+  const said = () => previewOf(page).evaluate((preview) => preview.querySelector('.paper-taken')?.textContent ?? null)
+  const [x, y] = [sheet.x + (MARGIN + 15) * scale, sheet.y + (MARGIN + 15) * scale]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move((x + sender.x + sender.width) / 2, (y + sender.y) / 2, { steps: 6 })
+  await page.mouse.move(sender.x + sender.width + 30, sender.y + sender.height / 2, { steps: 6 })
+  const says = await said()
+  // Its box on the paper, in the paper's own pixels.
+  const boxOf = (name) =>
+    previewOf(page).evaluate((preview, of) => {
+      const [box, on] = [preview.querySelector(of)?.getBoundingClientRect(), preview.querySelector('.paper-page').getBoundingClientRect()]
+      return box === undefined ? null : [box.x - on.x, box.y - on.y, box.width, box.height].map(Math.round)
+    }, name)
+  const shown = await boxOf('.paper-ghost')
+  check('pulled to the side of a part, the logo says beside what it lands', says?.includes('right of “Absender”') ? null : `it says ${JSON.stringify(says)}`)
+  check(
+    'at an upright line, clear of the words',
+    await previewOf(page).evaluate((preview) => (preview.querySelector('.paper-upright') === null ? 'there is no line' : null)),
+  )
+  await page.mouse.up()
+  check(
+    'let go, the sender stands on the PDF where the logo stood',
+    await untilPdf(page, (items) => {
+      const now = topOf(items, SENDER)
+      return now !== undefined && now < from - 40 ? null : `the sender at ${String(now)}, before at ${String(from)}`
+    }),
+  )
+  const lies = await boxOf('.paper-mark')
+  check(
+    'and the logo stands where it was shown to land',
+    lies !== null && shown !== null && Math.abs(lies[0] + lies[2] / 2 - (shown[0] + shown[2] / 2)) <= 4
+      ? null
+      : `it was shown at ${String(shown)} and stands at ${String(lies)}`,
+  )
+
+  const edge = previewOf(page).locator('[data-edge]').first()
+  await edge.waitFor({ timeout: WITHIN })
+  const own = await edge.boundingBox()
+  await page.mouse.move(own.x + own.width / 2, own.y + own.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(own.x + own.width / 2 - mmToPt(35) * scale, own.y + own.height / 2 + 2, { steps: 8 })
+  const widths = await previewOf(page).evaluate((preview) => [...preview.querySelectorAll('.paper-span')].map((span) => Number.parseFloat(span.textContent)))
+  await page.mouse.up()
+  check(
+    'the edge between them says both widths while it goes',
+    widths.length === 2 && widths[0] + widths[1] === 165 ? null : `it says ${JSON.stringify(widths)}`,
+  )
+  check(
+    'and the words are broken where it stands',
+    await untilPdf(page, (items) => {
+      const past = items.filter(({ top, x, width }) => top < from - 10 && x + width > MARGIN + mmToPt(widths[0] ?? 0) + 0.5)
+      return past.length === 0 && topOf(items, SENDER) !== undefined ? null : `"${String(past[0]?.text)}" past ${String(widths[0])} mm`
+    }),
+  )
+
+  await part(page, TERMS).click()
+  const at = partsOf(page).getByRole('group', { name: `Where “${TERMS}” stands`, exact: true })
+  await at.getByRole('button', { name: 'Right', exact: true }).click()
+  check(
+    'a text put at the right ends there on the PDF',
+    await untilPdf(page, (items) => {
+      const line = items.filter(({ top }) => Math.abs(top - (topOf(items, TERMS_SAY) ?? -99)) < 2)
+      const end = Math.max(...line.map(({ x, width }) => x + width))
+      return Math.abs(end - (595.28 - MARGIN)) < 1 ? null : `the payment term ending at ${String(end)}`
+    }),
+  )
+  const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
+  for (let step = 0; step < 3; step += 1) await undo.click()
+  check(
+    'three presses of Undo take them apart again',
+    await untilPdf(page, (items) => (topOf(items, SENDER) === from ? null : `the sender at ${String(topOf(items, SENDER))}`)),
+  )
+  const after = (await print(page)).says
+  check('and the invoice says what it did from the start', after === before ? null : `it says "${after.slice(0, 300)}"`)
+  // Whoever goes on to the builder finds the paper where they left it: the checks of that view begin where the page opened.
+  await paper.evaluate((element, top) => {
+    element.scrollTop = top
+  }, stood)
 }
 
 /** Where the paper is too small to be worked on: the same from the list. */

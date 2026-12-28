@@ -137,7 +137,7 @@ export const lastOf = ({ ids }: PageBlock): string => ids.at(-1) as string
 export const START = (report: ReportDefinition): CommandOutcome<object> => ({ ok: true, report })
 
 /** A component id no component of the report nor of `beside` has. */
-function freshId(report: ReportDefinition, base: string, beside: readonly Component[] = []): string {
+export function freshId(report: ReportDefinition, base: string, beside: readonly Component[] = []): string {
   for (let number = 1; ; number += 1) {
     const id = `${base}-${String(number)}`
     if (componentAt(report, id) === undefined && !beside.some((component) => component.id === id)) return id
@@ -214,14 +214,14 @@ export function whitesKept(report: ReportDefinition, before: readonly PageBlock[
 }
 
 /**
- * `component` at the place `index`, with white between it and its
+ * `components` at the place `index`, with white between them and their
  * neighbours as the page has it: over it, as much as over what follows, or
  * under it, where it is the first on the page and what follows has none.
  */
-export function withWhite(report: ReportDefinition, blocks: readonly PageBlock[], index: number, component: Component): readonly Component[] {
+export function withWhite(report: ReportDefinition, blocks: readonly PageBlock[], index: number, components: readonly Component[]): readonly Component[] {
   const [after, before] = [blocks[index - 1], blocks[index]]
   const height = [before, after].map((block) => whiteOver(report, blocks, block).height).find((white) => white > 0) ?? WHITE
-  const white = (): Component => ({ id: freshId(report, 'space', [component]), kind: 'spacer', height })
-  if (after !== undefined) return [white(), component]
-  return before === undefined || whiteOver(report, blocks, before).height > 0 ? [component] : [component, white()]
+  const white = (): Component => ({ id: freshId(report, 'space', components), kind: 'spacer', height })
+  if (after !== undefined) return [white(), ...components]
+  return before === undefined || whiteOver(report, blocks, before).height > 0 ? components : [...components, white()]
 }

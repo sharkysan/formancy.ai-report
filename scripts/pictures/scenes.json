@@ -460,6 +460,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-beside",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/etwas-dazutun-oder-verschieben.md",
+    "title": "Zwei Teile nebeneinander",
+    "caption": "Das Logo rechts neben dem Absender: Dazwischen ist die gestrichelte Kante, an der Sie ziehen.",
+    "alt": "Der Kopf der Rechnung, der Absender links und das Logo rechts daneben, dazwischen eine gestrichelte violette Kante, am Logo eine kleine Leiste mit Knöpfen.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

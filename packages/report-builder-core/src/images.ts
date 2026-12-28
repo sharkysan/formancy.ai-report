@@ -37,7 +37,7 @@ import {
 import type { AssetMediaType, ReportDefinition, SvgRefusalCode, SvgRemoval, SvgRemovalKind } from '@formancy/report-spec'
 import { assetBase } from './asset-name.js'
 import { stepLabel } from './history.js'
-import { boxFor, shaped } from './image-size.js'
+import { boxFor, resized, shaped } from './image-size.js'
 import type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
@@ -357,7 +357,9 @@ export function imageActions(images: Images, editing: ImageEditing) {
       (report) => {
         const held = declaredIn(report, asset, image, declaring)
         if (!held.ok) return held
-        const drawn = updateComponent(held.report, id, 'image', { source: { kind: 'asset', asset }, ...boxFor(report, id, image) })
+        const exchanged = updateComponent(held.report, id, 'image', { source: { kind: 'asset', asset } })
+        const box = boxFor(report, id, image)
+        const drawn = exchanged.ok && box !== undefined ? resized(id, box)(exchanged.report) : exchanged
         if (!drawn.ok || before === undefined || before === asset) return drawn
         const without = removeAsset(drawn.report, before)
         return without.ok && !drawsAsset(drawn.report, before) ? without : drawn

@@ -104,6 +104,8 @@ export interface ColumnSlot {
 export interface ColumnsComponent extends ComponentBase {
   readonly kind: 'columns'
   readonly columns: readonly ColumnSlot[]
+  /** Points left free between each two columns, which their widths do not take (0138); none where it is absent. */
+  readonly gap?: number
 }
 
 export interface Border {

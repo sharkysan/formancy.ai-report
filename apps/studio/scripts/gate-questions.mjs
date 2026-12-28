@@ -102,6 +102,8 @@ export async function questionsChecks(gate, page, { measured, whole }) {
   const words = partsOf(page).getByRole('textbox', { name: 'What it says here', exact: true })
   check('a part pressed asks for its words', await present(words, 'field "What it says here"'))
   await printed(page)
+  // What the list's foot covers is no smaller for it: the last of what the part asks is brought into sight.
+  await partsOf(page).getByRole('button', { name: 'Remove', exact: true }).scrollIntoViewIfNeeded()
   await measured(gate, page, 'the page’s parts, one open', { builder: false })
   if (whole) {
     await answered(gate, page, words)

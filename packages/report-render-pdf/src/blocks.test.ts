@@ -67,6 +67,29 @@ describe('columns', () => {
     expect(three.map((line) => line.x)).toEqual([LEFT, expect.closeTo(LEFT + 120, 5), expect.closeTo(LEFT + 120 + (PRINTABLE_WIDTH - 120) / 2, 5)])
   })
 
+  // Two words of two columns stood against each other: "AGInvoice". What the
+  // columns share is less by the gaps, or the last ran past the margin.
+  test('leaves the gap between each two, which no column has', async () => {
+    const { pdf } = await rendered(
+      bareDocument('A gap', [
+        {
+          kind: 'columns',
+          gap: 20,
+          columns: [
+            { width: 100, blocks: [paragraph('First')] },
+            { width: 'fill', blocks: [paragraph('Second')] },
+            { width: 'fill', blocks: [paragraph('Third', { align: 'right' })] },
+          ],
+        },
+      ]),
+    )
+    const fill = (PRINTABLE_WIDTH - 100 - 40) / 2
+    expect(runOf(pdf, 'Second').x).toBeCloseTo(LEFT + 120, 5)
+    const third = runOf(pdf, 'Third')
+    expect(third.x + third.width).toBeCloseTo(RIGHT, 1)
+    expect(fill).toBeGreaterThan(0)
+  })
+
   // A column taller than what is left of the page continues on the next
   // page, beside nothing, and loses no line at the break or below the footer.
   test(

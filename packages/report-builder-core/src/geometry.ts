@@ -147,7 +147,7 @@ export function listKey(place: { readonly region: RegionName; readonly parent?: 
 }
 
 /** Each width as laid out: a fixed one as given, fill sharing what fixed widths leave, never below nothing. */
-function shares(widths: readonly Width[], available: number): number[] {
+export function shares(widths: readonly Width[], available: number): number[] {
   const fixed = widths.reduce<number>((sum, width) => sum + (width === 'fill' ? 0 : width), 0)
   const fills = widths.filter((width) => width === 'fill').length
   const fill = fills === 0 ? 0 : Math.max(0, (available - fixed) / fills)
@@ -157,6 +157,14 @@ function shares(widths: readonly Width[], available: number): number[] {
 function fixedTotal(widths: readonly Width[]): number {
   return widths.reduce<number>((sum, width) => sum + (width === 'fill' ? 0 : width), 0)
 }
+
+/** About how wide `text` is on one line at `size` points, by its number of characters: no font is read here. */
+export const lineAbout = ({ content }: { readonly content: readonly Inline[] }, size = DEFAULT_FONT_SIZE): number =>
+  characters(content) * CHARACTER_WIDTH * size
+
+/** About how wide the widest word of `text` is at `size` points; a no-break space ends none. */
+export const wordAbout = ({ content }: { readonly content: readonly Inline[] }, size = DEFAULT_FONT_SIZE): number =>
+  Math.max(0, ...content.flatMap((run) => (run.kind === 'text' ? run.text.split(/[ \t\n]+/).map((word) => word.length) : [BOUND_RUN]))) * CHARACTER_WIDTH * size
 
 function characters(content: readonly Inline[]): number {
   return content.reduce((sum, run) => sum + (run.kind === 'text' ? run.text.length : BOUND_RUN), 0)
@@ -213,13 +221,15 @@ export function layoutReport(report: ReportDefinition): Layout {
         return record(PAGE_BREAK)
       case 'columns': {
         const widths = component.columns.map((column) => column.width)
+        const { gap = 0 } = component
+        const gaps = gap * (widths.length - 1)
         let left = x
         let height = 0
-        for (const [index, columnWidth] of shares(widths, width).entries()) {
+        for (const [index, columnWidth] of shares(widths, width - gaps).entries()) {
           height = Math.max(height, stack(component.columns[index]?.components ?? [], `${component.id}#${index}`, left, y, columnWidth))
-          left += columnWidth
+          left += columnWidth + gap
         }
-        return record(height, width, fixedTotal(widths) > width)
+        return record(height, width, fixedTotal(widths) + gaps > width)
       }
       case 'section': {
         const inset = (component.border?.thickness ?? 0) + (component.padding ?? 0)

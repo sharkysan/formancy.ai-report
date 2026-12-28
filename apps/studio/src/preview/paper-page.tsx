@@ -47,6 +47,7 @@ export function Page({
   point,
   write,
   press,
+  hover,
   over,
   tools,
 }: {
@@ -62,6 +63,8 @@ export function Page({
   write: (page: number, x: number, y: number) => void
   /** Told of the pointer going down on it, at the same point. */
   press?: ((event: PointerEvent<HTMLElement>, page: number, x: number, y: number) => void) | undefined
+  /** Told where a mouse is on the page, at the same point, and with nowhere once it has left. */
+  hover?: ((page: number, x: number, y: number) => void) | undefined
   /** What lies over the page: a text's words, being written. */
   over: ReactElement | null
   /** What the page is worked on with (0136). */
@@ -116,6 +119,8 @@ export function Page({
         mouse.current = event.pointerType !== 'touch' && event.pointerType !== 'pen'
         press?.(event, number, ...at(event))
       }}
+      onPointerMove={(event) => (event.pointerType === 'mouse' ? hover?.(number, ...at(event)) : undefined)}
+      onPointerLeave={() => hover?.(number, NaN, NaN)}
       onClick={click}
       onDoubleClick={(event) => write(number, ...at(event))}
     >

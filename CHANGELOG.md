@@ -41,6 +41,19 @@ later.
   measured from the paper's edge, for a letterhead. Or type it, on the page or in the list,
   "Space above" and "Space below" the part. What it says is what a ruler says on the
   paper ([0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
+- **Put two parts beside each other, and one at the right.** The logo stood over the sender, and
+  to have it beside it was the template's to build. Now pull it to the side of the sender: an
+  upright line shows that it lands beside it. Pull the edge between the two, or type a width.
+  Pulled to the side by itself a part stands at the left, in the middle or at the right, as
+  the three buttons at it say too. Pull it out again, and it stands by itself. Where it will
+  stand is drawn before you let go, and no word is broken for it. A table takes nothing beside
+  it, and says so
+  ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+- **The format has a gap between columns.** `gap` of a columns block is what stays free between each
+  two, in points. Without it a word at the end of one column ran into the first of the next. It
+  prints in the PDF and in the Word file, and both builders have a field for it. A report without
+  one prints as it did
+  ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
 - **A new account or a new logo, without the builder.** The Studio's first view asks for
   the IBAN your customers pay to and checks it as you type: a wrong digit is told in
   plain words. Nothing changes until you have seen the old and the new one together and
@@ -63,7 +76,8 @@ later.
   picture of the image `id`. `pageBlocks`, `pagePlaces`, `placesFor` and `pageMoves`, with
   the actions `insertOnPage`, `moveOnPage` and `removeFromPage`, are the page as a
   sequence of what a reader sees, and `pageWhites` with the action `setWhite` the white
-  between them.
+  between them. `besideWhy`, `rowEdges` and `alignmentOf`, with `putBeside`, `setEdge` and
+  `alignOnPage`, are what stands beside each other.
 - **In the design view no label stands under another.** A named part and the columns block
   round it wrote their names in the same corner. The part keeps its own, and
   `state.canvas.boxes` says of each box whether its label is drawn (`labelled`): a builder

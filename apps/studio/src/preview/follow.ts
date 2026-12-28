@@ -25,12 +25,14 @@ export function follow(
   start: Point,
   {
     taken,
+    way,
     moved,
     ended,
     spent,
   }: {
-    /** How far up or down it goes before anything begins, in CSS pixels. */
+    /** How far it goes before anything begins, in CSS pixels: up or down, or, `across`, to either side; `both` ways a part goes, to the side three times as far, as a hand goes that marks a word. */
     readonly taken: number
+    readonly way?: 'across' | 'both'
     /** Told where it is, and how far down the page from where it began. */
     readonly moved: (at: Point, by: number) => void
     /** Told that what had begun is over, and whether it was let go or given back. */
@@ -58,7 +60,9 @@ export function follow(
   }
   const move = (event: PointerEvent): void => {
     if (at === null) {
-      if (Math.abs(event.clientY - start.y) < taken) return
+      const [across, down] = [Math.abs(event.clientX - start.x), Math.abs(event.clientY - start.y)]
+      const begun = way === 'across' ? across >= taken : down >= taken || (way === 'both' && across >= 3 * taken)
+      if (!begun) return
       // Something marked, unseen in what is empty, is what the browser would drag in its place.
       document.getSelection()?.removeAllRanges()
     }

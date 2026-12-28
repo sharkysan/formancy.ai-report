@@ -105,8 +105,10 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
     colorField('/stroke', { id: 'field.stroke' }, component.stroke),
   ],
   spacer: (component) => [lengthField('/height', { id: 'field.height' }, component.height, 'required')],
-  columns: (component) =>
-    component.columns.map((column, index) => lengthField(`/columns/${index}/width`, { id: 'field.columnWidth', n: index + 1 }, column.width, 'fill')),
+  columns: (component) => [
+    ...component.columns.map((column, index) => lengthField(`/columns/${index}/width`, { id: 'field.columnWidth', n: index + 1 }, column.width, 'fill')),
+    lengthField('/gap', { id: 'field.gap' }, component.gap, 'optional'),
+  ],
   section: (component) => {
     const border = component.border
     // A border is a thickness and a colour together: a thickness emptied

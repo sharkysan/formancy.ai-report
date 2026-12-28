@@ -7,13 +7,13 @@
  */
 import { useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { ptToMm } from '@formancy/report-spec'
+import { ALIGNMENTS, ptToMm } from '@formancy/report-spec'
 import type { PageWhite } from '@formancy/report-builder-core'
 import { focusWhenDrawn } from '../focus.js'
 import { useStudioText } from '../text/text.js'
 import type { Arranging, Movable } from './arranging.js'
 import { Glyph, InsertChoice } from './insert-choice.js'
-import { BELOW, BIN, DOWN, UP } from './glyphs.js'
+import { ALIGN, BELOW, BESIDE, BIN, DOWN, UP } from './glyphs.js'
 import { Measure, roomier } from './measure.js'
 
 /** The keyboard on what is new in the list: its words, all of them chosen, or where it has none, its name; then `there`. */
@@ -76,14 +76,67 @@ function Spaces({
     )
   }
   if (part.own !== null) return <div className="part-spaces">{ask(part.own, t('space.own'))}</div>
-  if (part.over === null && part.under === null) return null
+  if (part.over === null && part.under === null && part.width === null) return null
   const last = arranging.blocks.at(-1) === part.block
   return (
     <div className="part-spaces">
       {ask(part.over, t(part.over?.edge === true ? 'space.edge' : 'space.over'))}
       {ask(part.under, t('space.under'), begun)}
+      {part.width === null ? null : (
+        <div className="part-width">
+          <label htmlFor={`${id}-width`}>{t('row.width')}</label>
+          <Measure id={`${id}-width`} millimetres={part.width.millimetres} set={part.width.set} />
+        </div>
+      )}
       {last && arranging.report.paymentPart !== undefined ? <p>{t('space.slip')}</p> : null}
     </div>
+  )
+}
+
+/** Left, middle and right, for what has room beside it. */
+function Aligns({ arranging, part }: { readonly arranging: Arranging; readonly part: Movable }): ReactElement | null {
+  const { t } = useStudioText()
+  if (part.aligned === null) return null
+  return (
+    <div role="group" aria-label={t('align.of', { name: part.name })} className="part-aligns">
+      {ALIGNMENTS.map((align) => (
+        <button key={align} type="button" className="tool" aria-pressed={part.aligned === align} onClick={() => arranging.align(part.key, align)}>
+          <Glyph path={ALIGN[align]} />
+          {t(`align.${align}`)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Putting it beside the part over or under it, where the report takes it there: with a mouse it is pulled. */
+function Besides({ arranging, part }: { readonly arranging: Arranging; readonly part: Movable }): ReactElement | null {
+  const { t } = useStudioText()
+  const at = arranging.blocks.indexOf(part.block)
+  if (part.inRow || part.own !== null) return null
+  const beside = [arranging.blocks[at - 1]?.parts.at(-1), arranging.blocks[at + 1]?.parts[0]].flatMap((to) =>
+    to === undefined || arranging.notBeside(part.key, to.key) !== null ? [] : [to],
+  )
+  return beside.length === 0 ? null : (
+    <>
+      {beside.map((to) => (
+        <button
+          key={to.key}
+          type="button"
+          className="tool"
+          onClick={({ nativeEvent }) => {
+            arranging.beside(part.key, to.key, 'right')
+            // The button goes with the part being by itself: the keyboard is on what there is to say next. A finger's comes up
+            // over half the page for a field, and nobody asked for it.
+            const touched = nativeEvent instanceof PointerEvent && nativeEvent.pointerType === 'touch'
+            requestAnimationFrame(() => focusWhenDrawn(() => document.querySelector<HTMLElement>(touched ? '.part[data-open] h3 button' : '.part-width input')))
+          }}
+        >
+          <Glyph path={BESIDE} />
+          {t('beside.put', { name: to.name })}
+        </button>
+      ))}
+    </>
   )
 }
 
@@ -96,6 +149,7 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
   return (
     <div className="part-acts">
       <Spaces arranging={arranging} part={part} begun={spacing} ended={() => setSpacing(false)} />
+      <Aligns arranging={arranging} part={part} />
       <div role="group" aria-label={t('part.acts', { name: part.name })}>
         <button
           type="button"
@@ -119,6 +173,7 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
           <Glyph path={BELOW} />
           {t('part.below')}
         </button>
+        <Besides arranging={arranging} part={part} />
         <button
           type="button"
           className="tool"

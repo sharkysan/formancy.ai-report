@@ -329,15 +329,25 @@ function checkRectangle(rectangle: Rectangle, at: string, place: Place, walk: Wa
 function checkColumns(columns: Columns, at: string, place: Place, walk: Walk): void {
   if (columns.columns.length === 0) throw new RenderRefusal('unsupported', `${at} is a columns block with no columns`, at)
   const widths = columns.columns.map((slot) => slot.width)
+  const { gap = 0 } = columns
+  if (!(gap >= 0 && Number.isFinite(gap))) throw new RenderRefusal('unsupported', `${at} leaves ${gap} pt between its columns`, at)
+  // What the columns share is what the gaps between them leave.
+  const width = place.width - gap * (widths.length - 1)
   if (widths.some((width) => width !== 'fill' && !(width > 0 && Number.isFinite(width))))
     throw new RenderRefusal('unsupported', `${at} has a column of no width`, at)
   const fixed = fixedWidth(widths)
-  const fill = fillWidth(widths, place.width)
-  if (fixed > place.width || fill <= 0)
-    throw new RenderRefusal('content-too-large', `${at}'s fixed columns are ${fixed} pt wide; it stands ${place.width.toFixed(2)} pt wide`, at)
+  const fill = fillWidth(widths, width)
+  if (fixed > width || fill <= 0)
+    throw new RenderRefusal(
+      'content-too-large',
+      `${at}'s fixed columns are ${fixed} pt wide${gap === 0 ? '' : `, with ${gap} pt between each two`}; it stands ${place.width.toFixed(2)} pt wide`,
+      at,
+    )
   // Each column is a cell of the block's table, a fill column at its share.
-  const narrow = widths.map((width) => (width === 'fill' ? fill : width)).find(tooSmall)
+  const narrow = [...widths.map((each) => (each === 'fill' ? fill : each)), ...(gap === 0 ? [] : [gap])].find(tooSmall)
   if (narrow !== undefined) throw new RenderRefusal('unsupported', `${at} has a column ${shown(narrow)} pt wide; ${NO_LENGTH}`, at)
+  // And each gap an empty one, which holds a paragraph too.
+  if (gap > 0) count(walk, columns.columns.length - 1, 0, at)
   columns.columns.forEach((slot, index) => {
     // A cell ends with a paragraph, which an empty column or one that ends with a table is given.
     count(walk, 1, 0, at)

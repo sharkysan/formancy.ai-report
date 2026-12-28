@@ -212,6 +212,7 @@ export const FR_CH: Catalogue = {
   'field.color': 'Couleur',
   'field.fill': 'Couleur de remplissage',
   'field.stroke': 'Couleur du contour',
+  'field.gap': 'Espace entre les colonnes',
   'field.padding': 'Marge intérieure',
   'field.borderThickness': 'Épaisseur de la bordure',
   'field.borderColor': 'Couleur de la bordure',

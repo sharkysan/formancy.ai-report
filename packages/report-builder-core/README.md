@@ -912,6 +912,17 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   in one undo step; more than the page has room for and less than it leaves is refused in a
   sentence, and `whiteRange(report, white)` gives both
   ([0137](../../docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
+- The action `putBeside` puts the part `key` to the `side` of the part `beside`, in a row of the
+  two or in the one that is there. `printed.widths` says how wide each text is on one line and its
+  widest word, by its component's id and in points, for a host that shows the print; without it
+  both are reckoned from the number of characters. No word is broken for a part put there, and
+  `printed.align` is where in its column a picture stands. `besideLands` says where that column
+  would be, or why it cannot, and `besideWhy` why alone. A part in a row goes out of it by
+  `moveOnPage`. `rowEdges(report, blocks, locale)` is the edge between each two, with both widths
+  and how far it goes, in points; `setEdge` makes the
+  left one so many `millimetres`. `alignmentOf(report, part)` is where a part stands in the room it
+  has, null for one that fills it, and `alignOnPage` puts it at the `left`, `center` or `right`
+  ([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
 - The action `resizeImage` makes an image a step larger or smaller, and
   `imageSteps(report, id)` says which way it may go. `editor.addImage(file, id)`
   exchanges its picture.
