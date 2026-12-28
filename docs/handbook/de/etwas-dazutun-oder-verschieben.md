@@ -43,7 +43,8 @@ warum, und wo es geht.
   führen soll, zum Beispiel «https://www.ihre-firma.ch». Bis dahin führt er auf unsere
   Beispielseite, und der Teil ist markiert.
 - **Diagramm:** Links wählen Sie, was es zeigt, wonach es aufgeteilt ist und welche Form es
-  hat. Hat es so keinen Platz, steht dort, warum, und ein Knopf zeigt es so, dass es passt.
+  hat. Lange Namen stehen unter den Balken auf bis zu drei Zeilen. Hat es so keinen Platz,
+  steht dort, warum, und ein Knopf zeigt es so, dass es passt.
 - **Weitere Tabelle:** Sie zeigt dieselben Zeilen wie die Tabelle darüber, ohne das Total. Links
   nehmen Sie die Häkchen bei den Spalten weg, die Sie nicht brauchen.
 - **Neue Seite:** Auf dem Blatt zeigt eine gestrichelte Linie, wo die Seite endet. Ziehen Sie

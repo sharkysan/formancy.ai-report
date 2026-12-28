@@ -147,6 +147,7 @@ describe('the corpus', () => {
       'chart-in-columns',
       'chart-host-font',
       'chart-markup',
+      'chart-names-over-lines',
       'chart-labels-too-wide',
       'chart-bars-too-thin',
       'chart-bars-too-thin-labelled',

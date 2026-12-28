@@ -196,8 +196,10 @@ expectation derives (`ExpectedChart`):
   `drawingsOf`, in document order through every container, each as a clip
   of its size holding painted paths; a chart's clip is claimed once, and
   a chart drawn twice is said.
-- **Its words.** Each is one run's text inside its box, as often as the
-  chart holds it, in its face -- its token's host face, or Roboto's where
+- **Its words.** Each is one run's text inside its box, but for a category's name broken over
+  lines, which `chart-names.ts` reads as one
+  ([0140](0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)),
+  as often as the chart holds it, in its face -- its token's host face, or Roboto's where
   `sans` maps none, its title bold -- and no two meet. A word empty once
   trimmed prints nothing, and is not proved.
 - **Its axis.** A gridline at each tick, the category axis's line along

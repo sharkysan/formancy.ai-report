@@ -1144,12 +1144,13 @@ withMeasurer: zrender's measureText answers in pdfmake's widths, 国 in the
 face's line, for one layout, and is put back after it
    ▼
 layout 1, the bands: where the title and the legend stand
-layout 2, the plot: ECharts fits it between the bands, read by convertToPixel
+layout 2, the plot: ECharts fits it between the bands, read by convertToPixel;
+once more over names broken at their spaces, where one is wider than its slot
    ├─ bars narrower than MIN_BAR_WIDTH ───────────────────▶ content-too-large
    ▼
 snapped: its top on a half point, each interval whole points; tickEvery
    ├─ too short for two tick labels TICK_CLEARANCE apart, or
-   │  a category label wider than its slot less half a line ─▶ content-too-large
+   │  a name's line wider than its slot less half a line ─────▶ content-too-large
    ▼
 layout 3, drawn; a pie, laid out in its square, its arcs written again on its circle
    ├─ a pie's square narrower than MIN_PIE_DIAMETER ──────▶ content-too-large

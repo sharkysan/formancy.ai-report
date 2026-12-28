@@ -445,7 +445,60 @@ describe('a chart drawn', () => {
       const fits = bare('across', 300, 200, ticks, ['Q1', 'X'.repeat(most), 'Q3', 'Q4'])
       expect(word(drawChart(fits, FACES, WIDTHS), 'category/1').width).toBe((most * SIZE) / 2)
       const wide = bare('across', 300, 200, ticks, ['Q1', 'X'.repeat(most + 1), 'Q3', 'Q4'])
-      refused(() => drawChart(wide, FACES, WIDTHS), wide, /has category labels too wide for their slots of [\d.]+ points across, and never turned$/)
+      refused(
+        () => drawChart(wide, FACES, WIDTHS),
+        wide,
+        /has category labels too wide for their slots of [\d.]+ points across, over 3 lines as well, and never turned$/,
+      )
+    },
+    TIMEOUT,
+  )
+
+  // Five things bought, under five bars, were a page nobody could print. A name with no room on one line is broken at its
+  // spaces, as many words to a line as fit; a word is never cut, nor two held together by a no-break space.
+  test(
+    'breaks names at their spaces over at most three lines, and takes their room from the plot',
+    () => {
+      const ticks = ticksAt('0', '20', '40')
+      const short = bare('names', 300, 200, ticks, ['Q1', 'Q2', 'Q3', 'Q4'])
+      drawChart(short, FACES, WIDTHS)
+      const [plain, slot] = [drawnPlot(), drawnPlot().width / short.categories.length]
+      const most = Math.floor((slot - LINE / 2) / (SIZE / 2))
+      const half = 'X'.repeat(Math.floor(most / 2))
+      const names = [`${half} ${half} ${half}`, `${half}\u00a0${half.slice(1)} Y`, 'Q3', `${half.slice(1)} Y ${'Z'.repeat(most)}`]
+      const drawn = drawChart(bare('names', 300, 200, ticks, names), FACES, WIDTHS)
+      const lines = drawn.words.filter(({ key }) => key.startsWith('category/'))
+      expect(lines.map(({ key, text }) => [key, text])).toEqual([
+        ['category/0/0', half],
+        ['category/0/1', half],
+        ['category/0/2', half],
+        ['category/1/0', `${half}\u00a0${half.slice(1)}`],
+        ['category/1/1', 'Y'],
+        ['category/2/0', 'Q3'],
+        ['category/3/0', `${half.slice(1)} Y`],
+        ['category/3/1', 'Z'.repeat(most)],
+      ])
+      // Each line centred under its own slot, one under another, none in the plot, whose height they take.
+      const plot = drawnPlot()
+      for (const { key, x, width, top } of lines) {
+        const [, category = 0, at = 0] = key.split('/').map(Number)
+        expect(x + width / 2, key).toBeCloseTo(plot.left + (category + 0.5) * (plot.width / names.length), 0)
+        expect(top, key).toBeGreaterThanOrEqual(plot.top + plot.height + at * LINE)
+      }
+      expect(plot.height).toBeLessThan(plain.height)
+    },
+    TIMEOUT,
+  )
+
+  test(
+    'refuses a name of more lines than three',
+    () => {
+      const ticks = ticksAt('0', '20', '40')
+      drawChart(bare('names', 300, 200, ticks, ['Q1', 'Q2', 'Q3', 'Q4']), FACES, WIDTHS)
+      const word = 'X'.repeat(Math.floor((drawnPlot().width / 4 - LINE / 2) / (SIZE / 2)))
+      drawChart(bare('names', 300, 200, ticks, [[word, word, word].join(' '), 'Q2', 'Q3', 'Q4']), FACES, WIDTHS)
+      const four = bare('names', 300, 200, ticks, [[word, word, word, word].join(' '), 'Q2', 'Q3', 'Q4'])
+      refused(() => drawChart(four, FACES, WIDTHS), four, /too wide for their slots .* over 3 lines as well/)
     },
     TIMEOUT,
   )

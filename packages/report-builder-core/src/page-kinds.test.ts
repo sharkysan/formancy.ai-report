@@ -244,13 +244,17 @@ describe('a chart', () => {
     const words = ['Maintenance of the ventilation, flat rate', 'Filter F7 for the block', 'Working time, technician']
     const { session } = over()
     const report = session.document()
-    const [pie, bars] = [
+    const [pie, named, bars] = [
       { by: 'what', form: 'pie' },
+      { by: 'what', form: 'bar' },
       { by: 'article', form: 'bar' },
     ] as const
-    expect(chartFits(report, [rows(words)])).toEqual([pie, bars])
+    expect(chartFits(report, [rows(words)])).toEqual([pie, named])
+    // A word is not broken, and a name of more than three lines is a paragraph (0140): then by what is short.
+    expect(chartFits(report, [rows(['Donaudampfschifffahrtsgesellschaftskapitänsmütze', 'Filter', 'Work', 'Way', 'Tape'])])).toEqual([pie, bars])
+    expect(chartFits(report, [rows([...words, `${words.join(', ')}, and whatever else there was to be done with all of them`])])).toEqual([pie, bars])
     // A refund is no share of a whole, and more things than there are colours are no pie: bars, by words that stand beside each other.
-    expect(chartFits(report, [rows(words, '-5.00')])).toEqual([bars])
+    expect(chartFits(report, [rows(words, '-5.00')])).toEqual([named])
     const many = Array.from({ length: 9 }, (_, at) => `Something with a long name, number ${String(at)}`)
     expect(chartFits(report, [rows(words), rows(many)])).toEqual([bars])
     expect(chartFits(report, [rows(Array.from({ length: 60 }, (_, at) => `Something ${String(at)}`))])).toEqual([])
@@ -267,9 +271,9 @@ describe('a chart', () => {
     const rows = (count: number, what: string, amount = '10.00') =>
       Array.from({ length: count }, (_, at) => ({ article: `R-${String(at)}`, what: `${what} ${String(at)}`, many: '1', amount }))
     const fault = (...of: Parameters<typeof rows>) => chartFault(session.document(), id, [rows(...of)])
-    expect(fault(5, 'Maintenance of the ventilation, flat rate')).toBe('names')
+    expect(fault(9, 'Maintenance of the ventilation, flat rate')).toBe('names')
     editor.dispatch({ type: 'resizeImage', id, larger: false })
-    expect([fault(4, 'Working time'), fault(9, 'Maintenance of the ventilation')]).toEqual(['small', 'names'])
+    expect([fault(4, 'Working time'), fault(9, 'Maintenance of the ventilation, flat rate')]).toEqual(['small', 'names'])
     editor.dispatch({ type: 'showChart', id, form: 'pie' })
     expect([fault(3, 'Filter', '-1.00'), fault(9, 'Filter'), fault(3, 'Filter')]).toEqual(['refund', 'many', 'small'])
     expect(chartFault(session.document(), 'terms', [])).toBeNull()
@@ -281,10 +285,14 @@ describe('a chart', () => {
     put('chart', 4)
     const id = made()?.id ?? ''
     const steps = (count: number, what: string) =>
-      chartSteps(session.document(), id, [Array.from({ length: count }, (_, at) => ({ what: `${what} ${String(at)}`, amount: '1.00' }))])
-    expect([steps(12, 'A-10').smaller, steps(3, 'A-10').smaller]).toEqual([false, true])
+      chartSteps(session.document(), id, [Array.from({ length: count }, (_, at) => ({ what: `${what}${String(at)}`, amount: '1.00' }))])
+    // "It could hardly be made out any smaller", of a chart half a page wide: it is the names that have no room.
+    expect([steps(12, 'A-1001'), steps(3, 'A-1001')]).toMatchObject([
+      { smaller: false, names: true },
+      { smaller: true, names: false },
+    ])
     for (let step = 0; step < 9; step += 1) editor.dispatch({ type: 'resizeImage', id, larger: true })
-    expect(steps(3, 'A-10').larger).toBe(false)
+    expect(steps(3, 'A-1001').larger).toBe(false)
   })
 
   // A confirmation of an order knows "goods", "service" and "return", and writes each in words: German paper said "goods".
@@ -298,7 +306,7 @@ describe('a chart', () => {
       { kind: 'goods', article: 'R-1', what: 'A long description of the first of the two', many: '1', amount: '-1.00' },
       { kind: 'service', article: 'R-2', what: 'A long description of the second of the two', many: '1', amount: '2.00' },
     ]
-    expect(chartFits(session.document(), [rows])).toEqual([{ by: 'article', form: 'bar' }])
+    expect(chartFits(session.document(), [rows])).toEqual([{ by: 'what', form: 'bar' }])
     put('chart', 4)
     expect(chartChoices(session.document(), made()?.id ?? '', editorText('en'))?.by.choices.map(({ value }) => value)).toEqual(['article', 'what'])
   })

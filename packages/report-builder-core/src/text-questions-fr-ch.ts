@@ -86,6 +86,7 @@ export const QUESTIONS_FR_CH = {
   'history.partRemoved': 'Supprimer une partie',
   'image.largest': 'La page n’a pas de place pour plus grand.',
   'image.smallest': 'Plus petit, ce serait à peine reconnaissable.',
+  'image.names': 'Plus petit, les noms en dessous n’ont plus de place.',
   'history.imageLarger': 'Agrandir',
   'history.imageSmaller': 'Réduire',
   'history.imageExchanged': 'Remplacer une image',

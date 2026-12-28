@@ -110,6 +110,8 @@ export interface ChartSplit {
 
 /** About how wide a character of a chart's words is, and what stands between two of them, in points; and what its axis takes of its width. */
 const [LETTER, APART, AXIS] = [4.6, 6, 56]
+/** Over how many lines a name is broken under its bar: `MAX_NAME_LINES` of report-render-pdf. */
+const NAME_LINES = 3
 
 /** A value of a row as a chart has it, a text or a number; nothing for any other, which names no group. */
 const said = (value: unknown): string => (typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'bigint' ? String(value) : '')
@@ -163,33 +165,52 @@ const some = (sets: readonly ReadonlySet<string>[], most: number): boolean =>
 const refunds = (customers: readonly ChartRows[], field: string | undefined): boolean =>
   field !== undefined && customers.some((rows) => rows.some((row) => said(row[field]).startsWith('-')))
 
+/** Whether `name` stands in `letters` letters across, broken at its spaces over as many lines as the renderer breaks one (0140). */
+function breaks(name: string, letters: number): boolean {
+  let [lines, at] = [1, 0]
+  for (const { length } of name.split(' ').filter((word) => word !== '')) {
+    if (length > letters) return false
+    if (at === 0) at = length
+    else if (at + 1 + length <= letters) at += 1 + length
+    else [lines, at] = [lines + 1, length]
+  }
+  return lines <= NAME_LINES
+}
+
 /** Whether the names in each of `sets` stand beside each other under the bars of a chart `width` points wide. */
 const stand = (sets: readonly ReadonlySet<string>[], width: number): boolean =>
-  sets.every((set) => set.size * (Math.max(...[...set].map((word) => word.length)) * LETTER + APART) <= width - AXIS)
+  sets.every((set) => [...set].every((name) => breaks(name, ((width - AXIS) / set.size - APART) / LETTER)))
 
 /**
  * How a chart may split the rows of `customers` and print for each of them,
  * the most telling first: as a pie by what each row is, where that is a
- * handful; and as bars by the first words whose names stand beside each
- * other across the page. A chart nobody can print is what a person got who
- * put one on an invoice: five descriptions under five bars.
+ * handful; and as bars by that as well, or by the first words whose names
+ * stand beside each other across the page. A chart nobody can print is what
+ * a person got who put one on an invoice.
  */
 export function chartFits(report: ReportDefinition, customers: readonly ChartRows[]): readonly ChartSplit[] {
   const shown = number(report) ?? numbersOf(report)[0]
   const what = wide(report)
   const pie = what !== undefined && !refunds(customers, shown?.id) && some(wordsIn(customers, what.id), CHART_PALETTE.length)
   const { width } = printableArea(report.page)
-  const beside = splitsOf(report).find(({ id }) => some(wordsIn(customers, id), width) && stand(wordsIn(customers, id), width))
+  const splits = splitsOf(report)
+  const beside = [...splits.filter((field) => field === what), ...splits].find(
+    ({ id }) => some(wordsIn(customers, id), width) && stand(wordsIn(customers, id), width),
+  )
   return [...(pie ? [{ by: what.id, form: 'pie' } as const] : []), ...(beside === undefined ? [] : [{ by: beside.id, form: 'bar' } as const])]
 }
 
-/** Which way the chart `id` may be stepped and print the rows of `customers` still, as far as can be reckoned: bars whose names would stand beside each other no more are not made narrower. */
-export function chartSteps(report: ReportDefinition, id: string, customers: readonly ChartRows[]): { readonly larger: boolean; readonly smaller: boolean } {
+/** Which way the chart `id` may be stepped and print the rows of `customers` still, as far as can be reckoned: bars whose names would stand beside each other no more are not made narrower, and `names` says that it is them. */
+export function chartSteps(
+  report: ReportDefinition,
+  id: string,
+  customers: readonly ChartRows[],
+): { readonly larger: boolean; readonly smaller: boolean; readonly names: boolean } {
   const chart = componentAt(report, id)?.component
   const [larger, smaller] = [stepped(report, id, true), stepped(report, id, false)]
-  if (chart?.kind !== 'chart') return { larger: larger !== undefined, smaller: smaller !== undefined }
-  const holds = smaller !== undefined && (chart.chart === 'pie' || stand(wordsIn(customers, chart.category.field.field), smaller.width))
-  return { larger: larger !== undefined, smaller: holds }
+  const names =
+    chart?.kind === 'chart' && chart.chart !== 'pie' && smaller !== undefined && !stand(wordsIn(customers, chart.category.field.field), smaller.width)
+  return { larger: larger !== undefined, smaller: smaller !== undefined && !names, names }
 }
 
 /** Why the chart `id` does not print the rows of `customers`: a pie of a refund, more entries than a pie has colours, a chart made too small, or names with no room beside each other on any page. */

@@ -353,9 +353,11 @@ words measured in the widths pdfmake prints them in; the drawing reads
 back where every word went, and the chart is refused as
 `content-too-large`, naming it and its box, where two words would meet, a
 word would leave its box or stand in its plot but a value's label, a
-category label would not fit across its slot, a plot would be too short
+category's name would not fit across its slot over three lines
+([0140](0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)),
+a plot would be too short
 for two tick labels a line and a quarter apart, or a bar would be narrower
-than `MIN_BAR_WIDTH`. A label is never turned, wrapped or cut, and a tick,
+than `MIN_BAR_WIDTH`. No word is ever turned or cut, and a tick,
 a category or a bar is never dropped. A render whose charts together weigh
 more than `MAX_CHART_DRAWING`, by what each costs to lay out and to draw,
 is refused as `content-too-large` before any is laid out, a refusal of the

@@ -330,15 +330,17 @@ faces.
   own circle, within 0.0965 pt.
 - **Its layout** is ECharts' own, three times: where the title and the
   legend stand, then the plot between them, then the plot snapped so that
-  every gridline stands on its tick; a pie twice. The renderer reads back
+  every gridline stands on its tick; once more where names are broken; a
+  pie twice. The renderer reads back
   where every word went, and refuses the chart as `content-too-large`
   where two words would meet, a word would leave the box or stand in the
-  plot but a value's label, a category label would not fit across its
-  slot, a plot would be too short for two tick labels a line and a
+  plot but a value's label, a category's name would not fit across its
+  slot over three lines, broken at its spaces
+  ([0140](../../docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)), a plot would be too short for two tick labels a line and a
   quarter apart, a bar would be narrower than `MIN_BAR_WIDTH`, 3.5 pt, or
   a pie than `MIN_PIE_DIAMETER`, 24.75 pt, the least at which the
   Studio's Preview draws bars apart, and a slice of one percent as its own
-  colour, at 100 % on a screen of device pixel ratio 2, measured. A label is never turned, wrapped or cut, and nothing is
+  colour, at 100 % on a screen of device pixel ratio 2, measured. No word is ever turned or cut, and nothing is
   dropped.
 - **On the page** it is one unbreakable stack, moved whole to the next
   page where it does not fit. A chart with nothing to draw prints its

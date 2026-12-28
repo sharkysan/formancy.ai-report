@@ -1,3 +1,4 @@
+import { withWholeNames } from './chart-names.js'
 import { EDGE, imageLabel, once, OVERLAP, pictures, plural, points, quoted, regionsOn, TOP_EDGE_PER_POINT, type Page, type Picture } from './check-page.js'
 import { pageDimensions, type PageSetup } from './document.js'
 import { normalise, type Expectation, type ExpectedChart, type ExpectedImage } from './fixture.js'
@@ -192,7 +193,7 @@ export function overlaps(pages: readonly Page[], charts: readonly ExpectedChart[
   const own = new Map(charts.map((chart) => [chart.id, new Set([...chart.words, ...chart.ticks.map(({ text }) => text)].map(normalise))]))
   /** Whether `chart` is a chart and `run` a run of one of its own words. */
   const ownWord = (chart: Shown, run: Shown): boolean => chart.chart !== undefined && run.text !== undefined && own.get(chart.chart)?.has(run.text) === true
-  return pages.flatMap((each) => {
+  return withWholeNames(pages, charts).flatMap((each) => {
     const { page } = each
     const runs = page.items.map((item): Shown => ({ label: quoted(item.text), box: item, text: normalise(item.text) }))
     const boxes = [...runs, ...pictures(each)].sort((a, b) => a.box.top - b.box.top)

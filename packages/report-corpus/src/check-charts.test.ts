@@ -596,6 +596,33 @@ describe("a chart's words", () => {
     expect(problemsOf([SALES], sales({ items: replaced(SALES_READ.items, EAST) }))).toEqual(["page 1: the chart sales does not print 'East' inside its box"])
   })
 
+  // A name broken over lines is as many runs, and none of them is a word of the chart's: every bar chart with long
+  // names was said to print what it does not hold.
+  test('reads a name broken over lines as the one it is, and no other lines as one', () => {
+    const named: ExpectedChart = {
+      ...SALES,
+      words: SALES.words.map((word) => (word === 'East' ? 'Far East of it' : word)),
+      categories: ['North', 'South', 'Far East of it'],
+    }
+    const middle = 285.51 + 15.645 / 2
+    const line = (text: string, at: number, width: number, across = 0): PdfTextItem => run(text, middle - width / 2 + across, 196.444 + at * 9, width)
+    const held = (...lines: PdfTextItem[]) =>
+      problemsOf([named], sales({ items: replaced(replaced(SALES_READ.items, EAST, ...lines), REGION, { ...REGION, x: 100 }) }))
+    expect(held(line('Far East', 0, 28), line('of it', 1, 15))).toEqual([])
+    const missing = "page 1: the chart sales does not print 'Far East of it' inside its box"
+    // In another order, beside each other, one left out, or a line too far under the first: none is a name a reader would read.
+    for (const lines of [
+      [line('of it', 0, 15), line('Far East', 1, 28)],
+      [line('Far East', 0, 28), line('of it', 1, 15, 6)],
+      [line('Far East', 0, 28)],
+      [line('Far', 0, 12), line('of it', 1, 15)],
+      [line('Far East', 0, 28), line('of it', 1.8, 15)],
+    ])
+      expect(held(...lines)).toContain(missing)
+    // In another face the second is no line of the first.
+    expect(held(line('Far East', 0, 28), { ...line('of it', 1, 15), font: MEDIUM })).toContain(missing)
+  })
+
   // A word half in the box is the chart's, and cut where its box ends;
   // a legend entry's, it stands away from its swatch too.
   test('finds a word that reaches past the box', () => {

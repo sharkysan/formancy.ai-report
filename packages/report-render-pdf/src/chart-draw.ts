@@ -8,7 +8,7 @@ import type { ChartFaces } from './chart-faces.js'
 import { held, named, points, tooLarge, type Plot } from './chart-held.js'
 import { withMeasurer } from './chart-measure.js'
 import { pieArcs } from './chart-arcs.js'
-import { barWidth, chartOption, chartWords, pieCircle, POINT_RADIUS, VALUE_LABEL_DISTANCE, type ChartLayout } from './chart-option.js'
+import { barWidth, chartOption, chartText, chartWords, pieCircle, POINT_RADIUS, VALUE_LABEL_DISTANCE, type ChartLayout } from './chart-option.js'
 import { readChartSvg, type PlacedWord } from './chart-svg.js'
 import type { FaceWidths } from './engine.js'
 
@@ -48,9 +48,12 @@ import type { FaceWidths } from './engine.js'
  * them out, before its words are read: ECharts draws a bar under 1 point
  * at 1, and leaves undrawn the bars, and their labels, a group so widened
  * pushes past its slot. Between the second layout and the third, a plot
- * too short for two tick labels that far apart, and a category label
- * wider than its slot less half a line, are refused: a label is never
- * turned, and a tick, a category or a bar is never dropped. A pie is laid
+ * too short for two tick labels that far apart is refused. Where a
+ * category's name is wider than its slot less half a line, the names are
+ * broken at their spaces over at most `MAX_NAME_LINES` lines, and the plot
+ * is laid out once more over them (0140); one that does not fit so is
+ * refused: a name is never turned nor cut within a word, and a tick, a
+ * category or a bar is never dropped. A pie is laid
  * out twice: the bands, then drawn in the largest square centred between
  * them, refused where that square is narrower than `MIN_PIE_DIAMETER`, the
  * arcs of its slices written again on its circle before its drawing is
@@ -153,6 +156,9 @@ export const MIN_BAR_WIDTH = 3.5
  */
 export const MIN_PIE_DIAMETER = 24.75
 
+/** Lines: how many a category's name is broken over at the most: more under every bar is a paragraph, and takes the plot its height. Chosen. */
+export const MAX_NAME_LINES = 3
+
 /** Lines: what the bands keep between the title, or the legend, and the plot's words. Chosen. */
 export const BAND_GAP = 0.5
 
@@ -235,11 +241,14 @@ export function drawChart(chart: AxisChart | PieChart, faces: ChartFaces, widths
     return { svg, words: held(chart, words, square) }
   }
   if (bands.top + bands.bottom >= chart.height) tooLarge(chart, 'has no room for its plot: its title and its legend would stand in it')
-  const fitted = layOut(chart, faces, widths, { tickEvery: 1, bands })
+  const whole = layOut(chart, faces, widths, { tickEvery: 1, bands })
+  const names = namesOf(chart, whole.plot, whole.drawing.words, faces, widths)
+  // Broken, the names stand taller, and ECharts fits a lower plot over them.
+  const fitted = names === undefined ? whole : layOut(chart, faces, widths, { tickEvery: 1, bands, names })
   const plot = snapped(chart, fitted.plot)
   const tickEvery = tickEveryOf(chart, plot, line)
   fitsAcross(chart, plot, fitted.drawing.words, line)
-  const { svg, words } = layOut(chart, faces, widths, { tickEvery, bands, plot }).drawing
+  const { svg, words } = layOut(chart, faces, widths, { tickEvery, bands, plot, ...(names === undefined ? {} : { names }) }).drawing
   return { svg, words: held(chart, words, plot) }
 }
 
@@ -346,6 +355,37 @@ function tickEveryOf(chart: AxisChart, plot: Plot, line: number): number {
   return tickEvery
 }
 
+/** The room a category's name has across in its slot on `plot`: the slot less half a `line`, so that two that fit stand half a line apart or more. */
+const roomAcross = (chart: AxisChart, plot: Plot, line: number): number => plot.width / chart.categories.length - line / 2
+
+/**
+ * `chart`'s category names over lines, where one of `words`, those of a
+ * layout with each on one, is wider than its slot on `plot`: each broken
+ * at its spaces, as many words to a line as fit across, at most
+ * `MAX_NAME_LINES`. A word is never broken, nor a no-break space: a name
+ * that does not fit so stays on one line, and is refused for its width
+ * (`fitsAcross`). Undefined where every name fits on one line, which is
+ * then laid out as ever.
+ */
+function namesOf(chart: AxisChart, plot: Plot, words: readonly PlacedWord[], faces: ChartFaces, widths: FaceWidths): ChartLayout['names'] {
+  const { family, face, size, line } = faces.words
+  const room = roomAcross(chart, plot, line)
+  if (words.every(({ key, width }) => !key.startsWith('category/') || width <= room)) return undefined
+  return chart.categories.map((name) => {
+    const text = chartText(name, chart.id)
+    // Each word with the spaces after it, which print within a line as they are written and at its end not at all.
+    const lines: string[] = []
+    for (const word of text.match(/[^ ]+ */g) ?? []) {
+      const longer = `${lines.at(-1) ?? ''}${word}`
+      if (lines.length > 0 && widths.width(family, face, size, longer.trimEnd()) <= room) lines[lines.length - 1] = longer
+      else lines.push(word)
+      // Data may hold a name of a page's length: past the last line nothing more of it is measured.
+      if (lines.length > MAX_NAME_LINES) return [text]
+    }
+    return lines.length === 0 ? [text] : lines.map((each) => each.trimEnd())
+  })
+}
+
 /**
  * `chart`'s category labels, as `words` place them, refused where one is
  * wider than its slot on `plot` less half a `line`: each prints across,
@@ -355,8 +395,11 @@ function tickEveryOf(chart: AxisChart, plot: Plot, line: number): number {
  */
 function fitsAcross(chart: AxisChart, plot: Plot, words: readonly PlacedWord[], line: number): void {
   const slot = plot.width / chart.categories.length
-  if (words.some(({ key, width }) => key.startsWith('category/') && width > slot - line / 2))
-    tooLarge(chart, `has category labels too wide for their slots of ${points(slot)} points across, and never turned`)
+  if (words.some(({ key, width }) => key.startsWith('category/') && width > roomAcross(chart, plot, line)))
+    tooLarge(
+      chart,
+      `has category labels too wide for their slots of ${points(slot)} points across, over ${String(MAX_NAME_LINES)} lines as well, and never turned`,
+    )
 }
 
 /** `chart`'s bars on `plot`, refused where ECharts would lay them out narrower than `MIN_BAR_WIDTH`, by the width it gives a bar in a slot of it (`barWidth`). */

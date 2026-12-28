@@ -58,6 +58,11 @@ later.
   page is drawn on the paper where it begins, and pulled there. What cannot stand at a place says
   why, and where it could
   ([0139](docs/decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)).
+- **Bars say what was bought.** A chart whose names did not stand beside each other under its bars
+  was refused, and five things on an invoice never did. A name with no room is broken between its
+  words now, over at most three lines. A word is never cut, and a chart whose names fit prints as it
+  did, to the byte
+  ([0140](docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)).
 - **The format has a gap between columns.** `gap` of a columns block is what stays free between each
   two, in points. Without it a word at the end of one column ran into the first of the next. It
   prints in the PDF and in the Word file, and both builders have a field for it. A report without
