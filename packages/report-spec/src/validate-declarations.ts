@@ -56,6 +56,7 @@ export function readPage(c: Ctx, value: unknown, path: string): PageSettings | u
   const margins = readMargins(c.f, o?.margins, at(path, 'margins'))
   if (size === undefined || orientation === undefined || margins === undefined) return undefined
   const page = { size, orientation, margins }
+  c.page = page
   const area = printableArea(page)
   if (area.width >= MIN_PRINTABLE_PT && area.height >= MIN_PRINTABLE_PT) c.printable = area
   else {

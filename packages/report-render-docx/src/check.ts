@@ -1,4 +1,5 @@
 import {
+  addressWindow,
   BASELINE_SHIFTS,
   RenderRefusal,
   type Block,
@@ -132,6 +133,9 @@ export function checkDocument(document: ResolvedDocument, fonts: DocxFonts): Che
   const before = walk.paragraphs
   checkBlocks(document.body, 'body', { ...top, region: false, everyPage: false }, walk)
   const empty = walk.paragraphs === before
+  // One no engine places is refused, and what page 1 prints of the page header is written again, at the top of the body (0141).
+  if (addressWindow(document) !== undefined && document.firstPageHeader === undefined)
+    checkBlocks(document.pageHeader, 'pageHeader', { ...top, region: true, everyPage: true }, walk)
   const pictures = readPictures(walk.images)
   // The payment part last, where the PDF renderer checks it: a document wrong in a block and in its bill is refused for the block by both.
   if (document.paymentPart === undefined) return { page, created, pictures, codes: walk.codes, ...labelled }

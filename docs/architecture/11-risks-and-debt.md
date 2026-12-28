@@ -203,6 +203,13 @@ page, and nothing zrender exports clears it: a chart's categories, legend
 entries and title, a customer's words, stay there, beside the digest of
 the face they were measured in.
 
+### An envelope's window is one drawing
+
+An address in an envelope's window is held to one drawing, the Swiss post's
+for a C5 envelope, and to the PDF. Nobody has folded a printed sheet into one,
+and a Word file's rows are as tall as Word makes them
+([0141](../decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+
 ### Page 1's own header rests on pdfmake's page background
 
 A report's first page header is drawn in page 1's background, which

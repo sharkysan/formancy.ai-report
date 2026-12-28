@@ -1277,6 +1277,12 @@ on the sheets and with the messages it always was, and drawn object for
 object as before
 ([0060](../decisions/0060-a-reports-first-page-may-print-a-header-of-its-own-or-none-in-place-of-the-page-header.md)).
 
+A document whose address stands in an envelope's window has one pass more,
+after its charts are drawn: what stands over the address is measured, and the
+body the last pass lays out has white of the rest over that row, so that it
+begins 47 mm down the paper, and white under it down to 95 mm
+([0141](../decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+
 ## 6.21 Several tables, from the detail rows to each table's totals
 
 ```

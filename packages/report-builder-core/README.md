@@ -925,6 +925,15 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   left one so many `millimetres`. `alignmentOf(report, part)` is where a part stands in the room it
   has, null for one that fills it, and `alignOnPage` puts it at the `left`, `center` or `right`
   ([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+- `windowQuestion(report, part)` is what the customer's address is asked of an envelope's window:
+  the `side` it is on, why the `left` or the `right` one cannot be chosen, the `row` it stands in,
+  which a print that has no room for it names, whether what stands over it is `seen` in the
+  window too, and the picture to make `smaller` for that; null for any other part. The action
+  `setWindow` puts the address `key` in the window on `side`, or for null in none, one undo step.
+  A white the window decides says so, `window`, and is set by nobody, and one over it has a `most`;
+  `imageSteps` says `window` where a picture would be seen in it, and `beside` which part it has more
+  room. An act that puts more over the address than there is room for is refused in a sentence
+  ([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
 - A chart put on the page begins as one that prints: `chartFits(report, customers)` makes of the
   rows a host holds by what the chart may be split and in which form, the most telling first, and
   `insertOnPage` takes one as `chart`. `chartChoices(report, id, t)` is what a chart is asked, what

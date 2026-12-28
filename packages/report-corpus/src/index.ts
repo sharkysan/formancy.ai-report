@@ -124,6 +124,7 @@ export { CHART_FIXTURES } from './fixtures/charts.js'
 export { BILL_EXAMPLES, billReport, GERMAN_BILL, LONG_BILL, resolvedBill } from './fixtures/bills.js'
 export type { SwissQrBill } from './fixtures/bills.js'
 export { CODE_FIXTURES } from './fixtures/codes.js'
+export { ENVELOPE_WINDOW_FIXTURES } from './fixtures/envelope-window.js'
 export { FIRST_PAGE_FIXTURES } from './fixtures/first-page-header.js'
 export { SHIFTED_FIXTURES } from './fixtures/shifted.js'
 /**

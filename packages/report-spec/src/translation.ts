@@ -217,6 +217,7 @@ export const NOT_WORDS: readonly { readonly why: string; readonly at: readonly s
       '**/transform',
       '**/code',
       '**/align',
+      '**/envelopeWindow',
       '**/baseline',
       '**/width',
       '**/fit',

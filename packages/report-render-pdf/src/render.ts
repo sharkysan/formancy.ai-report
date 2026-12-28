@@ -18,6 +18,7 @@ import {
   type Regions,
 } from './definition.js'
 import { loadOnce, type Engine, type MeasuredFace } from './engine.js'
+import { placeAddress } from './envelope-window.js'
 import { planFonts, type RenderFonts } from './host-fonts.js'
 import { FIT_SLACK, measure, refuseLineUnderHeader, rowPitches, SENTINEL_LINE, SENTINEL_ROOM, tablePlan } from './measure.js'
 import type { RenderOptions } from './options.js'
@@ -62,6 +63,10 @@ import { UNSEEN_HEADER } from './table.js'
  * on a page that holds nothing whatever its room, and page 1 under a
  * header of space alone holds nothing; and the page limit to page 1's body
  * and the later pages' it leaves.
+ *
+ * A document whose address stands in an envelope's window (0141) has one
+ * more, which measures what stands over that row, so that the third pass
+ * lays it out at its height with white over it (`envelope-window.ts`).
  *
  * Asked for its places (`renderPdfWithPlaces`, 0071), a document that
  * holds a signing place is read once more as the third pass's PDF is
@@ -116,6 +121,9 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   refuseOversized(document.body, { first: firstBody, later: bodyHeight }, maxPages, fonts, bill === undefined ? 0 : slipReservation(checked.page, regions))
   const drawn: Drawn = { ...checked, charts: await drawCharts(engine, checked.charts, fonts) }
   await stopIfCancelledSoon(signal)
+  // A row in an envelope's window at its height on page 1, under what stands over it (0141).
+  const placed = await placeAddress(engine, document, drawn, fonts, checked.page.margins.top + regions.first)
+  await stopIfCancelledSoon(signal)
   const plans = await measureBody(engine, drawn, fonts, { first: firstBody, later: bodyHeight }, maxPages)
   await stopIfCancelledSoon(signal)
   const embed = checked.pdfa?.subset === 'PDF/A-3b' ? embedEInvoice(checked.pdfa.file, checked.creationDate) : undefined
@@ -135,7 +143,7 @@ export async function render(engine: Engine, document: ResolvedDocument, options
             embed?.(pdf)
             places = readPlaces(pdf, checked.places)
           }
-  const pdf = await engine.run(layoutDefinition(document, drawn, regions, plans, fonts, maxPages, bill, read === 'boxes'), fonts.engine, finish)
+  const pdf = await engine.run(layoutDefinition(placed, drawn, regions, plans, fonts, maxPages, bill, read === 'boxes'), fonts.engine, finish)
   await stopIfCancelledSoon(signal)
   return { pdf, places, boxes, drawn: texts }
 }

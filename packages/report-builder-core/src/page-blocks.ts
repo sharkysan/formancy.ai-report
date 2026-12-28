@@ -17,7 +17,7 @@
  */
 import { insertComponent, moveComponent, tryEdit } from '@formancy/report-core'
 import type { Command, CommandOutcome } from '@formancy/report-core'
-import { mmToPt, ptToMm } from '@formancy/report-spec'
+import { componentAt, mmToPt, ptToMm, windowColumn } from '@formancy/report-spec'
 import type { Alignment, Component, RegionName, ReportDefinition } from '@formancy/report-spec'
 import type { EditorOutcome } from './model-actions.js'
 import type { EditorState, OutlineNode, Selection } from './model.js'
@@ -27,6 +27,7 @@ import { beside, edgeSet, rowAround, rowEdges, takenOff, tidied, unitOf } from '
 import type { Printed } from './page-room.js'
 import type { Unit } from './page-rows.js'
 import { endsPage, inTurn, lastOf, pageWhites, START, whiteOver, whiteRange, whiteSet, whitesKept, withWhite, withWhiteOver } from './page-whites.js'
+import { whiteGivenBack } from './page-window.js'
 import type { PartLent } from './part-actions.js'
 import { siblingsAt } from './places.js'
 import { endOf, isSilent, ONCE, partsOf } from './questions.js'
@@ -35,6 +36,7 @@ import type { Derived } from './state.js'
 import type { EditorLocale, EditorText, MessageId } from './text.js'
 import { editorWords } from './words.js'
 import type { EditorWords } from './words.js'
+import { crowdsWindow } from './window-room.js'
 
 /** What moves as one on the page. */
 export interface PageBlock {
@@ -235,12 +237,18 @@ function movesTo(report: ReportDefinition, blocks: readonly PageBlock[], { block
   return spots.map((spot) => inTurn([takenOff(ids), inserted(all, spot), tidied(row.id, row.column)]))
 }
 
+/** Whether what stands in the column `column` of the row `id` is read through an envelope's window. */
+function inWindow(report: ReportDefinition, { id, column }: { readonly id: string; readonly column: number }): boolean {
+  const row = componentAt(report, id)?.component
+  return row?.kind === 'columns' && row.envelopeWindow !== undefined && windowColumn(row.envelopeWindow, row.columns.length) === column
+}
+
 /** The places the part or the block `key` may go to, but for where it stands: what a drag of it lands on. */
 export function placesFor(report: ReportDefinition, blocks: readonly PageBlock[], key: string): readonly number[] {
   const unit = unitOf(report, blocks, key, () => '')
   if (unit === undefined) return []
   return Array.from({ length: blocks.length + 1 }, (_, index) => index).filter((index) =>
-    movesTo(report, blocks, unit, index).some((command) => takes(report, command)),
+    movesTo(report, blocks, unit, index).some((command) => takes(report, command) && !crowdsWindow(report, command)),
   )
 }
 
@@ -248,18 +256,27 @@ export function placesFor(report: ReportDefinition, blocks: readonly PageBlock[]
 export const blockOf = (blocks: readonly PageBlock[], key: string): PageBlock | undefined =>
   blocks.find((block) => block.key === key || block.parts.some((part) => part.key === key) || block.draws.includes(key))
 
+/** Which way a part may be moved by one: null for neither; `crowds` where it would go up but for an envelope's window, over which it has no room (0141). */
+export interface PageMoves {
+  readonly up: number | null
+  readonly down: number | null
+  readonly crowds?: true
+}
+
 /** Which way the part `key` may be moved by one, one in a row out of it, over it and under it: null for a part that stands where it stands. */
-export function pageMoves(
-  report: ReportDefinition,
-  blocks: readonly PageBlock[],
-  key: string,
-): { readonly up: number | null; readonly down: number | null } | null {
+export function pageMoves(report: ReportDefinition, blocks: readonly PageBlock[], key: string): PageMoves | null {
   const unit = unitOf(report, blocks, key, () => '')
   if (unit === undefined) return null
+  // In an envelope's window it stands where that is, and a press on an arrow took it out (0141): it is taken out by the mouse, or by choosing none.
+  if (unit.row !== null && inWindow(report, unit.row)) return { up: null, down: null }
   const at = blocks.indexOf(unit.block)
   // Asked of these two alone: each is a validation of the whole report, at every step of the editor.
-  const may = (index: number): number | null => (movesTo(report, blocks, unit, index).some((command) => takes(report, command)) ? index : null)
-  return unit.row === null ? { up: may(at - 1), down: may(at + 2) } : { up: may(at), down: may(at + 1) }
+  const may = (index: number): number | null | 'crowds' => {
+    const command = movesTo(report, blocks, unit, index).find((each) => takes(report, each))
+    return command === undefined ? null : crowdsWindow(report, command) ? 'crowds' : index
+  }
+  const [up, down] = unit.row === null ? [may(at - 1), may(at + 2)] : [may(at), may(at + 1)]
+  return { up: up === 'crowds' ? null : up, down: down === 'crowds' ? null : down, ...(up === 'crowds' ? { crowds: true } : {}) }
 }
 
 /** The command that puts `component` on the page at the place `index`. */
@@ -306,6 +323,8 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     const { block, row, name } = unit
     const command = best(report, movesTo(report, blocks, unit, index))
     if (command === undefined) return lent.refuse('no-target', t('status.notMoved'))
+    // Out of an envelope's window nobody took it on purpose: it is said (0141).
+    const leaves = row !== null && inWindow(report, row)
     const at = blocks.indexOf(block)
     const order = blocks.filter((each) => each !== block)
     if (row === null) order.splice(index > at ? index - 1 : index, 0, block)
@@ -314,11 +333,16 @@ export function pageActions(lent: PartLent, words: EditorWords) {
       row === null ? order[order.indexOf(block) - 1]?.names : blocks[index - 1]?.names.filter((each) => blocks[index - 1] !== block || each !== name)
     return lent.applyEdit(
       {
-        command: inTurn([command, ...(row === null ? [whitesKept(report, blocks, order)] : []), noneEmptied(report)]),
+        command: inTurn([
+          command,
+          ...(row === null ? [whitesKept(report, blocks, order)] : []),
+          ...(leaves ? [whiteGivenBack(report)] : []),
+          noneEmptied(report),
+        ]),
         step: { do: 'said', id: 'history.partMoved' },
         ...(above === undefined
-          ? { announce: 'status.partFirst' as const }
-          : { announce: 'status.partUnder' as const, values: { over: words.list.format(above) } }),
+          ? { announce: leaves ? ('status.partFirstNoWindow' as const) : ('status.partFirst' as const) }
+          : { announce: leaves ? ('status.partUnderNoWindow' as const) : ('status.partUnder' as const), values: { over: words.list.format(above) } }),
         then: () => staysIn(unit),
       },
       () => name,
@@ -333,7 +357,7 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     if (unit === undefined || other === undefined) return lent.refuse('not-found', t('status.notFound', { name: unit === undefined ? key : to }))
     const command = beside(report, blocks, key, to, side, printed)
     if (typeof command === 'string') {
-      const WHY = { table: 'row.table', room: 'row.room', full: 'row.full', there: 'row.there', none: 'status.notMoved' } as const
+      const WHY = { table: 'row.table', room: 'row.room', full: 'row.full', there: 'row.there', window: 'row.window', none: 'status.notMoved' } as const
       return lent.refuse('no-target', t(WHY[command], { name: unit.name, other: other.name }))
     }
     return lent.applyEdit(
@@ -407,9 +431,11 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     const { blocks, ...page } = pageNow(lent.current(), t)
     const white = pageWhites(report, page, blocks, words.locale).find((each) => each.key === key)
     if (white === undefined) return lent.refuse('not-found', t('status.notFound', { name: key }))
+    if (white.window === true) return lent.refuse('unavailable', t('window.decides'))
     if (!Number.isFinite(millimetres) || millimetres < 0) return lent.refuse('unavailable', t('input.number'))
     const { most, least } = whiteRange(report, white)
-    if (millimetres > most) return lent.refuse('unavailable', t('white.most', { most: words.number.format(most) }))
+    if (millimetres > most)
+      return lent.refuse('unavailable', white.most === undefined ? t('white.most', { most: words.number.format(most) }) : t('window.white'))
     if (millimetres < least) return lent.refuse('unavailable', t('white.least', { least: words.number.format(least) }))
     // The least is said to a tenth, and is what the print leaves of itself to the hundredth.
     const height = millimetres === least ? white.least : mmToPt(millimetres)

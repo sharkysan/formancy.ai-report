@@ -31,7 +31,6 @@ import { COMPONENT_KINDS, IMAGE_FITS, IMAGE_SOURCE_KINDS, QR_ERROR_CORRECTION } 
 import type { Border, ColumnSlot, Component, ComponentBase, ComponentKind, ImageSource, ImageSourceKind, Width } from './components.js'
 import type { RegionName } from './definition.js'
 import { MAX_COLUMNS, MAX_LABEL_LENGTH, MAX_NESTING_DEPTH, MAX_REGION_COMPONENTS, MIN_COLUMNS } from './limits.js'
-import { readSigningPlace, SIGNING_PLACE_REQUIRED } from './validate-signing-place.js'
 import { squareRoom } from './page.js'
 import { paymentHeader, paymentHeaderSaid } from './payment-header.js'
 import { at } from './pointer.js'
@@ -41,6 +40,8 @@ import { resolve, withinPage } from './validate-context.js'
 import { EPC_QR_CODE_OPTIONAL, EPC_QR_CODE_REQUIRED, readEpcQrCode } from './validate-epc-qr-code.js'
 import type { Ctx } from './validate-context.js'
 import { readExpression, readFieldRef, readInlines, readStyleRef, readStyleRules } from './validate-inline.js'
+import { readEnvelopeWindow } from './validate-envelope-window.js'
+import { readSigningPlace, SIGNING_PLACE_REQUIRED } from './validate-signing-place.js'
 import { checkFixedWidths, readTable, TABLE_OPTIONAL, TABLE_REQUIRED } from './validate-table.js'
 import type { Inline } from './values.js'
 import { MISSING_KINDS } from './when-missing.js'
@@ -254,7 +255,7 @@ const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind
   },
   columns: {
     required: ['columns'],
-    optional: ['gap'],
+    optional: ['gap', 'envelopeWindow'],
     holds: 'layout',
     read: (c, o, path, scope, base) => {
       const where = at(path, 'columns')
@@ -267,8 +268,15 @@ const KINDS: { readonly [K in ComponentKind]: KindRule<Extract<Component, { kind
           where,
           gap,
         )
+      const envelopeWindow = readEnvelopeWindow(
+        c,
+        o.envelopeWindow,
+        path,
+        { region: scope.region, top: scope.depth === 1 },
+        { widths: read?.map(({ width: slotWidth }) => slotWidth), slots: read?.map(({ slot }) => slot), gap },
+      )
       const columns = read && all(read.map(({ slot }) => slot))
-      return base && columns && { ...base, kind: 'columns', columns, ...optional('gap', gap) }
+      return base && columns && { ...base, kind: 'columns', columns, ...optional('gap', gap), ...optional('envelopeWindow', envelopeWindow) }
     },
   },
   section: {

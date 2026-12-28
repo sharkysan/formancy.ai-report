@@ -63,6 +63,14 @@ later.
   words now, over at most three lines. A word is never cut, and a chart whose names fit prints as it
   did, to the byte
   ([0140](docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)).
+- **The customer's address stands in the envelope's window.** A larger logo pushed it out, and
+  the table's first line was read from outside. Open the address and choose the window at the
+  left or at the right: the address stands where a C5 envelope's window always shows it, whatever
+  is over it, the invoice's facts change sides, and the table begins under the window. The window
+  is drawn on the page, and what has no room over it is refused, with why. For a host, a columns
+  block has an optional `envelopeWindow`, and a document with one prints as a PDF and as a Word
+  file; an earlier release refuses a report that has it
+  ([0141](docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
 - **The format has a gap between columns.** `gap` of a columns block is what stays free between each
   two, in points. Without it a word at the end of one column ran into the first of the next. It
   prints in the PDF and in the Word file, and both builders have a field for it. A report without

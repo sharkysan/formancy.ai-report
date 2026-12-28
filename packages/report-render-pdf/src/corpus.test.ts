@@ -5,6 +5,7 @@ import {
   CHART_FIXTURES,
   CODE_FIXTURES,
   E_INVOICE,
+  ENVELOPE_WINDOW_FIXTURES,
   FIRST_PAGE_FIXTURES,
   GRID_PAINT,
   HEADERLESS_FIXTURES,
@@ -40,7 +41,8 @@ import { documentOf, fixture, fixtureOf, paragraph, TIMEOUT, type Stated } from 
  * it here, and to the corpus's SVG fixtures beside it (0030), which the
  * trial's engines never drew, its kept rows' fixture (0059), which they
  * never kept, its fixtures of page 1's own header (0060), which they
- * never drew either, its runs set below or above the line (0061),
+ * never drew either, its addresses in an envelope's window (0141), its
+ * runs set below or above the line (0061),
  * which they never set, its QR codes and EPC QR codes (0074), which a
  * Word file's are held to: a code fixture this renderer refused, or drew
  * over its neighbours, would be compared with nothing there -- what each
@@ -50,12 +52,13 @@ import { documentOf, fixture, fixtureOf, paragraph, TIMEOUT, type Stated } from 
  * trial's documents never lacked.
  */
 
-/** Section 20's fixtures, the SVG ones, the kept rows' one, page 1's own header's, the chart ones, those of runs set below or above the line, the codes', the kept headings' and the headerless table's. */
+/** Section 20's fixtures, the SVG ones, the kept rows' one, page 1's own header's, the envelope window's, the chart ones, those of runs set below or above the line, the codes', the kept headings' and the headerless table's. */
 const CORPUS: readonly Fixture[] = [
   ...ALL_FIXTURES,
   ...SVG_FIXTURES,
   ...KEEP_WITH_FIXTURES,
   ...FIRST_PAGE_FIXTURES,
+  ...ENVELOPE_WINDOW_FIXTURES,
   ...CHART_FIXTURES,
   ...SHIFTED_FIXTURES,
   ...CODE_FIXTURES,
@@ -158,6 +161,7 @@ describe('the renderer on the corpus', () => {
     expect(ALL_FIXTURES.length).toBeGreaterThan(0)
     expect(SVG_FIXTURES.filter((fixture) => fixture.expect.outcome === 'render').length).toBeGreaterThan(0)
     expect(FIRST_PAGE_FIXTURES.filter((fixture) => fixture.expect.outcome === 'render').length).toBeGreaterThan(0)
+    expect(ENVELOPE_WINDOW_FIXTURES.filter((fixture) => fixture.expect.outcome === 'render').length).toBeGreaterThan(0)
     expect(CHART_FIXTURES.filter((fixture) => fixture.expect.outcome === 'render').length).toBeGreaterThan(0)
     expect([...CHART_REFUSALS.keys()]).toEqual(CHART_FIXTURES.filter((fixture) => fixture.expect.outcome === 'refuse').map((fixture) => fixture.id))
     expect(SHIFTED_FIXTURES.filter((fixture) => fixture.expect.outcome === 'render').length).toBeGreaterThan(0)

@@ -1,7 +1,7 @@
 import { strToU8, zipSync, type Zippable } from 'fflate'
 import { QR_BILL_SIZE, SWISS_CODE_SIZE, type Block, type Chart, type ImageAsset, type QrSymbol, type ResolvedDocument } from '@formancy/report-runtime'
 import { SVG_FALLBACK, type Picture } from './assets.js'
-import { nodesOf, type Build } from './blocks.js'
+import { bodyNodes, nodesOf, printsHeaderInBody, type Build } from './blocks.js'
 import { chartXml } from './chart-xml.js'
 import type { Checked } from './check.js'
 import { codePng } from './code-png.js'
@@ -280,11 +280,13 @@ export function writePackage(document: ResolvedDocument, checked: Checked, fonts
   }
   // In the order the checks walk, which is the order the pictures are numbered in.
   const header = region(document.pageHeader, 'header', 'header1.xml')
-  const first = region(document.firstPageHeader ?? [], 'header', 'header2.xml')
+  // Over an address in an envelope's window page 1 prints its header at the top of the body, and has none (0141).
+  const inBody = printsHeaderInBody(document)
+  const first = region(inBody ? [] : (document.firstPageHeader ?? []), 'header', 'header2.xml')
   const footer = region(document.pageFooter, 'footer', 'footer1.xml')
   const links = relationships()
   for (const kind of ['styles', 'settings', 'fontTable'] as const) links.to(kind, `${kind}.xml`)
-  const firstPage = document.firstPageHeader !== undefined
+  const firstPage = inBody || document.firstPageHeader !== undefined
   const reference = (kind: 'header' | 'footer', type: 'default' | 'first', target: string | undefined): SectionNode['references'] =>
     target === undefined ? [] : [{ kind, type, id: links.to(kind, target) }]
   const references = [
@@ -314,7 +316,7 @@ export function writePackage(document: ResolvedDocument, checked: Checked, fonts
     references,
     firstPage,
   }
-  const body = closed(nodesOf(document.body, building(links), page.width))
+  const body = closed(bodyNodes(document, building(links), page.width))
   const { slip } = checked
   let last = report
   if (slip !== undefined) {

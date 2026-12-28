@@ -59,6 +59,8 @@ export function bandsOf(whites: readonly PageWhite[], boxes: readonly DrawnBox[]
     const over = foot
     const cell = cells(white, span, boxes)
     foot = { ...span.to, cell: cell.last }
+    // What an envelope's window decides is drawn as nobody's to pull (0141).
+    if (white.window === true) return []
     if (over !== null && over.page < page && !white.begins) {
       const bottom = Math.max(over.bottom, Math.min(over.bottom + white.height, sheet.height - sheet.margins.bottom))
       return [{ white, page: over.page, top: over.bottom, bottom, above: false }]
@@ -84,6 +86,14 @@ export function bandsOf(whites: readonly PageWhite[], boxes: readonly DrawnBox[]
 /** What moves with the lower edge of `band`: all that stands under it on its page, but for what every page or the payment part prints at its foot; null where nothing does. */
 export function liftOf({ page, bottom, above }: Band, whites: readonly PageWhite[], boxes: readonly DrawnBox[], sheet: Sheet): Lift | null {
   if (!above) return null
+  // An address in an envelope's window stays where it is, and all under it: what is over it moves alone, as far as its white may grow (0141).
+  const address = whites.find((white) => white.window === true)
+  const stands = address === undefined ? undefined : spanOf(address, boxes)?.from
+  if (stands?.page === page && stands.top > bottom) {
+    const over = boxes.filter(({ page: at, box }) => at === page && box.top + box.height > bottom && box.top + box.height <= stands.top + RULE)
+    const last = Math.max(bottom, ...over.map(({ box }) => box.top + box.height))
+    return { from: bottom - RULE, to: Math.min(last + EDGE, stands.top), foot: stands.top, room: Infinity, slip: null }
+  }
   const flows = new Set(whites.flatMap(({ draws }) => draws))
   const own = [bottom]
   const feet = [sheet.height - sheet.margins.bottom]

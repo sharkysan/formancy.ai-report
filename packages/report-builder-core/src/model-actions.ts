@@ -8,7 +8,7 @@ import type { AccountAnswer } from './payment-question.js'
 import type { ChartAnswers, ChartSplit } from './chart-question.js'
 import type { PageKind } from './page-kinds.js'
 import type { Printed } from './page-room.js'
-import type { Alignment, BaselineShift, ComponentKind, Inline } from '@formancy/report-spec'
+import type { Alignment, BaselineShift, ComponentKind, EnvelopeWindow, Inline } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
 import type { EditorLocale } from './text.js'
 
@@ -50,6 +50,8 @@ export type EditorAction =
   | { readonly type: 'setEdge'; readonly row: string; readonly after: number; readonly millimetres: number }
   /** Puts the part `key` at the left, in the middle or at the right of the room it has (0138). */
   | { readonly type: 'alignOnPage'; readonly key: string; readonly align: Alignment }
+  /** Puts the address `key` where an envelope's window at the left or at the right shows it, or in none (0141). */
+  | { readonly type: 'setWindow'; readonly key: string; readonly side: EnvelopeWindow | null }
   /** Takes the part `key` off the page, with the white over it (0136). */
   | { readonly type: 'removeFromPage'; readonly key: string }
   /** Gives answers to what a chart is asked (0139): each a value of `chartChoices`. */

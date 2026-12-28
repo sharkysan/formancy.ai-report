@@ -232,6 +232,13 @@ Every block of the resolved document:
   it and the gap, or at the top margin where it is empty, which is page 1
   with no header. It holds no page field: page 1's number and count print in
   the page footer, which page 1 prints as every page does.
+- **An address in an envelope's window**, where a row of the body says it stands in one
+  ([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)):
+  on page 1 the row begins 47 mm down the paper whatever stands over it, and what follows it
+  begins under 95 mm, the white the document has on either side of it taken for the window's.
+  What stands over it and ends lower than it begins, and an address taller than the window always
+  shows, are refused as `content-too-large`, naming the row; a label of the runtime's own, a
+  preview's or a copy's, refuses nothing. It costs a layout pass, which measures what stands over it.
 - **A QR-bill's payment part**, the receipt and the payment part with its
   Swiss QR Code, across the foot of the last page in place of its page
   footer (below).

@@ -470,6 +470,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-window",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-adresse-im-couvertfenster.md",
+    "title": "Die Adresse im Couvertfenster",
+    "caption": "Gestrichelt ist das Fenster des Couverts: Darin steht nur die Adresse, und die Tabelle beginnt darunter.",
+    "alt": "Der Kopf der Rechnung. Ein gestrichelter violetter Rahmen mit dem Wort Couvertfenster liegt links auf dem Blatt, darin die Adresse des Kunden. Rechts daneben stehen die Angaben zur Rechnung, darunter beginnt die Tabelle.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

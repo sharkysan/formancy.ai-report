@@ -19,6 +19,7 @@ import {
   pageWhites,
   placesFor,
   rowEdges,
+  windowQuestion,
 } from '@formancy/report-builder-core'
 import type {
   ChartRows,
@@ -34,9 +35,9 @@ import type {
   ReportEditor,
   RowEdge,
 } from '@formancy/report-builder-core'
-import type { Alignment, ReportDefinition } from '@formancy/report-spec'
-import { componentAt, ptToMm, walkComponents } from '@formancy/report-spec'
-import type { Sheet, Whites } from '../preview/page-places.js'
+import type { Alignment, EnvelopeWindow, ReportDefinition } from '@formancy/report-spec'
+import { componentAt, ENVELOPE_WINDOW, ptToMm, walkComponents } from '@formancy/report-spec'
+import type { InWindow, Sheet, Whites } from '../preview/page-places.js'
 
 /** One thing somebody may put on the page. */
 export interface Offered {
@@ -73,9 +74,15 @@ export interface Movable {
   readonly over: PageWhite | null
   readonly under: PageWhite | null
   readonly own: PageWhite | null
+  /** Whether it is read through an envelope's window, where it stands (0141). */
+  readonly inWindow: boolean
+  /** Whether an envelope's window decides the white over it or under it (0141), which the address itself says where it asks for the window. */
+  readonly byWindow: boolean
   /** The places one up and one down; null at an end, and where the report takes it on neither. */
   readonly up: number | null
   readonly down: number | null
+  /** Whether it goes no further up for an envelope's window under that, over which it has no room (0141). */
+  readonly crowds: boolean
 }
 
 export interface Arranging {
@@ -103,6 +110,10 @@ export interface Arranging {
   /** Whether anything is open, and closing it. */
   readonly chosen: boolean
   readonly close: () => void
+  /** The side of an envelope its window is on, while what is open stands at the address in it or over that (0141); null else. */
+  readonly window: EnvelopeWindow | null
+  /** The block with the address in that window, whatever is open, and where the window begins; null where there is none. */
+  readonly windowed: InWindow | null
   /** Whether a place to sign stands on the page, with which no Word file is written. */
   readonly signs: boolean
   readonly mayGo: (key: string) => readonly number[]
@@ -133,6 +144,9 @@ export function movableOf(part: PagePart, on: Pick<Arranging, 'blocks' | 'spaces
   const moves = pageMoves(report, blocks, part.key)
   const own = spaces.find(({ made }) => made.includes(block.key)) ?? null
   const under = spaces[spaces.findIndex(({ key }) => key === block.ids.at(-1)) + 1]
+  const above = spaces.find(({ key }) => key === block.key)
+  const free = (white: PageWhite | undefined): PageWhite | null => (white === undefined || white.window === true ? null : white)
+  const inWindow = (windowQuestion(report, part)?.side ?? null) !== null
   const row = componentAt(report, block.key)?.component
   const inRow = row?.kind === 'columns' && block.parts.length > 1
   return {
@@ -142,7 +156,8 @@ export function movableOf(part: PagePart, on: Pick<Arranging, 'blocks' | 'spaces
     holds: part.holds.map(({ id }) => id),
     whole: inRow ? part.name : new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.names),
     inRow,
-    aligned: alignmentOf(report, part),
+    // In an envelope's window it stands where that has it: a second "Left" and "Right" under the window's would be taken for them (0141).
+    aligned: inWindow ? null : alignmentOf(report, part),
     width:
       row?.kind === 'columns'
         ? widthOf(
@@ -153,10 +168,13 @@ export function movableOf(part: PagePart, on: Pick<Arranging, 'blocks' | 'spaces
           )
         : null,
     own,
-    over: spaces.find(({ key }) => key === block.key) ?? null,
-    under: own !== null || under === undefined || under.begins ? null : under,
+    over: free(above),
+    under: own !== null || under?.begins === true ? null : free(under),
+    inWindow,
+    byWindow: own === null && (above?.window === true || under?.window === true) && !inWindow,
     up: moves?.up ?? null,
     down: moves?.down ?? null,
+    crowds: moves?.crowds === true,
   }
 }
 
@@ -182,6 +200,10 @@ function widthOf(column: number, block: PageBlock, { edges, edge: set }: Pick<Ar
   }
 }
 
+/** The side of an envelope its window is on, for the page of `report`; null where its address is in none. */
+const windowSide = (report: ReportDefinition): EnvelopeWindow | null =>
+  report.regions.reportHeader.flatMap((component) => (component.kind === 'columns' ? (component.envelopeWindow ?? []) : []))[0] ?? null
+
 /** What may be done with the page of `report`; `rows` are the sample customers', which a new chart is made to have room for. */
 export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale, rows: ChartRows | undefined): Arranging {
   const blocks = pageBlocks(state)
@@ -203,6 +225,10 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
   }
   const on = { blocks, spaces, edges: rowEdges(report, blocks, locale), report, edge }
   const open = page.find(({ selected }) => selected)
+  const [opened, windowed] = [
+    blocks.findIndex(({ parts }) => parts.some(({ key }) => key === open?.key)),
+    blocks.findIndex(({ key }) => spaces.find((white) => white.key === key)?.window === true),
+  ]
   const { store, accept, unavailable: busy } = state.images
   const selected = (): string => {
     const { selection } = editor.state()
@@ -233,6 +259,8 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
     },
     chosen: state.selection !== null,
     close: () => void editor.dispatch({ type: 'select', id: null }),
+    window: opened < 0 || opened > windowed ? null : windowSide(report),
+    windowed: blocks[windowed] === undefined ? null : { key: blocks[windowed].key, top: ENVELOPE_WINDOW.pane.from },
     signs: walkComponents(report).some(({ component }) => component.kind === 'signingPlace'),
     mayGo: (key) => placesFor(report, blocks, key),
     notBeside: (key, to) => {

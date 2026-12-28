@@ -21,6 +21,7 @@ import type { EditorState, OutlineNode } from './model.js'
 import type { PageBlock } from './page-blocks.js'
 import { ONCE } from './questions.js'
 import type { EditorLocale } from './text.js'
+import { roomOver, UNDER_A_HEAD } from './window-room.js'
 import { editorWords } from './words.js'
 
 /** The white between two things on the page. */
@@ -41,12 +42,16 @@ export interface PageWhite {
   readonly edge: boolean
   /** The places on the page it is at, several where somebody named white in it; none between a rule and what the rule stands over. */
   readonly places: readonly number[]
+  /** Set where an envelope's window decides it, over the address that is in one and under it (0141): it is set by nobody. */
+  readonly window?: true
+  /** How tall it may be made, in points, over an address in an envelope's window; absent where the page has no such bound. */
+  readonly most?: number
   /** What it is called: "Space between “Title” and “Items”". */
   readonly label: string
 }
 
-/** The room a print leaves over and under a rule, and between what stands in a page's head and what follows, in points: `RULE_GAP` and `REGION_GAP` of report-render-pdf. */
-const [AROUND_A_RULE, UNDER_A_HEAD] = [3, 6]
+/** The room a print leaves over and under a rule, in points: `RULE_GAP` of report-render-pdf. */
+const AROUND_A_RULE = 3
 
 const every = (nodes: readonly OutlineNode[]): string[] => nodes.flatMap(({ id, children }) => [id, ...every(children)])
 
@@ -84,7 +89,9 @@ export function pageWhites(
       const head = over === null ? !edge : over.region === 'firstPageHeader' && region !== 'firstPageHeader'
       const rules = [over?.node, node].filter((each) => each?.kind === 'line').length
       const least = (edge ? report.page.margins.top : 0) + (head ? UNDER_A_HEAD : 0) + rules * AROUND_A_RULE
+      const inWindow = [over?.node, node].some((each) => each !== undefined && isWindow(report, each.id))
       whites.push({
+        ...(inWindow ? { window: true as const } : {}),
         key: node.id,
         draws: every([node]),
         made,
@@ -101,7 +108,15 @@ export function pageWhites(
     made = []
     places = []
   }
-  return whites
+  const window = whites.findIndex((white) => white.window === true)
+  const room = window < 0 ? undefined : roomOver(report)
+  return room === undefined ? whites : whites.map((white, at) => (at < window ? { ...white, most: white.height + room } : white))
+}
+
+/** Whether the component `id` is the row with the address in an envelope's window. */
+const isWindow = (report: ReportDefinition, id: string): boolean => {
+  const component = componentAt(report, id)?.component
+  return component?.kind === 'columns' && component.envelopeWindow !== undefined
 }
 
 const heightOf = (report: ReportDefinition, id: string): number => {
@@ -110,8 +125,11 @@ const heightOf = (report: ReportDefinition, id: string): number => {
 }
 
 /** From how many millimetres to how many `white` may be set, the least to the tenth it is shown in. */
-export function whiteRange(report: ReportDefinition, { least }: Pick<PageWhite, 'least'>): { readonly least: number; readonly most: number } {
-  return { least: Math.round(ptToMm(least) * 10) / 10, most: Math.floor(ptToMm(printableArea(report.page).height + least)) }
+export function whiteRange(report: ReportDefinition, { least, most }: Pick<PageWhite, 'least' | 'most'>): { readonly least: number; readonly most: number } {
+  return {
+    least: Math.round(ptToMm(least) * 10) / 10,
+    most: most === undefined ? Math.floor(ptToMm(printableArea(report.page).height + least)) : Math.floor(ptToMm(most) * 10 + 0.01) / 10,
+  }
 }
 
 /** The command that makes `white` `tall` on the paper, no less than it is of itself: one spacer of the rest, or none: the one somebody named, where there is one, or else the first. */
@@ -129,7 +147,7 @@ export function whiteSet(report: ReportDefinition, { key, made, least }: PageWhi
 }
 
 /** The white put over something new, in points, where the page shows no measure of its own: about a line. */
-const WHITE = 12
+export const WHITE = 12
 
 /** The last component of `block`. */
 export const lastOf = ({ ids }: PageBlock): string => ids.at(-1) as string

@@ -50,4 +50,19 @@ export const PAGE_ACTS = {
     })
     return { parts: { Page }, keepFocus: true }
   },
+
+  // The chapter on the envelope: the address in its window at the left, drawn on the page.
+  'handbook-window': async (page) => {
+    const Page = paperOf(page)
+    const Parts = partsOf(page)
+    await Parts.getByRole('button', { name: DE_CH['questions.undo'], exact: true }).click()
+    await Parts.getByRole('button', { name: /^Adresse des Kunden/ }).click()
+    await Parts.getByRole('group', { name: DE_CH['window.which'], exact: true }).getByRole('button', { name: DE_CH['window.left'], exact: true }).click()
+    await Page.locator('.paper-pane').waitFor()
+    await untilPrinted(page)
+    await Page.evaluate((element) => {
+      element.scrollTop = 0
+    })
+    return { parts: { Page }, keepFocus: true }
+  },
 }

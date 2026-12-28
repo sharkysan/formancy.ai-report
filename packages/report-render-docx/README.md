@@ -104,6 +104,13 @@ test claims it prints as the PDF does.
   under; `sans` unmapped is Roboto, which few machines have, so Word
   chooses a sans face of its own there. Bold and italic are Word's of
   that family.
+- **Over an address in an envelope's window page 1 begins with two rows**
+  ([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)):
+  one at least as tall as the page is down to the address, which holds the
+  header page 1 prints and all that stands over the address, a copy's label
+  first; and the row with the address, at least as tall as the window may
+  show. Page 1 has no header of its own in such a file. That Word's lines
+  are no taller than that room is Word's.
 - **An SVG is the asset's own drawing**, as an `svgBlip`, an extension
   Microsoft's Open XML SDK lists as Office 2019's; a reader that does not
   know it shows a grey box in its place.

@@ -78,3 +78,16 @@ test('what goes with it is all under it on its page that is not the page’s own
   const [, next] = bandsOf([white('table', 0), white('terms', 10)], [box('table', 1, 57, 700), box('terms', 2, 57, 12)], sheet)
   expect(next && liftOf(next, whites, boxes, sheet)).toBeNull()
 })
+
+// Under a logo that was pulled down the whole invoice went with it, and
+// sprang back as it was let go: the address in an envelope's window had
+// stood still all along (0141).
+test('over an address in an envelope’s window it takes along what stands over that alone, and the window’s own white is nobody’s to pull', () => {
+  const whites = [white('logo', 0), white('sender', 2), white('addresses', 12, { window: true }), white('table', 18, { window: true }), white('terms', 10)]
+  const boxes = [box('logo', 1, 57, 42), box('sender', 1, 101, 9), box('addresses', 1, 133, 40), box('table', 1, 270, 100), box('terms', 1, 380, 12)]
+  expect(said(whites, boxes)).toEqual(['logo 1: 57-57', 'sender 1: 99-101', 'terms 1: 370-380'])
+  const [, sender, terms] = bandsOf(whites, boxes, sheet)
+  expect(sender && liftOf(sender, whites, boxes, sheet)).toEqual({ from: 100, to: 114, foot: 133, room: Infinity, slip: null })
+  // Under the window the page moves as any.
+  expect(terms && liftOf(terms, whites, boxes, sheet)).toMatchObject({ from: 379, to: 396 })
+})

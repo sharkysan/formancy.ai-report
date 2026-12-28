@@ -66,6 +66,17 @@ const DATE_PLACE = {
   caption: [{ kind: 'text', text: 'Date' }],
 }
 
+/** A row with the address in an envelope's window at the left (0141). */
+const IN_WINDOW = {
+  id: 'in-window',
+  kind: 'columns',
+  envelopeWindow: 'left',
+  columns: [
+    { width: 200, components: [] },
+    { width: 'fill', components: [] },
+  ],
+}
+
 /** Every region, empty. */
 function emptyRegions(): unknown {
   return { reportHeader: [], pageHeader: [], body: [], pageFooter: [], summary: [] }
@@ -432,6 +443,20 @@ const CASES: { readonly [C in ReportErrorCode]: Case } = {
       return report
     },
     at: ['/regions/summary/5'],
+  },
+  // An envelope's window shows one place of page 1. In the body a row may
+  // stand on any page (0141).
+  'misplaced-envelope-window': {
+    refuse: set('/regions/body/5', IN_WINDOW),
+    accept: set('/regions/reportHeader/2', IN_WINDOW),
+    at: ['/regions/body/5/envelopeWindow'],
+  },
+  // The window always shows 80 mm of the sheet: a wider address is cut on
+  // its way to the post (0141).
+  'invalid-envelope-window': {
+    refuse: set('/regions/reportHeader/2', { ...IN_WINDOW, columns: [{ width: 260, components: [] }, IN_WINDOW.columns[1]] }),
+    accept: set('/regions/reportHeader/2', IN_WINDOW),
+    at: ['/regions/reportHeader/2/columns/0/width'],
   },
   // A place in a page region is a tab on every page, or on page 1 before
   // the pages are counted; in the summary it prints once (0071).

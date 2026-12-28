@@ -3151,7 +3151,7 @@
       ]
     },
     "0068": {
-      "reviewed": "sha256:51ad15740c85d2613dc44184129b0d50ed36c00522f5f0bca083f68f3da28d21",
+      "reviewed": "sha256:ce2f264e745bf3704f061b24a62f2e0926b985bf75a341c5207d249dab1006f7",
       "limitations": [
         {
           "area": "rendering",
@@ -3583,7 +3583,7 @@
       ]
     },
     "0077": {
-      "reviewed": "sha256:6d01f45275483e141f74c34d5d4c324f96126487533b290562ad987d49bb8bfb",
+      "reviewed": "sha256:51a2af2206c9145e3cc09beda86343533160ad918eb4fa314ae2352c6fc0e313",
       "limitations": [
         {
           "area": "rendering",
@@ -5196,7 +5196,7 @@
       ]
     },
     "0138": {
-      "reviewed": "sha256:8399cd120e0ac548ff4af7551922886bbe64618e0d675a8c74f61fb6ba4f20b3",
+      "reviewed": "sha256:c0750eb10baa681012009ea388e407f21e503e5bcfb9e7d829f2771ebfeeade0",
       "limitations": [
         {
           "area": "editing",
@@ -5237,6 +5237,26 @@
           "area": "rendering",
           "says": "A category's name is broken under its bar at its spaces alone: one long word, or one joined by a hyphen or a slash, wider than its slot refuses the chart.",
           "heldBy": "packages/report-render-pdf/src/chart-draw.test.ts"
+        }
+      ]
+    },
+    "0141": {
+      "reviewed": "sha256:10bd23ed732ba4122a65c4773a76c6438cc46b6229f399c39fc9e2cdff1997a6",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "An address stands in one envelope's window: the Swiss post's measures for a C5 envelope with a window of 50 by 100 mm, on an A4 page in portrait. Another window has no measures here, and no printed sheet was held to an envelope.",
+          "heldBy": "packages/report-spec/src/envelope-window.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "What stands over an address in an envelope's window and ends lower than 47 mm down the page is refused, and so is an address taller than 34 mm: a report that prints without a window may not print with one.",
+          "heldBy": "packages/report-render-pdf/src/envelope-window.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "In a Word file an address in an envelope's window stands under a row at least as tall as the page is down to it: lines that Word sets taller than that room move the address, and page 1's header is in the body, where a person may change it.",
+          "heldBy": "packages/report-render-docx/src/envelope-window.test.ts"
         }
       ]
     }

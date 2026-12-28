@@ -3,6 +3,7 @@ import { paragraphsOf, verifyContainer } from './check-docx-blocks.js'
 import { copyProblems, copyRefusal } from './check-docx-copy.js'
 import { decodedProblems, type FoundCodes } from './check-docx-codes.js'
 import { slipCodeProblems, verifySlip } from './check-docx-slip.js'
+import { windowedFile } from './check-docx-window.js'
 import { pageDimensions, type Block, type Image, type ResolvedDocument, type Section } from './document.js'
 import type { Docx, DocxBlock, DocxParagraph, DocxRegion, DocxRun, DocxTable } from './docx/model.js'
 import { normalise, type ExpectedImage, type ExpectedRefusal, type ExpectedShiftedRun, type ExpectedTable, type Fixture } from './fixture.js'
@@ -32,7 +33,9 @@ import { normalise, type ExpectedImage, type ExpectedRefusal, type ExpectedShift
  * page, the file's last section, and its Swiss QR Code on its picture
  * (0075, `check-docx-slip.ts`). A copy of an e-invoice is held on every
  * header the file states, a slip's page's among them, each of which
- * opens with the copy's label (0077, `check-docx-copy.ts`).
+ * opens with the copy's label (0077, `check-docx-copy.ts`). A document with
+ * an address in an envelope's window prints page 1's header at the top of
+ * its body, and is held to that (0141, `check-docx-window.ts`).
  *
  * What this cannot show is that Word opens the file, or prints it so.
  */
@@ -41,13 +44,15 @@ export async function verifyDocx(fixture: Fixture, docx: Docx): Promise<string[]
   const { fonts } = document
   const paper = pageDimensions(document.page)
   const width = paper.width - document.page.margins.left - document.page.margins.right
-  const first = document.firstPageHeader
+  const codes: FoundCodes = { pending: [], paragraphs: new Set() }
+  const windowed = windowedFile(document, docx, width, codes)
+  // What the file is to have as a header of page 1's own: none where that is printed in the body, over an address in an envelope's window.
+  const first = windowed === undefined ? document.firstPageHeader : []
   const regions: readonly (readonly [string, readonly Block[], DocxRegion | undefined, 'header' | 'footer'])[] = [
     ['pageHeader', document.pageHeader, docx.header, 'header'],
     ['firstPageHeader', first ?? [], docx.firstHeader, 'header'],
     ['pageFooter', document.pageFooter, docx.footer, 'footer'],
   ]
-  const codes: FoundCodes = { pending: [], paragraphs: new Set() }
   // A report paid by a QR-bill ends its section with the last paragraph of its body, and its slip's page follows (0075). A body that
   // writes nothing is given an empty line a point tall to end it with, which is then no block of the document's.
   const ending = docx.body.at(-1)
@@ -58,13 +63,16 @@ export async function verifyDocx(fixture: Fixture, docx: Docx): Promise<string[]
       ? []
       : docx.body
   const slip = verifySlip(document, docx)
+  // Page 1's header where the page prints it, as the checks of what it says read it.
+  const printed: Docx = windowed === undefined ? docx : { ...docx, firstHeader: { part: 'the top of the body', blocks: windowed.header } }
   const stated = [
     ...(ended === (document.paymentPart !== undefined)
       ? []
       : ["the report's section is not ended by the last paragraph of its body exactly where the document is paid by a QR-bill"]),
     ...slip.problems,
-    ...copyProblems(document, docx),
-    ...pageProblems(document, docx),
+    ...copyProblems(document, printed),
+    ...pageProblems(document, docx, first !== undefined),
+    ...(windowed?.problems ?? []),
     ...regions.flatMap(([at, blocks, region, kind]) => {
       if (blocks.length === 0) return region === undefined ? [] : [`${at} holds nothing, and the file has a ${kind} for it`]
       return region === undefined ? [`${at} has no ${kind} in the file`] : verifyContainer(blocks, region.blocks, { at, width, kind }, fonts, codes)
@@ -75,8 +83,8 @@ export async function verifyDocx(fixture: Fixture, docx: Docx): Promise<string[]
     ...(first === undefined && (docx.firstHeader !== undefined || docx.firstFooter !== undefined)
       ? ['the file gives page 1 a header or footer of its own, and the document none']
       : []),
-    ...verifyContainer(document.body, body, { at: 'body', width, kind: 'body' }, fonts, codes),
-    ...expectedProblems(expect, { ...docx, body }, codes.paragraphs),
+    ...verifyContainer(windowed?.from.blocks ?? document.body, windowed?.from.nodes ?? body, { at: 'body', width, kind: 'body' }, fonts, codes),
+    ...expectedProblems(expect, { ...printed, body: windowed?.body ?? body }, codes.paragraphs),
     ...fontProblems(docx),
   ]
   const scanned = slip.code === undefined || document.paymentPart === undefined ? [] : await slipCodeProblems(document.paymentPart, slip.code)
@@ -87,7 +95,7 @@ const NEAR = 0.026
 const near = (read: number, stated: number): boolean => Math.abs(read - stated) <= NEAR
 
 /** The paper, its margins, the regions' distances from its edges, page 1's own header, the title and the creation date. */
-function pageProblems(document: ResolvedDocument, docx: Docx): string[] {
+function pageProblems(document: ResolvedDocument, docx: Docx, own: boolean): string[] {
   const { page } = docx
   const paper = pageDimensions(document.page)
   const { margins, orientation } = document.page
@@ -102,7 +110,7 @@ function pageProblems(document: ResolvedDocument, docx: Docx): string[] {
     ),
     // Both regions stand inside the printable area, the body between them: each starts at the margin.
     ...(near(page.header, margins.top) && near(page.footer, margins.bottom) ? [] : ['the header or the footer stands elsewhere than at its margin']),
-    ...(page.titlePage === (document.firstPageHeader !== undefined) ? [] : [`page 1 ${page.titlePage ? 'has' : 'has not'} a header of its own in the file`]),
+    ...(page.titlePage === own ? [] : [`page 1 ${page.titlePage ? 'has' : 'has not'} a header of its own in the file`]),
     ...(docx.title === document.info.title ? [] : [`the title is '${String(docx.title)}' where the document's is '${document.info.title}'`]),
     ...(created === Date.parse(document.info.creationDate) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(docx.created ?? '')
       ? []

@@ -669,6 +669,26 @@ where the block stands, and `fill` columns share what both leave. A block
 without one prints as it did before the property
 ([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
 
+## An address in an envelope's window
+
+A columns block in the report header may say that its address is read through
+an envelope's window, on the `left` or on the `right`:
+
+```ts
+{ id: 'addresses', kind: 'columns', envelopeWindow: 'left', columns: [{ width: 212.6, components: [/* the address */] }, { width: 'fill', components: [] }, { width: 190, components: [/* the facts */] }] }
+```
+
+The outermost column on that side is the one in the window. On page 1 the row
+begins 47 mm down the paper whatever stands over it, and what follows it
+begins under 95 mm. `ENVELOPE_WINDOW` holds the measures, the Swiss post's for
+a C5 envelope with a window of 50 by 100 mm and an A4 sheet folded once. The
+validator holds the row to them: once a report, by itself in the report
+header, on an A4 page in portrait, its address inside what the window always
+shows and no other column with anything in it inside what it may show.
+`columnSpans` says where each column of a row stands, and `windowColumn`
+which of them the window shows
+([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+
 ## A run below or above the line
 
 A run of a text's paragraph may be set below the line, a formula's digit,

@@ -79,7 +79,7 @@ function Spaces({
     )
   }
   if (part.own !== null) return <div className="part-spaces">{ask(part.own, t('space.own'))}</div>
-  if (part.over === null && part.under === null && part.width === null) return null
+  if (part.over === null && part.under === null && part.width === null && !part.byWindow) return null
   const last = arranging.blocks.at(-1) === part.block
   return (
     <div className="part-spaces">
@@ -91,6 +91,7 @@ function Spaces({
           <Measure id={`${id}-width`} millimetres={part.width.millimetres} set={part.width.set} />
         </div>
       )}
+      {part.byWindow ? <p>{t('space.window')}</p> : null}
       {last && arranging.report.paymentPart !== undefined ? <p>{t('space.slip')}</p> : null}
     </div>
   )
@@ -102,6 +103,7 @@ function Aligns({ arranging, part }: { readonly arranging: Arranging; readonly p
   if (part.aligned === null) return null
   return (
     <div role="group" aria-label={t('align.of', { name: part.name })} className="part-aligns">
+      <span aria-hidden="true">{t('align.which')}</span>
       {ALIGNMENTS.map((align) => (
         <button key={align} type="button" className="tool" aria-pressed={part.aligned === align} onClick={() => arranging.align(part.key, align)}>
           <Glyph path={ALIGN[align]} />
@@ -145,10 +147,13 @@ function Besides({ arranging, part }: { readonly arranging: Arranging; readonly 
 
 export function PartActs({ arranging, part }: { readonly arranging: Arranging; readonly part: Movable }): ReactElement {
   const { t } = useStudioText()
+  const id = useId()
   const [choosing, setChoosing] = useState(false)
   const [spacing, setSpacing] = useState(false)
   const below = useRef<HTMLButtonElement>(null)
   const at = arranging.blocks.indexOf(part.block)
+  /** Why an arrow does nothing here, where an envelope's window is why (0141). */
+  const stays = part.inWindow ? t('part.inWindow') : part.crowds ? t('part.crowds') : null
   return (
     <div className="part-acts">
       <Spaces arranging={arranging} part={part} begun={spacing} ended={() => setSpacing(false)} />
@@ -158,6 +163,7 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
           type="button"
           className="tool"
           aria-disabled={part.up === null ? true : undefined}
+          aria-describedby={stays === null ? undefined : `${id}-stays`}
           onClick={() => (part.up === null ? undefined : arranging.move(part.key, part.up))}
         >
           <Glyph path={UP} />
@@ -167,6 +173,7 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
           type="button"
           className="tool"
           aria-disabled={part.down === null ? true : undefined}
+          aria-describedby={part.inWindow ? `${id}-stays` : undefined}
           onClick={() => (part.down === null ? undefined : arranging.move(part.key, part.down))}
         >
           <Glyph path={DOWN} />
@@ -191,6 +198,11 @@ export function PartActs({ arranging, part }: { readonly arranging: Arranging; r
           {t('part.remove')}
         </button>
       </div>
+      {stays === null ? null : (
+        <small id={`${id}-stays`} className="part-stays">
+          {stays}
+        </small>
+      )}
       {!choosing ? null : (
         <InsertChoice
           arranging={arranging}

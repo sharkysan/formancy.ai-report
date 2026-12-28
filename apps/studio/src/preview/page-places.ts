@@ -65,18 +65,30 @@ export function spansOf(blocks: readonly PageBlock[], boxes: readonly DrawnBox[]
   return spans
 }
 
-/** Each of `places` that can be seen, by the `spans` of the blocks they stand between, from the top of the paper; the one of a page that prints nothing at the top of its first; `ends` are the blocks that end a page. */
+/** The block with an address in an envelope's window, by its key, and where that begins on its page, in points. */
+export interface InWindow {
+  readonly key: string
+  readonly top: number
+}
+
+/** Each of `places` that can be seen, by the `spans` of the blocks they stand between, from the top of the paper; the one of a page that prints nothing at the top of its first; `ends` are the blocks that end a page, and `window` the one an envelope shows. */
 export function placeMarks(
   places: readonly PagePlace[],
   spans: ReadonlyMap<string, Span>,
   sheet: Sheet,
   ends: ReadonlySet<string> = new Set(),
+  window: InWindow | null = null,
 ): readonly PlaceMark[] {
   return places.flatMap((place): PlaceMark[] => {
     const over = place.after === null ? undefined : spans.get(place.after)
     const under = place.before === null ? undefined : spans.get(place.before)
     // After a page's end it stands where the new page begins.
     if (under !== undefined && place.after !== null && ends.has(place.after)) return [{ place, page: under.from.page, y: Math.max(OFF, under.from.top - OFF) }]
+    // Over an envelope's window and under it, and not in it, where nothing can be put (0141).
+    if (window !== null && over !== undefined && under !== undefined) {
+      if (place.before === window.key) return [{ place, page: over.to.page, y: Math.min(over.to.bottom, window.top) }]
+      if (place.after === window.key && over.to.page === under.from.page) return [{ place, page: under.from.page, y: under.from.top - OFF }]
+    }
     if (over !== undefined && under !== undefined) {
       // Over two pages it stands under what is before it, where somebody reading looks for what goes on.
       const y = over.to.page === under.from.page && under.from.top > over.to.bottom - 1 ? (over.to.bottom + under.from.top) / 2 : over.to.bottom + OFF

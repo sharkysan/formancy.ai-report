@@ -7,7 +7,7 @@ import type { AnyAssetMediaType } from './assets.js'
 import { Findings, quote } from './check.js'
 import type { FieldType, ParameterType } from './data.js'
 import type { ReportErrorCode } from './errors.js'
-import type { PageDimensions } from './page.js'
+import type { PageDimensions, PageSettings } from './page.js'
 
 /**
  * Declared names and what each declares. `undefined` when the declarations
@@ -39,6 +39,10 @@ export interface Ctx {
   readonly tables: string[]
   /** Where each signing place is, in the order they were read: the bound counts them, and an e-invoice holds none (0071). */
   readonly signingPlaces: string[]
+  /** Where each row in an envelope's window is that stands where one may, in the order they were read: there is one window (0141). */
+  readonly envelopeWindows: string[]
+  /** The page, once it could be read. */
+  page: PageSettings | undefined
   /** What the margins leave of the page, once they are known to leave enough; fixed sizes are measured against it. */
   printable: PageDimensions | undefined
 }
@@ -50,6 +54,8 @@ export function newContext(): Ctx {
     componentIds: new Map(),
     tables: [],
     signingPlaces: [],
+    envelopeWindows: [],
+    page: undefined,
     printable: undefined,
   }
 }

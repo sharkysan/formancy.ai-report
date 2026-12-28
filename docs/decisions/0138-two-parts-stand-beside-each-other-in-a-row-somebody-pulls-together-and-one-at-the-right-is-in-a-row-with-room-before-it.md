@@ -2,7 +2,8 @@
 
 - **Status:** accepted; extends [0137](0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md);
   amends [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
-  in which what stands beside each other moved together only
+  in which what stands beside each other moved together only; extended by [0141](0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md),
+  in which such a row may stand in an envelope's window
 - **Date:** 2026-12-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**

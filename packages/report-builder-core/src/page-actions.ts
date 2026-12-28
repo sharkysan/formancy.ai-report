@@ -8,6 +8,7 @@ import { resizeImage } from './image-size.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import { pageActions } from './page-blocks.js'
 import { insertOnPage } from './page-kinds.js'
+import { heldToWindow, setWindow } from './page-window.js'
 import type { PartLent } from './part-actions.js'
 import { setAccount } from './payment-question.js'
 import { showColumn } from './table-columns.js'
@@ -26,8 +27,11 @@ type Acts =
   | 'putBeside'
   | 'setEdge'
   | 'alignOnPage'
+  | 'setWindow'
 
-export function adaptActions(lent: PartLent, words: EditorWords): { readonly [T in Acts]: (action: Of<T>) => EditorOutcome } {
+export function adaptActions(given: PartLent, words: EditorWords): { readonly [T in Acts]: (action: Of<T>) => EditorOutcome } {
+  // What is put over an address in its window has room there, or is refused (0141).
+  const lent = heldToWindow(given, words.t)
   const page = pageActions(lent, words)
   return {
     showColumn: (action) => showColumn(lent, words.t, action),
@@ -41,5 +45,6 @@ export function adaptActions(lent: PartLent, words: EditorWords): { readonly [T 
     putBeside: ({ key, beside, side, printed }) => page.putBeside(key, beside, side, printed),
     setEdge: ({ row, after, millimetres }) => page.setEdge(row, after, millimetres),
     alignOnPage: ({ key, align }) => page.alignOnPage(key, align),
+    setWindow: (action) => setWindow(given, words.t, action),
   }
 }

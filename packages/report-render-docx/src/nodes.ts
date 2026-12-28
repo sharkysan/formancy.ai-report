@@ -154,7 +154,7 @@ export interface RowNode {
   readonly header?: true
   /** Exactly so many points tall, or at least so many where `atLeast`. */
   readonly height?: number
-  /** Its height the least it is, which Word grows the row past to hold what its cells hold: Austria's frame's (0074), a chart's with nothing to draw (0076), and a QR-bill's slip's and its amounts' (0075), and no other row. */
+  /** Its height the least it is, which Word grows the row past to hold what its cells hold: Austria's frame's (0074), a chart's with nothing to draw (0076), a QR-bill's slip's and its amounts' (0075), and the two rows an address in an envelope's window makes of page 1 (0141), and no other row. */
   readonly atLeast?: true
   readonly cells: readonly CellNode[]
 }
