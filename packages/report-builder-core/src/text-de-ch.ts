@@ -209,6 +209,7 @@ export const DE_CH: Catalogue = {
   'field.color': 'Farbe',
   'field.fill': 'Füllfarbe',
   'field.stroke': 'Linienfarbe',
+  'field.gap': 'Lücke zwischen den Spalten',
   'field.padding': 'Innenabstand',
   'field.borderThickness': 'Rahmenstärke',
   'field.borderColor': 'Rahmenfarbe',

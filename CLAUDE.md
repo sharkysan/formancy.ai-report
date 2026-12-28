@@ -409,6 +409,15 @@ many millimetres, or none; the Studio hatches it where the render says it is
 sets it once it is let go (`preview/use-whites.tsx`), and types it there and in
 the list (`questions/measure.tsx`)
 ([0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
+A part put beside another stands in a row, a columns block nobody is told of
+(`page-rows.ts`: `putBeside`, `setEdge`), its room taken from where some is and no
+word broken for it (`page-room.ts`), leaves it by itself with its column kept, and stands at the left, in the middle or at the right (`page-align.ts`:
+`alignOnPage`), a text by a style of its own, a picture by a row with room before
+it; the Studio finds what the pointer is beside (`preview/sides.ts`) and draws
+the edge (`preview/use-edges.tsx`), where a part will land drawn before it is let
+go (`preview/asides.ts`), by the widths the page prints (`preview/measured.ts`); a columns block's `gap`, points free between each two,
+is the format's, through both writers
+([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
 A report may hold up to `MAX_TABLES` tables over its one detail dataset,
 but for an e-invoice, whose lines are its one table: a table's optional
 `rowsWhen`, a condition read once a detail row in the row's scope, selects
@@ -1717,10 +1726,12 @@ What holds this section:
   the page worked on, a text put at a "+" with real keys and taken over the
   payment term by a real mouse, the bar at a part covering no word, and
   the white over that term drawn and typed, its place on the PDF held to
-  the number that was said
+  the number that was said, and the logo pulled beside the sender, the
+  edge between them and a text at the right held to it too
   (`gate-arranging.mjs`,
   [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
-  [0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)), before
+  [0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md),
+  [0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)), before
   every other check opens "Build the template" (`gate-questions.mjs`,
   [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
   [0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)),

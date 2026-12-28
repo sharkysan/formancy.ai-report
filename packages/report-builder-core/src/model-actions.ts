@@ -6,7 +6,8 @@
 import type { Location, Refusal } from '@formancy/report-core'
 import type { AccountAnswer } from './payment-question.js'
 import type { PageKind } from './page-blocks.js'
-import type { BaselineShift, ComponentKind, Inline } from '@formancy/report-spec'
+import type { Printed } from './page-room.js'
+import type { Alignment, BaselineShift, ComponentKind, Inline } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
 import type { EditorLocale } from './text.js'
 
@@ -38,10 +39,16 @@ export type EditorAction =
   | ({ readonly type: 'setAccount' } & AccountAnswer)
   /** Puts something new on the page at one of its places (0136). */
   | { readonly type: 'insertOnPage'; readonly kind: PageKind; readonly place: number }
-  /** Moves what holds the component or the part `key` to one of the page's places, with what stands beside it and the white over it (0136). */
+  /** Moves the part `key` to one of the page's places: one that stands beside others by itself, out of their row (0138), and else its block with the white over it (0136). A row goes whole by its own key. */
   | { readonly type: 'moveOnPage'; readonly key: string; readonly place: number }
   /** Makes the white over the component `key` so many millimetres, all of it between that and what stands over it, none among them (0137). */
   | { readonly type: 'setWhite'; readonly key: string; readonly millimetres: number }
+  /** Puts the part `key` to the left or the right of the part `beside`, in a row of the two or in the one that is there, each as wide as `printed` says it is on one line (0138). */
+  | { readonly type: 'putBeside'; readonly key: string; readonly beside: string; readonly side: 'left' | 'right'; readonly printed?: Printed }
+  /** Makes the left of the two parts at an edge of a row so many millimetres wide, and the right one as much narrower (0138). */
+  | { readonly type: 'setEdge'; readonly row: string; readonly after: number; readonly millimetres: number }
+  /** Puts the part `key` at the left, in the middle or at the right of the room it has (0138). */
+  | { readonly type: 'alignOnPage'; readonly key: string; readonly align: Alignment }
   /** Takes the part `key` off the page, with the white over it (0136). */
   | { readonly type: 'removeFromPage'; readonly key: string }
   /** Makes an image a step larger or smaller, its proportions kept (0135). */

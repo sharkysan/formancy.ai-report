@@ -200,8 +200,11 @@ Every block of the resolved document:
   with 3 pt above and below.
 - **Rectangles**, filled, outlined or both, their outline drawn inside the
   box at half a point.
-- **Columns**, side by side at their widths, with no gap but what the widths
-  leave; a column longer than the page continues on the next.
+- **Columns**, side by side at their widths, with the block's `gap` free
+  between each two, none where it has none, and what the widths leave after
+  the last; fixed widths and gaps wider than where the block stands are
+  refused as `content-too-large`. A column longer than the page continues
+  on the next.
 - **Sections**: with a border, a fill or padding, a frame drawn around the
   part of the section on each page, its blocks laid out inside it as in the
   body, tables and page breaks included, but for what pdfmake puts first on

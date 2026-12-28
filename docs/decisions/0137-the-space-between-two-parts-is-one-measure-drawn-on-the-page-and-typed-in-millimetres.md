@@ -1,7 +1,8 @@
 # 0137 — The space between two parts is one measure, drawn on the page and typed in millimetres
 
 - **Status:** accepted; extends [0136](0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
-  whose fifth thing to insert, spacing, it replaces
+  whose fifth thing to insert, spacing, it replaces; extended by
+  [0138](0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)
 - **Date:** 2026-12-28
 - **Deciders:** Daniel Bacher
 - **Verified by:**

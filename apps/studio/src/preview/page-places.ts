@@ -142,7 +142,7 @@ const AIR = 4
 
 /** Whether `bar` lies on the sheet and stands, by `air`, clear of `boxes` on `page`; what encloses `part`, a block of columns, is no ink of its own. */
 export function freeAt(bar: Rect, part: Rect, boxes: readonly DrawnBox[], page: number, sheet: Sheet, air = AIR): boolean {
-  if (bar.left + bar.width > sheet.width - 4 || bar.top < 2 || bar.top + bar.height > sheet.height - 2) return false
+  if (bar.left < 4 || bar.left + bar.width > sheet.width - 4 || bar.top < 2 || bar.top + bar.height > sheet.height - 2) return false
   const encloses = (box: Rect): boolean =>
     box.left <= part.left && box.top <= part.top && box.left + box.width >= part.left + part.width && box.top + box.height >= part.top + part.height
   const clear = { left: bar.left - air, top: bar.top - air, width: bar.width + 2 * air, height: bar.height + 2 * air }
@@ -151,7 +151,7 @@ export function freeAt(bar: Rect, part: Rect, boxes: readonly DrawnBox[], page: 
 
 /**
  * Where the bar of `size` stands beside the part that drew in `part`: right
- * of it, under it or over it, wherever it covers nothing the page prints;
+ * of it, under it, over it or left of it, wherever it covers nothing the page prints;
  * null where it would, and the margin is its place.
  */
 export function barAt(
@@ -168,6 +168,7 @@ export function barAt(
     { left: right + 8, top: part.height > 3 * size.height ? part.top : middle - size.height / 2, ...size },
     { left: edge, top: part.top + part.height + 6, ...size },
     { left: edge, top: part.top - size.height - 6, ...size },
+    { left: part.left - size.width - 8, top: part.height > 3 * size.height ? part.top : middle - size.height / 2, ...size },
   ]
   return tries.find((bar) => freeAt(bar, part, boxes, page, sheet, air)) ?? null
 }

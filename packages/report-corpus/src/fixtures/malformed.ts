@@ -208,6 +208,22 @@ export const MALFORMED: readonly Malformed[] = [
       { width: 300, blocks: [] },
     ],
   }),
+  body('columns-gap-negative', 'Columns with less than nothing between them', {
+    kind: 'columns',
+    gap: -5,
+    columns: [
+      { width: 'fill', blocks: [] },
+      { width: 'fill', blocks: [] },
+    ],
+  }),
+  body('columns-gap-too-wide', 'Columns the gap between leaves no room for', {
+    kind: 'columns',
+    gap: 200,
+    columns: [
+      { width: 300, blocks: [] },
+      { width: 100, blocks: [] },
+    ],
+  }),
   body('section-border-no-thickness', 'A section with a border of no thickness', { kind: 'section', border: { thickness: 0, color: '#000000' }, blocks: [] }),
   body('section-border-colour', 'A section with a border in no colour', { kind: 'section', border: { thickness: 1, color: 'black' }, blocks: [] }),
   body('section-fill', 'A section filled with no colour', { kind: 'section', fill: 'grey', blocks: [] }),

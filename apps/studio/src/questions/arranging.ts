@@ -3,10 +3,36 @@
  * places between, what may be put there and what a part may do, from
  * report-builder-core, as the page and the list beside it both offer them.
  */
-import { blockOf, PAGE_KINDS, pageBlocks, pageMoves, pageParts, pagePlaces, pageWhites, placesFor } from '@formancy/report-builder-core'
-import type { EditorLocale, EditorState, PageBlock, PageKind, PagePart, PagePlace, PageWhite, ReportEditor } from '@formancy/report-builder-core'
-import type { ReportDefinition } from '@formancy/report-spec'
-import { componentAt, walkComponents } from '@formancy/report-spec'
+import {
+  alignmentOf,
+  besideLands,
+  besideWhy,
+  blockOf,
+  editorText,
+  PAGE_KINDS,
+  pageBlocks,
+  pageMoves,
+  pageParts,
+  pagePlaces,
+  pageWhites,
+  placesFor,
+  rowEdges,
+} from '@formancy/report-builder-core'
+import type {
+  EditorLocale,
+  EditorState,
+  NotBeside,
+  PageBlock,
+  PageKind,
+  PagePart,
+  PagePlace,
+  PageWhite,
+  Printed,
+  ReportEditor,
+  RowEdge,
+} from '@formancy/report-builder-core'
+import type { Alignment, ReportDefinition } from '@formancy/report-spec'
+import { componentAt, ptToMm, walkComponents } from '@formancy/report-spec'
 import type { Sheet, Whites } from '../preview/page-places.js'
 
 /** One thing somebody may put on the page. */
@@ -15,6 +41,14 @@ export interface Offered {
   readonly icon: string
   /** Why it cannot be put there now; undefined where it can. */
   readonly unavailable: string | undefined
+}
+
+/** The width of a part's column, and setting it, the one beside it as much narrower: why not, or null. */
+export interface Wide {
+  readonly millimetres: number
+  /** The column across the page, in points from the left of what it prints. */
+  readonly room: { readonly left: number; readonly width: number }
+  readonly set: (millimetres: number) => string | null
 }
 
 /** A part of the page that may be moved or taken off it. */
@@ -26,6 +60,12 @@ export interface Movable {
   readonly holds: readonly string[]
   /** What goes with it as it is moved, itself among it, each by its name. */
   readonly whole: string
+  /** Whether it stands beside others, and goes by itself. */
+  readonly inRow: boolean
+  /** Where it stands in the room it has; null for what fills it. */
+  readonly aligned: Alignment | 'mixed' | null
+  /** How wide its column is, beside another. */
+  readonly width: Wide | null
   /** The white over it and under it, as the page has it; for white somebody named, the one it is in, alone. */
   readonly over: PageWhite | null
   readonly under: PageWhite | null
@@ -43,6 +83,8 @@ export interface Arranging {
   readonly sheet: Sheet
   /** The white between what stands on it, from its top (0137). */
   readonly spaces: readonly PageWhite[]
+  /** The edges between what stands beside each other (0138). */
+  readonly edges: readonly RowEdge[]
   /** How tall each block is that is white somebody named. */
   readonly whites: Whites
   readonly offers: readonly Offered[]
@@ -57,7 +99,17 @@ export interface Arranging {
   readonly close: () => void
   /** Whether a place to sign stands on the page, with which no Word file is written. */
   readonly signs: boolean
-  readonly mayGo: (block: string) => readonly number[]
+  readonly mayGo: (key: string) => readonly number[]
+  /** Why the part `key` cannot stand beside the part `to`, in a sentence; null where it can. */
+  readonly notBeside: (key: string, to: string) => string | null
+  /** Where the part `key` would stand beside the part `to`, its column in points from the left of what is printed; why not, in a sentence; or null, for nothing to be said. */
+  readonly lands: (key: string, to: string, side: 'left' | 'right', printed: Printed) => { readonly left: number; readonly width: number } | string | null
+  readonly beside: (key: string, to: string, side: 'left' | 'right', printed?: Printed) => void
+  /** What the part `key` stands beside, by their names; null where it is by itself. */
+  readonly rowOf: (key: string) => string | null
+  readonly align: (key: string, align: Alignment) => void
+  /** Makes the left of the two at an edge so many millimetres wide; why not, or null. */
+  readonly edge: (edge: RowEdge, millimetres: number) => string | null
   /** Puts something new at a place; the id of it, or why not. */
   readonly insert: (kind: PageKind, place: number) => { readonly id: string } | { readonly why: string }
   readonly put: (file: File, place: number) => Promise<{ readonly why: string } | null>
@@ -68,18 +120,32 @@ export interface Arranging {
 }
 
 /** `part` as something that moves; null for what stands where it stands. */
-export function movableOf(part: PagePart, { blocks, spaces, report }: Pick<Arranging, 'blocks' | 'spaces' | 'report'>, locale: EditorLocale): Movable | null {
+export function movableOf(part: PagePart, on: Pick<Arranging, 'blocks' | 'spaces' | 'edges' | 'report' | 'edge'>, locale: EditorLocale): Movable | null {
+  const { blocks, spaces, report } = on
   const block = part.part === undefined ? blockOf(blocks, part.key) : undefined
   if (block === undefined) return null
-  const moves = pageMoves(report, blocks, block.key)
+  const moves = pageMoves(report, blocks, part.key)
   const own = spaces.find(({ made }) => made.includes(block.key)) ?? null
   const under = spaces[spaces.findIndex(({ key }) => key === block.ids.at(-1)) + 1]
+  const row = componentAt(report, block.key)?.component
+  const inRow = row?.kind === 'columns' && block.parts.length > 1
   return {
     key: part.key,
     name: part.name,
     block,
     holds: part.holds.map(({ id }) => id),
-    whole: new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.names),
+    whole: inRow ? part.name : new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.names),
+    inRow,
+    aligned: alignmentOf(report, part),
+    width:
+      row?.kind === 'columns'
+        ? widthOf(
+            row.columns.findIndex(({ components }) => components.some(({ id }) => part.made.includes(id))),
+            block,
+            on,
+            locale,
+          )
+        : null,
     own,
     over: spaces.find(({ key }) => key === block.key) ?? null,
     under: own !== null || under === undefined || under.begins ? null : under,
@@ -88,11 +154,41 @@ export function movableOf(part: PagePart, { blocks, spaces, report }: Pick<Arran
   }
 }
 
+/** The width of the column `column` of the row `block` is, by the edge at its right end, or at its left for the last; null where it has none. */
+function widthOf(column: number, block: PageBlock, { edges, edge: set }: Pick<Arranging, 'edges' | 'edge'>, locale: EditorLocale): Wide | null {
+  const of = (after: number): RowEdge | undefined => edges.find((edge) => edge.row === block.key && edge.after === after)
+  const [ends, begins] = [of(column), of(column - 1)]
+  const edge = ends ?? begins
+  if (edge === undefined) return null
+  const both = edge.left + edge.right
+  // Of the last, the edge is at its left: as much as it gets wider, the one before gets narrower.
+  const [width, least, most] = ends === undefined ? [edge.right, both - edge.most, both - edge.least] : [edge.left, edge.least, edge.most]
+  const words = new Intl.NumberFormat(locale)
+  return {
+    millimetres: ptToMm(width),
+    room: { left: ends === undefined ? edge.at + edge.gap : edge.at - edge.left, width },
+    set: (millimetres) => {
+      const range = [Math.ceil(ptToMm(least) - 0.05), Math.floor(ptToMm(most) + 0.05)] as const
+      if (millimetres < range[0] || millimetres > range[1])
+        return editorText(locale)('edge.range', { least: words.format(range[0]), most: words.format(range[1]) })
+      return set(edge, ends === undefined ? Math.round((ptToMm(both) - millimetres) * 100) / 100 : millimetres)
+    },
+  }
+}
+
 export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale): Arranging {
   const blocks = pageBlocks(state)
   const { page } = pageParts(state)
   const spaces = pageWhites(report, state, blocks, locale)
-  const on = { blocks, spaces, report }
+  const words = editorText(locale)
+  const nameOf = (each: string): string => page.find((part) => part.key === each)?.name ?? ''
+  const whyNot = (why: NotBeside, key: string, to: string): string =>
+    why === 'none' ? words('status.notMoved') : words(`row.${why}`, { name: nameOf(key), other: nameOf(to) })
+  const edge: Arranging['edge'] = ({ row, after }, millimetres) => {
+    const outcome = editor.dispatch({ type: 'setEdge', row, after, millimetres })
+    return outcome.ok ? null : outcome.message
+  }
+  const on = { blocks, spaces, edges: rowEdges(report, blocks, locale), report, edge }
   const open = page.find(({ selected }) => selected)
   const { store, accept, unavailable: busy } = state.images
   const selected = (): string => {
@@ -124,7 +220,22 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
     chosen: state.selection !== null,
     close: () => void editor.dispatch({ type: 'select', id: null }),
     signs: walkComponents(report).some(({ component }) => component.kind === 'signingPlace'),
-    mayGo: (block) => placesFor(report, blocks, block),
+    mayGo: (key) => placesFor(report, blocks, key),
+    notBeside: (key, to) => {
+      const why = besideWhy(report, blocks, key, to)
+      return why === null ? null : whyNot(why, key, to)
+    },
+    lands: (key, to, side, printed) => {
+      const lands = besideLands(report, blocks, key, to, side, printed)
+      return typeof lands !== 'string' ? lands : lands === 'none' ? null : whyNot(lands, key, to)
+    },
+    beside: (key, to, side, printed) => void editor.dispatch({ type: 'putBeside', key, beside: to, side, ...(printed === undefined ? {} : { printed }) }),
+    rowOf: (key) => {
+      const block = blockOf(blocks, key)
+      if (block === undefined || block.parts.length < 2 || componentAt(report, block.key)?.component.kind !== 'columns') return null
+      return new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.parts.flatMap((each) => (each.key === key ? [] : [each.name])))
+    },
+    align: (key, align) => void editor.dispatch({ type: 'alignOnPage', key, align }),
     insert: (kind, place) => {
       const outcome = editor.dispatch({ type: 'insertOnPage', kind, place })
       return outcome.ok ? { id: selected() } : { why: outcome.message }

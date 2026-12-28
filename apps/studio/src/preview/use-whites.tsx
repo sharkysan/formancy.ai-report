@@ -55,6 +55,8 @@ interface Laid {
 export interface Whites {
   /** What lies over `page` of it; `beside` whether the numbers at the open part are seen without a pointer on them. */
   readonly over: (page: number, beside: boolean) => ReactElement | null
+  /** Its number at the pointer, while one is pulled. */
+  readonly tag: ReactElement | null
   /** Where the numbers of the white at the open part stand on `page`, in points. */
   readonly numbers: (page: number) => readonly Rect[]
   /** Whether a pointer is on one, or the keyboard in its number. */
@@ -237,12 +239,12 @@ export function useWhites({
       })
   }
 
+  // What goes past the page's foot is gone from it: said while it is drawn or typed, where to.
+  const full = lift === null || by <= lift.room ? null : t(lift.slip === null ? 'white.full' : 'white.slip')
+
   function over(page: number, beside: boolean): ReactElement | null {
     if (arranging === undefined || loaded === null || (!still && !active)) return null
     const { sheet } = arranging
-    // What goes past the page's foot is gone from it: said while it is drawn or typed, where to.
-    const full = lift === null || by <= lift.room ? null : t(lift.slip === null ? 'white.full' : 'white.slip')
-    const pulled = pull?.pointer != null && bands.some((band) => band.page === page && band.white.key === pull.key) ? pull : null
     return (
       <>
         {moved?.page !== page || lift === null ? null : <Lifted of={loaded} page={page} lift={lift} by={by} scale={scale} paper={paper} />}
@@ -299,20 +301,21 @@ export function useWhites({
             </div>
           )
         })}
-        {pulled?.pointer == null ? null : (
-          <PointerTag
-            at={pulled.pointer}
-            says={`${measured(pulled.millimetres, locale)} ${editorText(locale)('unit.mm')}`}
-            more={moves?.key === pulled.key ? full : null}
-            lands
-          />
-        )}
       </>
     )
   }
 
   return {
     over,
+    tag:
+      pull?.pointer == null ? null : (
+        <PointerTag
+          at={pull.pointer}
+          says={`${measured(pull.millimetres, locale)} ${editorText(locale)('unit.mm')}`}
+          more={moves?.key === pull.key ? full : null}
+          lands
+        />
+      ),
     numbers: (page) =>
       laid(page, true).flatMap(({ number }) =>
         number === null

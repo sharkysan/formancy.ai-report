@@ -48,6 +48,7 @@ import { changeAnswer, changePartOf, TITLE, WORDS } from './gate-carry.mjs'
 import { DESCRIPTION, STEPS } from './gate-change.mjs'
 import { BROKEN } from './gate-fix.mjs'
 import { said } from './gate-steps.mjs'
+import { PAGE_ACTS } from './pictures-page.mjs'
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(import.meta.url)
@@ -530,30 +531,8 @@ const acts = {
     return { parts: { Part: await inSight(Parts.getByRole('listitem').filter({ has: button })) } }
   },
 
-  // The chapter on adding something: the invoice's page, asked what should stand under the payment term.
-  'handbook-insert-here': async (page) => {
-    const preview = page.getByRole('region', { name: DE_CH.preview, exact: true })
-    const Page = preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true })
-    await preview.getByRole('button', { name: 'Nach «Zahlungsfrist» einfügen', exact: true }).click()
-    await Page.getByRole('menu', { name: DE_CH['place.what'], exact: true }).waitFor()
-    return { parts: { Page }, keepFocus: true }
-  },
-
-  // And on the space between two parts: the payment term open, the white over it hatched, with its number.
-  'handbook-space': async (page) => {
-    const preview = page.getByRole('region', { name: DE_CH.preview, exact: true })
-    const Page = preview.getByRole('region', { name: DE_CH['pdf.paper'], exact: true })
-    await page.keyboard.press('Escape')
-    await partsOf(page, DE_CH)
-      .getByRole('button', { name: /^Zahlungsfrist/ })
-      .click()
-    const number = Page.getByRole('textbox', { name: 'Abstand zwischen «Positionen und Total» und «Zahlungsfrist», in Millimetern', exact: true })
-    await number.fill('15')
-    await number.press('Enter')
-    // What stands under it is a picture of itself until the print is there.
-    await page.waitForFunction(() => document.querySelector('.paper-lift') === null && document.querySelector('.paper')?.getAttribute('aria-busy') === 'false')
-    return { parts: { Page }, keepFocus: true }
-  },
+  // The chapter on the page itself: pictures-page.mjs.
+  ...PAGE_ACTS,
 
   'studio-narrow': async (page) => {
     // A page opened afresh: the workspace, and every edit above, go with it.

@@ -529,18 +529,24 @@ function checkRectangle(rectangle: Rectangle, node: DocxTable, say: (problem: st
 }
 
 function checkColumns(columns: Columns, node: DocxTable, at: string, width: number, walk: Walk, say: (problem: string) => void): void {
-  const widths = columnWidths(
+  const { gap = 0 } = columns
+  const own = columnWidths(
     columns.columns.map((slot) => slot.width),
-    width,
+    width - gap * (columns.columns.length - 1),
   )
+  // Between each two an empty cell as wide as the gap, where there is one.
+  const between = gap === 0 ? 1 : 2
+  const widths = gap === 0 ? own : own.flatMap((each, index) => (index === 0 ? [each] : [gap, each]))
   const cells = node.rows.length === 1 ? node.rows[0]!.cells : []
   if (cells.length !== widths.length || node.grid.some((each, index) => !near(each, widths[index]!)))
     return say('a columns block is not one row of a cell a column, at its widths')
+  if (cells.some((cell, index) => index % between === 1 && cell.blocks.some((block) => block.kind !== 'paragraph' || block.runs.length > 0)))
+    say('the gap between two columns holds something')
   if (Object.keys(node.borders).length > 0 || cells.some((cell) => Object.keys(cell.borders).length > 0 || cell.shade !== undefined))
     say('a columns block is bordered or filled')
   if (SIDES.some((side) => node.margins?.[side] !== 0)) say('a columns block pads its cells')
   columns.columns.forEach((slot, index) =>
-    matchContainer(slot.blocks, cells[index]!.blocks, { at: `${at}.columns[${index}].blocks`, width: widths[index]!, kind: 'cell' }, walk),
+    matchContainer(slot.blocks, cells[index * between]!.blocks, { at: `${at}.columns[${index}].blocks`, width: own[index]!, kind: 'cell' }, walk),
   )
 }
 

@@ -1,0 +1,140 @@
+/* ------------------------------------------------- parts beside each other
+ *
+ * The upright line where a part lands beside another, the edge between two
+ * that is pulled, and both widths over the row while it goes (0138).
+ */
+.paper-upright {
+  position: absolute;
+  width: 0;
+  border-inline-start: 3px solid var(--client);
+  transform: translateX(-1.5px);
+}
+
+/* Where a part will stand once it is let go. */
+.paper-ghost {
+  position: absolute;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--client) 14%, transparent);
+  outline: 1px dashed var(--client);
+}
+
+/* The part under the pointer can be taken: ringed, with a grip beside it. */
+.paper-hover {
+  position: absolute;
+  border-radius: 3px;
+  outline: 1.5px solid color-mix(in srgb, var(--client) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.paper-hover > svg {
+  position: absolute;
+  inset-block-start: calc(50% - 0.5rem);
+  inset-inline-end: calc(100% + 5px);
+  color: var(--client);
+  stroke-width: 2.6;
+}
+
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools > .paper-hover),
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools > .paper-hover) .paper-text :is(span, br) {
+  cursor: grab;
+}
+
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools:is([data-dragging='true'], [data-drawing='true'])),
+.viewer[data-arranging='true'] .paper-page:has(> .paper-tools:is([data-dragging='true'], [data-drawing='true'])) .paper-text :is(span, br) {
+  cursor: grabbing;
+}
+
+/* What stands right of the edge goes along. */
+.paper-slid {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+}
+
+.paper-slid > canvas {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.paper-edge {
+  position: absolute;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.paper-tools[data-dragging='true'] .paper-edge {
+  pointer-events: none;
+}
+
+.paper-edge[data-lit='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: -4px;
+  inset-inline-start: calc(50% - 1px);
+  border-inline-start: 2px dashed var(--client);
+}
+
+.paper-edge[data-lit='true']::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 0.75rem);
+  inset-inline-start: calc(50% - 3px);
+  width: 6px;
+  height: 1.5rem;
+  max-height: 100%;
+  border-radius: 3px;
+  background: var(--client);
+}
+
+/* A width as a drawing measures it: a line between two ends, its number on it. */
+.paper-span {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 14px;
+  border-inline: 2px solid var(--client);
+  background: linear-gradient(var(--client), var(--client)) center / 100% 1.5px no-repeat;
+}
+
+.paper-span > b {
+  padding: 0.0625rem 0.5rem;
+  border: 1.5px solid var(--client);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--client);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.paper-bar:not([data-form='margin']) > .paper-align {
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.25rem;
+  padding: 0;
+}
+
+.paper-bar > .paper-align[aria-pressed='true'],
+.part-aligns > .tool[aria-pressed='true'] {
+  background: var(--chosen);
+  color: var(--client);
+}
+
+.part-aligns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+
+/* In the list: what a part stands beside on the page, under its name and what it says, however many they are. */
+.part-row {
+  grid-row: 3;
+  grid-column: 1 / span 2;
+  color: var(--client);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

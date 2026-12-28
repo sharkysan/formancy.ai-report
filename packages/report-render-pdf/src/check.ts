@@ -330,15 +330,27 @@ function checkSigningPlace(signing: SigningPlace, at: string, place: Place, walk
 function checkColumns(columns: Columns, at: string, place: Place, walk: Walk): void {
   if (columns.columns.length === 0) throw new RenderRefusal('unsupported', `${at} is a columns block with no columns`, at)
   const widths = columns.columns.map((slot) => slot.width)
+  const { gap = 0 } = columns
+  if (!(gap >= 0 && Number.isFinite(gap))) throw new RenderRefusal('unsupported', `${at} leaves ${gap} pt between its columns`, at)
+  // What the columns share is what the gaps between them leave.
+  const width = place.width - gap * (widths.length - 1)
   if (widths.some((width) => width !== 'fill' && !(width > 0 && Number.isFinite(width))))
     throw new RenderRefusal('unsupported', `${at} has a column of no width`, at)
   const fixed = widths.reduce<number>((sum, each) => sum + fixedWidth(each), 0)
-  const fill = fillWidth(widths, place.width)
-  if (fixed > place.width || fill <= 0)
-    throw new RenderRefusal('content-too-large', `${at}'s fixed columns are ${fixed} pt wide; it stands ${place.width.toFixed(2)} pt wide`, at)
+  const fill = fillWidth(widths, width)
+  if (fixed > width || fill <= 0)
+    throw new RenderRefusal(
+      'content-too-large',
+      `${at}'s fixed columns are ${fixed} pt wide${gap === 0 ? '' : `, with ${gap} pt between each two`}; it stands ${place.width.toFixed(2)} pt wide`,
+      at,
+    )
   columns.columns.forEach((slot, index) => {
-    const width = slot.width === 'fill' ? fill : slot.width
-    checkBlocks(slot.blocks, `${at}.columns[${index}].blocks`, { ...place, column: true, width, depth: place.depth + 1 }, walk)
+    checkBlocks(
+      slot.blocks,
+      `${at}.columns[${index}].blocks`,
+      { ...place, column: true, width: slot.width === 'fill' ? fill : slot.width, depth: place.depth + 1 },
+      walk,
+    )
   })
 }
 

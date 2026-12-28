@@ -654,6 +654,21 @@ const valid = {
 - **The other text's words are the report's words**: every language it
   declares is asked for them.
 
+## Space between columns
+
+The columns of a columns block stand edge to edge, so that a word at the end
+of one meets the first of the next. An optional `gap`, in points and never
+negative, is what stays free between each two:
+
+```ts
+{ id: 'top', kind: 'columns', gap: 14, columns: [{ width: 232, components: [/* … */] }, { width: 'fill', components: [/* … */] }] }
+```
+
+The columns' widths do not take it: fixed widths and the gaps together fit
+where the block stands, and `fill` columns share what both leave. A block
+without one prints as it did before the property
+([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+
 ## A run below or above the line
 
 A run of a text's paragraph may be set below the line, a formula's digit,

@@ -15,14 +15,18 @@
  *
  * Each act is one undo step, made of report-core's own commands.
  */
-import { insertComponent, moveComponent, removeComponent, tryEdit } from '@formancy/report-core'
+import { insertComponent, moveComponent, tryEdit } from '@formancy/report-core'
 import type { Command, CommandOutcome } from '@formancy/report-core'
-import { mmToPt } from '@formancy/report-spec'
-import type { Component, RegionName, ReportDefinition } from '@formancy/report-spec'
+import { mmToPt, ptToMm } from '@formancy/report-spec'
+import type { Alignment, Component, RegionName, ReportDefinition } from '@formancy/report-spec'
 import { kindLabel } from './labels.js'
 import type { EditorOutcome } from './model-actions.js'
 import type { EditorState, OutlineNode, Selection } from './model.js'
 import { buildOutline } from './outline.js'
+import { aligned } from './page-align.js'
+import { beside, edgeSet, rowAround, rowEdges, takenOff, tidied, unitOf } from './page-rows.js'
+import type { Printed } from './page-room.js'
+import type { Unit } from './page-rows.js'
 import { inTurn, lastOf, pageWhites, START, whiteOver, whiteRange, whiteSet, whitesKept, withWhite, withWhiteOver } from './page-whites.js'
 import type { PartLent } from './part-actions.js'
 import { siblingsAt } from './places.js'
@@ -66,6 +70,17 @@ export type PageKind = (typeof PAGE_KINDS)[number]
 interface Spot {
   readonly region: RegionName
   readonly after: string | null
+}
+
+/** The ids of `component` and of all it holds. */
+function idsIn(component: Component): readonly string[] {
+  const held =
+    component.kind === 'columns'
+      ? component.columns.flatMap(({ components }) => components)
+      : component.kind === 'section' || component.kind === 'keepTogether'
+        ? component.components
+        : []
+  return [component.id, ...held.flatMap(idsIn)]
 }
 
 const every = (nodes: readonly OutlineNode[]): string[] => nodes.flatMap(({ id, children }) => [id, ...every(children)])
@@ -178,13 +193,23 @@ const takes = (report: ReportDefinition, command: Command<object>): boolean => t
 const best = (report: ReportDefinition, commands: readonly Command<object>[]): Command<object> | undefined =>
   commands.find((command) => takes(report, command)) ?? commands[0]
 
-/** The places the block `key` may go to, but for where it stands: what a drag of it lands on. */
+/** The commands that take `unit` to the place `index`, the likelier first; none where it stands there already. A part leaves its row for the place over and under it too (0138). */
+function movesTo(report: ReportDefinition, blocks: readonly PageBlock[], { block, ids, row, components }: Unit, index: number): readonly Command<object>[] {
+  const at = blocks.indexOf(block)
+  if (!Number.isInteger(index) || index < 0 || index > blocks.length || (row === null && (index === at || index === at + 1))) return []
+  const spots = spotsAt(blocks, index)
+  if (row === null) return spots.map((spot) => moved(ids, spot))
+  const all = withWhite(report, blocks, index, components)
+  // The row is there while it goes, for the places beside it are known by it.
+  return spots.map((spot) => inTurn([takenOff(ids), inserted(all, spot), tidied(row.id, row.column)]))
+}
+
+/** The places the part or the block `key` may go to, but for where it stands: what a drag of it lands on. */
 export function placesFor(report: ReportDefinition, blocks: readonly PageBlock[], key: string): readonly number[] {
-  const at = blocks.findIndex((block) => block.key === key)
-  const block = blocks[at]
-  if (block === undefined) return []
-  return Array.from({ length: blocks.length + 1 }, (_, index) => index).filter(
-    (index) => index !== at && index !== at + 1 && spotsAt(blocks, index).some((spot) => takes(report, moved(block.ids, spot))),
+  const unit = unitOf(report, blocks, key, () => '')
+  if (unit === undefined) return []
+  return Array.from({ length: blocks.length + 1 }, (_, index) => index).filter((index) =>
+    movesTo(report, blocks, unit, index).some((command) => takes(report, command)),
   )
 }
 
@@ -192,25 +217,24 @@ export function placesFor(report: ReportDefinition, blocks: readonly PageBlock[]
 export const blockOf = (blocks: readonly PageBlock[], key: string): PageBlock | undefined =>
   blocks.find((block) => block.key === key || block.parts.some((part) => part.key === key) || block.draws.includes(key))
 
-/** Which way the block that holds `key` may be moved by one: null for a part that stands where it stands. */
+/** Which way the part `key` may be moved by one, one in a row out of it, over it and under it: null for a part that stands where it stands. */
 export function pageMoves(
   report: ReportDefinition,
   blocks: readonly PageBlock[],
   key: string,
 ): { readonly up: number | null; readonly down: number | null } | null {
-  const block = blockOf(blocks, key)
-  if (block === undefined) return null
-  const at = blocks.indexOf(block)
+  const unit = unitOf(report, blocks, key, () => '')
+  if (unit === undefined) return null
+  const at = blocks.indexOf(unit.block)
   // Asked of these two alone: each is a validation of the whole report, at every step of the editor.
-  const may = (index: number): number | null =>
-    index >= 0 && index <= blocks.length && spotsAt(blocks, index).some((spot) => takes(report, moved(block.ids, spot))) ? index : null
-  return { up: may(at - 1), down: may(at + 2) }
+  const may = (index: number): number | null => (movesTo(report, blocks, unit, index).some((command) => takes(report, command)) ? index : null)
+  return unit.row === null ? { up: may(at - 1), down: may(at + 2) } : { up: may(at), down: may(at + 1) }
 }
 
 /** The command that puts `component` on the page at the place `index`. */
 export function putOnPage(report: ReportDefinition, blocks: readonly PageBlock[], index: number, component: Component): Command<object> | undefined {
   if (!Number.isInteger(index) || index < 0 || index > blocks.length) return undefined
-  const all = withWhite(report, blocks, index, component)
+  const all = withWhite(report, blocks, index, [component])
   return best(
     report,
     spotsAt(blocks, index).map((spot) => inserted(all, spot)),
@@ -258,33 +282,97 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     )
   }
 
-  /** Moves the block that holds `key` to the place `index`; what is selected in it stays so. */
+  const unitNow = (blocks: readonly PageBlock[], key: string): Unit | undefined =>
+    unitOf(lent.current().report, blocks, key, (names) => words.list.format(names))
+
+  /** What is selected in `unit` stays so; and where nothing in it is, what is moved. */
+  function staysIn({ block, components, row }: Unit): Selection {
+    const { selection } = lent.local()
+    // Of what stands beside each other the one that is moved, and not the one that stays.
+    const own = row === null ? block.draws : components.flatMap(idsIn)
+    return selection !== null && 'id' in selection && own.includes(selection.id) ? selection : { id: components[0]?.id ?? block.key }
+  }
+
+  /** Moves the part `key`, or its block, to the place `index`; what is selected in it stays so. */
   function moveOnPage(key: string, index: number): EditorOutcome {
     const { report } = lent.current()
     const blocks = held()
-    const block = blockOf(blocks, key)
-    if (block === undefined) return lent.refuse('not-found', t('status.notFound', { name: key }))
+    const unit = unitNow(blocks, key)
+    if (unit === undefined) return lent.refuse('not-found', t('status.notFound', { name: key }))
+    const { block, row, name } = unit
+    const command = best(report, movesTo(report, blocks, unit, index))
+    if (command === undefined) return lent.refuse('no-target', t('status.notMoved'))
     const at = blocks.indexOf(block)
-    if (!Number.isInteger(index) || index < 0 || index > blocks.length || index === at || index === at + 1)
-      return lent.refuse('no-target', t('status.notMoved'))
-    const command = best(
-      report,
-      spotsAt(blocks, index).map((spot) => moved(block.ids, spot)),
-    ) as Command<object>
     const order = blocks.filter((each) => each !== block)
-    order.splice(index > at ? index - 1 : index, 0, block)
-    const over = order[order.indexOf(block) - 1]
-    const { selection } = lent.local()
-    const stays: Selection = selection !== null && 'id' in selection && block.draws.includes(selection.id) ? selection : { id: block.key }
+    if (row === null) order.splice(index > at ? index - 1 : index, 0, block)
+    // Out of its row it may stand under what stays of that.
+    const above =
+      row === null ? order[order.indexOf(block) - 1]?.names : blocks[index - 1]?.names.filter((each) => blocks[index - 1] !== block || each !== name)
     return lent.applyEdit(
       {
-        command: inTurn([command, whitesKept(report, blocks, order)]),
+        command: row === null ? inTurn([command, whitesKept(report, blocks, order)]) : command,
         step: { do: 'said', id: 'history.partMoved' },
-        ...(over === undefined ? { announce: 'status.partFirst' as const } : { announce: 'status.partUnder' as const, values: { over: nameOf(over) } }),
-        then: () => stays,
+        ...(above === undefined
+          ? { announce: 'status.partFirst' as const }
+          : { announce: 'status.partUnder' as const, values: { over: words.list.format(above) } }),
+        then: () => staysIn(unit),
       },
-      () => nameOf(block),
+      () => name,
     )
+  }
+
+  /** Puts the part `key` to the `side` of the part `to`, `printed` as wide as it is said; what is selected in it stays so. */
+  function putBeside(key: string, to: string, side: 'left' | 'right', printed?: Printed): EditorOutcome {
+    const { report } = lent.current()
+    const blocks = held()
+    const [unit, other] = [unitNow(blocks, key), unitNow(blocks, to)]
+    if (unit === undefined || other === undefined) return lent.refuse('not-found', t('status.notFound', { name: unit === undefined ? key : to }))
+    const command = beside(report, blocks, key, to, side, printed)
+    if (typeof command === 'string') {
+      const WHY = { table: 'row.table', room: 'row.room', full: 'row.full', there: 'row.there', none: 'status.notMoved' } as const
+      return lent.refuse('no-target', t(WHY[command], { name: unit.name, other: other.name }))
+    }
+    return lent.applyEdit(
+      { command, step: { do: 'said', id: 'history.partBeside' }, announce: 'status.partBeside', values: { other: other.name }, then: () => staysIn(unit) },
+      () => unit.name,
+    )
+  }
+
+  /** Makes the left of the two parts at an edge so many millimetres wide, the right one as much narrower. */
+  function setEdge(row: string, after: number, millimetres: number): EditorOutcome {
+    const { report } = lent.current()
+    const edge = rowEdges(report, held(), words.locale).find((each) => each.row === row && each.after === after)
+    if (edge === undefined) return lent.refuse('not-found', t('status.notFound', { name: row }))
+    const format = (number: number): string => words.number.format(number)
+    const [least, most] = [Math.ceil(ptToMm(edge.least) - 0.05), Math.floor(ptToMm(edge.most) + 0.05)]
+    if (!(millimetres >= least && millimetres <= most)) return lent.refuse('unavailable', t('edge.range', { least: format(least), most: format(most) }))
+    const width = Math.min(edge.most, Math.max(edge.least, mmToPt(millimetres)))
+    const right = Math.round(ptToMm(edge.left + edge.right - width) * 10) / 10
+    return lent.applyEdit(
+      {
+        command: edgeSet(report, edge, width),
+        step: { do: 'said', id: 'history.edgeSet' },
+        announce: 'status.edgeSet',
+        values: { left: format(millimetres), right: format(right) },
+        then: () => lent.local().selection,
+      },
+      () => edge.label,
+    )
+  }
+
+  /** Puts the part `key` at the left, in the middle or at the right of the room it has. */
+  function alignOnPage(key: string, align: Alignment): EditorOutcome {
+    const { report } = lent.current()
+    const part = held()
+      .flatMap(({ parts }) => parts)
+      .find((each) => each.key === key || each.holds.some(({ id }) => id === key))
+    const command = part === undefined ? null : aligned(report, part, align)
+    if (part === undefined || command === null) return lent.refuse('unavailable', t('status.notMoved'))
+    const SAID = { left: 'status.alignedLeft', center: 'status.alignedCenter', right: 'status.alignedRight' } as const
+    const { selection } = lent.local()
+    const stays = selection !== null && 'id' in selection && part.holds.some(({ id }) => id === selection.id)
+    const then = (): Selection | null => (stays || part.holds[0] === undefined ? selection : { id: part.holds[0].id })
+    return lent.applyEdit({ command, step: { do: 'said', id: 'history.aligned' }, announce: SAID[align], then }, () => part.name)
   }
 
   /** Takes the part `key` off the page with what it is made of, and its white where it had a block to itself, but for what the next needs; then nothing is selected, so that a press too many takes nothing more. */
@@ -302,14 +390,8 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     // White that was the region's before stays there, and is the next one's already.
     const kept =
       alone && under !== undefined && own.height < over.height && block.ids.includes(over.id ?? '') ? [withWhiteOver(under.key, own, over.height)] : []
-    const command = inTurn([
-      ...ids.map(
-        (id): Command<object> =>
-          (now) =>
-            removeComponent(now, id),
-      ),
-      ...kept,
-    ])
+    const column = rowAround(report, part?.made[0] ?? '')?.column
+    const command = inTurn([takenOff(ids), ...kept, ...(alone || column === undefined ? [] : [tidied(block.key, column)])])
     return lent.applyEdit({ command, step: { do: 'said', id: 'history.partRemoved' }, announce: 'status.partRemoved', then: () => null }, () =>
       alone ? nameOf(block) : part.name,
     )
@@ -342,5 +424,5 @@ export function pageActions(lent: PartLent, words: EditorWords) {
     )
   }
 
-  return { insertOnPage, moveOnPage, removeFromPage, setWhite }
+  return { insertOnPage, moveOnPage, removeFromPage, setWhite, putBeside, setEdge, alignOnPage }
 }

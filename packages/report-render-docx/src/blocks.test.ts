@@ -133,6 +133,20 @@ describe('columns and sections', () => {
     expect(columns!.rows[0]!.cells.map((cell) => cell.blocks.map(words))).toEqual([['Left', 'Left again'], ['Right']])
   })
 
+  // Word has no gap between two cells without padding them: the words of one ran into the other's.
+  test('a gap between two columns is an empty cell of its width, and what the columns share is less by it', () => {
+    const [columns] = body({
+      kind: 'columns',
+      gap: 14,
+      columns: [
+        { width: 200, blocks: [paragraph('Left')] },
+        { width: 'fill', blocks: [paragraph('Right')] },
+      ],
+    }) as DocxTable[]
+    expect(columns!.grid).toEqual([200, 14, 281.3])
+    expect(columns!.rows[0]!.cells.map((cell) => cell.blocks.map(words))).toEqual([['Left'], [''], ['Right']])
+  })
+
   // WordprocessingML's readers expect a cell to end with a paragraph: an empty column, and one that ends with a box, are given one a point tall.
   test('a column that is empty, or ends with a table, ends with a paragraph a point tall', () => {
     const [columns] = body({

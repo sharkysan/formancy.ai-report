@@ -162,6 +162,8 @@ there, a part is moved with the mouse
 ([0136](./docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)),
 and the space between two is drawn or typed in millimetres
 ([0137](./docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
+Pulled to the side of another it stands beside it
+([0138](./docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
 "Build the template" is one press away: both builders over one session and the
 PDF they print, beside them or in the design view's place where the window
 has no room

@@ -27,9 +27,15 @@ function orderable(c: Ctx, key: FieldBinding | undefined, path: string): void {
 }
 
 /** Reports fixed widths that add up to more than the printable width; fill columns share what is left. */
-export function checkFixedWidths(c: Ctx, widths: readonly (Width | undefined)[], path: string): void {
-  const fixed = all(widths)?.reduce<number>((total, columnWidth) => total + (columnWidth === 'fill' ? 0 : columnWidth), 0)
-  withinPage(c, fixed === undefined ? undefined : roundPt(fixed), path, 'width', 'the fixed widths of these columns')
+export function checkFixedWidths(c: Ctx, widths: readonly (Width | undefined)[], path: string, gap = 0): void {
+  const fixed = all(widths)?.reduce<number>((total, columnWidth) => total + (columnWidth === 'fill' ? 0 : columnWidth), gap * (widths.length - 1))
+  withinPage(
+    c,
+    fixed === undefined ? undefined : roundPt(fixed),
+    path,
+    'width',
+    gap === 0 ? 'the fixed widths of these columns' : 'the fixed widths of these columns, with the gaps between them',
+  )
 }
 
 function readTableColumn(

@@ -299,14 +299,18 @@ function rectangleNode(rectangle: Rectangle): TableNode {
   )
 }
 
-/** A columns block as a table of one row, a cell a column, with no border and no padding: each column lays its blocks out down its own width. */
+/** A columns block as a table of one row, a cell a column and an empty one for each gap between two, with no border and no padding: each column lays its blocks out down its own width. */
 function columnsNode(columns: Columns, build: Build, width: number): TableNode {
+  const { gap = 0 } = columns
   const widths = columnWidths(
     columns.columns.map((slot) => slot.width),
-    width,
+    width - gap * (columns.columns.length - 1),
   )
-  const grid = widths.map(twips)
-  const cells = columns.columns.map((slot, index): CellNode => ({ width: grid[index]!, content: nodesOf(slot.blocks, build, widths[index]!, true) }))
+  const cells = columns.columns.flatMap((slot, index): CellNode[] => [
+    ...(index === 0 || gap === 0 ? [] : [{ width: twips(gap), content: nodesOf([], build, gap, true) }]),
+    { width: twips(widths[index]!), content: nodesOf(slot.blocks, build, widths[index]!, true) },
+  ])
+  const grid = cells.map((cell) => cell.width)
   return { kind: 'table', grid, padding: { x: 0, y: 0 }, rows: [{ cantSplit: false, cells }] }
 }
 

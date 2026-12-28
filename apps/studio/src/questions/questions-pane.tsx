@@ -110,12 +110,18 @@ function Part(props: PartProps): ReactElement {
   const open = part.selected
   // Opened from the page, it may stand past the list's edge.
   useEffect(() => {
-    if (open) item.current?.scrollIntoView?.({ block: 'nearest' })
+    const own = item.current
+    const list = own?.closest('.questions-list')
+    if (!open || own === null || list == null) return
+    // Pulled there by hand, with the list over the page and not beside it, the page went from under the hand to show the list.
+    const pulled = document.querySelector('.paper-tools[data-pulled]') !== null
+    if (!pulled || list.scrollHeight > list.clientHeight + 1) own.scrollIntoView?.({ block: 'nearest' })
   }, [open])
   const [name, says] = calledOf(part, answerOf(part, report, print, locale), t('questions.notPrinted'))
   const stops = part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
   const lacks = part.holds.some(({ id }) => print?.lacks.includes(id) === true)
   const movable = open ? movableOf(part, arranging, locale) : null
+  const row = arranging.rowOf(part.key)
   const waiting = paymentsOf(part).some((selection) => waits(report, kept, selection, locale))
   const differs = part.holds.some((node) => node.kind === 'text' && accountLine(report, node.id)?.differs === true)
   const fresh = part.holds.some((node) => stillNew(node, report))
@@ -130,6 +136,8 @@ function Part(props: PartProps): ReactElement {
       <h3>
         <button type="button" aria-expanded={open} aria-controls={open ? body : undefined} onClick={toggle}>
           <span className="part-name">{name}</span>
+          {/* One under another in the list, they read as standing so on the page. */}
+          {row === null ? null : <span className="part-row">{t('row.with', { names: row })}</span>}
           {/* Open, a part of several texts says each of them under this. */}
           {says === '' || (open && part.holds.length > 1) ? null : <span className="part-says">{says}</span>}
           {waiting ? (

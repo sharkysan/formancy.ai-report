@@ -9,7 +9,9 @@ import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import { barAt } from './page-places.js'
 import type { Rect, Sheet } from './page-places.js'
 import type { Movable } from '../questions/arranging.js'
-import { BIN, DOWN, GRIP, UP } from '../questions/glyphs.js'
+import { ALIGNMENTS } from '@formancy/report-spec'
+import type { Alignment } from '@formancy/report-spec'
+import { ALIGN, BIN, DOWN, GRIP, UP } from '../questions/glyphs.js'
 import { Glyph } from '../questions/insert-choice.js'
 import { useStudioText } from '../text/text.js'
 
@@ -28,16 +30,21 @@ export interface BarPlace {
   readonly beside: boolean
 }
 
+/** Three more signs, for where the part stands in the room it has. */
+const ALIGNS = 3
+
 /** Where the bar of `words` stands at `part` of `page`, clear of what the page has `printed` and of `beside`, the numbers in its margin, all of it in points. */
 export function barPlace(
   part: Rect,
   words: readonly string[],
+  aligns: boolean,
   { printed, beside, page, sheet, scale }: { printed: readonly DrawnBox[]; beside: readonly Rect[]; page: number; sheet: Sheet; scale: number },
 ): BarPlace {
   const taken = [...printed, ...beside.map((box): DrawnBox => ({ subject: { component: '' }, page, depth: 0, box }))]
+  const more = aligns ? ALIGNS : 0
   const forms = [
-    { form: 'words', width: BAR.height + words.reduce((sum, word) => sum + BAR.sign + word.length * BAR.letter, 0), height: BAR.height },
-    { form: 'signs', width: (words.length + 1) * SIGNS.width, height: SIGNS.height, air: SIGNS.air },
+    { form: 'words', width: BAR.height + more * SIGNS.width + words.reduce((sum, word) => sum + BAR.sign + word.length * BAR.letter, 0), height: BAR.height },
+    { form: 'signs', width: (words.length + 1 + more) * SIGNS.width, height: SIGNS.height, air: SIGNS.air },
   ] as const
   for (const { form, width, height, ...clear } of forms) {
     const found = barAt(part, { width: width / scale, height: height / scale }, taken, page, sheet, clear)
@@ -47,7 +54,7 @@ export function barPlace(
   const middle = part.top + part.height / 2
   const top = Math.max(part.top, ...beside.filter((number) => number.top < middle).map((number) => number.top + number.height + 2))
   const next = Math.min(sheet.height, ...beside.filter((number) => number.top >= middle).map((number) => number.top))
-  const room = top + ((words.length + 1) * ONE) / scale <= next
+  const room = top + ((words.length + 1 + more) * ONE) / scale <= next
   return { form: 'margin', style: { right: '4px', top: `${String((room ? top : part.top) * scale)}px` }, beside: room }
 }
 
@@ -61,12 +68,14 @@ export function PartBar({
   open,
   place: { form, style },
   move,
+  align,
   remove,
   take,
 }: {
   readonly open: Movable
   readonly place: BarPlace
   readonly move: (place: number) => void
+  readonly align: (align: Alignment) => void
   readonly remove: () => void
   /** The part is taken by its grip, at a point of the window. */
   readonly take: (start: { readonly x: number; readonly y: number }) => void
@@ -105,6 +114,24 @@ export function PartBar({
       </span>
       {act(up, UP, open.up === null ? null : () => move(open.up ?? 0))}
       {act(down, DOWN, open.down === null ? null : () => move(open.down ?? 0))}
+      {open.aligned === null
+        ? null
+        : ALIGNMENTS.map((each) => (
+            <button
+              key={each}
+              type="button"
+              className="paper-align"
+              aria-label={t(`align.${each}`)}
+              title={t(`align.${each}`)}
+              aria-pressed={open.aligned === each}
+              onClick={(event) => {
+                event.stopPropagation()
+                align(each)
+              }}
+            >
+              <Glyph path={ALIGN[each]} />
+            </button>
+          ))}
       {act(off, BIN, remove)}
     </div>
   )

@@ -13,6 +13,10 @@ function takeTable(report: Record<string, unknown>): unknown {
   return table
 }
 
+/** How many columns the header's first block has. */
+const countOf = (report: unknown): number =>
+  (report as { regions: { reportHeader: readonly { columns: readonly unknown[] }[] } }).regions.reportHeader[0]?.columns.length ?? 0
+
 describe('where components may stand', () => {
   // Page regions are drawn at a fixed height, on every page or on the
   // first; a block that flows, breaks or holds a growing table there has no
@@ -244,6 +248,21 @@ describe('what fits on the page', () => {
     const block = (width: number) => edited((r) => setAt(r, '/regions/reportHeader/0/columns/1/width', width))
     expect(refusals(block(390.24))).toEqual([])
     expect(refusals(block(390.25))).toEqual(['exceeds-printable-area /regions/reportHeader/0/columns'])
+  })
+
+  // The gap is no column's: left out of the sum, a block its widths just fit
+  // ran past the margin by the gap.
+  test('the gap between columns is points, nothing or more, and adds to their fixed widths', () => {
+    const block = (width: number, gap: unknown) =>
+      edited((r) => {
+        setAt(r, '/regions/reportHeader/0/columns/1/width', width)
+        setAt(r, '/regions/reportHeader/0/gap', gap)
+      })
+    expect([refusals(block(300, 14)), refusals(block(300, 0))]).toEqual([[], []])
+    const gaps = 14 * (countOf(block(300, 14)) - 1)
+    expect(refusals(block(390.24 - gaps, 14))).toEqual([])
+    expect(refusals(block(390.25 - gaps, 14))).toEqual(['exceeds-printable-area /regions/reportHeader/0/columns'])
+    for (const gap of [-1, '5', null]) expect(refusals(block(300, gap)).map((each) => each.split(' ')[1])).toEqual(['/regions/reportHeader/0/gap'])
   })
 
   // Margins that leave too little are the page's error, not every image's:

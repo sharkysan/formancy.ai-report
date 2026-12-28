@@ -23,8 +23,8 @@ import { MAX_WORD_LINES } from './words.js'
  * Most blocks are one pdfmake node each. A section is its blocks: in a stack
  * of their own when it has no frame, as though it were not there, and in a
  * table of one cell when it has one, whose borders pdfmake draws around the
- * part of it on each page. A columns block is pdfmake's columns, with no gap
- * between them but what their widths leave.
+ * part of it on each page. A columns block is pdfmake's columns, with its own
+ * gap between each two, and none where it has none.
  */
 
 /** Space above and below a rule's line. A rule block takes its line and both. */
@@ -416,16 +416,17 @@ function rectangleContent(rectangle: Rectangle): Content {
 
 /** Columns at the widths worked out here, never pdfmake's `'*'`, which a long word widens past the page (`widths.ts`). */
 function columnsContent(columns: Columns, build: Build, scope: Scope): Content {
+  const { gap = 0 } = columns
   const widths = columnWidths(
     columns.columns.map((slot) => slot.width),
-    scope.width,
+    scope.width - gap * (columns.columns.length - 1),
   )
   return {
     columns: columns.columns.map((slot, index) => {
       const width = widths[index]!
       return { width, stack: sequence(slot.blocks, build, { ...scope, width, kept: true }) }
     }),
-    columnGap: 0,
+    columnGap: gap,
   }
 }
 

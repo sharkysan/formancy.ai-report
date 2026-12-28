@@ -240,6 +240,7 @@ export const EN = {
   'field.color': 'Colour',
   'field.fill': 'Fill colour',
   'field.stroke': 'Outline colour',
+  'field.gap': 'Gap between columns',
   'field.padding': 'Padding',
   'field.borderThickness': 'Border thickness',
   'field.borderColor': 'Border colour',
