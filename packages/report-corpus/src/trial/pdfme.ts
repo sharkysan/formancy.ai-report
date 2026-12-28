@@ -23,7 +23,7 @@ import { isUndrawn, refuseUndrawn } from './undrawn.js'
 
 /**
  * The renderer trial's pdfme adapter: a resolved document as a pdfme
- * template, rendered by pdfme 6.2.4.
+ * template, rendered by pdfme 6.2.8.
  *
  * pdfme is a template engine. A template is pages of boxes at absolute
  * positions in millimetres; on a blank base page -- a size and a padding,

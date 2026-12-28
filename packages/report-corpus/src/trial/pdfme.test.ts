@@ -13,7 +13,7 @@ import { readPdf } from '../read-pdf.js'
 import { pdfme } from './pdfme.js'
 
 /**
- * pdfme 6.2.4 on the corpus, each fixture proved on the PDF pdfme produced.
+ * pdfme 6.2.8 on the corpus, each fixture proved on the PDF pdfme produced.
  *
  * What the trial's pdfme adapter fails, by fixture: why, and exactly the
  * problems the checks report. A gap's case asserts those problems, so it
