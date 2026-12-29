@@ -378,6 +378,10 @@
     `scripts/samples.test.mjs` holds them to what the build writes. So
     what was seen on 20 December 2026 was seen of these bytes, as far as
     the files opened then were 0.4.0's, which was not recorded.
+  - **For 0.6.0 no starter's file was opened again either**, for the same
+    reason: no file in `samples/` has changed since the tag v0.4.0. What
+    0.6.0 adds to a Word file, an address in an envelope's window, was laid
+    out by Word itself on 28 December 2026, as record 0141 says.
 
 ## Context
 
