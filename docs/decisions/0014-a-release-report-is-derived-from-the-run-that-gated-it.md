@@ -179,9 +179,10 @@
   what a test file is known by here; that the passes a browser gate planned
   are every width its app's stylesheets call for, which only the gate
   derives and the report takes as written; and the publish job's behaviour
-  beyond the five runs it has had, 0.1.0's on 16 October 2026, 0.2.0's
+  beyond the six runs it has had, 0.1.0's on 16 October 2026, 0.2.0's
   on 19 October 2026, 0.3.0's on 23 November 2026, 0.4.0's on 21
-  December 2026 and 0.5.0's on 26 December 2026, where every step
+  December 2026, 0.5.0's on 26 December 2026 and 0.6.0's on 29 December
+  2026, the first as three jobs (0134), where every step
   succeeded: a `publish` run again
   over versions npm already holds has never run, and the workflows test
   holds its shape.

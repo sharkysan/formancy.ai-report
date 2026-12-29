@@ -7,7 +7,7 @@ produced a tarball, and only the workflow can make it.
 
 The first release, 0.1.0, was cut on 16 October 2026, 0.2.0 on
 19 October 2026, 0.3.0 on 23 November 2026, 0.4.0 on 21 December 2026,
-and 0.5.0 on 26 December 2026. The workflow follows
+0.5.0 on 26 December 2026, and 0.6.0 on 29 December 2026. The workflow follows
 Formancy Data's, release report included
 ([0014](docs/decisions/0014-a-release-report-is-derived-from-the-run-that-gated-it.md),
 [`docs/release/`](docs/release/README.md)), without its server image: the
@@ -348,9 +348,9 @@ never happens.
 | `github-release` | nothing: a release can be edited or deleted | the GitHub API | npm |
 
 The three were one job, `publish`, for 0.1.0 to 0.5.0, and every step of each
-of the five succeeded. No release had run them as three by 26 December 2026,
-and neither path above, a `github-release` run again or a `publish` run again
-over versions npm already holds, has ever run:
+of the five succeeded. 0.6.0 was the first to run them as three, on 29 December
+2026, and every step of it succeeded too. Neither path above, a `github-release`
+run again or a `publish` run again over versions npm already holds, has ever run:
 `scripts/workflows.test.mjs` holds the jobs' shape, and
 `scripts/release/publish.test.mjs` what it decides about a version the
 registry holds.
@@ -450,8 +450,8 @@ that expired, or names the wrong thing, is not changed but replaced:
 command above.
 
 **After a release, read who npm says published it**, for each of the packages:
-`npm view @formancy/report-core@<version> _npmUser`. For 0.5.0 that is a person's
-account, by the token; for a release npm took from the workflow it is
+`npm view @formancy/report-core@<version> _npmUser`. For 0.5.0 and 0.6.0 that is a
+person's account, by the token; for a release npm took from the workflow it is
 `GitHub Actions`. Once it is that for every package, the token goes, by a pull
 request that takes out the `npm-token` job, the token in `publish` and
 `--token-stands-in`. Then delete `NPM_TOKEN` from the `npm` environment, and
