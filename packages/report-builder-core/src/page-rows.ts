@@ -10,7 +10,7 @@
  */
 import { insertComponent, locationOf, removeComponent, tryEdit, updateComponent } from '@formancy/report-core'
 import type { Command } from '@formancy/report-core'
-import { componentAt, MAX_COLUMNS, mmToPt, roundPt } from '@formancy/report-spec'
+import { componentAt, MAX_COLUMNS, mmToPt, roundPt, windowColumn } from '@formancy/report-spec'
 import type { Alignment, ColumnSlot, ColumnsComponent, Component, ReportDefinition } from '@formancy/report-spec'
 import { layoutReport, listKey, shares } from './geometry.js'
 import type { PageBlock } from './page-blocks.js'
@@ -24,8 +24,8 @@ import { editorWords } from './words.js'
 /** What stands free between two that somebody puts beside each other, in points: the last word of the one ran into the first of the other. */
 export const BETWEEN = mmToPt(5)
 
-/** Why a part cannot be put beside another: one of them needs the whole width, there is no room for a picture's, the row is full, or it stands there. */
-export type NotBeside = 'table' | 'room' | 'full' | 'there' | 'none'
+/** Why a part cannot be put beside another: one of them needs the whole width, there is no room for a picture's, the row is full, it stands there, or an envelope's window may show the sheet there (0141). */
+export type NotBeside = 'table' | 'room' | 'full' | 'there' | 'window' | 'none'
 
 /** The edge between two that stand beside each other on the page. */
 export interface RowEdge {
@@ -60,7 +60,7 @@ export function rowAround(report: ReportDefinition, id: string): { readonly row:
 }
 
 /** How wide each column of `row` is laid out, in points, with `gap` between each two. */
-function widthsOf(report: ReportDefinition, row: ColumnsComponent, gap = row.gap ?? 0): readonly number[] {
+export function widthsOf(report: ReportDefinition, row: ColumnsComponent, gap = row.gap ?? 0): readonly number[] {
   return shares(
     row.columns.map(({ width }) => width),
     roomAt(report, row.id) - gap * (row.columns.length - 1),
@@ -91,9 +91,13 @@ function flows(component: Component): boolean {
   return (component.kind === 'section' || component.kind === 'keepTogether') && component.components.some(flows)
 }
 
-/** Whether `component` is a frame nobody would miss: no name, no condition, no look of its own. */
+/** Whether `component` is a frame nobody would miss: no name, no condition, no look of its own, and no address in an envelope's window. */
 const isBare = (component: Component): boolean =>
-  component.name === undefined && component.visibleWhen === undefined && component.style === undefined && component.styleWhen === undefined
+  !(component.kind === 'columns' && component.envelopeWindow !== undefined) &&
+  component.name === undefined &&
+  component.visibleWhen === undefined &&
+  component.style === undefined &&
+  component.styleWhen === undefined
 
 /** `component`, or the one text in it where it is only wrapped to be told apart from another beside it. */
 function unwrapped(component: Component): Component {
@@ -157,6 +161,9 @@ export function tidied(id: string, column: number): Command<object> {
     if (row?.kind !== 'columns' || row.columns[column] === undefined || isFilled(row.columns[column])) return START(report)
     const held = row.columns.flatMap((slot, index) => (isFilled(slot) ? [index] : []))
     if (held.length === 0) return removeComponent(report, id)
+    // The address taken out of its window leaves the others where they stand, and no window (0141).
+    if (row.envelopeWindow !== undefined && windowColumn(row.envelopeWindow, row.columns.length) === column)
+      return updateComponent(report, id, 'columns', { envelopeWindow: null })
     if (held.length === 1) return held[0] === 0 && isBare(row) ? replaced(id, (row.columns[0] as ColumnSlot).components.map(unwrapped))(report) : START(report)
     const widths = [...widthsOf(report, row)]
     const to = column === 0 ? 1 : column - 1
@@ -267,6 +274,7 @@ export function beside(
   const placed = thing === undefined || more.length > 0 || printed.align === undefined ? moving.components : asideIn(report, thing, printed.align)
   const components: readonly Component[] = wrap ? [{ id: freshId(report, 'part'), kind: 'section', components: moving.components }] : placed
   const { row, column } = standsIn(report, other)
+  if (row?.envelopeWindow !== undefined) return 'window'
   if (row !== undefined && moving.row?.id === row.id) return swapped(row, moving, column, side)
   const room = roomAt(report, other.block.key)
   const gap = Math.max(row?.gap ?? 0, BETWEEN)
@@ -360,7 +368,8 @@ export function rowEdges(report: ReportDefinition, blocks: readonly PageBlock[],
   const { t, list } = editorWords(locale)
   return blocks.flatMap((block): RowEdge[] => {
     const row = componentAt(report, block.key)?.component
-    if (row?.kind !== 'columns') return []
+    // Its columns stand where the window has them (0141).
+    if (row?.kind !== 'columns' || row.envelopeWindow !== undefined) return []
     const widths = widthsOf(report, row)
     return row.columns.flatMap((slot, after): RowEdge[] => {
       const [next, left, right] = [row.columns[after + 1], widths[after] ?? 0, widths[after + 1] ?? 0]

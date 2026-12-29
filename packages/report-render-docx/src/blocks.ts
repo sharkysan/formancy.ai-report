@@ -1,10 +1,11 @@
-import type { Block, Chart, Columns, Image, ImageAsset, Paragraph, QrSymbol, Rectangle, Section } from '@formancy/report-runtime'
+import { addressWindow } from '@formancy/report-runtime'
+import type { Block, Chart, Columns, Image, ImageAsset, Paragraph, QrSymbol, Rectangle, ResolvedDocument, Section } from '@formancy/report-runtime'
 import { drawnSize, type Picture } from './assets.js'
 import { chartNodes } from './charts.js'
 import { framed } from './check.js'
 import { codeNodes, type Code } from './codes.js'
 import type { DocxFonts } from './fonts.js'
-import { BLACK, DEFAULT_SIZE, OUTLINE, RULE_GAP } from './look.js'
+import { BLACK, DEFAULT_SIZE, OUTLINE, REGION_GAP, RULE_GAP } from './look.js'
 import {
   emptyLine,
   endOf,
@@ -15,6 +16,7 @@ import {
   type Line,
   type ParagraphNode,
   type RelationshipId,
+  type RowNode,
   type RunNode,
   type RunStyle,
   type TableNode,
@@ -80,6 +82,39 @@ export function nodesOf(blocks: readonly Block[], build: Build, width: number, c
   if (cell && out.nodes.at(-1)?.kind !== 'paragraph') out.nodes.push(emptyLine(SEPARATOR))
   return out.nodes
 }
+
+/**
+ * The nodes of `document`'s body. With an address in an envelope's window
+ * (0141) page 1 begins with a row at least as tall as the page is down to
+ * where that begins, holding all that stands over it, and the row with the
+ * address is at least as tall as the window may show the page from there.
+ * Word has no row at a height of the paper that what follows flows under:
+ * one placed on the paper is drawn over what flows, or the text around it.
+ *
+ * The header page 1 prints is in the first of the two (`printsHeaderInBody`):
+ * in a header of the file's own it would move the body down by its height,
+ * which only Word knows. At least, never exactly: what does not fit in
+ * Word's lines moves the address and is not cut.
+ */
+export function bodyNodes(document: ResolvedDocument, build: Build, width: number): BlockNode[] {
+  const window = addressWindow(document)
+  if (window === undefined) return nodesOf(document.body, build, width)
+  const { index, over, top, clear } = window
+  const header = document.firstPageHeader ?? document.pageHeader
+  const above: readonly Block[] = [...header, ...(header.length === 0 ? [] : [{ kind: 'spacer', height: REGION_GAP } as const]), ...over]
+  const height = top - document.page.margins.top - SEPARATOR
+  const head = { cantSplit: true, ...(height > 0 ? { height, atLeast: true as const } : {}) }
+  const [row, ...rest] = nodesOf(document.body.slice(index), build, width) as [TableNode, ...BlockNode[]]
+  return [
+    oneCell(width, { content: nodesOf(above, build, width, true) }, head),
+    emptyLine(SEPARATOR),
+    { ...row, rows: row.rows.map((each) => ({ ...each, cantSplit: true, height: clear - top, atLeast: true as const })) },
+    ...rest,
+  ]
+}
+
+/** Whether page 1's header is printed at the top of `document`'s body, and page 1 of the file has none. */
+export const printsHeaderInBody = (document: ResolvedDocument): boolean => addressWindow(document) !== undefined
 
 /** The blocks with every section that has no frame replaced by its blocks, which flow as though they stood in its place. */
 function unframed(blocks: readonly Block[]): Block[] {
@@ -271,7 +306,7 @@ function imageNode(image: Image, build: Build): ParagraphNode {
 }
 
 /** A table of one cell: what a rectangle and a section's frame are written as. */
-function oneCell(width: number, cell: Omit<CellNode, 'width'>, row: { readonly height?: number }, padding = 0): TableNode {
+function oneCell(width: number, cell: Omit<CellNode, 'width'>, row: Partial<Omit<RowNode, 'cells'>>, padding = 0): TableNode {
   const grid = [twips(width)]
   return { kind: 'table', grid, padding: { x: padding, y: padding }, rows: [{ cantSplit: false, ...row, cells: [{ width: grid[0]!, ...cell }] }] }
 }

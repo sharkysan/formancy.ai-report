@@ -4,6 +4,7 @@ import { emptyPages, footers, images, keptByRoom, keptTogether, outsidePrintable
 import { capped, pagesOf } from './check-page.js'
 import { headerless, headers, orphans, readTables, rowProblems } from './check-tables.js'
 import { exactText, fontNames, glyphs, keys, shiftedRuns, wrappedText } from './check-text.js'
+import { windowProblems } from './check-window.js'
 import { RenderRefusal } from './document.js'
 import { placeDrawings } from './drawings.js'
 import type { Fixture } from './fixture.js'
@@ -57,6 +58,7 @@ export function verify(fixture: Fixture, pdf: ReadPdf): string[] {
     ...capped([...drawings.problems]),
     ...capped(chartProblems(pdf, pages, expected.charts)),
     ...capped(placesDrawn(pdf, expected.places)),
+    ...capped(windowProblems(fixture.document, pages)),
   ]
   return problems.map((problem) => `${fixture.id}: ${problem}`)
 }

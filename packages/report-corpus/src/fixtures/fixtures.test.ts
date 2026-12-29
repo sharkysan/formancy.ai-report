@@ -7,6 +7,7 @@ import { ALL_FIXTURES } from './all.js'
 import { CHART_FIXTURES, chartPageFoot, FOOT_SPACERS } from './charts.js'
 import { decimals } from './decimals.js'
 import { CODE_FIXTURES } from './codes.js'
+import { ENVELOPE_WINDOW_FIXTURES } from './envelope-window.js'
 import { FIRST_PAGE_FIXTURES } from './first-page-header.js'
 import { fonts } from './fonts.js'
 import {
@@ -80,6 +81,7 @@ const EVERY = [
   ...SVG_FIXTURES,
   ...KEEP_WITH_FIXTURES,
   ...FIRST_PAGE_FIXTURES,
+  ...ENVELOPE_WINDOW_FIXTURES,
   ...CHART_FIXTURES,
   ...SHIFTED_FIXTURES,
   ...CODE_FIXTURES,
@@ -130,6 +132,15 @@ describe('the corpus', () => {
   test('has the first page header fixtures beside them, each once, each holding page 1 to its own header', () => {
     expect(FIRST_PAGE_FIXTURES.map((fixture) => fixture.id)).toEqual(['first-page-letterhead', 'first-page-none', 'first-page-shorter'])
     for (const fixture of FIRST_PAGE_FIXTURES) expect(fixture.expect.firstPage, fixture.id).toBeDefined()
+  })
+
+  // And the addresses in an envelope's window (0141): one dropped would
+  // leave a side, or a row under page 1's own header, unproved on the PDF
+  // and in a Word file.
+  test('has the envelope window fixtures beside them, one a side, each once', () => {
+    expect(ENVELOPE_WINDOW_FIXTURES.map((fixture) => fixture.id)).toEqual(['envelope-window-left', 'envelope-window-right'])
+    const rows = ENVELOPE_WINDOW_FIXTURES.map(({ document }) => document.body.find((block) => block.kind === 'columns'))
+    expect(rows.map((row) => (row?.kind === 'columns' ? row.envelopeWindow : undefined))).toEqual(['left', 'right'])
   })
 
   // The chart fixtures stand beside them too (0058): one dropped would

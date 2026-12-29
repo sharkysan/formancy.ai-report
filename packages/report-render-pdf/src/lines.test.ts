@@ -1,5 +1,6 @@
 import {
   ALL_FIXTURES,
+  ENVELOPE_WINDOW_FIXTURES,
   FIRST_PAGE_FIXTURES,
   HEADERLESS_FIXTURES,
   KEEP_WITH_FIXTURES,
@@ -64,6 +65,7 @@ function same(one: ComparedLine, other: ComparedLine): boolean {
 const CORPUS: readonly Fixture[] = [
   ...ALL_FIXTURES,
   ...FIRST_PAGE_FIXTURES,
+  ...ENVELOPE_WINDOW_FIXTURES,
   ...HEADERLESS_FIXTURES,
   ...KEEP_WITH_FIXTURES,
   ...KEPT_HEADING_FIXTURES,

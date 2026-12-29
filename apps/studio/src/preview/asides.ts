@@ -89,7 +89,10 @@ export function asidesOf(
       return sideways || free ? besideAt(flank, x) : NOTHING
     }
     // Level with itself, or with nothing on its way up or down beside where it stands.
-    if (own === undefined || !sideways || part.aligned === null || !(within || (flank === null && here))) return NOTHING
+    if (own === undefined || !sideways || !(within || (flank === null && here))) return NOTHING
+    // Pulled over to the other side it was said to stand there already (0141).
+    if (part.inWindow) return { aside: null, says: t('window.pulled') }
+    if (part.aligned === null) return NOTHING
     const align = third(across)
     if (align === part.aligned) return { aside: null, says: t('beside.there') }
     const ink = ghostAt(room.left, room.width, own.ink.top, align)

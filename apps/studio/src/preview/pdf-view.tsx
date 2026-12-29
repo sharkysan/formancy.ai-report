@@ -197,6 +197,8 @@ export function PdfView({
   const opening = useRef(true)
   /** Set as the first PDF of a document with a QR-bill arrives: the paper opens at the slip once that PDF is laid out, and never again. */
   const toBill = useRef(false)
+  /** Whether the PDF on the paper came beside the page's parts: the builder taking their place opens at the slip, as where the paper is drawn anew. */
+  const besideParts = useRef(false)
   const choose = (next: number | 'fit'): void => {
     opening.current = false
     setZoom(next)
@@ -242,7 +244,8 @@ export function PdfView({
         if (!live) return
         const replaced = onPaper.current
         onPaper.current = loading ?? null
-        toBill.current = opening.current && bill
+        toBill.current = bill && (opening.current || (besideParts.current && !quiet))
+        besideParts.current = quiet
         opening.current = false
         setLoaded({ pdf: document, sizes, from: pdf, boxes, texts, faces, report, xml, word })
         setFailed(null)
@@ -259,7 +262,7 @@ export function PdfView({
       // One still loading is let go of; the one on the paper stays there until another replaces it.
       if (loading !== onPaper.current) loading?.destroy()
     }
-  }, [pdf, boxes, texts, faces, report, xml, word, bill])
+  }, [pdf, boxes, texts, faces, report, xml, word, bill, quiet])
 
   // The paper's width, for Fit width: measured once laid out, and again
   // whenever the pane changes size. One out of sight, as a phone's is

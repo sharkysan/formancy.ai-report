@@ -34,6 +34,7 @@ import type {
   AssetMediaType,
   BaselineShift,
   Border,
+  EnvelopeWindow,
   EpcCaption,
   FacturXProfileTerms,
   FontFamily,
@@ -340,6 +341,8 @@ export interface Columns {
   readonly columns: readonly ColumnSlot[]
   /** Points between each two (0138). */
   readonly gap?: number
+  /** The side of an envelope its window is on, through which the row's outermost column there is read: an engine puts it where `addressWindow` says (0141). */
+  readonly envelopeWindow?: EnvelopeWindow
 }
 
 /**

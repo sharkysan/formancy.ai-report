@@ -178,6 +178,10 @@ export const REPORT_ERROR_CODES = [
   'exceeds-printable-area',
   /** A payment part on a page it is not printed on: a QR-bill is printed across the foot of an A4 page in portrait, below the top margin. */
   'payment-part-page',
+  /** A row in an envelope's window (0141) that stands where no page 1 begins with it: outside the report header, inside another component, or beside a second one. */
+  'misplaced-envelope-window',
+  /** A row in an envelope's window whose address the window would not show whole, or that would show more than it: another page than A4 in portrait, a top margin past its upper edge, or a column where the window may not have it (0141). */
+  'invalid-envelope-window',
 
   // Types meeting.
   /** An aggregate over a field of a type it cannot take. */

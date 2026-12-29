@@ -1,6 +1,7 @@
 import {
   ALL_FIXTURES,
   baselineOf,
+  ENVELOPE_WINDOW_FIXTURES,
   FIRST_PAGE_FIXTURES,
   flatten,
   HEADERLESS_FIXTURES,
@@ -113,6 +114,7 @@ function uncounted(document: ResolvedDocument, { texts }: DrawnTexts): string[] 
 const CORPUS: readonly Fixture[] = [
   ...ALL_FIXTURES,
   ...FIRST_PAGE_FIXTURES,
+  ...ENVELOPE_WINDOW_FIXTURES,
   ...HEADERLESS_FIXTURES,
   ...KEEP_WITH_FIXTURES,
   ...KEPT_HEADING_FIXTURES,

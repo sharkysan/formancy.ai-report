@@ -462,6 +462,24 @@ describe('the PDF viewer, opened on a document with a QR-bill (0090)', () => {
     return paper
   }
 
+  // On a wide screen the paper stays where it is as the builder takes the
+  // place of the page's parts, over which it opens at its top: so the
+  // builder opened on whatever a person had last looked at there, and at
+  // every narrower width, where the paper is drawn anew, on the QR-bill.
+  test('goes to the bill as the builder takes the place of the parts, and stays where it is put after', async () => {
+    paperBox({ clientWidth: ROOM, clientHeight: 400, scrollHeight: 3000 })
+    const seen = render(<PdfView pdf={PDF} word={WORD} name="invoice" stale={false} quiet />)
+    const paper = await settled()
+    expect(paper.scrollTop).toBe(0)
+    seen.rerender(<PdfView pdf={PDF} word={WORD} name="invoice" stale={false} bill />)
+    await waitFor(() => expect(paper.scrollTop).toBe(3000 - 400))
+    paper.scrollTop = 120
+    seen.rerender(<PdfView pdf={NEWER} word={WORD} name="invoice" stale={false} bill />)
+    await waitFor(() => expect(pdfjs.drawn.some(({ document }) => document === pdfjs.loads)).toBe(true))
+    await settled()
+    expect(paper.scrollTop).toBe(120)
+  })
+
   // The slip, 105 mm across the foot of the last page, fits the paper's
   // 400 pixels at fit width: the paper opens there, Fit width pressed,
   // scrolled to its end, the slip's foot at the view's. A paper that opened

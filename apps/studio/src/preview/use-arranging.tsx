@@ -26,6 +26,7 @@ import { PointerTag } from './pointer-tag.js'
 import { useStudioText } from '../text/text.js'
 import { useEdges } from './use-edges.js'
 import { useWhites } from './use-whites.js'
+import { WindowPane } from './window-pane.js'
 import { asidesOf, NOTHING } from './asides.js'
 import { measuredOf, saidOn } from './measured.js'
 import type { Aside } from './asides.js'
@@ -139,7 +140,7 @@ export function useArranging({
   const ends = shown ? endsOn(arranging, loaded.boxes) : []
   const drawn = withEnds(loaded?.boxes ?? [], ends)
   const spans = shown ? spansOf(arranging.blocks, drawn, arranging.sheet, arranging.whites) : new Map<string, never>()
-  const marks = shown ? placeMarks(arranging.places, spans, arranging.sheet, arranging.ends) : []
+  const marks = shown ? placeMarks(arranging.places, spans, arranging.sheet, arranging.ends, arranging.windowed) : []
 
   /** The buttons of the places of `page`. */
   const seatsOn = (page: number): readonly Seat[] =>
@@ -347,7 +348,10 @@ export function useArranging({
   }
 
   function over(page: number): ReactElement | null {
-    if (!shown) return null
+    if (arranging === undefined || loaded === null) return null
+    const pane = page === 1 && arranging.window !== null ? <WindowPane side={arranging.window} scale={scale} /> : null
+    // On a phone the page is not worked on, and shows what was chosen all the same.
+    if (!shown) return pane
     const { sheet, open } = arranging
     const inPage = { left: `${String(sheet.margins.left * scale)}px`, width: `${String((sheet.width - sheet.margins.left - sheet.margins.right) * scale)}px` }
     const at =
@@ -361,6 +365,7 @@ export function useArranging({
         data-drawing={whites.active ? 'true' : undefined}
         data-pulled={calm ? 'true' : undefined}
       >
+        {pane}
         {edges.active ? null : whites.over(page, at?.beside !== false)}
         {edges.over(page)}
         {seatsOn(page).map(({ mark: { place, y }, left, top }) => {

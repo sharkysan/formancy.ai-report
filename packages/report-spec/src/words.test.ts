@@ -67,7 +67,7 @@ function withSecondTable(report: ReportDefinition): Record<string, unknown> {
   return editableReport
 }
 
-/** `richReport` with a translation, a debtor's whole address, a chart's null label, a parameter's text default, a form's binding whole, a gap between columns and a second table that selects its rows. */
+/** `richReport` with a translation, a debtor's whole address, a chart's null label, a parameter's text default, a form's binding whole, a gap between columns, a row in an envelope's window and a second table that selects its rows. */
 function wholeReport(): ReportDefinition {
   // A table's row condition (0062), on a second table: a key no fixture
   // holds is one whose string the guard below never judges.
@@ -97,6 +97,15 @@ function wholeReport(): ReportDefinition {
     text: [{ kind: 'text', text: 'Orders' }],
   })
   setAt(report, '/regions/reportHeader/0/gap', 14)
+  setAt(report, '/regions/reportHeader/2', {
+    id: 'in-window',
+    kind: 'columns',
+    envelopeWindow: 'left',
+    columns: [
+      { width: 200, components: [] },
+      { width: 'fill', components: [] },
+    ],
+  })
   // Page 1's own header, which `richReport` leaves out (0060): a region no
   // fixture holds is one whose strings the guard below never reads.
   setAt(report, '/regions/firstPageHeader', [{ id: 'letterhead', kind: 'text', content: [{ kind: 'text', text: 'Orders, by site' }] }])

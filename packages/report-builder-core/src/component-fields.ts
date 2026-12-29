@@ -4,12 +4,13 @@
  * kind, so a kind added to the format without its fields does not compile.
  * How each field turns what is typed into a value is `field-specs.ts`'s.
  */
-import { EPC_CAPTIONS, QR_ERROR_CORRECTION } from '@formancy/report-spec'
-import type { Component, ComponentKind, QrErrorCorrection, TableColumn } from '@formancy/report-spec'
+import { ENVELOPE_WINDOWS, EPC_CAPTIONS, QR_ERROR_CORRECTION } from '@formancy/report-spec'
+import type { Component, ComponentKind, EnvelopeWindow, QrErrorCorrection, TableColumn } from '@formancy/report-spec'
 import { chartFields } from './chart-fields.js'
 import { booleanField, choiceField, colorField, countField, expressionField, lengthField, pointsField, styleField, textField, value } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
 import { missingFields } from './missing-fields.js'
+import { windowChange } from './page-window.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
 import { contentFields, codeTextFields, optionalCodeTextFields, paragraphRuns, refToken, runField } from './run-fields.js'
 import { signingPlaceFields } from './signing-place-fields.js'
@@ -37,6 +38,12 @@ const LEVEL_OPTIONS = ({ t, locale }: FieldContext) =>
 const CAPTION_OPTIONS = (t: EditorText) => [
   { value: '', label: t('option.noCaption'), stored: null },
   ...EPC_CAPTIONS.map((caption) => ({ value: caption, label: t(`option.${caption}`), stored: caption })),
+]
+
+/** No envelope's window, or the side one is on. */
+const WINDOW_OPTIONS = (t: EditorText) => [
+  { value: '', label: t('option.noWindow'), stored: null },
+  ...ENVELOPE_WINDOWS.map((side) => ({ value: side, label: t(`option.${side}`), stored: side })),
 ]
 
 type Fields<C> = (component: C, context: FieldContext) => PanelSpec[]
@@ -105,9 +112,18 @@ const KIND_FIELDS: { readonly [K in ComponentKind]: Fields<Extract<Component, { 
     colorField('/stroke', { id: 'field.stroke' }, component.stroke),
   ],
   spacer: (component) => [lengthField('/height', { id: 'field.height' }, component.height, 'required')],
-  columns: (component) => [
+  columns: (component, { report, t }) => [
     ...component.columns.map((column, index) => lengthField(`/columns/${index}/width`, { id: 'field.columnWidth', n: index + 1 }, column.width, 'fill')),
     lengthField('/gap', { id: 'field.gap' }, component.gap, 'optional'),
+    // Asked where a row may have it: a side brings the columns with it (0141).
+    ...(component.envelopeWindow === undefined && !report.regions.reportHeader.some(({ id }) => id === component.id)
+      ? []
+      : [
+          {
+            ...choiceField('/envelopeWindow', { id: 'field.envelopeWindow' }, 'select', WINDOW_OPTIONS(t), component.envelopeWindow ?? ''),
+            change: (side: unknown) => ({ command: windowChange(report, component.id, side as EnvelopeWindow | null) }),
+          },
+        ]),
   ],
   section: (component) => {
     const border = component.border

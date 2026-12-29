@@ -418,6 +418,15 @@ the edge (`preview/use-edges.tsx`), where a part will land drawn before it is le
 go (`preview/asides.ts`), by the widths the page prints (`preview/measured.ts`); a columns block's `gap`, points free between each two,
 is the format's, through both writers
 ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+Such a row in the report header may say `envelopeWindow`, the side of an envelope
+its address is read through, by the post's measures, report-spec's `ENVELOPE_WINDOW`
+alone: report-runtime's `addressWindow` finds it for both engines, the PDF renderer
+puts it at its height by white it measured (`envelope-window.ts`), a Word file by two
+rows that hold page 1's header too (`blocks.ts`'s `bodyNodes`), what has no room is
+refused, and the corpus reads both (`check-window.ts`, `check-docx-window.ts`);
+builder-core asks it of the address alone (`page-window.ts`: `windowQuestion`,
+`setWindow`), and the Studio draws the window (`preview/window-pane.tsx`)
+([0141](docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
 What may be put at a place, a code, a chart, a further table and a new page among
 it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
 the one that is there, and a chart as one the host's rows have room for
@@ -1740,7 +1749,10 @@ What holds this section:
   [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
   [0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md),
   [0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)), before
-  every other check opens "Build the template" (`gate-questions.mjs`,
+  every other check opens "Build the template", the address chosen into an
+  envelope's window at the left and at the right and read from the Download PDF
+  in millimetres of the paper (`gate-window.mjs`,
+  [0141](docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)) among them (`gate-questions.mjs`,
   [0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
   [0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)),
   a line of the order confirmation typed as one sentence in each builder, a

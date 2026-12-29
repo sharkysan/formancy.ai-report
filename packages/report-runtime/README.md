@@ -412,6 +412,20 @@ heading over its values or over a blank field. Beside them stand
 the code's `SWISS_CODE_SIZE`, 46 mm, and `SWISS_CROSS`. Resolving a
 report calls none of these.
 
+## An address in an envelope's window
+
+`addressWindow(document)` is the row of a resolved document whose address is
+read through an envelope's window, for an engine to put it there: its place in
+the body, which of its columns the window shows, what stands over it without
+the white right over it, and, in points from the top of the paper, where it
+begins, where its address ends at the latest and what follows it begins at the
+earliest. `label` is the runtime's own paragraph at the top of page 1, a
+preview's or a copy's, for which no engine refuses a page. A document without
+such a row gives nothing; one no engine places, a second one, one inside
+another block or on another page than an A4 in portrait, is refused as
+`unsupported`. The measures are report-spec's `ENVELOPE_WINDOW`, handed on
+([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+
 ## An e-invoice
 
 A report's `eInvoice` (report-spec's, [0027](../../docs/decisions/0027-a-report-carries-one-en-16931-invoice-written-from-the-values-its-page-prints.md)) resolves, in a final render, to the

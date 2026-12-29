@@ -46,6 +46,20 @@ describe('a place on the paper', () => {
     expect(marksOf(['a', 'b', 'c'], boxes).map(([index]) => index)).toEqual([0, 1, 3])
   })
 
+  // Two of them stood in the window drawn on the page, where nothing can
+  // be put: one offered what was refused, the other put it under the window.
+  test('is over an envelope’s window and under it, and not in it', () => {
+    const boxes = [drew('sender', 1, 100, 9), drew('address', 1, 134, 40), drew('table', 1, 270, 100)]
+    const keys = ['sender', 'address', 'table']
+    const marks = placeMarks(places(...keys), spans(keys, boxes), SHEET, new Set(), { key: 'address', top: 110.55 })
+    expect(marks.map(({ place, y }) => [place.index, y])).toEqual([
+      [0, 91],
+      [1, 109],
+      [2, 261],
+      [3, 379],
+    ])
+  })
+
   test('stands at the top of a page with nothing on it', () => {
     expect(marksOf([], [])).toEqual([[0, 1, 66]])
   })

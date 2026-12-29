@@ -207,7 +207,8 @@ export function useWhites({
     if (pulled === null) return
     const white = whiteNow(pulled.key)
     // Brought back to where it was, it is as it was, to the hundredth.
-    if (drop && white !== undefined && pulled.millimetres !== Math.round(tall(white))) set(pulled.key, pulled.millimetres)
+    const same = white !== undefined && (pulled.millimetres === Math.round(tall(white)) || Math.abs(pulled.millimetres - tall(white)) < 0.05)
+    if (drop && white !== undefined && !same) set(pulled.key, pulled.millimetres)
     else show(null)
   }
 
@@ -240,7 +241,13 @@ export function useWhites({
   }
 
   // What goes past the page's foot is gone from it: said while it is drawn or typed, where to.
-  const full = lift === null || by <= lift.room ? null : t(lift.slip === null ? 'white.full' : 'white.slip')
+  const most = moved === undefined || arranging === undefined || moved.white.most === undefined ? Infinity : whiteRange(arranging.report, moved.white).most
+  const full =
+    moves !== null && moves.millimetres >= most
+      ? editorText(locale)('window.white')
+      : lift === null || by <= lift.room
+        ? null
+        : t(lift.slip === null ? 'white.full' : 'white.slip')
 
   function over(page: number, beside: boolean): ReactElement | null {
     if (arranging === undefined || loaded === null || (!still && !active)) return null

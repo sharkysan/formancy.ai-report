@@ -90,6 +90,8 @@ export type {
   TextComponent,
   Width,
 } from './components.js'
+export { columnSpans, ENVELOPE_WINDOW, ENVELOPE_WINDOWS, windowColumn } from './envelope-window.js'
+export type { EnvelopeWindow, Span } from './envelope-window.js'
 export { CAPTION_RUNS, SIGNING_MARKS } from './signing-place.js'
 export { blankText } from './blank.js'
 export type { SigningMark, SigningPlaceComponent } from './signing-place.js'

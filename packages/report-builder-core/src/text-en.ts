@@ -242,6 +242,7 @@ export const EN = {
   'field.fill': 'Fill colour',
   'field.stroke': 'Outline colour',
   'field.gap': 'Gap between columns',
+  'field.envelopeWindow': 'Envelope window',
   'field.padding': 'Padding',
   'field.borderThickness': 'Border thickness',
   'field.borderColor': 'Border colour',
@@ -265,6 +266,7 @@ export const EN = {
   'run.pageNumber': 'Page number',
   'run.pageCount': 'Page count',
   'option.none': 'None',
+  'option.noWindow': 'None',
   'option.fill': 'Empty: fills the rest',
   // An empty BIC is a code without one, which an account in the EEA takes;
   // the EPC keeps it mandatory where a bank outside the EEA takes part

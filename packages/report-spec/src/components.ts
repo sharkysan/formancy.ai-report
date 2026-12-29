@@ -6,6 +6,7 @@
  */
 import type { ChartComponent } from './chart.js'
 import type { FieldRef } from './data.js'
+import type { EnvelopeWindow } from './envelope-window.js'
 import type { EpcQrCodeComponent } from './epc-qr-code.js'
 import type { SigningPlaceComponent } from './signing-place.js'
 import type { StyleRule } from './styles.js'
@@ -106,6 +107,14 @@ export interface ColumnsComponent extends ComponentBase {
   readonly columns: readonly ColumnSlot[]
   /** Points left free between each two columns, which their widths do not take (0138); none where it is absent. */
   readonly gap?: number
+  /**
+   * The side of an envelope its window is on, through which the outermost
+   * column on that side is read (0141): on page 1 the row begins where the
+   * window always shows the sheet, whatever stands over it, and what
+   * follows it begins under what the window may show. In the report header
+   * alone, and once.
+   */
+  readonly envelopeWindow?: EnvelopeWindow
 }
 
 export interface Border {

@@ -301,7 +301,8 @@ describe('a component’s properties', () => {
     expect(keys('rule')).toEqual(['/thickness', '/color'])
     expect(keys('box')).toEqual(['/width', '/height', '/fill', '/stroke'])
     expect(keys('gap')).toEqual(['/height'])
-    expect(keys('heading')).toEqual(['/columns/0/width', '/columns/1/width', '/gap'])
+    // In the page's head it may stand in an envelope's window (0141).
+    expect(keys('heading')).toEqual(['/columns/0/width', '/columns/1/width', '/gap', '/envelopeWindow'])
     expect(keys('notes')).toEqual(['/fill', '/padding', '/border/thickness', '/border/color'])
     expect(keys('lines')).toEqual(['/emptyText', '/rowsWhen', '/headerStyle', '/group/keepWithRows'])
     // A chart's own, every one it has (0093): its series a group each, its value format a number's.

@@ -34,6 +34,12 @@ export type {
 } from './document.js'
 export type { AxisChart, Chart, ChartLegendEntry, ChartSeriesValues, ChartValue, PieChart } from './chart-document.js'
 
+/** The address in an envelope's window, as whatever prints a document puts it there (0141), and report-spec's measures of one. */
+export { addressWindow } from './address-window.js'
+export type { AddressWindow } from './address-window.js'
+export { ENVELOPE_WINDOW, windowColumn } from '@formancy/report-spec'
+export type { EnvelopeWindow } from '@formancy/report-spec'
+
 /**
  * What decides a code's symbol, and what refuses one, for every engine
  * (0074): `qrSymbol` and `epcSymbol`, a QR code's and an EPC QR code's

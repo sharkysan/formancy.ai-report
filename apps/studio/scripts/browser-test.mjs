@@ -216,6 +216,7 @@ import { builderParity } from './gate-parity.mjs'
 import { placeChecks } from './gate-place.mjs'
 import { arrangingChecks } from './gate-arranging.mjs'
 import { insertingChecks } from './gate-inserting.mjs'
+import { windowChecks } from './gate-window.mjs'
 import { questionsChecks } from './gate-questions.mjs'
 import { gateRecorder } from './gate-results.mjs'
 import { translateChecks } from './gate-translate.mjs'
@@ -464,6 +465,7 @@ async function pass(gate, browser, url, entry) {
     await questionsChecks(gate, page, { measured, whole: !light })
     await arrangingChecks(gate, page, { measured, whole: !light })
     if (!light) await insertingChecks(gate, page, { measured })
+    if (!light) await windowChecks(gate, page, { measured })
     await view(page, 'Build the template')
     for (const framework of ['React', 'Angular']) {
       await builder(page, framework)

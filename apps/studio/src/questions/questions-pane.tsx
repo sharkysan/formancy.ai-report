@@ -13,7 +13,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { accountLine, editorText, pageParts } from '@formancy/report-builder-core'
+import { accountLine, editorText, pageParts, windowQuestion } from '@formancy/report-builder-core'
 import type { ChartRows, EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
 import { walkComponents } from '@formancy/report-spec'
@@ -31,6 +31,7 @@ import { Elsewhere } from './elsewhere.js'
 import { InsertChoice } from './insert-choice.js'
 import { PartActs, toNew } from './part-acts.js'
 import { Payment } from './payment.js'
+import { EnvelopeWindow } from './window.js'
 
 /** What a part is called and what stands under it. A text nobody named is called by its words, which the page says better than the template, unless it is not on the page. */
 function calledOf(part: PagePart, answer: string, notPrinted: string): readonly [name: string, says: string] {
@@ -142,10 +143,16 @@ function Part(props: PartProps): ReactElement {
     if (!pulled || list.scrollHeight > list.clientHeight + 1) own.scrollIntoView?.({ block: 'nearest' })
   }, [open])
   const [name, says] = calledOf(part, answerOf(part, report, print, locale), t('questions.notPrinted'))
-  const stops = part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
+  const window = useMemo(() => windowQuestion(report, part), [report, part])
+  // An address its window has no room for is refused by the row it stands in, which is in no list.
+  const crowded = window !== null && window.row !== null && print?.stops.includes(window.row) === true
+  const stops = crowded || part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
   const lacks = part.holds.some(({ id }) => print?.lacks.includes(id) === true)
   const movable = open ? movableOf(part, arranging, locale) : null
   const row = arranging.rowOf(part.key)
+  const where = [row === null ? null : t('row.with', { names: row }), window?.side == null ? null : t(`window.at.${window.side}`)].filter(
+    (says) => says !== null,
+  )
   const waiting = paymentsOf(part).some((selection) => waits(report, kept, selection, locale))
   const differs = part.holds.some((node) => node.kind === 'text' && accountLine(report, node.id)?.differs === true)
   const fresh = part.holds.some((node) => stillNew(node, report))
@@ -161,7 +168,7 @@ function Part(props: PartProps): ReactElement {
         <button type="button" aria-expanded={open} aria-controls={open ? body : undefined} onClick={toggle}>
           <span className="part-name">{name}</span>
           {/* One under another in the list, they read as standing so on the page. */}
-          {row === null ? null : <span className="part-row">{t('row.with', { names: row })}</span>}
+          {where.length === 0 ? null : <span className="part-row">{where.join(', ')}</span>}
           {/* Open, a part of several texts says each of them under this. */}
           {says === '' || (open && part.holds.length > 1) ? null : <span className="part-says">{says}</span>}
           {waiting ? (
@@ -175,6 +182,10 @@ function Part(props: PartProps): ReactElement {
       </h3>
       {open ? (
         <div id={body} className="part-body">
+          {/* Over its lines: under them, on a small screen, nobody saw that it is asked. */}
+          {window === null ? null : (
+            <EnvelopeWindow editor={editor} part={part} asked={window} crowded={crowded} labelled={report.eInvoice?.kind === 'facturX'} />
+          )}
           <Body {...props} />
           {movable === null ? null : <PartActs arranging={arranging} part={movable} />}
         </div>
@@ -271,6 +282,10 @@ export function QuestionsPane({
       : [
           done ?? t('questions.kept'),
           before === null || pages === 0 || pages === before ? null : t(pages === 1 ? 'questions.onePage' : 'questions.pages', { pages }),
+          // Whoever makes the spaces smaller for the payment part to come back is told how far they are.
+          before !== null && pages > 1 && pages === before && report.paymentPart !== undefined && undoLabel?.includes(words('history.whiteSet')) === true
+            ? t('questions.stillPages', { pages })
+            : null,
           // It went to the next page without a word, and the sentence over it says that it is under it.
           before === null || pages < 2 || pages <= before || report.paymentPart === undefined ? null : t('questions.billMoved'),
         ]

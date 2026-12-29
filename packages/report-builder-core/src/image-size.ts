@@ -5,15 +5,18 @@
  * it. A box is never wider than the column it stands in; its millimetres
  * stand in the properties.
  */
-import { locationOf, updateComponent } from '@formancy/report-core'
+import { locationOf, tryEdit, updateComponent } from '@formancy/report-core'
 import type { Command } from '@formancy/report-core'
-import { componentAt, mmToPt, printableArea, ptToMm } from '@formancy/report-spec'
+import { componentAt, mmToPt, printableArea, ptToMm, roundPt } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { layoutReport, listKey } from './geometry.js'
 import type { EditorOutcome } from './model-actions.js'
-import { rowOfOwn } from './page-rows.js'
+import { divided, needOf } from './page-room.js'
+import { BETWEEN, replaced, roomAt, rowOfOwn, takenOff } from './page-rows.js'
+import { freshId, inTurn } from './page-whites.js'
 import type { PartLent } from './part-actions.js'
 import type { EditorText } from './text.js'
+import { crowdsWindow } from './window-room.js'
 
 /** What a step makes of a side: five to four and back. */
 const STEP = 1.25
@@ -108,9 +111,48 @@ export const resized =
     })
   }
 
-/** Which way the image, the chart or the code `id` may be stepped. */
-export function imageSteps(report: ReportDefinition, id: string): { readonly larger: boolean; readonly smaller: boolean } {
-  return { larger: stepped(report, id, true) !== undefined, smaller: stepped(report, id, false) !== undefined }
+/** The named text over an envelope's window at whose right the picture `id`, that stands over or under it, would have room to be `larger`, divided as `putBeside` divides the two: the one way out that is not smaller (0141). */
+function roomierBeside(report: ReportDefinition, id: string, larger: Size): string | undefined {
+  const [own, picture] = [locationOf(report, id), componentAt(report, id)?.component]
+  if (own === undefined || own.parent !== undefined || picture === undefined) return undefined
+  const grown = { ...picture, ...larger } as Component
+  const others = [...(report.regions.firstPageHeader ?? []), ...report.regions.reportHeader]
+  return others.find((other) => {
+    if (other.kind !== 'text' || other.name === undefined) return false
+    const needs = [needOf(report, [other], {}), needOf(report, [grown], {})]
+    const [left] = divided([roomAt(report, other.id)], needs, { at: 1, from: 0, close: false }, BETWEEN) ?? []
+    if (left === undefined) return false
+    const row: Component = {
+      id: freshId(report, 'row'),
+      kind: 'columns',
+      gap: BETWEEN,
+      columns: [
+        { width: roundPt(left), components: [other] },
+        { width: 'fill', components: [grown] },
+      ],
+    }
+    const put = inTurn([takenOff([id]), replaced(other.id, [row])])
+    return tryEdit(report, (draft) => void draft.apply(put)).ok && !crowdsWindow(report, put)
+  })?.name
+}
+
+/** Which way the image, the chart or the code `id` may be stepped; `window` where it would be larger but for an envelope's window under it, in which its foot would be seen (0141). */
+export function imageSteps(
+  report: ReportDefinition,
+  id: string,
+): {
+  readonly larger: boolean
+  readonly smaller: boolean
+  readonly window?: true
+  /** What it would have more room beside, by its name. */ readonly beside?: string
+} {
+  const larger = stepped(report, id, true)
+  const smaller = stepped(report, id, false) !== undefined
+  if (larger !== undefined && crowdsWindow(report, resized(id, larger))) {
+    const beside = roomierBeside(report, id, larger)
+    return { larger: false, smaller, window: true, ...(beside === undefined ? {} : { beside }) }
+  }
+  return { larger: larger !== undefined, smaller }
 }
 
 /** Makes the image, the chart or the code `id` a step larger or smaller, one undo step; refused where the page has no room for it, or it would be a dot. */
@@ -120,6 +162,7 @@ export function resizeImage(lent: PartLent, t: EditorText, { id, larger }: { rea
   if (boxOf(componentAt(report, id)?.component) === undefined) return lent.refuse('not-found', t('status.notFound', { name }))
   const size = stepped(report, id, larger)
   if (size === undefined) return lent.refuse('unavailable', t(larger ? 'image.largest' : 'image.smallest'))
+  if (larger && crowdsWindow(report, resized(id, size))) return lent.refuse('unavailable', t('image.window'))
   return lent.applyEdit(
     {
       command: resized(id, size),
