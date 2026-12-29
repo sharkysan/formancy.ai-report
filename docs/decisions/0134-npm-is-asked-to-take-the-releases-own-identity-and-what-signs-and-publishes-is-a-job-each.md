@@ -16,8 +16,10 @@
 
   The workflow's cases were watched failing on the workflow as it was, and eighteen
   faults planted one at a time in it, the scripts and the command were each caught.
-  What no test holds is that npm agrees: only a tag's run can ask, and no release had run these jobs
-  by 26 December 2026.
+  What no test holds is that npm agrees: only a tag's run can ask. The first release to run these
+  jobs was 0.6.0, on 29 December 2026: every step succeeded. npm took the workflow's identity for
+  none of the seventeen packages, answering 404 to each, and all went out with the token, by a
+  person's account.
 
 ## Context
 
