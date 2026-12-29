@@ -10,6 +10,77 @@ later.
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-29
+
+**In short.** The sixth release, still a developer preview: for evaluating
+Formancy Report and building against it. The report format is still version
+"0", the draft, so a report written now is not promised to be read by a
+later release
+([0004](docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).
+What you can do now that you could not with 0.5.0:
+
+- **Print an address that stands in an envelope's window.** A columns block
+  in the report header says at which side the window is, `envelopeWindow`,
+  and page 1 keeps the address where a Swiss C5 envelope shows it, whatever
+  stands over it, and what follows under the window, in the PDF and in the
+  Word file. What has no room over it is refused, with why. No printed sheet
+  was held to an envelope
+  ([0141](docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+- **Say how far two columns stand apart**: a columns block has a `gap`, in
+  points, where a word at the end of one ran into the first of the next
+  ([0138](docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+- **Print a chart whose names are long.** A name with no room under its bar
+  is broken between its words, over at most three lines, where the whole
+  report was refused
+  ([0140](docs/decisions/0140-a-name-with-no-room-under-its-bar-is-broken-at-its-spaces-over-at-most-three-lines.md)).
+- **Change a payment's account once.** A new IBAN changes the QR-bill, the
+  e-invoice, the payment codes and the lines that print it, in one step and
+  in every language of the report, where the old one stayed printed beside
+  the code; and an ordinary IBAN on a QR-bill whose reference comes from
+  the data prints again
+  ([0135](docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
+- **Build a view of your own for whoever only adapts a report.**
+  `@formancy/report-builder-core` gives a page as a list of the parts a
+  reader sees, what to ask of each, where something may be put, moved or
+  stand beside another, the white between them in millimetres, and what a
+  new account would do before it does it; and
+  `@formancy/report-builder-react` exports the fields it is drawn with
+  ([0132](docs/decisions/0132-a-page-is-asked-about-part-by-part-each-part-worked-out-from-the-outline-and-each-question-a-field-it-already-has.md),
+  [0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md),
+  [0137](docs/decisions/0137-the-space-between-two-parts-is-one-measure-drawn-on-the-page-and-typed-in-millimetres.md)).
+- **See such a view.** The Studio, which no package publishes, opens on it
+  at formancy.ai/report/: the page as it prints, with its parts beside it.
+  Click a text and write, put something new at a "+", pull a part or the
+  space over it, exchange the logo. The builder is one press away
+  ([0133](docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md),
+  [0139](docs/decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md)).
+- **Security: `@formancy/report-server` runs on Fastify 5.12.10**, whose
+  releases since 5.12.7 mend security defects of Fastify's own. Upgrade it
+  if you run it, and build your image of it again.
+- **When you upgrade.** The upstream `@formancy/*` packages move from 0.17.0
+  to exactly 0.18.0; Formancy Data's client and verifier stay at exactly
+  0.8.0, so `@formancy/report-data-provider` installs a second
+  `@formancy/spec` beside yours. One version of a formancy form is read no
+  longer: one published with an option's picture whose address begins with
+  `/\`. A report that has a `gap` or an `envelopeWindow` is refused whole by
+  0.5.0. A new account typed in either builder now changes every place of
+  the report that names the old one, and not the field alone. A builder of
+  your own that draws the design view reads `labelled` of each box, which
+  says whether its label is drawn.
+- **Not in this release:** render jobs on a server of Report's own, which
+  renders nothing yet, and a published server image; a consistent read
+  from Formancy Data; a published PDF viewer; a model in the server's
+  container, and a model asked by any test, whose answers are recorded;
+  the editor's own words in Italian; a credit note as an e-invoice; a Word
+  file of a report that marks a place to sign; a window of other measures
+  than a Swiss C5 envelope's; a second list of detail rows, and groups
+  nested in groups; Excel, CSV or HTML; barcodes other than QR codes; and
+  scripts other than Latin, Greek and Cyrillic. The
+  [roadmap](docs/roadmap.md) says what comes next.
+
+<details>
+<summary>Everything that changed in 0.6.0, with the reasons</summary>
+
 - **The demo says what it keeps of a visitor.** To give each internet connection three
   copies at once, Data's live demo keeps a code made from the visitor's IP address, a
   little over an hour at the most. Data's own page says so before a start, and ours
@@ -145,6 +216,8 @@ later.
 - **The server runs on Fastify 5.12.10.** Fastify's three releases since 5.12.7 mend
   security defects of Fastify's own. Who installs `@formancy/report-server` has them with
   the next release, and who builds its image from this repository builds it again.
+
+</details>
 
 ## 0.5.0 — 2026-12-26
 

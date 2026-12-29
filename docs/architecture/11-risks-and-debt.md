@@ -40,8 +40,12 @@ a second table over the detail rows, a table's condition and its own
 totals, and a report's translations, and 0.2.0 refuses a report that
 carries any of them; and what a text prints when a value is missing, a
 part's name, and an e-invoice that corrects another or holds a note went
-in with 0.5.0, and 0.4.0 refuses a report that carries any of them
-([0113](../decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md),
+in with 0.5.0, and 0.4.0 refuses a report that carries any of them; and
+the gap of a columns block and its envelope's window went in with 0.6.0,
+and 0.5.0 refuses a report that carries either
+([0138](../decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md),
+[0141](../decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md),
+[0113](../decisions/0113-a-text-says-what-prints-when-a-value-it-reads-is-missing-and-one-that-does-not-is-warned-of.md),
 [0126](../decisions/0126-a-part-of-a-report-may-have-a-name-a-person-calls-it-by-which-prints-nowhere.md),
 [0130](../decisions/0130-an-e-invoice-may-correct-another-which-it-names-and-holds-one-note-for-what-was-paid-on-account.md))
 ([0004](../decisions/0004-three-version-lines-each-refused-when-unknown.md),
