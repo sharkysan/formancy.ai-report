@@ -5,6 +5,7 @@ import type { Engine } from './engine.js'
 import { planFonts } from './host-fonts.js'
 import { textProperties } from './style.js'
 import { cellFace, cellSize, PADDING_X, styledRows } from './table.js'
+import type { ColumnNeeds } from './widths.js'
 
 /**
  * How narrow each column of a document's tables may be (0148).
@@ -16,9 +17,6 @@ import { cellFace, cellSize, PADDING_X, styledRows } from './table.js'
  * before: pdfmake measures every cell in the face and the size it prints
  * in, and is stopped before it lays out a line.
  */
-
-/** Points each column needs at the least for its widest word, its padding with it, by the table's id and the column's. A column nobody named in the report is in none. Maps, since an id is the report's to choose, and `constructor` is one. */
-export type ColumnNeeds = ReadonlyMap<string, ReadonlyMap<string, number>>
 
 /** Thrown to stop pdfmake once it has measured. */
 class Measured extends Error {}

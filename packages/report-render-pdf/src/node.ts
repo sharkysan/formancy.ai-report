@@ -3,7 +3,8 @@ import { engine } from './node-engine.js'
 import type { RenderOptions } from './options.js'
 import type { PdfWithBoxes } from './boxes.js'
 import type { PdfWithPlaces } from './places.js'
-import { columnNeeds as needsOf, type ColumnNeeds } from './column-needs.js'
+import { columnNeeds as needsOf } from './column-needs.js'
+import type { ColumnNeeds } from './widths.js'
 import { render } from './render.js'
 
 /**

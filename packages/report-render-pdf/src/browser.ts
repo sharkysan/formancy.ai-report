@@ -3,7 +3,8 @@ import { engine } from './browser-engine.js'
 import type { RenderOptions } from './options.js'
 import type { PdfWithBoxes } from './boxes.js'
 import type { PdfWithPlaces } from './places.js'
-import { columnNeeds as needsOf, type ColumnNeeds } from './column-needs.js'
+import { columnNeeds as needsOf } from './column-needs.js'
+import type { ColumnNeeds } from './widths.js'
 import { render } from './render.js'
 
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
@@ -12,7 +13,7 @@ export type { RenderOptions } from './options.js'
 export { boxAt, type BoxSubject, type DrawnBox, type PdfWithBoxes } from './boxes.js'
 export type { DrawnFace, DrawnLine, DrawnRun, DrawnText, DrawnTexts } from './texts.js'
 export type { PdfWithPlaces, PlaceOnPage } from './places.js'
-export type { ColumnNeeds } from './column-needs.js'
+export type { ColumnNeeds } from './widths.js'
 
 /**
  * The renderer in a browser: pdfmake's browser build, its fonts virtual
