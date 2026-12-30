@@ -3064,7 +3064,7 @@
       ]
     },
     "0065": {
-      "reviewed": "sha256:0e0bda61713ea8e39bffda8419f3622ce6dba8e228f2ab2465e19e7601c9d984",
+      "reviewed": "sha256:1ab2ea9500593b97bb76099775a3984093e8ebe926708214d9ced5a78b78816b",
       "limitations": [
         {
           "area": "builders",
@@ -5272,6 +5272,16 @@
           "area": "editing",
           "says": "A comma in a number of the builders' properties is a decimal comma: `1,234` is 1.234 and never 1234, and the box shows what was read once it is left. It has no arrows, and no key and no wheel counts in it.",
           "heldBy": "packages/report-builder-core/src/properties.test.ts"
+        }
+      ]
+    },
+    "0143": {
+      "reviewed": "sha256:e0ece2ba9a8e1ce507696b6b5d30492058645007da146f2c29f56992d356ebbd",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "In the Studio and the firm's demo, the browser's own \"Save link as\" on a download takes the print on the paper, which is the one before an edit still being printed; a press on it waits for the new one. No package offers a download, so a host that does waits itself.",
+          "heldBy": "apps/studio/src/preview/save-link.test.tsx"
         }
       ]
     }

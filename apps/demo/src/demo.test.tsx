@@ -1,4 +1,4 @@
-import { orderInvoiceData } from '@formancy/report-corpus'
+import { orderInvoiceData, readPdf } from '@formancy/report-corpus'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
@@ -200,6 +200,50 @@ describe('an order', () => {
     await user.keyboard('{Enter}')
     await said('Gespeichert. Die Rechnung kommt jetzt auf')
     expect(screen.queryByText(/Nicht gespeichert/)).toBeNull()
+  })
+
+  // The press that saves the file is what takes the quantity: until its sheet is printed the link holds the one before, and an
+  // invoice was kept that said another sum than the page (as in the Studio, 30 December 2026). Where the database took nothing,
+  // no file comes either, but the word at the line.
+  test('is saved as it was just typed, when its file is asked for straight away', async () => {
+    const files: Blob[] = []
+    URL.createObjectURL = vi.fn((file: Blob | MediaSource) => `blob:${String(files.push(file as Blob))}`)
+    const saved: string[] = []
+    const keep = (event: Event): void => {
+      const link = (event.target as Element).closest('a')
+      if (link === null || event.defaultPrevented) return
+      event.preventDefault()
+      saved.push(link.getAttribute('href') ?? '')
+    }
+    document.addEventListener('click', keep)
+    try {
+      const firm = memoryFirm()
+      const user = await opened(() => Promise.resolve({ ok: true, value: firm }))
+      const file = () => screen.getByRole('link', { name: 'PDF herunterladen' })
+      // As long as an answer takes that is none: the press is over by then.
+      vi.spyOn(firm, 'setQuantity').mockImplementationOnce(
+        () => new Promise((answer) => setTimeout(() => answer({ ok: false, says: 'Die Datenbank antwortet nicht.', gone: false }), 200)),
+      )
+      await user.clear(hoursField())
+      await user.type(hoursField(), '5,25')
+      await user.click(file())
+      await said('Nicht gespeichert. Die Datenbank antwortet nicht.')
+      expect(saved).toEqual([])
+      await user.type(hoursField(), '{Enter}')
+      await said('Gespeichert.')
+      await settled('Entwurf der Rechnung')
+      expect(saved).toEqual([])
+      await user.clear(hoursField())
+      await user.type(hoursField(), '7,5')
+      await user.click(file())
+      expect(saved).toEqual([])
+      await waitFor(() => expect(saved).toHaveLength(1), { timeout: 30_000 })
+      const kept = await files[Number(saved[0]?.slice('blob:'.length)) - 1]?.arrayBuffer()
+      const text = (await readPdf(new Uint8Array(kept ?? []))).pages.flatMap((page) => page.items.map((item) => item.text)).join('\n')
+      expect(plain(text)).toContain('7.50')
+    } finally {
+      document.removeEventListener('click', keep)
+    }
   })
 
   // Looking at another sheet and back opened another order than the one

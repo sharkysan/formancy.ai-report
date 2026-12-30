@@ -18,6 +18,7 @@ import { orderInWords } from './speech/firm-in-words.js'
 import { directoryIn, directoryOf, SpeechProvider, useSpeech } from './speech/speech.js'
 import type { Country, Speech } from './speech/speech.js'
 import type { View } from './speech/words.js'
+import { SaveLink } from '../../studio/src/preview/save-link.js'
 import { DataSheet } from './e-invoice/data-sheet.js'
 import { Sheet } from './sheet.js'
 import type { Found } from './sheet.js'
@@ -272,7 +273,15 @@ function Work({ copy: { firm, desk, before: known }, reports, printer, gone, hea
   const reading = { firm, reports, printer, gone, toSheet }
   const name = useId()
   return (
-    <Desk printer={printer} outdated={view === 'invoice' && state.stage !== 'resting'} found={drawn} from={from} side={side} setSide={setSide}>
+    <Desk
+      printer={printer}
+      outdated={view === 'invoice' && state.stage !== 'resting'}
+      unsaved={view === 'invoice' && (state.problem !== '' || [...state.said.values()].some(({ bad }) => bad))}
+      found={drawn}
+      from={from}
+      side={side}
+      setSide={setSide}
+    >
       <h1 tabIndex={-1} ref={heading}>
         {words.views[view].heading}
       </h1>
@@ -326,6 +335,8 @@ interface DeskProps extends Sides {
   readonly sample?: boolean
   /** Whether the sheet that lies there is no longer the one meant: something is being read, saved or invoiced. */
   readonly outdated?: boolean
+  /** A change was not taken, and is said where it was made: the sheet that lies there is not the one that was meant. */
+  readonly unsaved?: boolean
   /** Where on the page a press led to the sheet from, which is where the way back goes. */
   readonly from?: number | undefined
   readonly found: (lying: Lying, at: Found | undefined) => void
@@ -333,7 +344,7 @@ interface DeskProps extends Sides {
 }
 
 /** The two halves of the page: what to do, and the sheet. */
-function Desk({ printer, sample = false, outdated = false, found, from, side, setSide, children }: DeskProps): ReactElement {
+function Desk({ printer, sample = false, outdated = false, unsaved = false, found, from, side, setSide, children }: DeskProps): ReactElement {
   const { words } = useSpeech()
   const beside = useRef<HTMLElement>(null)
   const [enlarged, setEnlarged] = useState(false)
@@ -351,6 +362,8 @@ function Desk({ printer, sample = false, outdated = false, found, from, side, se
     }
   }, [])
   const { lying, busy } = printer
+  /** Whether another sheet is on its way, which is the one to save. */
+  const way = { printing: busy || outdated, stopped: unsaved && !busy && !outdated }
   const says = words.eInvoice
   /** The data of what lies there, if it is an e-invoice, and there is somebody to say so. */
   const xml = says === undefined ? undefined : lying?.sheet.xml
@@ -384,7 +397,7 @@ function Desk({ printer, sample = false, outdated = false, found, from, side, se
               </button>
             )}
             {/* On either side: the PDF is the one file to send. */}
-            <Download file={lying?.sheet.fileName} type="application/pdf" bytes={lying?.sheet.pdf} says={words.sheet.download} />
+            <Download file={lying?.sheet.fileName} type="application/pdf" bytes={lying?.sheet.pdf} says={words.sheet.download} {...way} />
           </span>
         </div>
         {/* Both sides stay laid: whoever turns it over finds what was changed tinted on either. */}
@@ -395,7 +408,7 @@ function Desk({ printer, sample = false, outdated = false, found, from, side, se
               words={says}
               order={lying?.order}
               issued={lying?.xmlName !== undefined}
-              download={<Download file={lying?.xmlName} type="application/xml" bytes={xml} says={says.download} />}
+              download={<Download file={lying?.xmlName} type="application/xml" bytes={xml} says={says.download} {...way} />}
             />
           </div>
         )}
@@ -418,9 +431,11 @@ interface DownloadProps {
   readonly type: string
   readonly bytes: Uint8Array | string | undefined
   readonly says: string
+  readonly printing: boolean
+  readonly stopped: boolean
 }
 
-function Download({ file, type, bytes, says }: DownloadProps): ReactElement | null {
+function Download({ file, type, bytes, says, printing, stopped }: DownloadProps): ReactElement | null {
   const held = file !== undefined && bytes !== undefined
   const url = useMemo(
     () => (held ? URL.createObjectURL(new Blob([typeof bytes === 'string' ? bytes : bytes.slice()], { type })) : undefined),
@@ -433,8 +448,8 @@ function Download({ file, type, bytes, says }: DownloadProps): ReactElement | nu
     [url],
   )
   return url === undefined ? null : (
-    <a className="tool" href={url} download={file}>
+    <SaveLink className="tool" href={url} file={file ?? ''} printing={printing} stopped={stopped}>
       {says}
-    </a>
+    </SaveLink>
   )
 }

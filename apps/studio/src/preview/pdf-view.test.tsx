@@ -274,6 +274,39 @@ describe('the PDF viewer', () => {
     expect(await downloaded()).toEqual([...PDF])
   })
 
+  // Whoever changes a word and presses at once has it taken by that press, while the links still hold the print before it: the
+  // invoice went out with its old terms (found on the live Studio, 30 December 2026). The PDF, the XML and the Word file alike.
+  test('saves the print on its way, not the one before it, whichever file is asked for', async () => {
+    const saved: string[] = []
+    const keep = (event: Event): void => {
+      const link = (event.target as Element).closest('a')
+      if (link === null || event.defaultPrevented) return
+      event.preventDefault()
+      saved.push(link.getAttribute('href') ?? '')
+    }
+    document.addEventListener('click', keep)
+    try {
+      for (const [name, bytes] of [
+        ['Download PDF', [...NEWER]],
+        ['Download XML', [...new TextEncoder().encode(NEWER_XML)]],
+        ['Download Word', NEWER_WORD.kind === 'written' ? [...NEWER_WORD.docx] : []],
+      ] as const) {
+        const { rerender, unmount } = render(<PdfView pdf={PDF} xml={XML} word={WORD} name="invoice" stale={false} />)
+        await screen.findByRole('group', { name: 'Page 1 of 3' })
+        await screen.findByRole('link', { name })
+        rerender(<PdfView pdf={PDF} xml={XML} word={WORD} name="invoice" stale={true} />)
+        await userEvent.click(screen.getByRole('link', { name }))
+        expect(saved, name).toEqual([])
+        rerender(<PdfView pdf={NEWER} xml={NEWER_XML} word={NEWER_WORD} name="invoice" stale={false} />)
+        await waitFor(() => expect(saved, name).toHaveLength(1))
+        expect([...new Uint8Array(await (blobs.get(saved.pop() ?? '') as Blob).arrayBuffer())], name).toEqual(bytes)
+        unmount()
+      }
+    } finally {
+      document.removeEventListener('click', keep)
+    }
+  })
+
   // A newer PDF arrives before PDF.js has loaded it. Until then the pages
   // on the paper are the older PDF's: a paper that said it was ready, and a
   // download that gave the newer bytes, would hand the person a PDF the
