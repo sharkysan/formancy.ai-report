@@ -308,6 +308,7 @@ export function Studio({
             <QuestionsPane
               key={`questions ${starterId}`}
               opened={opened}
+              images={images}
               print={print}
               openSettings={openSettings}
               seePage={seePage}

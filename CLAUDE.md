@@ -427,6 +427,12 @@ refused, and the corpus reads both (`check-window.ts`, `check-docx-window.ts`);
 builder-core asks it of the address alone (`page-window.ts`: `windowQuestion`,
 `setWindow`), and the Studio draws the window (`preview/window-pane.tsx`)
 ([0141](docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
+How one text is written, its size, bold, italic and colour, is asked under its words
+and on the bar at it: builder-core's `setFont` and `copyFont` (`page-font.ts`) change that
+text alone, by a style nobody else wears (`page-look.ts`: `dressed`), and the Studio draws
+it (`questions/font.tsx`), with the mark's own colours offered (`questions/colours.ts`) and
+the bar kept under the hand (`preview/use-bar-stays.ts`)
+([0145](docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
 What may be put at a place, a code, a chart, a further table and a new page among
 it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
 the one that is there, and a chart as one the host's rows have room for

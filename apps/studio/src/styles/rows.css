@@ -117,10 +117,42 @@
   padding: 0;
 }
 
+.paper-bar[data-form='signs'] > .paper-align {
+  width: 1.75rem;
+}
+
 .paper-bar > .paper-align[aria-pressed='true'],
 .part-aligns > .tool[aria-pressed='true'] {
   background: var(--chosen);
   color: var(--client);
+}
+
+/* Pressed is more than under the pointer: undone, bold still looked as if it were on. */
+.paper-bar > .paper-align[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--client);
+}
+
+/* Of the text that is asked about, and not of its whole part as what stands on either side. */
+.paper-bar > :not(.paper-letter) + .paper-letter,
+.paper-bar > .paper-letter + :not(.paper-letter) {
+  border-inline-start: 2px solid var(--edge-strong);
+}
+
+.paper-bar[data-form='margin'] > :not(.paper-letter) + .paper-letter,
+.paper-bar[data-form='margin'] > .paper-letter + :not(.paper-letter) {
+  border-inline-start: 0;
+  border-block-start: 2px solid var(--edge-strong);
+}
+
+/* A letter for a sign, as on every word processor's bar (0145). */
+.paper-bar > .paper-letter {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.paper-letter [data-large='true'],
+.paper-letter > b {
+  font-size: 1rem;
 }
 
 .part-aligns > span {

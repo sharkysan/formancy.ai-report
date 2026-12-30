@@ -52,5 +52,5 @@ export function flankAt(flanks: readonly Flank[], page: number, x: number, y: nu
 export const sideOf = ({ ink }: Flank, x: number): 'left' | 'right' => (x < ink.left + ink.width / 2 ? 'left' : 'right')
 
 /** Whether the point is on what `flank` drew. */
-export const isOn = ({ ink }: Flank, x: number, y: number): boolean =>
-  x >= ink.left - NEAR && x <= ink.left + ink.width + NEAR && y >= ink.top - NEAR / 2 && y <= ink.top + ink.height + NEAR / 2
+export const isOn = ({ ink }: Flank, x: number, y: number, grip = 0): boolean =>
+  x >= ink.left - Math.max(NEAR, grip) && x <= ink.left + ink.width + NEAR && y >= ink.top - NEAR / 2 && y <= ink.top + ink.height + NEAR / 2

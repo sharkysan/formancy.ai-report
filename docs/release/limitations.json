@@ -5288,6 +5288,21 @@
     "0144": {
       "reviewed": "sha256:8b9cc5dd81ffd2d582d51857b8527ef8d4517cec59efbc1840e159b3937132fb",
       "none": "The mark is in the Studio, the product pages and the firm's demo, which no package publishes: a user, integrator or operator of a release meets none of it."
+    },
+    "0145": {
+      "reviewed": "sha256:72d9dd7b7e989befa82a6c132bdb0ed824307f337824d7cd36265f2002ca9d92",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "How a text is written is asked of one text at a time, or of all lines of its part: not of the words of a table, and not its family. A text changed so has a style of its own in the report, which a later change to the template's style no longer reaches.",
+          "heldBy": "packages/report-builder-core/src/page-font.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The colours of a firm's mark are offered for a text where the mark is an SVG: of a PNG or a JPEG none are.",
+          "heldBy": "apps/studio/src/questions/colours.test.ts"
+        }
+      ]
     }
   }
 }

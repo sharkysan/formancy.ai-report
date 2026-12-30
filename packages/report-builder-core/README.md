@@ -928,6 +928,12 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   left one so many `millimetres`. `alignmentOf(report, part)` is where a part stands in the room it
   has, null for one that fills it, and `alignOnPage` puts it at the `left`, `center` or `right`
   ([0138](../../docs/decisions/0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md)).
+- `fontOf(report, id)` is how a text is written, said whole: its `size` in points, `bold`,
+  `italic` and `color`; null for what is no text. The action `setFont` changes one of them of the
+  text `id` and of no other, by a style of its own that nobody is told of, and `copyFont` writes the
+  texts `to` as `id` is written, each one undo step. `sizeStep(size, larger)` is the next size of
+  those a word processor offers, and `isPale(color)` whether words in it are hard to read on white
+  ([0145](../../docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
 - `windowQuestion(report, part)` is what the customer's address is asked of an envelope's window:
   the `side` it is on, why the `left` or the `right` one cannot be chosen, the `row` it stands in,
   which a print that has no room for it names, whether what stands over it is `seen` in the

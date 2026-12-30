@@ -405,8 +405,8 @@
     "placement": "page",
     "page": "docs/handbook/de/eine-vorlage-anpassen.md",
     "title": "Ein Teil, geöffnet",
-    "caption": "«Gültigkeit», geöffnet: der Text, und was gedruckt wird, wenn das Datum fehlt.",
-    "alt": "Der Teil Gültigkeit mit einem Textfeld, darunter vier Antworten zur Auswahl für den Fall, dass die Angabe fehlt, und was die Beispielkunden lesen.",
+    "caption": "«Gültigkeit», geöffnet: der Text, seine Schrift, und was gedruckt wird, wenn das Datum fehlt.",
+    "alt": "Der Teil Gültigkeit mit einem Textfeld und seiner Schrift, darunter vier Antworten zur Auswahl für den Fall, dass die Angabe fehlt.",
     "quotes": {}
   },
   {
@@ -437,6 +437,16 @@
     "title": "Der Teil mit dem Logo",
     "caption": "Das Logo austauschen und seine Grösse ändern.",
     "alt": "Der Teil Logo mit dem Knopf Anderes Bild wählen und den Knöpfen Kleiner und Grösser.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-font",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-schrift-eines-textes.md",
+    "title": "Wie ein Text geschrieben ist",
+    "caption": "Die Schrift des Titels: gross und fett, darunter die Farben, der blaue Punkt aus dem Logo.",
+    "alt": "Das Textfeld mit dem Wort Rechnung, darunter ein kleines A, die Zahl 16, ein grosses A, die Knöpfe Fett und Kursiv, vier Farbpunkte, der Knopf Andere Farbe und zuunterst der Knopf Für alle Zeilen.",
     "quotes": {}
   },
   {

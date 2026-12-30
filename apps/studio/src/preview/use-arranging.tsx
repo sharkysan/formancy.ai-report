@@ -16,6 +16,7 @@ import { nearestMark, placeMarks, seatsOf, spansOf } from './page-places.js'
 import type { PlaceMark, Rect, Seat } from './page-places.js'
 import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import type { Loaded } from './paper-page.js'
+import type { TextFont } from '@formancy/report-builder-core'
 import type { Arranging, Movable } from '../questions/arranging.js'
 import { Glyph, InsertChoice } from '../questions/insert-choice.js'
 import { barPlace, PartBar, useBarWords } from './part-bar.js'
@@ -24,6 +25,7 @@ import { EDGE, follow } from './follow.js'
 import type { Point } from './follow.js'
 import { PointerTag } from './pointer-tag.js'
 import { useStudioText } from '../text/text.js'
+import { useBarStays } from './use-bar-stays.js'
 import { useEdges } from './use-edges.js'
 import { useWhites } from './use-whites.js'
 import { WindowPane } from './window-pane.js'
@@ -42,6 +44,8 @@ const ASIDE = 60
 const RESTS = 12
 /** A place's button, in CSS pixels. */
 const PLUS = 24
+/** How far left of a part its grip begins, in pixels. */
+const GRIPS = 24
 /** The least scale the page is worked on at, in CSS pixels a point: under it, a phone's, the buttons stand over each other and the bar over the amounts, and the list does the same. */
 const LEAST = 0.75
 
@@ -77,6 +81,8 @@ export interface OnPage {
   readonly tag: ReactElement | null
   /** Told where the pointer is on a page, in points. */
   readonly hover: (page: number, x: number, y: number) => void
+  /** What the press before a click was on, where it was on the grip of the part under the pointer. */
+  readonly gripped: () => BoxSubject | undefined
   /** Told of the pointer going down on a page, at what is there, and how far down it, in points. */
   readonly press: (event: ReactPointerEvent<HTMLElement>, subject: BoxSubject | undefined, page: number, y: number) => void
   /** Whether the click that follows was the end of a drag, or closed what stood open. */
@@ -115,6 +121,7 @@ export function useArranging({
   const [on, setOn] = useState<string | null>(null)
   const words = useBarWords()
   const [choosing, setChoosing] = useState<number | null>(null)
+  const [stays, setStays] = useBarStays()
   const [drag, setDrag] = useState<Drag | null>(null)
   /** What is said where something is pulled that does not move. */
   const [fast, setFast] = useState<{ readonly at: Point; readonly why: string } | null>(null)
@@ -310,8 +317,19 @@ export function useArranging({
     return !once && (subject !== undefined || (y < first && arranging.report.regions.pageHeader.length > 0)) ? t('pull.everyPage') : null
   }
 
+  /** What the last press was on, where it was on a part's grip and on nothing the page prints. */
+  const onGrip = useRef<BoxSubject | undefined>(undefined)
+  /** What a press on the grip of the part under the pointer is on, the first thing of that part. */
+  const gripped = (): BoxSubject | undefined => {
+    const part = on === null || busy || choosing !== null || writing ? undefined : arranging?.blocks.flatMap(({ parts }) => parts).find(({ key }) => key === on)
+    const first = part?.holds[0]?.id
+    return first === undefined ? undefined : { component: first }
+  }
+
   const press: OnPage['press'] = (event, subject, page, y) => {
-    const component = subject !== undefined && 'component' in subject ? subject.component : undefined
+    const held = subject ?? gripped()
+    onGrip.current = subject === undefined ? held : undefined
+    const component = held !== undefined && 'component' in held ? held.component : undefined
     stood.current = choosing !== null || writing
     // What lies over the page is pressed for itself.
     if (writing || (event.target instanceof Element && event.target.closest('button, .paper-bar, .paper-choice') !== null)) return
@@ -355,7 +373,13 @@ export function useArranging({
     const { sheet, open } = arranging
     const inPage = { left: `${String(sheet.margins.left * scale)}px`, width: `${String((sheet.width - sheet.margins.left - sheet.margins.right) * scale)}px` }
     const at =
-      open === null || drag !== null || choosing !== null || writing || calm || whites.active || edges.active ? null : barOn(page, open, whites.numbers(page))
+      open === null || drag !== null || choosing !== null || writing || calm || whites.active || edges.active
+        ? null
+        : stays?.key !== open.key
+          ? barOn(page, open, whites.numbers(page))
+          : stays.page === page
+            ? stays.at
+            : null
     return (
       <div
         className="paper-tools"
@@ -442,8 +466,21 @@ export function useArranging({
           <PartBar
             open={open}
             place={at}
-            move={(place) => arranging.move(open.key, place)}
-            align={(align) => arranging.align(open.key, align)}
+            move={(place) => {
+              setStays(null)
+              arranging.move(open.key, place)
+            }}
+            align={(align) => {
+              setStays(null)
+              arranging.align(open.key, align)
+            }}
+            font={fontIn(open)}
+            write={(change) => {
+              const font = latest?.font
+              if (font == null) return
+              setStays({ page, key: open.key, at })
+              arranging.setFont(font.id, change)
+            }}
             remove={() => {
               arranging.remove(open.key)
               paper.current?.focus({ preventScroll: true })
@@ -467,7 +504,9 @@ export function useArranging({
 
   /** Told where the pointer is on `page`, in points, or that it has left. */
   function hover(page: number, x: number, y: number): void {
-    const flank = loaded === null || !shown || writing ? undefined : flanksOf(arranging.blocks, drawn).find((each) => each.page === page && isOn(each, x, y))
+    const flanks = loaded === null || !shown || writing ? [] : flanksOf(arranging.blocks, drawn).filter((each) => each.page === page)
+    // Its grip stands beside it: on the way there it was gone, and the press asked what should stand beside the address.
+    const flank = flanks.find((each) => each.key === on && isOn(each, x, y, GRIPS / scale)) ?? flanks.find((each) => isOn(each, x, y))
     setOn(flank?.key ?? null)
   }
 
@@ -502,6 +541,12 @@ export function useArranging({
     height: `${String(height * scale)}px`,
   })
 
+  /** How the text of `open` that is asked about is written by now; null where that is none of its. */
+  function fontIn(open: Movable): TextFont | null {
+    const font = latest?.font ?? null
+    return font !== null && open.holds.includes(font.id) ? font.now : null
+  }
+
   /** Where the bar of `open` stands, where `page` is the one it stands on; `numbers` are the white's, in the margin beside it. */
   function barOn(page: number, open: Movable, numbers: readonly Rect[]): BarPlace | null {
     if (arranging === undefined || loaded === null) return null
@@ -515,7 +560,12 @@ export function useArranging({
     if (on !== page) return null
     const part = span === undefined ? around(boxes) : { left: sheet.margins.left, top: span.from.top, width: 0, height: span.to.bottom - span.from.top }
     const printed = drawn.filter(({ subject }) => !('component' in subject && own.has(subject.component)))
-    return barPlace(part, words, open.aligned !== null, { printed, beside: [...numbers, ...edges.boxes(page)], page, sheet, scale })
+    return barPlace(
+      part,
+      words,
+      { aligns: open.aligned !== null, font: fontIn(open) !== null },
+      { printed, beside: [...numbers, ...edges.boxes(page)], page, sheet, scale },
+    )
   }
 
   const near = (page: number, y: number): void => {
@@ -534,5 +584,16 @@ export function useArranging({
   }
 
   const seen = loaded === null || ends.length === 0 ? loaded : { ...loaded, boxes: drawn }
-  return { over, press, dragged: () => ended.current, drawing: whites.active || edges.active, near, loaded: seen, printedAt: whites.printedAt, tag, hover }
+  return {
+    over,
+    press,
+    gripped: () => onGrip.current,
+    dragged: () => ended.current,
+    drawing: whites.active || edges.active,
+    near,
+    loaded: seen,
+    printedAt: whites.printedAt,
+    tag,
+    hover,
+  }
 }
