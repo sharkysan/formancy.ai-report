@@ -3,6 +3,8 @@ import { engine } from './browser-engine.js'
 import type { RenderOptions } from './options.js'
 import type { PdfWithBoxes } from './boxes.js'
 import type { PdfWithPlaces } from './places.js'
+import { columnNeeds as needsOf } from './column-needs.js'
+import type { ColumnNeeds } from './widths.js'
 import { render } from './render.js'
 
 export { REFUSAL_CODES, RenderRefusal } from '@formancy/report-runtime'
@@ -11,6 +13,7 @@ export type { RenderOptions } from './options.js'
 export { boxAt, type BoxSubject, type DrawnBox, type PdfWithBoxes } from './boxes.js'
 export type { DrawnFace, DrawnLine, DrawnRun, DrawnText, DrawnTexts } from './texts.js'
 export type { PdfWithPlaces, PlaceOnPage } from './places.js'
+export type { ColumnNeeds } from './widths.js'
 
 /**
  * The renderer in a browser: pdfmake's browser build, its fonts virtual
@@ -49,4 +52,14 @@ export async function renderPdfWithPlaces(document: ResolvedDocument, options: R
 export async function renderPdfWithBoxes(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithBoxes> {
   const { pdf, boxes, drawn } = await render(engine, document, options, 'boxes')
   return { pdf, boxes, ...drawn }
+}
+
+/**
+ * How narrow each column of `document`'s tables may be, in points, by the
+ * table's id and the column's (0148, `column-needs.ts`): what a word is held
+ * to when it is rendered, asked before, in the faces and sizes the document
+ * prints in. Nothing is laid out, and no page is made.
+ */
+export async function columnNeeds(document: ResolvedDocument): Promise<ColumnNeeds> {
+  return needsOf(engine, document)
 }

@@ -21,6 +21,8 @@ export interface StudioImages {
   readonly resolve: ImageResolver
   /** What every editor is made with: it keeps whatever a person adds, at once. */
   readonly store: ImageStore
+  /** Keeps a font a page may be written in (0148), answered by its digest whatever a report calls it: each report names it anew. */
+  readonly font: (digest: string, bytes: Uint8Array) => void
 }
 
 /** An asset id and a digest, as one key: the digest's syntax holds no space. */
@@ -31,6 +33,7 @@ export function studioImages(starters: readonly StudioImage[]): StudioImages {
   const bytes = new Map<string, Uint8Array>()
   /** Each asset id and digest the lookup answers for, and the type it was declared as. */
   const assets = new Map<string, string>()
+  const fonts = new Set<string>()
   const hold = (asset: string, digest: string, mediaType: string, held: Uint8Array): void => {
     // A copy, so bytes changed after they were handed over never print.
     if (!bytes.has(digest)) bytes.set(digest, Uint8Array.from(held))
@@ -39,9 +42,13 @@ export function studioImages(starters: readonly StudioImage[]): StudioImages {
   for (const image of starters) hold(image.asset, image.digest, image.mediaType, image.bytes)
   return {
     resolve(ref) {
-      const mediaType = assets.get(pair(ref.asset, ref.digest))
+      const mediaType = fonts.has(ref.digest) ? 'font/ttf' : assets.get(pair(ref.asset, ref.digest))
       const held = bytes.get(ref.digest)
       return mediaType === undefined || held === undefined ? undefined : { mediaType, bytes: held }
+    },
+    font(digest, held) {
+      if (!bytes.has(digest)) bytes.set(digest, Uint8Array.from(held))
+      fonts.add(digest)
     },
     store: {
       async keep(image) {

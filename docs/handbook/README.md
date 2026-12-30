@@ -14,13 +14,14 @@ Whoever builds Report into an application starts at
 
 1. [Eine Vorlage anpassen](./de/eine-vorlage-anpassen.md)
 2. [Die Schrift eines Textes](./de/die-schrift-eines-textes.md)
-3. [Etwas dazutun oder verschieben](./de/etwas-dazutun-oder-verschieben.md)
-4. [Die Adresse im Couvertfenster](./de/die-adresse-im-couvertfenster.md)
-5. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
-6. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
-7. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
-8. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
-9. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
+3. [Die Schrift der ganzen Seite](./de/die-schrift-der-ganzen-seite.md)
+4. [Etwas dazutun oder verschieben](./de/etwas-dazutun-oder-verschieben.md)
+5. [Die Adresse im Couvertfenster](./de/die-adresse-im-couvertfenster.md)
+6. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
+7. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
+8. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
+9. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
+10. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

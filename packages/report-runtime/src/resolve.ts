@@ -173,6 +173,9 @@ function copyLabel(report: ReportDefinition, own: ReportDefinition, locale: stri
   return run.text
 }
 
+/** The page as an engine reads it: how large all text prints is in every style by now (0147). */
+const pageSetup = ({ textPercent: _, ...page }: ReportDefinition['page']): ResolvedDocument['page'] => page
+
 /** Each parameter's value as the format writes one. */
 function writtenParameters(values: CheckedParameters): Record<string, string | boolean | null> {
   return Object.fromEntries(
@@ -233,7 +236,7 @@ export function resolveListening(report: ReportDefinition, data: ReportData, opt
     problems,
     preview,
     images: options.images,
-    styles: documentStyles(valid.styles),
+    styles: documentStyles(valid.styles, valid.page.textPercent),
   }
   const totals = computeTotals(inputs)
   if (totals === undefined) return { ok: false, errors: problems.errors() }
@@ -264,7 +267,7 @@ export function resolveListening(report: ReportDefinition, data: ReportData, opt
   const headed = (blocks: readonly Block[]): readonly Block[] => (labelled === undefined ? blocks : [label(labelled), ...blocks])
   const document: ResolvedDocument = {
     info: { title: valid.title, creationDate },
-    page: valid.page,
+    page: pageSetup(valid.page),
     ...(regions.firstPageHeader === undefined ? {} : { firstPageHeader: headed(regions.firstPageHeader) }),
     pageHeader: headed(regions.pageHeader),
     pageFooter: regions.pageFooter,

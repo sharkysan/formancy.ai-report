@@ -1,5 +1,5 @@
 import type { Content, CustomTableLayout, TableCell } from 'pdfmake/interfaces.js'
-import type { Table, TableColumn, TextStyle } from '@formancy/report-runtime'
+import { DEFAULT_TEXT_SIZES, emptyTextStyle, type Table, type TableColumn, type TextStyle } from '@formancy/report-runtime'
 import { SUBJECT, type BoxSubject } from './boxes.js'
 import type { PlannedRow } from './breaks.js'
 import { mark, UNPLANNED, type Build, type RowKind } from './build.js'
@@ -25,7 +25,7 @@ import { columnWidths } from './widths.js'
  */
 
 /** A table's cells, whose size the document does not set: the body size the corpus's geometry assumes. */
-export const TABLE_SIZE = 9
+export const TABLE_SIZE = DEFAULT_TEXT_SIZES.table
 
 /** The table layout: horizontal rules of half a point, no vertical ones, 4pt of padding at the sides and 2pt above and below. */
 export const RULE = 0.5
@@ -88,9 +88,6 @@ export interface StyledRow {
 /** A cell neither it nor its row styles. */
 const UNSTYLED: TextStyle = {}
 
-/** The empty text's style: italic, at the table's size. */
-const EMPTY_TEXT: TextStyle = { italic: true }
-
 /**
  * Every row of `table` as `tableContent` lays it out, each cell in the
  * style it prints in: the header in the header's style, where the table
@@ -108,7 +105,7 @@ export function styledRows(table: Table): StyledRow[] {
   const style = table.headerStyle ?? UNSTYLED
   const { header } = table
   const rows: StyledRow[] = header === undefined ? [] : [{ kind: 'header', index: undefined, cells: header, styles: header.map(() => style), across: false }]
-  if (printsEmptyText(table)) rows.push({ kind: 'empty', index: undefined, cells: [table.emptyText], styles: [EMPTY_TEXT], across: true })
+  if (printsEmptyText(table)) rows.push({ kind: 'empty', index: undefined, cells: [table.emptyText], styles: [emptyTextStyle(table)], across: true })
   table.rows.forEach((row, index) => {
     rows.push({
       kind: row.kind,

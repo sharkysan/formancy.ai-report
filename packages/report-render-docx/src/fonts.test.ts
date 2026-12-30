@@ -84,8 +84,8 @@ describe('a font token the report maps', () => {
   test('is listed in the font table by its kind, a mono face of fixed pitch', () => {
     expect(written(documentOf([paragraph('x')], { fonts: HOST })).fonts).toEqual([
       { name: 'Roboto', family: 'swiss', pitch: 'variable' },
-      { name: 'Liberation Serif', family: 'roman', pitch: 'variable' },
-      { name: 'Liberation Mono', family: 'modern', pitch: 'fixed' },
+      { name: 'Liberation Serif', altName: 'Times New Roman', family: 'roman', pitch: 'variable' },
+      { name: 'Liberation Mono', altName: 'Courier New', family: 'modern', pitch: 'fixed' },
     ])
   })
 
@@ -94,7 +94,8 @@ describe('a font token the report maps', () => {
     const docx = written(documentOf([paragraph('plain'), paragraph('sans', { font: 'sans' })], { fonts: { sans: SERIF } }))
     expect((docx.body as DocxParagraph[]).map((block) => block.runs[0]!.props.family)).toEqual(['Liberation Serif', 'Liberation Serif'])
     expect(docx.defaults.run.family).toBe('Liberation Serif')
-    expect(docx.fonts).toEqual([{ name: 'Liberation Serif', family: 'swiss', pitch: 'variable' }])
+    // By what it is, and not by the token it stands in for: Word set a page in Times' stead in a face without serifs.
+    expect(docx.fonts).toEqual([{ name: 'Liberation Serif', altName: 'Times New Roman', family: 'roman', pitch: 'variable' }])
   })
 })
 

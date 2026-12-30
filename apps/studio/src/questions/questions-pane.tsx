@@ -35,6 +35,8 @@ import { bringAsked } from './in-sight.js'
 import { InsertChoice } from './insert-choice.js'
 import { PartActs, toNew } from './part-acts.js'
 import { Payment } from './payment.js'
+import { WholePage } from './whole-page.js'
+import type { KeepFont } from './whole-page.js'
 import { EnvelopeWindow } from './window.js'
 
 /** What a part is called and what stands under it. A text nobody named is called by its words, which the page says better than the template, unless it is not on the page. */
@@ -201,9 +203,13 @@ function Part(props: PartProps): ReactElement {
   )
 }
 
+/** Read by the renderer, which the page loads with its first print. */
+const ownFace = async (): Promise<Uint8Array | undefined> => (await import('../preview/pipeline.js')).ownFace()
+
 export function QuestionsPane({
   opened,
   images,
+  keepFont,
   print,
   openSettings,
   seePage,
@@ -213,6 +219,8 @@ export function QuestionsPane({
   readonly opened: Opened
   /** The files the page keeps: the mark's colours are offered to its texts. */
   readonly images: ImageResolver
+  /** Keeps a font the page is to be written in, for its prints. */
+  readonly keepFont: KeepFont
   /** What came of the latest print; null before the first. */
   readonly print: Print | null
   readonly openSettings: () => void
@@ -249,6 +257,9 @@ export function QuestionsPane({
   const words = useMemo(() => editorText(locale), [locale])
   const { canUndo, canRedo, undoLabel, redoLabel } = state.history
   const open = [...page, ...running].find(({ selected }) => selected)
+  /** The page as a whole asked about, which is no part: whatever is selected closes it. */
+  const [whole, setWhole] = useState(false)
+  if (whole && state.selection !== null) setWhole(false)
   // What a part says is what was printed: of one that is on no print yet, nothing is known.
   const ids = useMemo(() => new Set(walkComponents(report).map(({ component }) => component.id)), [report])
   const [known, setKnown] = useState<{ readonly print: Print | null; readonly ids: ReadonlySet<string> }>({ print, ids })
@@ -257,6 +268,12 @@ export function QuestionsPane({
   /** What was done last, by the part it was done to; a table's, a picture's and a payment's in the editor's words, which say what of it. */
   const [done, setDone] = useState<string | null>(null)
   const last = useRef(state.revision)
+  // Said in the language it was done in, it stood in that one under the list of another.
+  const [saidIn, setSaidIn] = useState(locale)
+  if (saidIn !== locale) {
+    setSaidIn(locale)
+    setDone(null)
+  }
   const back = useRef(false)
   /** How many pages there were before what was done last: that there are more now is seen by nobody who looks at the first. */
   const [before, setBefore] = useState<number | null>(null)
@@ -287,7 +304,9 @@ export function QuestionsPane({
   const refused = open !== undefined && paymentsOf(open).length > 0 && state.properties.fields.some(({ error }) => error !== undefined)
   const waiting = anyWaits(report, kept, locale)
   const taken = waiting && done === words('status.accountTaken') ? null : done
-  const did = (what: 'history.whiteSet' | 'history.font'): boolean => undoLabel?.includes(words(what)) === true
+  const did = (what: 'history.whiteSet' | 'history.font' | 'history.pageFace' | 'history.pageText'): boolean => undoLabel?.includes(words(what)) === true
+  /** Whether text was made another size, or is of another width: what gives the room back is that, and no space. */
+  const larger = did('history.font') || did('history.pageFace') || did('history.pageText')
   const foot = refused
     ? t('questions.notTaken')
     : waiting
@@ -296,13 +315,13 @@ export function QuestionsPane({
           done ?? t('questions.kept'),
           before === null || pages === 0 || pages === before ? null : t(pages === 1 ? 'questions.onePage' : 'questions.pages', { pages }),
           // Whoever makes the spaces smaller for the payment part to come back is told how far they are.
-          before !== null && pages > 1 && pages === before && report.paymentPart !== undefined && (did('history.whiteSet') || did('history.font'))
+          before !== null && pages > 1 && pages === before && report.paymentPart !== undefined && (did('history.whiteSet') || larger)
             ? t('questions.stillPages', { pages })
             : null,
           // It went to the next page without a word, and the sentence over it says that it is under it.
           before === null || pages < 2 || pages <= before || report.paymentPart === undefined
             ? null
-            : t(did('history.font') ? 'questions.billMovedFont' : 'questions.billMoved'),
+            : t(larger ? 'questions.billMovedFont' : 'questions.billMoved'),
         ]
           .filter((says) => says !== null)
           .join(' ')
@@ -340,7 +359,22 @@ export function QuestionsPane({
           <p className="how-list">{t(page.length === 0 ? 'questions.empty' : 'questions.how')}</p>
         </header>
         {page.length > 0 ? (
-          <ul className="parts">{list(page)}</ul>
+          <ul className="parts">
+            <WholePage
+              editor={editor}
+              report={report}
+              now={() => session.document()}
+              open={whole}
+              toggle={() => {
+                if (!whole) editor.dispatch({ type: 'select', id: null })
+                setWhole(!whole)
+              }}
+              keepFont={keepFont}
+              needsOf={async (written) => (await import('../preview/pipeline.js')).columnsNeeded(written, opened.starter, images)}
+              ownFace={ownFace}
+            />
+            {list(page)}
+          </ul>
         ) : (
           <div className="parts-none">
             <InsertChoice arranging={arranging} place={0} open close={() => undefined} inserted={() => toNew()} />

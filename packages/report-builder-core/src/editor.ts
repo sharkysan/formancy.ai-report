@@ -48,6 +48,7 @@ import type { EditorState, Selection } from './model.js'
 import type { EditorAction, EditorActionType, EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { selectionKey } from './outline.js'
 import { partActions } from './part-actions.js'
+import type { RefusedAs } from './part-actions.js'
 import { refusalMessage } from './properties.js'
 import { propertyActions } from './property-edits.js'
 import { insertActions } from './insert-menu.js'
@@ -356,11 +357,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   }
 
   /** Applies an edit through the session, selects what it says, and announces it by `name` -- or says why the session refused, in the words of `refused`. */
-  function applyEdit(
-    edit: Edit,
-    name: () => string,
-    refused: 'status.refused' | 'status.qrBillNotAdded' | 'status.addRefused' | 'status.removeRefused' = 'status.refused',
-  ): EditorOutcome {
+  function applyEdit(edit: Edit, name: () => string, refused: 'status.refused' | RefusedAs = 'status.refused'): EditorOutcome {
     const before = name()
     const outcome = commit(edit.command, stepLabel(edit.step))
     if (!outcome.ok) return refuse('refused', t(refused, { name: before, reason: refusalMessage(outcome, '') }), outcome)

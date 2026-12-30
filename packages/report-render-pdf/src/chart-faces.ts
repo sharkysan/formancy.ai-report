@@ -1,4 +1,4 @@
-import { assetDigest, type Chart } from '@formancy/report-runtime'
+import { assetDigest, type Chart, DEFAULT_TEXT_SIZES } from '@formancy/report-runtime'
 import { wordOf } from './chart-option.js'
 import { type Face, faceOf } from './glyphs.js'
 import type { FaceWanted, RenderFonts } from './host-fonts.js'
@@ -18,7 +18,7 @@ import type { FaceWanted, RenderFonts } from './host-fonts.js'
  */
 
 /** Points: the size a chart's words print in where its style names none. */
-export const CHART_TEXT_SIZE = 8
+export const CHART_TEXT_SIZE = DEFAULT_TEXT_SIZES.chart
 
 /** One face a chart's words print in, its measures in points at its size. */
 export interface ChartFace {

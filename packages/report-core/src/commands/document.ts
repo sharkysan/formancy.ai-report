@@ -14,11 +14,12 @@ export function setLocale(report: ReportDefinition, locale: string): CommandOutc
   return { ok: true, report: { ...report, locale } }
 }
 
-/** A change to the page: its size, its orientation, any of its margins. */
+/** A change to the page: its size, its orientation, any of its margins, and how large all text prints, in per cent, which `null` takes away again (0147). */
 export interface PagePatch {
   readonly size?: PageSizeName
   readonly orientation?: Orientation
   readonly margins?: Partial<Margins>
+  readonly textPercent?: number | null
 }
 
 export function setPage(report: ReportDefinition, patch: PagePatch): CommandOutcome {

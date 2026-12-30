@@ -15,6 +15,7 @@ export type { PagePatch } from './commands/document.js'
 export {
   addAsset,
   moveParameter,
+  mapFont,
   nextAssetId,
   putAggregate,
   putAsset,

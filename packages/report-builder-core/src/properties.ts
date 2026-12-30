@@ -28,7 +28,7 @@ import {
   updateEInvoice,
   updatePaymentPart,
 } from '@formancy/report-core'
-import type { Command, ComponentPatch, Diagnostic, PagePatch, Refusal } from '@formancy/report-core'
+import type { Command, ComponentPatch, Diagnostic, Refusal } from '@formancy/report-core'
 import { printableArea, ptToMm, squareRoom } from '@formancy/report-spec'
 import type { Component, Inline, ReportDefinition } from '@formancy/report-spec'
 import { columnFields, componentFields } from './component-fields.js'
@@ -281,7 +281,8 @@ function ownChange(report: ReportDefinition, target: PropertyTarget, at: string,
         return next === null
           ? { command: (r) => removeFirstPageHeader(r), said: 'status.pageHeaderChosen' }
           : { command: (r) => putFirstPageHeader(r, next as readonly Component[]), said: 'status.ownHeaderChosen' }
-      return { command: (r) => setPage(r, withValue({}, rest, next) as PagePatch) }
+      // A setting emptied is taken away by the patch's own null (0147), which a value's place in a margin has none of.
+      return { command: (r) => setPage(r, patchAt({}, `/${rest.join('/')}`, next)) }
     }
     case 'component': {
       const { component } = target

@@ -157,6 +157,7 @@ export const FR_CH: Catalogue = {
   'field.locale': 'Langue',
   'field.pageSize': 'Format de page',
   'field.orientation': 'Orientation',
+  'field.textPercent': 'Tous les textes, en pour cent',
   'field.marginTop': 'Marge supérieure',
   'field.marginRight': 'Marge droite',
   'field.marginBottom': 'Marge inférieure',

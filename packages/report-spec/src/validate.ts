@@ -20,7 +20,7 @@ import { readAggregates } from './validate-aggregates.js'
 import { newContext } from './validate-context.js'
 import type { Ctx } from './validate-context.js'
 import { readComponents } from './validate-components.js'
-import { readAssets, readDatasets, readPage, readParameters, readProvenance, readStyles } from './validate-declarations.js'
+import { checkTextPercent, readAssets, readDatasets, readPage, readParameters, readProvenance, readStyles } from './validate-declarations.js'
 import { readEInvoice } from './validate-e-invoice.js'
 import { checkMissingFaces, readFontMap } from './validate-font-map.js'
 import { readPaymentPart } from './validate-payment-part.js'
@@ -75,6 +75,7 @@ function readReport(c: Ctx, o: Record<string, unknown>): ReportDefinition | unde
   // the e-invoice is held against all of them.
   const page = readPage(c, o.page, '/page')
   const styles = readStyles(c, o.styles, '/styles')
+  checkTextPercent(c, page, styles, '/page/textPercent')
   const datasets = readDatasets(c, o.datasets, '/datasets')
   const parameters = readParameters(c, o.parameters, '/parameters')
   const assets = readAssets(c, o.assets, '/assets')

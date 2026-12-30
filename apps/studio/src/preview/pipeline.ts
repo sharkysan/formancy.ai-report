@@ -32,8 +32,9 @@
  * and where each component landed on them, which a click on the paper
  * selects by (0102).
  */
-import { renderPdfWithBoxes } from '@formancy/report-render-pdf/browser'
+import { columnNeeds, renderPdfWithBoxes } from '@formancy/report-render-pdf/browser'
 import type { DrawnBox, DrawnFace, DrawnText, PdfWithBoxes } from '@formancy/report-render-pdf/browser'
+import type { ColumnNeeds } from '@formancy/report-render-pdf/browser'
 import { RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { Block, DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
 import type { StudioStarter } from '../starters/codec.js'
@@ -172,4 +173,29 @@ async function wordFile(document: ResolvedDocument): Promise<WordFile> {
     if (error instanceof RenderRefusal) return { kind: 'refused', refusal: notDrawn(error) }
     return { kind: 'failed', message: error instanceof Error ? error.message : String(error) }
   }
+}
+
+/**
+ * The points each column of `report`'s tables needs for its words, on the
+ * starter's data: asked of the report as somebody is about to have it, in
+ * another font or another size, before it is changed (0148). None where
+ * the report does not print, whose problem the Preview says once it is.
+ */
+export async function columnsNeeded(report: ReportDefinition, starter: StudioStarter, images: ImageResolver): Promise<ColumnNeeds> {
+  const resolved = resolveReport(report, starter.data, { mode: 'preview', parameters: starter.parameters, images, creationDate: new Date().toISOString() })
+  return resolved.ok ? columnNeeds(resolved.document) : new Map()
+}
+
+/** The renderer's own upright face, for a word shown in it on the page (0148): it is in no file of the Studio's, so it is read from a print of one word. */
+export async function ownFace(): Promise<Uint8Array | undefined> {
+  const word: ResolvedDocument = {
+    info: { title: 'a word', creationDate: '2000-01-01T00:00:00Z' },
+    page: { size: 'A4', orientation: 'portrait', margins: { top: 40, right: 40, bottom: 40, left: 40 } },
+    pageHeader: [],
+    pageFooter: [],
+    // Named, since a print says the faces of what it was asked about.
+    body: [{ kind: 'paragraph', id: 'word', runs: [{ text: 'a' }] }],
+  }
+  const { faces } = await renderPdfWithBoxes(word, { maxPages: 1 })
+  return [...faces.values()][0]?.bytes
 }

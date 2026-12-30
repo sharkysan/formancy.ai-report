@@ -29,12 +29,15 @@ import { isReportLevelPart } from './selection.js'
 import type { Derived, Local } from './state.js'
 import type { EditorWords } from './words.js'
 
+/** How a refused edit is said, where `status.refused` would name a field nobody typed in. */
+export type RefusedAs = 'status.qrBillNotAdded' | 'status.addRefused' | 'status.removeRefused' | 'status.pageFaceRefused' | 'status.pageTextRefused'
+
 /** What the part actions are lent of the editor. */
 export interface PartLent {
   readonly current: () => Derived
   readonly local: () => Local
   readonly refuse: (code: EditorRefusalCode, text: string, refusal?: Extract<CommandOutcome, { ok: false }>) => EditorOutcome
-  readonly applyEdit: (edit: Edit, name: () => string, refused?: 'status.qrBillNotAdded' | 'status.addRefused' | 'status.removeRefused') => EditorOutcome
+  readonly applyEdit: (edit: Edit, name: () => string, refused?: RefusedAs) => EditorOutcome
 }
 
 export interface PartActions {

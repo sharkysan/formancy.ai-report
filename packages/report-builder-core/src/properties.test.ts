@@ -56,9 +56,20 @@ describe('the report’s own properties', () => {
       ['/page/margins/right', 'Right margin (mm)', 'length', '20'],
       ['/page/margins/bottom', 'Bottom margin (mm)', 'length', '20'],
       ['/page/margins/left', 'Left margin (mm)', 'length', '20'],
+      ['/page/textPercent', 'All text, in per cent', 'number', ''],
       ['/regions/firstPageHeader', 'Header on page 1', 'select', 'pageHeader'],
       ['/translations/-', 'Add language', 'text', ''],
     ])
+  })
+
+  // Emptied, all text prints at the report's own sizes again (0147): kept as nothing, the setting stayed as it was.
+  test('make all text larger, and as it was once emptied', () => {
+    const { editor, session } = editorOver()
+    ok(editor.dispatch({ type: 'setProperty', key: '/page/textPercent', value: '110' }))
+    expect(session.document().page.textPercent).toBe(110)
+    expect(editor.dispatch({ type: 'setProperty', key: '/page/textPercent', value: '300' }).ok).toBe(false)
+    ok(editor.dispatch({ type: 'setProperty', key: '/page/textPercent', value: '' }))
+    expect(session.document().page).not.toHaveProperty('textPercent')
   })
 
   // A property edit is a command through the session: one undo step,

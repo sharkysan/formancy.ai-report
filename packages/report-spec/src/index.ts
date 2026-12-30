@@ -3,7 +3,7 @@ export type { SpecVersionCheck } from './version.js'
 
 export { ORIENTATIONS, PAGE_SIZE_NAMES } from './page.js'
 export type { Margins, Orientation, PageSettings, PageSizeName } from './page.js'
-export { ALIGNMENTS, FONT_FAMILIES } from './styles.js'
+export { ALIGNMENTS, DEFAULT_TEXT_SIZES, FONT_FAMILIES, printedSize } from './styles.js'
 export type { Alignment, FontFamily, PrintStyle, StyleRule } from './styles.js'
 export { DATASET_FORM_KINDS, DATASET_ROLES, FIELD_TYPES, FORM_READS, PARAMETER_TYPES } from './data.js'
 export type {
@@ -269,6 +269,7 @@ export {
   MAX_FONT_OUTLINE_WORK,
   MAX_FONT_POINTS,
   MAX_FONT_SIZE,
+  MAX_TEXT_PERCENT,
   MAX_FOOTER_ROWS,
   MAX_FORM_MEMBER_LENGTH,
   MAX_FORM_OVERRIDES,
@@ -308,6 +309,7 @@ export {
   MIN_COLUMNS,
   MIN_FONT_LINE,
   MIN_FONT_SIZE,
+  MIN_TEXT_PERCENT,
   MIN_PRINTABLE_PT,
   MIN_SIGNING_PLACE,
 } from './limits.js'

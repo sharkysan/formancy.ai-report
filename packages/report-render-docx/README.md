@@ -104,6 +104,10 @@ test claims it prints as the PDF does.
   under; `sans` unmapped is Roboto, which few machines have, so Word
   chooses a sans face of its own there. Bold and italic are Word's of
   that family.
+  The Liberation fonts are listed with what they are like, Arial, Times New
+  Roman or Courier New, for a machine that has none of them, and by their own
+  kind, whichever token they are mapped to
+  ([0148](../../docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
 - **Over an address in an envelope's window page 1 begins with two rows**
   ([0141](../../docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)):
   one at least as tall as the page is down to the address, which holds the

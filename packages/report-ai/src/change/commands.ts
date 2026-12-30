@@ -38,6 +38,7 @@ export const CHANGE_COMMANDS = Object.freeze({
   addAsset: 'assets',
   putAsset: 'assets',
   removeAsset: 'assets',
+  mapFont: 'assets',
   putAggregate: 'offered',
   removeAggregate: 'offered',
   insertComponent: 'offered',

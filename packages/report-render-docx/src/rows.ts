@@ -1,4 +1,4 @@
-import type { Table, TextStyle } from '@formancy/report-runtime'
+import { emptyTextStyle, type Table, type TextStyle } from '@formancy/report-runtime'
 import type { FaceWanted } from './fonts.js'
 import { KIND_BOLD, TABLE_SIZE, type RowKind } from './look.js'
 
@@ -25,9 +25,6 @@ export interface StyledRow {
 
 const UNSTYLED: TextStyle = {}
 
-/** The empty text's style: italic, at the table's size. */
-const EMPTY_TEXT: TextStyle = { italic: true }
-
 /** Whether `table` prints its empty text in place of detail rows: where it has none, whatever else its rows are. */
 export function printsEmptyText(table: Table): boolean {
   return !table.rows.some((row) => row.kind === 'detail')
@@ -38,7 +35,7 @@ export function styledRows(table: Table): StyledRow[] {
   const style = table.headerStyle ?? UNSTYLED
   const { header } = table
   const rows: StyledRow[] = header === undefined ? [] : [{ kind: 'header', index: undefined, cells: header, styles: header.map(() => style), across: false }]
-  if (printsEmptyText(table)) rows.push({ kind: 'empty', index: undefined, cells: [table.emptyText], styles: [EMPTY_TEXT], across: true })
+  if (printsEmptyText(table)) rows.push({ kind: 'empty', index: undefined, cells: [table.emptyText], styles: [emptyTextStyle(table)], across: true })
   table.rows.forEach((row, index) => {
     rows.push({
       kind: row.kind,

@@ -8,7 +8,7 @@ import { tryEdit } from '@formancy/report-core'
 import type { Command } from '@formancy/report-core'
 import { ENVELOPE_WINDOW } from '@formancy/report-spec'
 import type { ColumnsComponent, Component, EnvelopeWindow, RegionName, ReportDefinition } from '@formancy/report-spec'
-import { layoutReport, lineAbout, listKey } from './geometry.js'
+import { layoutReport, lineAbout, listKey, sizeOf } from './geometry.js'
 
 /** The room a print leaves between what stands in a page's head and what follows, in points: `REGION_GAP` of report-render-pdf. */
 export const UNDER_A_HEAD = 6
@@ -65,10 +65,9 @@ export function overIt(report: ReportDefinition, id: string, side: EnvelopeWindo
   const { pane } = ENVELOPE_WINDOW[side]
   const inSight = (component: Component): boolean => {
     const { x, width } = boxOf(component)
-    const size = report.styles.find((style) => style.id === component.style)?.size
     // How long a value is nobody knows here: a line with one in it is taken for as wide as it may be.
     const literal = component.kind === 'text' && component.content.every(({ kind }) => kind === 'text')
-    const wide = component.kind === 'text' && literal ? Math.min(width, lineAbout(component, size)) : width
+    const wide = component.kind === 'text' && literal ? Math.min(width, lineAbout(component, sizeOf(report, component))) : width
     return x < pane.to && x + wide > pane.from
   }
   const foot = (component: Component, by: number): number => boxOf(component).y + boxOf(component).height + by

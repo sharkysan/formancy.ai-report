@@ -101,9 +101,11 @@ Neues einfügen und Teile verschieben können Sie direkt auf der Seite:
 [Etwas dazutun oder verschieben](./etwas-dazutun-oder-verschieben.md). Hat Ihr Couvert ein
 Fenster, lesen Sie [Die Adresse im Couvertfenster](./die-adresse-im-couvertfenster.md).
 
-Grösser, fett oder in einer Farbe: [Die Schrift eines Textes](./die-schrift-eines-textes.md).
+Einen Text grösser, fett oder in einer Farbe:
+[Die Schrift eines Textes](./die-schrift-eines-textes.md). Eine andere Schriftart oder alles
+grösser: [Die Schrift der ganzen Seite](./die-schrift-der-ganzen-seite.md).
 
-Die Schriftart und die Masse stehen unter **Vorlage bauen**. Der Knopf dafür ist oben neben der Vorlage. Was Sie ausgewählt
+Weitere Masse stehen unter **Vorlage bauen**. Der Knopf dafür ist oben neben der Vorlage. Was Sie ausgewählt
 haben, bleibt ausgewählt, und zurück geht es mit **Anpassen**.
 
 ## Ausprobieren

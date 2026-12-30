@@ -285,6 +285,18 @@ describe('the canvas', () => {
     expect(boxOf(boxes, 'large').pt.height).toBeGreaterThan(boxOf(boxes, 'short').pt.height)
   })
 
+  // The design view of a report whose text is all larger drew its lines where they had been, and over one another on paper.
+  test('estimates every text taller where all text is larger', () => {
+    const heights = (textPercent?: number): readonly number[] => {
+      const base = richReport()
+      const { editor } = editorOver({ ...base, page: { ...base.page, ...(textPercent === undefined ? {} : { textPercent }) } })
+      return editor.state().canvas.boxes.flatMap(({ kind, pt }) => (kind === 'text' || kind === 'table' ? [pt.height] : []))
+    }
+    const [plain, larger] = [heights(), heights(150)]
+    expect(plain.length).toBeGreaterThan(2)
+    expect(larger.every((height, index) => height > (plain[index] ?? 0))).toBe(true)
+  })
+
   // Every box is drawn in pixels at the zoom, the same conversion
   // everywhere, so the canvas and its rulers agree.
   test('scales every box with the zoom', () => {

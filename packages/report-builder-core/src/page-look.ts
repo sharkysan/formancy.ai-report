@@ -7,14 +7,14 @@
  */
 import { putStyle, removeStyle, updateComponent } from '@formancy/report-core'
 import type { Command } from '@formancy/report-core'
-import { componentAt } from '@formancy/report-spec'
+import { componentAt, DEFAULT_TEXT_SIZES } from '@formancy/report-spec'
 import type { Component, PrintStyle, ReportDefinition } from '@formancy/report-spec'
 import { inTurn, START } from './page-whites.js'
 
 export type Look = Omit<PrintStyle, 'id'>
 
-/** What a text prints in that names no style, or one that says nothing of it: the renderer's 10 points, upright, black, at the left. */
-export const PLAIN = Object.freeze({ size: 10, bold: false, italic: false, color: '#000000', align: 'left' } as const)
+/** What a text prints in that names no style, or one that says nothing of it: the format's 10 points, upright, black, at the left. */
+export const PLAIN = Object.freeze({ size: DEFAULT_TEXT_SIZES.text, bold: false, italic: false, color: '#000000', align: 'left' } as const)
 
 export const lookOf = (report: ReportDefinition, { style }: Component): Look => {
   const { id: _, ...look } = report.styles.find(({ id }) => id === style) ?? { id: '' }

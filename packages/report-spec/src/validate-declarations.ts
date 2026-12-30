@@ -30,11 +30,23 @@ import { DATASET_ROLES, FIELD_TYPES, PARAMETER_TYPES } from './data.js'
 import type { DatasetContract, DatasetRole, Datasets, FieldContract, FieldType, ParameterDef, ParameterType } from './data.js'
 import { PROVENANCE_KINDS } from './definition.js'
 import type { Provenance, ProvenanceKind } from './definition.js'
-import { MAX_ASSETS, MAX_DATASET_FIELDS, MAX_LABEL_LENGTH, MAX_PARAMETERS, MAX_SCALE, MAX_STYLES, MIN_PRINTABLE_PT } from './limits.js'
+import {
+  MAX_ASSETS,
+  MAX_DATASET_FIELDS,
+  MAX_FONT_SIZE,
+  MAX_LABEL_LENGTH,
+  MAX_PARAMETERS,
+  MAX_SCALE,
+  MAX_STYLES,
+  MAX_TEXT_PERCENT,
+  MIN_FONT_SIZE,
+  MIN_PRINTABLE_PT,
+  MIN_TEXT_PERCENT,
+} from './limits.js'
 import { ORIENTATIONS, PAGE_SIZE_NAMES, printableArea } from './page.js'
 import type { Margins, PageSettings } from './page.js'
 import { at } from './pointer.js'
-import { ALIGNMENTS, FONT_FAMILIES } from './styles.js'
+import { ALIGNMENTS, FONT_FAMILIES, printedSize } from './styles.js'
 import type { PrintStyle } from './styles.js'
 import { COLOR, DECIMAL, DIGEST, FORM_ID, INTEGER, isCalendarDate, SCHEMA_HASH } from './syntax.js'
 import { declare } from './validate-context.js'
@@ -50,12 +62,13 @@ function readMargins(f: Findings, value: unknown, path: string): Margins | undef
 
 /** The page, recording what its margins leave when that is enough to measure content against. */
 export function readPage(c: Ctx, value: unknown, path: string): PageSettings | undefined {
-  const o = shape(c.f, value, path, ['size', 'orientation', 'margins'])
+  const o = shape(c.f, value, path, ['size', 'orientation', 'margins'], ['textPercent'])
   const size = oneOf(c.f, o?.size, at(path, 'size'), PAGE_SIZE_NAMES)
   const orientation = oneOf(c.f, o?.orientation, at(path, 'orientation'), ORIENTATIONS)
   const margins = readMargins(c.f, o?.margins, at(path, 'margins'))
-  if (size === undefined || orientation === undefined || margins === undefined) return undefined
-  const page = { size, orientation, margins }
+  const textPercent = integer(c.f, o?.textPercent, at(path, 'textPercent'), MIN_TEXT_PERCENT, MAX_TEXT_PERCENT)
+  if (size === undefined || orientation === undefined || margins === undefined || (o?.textPercent !== undefined && textPercent === undefined)) return undefined
+  const page = { size, orientation, margins, ...optional('textPercent', textPercent) }
   c.page = page
   const area = printableArea(page)
   if (area.width >= MIN_PRINTABLE_PT && area.height >= MIN_PRINTABLE_PT) c.printable = area
@@ -67,6 +80,21 @@ export function readPage(c: Ctx, value: unknown, path: string): PageSettings | u
     )
   }
   return page
+}
+
+/** Every style's size as the page has all text (0147), held to the sizes a report prints in: past them each engine refuses the render, and names a paragraph. */
+export function checkTextPercent(c: Ctx, page: PageSettings | undefined, styles: readonly PrintStyle[] | undefined, path: string): void {
+  if (page?.textPercent === undefined) return
+  const out = styles?.find(({ size }) => {
+    const printed = size === undefined ? MIN_FONT_SIZE : printedSize(size, page.textPercent)
+    return printed < MIN_FONT_SIZE || printed > MAX_FONT_SIZE
+  })
+  if (out?.size === undefined) return
+  c.f.report(
+    path,
+    'out-of-range',
+    `at ${page.textPercent} per cent the style "${out.id}" of ${out.size} points prints at ${printedSize(out.size, page.textPercent)}; text prints at ${MIN_FONT_SIZE} to ${MAX_FONT_SIZE} points`,
+  )
 }
 
 /** A declaration read: its id, what it declares, and the declaration itself when every part of it could be read. */

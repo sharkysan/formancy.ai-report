@@ -169,7 +169,9 @@ the right, whatever is over it
 ([0141](./docs/decisions/0141-an-address-stands-in-an-envelopes-window-whatever-is-over-it-chosen-by-its-side-and-by-no-millimetre.md)).
 Under a text's words it is made larger, bold, italic or coloured, that text and
 no other
-([0145](./docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
+([0145](./docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md));
+the whole page is written in one of three families and four sizes by one press
+([0148](./docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
 "Build the template" is one press away: both builders over one session and the
 PDF they print, beside them or in the design view's place where the window
 has no room

@@ -20,7 +20,18 @@
  * it, by the rule a new component's id is made by, the file's name
  * numbered as it stands.
  */
-import type { AggregateDef, AssetRef, DatasetContract, DatasetRole, FieldContract, ParameterDef, PrintStyle, ReportDefinition } from '@formancy/report-spec'
+import type {
+  AggregateDef,
+  AssetRef,
+  DatasetContract,
+  DatasetRole,
+  FieldContract,
+  FontFaces,
+  FontFamily,
+  ParameterDef,
+  PrintStyle,
+  ReportDefinition,
+} from '@formancy/report-spec'
 import { checkPrefix, freshId } from '../ids.js'
 import { checkIndex, movedTo, removedAt, replacedAt } from '../lists.js'
 import { quote, refuse } from '../outcome.js'
@@ -101,6 +112,21 @@ export function addAsset(report: ReportDefinition, id: string, asset: Omit<Asset
 export function nextAssetId(report: ReportDefinition, base: string, handed: ReadonlySet<string> = new Set()): string {
   checkPrefix(base)
   return freshId(base, new Set([...handed, ...report.assets.map(({ id }) => id)]), base)
+}
+
+/**
+ * The faces every text of the token `family` prints in, each the id of a
+ * font the report declares (0043); `null` gives the token back to the
+ * renderer's own (0148). Which face a style needs, and that each asset is a
+ * font, the validator says.
+ */
+export function mapFont(report: ReportDefinition, family: FontFamily, faces: FontFaces | null): CommandOutcome {
+  const { fonts, ...rest } = report
+  if (faces !== null) return { ok: true, report: { ...report, fonts: { ...fonts, [family]: faces } } }
+  if (fonts?.[family] === undefined)
+    return refuse('not-found', `the font ${family} prints in the renderer's own face, and is mapped to none`, { path: '/fonts' })
+  const { [family]: _given, ...left } = fonts
+  return { ok: true, report: Object.keys(left).length === 0 ? rest : { ...report, fonts: left } }
 }
 
 export function removeAsset(report: ReportDefinition, id: string): CommandOutcome {

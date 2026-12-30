@@ -7,6 +7,7 @@ import type { Location, Refusal } from '@formancy/report-core'
 import type { AccountAnswer } from './payment-question.js'
 import type { ChartAnswers, ChartSplit } from './chart-question.js'
 import type { FontChange } from './page-font.js'
+import type { ColumnNeeds, PageLetters } from './page-letters.js'
 import type { PageKind } from './page-kinds.js'
 import type { Printed } from './page-room.js'
 import type { Alignment, BaselineShift, ComponentKind, EnvelopeWindow, Inline } from '@formancy/report-spec'
@@ -55,6 +56,8 @@ export type EditorAction =
   | { readonly type: 'setFont'; readonly id: string; readonly change: FontChange }
   /** Writes the texts `to` as the text `id` is written, one undo step (0145). */
   | { readonly type: 'copyFont'; readonly id: string; readonly to: readonly string[] }
+  /** Writes the whole page in another family, its `name` said, or in another size, and has each table's columns hold what they `need` then (0148). */
+  | { readonly type: 'setPageLetters'; readonly asked: PageLetters; readonly name: string; readonly needs?: ColumnNeeds }
   /** Puts the address `key` where an envelope's window at the left or at the right shows it, or in none (0141). */
   | { readonly type: 'setWindow'; readonly key: string; readonly side: EnvelopeWindow | null }
   /** Takes the part `key` off the page, with the white over it (0136). */

@@ -4,8 +4,9 @@
 // leaving the field, printed and undone from the list's foot, typed again
 // and saved by a press on Download PDF at once (0143), a column a
 // customer does not see left out and brought back, a press on the page that
-// opens its part, its title made larger there press after press (0145), and
-// the builder opened on it. On the invoice, which the page opens with,
+// opens its part, its title made larger there press after press (0145), the
+// whole page written in another family and size (0148), and the builder
+// opened on it. On the invoice, which the page opens with,
 // the account its bill pays is typed (0135): a wrong digit told in words,
 // the old and the new measured one over the other, the new left waiting and
 // said to wait, taken by a second Enter and never by the first, and read from the Swiss QR Code on the PDF's pixels; its mark is
@@ -190,6 +191,36 @@ async function agreeing(gate, page) {
   await part(page, PAID).click()
 }
 
+/** The whole page in the classic family and larger (0148), read from the PDF: the title in Liberation Serif, a tenth larger, on a page whose table still holds its words. */
+async function wholePage(gate, page) {
+  const { check } = gate
+  const list = partsOf(page)
+  await list.getByRole('button', { name: /^Whole page/ }).click()
+  const ready = async () => {
+    await page.waitForFunction(() => document.querySelector('.whole[aria-busy]') === null, undefined, { timeout: WITHIN })
+    await printed(page)
+  }
+  await list.getByRole('group', { name: 'Font family', exact: true }).getByRole('button', { name: 'Classic, like Times', exact: true }).click()
+  await ready()
+  await list.getByRole('group', { name: 'Size of all text', exact: true }).getByRole('button', { name: 'Larger', exact: true }).click()
+  await ready()
+  const titles = async () => {
+    const file = await offeredPdf(page, previewOf(page))
+    const { pages } = await readPdf(file?.bytes ?? new Uint8Array())
+    return pages
+      .flatMap(({ items }) => items.filter(({ text }) => text === TITLE).map(({ height, font }) => `${font.replace(/^[A-Z]{6}\+/, '')} ${height.toFixed(1)}`))
+      .join()
+  }
+  const found = await titles()
+  check('the page’s PDF is in the classic family, and a tenth larger', found === 'LiberationSerif-Bold 17.6' ? null : `its title is in ${found || 'nothing'}`)
+  const undo = list.getByRole('button', { name: 'Undo', exact: true })
+  for (const _ of [1, 2]) await undo.click()
+  await printed(page)
+  const back = await titles()
+  check('and two presses of Undo give the page back', back === 'Roboto-Medium 16.0' ? null : `its title is in ${back || 'nothing'}`)
+  await list.getByRole('button', { name: /^Whole page/ }).click()
+}
+
 /** How the quotation's title is written (0145): larger by two presses in a row, on the page where that is worked on and else in the list, and in the mark's blue. */
 async function written(gate, page) {
   const { check } = gate
@@ -292,6 +323,7 @@ async function answered(gate, page, words) {
   check('and undone it is', await untilSays(page, COLUMN, true))
 
   await written(gate, page)
+  await wholePage(gate, page)
 
   const line = previewOf(page).locator('.paper-text span').filter({ hasText: TERMS_SAY }).first()
   await line.scrollIntoViewIfNeeded()

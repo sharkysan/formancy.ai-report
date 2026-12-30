@@ -1,4 +1,4 @@
-export { REFUSAL_CODES, RenderRefusal, SHIFTED_RISE, SHIFTED_SIZE } from './document.js'
+export { emptyTextStyle, REFUSAL_CODES, RenderRefusal, SHIFTED_RISE, SHIFTED_SIZE } from './document.js'
 export type {
   Block,
   Columns,
@@ -228,12 +228,15 @@ export type { CheckedSvg, CleanSvg, SvgExtent, SvgRefusal, SvgRefusalCode, SvgRe
  * line in ems a face may lay out, and `MIN_FONT_SIZE` and `MAX_FONT_SIZE`,
  * the sizes in points a report's text is set at, which an engine's page
  * bound counts a line of text by and holds a document it is handed to;
+ * `DEFAULT_TEXT_SIZES`, the points text prints in whose style names none
+ * (0147);
  * and `refusedCharacter`, with the blocks and controls it reads, the
  * characters a report prints (0043).
  */
 export {
   BIDI_CONTROLS,
   characterMap,
+  DEFAULT_TEXT_SIZES,
   faceKey,
   FONT_EMBEDDING_REFUSALS,
   FONT_FACE_KEYS,

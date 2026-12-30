@@ -32,6 +32,36 @@ later.
   `fr`. Without it the Studio opens in the browser's, as before. The product pages' links
   name their own, so that the buttons a page speaks of are called so
   ([0146](docs/decisions/0146-a-link-names-the-language-the-studio-opens-in.md)).
+- **All text of a report is made larger or smaller by one number,** `page.textPercent`, in
+  the PDF and in the Word file: 110 prints a title of 16 points at 17.6 and a text of 10
+  at 11. A QR-bill's slip stays as SIX has it. The report's own properties have it in both
+  builders, "All text, in per cent". Only text grows: a word that its table column no longer
+  holds is refused, as before, so look at a table once you change it. Nothing prints
+  otherwise in a report without the number. 0.7.0 refuses a report that has it
+  ([0147](docs/decisions/0147-all-text-of-a-report-prints-at-one-per-cent-of-its-sizes.md)).
+- **The sizes of text that names none are exported,** `DEFAULT_TEXT_SIZES` of report-spec
+  and report-runtime: 10 points, 9 in a table and 8 in a chart. An engine of your own reads
+  them there; a table without rows says in `emptySize` how large its empty text prints, and
+  `emptyTextStyle` gives that text's style (0147).
+- **A model asked for a change is told of that number,** so the change's briefing has another
+  digest. Report's server and the page that asks it take the release together, and a host
+  whose own server pins the briefing by its digest pins the new one (0147).
+- **In the Studio, the whole page is written in another family or size by one press:**
+  "Whole page" is the first row of the list, with three families, each shown in itself, and
+  four sizes. A table's columns make room for the wider words, or the list says that there
+  is none, where the page was refused before
+  ([0148](docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
+- **The renderer says how narrow a table's columns may be:** `columnNeeds(document)` of
+  report-render-pdf, in both entries, the points each column needs for its widest word, before
+  anything is rendered. If your application makes text larger or changes its font, ask it, and
+  hand the answer to report-builder-core's action `setPageLetters`, which fits the columns
+  (0148).
+- **A Word file says what a Liberation font is like:** Times New Roman for Liberation Serif,
+  Arial for Sans and Courier New for Mono, for a computer that has none of them, and lists a
+  serif as one where a report's `sans` is mapped to it. It was listed as a face without
+  serifs (0148).
+- **A font token is mapped by a command,** report-core's `mapFont(report, family, faces)`; it
+  was the one property of a report no command changed. A model is not offered it (0148).
 
 ## 0.7.0 — 2026-12-30
 

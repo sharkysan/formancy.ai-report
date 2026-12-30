@@ -10,7 +10,7 @@
  * the sheet's foot, below all of them.
  * Every number in it is a rule of thumb named below, not a measurement.
  */
-import { heldRegions, pageDimensions, printableArea, QR_BILL_SIZE, walkComponents } from '@formancy/report-spec'
+import { DEFAULT_TEXT_SIZES, heldRegions, pageDimensions, printableArea, printedSize, QR_BILL_SIZE, walkComponents } from '@formancy/report-spec'
 import type { Component, Inline, Margins, RegionName, ReportDefinition, Width } from '@formancy/report-spec'
 import { columnKey } from './labels.js'
 import type { PartKind } from './model.js'
@@ -40,16 +40,16 @@ export function zoomedOut(zoom: number): number {
   return [...ZOOM_STEPS].reverse().find((step) => step < zoom - SAME_ZOOM) ?? MIN_ZOOM
 }
 
-/** Font size a text without a style's size is estimated at. The renderer's default decides what prints. */
-const DEFAULT_FONT_SIZE = 10
+/** Font size a text without a style's size is estimated at: what it prints in. */
+const DEFAULT_FONT_SIZE = DEFAULT_TEXT_SIZES.text
 /** Line height as a share of the font size. */
 const LINE_HEIGHT = 1.2
 /** An average character's width as a share of the font size: a rule of thumb for a proportional face. */
 const CHARACTER_WIDTH = 0.5
 /** Characters a bound run is estimated at: a value is not known while designing. */
 const BOUND_RUN = 12
-/** One table row: a line of the default font and a little padding. */
-export const TABLE_ROW = DEFAULT_FONT_SIZE * LINE_HEIGHT + 4
+/** One table row of `report`: a line of the default font and a little padding. */
+export const tableRow = ({ page }: ReportDefinition): number => printedSize(DEFAULT_FONT_SIZE, page.textPercent) * LINE_HEIGHT + 4
 /** An empty region or container is drawn this tall, so it can be seen, and dropped into. */
 const EMPTY_LIST = 18
 /** Between two regions' bands, where a band's label sits. */
@@ -159,23 +159,26 @@ function fixedTotal(widths: readonly Width[]): number {
 }
 
 /** About how wide `text` is on one line at `size` points, by its number of characters: no font is read here. */
-export const lineAbout = ({ content }: { readonly content: readonly Inline[] }, size = DEFAULT_FONT_SIZE): number =>
+export const lineAbout = ({ content }: { readonly content: readonly Inline[] }, size: number = DEFAULT_FONT_SIZE): number =>
   characters(content) * CHARACTER_WIDTH * size
 
 /** About how wide the widest word of `text` is at `size` points; a no-break space ends none. */
-export const wordAbout = ({ content }: { readonly content: readonly Inline[] }, size = DEFAULT_FONT_SIZE): number =>
+export const wordAbout = ({ content }: { readonly content: readonly Inline[] }, size: number = DEFAULT_FONT_SIZE): number =>
   Math.max(0, ...content.flatMap((run) => (run.kind === 'text' ? run.text.split(/[ \t\n]+/).map((word) => word.length) : [BOUND_RUN]))) * CHARACTER_WIDTH * size
 
 function characters(content: readonly Inline[]): number {
   return content.reduce((sum, run) => sum + (run.kind === 'text' ? run.text.length : BOUND_RUN), 0)
 }
 
+/** The points the text of `component` prints in: its style's, or its kind's own, as large as the page has all text (0147). */
+export const sizeOf = (report: ReportDefinition, { style }: Pick<Component, 'style'>): number =>
+  printedSize(report.styles.find(({ id }) => id === style)?.size ?? DEFAULT_FONT_SIZE, report.page.textPercent)
+
 /** Lays out a report's regions on one sheet. */
 export function layoutReport(report: ReportDefinition): Layout {
   const parts: LaidPart[] = []
   const lists = new Map<string, Box>()
   const depths = new Map(walkComponents(report).map(({ component, depth }) => [component.id, depth]))
-  const fontSize = (component: Component): number => report.styles.find((style) => style.id === component.style)?.size ?? DEFAULT_FONT_SIZE
 
   /** Stacks `list` from `y`, records its box under `key`, and gives its height. */
   const stack = (list: readonly Component[], key: string, x: number, y: number, width: number): number => {
@@ -196,7 +199,7 @@ export function layoutReport(report: ReportDefinition): Layout {
     }
     switch (component.kind) {
       case 'text': {
-        const size = fontSize(component)
+        const size = sizeOf(report, component)
         const lines = Math.max(1, Math.ceil((characters(component.content) * CHARACTER_WIDTH * size) / Math.max(width, 1)))
         return record(lines * size * LINE_HEIGHT)
       }
@@ -209,7 +212,7 @@ export function layoutReport(report: ReportDefinition): Layout {
         return record(component.size, component.size, component.size > width)
       // Its box's room, its rule, and its caption under the rule, as wide as the box (0071).
       case 'signingPlace': {
-        const size = fontSize(component)
+        const size = sizeOf(report, component)
         const lines = Math.max(1, Math.ceil((characters(component.caption) * CHARACTER_WIDTH * size) / Math.max(component.width, 1)))
         return record(component.height + SIGNING_RULE + 2 * RULE_ROOM + lines * size * LINE_HEIGHT, component.width, component.width > width)
       }
@@ -239,7 +242,7 @@ export function layoutReport(report: ReportDefinition): Layout {
         return record(stack(component.components, component.id, x, y, width))
       case 'table': {
         const rows = 2 + (component.group === undefined ? 0 : 1 + component.group.footer.length) + (component.totals?.length ?? 0)
-        const height = rows * TABLE_ROW
+        const height = rows * tableRow(report)
         const widths = component.columns.map((column) => column.width)
         let left = x
         for (const [index, columnWidth] of shares(widths, width).entries()) {

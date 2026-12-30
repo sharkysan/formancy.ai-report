@@ -25,6 +25,13 @@ export interface PageSettings {
   readonly size: PageSizeName
   readonly orientation: Orientation
   readonly margins: Margins
+  /**
+   * How large all text prints, in per cent of the size its style names, or
+   * that text prints in which names none: a whole number, absent 100
+   * (0147). It says nothing of a payment slip and an EPC caption, whose
+   * sizes are not the report's.
+   */
+  readonly textPercent?: number
 }
 
 export interface PageDimensions {

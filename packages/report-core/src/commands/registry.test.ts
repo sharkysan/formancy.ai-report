@@ -72,6 +72,8 @@ const EXAMPLES: { readonly [N in CommandName]: { readonly descriptor: Extract<Co
   addAsset: { descriptor: { command: 'addAsset', args: ['stamp', { mediaType: 'image/png', digest: `sha256:${'ef'.repeat(32)}` }] } },
   putAsset: { descriptor: { command: 'putAsset', args: ['stamp', { mediaType: 'image/png', digest: `sha256:${'ef'.repeat(32)}` }] } },
   removeAsset: { descriptor: { command: 'removeAsset', args: ['spare'] } },
+  // The sample's assets are images, and an image is no face.
+  mapFont: { descriptor: { command: 'mapFont', args: ['sans', { normal: 'spare' }] }, refusedAs: 'invalid-document' },
   putAggregate: { descriptor: { command: 'putAggregate', args: ['rows', { fn: 'count' }] } },
   removeAggregate: { descriptor: { command: 'removeAggregate', args: ['gross'] } },
   insertComponent: {
@@ -277,6 +279,8 @@ const ON_BILLED: readonly CommandDescriptor[] = DESCRIPTORS.map((descriptor): Co
  */
 const REFUSED_ON_BILLED: { readonly [N in CommandName]?: RefusalCode } = {
   removeDataset: 'invalid-document',
+  // Its assets are images there too.
+  mapFont: 'invalid-document',
   removeColumn: 'invalid-document',
   removeFirstPageHeader: 'not-found',
 }

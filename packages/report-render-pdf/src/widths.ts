@@ -29,3 +29,6 @@ export function columnWidths(widths: readonly Width[], width: number): number[] 
   const fill = fillWidth(widths, width)
   return widths.map((each) => (each === 'fill' ? fill : each))
 }
+
+/** Points each column needs at the least for its widest word, its padding with it, by the table's id and the column's. A column nobody named in the report is in none. Maps, since an id is the report's to choose, and `constructor` is one. Here and not beside what works it out: a host's types follow this one, and that file names pdfmake's, which no host has. */
+export type ColumnNeeds = ReadonlyMap<string, ReadonlyMap<string, number>>

@@ -16,6 +16,7 @@ import type { Command, CommandOutcome } from '../outcome.js'
 import { duplicateComponent, insertComponent, moveComponent, removeComponent, updateComponent } from './components.js'
 import {
   addAsset,
+  mapFont,
   moveParameter,
   putAggregate,
   putAsset,
@@ -69,6 +70,7 @@ const STEPS = Object.freeze({
   addAsset,
   putAsset,
   removeAsset,
+  mapFont,
   putAggregate,
   removeAggregate,
   insertComponent,
@@ -211,6 +213,7 @@ export const ARGUMENTS: { readonly [N in CommandName]: readonly Shape[] } = {
   addAsset: ['text', 'object'],
   putAsset: ['text', 'object'],
   removeAsset: ['text'],
+  mapFont: ['text', 'objectOrNull'],
   putAggregate: ['text', 'object'],
   removeAggregate: ['text'],
   insertComponent: ['location', 'value'],

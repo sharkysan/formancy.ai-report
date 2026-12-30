@@ -623,6 +623,21 @@ and refused as `blank-name` where it says nothing. What is one part to a reader
 and several texts to the report stands in a named section, which prints nothing
 of its own.
 
+## How large all text prints
+
+`page.textPercent` is a whole number from `MIN_TEXT_PERCENT`, 50, to
+`MAX_TEXT_PERCENT`, 200: every text prints at so many per cent of the size its
+style names, or of its kind's own, `DEFAULT_TEXT_SIZES`, 10 points, 9 in a table
+and 8 in a chart
+([0147](../../docs/decisions/0147-all-text-of-a-report-prints-at-one-per-cent-of-its-sizes.md)).
+Absent, each prints in its own. `printedSize(size, percent)` is the size that
+prints, to the hundredth of a point. A style that would print below
+`MIN_FONT_SIZE` or above `MAX_FONT_SIZE` is refused as `out-of-range`, at
+`/page/textPercent`. Nothing but text grows: a column, a picture and a space
+between two parts are lengths of their own, and a word its column no longer
+holds is refused at print. A QR-bill's slip and an EPC code's caption are not the
+report's to size.
+
 ## What prints when a value is missing
 
 A field that may be null prints nothing where it is, and a sentence around it

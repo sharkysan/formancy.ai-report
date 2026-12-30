@@ -59,8 +59,8 @@ clamps when what it names is not there:
 - **the document:** `setTitle`, `setLocale`, `setPage`, `replaceDocument`;
 - **declarations:** `putStyle`, `removeStyle`, `putDataset`, `removeDataset`,
   `putField`, `removeField`, `putParameter`, `removeParameter`,
-  `moveParameter`, `addAsset`, `putAsset`, `removeAsset`, `putAggregate`,
-  `removeAggregate`. A put replaces the declaration with that id where it
+  `moveParameter`, `addAsset`, `putAsset`, `removeAsset`, `mapFont`,
+  `putAggregate`, `removeAggregate`. A put replaces the declaration with that id where it
   stands, or appends it; it cannot rename. `addAsset` only appends, and
   refuses an id the report already declares as `already-declared`: a
   builder names an image a person adds, a host keeps its bytes under that

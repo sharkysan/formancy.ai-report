@@ -33,6 +33,13 @@ describe('setPage', () => {
     expect(accepted(setPage(report, { size: 'Letter' })).page).toEqual({ ...sampleReport().page, size: 'Letter' })
   })
 
+  // Taken away, it is absent as it was (0147): kept at 100, the report would be another by its hash.
+  test('sets how large all text prints, and takes it away again', () => {
+    const larger = accepted(setPage(frozenSample(), { textPercent: 110 }))
+    expect(larger.page).toEqual({ ...sampleReport().page, textPercent: 110 })
+    expect(accepted(setPage(larger, { textPercent: null })).page).toEqual(sampleReport().page)
+  })
+
   // An empty patch is no change, and must not build a page that differs.
   test('leaves the page as it was when the patch names nothing', () => {
     const report = frozenSample()
