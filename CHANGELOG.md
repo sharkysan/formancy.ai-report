@@ -10,6 +10,35 @@ later.
 
 ## Unreleased
 
+- **A report's data is read from a Formancy Data 0.10.0 server**, and no longer
+  from one at 0.8.0. Data says to replace every server from 0.4.0 to 0.8.0 for a
+  hole they have, and Report 0.6.0 asked for one at 0.8.0, so you could not
+  follow both. Upgrade the Data server first, walking every *Upgrade from*
+  section of
+  [Data's changelog](https://github.com/sharkysan/formancy.ai-data/blob/v0.10.0/CHANGELOG.md)
+  from the release you run, and move your own `@formancy/data-client` to exactly
+  0.10.0 with it. No binding changes, and what a report reads is what it read
+  ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
+- **`@formancy/report-server` does not start with a weak public key in a PEM**: an
+  RSA key under 2048 bits or with a public exponent under 65537, or an Ed25519
+  point of small order, in the file `FORMANCY_REPORT_IDENTITY_PUBLIC_KEY_FILE`
+  names. It says why. A key set's keys were always held to this, and a PEM's was
+  not. Look at yours before you upgrade. The rule is Data's verifier's, now at
+  exactly 0.10.0, and no token is judged otherwise
+  ([0047](docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)).
+- **Report runs on formancy 0.21.0**, each `@formancy/*` package at exactly that
+  release, from 0.18.0. In a report nothing changes: no hash and no colour, and
+  one expression more compiles, one that goes through a list written empty. A
+  consumer of the Data provider installs one `@formancy/spec` again. **If you
+  print a formancy form's submissions, look at the numbers people typed with a
+  decimal comma**: until 0.21.0 some browsers dropped it, so that `500,50` was
+  stored as 50050, and a report prints what is stored.
+  [formancy's MIGRATIONS.md](https://github.com/sharkysan/formancy.ai/blob/v0.21.0/MIGRATIONS.md)
+  says which browsers, and what else its own forms do otherwise.
+- **The README says what a Word file leaves out**: the scissors on a QR-bill's
+  slip. It said that nothing is
+  ([0075](docs/decisions/0075-a-qr-bills-slip-is-written-into-a-word-file-on-a-page-of-its-own-and-every-line-of-it-is-shown-to-fit.md)).
+
 ## 0.6.0 — 2026-12-29
 
 **In short.** The sixth release, still a developer preview: for evaluating

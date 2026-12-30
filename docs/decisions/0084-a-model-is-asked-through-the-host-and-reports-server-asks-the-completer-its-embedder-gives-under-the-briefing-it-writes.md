@@ -38,7 +38,7 @@
     origin cannot read.
   - **The port, held to formancy's.**
     `packages/report-server-core/src/against-formancy.test.ts`, with
-    `@formancy/server-core` at exactly 0.18.0 as a devDependency of
+    `@formancy/server-core` at exactly 0.21.0 as a devDependency of
     report-server-core for that suite alone: `CompletionPrompt`,
     `Cancellation`, `Completion` and `Completer` each held equal to
     formancy's own by `expectTypeOf`, which `pnpm typecheck` checks through
@@ -438,6 +438,9 @@ Report holds.
 
 **Added 2026-12-26: held to formancy 0.18.0.** `model.ts` did not change between
 `v0.17.0` and `v0.18.0`, read by `git diff` on that day.
+
+**Added 2026-12-30: held to formancy 0.21.0.** `model.ts` is the same file at
+`v0.21.0` as at `v0.18.0`, by its hash in formancy's repository.
 
 ## Alternatives considered
 
