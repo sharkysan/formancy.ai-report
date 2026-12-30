@@ -17,6 +17,9 @@ later.
   download, so nothing you installed is concerned. If your own page offers one beside a
   builder, try it: type, and press at once
   ([0143](docs/decisions/0143-a-press-on-a-download-saves-the-print-of-what-is-written.md)).
+- **The Studio, the product pages and the firm's demo show formancy's mark,** in the bar
+  and in the browser's tab, as every other page of formancy.ai does. No package draws it
+  ([0144](docs/decisions/0144-the-studio-the-product-pages-and-the-demo-carry-formancys-mark-held-here-once-until-a-package-has-it.md)).
 
 ## 0.7.0 — 2026-12-30
 

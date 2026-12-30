@@ -19,6 +19,7 @@ import { directoryIn, directoryOf, SpeechProvider, useSpeech } from './speech/sp
 import type { Country, Speech } from './speech/speech.js'
 import type { View } from './speech/words.js'
 import { SaveLink } from '../../studio/src/preview/save-link.js'
+import { Mark } from '../../studio/src/wordmark.js'
 import { DataSheet } from './e-invoice/data-sheet.js'
 import { Sheet } from './sheet.js'
 import type { Found } from './sheet.js'
@@ -106,6 +107,7 @@ export function Demo({ open, reports, speech }: DemoProps): ReactElement {
       </a>
       <header className="demo-bar">
         <a className="wordmark" href={at(`../${language}/`)}>
+          <Mark />
           Formancy
         </a>
         <nav className="products-nav" aria-label={words.products}>

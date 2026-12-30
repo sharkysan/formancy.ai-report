@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
+import { MARK_ICON } from '../../studio/src/mark.js'
 import { siteProblems } from './checks/index.js'
 import { ANGULAR_STATUS } from './content/angular.js'
 import { EPC_QR_CODE_STATUS } from './content/epc-qr-code.js'
@@ -132,6 +133,19 @@ describe('the site the build writes (0021)', () => {
     const start = site.pages.find((page) => page.group === GROUPS.find(isRoot)?.id && page.language === DEFAULT_LANGUAGE)
     expect(start?.url).toBeDefined()
     expect(inputs.homepage).toBe(start?.url)
+  })
+
+  // Every page of formancy.ai has the mark in its bar and in its tab, and Report's had neither: among a dozen open tabs nobody
+  // found it again (0144).
+  test('has formancy’s mark on every page, once in the bar and once in the tab', () => {
+    for (const page of site.pages) {
+      const document = new DOMParser().parseFromString(page.html, 'text/html')
+      expect(
+        [...document.querySelectorAll('link[rel="icon"]')].map((link) => link.getAttribute('href')),
+        page.url,
+      ).toEqual([MARK_ICON])
+      expect(document.querySelectorAll('header .wordmark > svg.mark'), page.url).toHaveLength(1)
+    }
   })
 
   // The Studio stays at /report/, out of the index, as 0018 and 0021 keep

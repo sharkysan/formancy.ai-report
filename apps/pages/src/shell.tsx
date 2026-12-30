@@ -10,6 +10,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { LANGUAGE, LANGUAGES } from './languages.js'
 import type { Language } from './languages.js'
 import { FORMANCY, LEGAL_NOTICE, PRIVACY_NOTICE } from './links.js'
+import { Mark } from '../../studio/src/wordmark.js'
 import { isRoot } from './pages.js'
 import type { PageContext } from './pages.js'
 
@@ -110,6 +111,7 @@ export function Shell({ page, children }: { readonly page: PageContext; readonly
       <div className="site">
         <header className="studio-bar site-bar">
           <a className="wordmark" href={page.pageHref(root.id)} aria-current={current(!topic)}>
+            <Mark />
             Formancy Report
           </a>
           <nav className="site-nav" aria-label={words.pages}>

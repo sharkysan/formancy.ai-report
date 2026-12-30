@@ -10,6 +10,7 @@
 import type { ReactElement } from 'react'
 import { LANGUAGE, LANGUAGES } from './languages.js'
 import type { PageContext } from './pages.js'
+import { MARK_ICON } from '../../studio/src/mark.js'
 import { picturePath, STYLESHEET } from './pages.js'
 import { Shell } from './shell.js'
 import { scriptJson, structuredData } from './structured-data.js'
@@ -50,8 +51,8 @@ export function Document({ page, alternates }: { readonly page: PageContext; rea
         )}
         {/* X's card, with a large picture where the page has one; its title, description and picture it reads from Open Graph. */}
         <meta name="twitter:card" content={image === undefined ? 'summary' : 'summary_large_image'} />
-        {/* No icon, said rather than requested, as the Studio says it: otherwise every load is a 404. */}
-        <link rel="icon" href="data:," />
+        {/* The mark, in the page's own address: a page that names no icon has the browser ask for one, and every load is a 404. */}
+        <link rel="icon" type="image/svg+xml" href={MARK_ICON} />
         <link rel="stylesheet" href={page.href(STYLESHEET)} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(structuredData(page)) }} />
       </head>
