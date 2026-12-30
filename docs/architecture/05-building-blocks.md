@@ -1034,6 +1034,9 @@ ink for, [0139](../decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-
 [0135](../decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)), beside the Preview with few of its tools
 (`quiet`); and "Build the template", either builder. Both are over the one
 editor, so an edit, its undo and what is selected are the same in both.
+The bar and the tab carry formancy's mark, held once in `src/mark.ts` for
+the product pages and the firm's demo too, each page's icon written by the
+build ([0144](../decisions/0144-the-studio-the-product-pages-and-the-demo-carry-formancys-mark-held-here-once-until-a-package-has-it.md)).
 Beside the picker the bar offers the shown starter's example changes,
 held in one place, `starters/examples.ts`, keyed by the starter's id, an
 empty list a starter decided to have none and one with no entry refused,

@@ -1,6 +1,7 @@
 # 0013 — The Studio is formancy.ai's room with a report builder in it, its PDF.js viewer stays inside it, and its README pictures are taken by a script
 
-- **Status:** accepted; its faces are the build's own since [0023](0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md),
+- **Status:** accepted; its bar has formancy's mark since
+  [0144](0144-the-studio-the-product-pages-and-the-demo-carry-formancys-mark-held-here-once-until-a-package-has-it.md), where it had the name alone; its faces are the build's own since [0023](0023-the-studio-and-the-pages-serve-their-own-faces-and-ask-no-other-site-for-anything.md),
   not Google's, and the browser gate allows no request to another site;
   its palette, copied and pinned, superseded by
   [0034](0034-the-studio-and-the-pages-wear-formancys-room-by-importing-the-released-one.md): the Studio imports

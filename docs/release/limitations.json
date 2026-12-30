@@ -19,7 +19,7 @@
       ]
     },
     "0002": {
-      "reviewed": "sha256:baedaf30d8e105d3dd4d0c3acafe74fec0fe9ce0f312fd5a918d724d2331ad7c",
+      "reviewed": "sha256:88ebea9a0adf860b4c31da689c36fb269bdec2761d66732daaec939f0e002729",
       "limitations": [
         {
           "area": "release",
@@ -336,7 +336,7 @@
       ]
     },
     "0013": {
-      "reviewed": "sha256:33c942fbf4a4764140925a11d711c68d90374b03f13772fb51470b682a22aeb1",
+      "reviewed": "sha256:bf3be3b12da579201fa8f5c19bf99810f10a54b4529b27332a43ced5017692f1",
       "limitations": [
         {
           "area": "rendering",
@@ -5284,6 +5284,10 @@
           "heldBy": "apps/studio/src/preview/save-link.test.tsx"
         }
       ]
+    },
+    "0144": {
+      "reviewed": "sha256:8b9cc5dd81ffd2d582d51857b8527ef8d4517cec59efbc1840e159b3937132fb",
+      "none": "The mark is in the Studio, the product pages and the firm's demo, which no package publishes: a user, integrator or operator of a release meets none of it."
     }
   }
 }

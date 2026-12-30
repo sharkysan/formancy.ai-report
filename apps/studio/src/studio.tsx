@@ -31,6 +31,7 @@ import type { ImageResolver } from '@formancy/report-runtime'
 import { BuilderPane, FRAMEWORKS } from './builder/builder-pane.js'
 import type { Framework } from './builder/builder-pane.js'
 import { focusWhenDrawn } from './focus.js'
+import { Mark } from './wordmark.js'
 import { PreviewPane } from './preview/preview-pane.js'
 import type { ProblemTarget } from './preview/problems.js'
 import { LEGAL_NOTICE, PRIVACY_NOTICE } from '../../pages/src/links.js'
@@ -235,7 +236,10 @@ export function Studio({
           {t(asks ? 'skip.page' : 'skip')}
         </a>
         <header className="studio-bar">
-          <h1 className="wordmark">Formancy Report Studio</h1>
+          <h1 className="wordmark">
+            <Mark />
+            Formancy Report Studio
+          </h1>
           <div className="starter">
             <label htmlFor="studio-starter" className="eyebrow">
               {t('starter')}

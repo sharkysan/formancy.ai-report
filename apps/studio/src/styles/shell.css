@@ -40,16 +40,24 @@
   padding: 0.625rem 1rem;
 }
 
-/* The wordmark, as formancy.ai-data's Studio sets its own: the product's
-   name in Archivo, and no mark -- the site's mark is the admin's SVG, which
-   no package carries, and a mark drawn here would be a third. */
+/* The wordmark: formancy's mark, as every page of the site has it (0144),
+   and the product's name in Archivo. */
 .wordmark {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
   margin: 0;
   font-family: var(--display);
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .starter {

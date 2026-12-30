@@ -12,12 +12,21 @@
 }
 
 .demo-bar .wordmark {
+  display: inline-flex;
+  gap: 0.625rem;
+  align-items: center;
   font-family: var(--display);
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
   text-decoration: none;
+}
+
+.demo-bar .mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .demo-bar nav {

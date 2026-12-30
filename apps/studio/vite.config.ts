@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import { headersFor } from '../../scripts/demo-headers.mjs'
 import { thirdPartyNotices } from '../../scripts/third-party-notices.mjs'
 import { EMBEDDED_NOTICES } from './src/embedded-notices.ts'
+import { markIcon } from './src/mark.ts'
 import { starters, STARTERS_MODULE } from './src/starters/plugin.ts'
 
 /**
@@ -35,6 +36,7 @@ export default defineConfig({
   // the page loads and its script does not. The dev server takes it as /.
   base: './',
   plugins: [
+    markIcon(),
     react(),
     angular({
       tsconfig: TSCONFIG,
