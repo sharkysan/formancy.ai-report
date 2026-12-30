@@ -154,6 +154,180 @@
   margin: 0 0.25rem 0 0;
 }
 
+/* How a text is written, under its words (0145). */
+.font {
+  display: grid;
+  gap: 0.625rem;
+  margin-block: 1rem;
+}
+
+.font > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.font-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.font .tool {
+  gap: 0.4375rem;
+}
+
+.font .tool[aria-pressed='true'],
+.font .tool[data-pressed='true'] {
+  border-color: var(--client);
+  background: var(--chosen);
+  color: var(--client);
+}
+
+.font .tool > :is(b, i) {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.font-size {
+  display: inline-flex;
+  align-items: stretch;
+  height: 2.25rem;
+  border: 1px solid var(--edge-strong);
+  border-radius: 8px;
+  background: var(--glass);
+}
+
+.font-size:focus-within {
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+}
+
+.font-size > * {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.font-size > button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.font-size > button:hover {
+  color: var(--client);
+}
+
+.font-size > button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.font-size [data-large='true'] {
+  font-size: 1.125rem;
+}
+
+.font-size > input {
+  width: 3rem;
+  padding: 0;
+  border-inline: 1px solid var(--edge);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.font-size > input:focus {
+  outline: 0;
+}
+
+.font-size > input[aria-invalid='true'] {
+  color: var(--invalid);
+}
+
+/* A colour to press: 28 pixels, the one it has in a ring. */
+.font-colour {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.font-colour svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.font-colour:hover {
+  border-color: var(--edge-strong);
+}
+
+.font-colour[aria-pressed='true'] {
+  border-color: var(--client);
+}
+
+.font-other {
+  position: relative;
+}
+
+.font-other svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The browser's own chooser opens from the words over it, which name it. */
+.font-other input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.font-other:focus-within {
+  outline: 2px solid var(--client);
+  outline-offset: 2px;
+}
+
+.font small {
+  color: var(--muted);
+}
+
+.font :is(.font-pale, [role='alert']) {
+  color: var(--invalid);
+}
+
+/* On a phone as tall as every button beside them (questions.css). */
+@media (max-width: 40rem) {
+  .font-size {
+    height: 2.75rem;
+  }
+
+  .font-size > button,
+  .font-colour {
+    width: 2.75rem;
+  }
+
+  .font-colour {
+    height: 2.75rem;
+  }
+
+  .font-colour svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
 /* A line that prints a payment's account says so before its words are typed over. */
 .asked > .elsewhere:not(:last-child) {
   margin-block: 0 1rem;

@@ -10,6 +10,7 @@ import {
   blockOf,
   chartFits,
   editorText,
+  fontOf,
   imageSteps,
   pageBlocks,
   pageMoves,
@@ -25,6 +26,7 @@ import type {
   ChartRows,
   EditorLocale,
   EditorState,
+  FontChange,
   NotBeside,
   PageBlock,
   PageKind,
@@ -34,6 +36,7 @@ import type {
   Printed,
   ReportEditor,
   RowEdge,
+  TextFont,
 } from '@formancy/report-builder-core'
 import type { Alignment, EnvelopeWindow, ReportDefinition } from '@formancy/report-spec'
 import { componentAt, ENVELOPE_WINDOW, ptToMm, walkComponents } from '@formancy/report-spec'
@@ -125,6 +128,9 @@ export interface Arranging {
   /** What the part `key` stands beside, by their names; null where it is by itself. */
   readonly rowOf: (key: string) => string | null
   readonly align: (key: string, align: Alignment) => void
+  /** How the text that is asked about is written (0145); null for what is none. */
+  readonly font: { readonly id: string; readonly now: TextFont } | null
+  readonly setFont: (id: string, change: FontChange) => void
   /** Makes the left of the two at an edge so many millimetres wide; why not, or null. */
   readonly edge: (edge: RowEdge, millimetres: number) => string | null
   /** Puts something new at a place; the id of it, or why not. */
@@ -230,6 +236,8 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
     blocks.findIndex(({ key }) => spaces.find((white) => white.key === key)?.window === true),
   ]
   const { store, accept, unavailable: busy } = state.images
+  const asked = state.selection !== null && 'id' in state.selection && state.selection.column === undefined ? state.selection.id : null
+  const written = asked === null ? null : fontOf(report, asked)
   const selected = (): string => {
     const { selection } = editor.state()
     return selection !== null && 'id' in selection ? selection.id : ''
@@ -278,6 +286,8 @@ export function arrangingOf(editor: ReportEditor, state: EditorState, report: Re
       return new Intl.ListFormat(locale, { type: 'conjunction' }).format(block.parts.flatMap((each) => (each.key === key ? [] : [each.name])))
     },
     align: (key, align) => void editor.dispatch({ type: 'alignOnPage', key, align }),
+    font: asked === null || written === null ? null : { id: asked, now: written },
+    setFont: (id, change) => void editor.dispatch({ type: 'setFont', id, change }),
     insert: (kind, place) => {
       const chart = kind === 'chart' && rows !== undefined ? chartFits(report, [rows])[0] : undefined
       const outcome = editor.dispatch({ type: 'insertOnPage', kind, place, ...(chart === undefined ? {} : { chart }) })

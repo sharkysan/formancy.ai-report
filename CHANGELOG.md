@@ -20,6 +20,14 @@ later.
 - **The Studio, the product pages and the firm's demo show formancy's mark,** in the bar
   and in the browser's tab, as every other page of formancy.ai does. No package draws it
   ([0144](docs/decisions/0144-the-studio-the-product-pages-and-the-demo-carry-formancys-mark-held-here-once-until-a-package-has-it.md)).
+- **In the Studio, a text is made larger, bold, italic or coloured under its words,** and on
+  the page itself. It changes that text and no other: before, whoever wanted a larger title
+  changed a style in the builder, and with it every text that wears it. The colours of the
+  firm's mark are offered, where it is an SVG, and a colour that is hard to read on white
+  paper is said to be. For a host of its own, report-builder-core has the actions `setFont`
+  and `copyFont`, and `fontOf`, `sizeStep` and `isPale`. A text changed so has a style of its
+  own in the report, which the builder lists among the template's
+  ([0145](docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
 
 ## 0.7.0 — 2026-12-30
 

@@ -5,6 +5,7 @@
  */
 import { showChart } from './chart-question.js'
 import { resizeImage } from './image-size.js'
+import { copyFont, setFont } from './page-font.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import { pageActions } from './page-blocks.js'
 import { insertOnPage } from './page-kinds.js'
@@ -27,6 +28,8 @@ type Acts =
   | 'putBeside'
   | 'setEdge'
   | 'alignOnPage'
+  | 'setFont'
+  | 'copyFont'
   | 'setWindow'
 
 export function adaptActions(given: PartLent, words: EditorWords): { readonly [T in Acts]: (action: Of<T>) => EditorOutcome } {
@@ -45,6 +48,8 @@ export function adaptActions(given: PartLent, words: EditorWords): { readonly [T
     putBeside: ({ key, beside, side, printed }) => page.putBeside(key, beside, side, printed),
     setEdge: ({ row, after, millimetres }) => page.setEdge(row, after, millimetres),
     alignOnPage: ({ key, align }) => page.alignOnPage(key, align),
+    setFont: (action) => setFont(lent, words, action),
+    copyFont: (action) => copyFont(lent, words, action),
     setWindow: (action) => setWindow(given, words.t, action),
   }
 }

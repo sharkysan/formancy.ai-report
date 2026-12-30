@@ -5,16 +5,15 @@
  * goes back to the one it had. A picture has none in the format: it stands
  * in a row with room left beside it.
  */
-import { putStyle, updateComponent } from '@formancy/report-core'
+import { updateComponent } from '@formancy/report-core'
 import type { Command } from '@formancy/report-core'
 import { componentAt } from '@formancy/report-spec'
-import type { Alignment, ColumnsComponent, Component, PrintStyle, ReportDefinition, TextComponent } from '@formancy/report-spec'
+import type { Alignment, ColumnsComponent, Component, ReportDefinition, TextComponent } from '@formancy/report-spec'
+import { dressed, lookOf } from './page-look.js'
 import { ownWidth } from './page-room.js'
 import { asideIn, BETWEEN, replaced, roomAt, rowAround, rowOfOwn } from './page-rows.js'
 import { inTurn, START } from './page-whites.js'
 import type { PagePart } from './questions.js'
-
-type Look = Omit<PrintStyle, 'id'>
 
 /** Every text in `components`; null where there is anything else but frames around them. */
 function textsIn(components: readonly Component[]): readonly TextComponent[] | null {
@@ -28,11 +27,6 @@ function textsIn(components: readonly Component[]): readonly TextComponent[] | n
     } else if (component.kind !== 'spacer') return null
   }
   return texts.length === 0 ? null : texts
-}
-
-const lookOf = (report: ReportDefinition, { style }: Component): Look => {
-  const { id: _, ...look } = report.styles.find(({ id }) => id === style) ?? { id: '' }
-  return look
 }
 
 /** A thing as wide as it is whatever it stands in, and the row it stands in alone, where it has one for its place. */
@@ -66,29 +60,6 @@ export function alignmentOf(report: ReportDefinition, part: PagePart): Alignment
   return rest.length > 0 ? 'mixed' : (first ?? 'left')
 }
 
-const same = (one: Look, other: Look): boolean => {
-  const said = ({ align = 'left', ...look }: Look): string => JSON.stringify(Object.entries({ ...look, align }).toSorted(([a], [b]) => (a < b ? -1 : 1)))
-  return said(one) === said(other)
-}
-
-/** The command that gives the text `id` the look it has, at `align`: a style of the report that is that already, none where it says nothing, or a new one. */
-const textAligned =
-  (id: string, align: Alignment): Command<object> =>
-  (report) => {
-    const text = componentAt(report, id)?.component
-    if (text?.kind !== 'text') return START(report)
-    const wished: Look = { ...lookOf(report, text), align }
-    if (same(wished, lookOf(report, text))) return START(report)
-    if (same(wished, {})) return updateComponent(report, id, 'text', { style: null })
-    const found = report.styles.find(({ id: _, ...look }) => same(look, wished))
-    if (found !== undefined) return updateComponent(report, id, 'text', { style: found.id })
-    const taken = new Set(report.styles.map((style) => style.id))
-    const base = `${text.style ?? 'text'}-${align}`.slice(0, 60)
-    let fresh = base
-    for (let number = 2; taken.has(fresh); number += 1) fresh = `${base}-${String(number)}`
-    return inTurn([(now) => putStyle(now, fresh, wished), (now) => updateComponent(now, id, 'text', { style: fresh })])(report)
-  }
-
 /** The command that leaves something free between what stands beside each other around the component `id`, where nothing is: at the right of its column a word ran into the next one's. */
 const spaced =
   (id: string): Command<object> =>
@@ -110,5 +81,8 @@ export function aligned(report: ReportDefinition, part: PagePart, align: Alignme
   const texts = textsIn(part.made.flatMap((id) => componentAt(report, id)?.component ?? []))
   if (texts === null) return null
   const [first] = part.made
-  return inTurn([...texts.map(({ id }) => textAligned(id, align)), ...(first === undefined || align === 'left' ? [] : [spaced(first)])])
+  return inTurn([
+    ...texts.map((text) => dressed(text.id, { ...lookOf(report, text), align }, align)),
+    ...(first === undefined || align === 'left' ? [] : [spaced(first)]),
+  ])
 }

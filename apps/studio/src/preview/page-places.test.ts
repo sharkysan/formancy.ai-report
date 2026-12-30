@@ -133,4 +133,14 @@ describe('the bar at a part', () => {
     expect(barAt(own.box, size, [own, beside(460)], 1, SHEET)).toMatchObject({ left: 265 })
     expect(barAt(own.box, size, [own, beside(457)], 1, SHEET)).toMatchObject({ left: 57, top: 420 })
   })
+
+  // Three signs more made the bar wider than the white beside the invoice's facts, and it went to the margin, across the whole
+  // page from what it was for. At the foot of what stands there, under the shorter address, it had room.
+  test('stands left of a part by its foot, where what is beside it is shorter', () => {
+    const facts = drew('facts', 1, 200, 60, 350, 180)
+    const address = drew('address', 1, 200, 34, 57, 90)
+    const table = drew('table', 1, 266, 200, 57, 480)
+    const head = drew('head', 1, 170, 24, 57, 480)
+    expect(barAt(facts.box, { width: 260, height: 20 }, [facts, address, table, head], 1, SHEET)).toMatchObject({ left: 82, top: 240 })
+  })
 })

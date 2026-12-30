@@ -4,11 +4,11 @@
 // leaving the field, printed and undone from the list's foot, typed again
 // and saved by a press on Download PDF at once (0143), a column a
 // customer does not see left out and brought back, a press on the page that
-// opens its part, and the builder opened on it. On the invoice, which the
-// page opens with, the account its bill pays is typed (0135): a wrong digit
-// told in words, the old and the new measured one over the other, the new
-// left waiting and said to wait, taken by a second Enter and never by the
-// first, and read from the Swiss QR Code on the PDF's pixels; its mark is
+// opens its part, its title made larger there press after press (0145), and
+// the builder opened on it. On the invoice, which the page opens with,
+// the account its bill pays is typed (0135): a wrong digit told in words,
+// the old and the new measured one over the other, the new left waiting and
+// said to wait, taken by a second Enter and never by the first, and read from the Swiss QR Code on the PDF's pixels; its mark is
 // exchanged through the platform's file chooser; and on the euro invoice,
 // which prints its account beside its code, one edit changes both.
 //
@@ -38,6 +38,9 @@ const COLUMN = 'Menge'
 /** The part pressed on the page, by its words there. */
 const TERMS = 'Zahlungsfrist'
 const TERMS_SAY = 'Zahlbar innert 30 Tagen netto.'
+/** The part that opens on the title, and the title. */
+const FACTS = 'Angaben zur Offerte'
+const TITLE = 'Offerte'
 
 /** An ordinary IBAN, from the bank whose example it is, and one with its last digit wrong. */
 const ORDINARY = 'CH93 0076 2011 6238 5295 7'
@@ -187,6 +190,46 @@ async function agreeing(gate, page) {
   await part(page, PAID).click()
 }
 
+/** How the quotation's title is written (0145): larger by two presses in a row, on the page where that is worked on and else in the list, and in the mark's blue. */
+async function written(gate, page) {
+  const { check } = gate
+  await part(page, FACTS).click()
+  const size = partsOf(page).getByRole('textbox', { name: 'Font size', exact: true })
+  check('a text asks how it is written', await present(size, 'field for the size of the title'))
+  // On a phone the paper is too small to be worked on, and no part of it has a "+".
+  const onPage = (await previewOf(page).locator('.paper-plus').count()) > 0
+  const larger = (onPage ? previewOf(page).getByRole('group', { name: `“${FACTS}” on the page`, exact: true }) : partsOf(page)).getByRole('button', {
+    name: 'Larger',
+    exact: true,
+  })
+  await larger.scrollIntoViewIfNeeded()
+  const at = await larger.boundingBox()
+  // The second while the first is printed: on the page it fell through the bar, and closed the part.
+  for (const _ of [1, 2]) await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2, { delay: 40 })
+  check('two presses in a row are two sizes', (await size.inputValue()) === '20' ? null : `it is ${await size.inputValue()} points`)
+  await printed(page)
+  const still = await larger.boundingBox()
+  check(
+    'and what was pressed is where the mouse is',
+    still.x === at.x && still.y === at.y ? null : `it went from ${JSON.stringify(at)} to ${JSON.stringify(still)}`,
+  )
+  await partsOf(page).getByRole('button', { name: 'Blue, from your logo', exact: true }).click()
+  const sizes = async () => {
+    const file = await offeredPdf(page, previewOf(page))
+    const { pages } = await readPdf(file?.bytes ?? new Uint8Array())
+    return pages.flatMap(({ items }) => items.filter(({ text }) => text === TITLE).map(({ height }) => Math.round(height)))
+  }
+  await printed(page)
+  const found = await sizes()
+  check('the page’s PDF prints the title in that size', found.join() === '20' ? null : `it prints it at ${found.join() || 'no size'}`)
+  const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
+  for (const _ of [1, 2, 3]) await undo.click()
+  await printed(page)
+  const back = await sizes()
+  check('and three presses of Undo give it back', back.join() === '16' ? null : `it prints it at ${back.join() || 'no size'}`)
+  await part(page, FACTS).click()
+}
+
 /** Until the page's PDF has, or no longer has, a patch of MARK's red on its first page; null, or how much of it there is. */
 async function untilRed(page, wanted) {
   const deadline = Date.now() + WITHIN
@@ -247,6 +290,8 @@ async function answered(gate, page, words) {
   check(`${COLUMN} unticked is on the page’s PDF no more`, await untilSays(page, COLUMN, false))
   await undo.click()
   check('and undone it is', await untilSays(page, COLUMN, true))
+
+  await written(gate, page)
 
   const line = previewOf(page).locator('.paper-text span').filter({ hasText: TERMS_SAY }).first()
   await line.scrollIntoViewIfNeeded()

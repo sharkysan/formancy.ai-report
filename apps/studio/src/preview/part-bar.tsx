@@ -9,6 +9,8 @@ import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import { barAt } from './page-places.js'
 import type { Rect, Sheet } from './page-places.js'
 import type { Movable } from '../questions/arranging.js'
+import { sizeStep } from '@formancy/report-builder-core'
+import type { FontChange, TextFont } from '@formancy/report-builder-core'
 import { ALIGNMENTS } from '@formancy/report-spec'
 import type { Alignment } from '@formancy/report-spec'
 import { ALIGN, BIN, DOWN, GRIP, UP } from '../questions/glyphs.js'
@@ -18,7 +20,7 @@ import { useStudioText } from '../text/text.js'
 /** The bar, in CSS pixels: how tall it is, and how wide its words make it, a little over what they take, so that it is never found room it overflows. */
 const BAR = { height: 36, sign: 46, letter: 8 }
 /** And of signs alone: how tall it is, how wide each, and how clear of the words it stands, in points. */
-const SIGNS = { height: 30, width: 37, air: 2 }
+const SIGNS = { height: 30, width: 29, air: 2 }
 /** One sign's height in the margin. */
 const ONE = 29
 
@@ -30,18 +32,19 @@ export interface BarPlace {
   readonly beside: boolean
 }
 
-/** Three more signs, for where the part stands in the room it has. */
+/** Three more signs, for where the part stands in the room it has, and three for how its text is written. */
 const ALIGNS = 3
+const FONT = 3
 
 /** Where the bar of `words` stands at `part` of `page`, clear of what the page has `printed` and of `beside`, the numbers in its margin, all of it in points. */
 export function barPlace(
   part: Rect,
   words: readonly string[],
-  aligns: boolean,
+  { aligns, font }: { readonly aligns: boolean; readonly font: boolean },
   { printed, beside, page, sheet, scale }: { printed: readonly DrawnBox[]; beside: readonly Rect[]; page: number; sheet: Sheet; scale: number },
 ): BarPlace {
   const taken = [...printed, ...beside.map((box): DrawnBox => ({ subject: { component: '' }, page, depth: 0, box }))]
-  const more = aligns ? ALIGNS : 0
+  const more = (aligns ? ALIGNS : 0) + (font ? FONT : 0)
   const forms = [
     { form: 'words', width: BAR.height + more * SIGNS.width + words.reduce((sum, word) => sum + BAR.sign + word.length * BAR.letter, 0), height: BAR.height },
     { form: 'signs', width: (words.length + 1 + more) * SIGNS.width, height: SIGNS.height, air: SIGNS.air },
@@ -67,8 +70,10 @@ export const useBarWords = (): readonly [up: string, down: string, remove: strin
 export function PartBar({
   open,
   place: { form, style },
+  font = null,
   move,
   align,
+  write,
   remove,
   take,
 }: {
@@ -76,6 +81,9 @@ export function PartBar({
   readonly place: BarPlace
   readonly move: (place: number) => void
   readonly align: (align: Alignment) => void
+  /** How the text of it that is asked about is written (0145), and changing that. */
+  readonly font?: TextFont | null
+  readonly write: (change: FontChange) => void
   readonly remove: () => void
   /** The part is taken by its grip, at a point of the window. */
   readonly take: (start: { readonly x: number; readonly y: number }) => void
@@ -98,8 +106,35 @@ export function PartBar({
       {alone ? null : label}
     </button>
   )
+
+  /** A letter for a sign, as every word processor has it. */
+  const sign = (label: string, letter: ReactElement, run: (() => void) | null, pressed?: boolean): ReactElement => (
+    <button
+      key={label}
+      type="button"
+      className="paper-align paper-letter"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      aria-disabled={run === null ? true : undefined}
+      onClick={(event) => {
+        event.stopPropagation()
+        run?.()
+      }}
+    >
+      {letter}
+    </button>
+  )
   return (
-    <div role="group" aria-label={t('part.acts', { name: open.name })} className="paper-bar" data-form={form} style={style}>
+    <div
+      role="group"
+      aria-label={t('part.bar', { name: open.name })}
+      className="paper-bar"
+      data-form={form}
+      style={style}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+    >
       <span
         className="paper-grip"
         title={t('part.drag')}
@@ -132,7 +167,20 @@ export function PartBar({
               <Glyph path={ALIGN[each]} />
             </button>
           ))}
-      {act(off, BIN, remove)}
+      {font === null ? null : (
+        <>
+          {[false, true].map((larger) => {
+            const to = sizeStep(font.size, larger)
+            return sign(
+              t(larger ? 'font.larger' : 'font.smaller'),
+              <span data-large={larger ? 'true' : undefined}>A</span>,
+              to === undefined ? null : () => write({ size: to }),
+            )
+          })}
+          {sign(t('font.bold'), <b>{t('font.boldSign')}</b>, () => write({ bold: !font.bold }), font.bold)}
+        </>
+      )}
+      {act(alone && open.holds.length > 1 ? t('part.removeAll') : off, BIN, remove)}
     </div>
   )
 }

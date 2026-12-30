@@ -47,6 +47,7 @@ import { counted, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import type { Print } from '../questions/answers.js'
+import { bringAsked } from '../questions/in-sight.js'
 import { anyWaits, lineSays, NOTHING_KEPT } from '../questions/draft.js'
 import type { Kept } from '../questions/draft.js'
 import { arrangingOf } from '../questions/arranging.js'
@@ -202,10 +203,11 @@ export function PreviewPane({
     }
     const target = targetOf(outline, subject.component, subject.column)
     // Whoever adapts a page takes a table for one thing (0136): of one column marked, "Remove" took all of it.
-    if (target !== null)
-      opened.editor.dispatch(
-        quiet || target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column },
-      )
+    if (target === null) return
+    const before = JSON.stringify(opened.editor.state().selection)
+    opened.editor.dispatch(quiet || target.column === undefined ? { type: 'select', id: target.id } : { type: 'select', id: target.id, column: target.column })
+    // Asked about already, it is shown again: a second tap on a phone's page did nothing anybody saw.
+    if (quiet && before === JSON.stringify(opened.editor.state().selection)) bringAsked()
   }
 
   /** What the paper is lent for the words of the text selected to be written on it (0123). */

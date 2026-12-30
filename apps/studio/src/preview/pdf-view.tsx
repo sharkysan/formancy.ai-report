@@ -42,6 +42,7 @@ import { pageOf, STUDIO_TEXT, useStudioText } from '../text/text.js'
 import type { StudioText } from '../text/text.js'
 import { Page } from './paper-page.js'
 import type { Loaded } from './paper-page.js'
+import { fontKey } from '../questions/font.js'
 import { toNew } from '../questions/part-acts.js'
 import { SaveLink } from './save-link.js'
 import { useArranging } from './use-arranging.js'
@@ -417,6 +418,11 @@ export function PdfView({
   const point = (page: number, x: number, y: number, mouse: boolean): void => {
     if (onPage.dragged()) return
     const subject = at(page, x, y)
+    const grip = subject === undefined && mouse ? onPage.gripped() : undefined
+    if (grip !== undefined) {
+      pick?.(grip)
+      return
+    }
     if (subject === undefined) {
       // Pressed on white, whoever adapts a page wants something there.
       if (mouse) onPage.near(page, y)
@@ -516,6 +522,13 @@ export function PdfView({
         tabIndex={0}
         aria-busy={busy}
         onKeyDown={(event) => {
+          const font = arranging?.font ?? null
+          const change = font === null ? null : fontKey(event, font.now)
+          if (font !== null && change !== null) {
+            event.preventDefault()
+            arranging?.setFont(font.id, change)
+            return
+          }
           if (event.key !== 'Enter' || event.target !== event.currentTarget || writer?.component == null) return
           event.preventDefault()
           writing.ask(writer.component, current)

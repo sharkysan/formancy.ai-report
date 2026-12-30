@@ -9,7 +9,7 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { lineSays } from './draft.js'
-import { accountLine, askedFields, chartSteps, columnChoices, editorText } from '@formancy/report-builder-core'
+import { accountLine, askedFields, chartSteps, columnChoices, editorText, fontOf } from '@formancy/report-builder-core'
 import type { ChartRows, EditorState, OutlineNode, PropertyField, ReportEditor } from '@formancy/report-builder-core'
 import { EditorField, EditorSamples } from '@formancy/report-builder-react'
 import { missingValues } from '@formancy/report-core'
@@ -22,7 +22,9 @@ import type { KeptProps } from './account.js'
 import { codeFaultOf, furtherTable, stillNew, wordsHere, unprintable } from './answers.js'
 import { Chart } from './chart.js'
 import { Code } from './code.js'
+import type { Offer } from './colours.js'
 import { Elsewhere } from './elsewhere.js'
+import { Font, fontKey } from './font.js'
 import { Missing } from './missing.js'
 import { Payment } from './payment.js'
 import { Picture } from './picture.js'
@@ -123,10 +125,15 @@ export interface AskedProps extends KeptProps {
   readonly stops: boolean
   /** The rows the page is printed with, for a chart of them. */
   readonly rows: ChartRows | undefined
+  /** The colours a text is offered. */
+  readonly offers: readonly Offer[]
+  /** What it is called in the list, and the other texts it stands with, where its part has several. */
+  readonly called?: string | undefined
+  readonly others?: readonly string[] | undefined
   readonly openSettings: () => void
 }
 
-export function Asked({ editor, state, report, node, stops, rows, openSettings, kept, keep }: AskedProps): ReactElement {
+export function Asked({ editor, state, report, node, stops, rows, offers, called, others = [], openSettings, kept, keep }: AskedProps): ReactElement {
   const { t } = useStudioText()
   const { selection, properties, diagnostics } = state
   const column = selection !== null && 'id' in selection ? selection.column : undefined
@@ -175,7 +182,18 @@ export function Asked({ editor, state, report, node, stops, rows, openSettings, 
       />
     )
   return (
-    <form className="asked" aria-label={node.label} onSubmit={(event) => event.preventDefault()}>
+    <form
+      className="asked"
+      aria-label={node.label}
+      onSubmit={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        // As in every word processor; the browser would set the letters bold on the screen alone.
+        const change = node.kind === 'text' ? fontKey(event, fontOf(report, node.id)) : null
+        if (change === null) return
+        event.preventDefault()
+        editor.dispatch({ type: 'setFont', id: node.id, change })
+      }}
+    >
       <Wrong of={wrong} />
       {node.kind === 'qrCode' || !stillNew(node, report) ? null : (
         <p className="wrong still-new" data-severity="warning">
@@ -192,6 +210,9 @@ export function Asked({ editor, state, report, node, stops, rows, openSettings, 
       {(node.kind === 'image' ? [] : plain).map((field) => (
         <EditorField key={`${node.key} ${column ?? ''} ${field.key}`} editor={editor} field={named(field)} />
       ))}
+      {node.kind === 'text' ? (
+        <Font key={`font ${node.key}`} editor={editor} report={report} id={node.id} name={called ?? node.label} others={others} offers={offers} />
+      ) : null}
       {node.kind !== 'qrCode' || nothing ? null : (
         <Code editor={editor} words={wordsHere(node, report)} fault={stops ? 'code.long' : codeFaultOf(node, report)} />
       )}

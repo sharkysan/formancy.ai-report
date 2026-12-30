@@ -19,12 +19,13 @@
   user-select: none;
 }
 
-.paper-tools :is(button, .paper-grip, .paper-choice) {
+/* The bar as a whole: a press between two prints fell through it, and closed the part it was meant for. */
+.paper-tools :is(button, .paper-grip, .paper-choice, .paper-bar) {
   pointer-events: auto;
 }
 
-/* The page is printed anew: nothing on it is pressed until it is there. */
-.paper-tools[data-busy='true'] :is(button, .paper-grip) {
+/* The page is printed anew: nothing on it is pressed until it is there, but how a text is written, which is where it was. */
+.paper-tools[data-busy='true'] :is(button:not(.paper-letter), .paper-grip) {
   opacity: 0.4;
   pointer-events: none;
 }
@@ -123,7 +124,7 @@
 }
 
 .paper-bar > button:hover {
-  background: var(--chosen);
+  background: color-mix(in srgb, var(--client) 6%, transparent);
   color: var(--client);
 }
 
@@ -156,7 +157,7 @@
 .paper-bar[data-form='signs'] > * {
   justify-content: center;
   box-sizing: border-box;
-  width: 2.25rem;
+  width: 1.75rem;
   padding: 0;
 }
 

@@ -106,6 +106,9 @@ async function inSight(part) {
   return part
 }
 
+/** A text's words as the page asks for them, with their name over them and the button under them, which the builder draws as one property and calls nothing. */
+const wordsAsked = (Parts) => Parts.locator('.asked [data-report-part="property"]').first()
+
 /** What the Preview's status says once Final is on and the render printed. */
 const FINAL = 'Final render: up to date.'
 
@@ -496,8 +499,9 @@ const acts = {
     const button = page.getByRole('button', { name: new RegExp(`^${VALIDITY}`) })
     await button.click()
     await Parts.getByRole('textbox', { name: DE_CH['questions.text'], exact: true }).waitFor()
-    // Its name and what it asks: with what is done to it as a whole, the part is taller than the list.
-    return { parts: { Name: button, Asked: await inSight(Parts.getByRole('form').first()) } }
+    // Its name and what it asks down to the answers: with what the sample customers read, it is taller than the list.
+    const Missing = Parts.getByRole('group', { name: /^Und wenn / })
+    return { parts: { Name: button, Words: wordsAsked(Parts), Font: Parts.getByRole('group', { name: /^Schrift von / }), Missing: await inSight(Missing) } }
   },
 
   'handbook-columns': async (page) => {
@@ -529,6 +533,15 @@ const acts = {
     await button.click()
     await Parts.getByRole('button', { name: DE_CH['picture.exchange'], exact: true }).waitFor()
     return { parts: { Part: await inSight(Parts.getByRole('listitem').filter({ has: button })) } }
+  },
+
+  // The chapter on a text's font, on the invoice's title: its words and how they are written.
+  'handbook-font': async (page) => {
+    const Parts = partsOf(page, DE_CH)
+    await page.getByRole('button', { name: /^Angaben zur Rechnung/ }).click()
+    const Font = Parts.getByRole('group', { name: DE_CH['font.of'].replace('{name}', 'Rechnung'), exact: true })
+    await Font.waitFor()
+    return { parts: { Words: wordsAsked(Parts), Font: await inSight(Font) } }
   },
 
   // The chapter on the page itself: pictures-page.mjs.

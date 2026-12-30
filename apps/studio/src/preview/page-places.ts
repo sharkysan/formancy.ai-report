@@ -170,7 +170,7 @@ export function freeAt(bar: Rect, part: Rect, boxes: readonly DrawnBox[], page: 
 
 /**
  * Where the bar of `size` stands beside the part that drew in `part`: right
- * of it, under it, over it or left of it, wherever it covers nothing the page prints;
+ * of it, under it, over it or left of it, by its middle or its foot, wherever it covers nothing the page prints;
  * null where it would, and the margin is its place.
  */
 export function barAt(
@@ -188,6 +188,8 @@ export function barAt(
     { left: edge, top: part.top + part.height + 6, ...size },
     { left: edge, top: part.top - size.height - 6, ...size },
     { left: part.left - size.width - 8, top: part.height > 3 * size.height ? part.top : middle - size.height / 2, ...size },
+    // What stands beside a part of several lines is often shorter than it: an address beside the invoice's facts.
+    { left: part.left - size.width - 8, top: part.top + part.height - size.height, ...size },
   ]
   return tries.find((bar) => freeAt(bar, part, boxes, page, sheet, air)) ?? null
 }

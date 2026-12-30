@@ -16,6 +16,7 @@ import type { ReactElement } from 'react'
 import { accountLine, editorText, pageParts, windowQuestion } from '@formancy/report-builder-core'
 import type { ChartRows, EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
+import type { ImageResolver } from '@formancy/report-runtime'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { useStudioText } from '../text/text.js'
@@ -26,8 +27,11 @@ import type { Print } from './answers.js'
 import { Asked, Wrong } from './asked.js'
 import { arrangingOf, movableOf } from './arranging.js'
 import type { Arranging } from './arranging.js'
+import { colourOffers } from './colours.js'
+import type { Offer } from './colours.js'
 import { anyWaits, waits } from './draft.js'
 import { Elsewhere } from './elsewhere.js'
+import { bringAsked } from './in-sight.js'
 import { InsertChoice } from './insert-choice.js'
 import { PartActs, toNew } from './part-acts.js'
 import { Payment } from './payment.js'
@@ -48,6 +52,8 @@ interface PartProps extends KeptProps {
   readonly state: EditorState
   readonly report: ReportDefinition
   readonly print: Print | null
+  /** The colours a text is offered. */
+  readonly offers: readonly Offer[]
   readonly openSettings: () => void
 }
 
@@ -59,7 +65,7 @@ const paymentsOf = (part: PagePart): readonly Selection[] =>
 const firstOf = ({ holds }: PagePart): OutlineNode | undefined => holds.find(({ kind }) => kind === 'epcQrCode') ?? holds[0]
 
 /** What an open part holds: the one thing in it, asked; or each of its texts, the one chosen opened under itself. */
-function Body({ part, editor, state, report, print, openSettings, kept, keep, rows }: PartProps): ReactElement {
+function Body({ part, editor, state, report, print, offers, openSettings, kept, keep, rows }: PartProps): ReactElement {
   const { t, locale } = useStudioText()
   const { selection, diagnostics } = state
   const chosen = selection !== null && 'id' in selection ? selection.id : null
@@ -91,6 +97,7 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep, ro
         node={only}
         stops={print?.stops.includes(only.id) === true}
         rows={rows}
+        offers={offers}
         openSettings={openSettings}
         kept={kept}
         keep={keep}
@@ -101,10 +108,11 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep, ro
       {part.holds.map((node) => {
         const says = saysOf(node, report, print, locale)
         const absent = says === t('questions.notPrinted')
+        const called = node.kind === 'epcQrCode' ? t('payment.code') : says === '' || absent ? node.label : says
         return (
           <div key={node.key} className="line" data-chosen={node.id === chosen ? 'true' : undefined}>
             <button type="button" aria-expanded={node.id === chosen} onClick={() => editor.dispatch({ type: 'select', id: node.id })}>
-              {node.kind === 'epcQrCode' ? t('payment.code') : says === '' || absent ? node.label : says}
+              {called}
               {absent ? <small>{says}</small> : null}
             </button>
             {node.id === chosen ? (
@@ -115,6 +123,9 @@ function Body({ part, editor, state, report, print, openSettings, kept, keep, ro
                 node={node}
                 stops={print?.stops.includes(node.id) === true}
                 rows={rows}
+                offers={offers}
+                called={called}
+                others={part.holds.flatMap(({ id, kind }) => (kind === 'text' && id !== node.id ? [id] : []))}
                 openSettings={openSettings}
                 kept={kept}
                 keep={keep}
@@ -131,17 +142,13 @@ function Part(props: PartProps): ReactElement {
   const { part, editor, report, print, kept, arranging } = props
   const { t, locale } = useStudioText()
   const body = useId()
-  const item = useRef<HTMLLIElement>(null)
   const open = part.selected
+  const { selection } = props.state
+  const asked = open && selection !== null && 'id' in selection ? selection.id : open
   // Opened from the page, it may stand past the list's edge.
   useEffect(() => {
-    const own = item.current
-    const list = own?.closest('.questions-list')
-    if (!open || own === null || list == null) return
-    // Pulled there by hand, with the list over the page and not beside it, the page went from under the hand to show the list.
-    const pulled = document.querySelector('.paper-tools[data-pulled]') !== null
-    if (!pulled || list.scrollHeight > list.clientHeight + 1) own.scrollIntoView?.({ block: 'nearest' })
-  }, [open])
+    if (asked !== false) bringAsked()
+  }, [asked])
   const [name, says] = calledOf(part, answerOf(part, report, print, locale), t('questions.notPrinted'))
   const window = useMemo(() => windowQuestion(report, part), [report, part])
   // An address its window has no room for is refused by the row it stands in, which is in no list.
@@ -163,7 +170,7 @@ function Part(props: PartProps): ReactElement {
     else if (first !== undefined) editor.dispatch({ type: 'select', id: first.id })
   }
   return (
-    <li ref={item} className="part" data-open={open ? 'true' : undefined}>
+    <li className="part" data-open={open ? 'true' : undefined}>
       <h3>
         <button type="button" aria-expanded={open} aria-controls={open ? body : undefined} onClick={toggle}>
           <span className="part-name">{name}</span>
@@ -196,6 +203,7 @@ function Part(props: PartProps): ReactElement {
 
 export function QuestionsPane({
   opened,
+  images,
   print,
   openSettings,
   seePage,
@@ -203,6 +211,8 @@ export function QuestionsPane({
   keep,
 }: {
   readonly opened: Opened
+  /** The files the page keeps: the mark's colours are offered to its texts. */
+  readonly images: ImageResolver
   /** What came of the latest print; null before the first. */
   readonly print: Print | null
   readonly openSettings: () => void
@@ -218,6 +228,7 @@ export function QuestionsPane({
   const { page, everyPage: running } = pageParts(state)
   const { detail: rows } = opened.starter.data
   const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows), [editor, state, report, locale, rows])
+  const offers = useMemo(() => colourOffers(report, images), [report, images])
   const list = (parts: readonly PagePart[]): ReactElement[] =>
     parts.map((part) => (
       <Part
@@ -232,6 +243,7 @@ export function QuestionsPane({
         keep={keep}
         arranging={arranging}
         rows={rows}
+        offers={offers}
       />
     ))
   const words = useMemo(() => editorText(locale), [locale])
@@ -275,6 +287,7 @@ export function QuestionsPane({
   const refused = open !== undefined && paymentsOf(open).length > 0 && state.properties.fields.some(({ error }) => error !== undefined)
   const waiting = anyWaits(report, kept, locale)
   const taken = waiting && done === words('status.accountTaken') ? null : done
+  const did = (what: 'history.whiteSet' | 'history.font'): boolean => undoLabel?.includes(words(what)) === true
   const foot = refused
     ? t('questions.notTaken')
     : waiting
@@ -283,11 +296,13 @@ export function QuestionsPane({
           done ?? t('questions.kept'),
           before === null || pages === 0 || pages === before ? null : t(pages === 1 ? 'questions.onePage' : 'questions.pages', { pages }),
           // Whoever makes the spaces smaller for the payment part to come back is told how far they are.
-          before !== null && pages > 1 && pages === before && report.paymentPart !== undefined && undoLabel?.includes(words('history.whiteSet')) === true
+          before !== null && pages > 1 && pages === before && report.paymentPart !== undefined && (did('history.whiteSet') || did('history.font'))
             ? t('questions.stillPages', { pages })
             : null,
           // It went to the next page without a word, and the sentence over it says that it is under it.
-          before === null || pages < 2 || pages <= before || report.paymentPart === undefined ? null : t('questions.billMoved'),
+          before === null || pages < 2 || pages <= before || report.paymentPart === undefined
+            ? null
+            : t(did('history.font') ? 'questions.billMovedFont' : 'questions.billMoved'),
         ]
           .filter((says) => says !== null)
           .join(' ')
