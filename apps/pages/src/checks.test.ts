@@ -34,6 +34,14 @@ describe('the page set and the head', () => {
     )
   })
 
+  test('the German demo keeps its own entry and regional alternate', () => {
+    const url = 'https://formancy.ai/report/demo/deutschland/'
+    const missing = editing('sitemap.xml', (xml) => xml.replace(`<loc>${url}</loc>`, ''))
+    expect(problemsOf(missing)).toContain(`sitemap.xml lists ${url} 0 times, not once`)
+    const wrong = editing('sitemap.xml', (xml) => xml.replaceAll('hreflang="de-DE"', 'hreflang="de-CH"'))
+    expect(problemsOf(wrong)).toContain(`sitemap.xml gives ${url} the alternates`)
+  })
+
   // A title past 60 characters is cut in the results; a description outside
   // 70 to 160 is cut, or replaced by whatever text the engine picks.
   test('a title or a description of the wrong length', () => {

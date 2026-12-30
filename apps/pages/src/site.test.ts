@@ -11,7 +11,8 @@ import { QR_BILL_STATUS } from './content/qr-bill.js'
 import { REACT_STATUS } from './content/react.js'
 import { WORD_STATUS } from './content/word.js'
 import { GROUPS } from './groups.js'
-import { DEFAULT_LANGUAGE } from './languages.js'
+import { DEFAULT_LANGUAGE, LANGUAGES } from './languages.js'
+import { demoIn, GERMAN_DEMO } from './links.js'
 import { isRoot } from './pages.js'
 import { renderSite } from './site.js'
 import { atNextRelease, builtOf, inputs, nextRelease, repo, site } from './test-site.js'
@@ -146,6 +147,17 @@ describe('the site the build writes (0021)', () => {
       ).toEqual([MARK_ICON])
       expect(document.querySelectorAll('header .wordmark > svg.mark'), page.url).toHaveLength(1)
     }
+  })
+
+  test.each([...LANGUAGES.map(demoIn), GERMAN_DEMO])('%s introduces the demo and links to a localised guide before JavaScript runs', (path) => {
+    const document = new DOMParser().parseFromString(readFileSync(join(repo, 'apps', path, 'index.html'), 'utf8'), 'text/html')
+    const url = inputs.site + path
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url)
+    expect(document.querySelectorAll('#root main h1')).toHaveLength(1)
+    const guide = new URL(document.querySelector('#root main a')?.getAttribute('href') ?? '', url)
+    const language = document.documentElement.lang.split('-')[0]
+    const group = path === GERMAN_DEMO ? 'invoices' : 'qr-bill'
+    expect(site.pages.find((page) => page.language === language && page.group === group)?.url).toBe(guide.href)
   })
 
   // The Studio stays at /report/, out of the index, as 0018 and 0021 keep

@@ -90,7 +90,7 @@ const COPY: Readonly<Record<Language, HealthcareCopy>> = {
       action: 'Formancy Report im Gesundheitswesen',
     },
     eyebrow: 'Formancy Report für das Gesundheitswesen',
-    h1: 'Formulare und PDF-Dokumente fürs Gesundheitswesen, auf Ihren eigenen Servern',
+    h1: 'Arztberichte, Zuweisungen und Patientenrechnungen als PDF erstellen',
     lead: 'Spitäler, Kliniken, Praxen und die Hersteller ihrer Software brauchen Formulare, die Menschen ausfüllen, und Dokumente, die exakt gedruckt werden. Mit formancy entstehen die Formulare, mit Formancy Report die Dokumente, und beide laufen in Ihrer eigenen Anwendung, dort, wo die Patientendaten schon sind.',
     today: {
       heading: 'Was heute geht',
@@ -136,7 +136,7 @@ const COPY: Readonly<Record<Language, HealthcareCopy>> = {
       action: 'Formancy Report dans le secteur de la santé',
     },
     eyebrow: 'Formancy Report pour le secteur de la santé',
-    h1: 'Formulaires et documents PDF pour la santé, sur vos propres serveurs',
+    h1: 'Créer des rapports médicaux et des factures patients en PDF',
     lead: "Les hôpitaux, les cliniques, les cabinets médicaux et les éditeurs de leurs logiciels ont besoin de formulaires que l'on remplit et de documents imprimés avec exactitude. formancy sert à construire les formulaires, Formancy Report à mettre en page et générer les documents, et les deux tournent dans votre propre application, là où se trouvent déjà les données des patients.",
     today: {
       heading: "Ce qui fonctionne aujourd'hui",
@@ -182,7 +182,7 @@ const COPY: Readonly<Record<Language, HealthcareCopy>> = {
       action: 'Formancy Report nella sanità',
     },
     eyebrow: 'Formancy Report per la sanità',
-    h1: 'Moduli e documenti PDF per la sanità, sui vostri server',
+    h1: 'Generare referti medici e fatture per i pazienti in PDF',
     lead: 'Ospedali, cliniche, studi medici e i produttori dei loro software hanno bisogno di moduli che le persone compilano e di documenti stampati con esattezza. Con formancy si creano i moduli, con Formancy Report si impaginano e si generano i documenti, ed entrambi girano nella vostra applicazione, là dove si trovano già i dati dei pazienti.',
     today: {
       heading: 'Che cosa funziona oggi',
@@ -228,7 +228,7 @@ const COPY: Readonly<Record<Language, HealthcareCopy>> = {
       action: 'Formancy Report in healthcare',
     },
     eyebrow: 'Formancy Report for healthcare',
-    h1: 'Forms and PDF documents for healthcare, on your own servers',
+    h1: 'Generate medical reports, referral letters and patient invoices as PDFs',
     lead: 'Hospitals, clinics, practices and the vendors whose software they run need forms that people fill in and documents that print exactly. formancy builds the forms, Formancy Report lays out and prints the documents, and both run inside your own application, where the patient data already is.',
     today: {
       heading: 'What works today',

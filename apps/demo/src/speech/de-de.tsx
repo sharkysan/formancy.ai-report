@@ -15,7 +15,7 @@ export const GERMAN_IN_GERMANY: Words = {
   again: 'Noch einmal versuchen',
 
   opening: {
-    heading: `Vom Auftrag zur ${E_INVOICE}, an einer Beispielfirma ausprobiert`,
+    heading: `${E_INVOICE} mit ZUGFeRD für Deutschland`,
     tools: (data, report) => (
       <>
         Zwei Werkzeuge arbeiten hier zusammen. {data} macht aus einer Datenbank Formulare und Listen, hier für Aufträge und Rechnungen. {report} druckt daraus

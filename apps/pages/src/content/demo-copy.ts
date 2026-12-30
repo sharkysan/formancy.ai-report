@@ -22,8 +22,8 @@ export const DEMO_COPY: Readonly<Record<Language, DemoCopy>> = {
     action: 'Demo ansehen: vom Auftrag zur Rechnung',
     shows:
       'Die Demo zeigt Formancy Data und Formancy Report zusammen: Aus einem Auftrag in einer echten Datenbank wird eine Rechnung mit QR-Zahlteil. Die Firma ist erfunden, eine Anmeldung braucht es nicht.',
-    invoices: 'Die Demo: Aus einem Auftrag in einer Datenbank wird eine Rechnung',
-    germany: 'Die Demo für Deutschland: Aus dem Auftrag wird eine E-Rechnung (ZUGFeRD), als Blatt und als XML zu sehen',
+    invoices: 'Schweizer QR-Rechnung aus einem Beispielauftrag erstellen',
+    germany: 'ZUGFeRD-Demo für Deutschland – E-Rechnung als PDF und XML vergleichen',
   },
   fr: {
     action: 'Voir la démo : de la commande à la facture',

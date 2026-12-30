@@ -12,7 +12,7 @@ export const ENGLISH: Words = {
   again: 'Try again',
 
   opening: {
-    heading: 'From order to invoice, tried out on an invented firm',
+    heading: 'From a sales order to a Swiss QR-bill',
     tools: (data, report) => (
       <>
         Two tools work together here. {data} turns a database into forms and lists, here for orders and invoices. {report} prints sheets like this one from it.

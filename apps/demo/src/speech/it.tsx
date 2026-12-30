@@ -12,7 +12,7 @@ export const ITALIAN: Words = {
   again: 'Riprovare',
 
   opening: {
-    heading: 'Dall’ordine alla fattura, con un’azienda inventata',
+    heading: 'Dall’ordine alla fattura QR svizzera',
     tools: (data, report) => (
       <>
         Qui lavorano insieme due strumenti. {data} trasforma un database in moduli ed elenchi, qui per ordini e fatture. {report} ne stampa fogli come questo.

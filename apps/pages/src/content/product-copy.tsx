@@ -149,7 +149,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       name: 'Formancy Report',
     },
     eyebrow: (version) => `Version ${version} · Developer Preview`,
-    h1: 'Ein Reportdesigner für PDF und Word, in Ihrer Angular- oder React-Anwendung',
+    h1: 'PDF- und Word-Berichte in Angular und React gestalten',
     lead: 'Formancy Report ist ein Reportdesigner, den Sie selbst betreiben, für die Dokumente, die ein Unternehmen verschickt und ablegt: Rechnungen, Offerten, Auftragsbestätigungen, Mahnungen und Verkaufsberichte. Wer einen Bericht gestaltet, legt ihn in einem visuellen Editor an, den es nativ für Angular und nativ für React gibt; Ihre Anwendung übergibt die Daten, und der Renderer erzeugt das PDF, auf Ihrem Server oder im Browser, oder schreibt denselben Bericht als Word-Datei. Die Summen sind exakt, und eine QR-Rechnung wird nach den Regeln von SIX geprüft, ein EPC-QR-Code nach denen des EPC.',
     standing: (version, unreleased) => (
       <>
@@ -256,7 +256,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       name: 'Formancy Report',
     },
     eyebrow: (version) => `Version ${version} · préversion pour développeurs`,
-    h1: 'Un concepteur de rapports PDF et Word, dans votre application Angular ou React',
+    h1: 'Créer des rapports PDF et Word dans Angular et React',
     lead: "Formancy Report est un concepteur de rapports que vous hébergez vous-même, pour les documents qu'une entreprise envoie et archive : factures, offres, confirmations de commande, rappels de paiement et rapports de ventes. La personne qui conçoit le rapport le met en page dans un éditeur visuel qui existe en version native pour Angular et pour React ; votre application fournit les données, et le moteur de rendu génère le PDF, sur votre serveur ou dans le navigateur, ou écrit le même rapport en fichier Word. Les totaux sont exacts, et une facture QR est vérifiée selon les règles de SIX, un QR code SEPA selon celles de l'EPC.",
     standing: (version, unreleased) => (
       <>
@@ -373,7 +373,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
       name: 'Formancy Report',
     },
     eyebrow: (version) => `Versione ${version} · anteprima per sviluppatori`,
-    h1: 'Un report designer per PDF e Word, nella vostra applicazione Angular o React',
+    h1: 'Creare report PDF e Word in Angular e React',
     topics: { heading: 'Gli argomenti in dettaglio' },
     lead: "Formancy Report è un report designer che ospitate voi stessi, per i documenti che un'azienda invia e archivia: fatture, offerte, conferme d'ordine, solleciti di pagamento e report di vendita. Chi progetta un report lo impagina in un editor visuale che esiste in versione nativa per Angular e per React; la vostra applicazione fornisce i dati, e il renderer genera il PDF, sul vostro server o nel browser, oppure scrive lo stesso report come file Word. I totali sono esatti, e una fattura QR viene verificata secondo le regole di SIX, un QR code SEPA secondo quelle dell'EPC.",
     standing: (version, unreleased) => (
@@ -491,7 +491,7 @@ export const PRODUCT_COPY: Readonly<Record<Language, ProductCopy>> = {
     },
     eyebrow: (version) => `Version ${version} · developer preview`,
     topics: { heading: 'The topics in detail' },
-    h1: 'A report designer for PDF and Word, inside your Angular or React application',
+    h1: 'Design PDF and Word reports in Angular and React',
     lead: "Formancy Report is a report designer you host yourself, for the documents a business sends and keeps: invoices, quotations, order confirmations, payment reminders and sales reports. An author lays out a report in a visual editor built natively for Angular and again for React; your application hands over the data, and the renderer prints the PDF, on your server or in the browser, or writes the same report as a Word file. Totals are exact, and a QR-bill is checked against SIX's rules and an EPC QR code against the EPC's.",
     standing: (version, unreleased) => (
       <>

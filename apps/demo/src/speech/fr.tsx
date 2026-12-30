@@ -12,7 +12,7 @@ export const FRENCH: Words = {
   again: 'Réessayer',
 
   opening: {
-    heading: 'De la commande à la facture, avec une entreprise fictive',
+    heading: 'De la commande à la QR-facture suisse',
     tools: (data, report) => (
       <>
         Deux outils travaillent ici ensemble. {data} transforme une base de données en formulaires et en listes, ici pour des commandes et des factures.{' '}

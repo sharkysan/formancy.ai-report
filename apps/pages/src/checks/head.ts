@@ -5,6 +5,7 @@
  * Open Graph, and the sitemap that lists them all.
  */
 import { DEFAULT_LANGUAGE, LANGUAGE, LANGUAGES } from '../languages.js'
+import { demoIn, GERMAN_DEMO } from '../links.js'
 import type { PageGroup } from '../pages.js'
 import { pathOf } from '../pages.js'
 import type { Built } from './read.js'
@@ -101,8 +102,8 @@ export function headProblems(built: Built): string[] {
   return problems
 }
 
-/** sitemap.xml: exactly the built pages, each with the alternates its head declares. */
-export function sitemapProblems({ site }: Built): string[] {
+/** sitemap.xml: the built pages and demos, each with the alternates its head declares. */
+export function sitemapProblems({ site, inputs, text }: Built): string[] {
   const file = site.files.find((each) => each.path === 'sitemap.xml')
   if (file === undefined || !('text' in file)) return ['the site has no sitemap.xml']
   const xml = new DOMParser().parseFromString(file.text, 'application/xml')
@@ -113,7 +114,12 @@ export function sitemapProblems({ site }: Built): string[] {
   const problems: string[] = []
   const urls = [...xml.getElementsByTagNameNS(SITEMAP, 'url')]
   const listed = urls.map((url) => url.getElementsByTagNameNS(SITEMAP, 'loc')[0]?.textContent ?? '')
-  for (const page of site.pages) {
+  const demos = [...LANGUAGES.map(demoIn), GERMAN_DEMO].map((path) => ({
+    url: inputs.site + path,
+    document: new DOMParser().parseFromString(text(`apps/${path}index.html`), 'text/html'),
+  }))
+  const pages = [...site.pages.map(read), ...demos]
+  for (const page of pages) {
     const at = listed.filter((loc) => loc === page.url).length
     if (at !== 1) {
       problems.push(`sitemap.xml lists ${page.url} ${String(at)} times, not once`)
@@ -123,12 +129,12 @@ export function sitemapProblems({ site }: Built): string[] {
     const alternates = [...(entry?.getElementsByTagNameNS(XHTML, 'link') ?? [])]
       .map((link) => `${link.getAttribute('hreflang') ?? ''} ${link.getAttribute('href') ?? ''}`)
       .sort()
-    const head = alternatesIn(read(page).document)
+    const head = alternatesIn(page.document)
       .map(([language, href]) => `${language} ${href}`)
       .sort()
     if (JSON.stringify(alternates) !== JSON.stringify(head))
       problems.push(`sitemap.xml gives ${page.url} the alternates ${alternates.join(', ')}, and its head ${head.join(', ')}`)
   }
-  for (const loc of listed) if (!site.pages.some((page) => page.url === loc)) problems.push(`sitemap.xml lists ${loc}, which is no page of the site`)
+  for (const loc of listed) if (!pages.some((page) => page.url === loc)) problems.push(`sitemap.xml lists ${loc}, which is no page of the site`)
   return problems
 }

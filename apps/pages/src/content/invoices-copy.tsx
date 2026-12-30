@@ -94,26 +94,26 @@ const TO = {
 export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
   de: {
     meta: {
-      title: 'PDF-Rechnungen, QR-Rechnung, E-Rechnung – Formancy Report',
+      title: 'Rechnungseditor für PDF, ZUGFeRD und XRechnung – Formancy',
       description:
-        'Rechnungen aus Ihren Daten als PDF, mit QR-Rechnung oder EPC-QR-Code zum Bezahlen, oder als E-Rechnung in Factur-X und XRechnung. Exakte Summen.',
+        'Rechnungsvorlagen im Browser bearbeiten und aus eigenen Daten PDF-Rechnungen erstellen. Mit ZUGFeRD, XRechnung, Schweizer QR-Rechnung und SEPA-QR-Code.',
       name: 'Rechnungen',
     },
     teaser: {
       heading: 'Rechnungen',
       text: 'Rechnungen aus Ihren eigenen Daten, bezahlt per QR-Rechnung oder EPC-QR-Code oder ausgestellt als E-Rechnung in Factur-X und XRechnung, jede Summe exakt.',
-      action: 'Rechnungen mit Formancy Report',
+      action: 'Rechnungen mit dem Rechnungseditor erstellen',
     },
     eyebrow: 'Formancy Report für Rechnungen',
-    h1: 'Rechnungen aus Ihren eigenen Daten: QR-Rechnung, EPC-QR-Code und E-Rechnung',
-    lead: 'Für Teams, die die Rechnungsstellung in ihre eigene Anwendung einbauen: Rechnungen, die Ihre Kundschaft per Scan bezahlt, oder E-Rechnungen, die Ihre Anwendung verschickt. Formancy Report druckt sie aus Ihren eigenen Daten, in Ihrer Anwendung, auf Ihrem Server oder im Browser. Jede Summe wird aus exakten Ziffern berechnet und einmal gerundet, und ein Zahlungscode wird nach seinen Regeln geprüft, bevor das PDF entsteht. Report schreibt die Rechnung; Ihre Anwendung verschickt sie.',
+    h1: 'Rechnungseditor für PDF-Rechnungen und E-Rechnungen',
+    lead: 'Gestalten Sie Ihre Rechnungsvorlage im Browser und binden Sie den Editor in React oder Angular ein. Ihre Anwendung liefert die Daten und übernimmt den Versand. Für Deutschland können Sie zwischen ZUGFeRD mit eingebettetem XML und XRechnung als XML wählen. Für Zahlungen per Scan stehen die Schweizer QR-Rechnung und der EPC-QR-Code für SEPA-Überweisungen zur Verfügung.',
     standing: 'Jede dieser Rechnungen ist im neuesten Release enthalten und öffnet sich im Studio online als Startvorlage.',
     actions: {
       studio: 'Im Studio ausprobieren (Startvorlage Rechnung)',
       more: { to: TO.samples, words: 'Die Beispiele als PDF und Word-Datei (GitHub, Englisch)' },
     },
     does: {
-      heading: 'Was es kann',
+      heading: 'Welche Rechnungsformate unterstützt der Editor?',
       cards: [
         {
           title: 'Die QR-Rechnung, nach den Regeln von SIX',
@@ -126,7 +126,7 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
           evidence: EVIDENCE.epc,
         },
         {
-          title: 'Factur-X / ZUGFeRD: ein PDF, das sein XML trägt',
+          title: 'ZUGFeRD und Factur-X mit eingebettetem XML',
           text: 'Ein endgültiger Druck ist ein PDF/A-3b, das sein XML einbettet, Factur-X 1.09.2 / ZUGFeRD 2.5.2 im Profil EN 16931, geschrieben aus den Werten, die die Seite druckt. In der CI beurteilen Mustang und der Validator der KoSIT das XML der Beispiele, veraPDF und Mustang ihre PDFs.',
           evidence: EVIDENCE.facturX,
         },
@@ -168,8 +168,8 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
       links: [
         { to: TO.demo, words: DEMO_COPY.de.invoices },
         { to: TO.germanDemo, words: DEMO_COPY.de.germany },
-        { to: TO.qrBill, words: 'Die QR-Rechnung im Einzelnen' },
-        { to: TO.epc, words: 'Der EPC-QR-Code im Einzelnen' },
+        { to: TO.qrBill, words: 'Schweizer QR-Rechnung erstellen' },
+        { to: TO.epc, words: 'SEPA-QR-Code für Euro-Rechnungen erstellen' },
         { to: TO.word, words: 'Rechnungen als Word-Datei' },
         { to: TO.xrechnung, words: 'Eine XRechnung: das XML übernehmen (Einführung, Englisch)' },
         { to: TO.decision, words: 'Entscheid 0027: wie ein Bericht seine E-Rechnung trägt (Englisch)' },
@@ -191,19 +191,19 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   fr: {
     meta: {
-      title: 'Factures PDF, facture QR et Factur-X – Formancy Report',
+      title: 'Éditeur de factures PDF et Factur-X – Formancy Report',
       description:
-        'Des factures PDF à partir de vos données, payables par facture QR ou QR code SEPA, ou émises en Factur-X et XRechnung, avec des totaux exacts.',
+        'Créez vos modèles de facture dans un éditeur visuel pour React ou Angular. Générez des PDF, des QR-factures suisses ou des factures Factur-X et XRechnung.',
       name: 'Factures',
     },
     teaser: {
       heading: 'Factures',
       text: 'Des factures imprimées à partir de vos données, payables par facture QR ou QR code SEPA, ou émises en Factur-X et XRechnung, chaque total exact.',
-      action: 'Les factures avec Formancy Report',
+      action: 'Découvrir l’éditeur de factures',
     },
     eyebrow: 'Formancy Report pour les factures',
-    h1: 'Des factures à partir de vos données : facture QR, QR code SEPA, Factur-X et XRechnung',
-    lead: "Pour les équipes qui intègrent la facturation à leur propre application : des factures que vos clients paient en scannant un code, ou des factures Factur-X et XRechnung que votre application envoie. Formancy Report les imprime à partir de vos propres données, dans votre application, sur votre serveur ou dans le navigateur. Chaque total est calculé à partir de chiffres exacts et arrondi une seule fois, et un code de paiement est vérifié selon ses règles avant que le PDF soit produit. Report écrit la facture ; votre application l'envoie.",
+    h1: 'Éditeur de factures PDF, Factur-X et XRechnung',
+    lead: 'Créez un modèle de facture dans le navigateur et intégrez l’éditeur à votre application React ou Angular. Vos données alimentent le PDF. Pour un paiement par virement, ajoutez une section paiement suisse ou un QR code SEPA. Pour la facturation électronique en Allemagne, choisissez Factur-X ou XRechnung. Votre application assure l’envoi.',
     standing: "Chacune de ces factures figure dans la version la plus récente et s'ouvre comme modèle de départ dans le Studio en ligne.",
     actions: {
       studio: "L'essayer dans le Studio (modèle de départ Facture)",
@@ -288,18 +288,19 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   it: {
     meta: {
-      title: 'Fatture PDF, fattura QR e Factur-X – Formancy Report',
-      description: 'Fatture in PDF dai vostri dati, da pagare con la fattura QR o il QR code SEPA, oppure emesse come Factur-X e XRechnung, con totali esatti.',
+      title: 'Editor di fatture PDF e Factur-X – Formancy Report',
+      description:
+        'Create modelli di fattura in React o Angular e generate PDF dai vostri dati. Supporto per fattura QR svizzera, QR code SEPA, Factur-X e XRechnung.',
       name: 'Fatture',
     },
     teaser: {
       heading: 'Fatture',
       text: 'Fatture stampate dai vostri dati, da pagare con la fattura QR o il QR code SEPA, oppure emesse come Factur-X e XRechnung, ogni totale esatto.',
-      action: 'Le fatture con Formancy Report',
+      action: 'Scoprire l’editor di fatture',
     },
     eyebrow: 'Formancy Report per le fatture',
-    h1: 'Fatture dai vostri dati: fattura QR, QR code SEPA, Factur-X e XRechnung',
-    lead: 'Per i team che integrano la fatturazione nella propria applicazione: fatture che i vostri clienti pagano scansionando un codice, oppure fatture Factur-X e XRechnung che la vostra applicazione invia. Formancy Report le stampa dai vostri dati, nella vostra applicazione, sul vostro server o nel browser. Ogni totale è calcolato da cifre esatte e arrotondato una sola volta, e un codice di pagamento viene verificato secondo le sue regole prima che il PDF venga prodotto. Report scrive la fattura; la vostra applicazione la invia.',
+    h1: 'Editor per fatture PDF, Factur-X e XRechnung',
+    lead: 'Progettate un modello nel browser e integrate l’editor nella vostra applicazione React o Angular. Generate il PDF dai vostri dati con una sezione pagamento svizzera o un QR code SEPA. Per la fatturazione elettronica in Germania potete scegliere Factur-X o XRechnung. L’invio spetta alla vostra applicazione.',
     standing: 'Ognuna di queste fatture fa parte della versione più recente e si apre come modello iniziale nello Studio online.',
     actions: {
       studio: 'Provarlo nello Studio (modello iniziale Invoice)',
@@ -384,19 +385,19 @@ export const INVOICES_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   en: {
     meta: {
-      title: 'PDF invoices, QR-bills and e-invoices – Formancy Report',
+      title: 'PDF invoice editor for React and Angular – Formancy Report',
       description:
-        'Invoices printed as PDF from your own data, paid by a Swiss QR-bill or an EPC QR code, or issued as Factur-X and XRechnung e-invoices, with exact totals.',
+        'Design invoice templates in React or Angular. Generate PDFs from your data with Swiss QR or SEPA payment codes, or issue Factur-X and XRechnung e-invoices.',
       name: 'Invoices',
     },
     teaser: {
       heading: 'Invoices',
       text: 'Invoices printed from your own data, paid by a Swiss QR-bill or an EPC QR code, or issued as Factur-X and XRechnung e-invoices, every total exact.',
-      action: 'Invoices with Formancy Report',
+      action: 'Explore the invoice editor',
     },
     eyebrow: 'Formancy Report for invoices',
-    h1: 'Invoices from your own data: QR-bill, EPC QR code and e-invoice',
-    lead: 'For teams building invoicing into their own application: invoices your customers pay by scanning a code, or e-invoices your application sends. Formancy Report prints them from your own data, in your own application, on your server or in the browser. Every total is computed from exact digits and rounded once, and a payment code is checked against its rules before the PDF is made. Report writes the invoice; your application sends it.',
+    h1: 'Design invoice templates and generate PDF and electronic invoices',
+    lead: 'Design a template in the browser and embed the editor in your React or Angular app. Generate a PDF with a Swiss QR payment slip or a SEPA payment code. For German e-invoicing, choose ZUGFeRD with embedded XML or XRechnung as XML. Your app supplies the data and sends the invoice.',
     standing: 'Each of these invoices is in the newest release and opens as a starter in the online Studio.',
     actions: { studio: 'Try them in the Studio (the Invoice starter)', more: { to: TO.samples, words: 'The samples as PDF and Word files (GitHub)' } },
     does: {

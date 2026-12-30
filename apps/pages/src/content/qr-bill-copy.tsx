@@ -113,19 +113,19 @@ export interface QrBillCopy {
 export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
   de: {
     meta: {
-      title: 'QR-Rechnungen als PDF aus Ihren Daten – Formancy Report',
+      title: 'Schweizer QR-Rechnung erstellen – Formancy Report',
       description:
-        'QR-Rechnungen als PDF aus Ihren eigenen Daten erstellen, in Ihrer Anwendung auf dem Server oder im Browser, nach den Regeln von SIX geprüft, selbst gehostet.',
+        'Erstellen Sie im Rechnungseditor für die Schweiz eine QR-Rechnung als PDF. Konto und Referenz werden vor dem Druck nach den Regeln von SIX geprüft.',
       name: 'QR-Rechnung',
     },
     teaser: {
       heading: 'QR-Rechnungen',
       text: 'Rechnungen mit QR-Zahlteil aus Ihren eigenen Daten: nach den Regeln von SIX geprüft, bevor das PDF entsteht, mit einem Betrag, der exakt aus den Werten der Rechnung berechnet wird, und mit Beispielen auf Deutsch, Französisch, Italienisch und Englisch.',
-      action: 'QR-Rechnungen mit Formancy Report',
+      action: 'Rechnungseditor für die Schweiz ausprobieren',
     },
-    eyebrow: 'Formancy Report für die QR-Rechnung',
-    h1: 'QR-Rechnungen aus Ihren eigenen Daten, geprüft nach den Regeln von SIX',
-    lead: 'Formancy Report erzeugt Ihre Rechnungen als PDF, mit Empfangsschein und Zahlteil, oft QR-Einzahlungsschein genannt, am Fuss der letzten Seite, wie SIX sie vorgibt. Ihre Anwendung übergibt die Daten; bevor das PDF entsteht, werden Konto, Referenz und jeder Text nach den Regeln von SIX geprüft, und der Betrag wird exakt aus den Werten der Rechnung berechnet, in den Beispielen ihr Total.',
+    eyebrow: 'Rechnungseditor für die Schweiz',
+    h1: 'Schweizer QR-Rechnung als PDF erstellen',
+    lead: 'Öffnen Sie im Studio die Vorlage Rechnung und passen Sie den Zahlteil an. Die PDF-Vorschau zeigt den Empfangsschein und den Zahlteil am Fuss der letzten Seite. In Ihrer Anwendung liefert Ihr System die Rechnungsdaten. Formancy Report prüft Konto, Referenz und Texte nach den Regeln von SIX und berechnet den Betrag aus den Rechnungswerten.',
     standing: 'Die QR-Rechnung ist online im Studio zu sehen und im neuesten Release enthalten.',
     actions: { studio: 'Im Studio ausprobieren (Startvorlage Rechnung)', samples: 'Die Beispiele ansehen' },
     does: {
@@ -204,7 +204,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
   },
   fr: {
     meta: {
-      title: 'Factures QR en PDF à partir de vos données – Formancy Report',
+      title: 'Créer une QR-facture suisse en PDF – Formancy Report',
       description:
         'Créez des factures QR en PDF à partir de vos données, récépissé et section paiement vérifiés selon les règles de SIX, dans votre application, sur vos serveurs.',
       name: 'Facture QR',
@@ -212,10 +212,10 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     teaser: {
       heading: 'Factures QR',
       text: 'Des factures avec section paiement QR, générées à partir de vos propres données : vérifiées selon les règles de SIX avant que le PDF soit produit, avec un montant calculé de manière exacte à partir des valeurs de la facture, et des exemples en allemand, en français, en italien et en anglais.',
-      action: 'Les factures QR avec Formancy Report',
+      action: 'Créer une QR-facture suisse',
     },
     eyebrow: 'Formancy Report pour la QR-facture',
-    h1: 'Des factures QR à partir de vos propres données, vérifiées selon les règles de SIX',
+    h1: 'Créer une QR-facture suisse avec section paiement',
     lead: 'Formancy Report génère vos factures en PDF, avec le récépissé et la section paiement, souvent appelés bulletin de versement QR, au pied de la dernière page, comme SIX les définit. Votre application fournit les données ; avant que le PDF soit produit, le compte, la référence et chaque texte sont vérifiés selon les règles de SIX, et le montant est calculé de manière exacte à partir des valeurs de la facture, son total dans les exemples.',
     standing: 'La facture QR se découvre en ligne dans le Studio et figure dans la version la plus récente.',
     actions: { studio: "L'essayer dans le Studio (modèle de départ Facture)", samples: 'Voir les exemples' },
@@ -295,7 +295,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
   },
   it: {
     meta: {
-      title: 'Fatture QR in PDF dai vostri dati – Formancy Report',
+      title: 'Creare una fattura QR svizzera in PDF – Formancy Report',
       description:
         'Generate fatture QR in PDF dai vostri dati, con ricevuta e sezione pagamento verificate secondo le regole di SIX, nella vostra applicazione, sui vostri server.',
       name: 'Fattura QR',
@@ -303,10 +303,10 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     teaser: {
       heading: 'Fatture QR',
       text: 'Fatture con sezione pagamento QR, generate dai vostri dati: verificate secondo le regole di SIX prima che il PDF venga prodotto, con un importo calcolato in modo esatto dai valori della fattura, ed esempi in tedesco, francese, italiano e inglese.',
-      action: 'Le fatture QR con Formancy Report',
+      action: 'Creare una fattura QR svizzera',
     },
     eyebrow: 'Formancy Report per la QR-fattura',
-    h1: 'Fatture QR dai vostri dati, verificate secondo le regole di SIX',
+    h1: 'Creare una fattura QR svizzera con sezione pagamento',
     lead: "Formancy Report genera le vostre fatture in PDF, con la ricevuta e la sezione pagamento, spesso chiamate polizza di versamento QR, in fondo all'ultima pagina, come le definisce SIX. La vostra applicazione fornisce i dati; prima che il PDF venga prodotto, il conto, il riferimento e ogni testo vengono verificati secondo le regole di SIX, e l'importo è calcolato in modo esatto dai valori della fattura, negli esempi il suo totale.",
     standing: 'La fattura QR si può vedere online nello Studio e fa parte della versione più recente.',
     actions: { studio: 'Provarlo nello Studio (modello iniziale Invoice)', samples: 'Vedere gli esempi' },
@@ -386,7 +386,7 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
   },
   en: {
     meta: {
-      title: 'Swiss QR-bill PDFs from your own data – Formancy Report',
+      title: 'Generate Swiss QR-bill PDFs – Formancy Report',
       description:
         "Create Swiss QR-bills as PDFs from your own data, in your own application, on the server or in the browser, checked against SIX's rules and self-hosted.",
       name: 'Swiss QR-bill',
@@ -394,10 +394,10 @@ export const QR_BILL_COPY: Readonly<Record<Language, QrBillCopy>> = {
     teaser: {
       heading: 'Swiss QR-bills',
       text: "Invoices with a QR payment part, made from your own data: checked against SIX's rules before the PDF is made, with an amount computed exactly from the invoice's values, and samples in German, French, Italian and English.",
-      action: 'Swiss QR-bills with Formancy Report',
+      action: 'Create a Swiss QR-bill',
     },
     eyebrow: 'Formancy Report for the Swiss QR-bill',
-    h1: "Swiss QR-bills from your own data, checked against SIX's rules",
+    h1: 'Generate a Swiss QR-bill with a payment slip and receipt',
     lead: "Formancy Report renders your invoices as PDFs, with the receipt and the payment part, often called the QR payment slip, at the foot of the last page, as SIX lays them out. Your application hands over the data; before the PDF is made, the account, the reference and every text are checked against SIX's rules, and the amount is computed exactly from the invoice's values, in the samples its total.",
     standing: 'The QR-bill can be tried online in the Studio, and is in the newest release.',
     actions: { studio: 'Try it in the Studio (the Invoice starter)', samples: 'See the samples' },

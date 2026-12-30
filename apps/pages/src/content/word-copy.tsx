@@ -63,7 +63,7 @@ const TO = {
 export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
   de: {
     meta: {
-      title: 'Berichte als Word-Datei (.docx) – Formancy Report',
+      title: 'Word-Dokumente aus Daten erstellen (DOCX) – Formancy',
       description:
         'Denselben Bericht als PDF und als Word-Datei, die man weiter bearbeiten kann: Tabellen, Kopf- und Fusszeilen, Seitenzahlen, Bilder, QR-Codes, Diagramme.',
       name: 'Word-Dateien',
@@ -74,7 +74,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
       action: 'Word-Dateien mit Formancy Report',
     },
     eyebrow: 'Formancy Report für Word-Dateien',
-    h1: 'Derselbe Bericht als Word-Datei, bereit zum Bearbeiten',
+    h1: 'Bearbeitbare Word-Dokumente aus Berichtsvorlagen erstellen',
     lead: 'Manche Dokumente verlassen Ihre Anwendung, um von Hand fertig geschrieben zu werden. Formancy Report schreibt den Bericht, den es als PDF druckt, auch als Word-Datei (.docx): Tabellen, Kopf- und Fusszeilen, Seitenzahlen, Bilder, QR-Codes, Diagramme und den Zahlteil der QR-Rechnung. Was es nicht so schreiben kann, wie das PDF es druckt, lehnt es ab, statt es wegzulassen, und die Word-Datei einer E-Rechnung ist eine Kopie, die das sagt. Zeilen und Seiten setzt Word.',
     standing: 'Die Ausgabe als Word-Datei ist im neuesten Release enthalten; im Studio gibt Word speichern die Datei.',
     actions: { studio: 'Im Studio ausprobieren (Word speichern)', more: { to: TO.invoice, words: 'Die Rechnung als Word-Datei (GitHub)' } },
@@ -157,7 +157,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   fr: {
     meta: {
-      title: 'Rapports en fichier Word (.docx) – Formancy Report',
+      title: 'Générer des documents Word (DOCX) – Formancy Report',
       description:
         "Le même rapport en PDF et en fichier Word que l'on peut continuer à modifier : tableaux, en-têtes, numéros de page, images, QR codes, graphiques.",
       name: 'Fichiers Word',
@@ -168,7 +168,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
       action: 'Les fichiers Word avec Formancy Report',
     },
     eyebrow: 'Formancy Report pour les fichiers Word',
-    h1: 'Le même rapport en fichier Word, prêt à modifier',
+    h1: 'Générer un document Word modifiable à partir d’un rapport',
     lead: "Certains documents quittent votre application pour être terminés à la main. Formancy Report écrit le rapport qu'il imprime en PDF aussi en fichier Word (.docx) : tableaux, en-têtes et pieds de page, numéros de page, images, QR codes, graphiques et la section paiement de la facture QR. Ce qu'il ne peut pas écrire comme le PDF l'imprime, il le refuse plutôt que de l'omettre, et le fichier Word d'une facture Factur-X ou XRechnung est une copie qui le dit. Les lignes et les pages, c'est Word qui les compose.",
     standing: "L'export en fichier Word figure dans la version la plus récente ; dans le Studio en ligne, Télécharger Word donne le fichier.",
     actions: { studio: "L'essayer dans le Studio (Télécharger Word)", more: { to: TO.invoice, words: 'La facture en fichier Word (GitHub)' } },
@@ -251,7 +251,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   it: {
     meta: {
-      title: 'Report come file Word (.docx) – Formancy Report',
+      title: 'Generare documenti Word (DOCX) dai dati – Formancy',
       description: 'Lo stesso report in PDF e come file Word da continuare a modificare: tabelle, intestazioni, numeri di pagina, immagini, QR code e grafici.',
       name: 'File Word',
     },
@@ -261,7 +261,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
       action: 'I file Word con Formancy Report',
     },
     eyebrow: 'Formancy Report per i file Word',
-    h1: 'Lo stesso report come file Word, pronto da modificare',
+    h1: 'Generare un documento Word modificabile da un report',
     lead: 'Alcuni documenti lasciano la vostra applicazione per essere completati a mano. Formancy Report scrive il report che stampa in PDF anche come file Word (.docx): tabelle, intestazioni e piè di pagina, numeri di pagina, immagini, QR code, grafici e la sezione pagamento della fattura QR. Ciò che non può scrivere come il PDF lo stampa, lo rifiuta invece di ometterlo, e il file Word di una fattura Factur-X o XRechnung è una copia che lo dice. Righe e pagine le impagina Word.',
     standing: "L'esportazione in file Word fa parte della versione più recente; nello Studio online, Download Word dà il file.",
     actions: { studio: 'Provarlo nello Studio (Download Word)', more: { to: TO.invoice, words: 'La fattura come file Word (GitHub)' } },
@@ -344,7 +344,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
   },
   en: {
     meta: {
-      title: 'Reports as Word files (.docx) – Formancy Report',
+      title: 'Generate Word documents from data (DOCX) – Formancy Report',
       description:
         'Write the same report as a PDF and as a Word file a person can go on editing: tables, headers, page numbers, pictures, QR codes, charts and the QR-bill.',
       name: 'Word files',
@@ -355,7 +355,7 @@ export const WORD_COPY: Readonly<Record<Language, TopicCopy>> = {
       action: 'Word files with Formancy Report',
     },
     eyebrow: 'Formancy Report for Word files',
-    h1: 'The same report as a Word file, ready to edit',
+    h1: 'Generate editable Word documents from report templates',
     lead: "Some documents leave your application to be finished by hand. Formancy Report writes the report it prints as a PDF as a Word file (.docx) too: tables, headers and footers, page numbers, pictures, QR codes, charts and the QR-bill's slip. What it cannot write as the PDF prints it, it refuses rather than leave out, and an e-invoice's Word file is a copy that says so. Word lays out the lines and pages.",
     standing: 'The Word writer is in the newest release; in the online Studio, Download Word gives the file.',
     actions: { studio: 'Try it in the Studio (Download Word)', more: { to: TO.invoice, words: 'The invoice as a Word file (GitHub)' } },
