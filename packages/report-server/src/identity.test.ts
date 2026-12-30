@@ -156,9 +156,13 @@ describe('createReportVerifier', () => {
   // alone (formancy.ai-data 0228): the server started, and nobody was told.
   // Refused as the server starts, by a sentence that holds no key.
   test('refuses to be made with the PEM of a weak RSA key, naming why and no key', async () => {
-    const short = generateKeyPairSync('rsa', { modulusLength: 1024 }).publicKey
-    const long = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ format: 'jwk' })
-    const open = createPublicKey({ key: { ...long, e: 'AQ' }, format: 'jwk' })
+    const sound = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ format: 'jwk' })
+    // The public half alone, which is all a server is given: half a modulus is 1024 bits, and no such key is made.
+    const half = Buffer.from(sound.n ?? '', 'base64url')
+      .subarray(0, 128)
+      .toString('base64url')
+    const short = createPublicKey({ key: { ...sound, n: half }, format: 'jwk' })
+    const open = createPublicKey({ key: { ...sound, e: 'AQ' }, format: 'jwk' })
     for (const [weak, why] of [
       [short, /RSA key of fewer than 2048 bits/],
       [open, /RSA public exponent is not an odd number of at least 65537/],

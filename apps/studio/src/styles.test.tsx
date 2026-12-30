@@ -117,8 +117,20 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+/** A selector list at its own commas: one inside a pseudo-class's parentheses, however deep, is that pseudo-class's. */
+function atItsCommas(list: string): string[] {
+  const found = ['']
+  let depth = 0
+  for (const char of list) {
+    if (char === ',' && depth === 0) found.push('')
+    else found[found.length - 1] += char
+    depth += char === '(' ? 1 : char === ')' ? -1 : 0
+  }
+  return found
+}
+
 /** Each selector of a list, without the pseudo-element `matches` cannot take: `::selection` applies to what the rest matches. */
-const selectorsOf = (list: string): string[] => list.split(/,(?![^(]*\))/).map((one) => one.replace(/::[\w-]+(\([^)]*\))?$/, '').trim() || '*')
+const selectorsOf = (list: string): string[] => atItsCommas(list).map((one) => one.replace(/::[\w-]+(\([^)]*\))?$/, '').trim() || '*')
 
 /**
  * A selector as it matches at some moment: the states the pointer or the
@@ -249,6 +261,9 @@ describe("the Studio's stylesheets", () => {
     expect(read.filter((rule) => rule.file === 'styles/narrow.css').length).toBeGreaterThan(5)
     // and each rule's declarations, which the colour check reads.
     expect(read.find((rule) => /^\.tool,\s*\.quiet$/.test(rule.selector))?.properties).toContain('min-height')
+    // and a list's own commas alone: cut inside the parentheses of one that
+    // holds more, as formancy 0.21.0's workbench.css has, a rule is no selector.
+    expect(selectorsOf(".a :is(input, button:not([role='tab']), a), .b::before")).toEqual([".a :is(input, button:not([role='tab']), a)", '.b'])
   })
 
   // The workbench's panes and report-builder.css's parts take their colours
