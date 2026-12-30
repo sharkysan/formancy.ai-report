@@ -107,9 +107,9 @@ function Input({ field, id, validity, commit, live = false }: ControlProps): Rea
   return (
     <input
       {...shared}
-      type={numeric ? 'number' : 'text'}
-      // Any decimal the format stores, not the browser's whole-number default step.
-      step={numeric ? 'any' : undefined}
+      // Never a number input, which some browsers take a decimal comma out of as it is typed (0142).
+      type="text"
+      inputMode={numeric ? 'decimal' : undefined}
       spellCheck={field.kind === 'text' ? undefined : false}
       onChange={(event) => setDraft(event.target.value)}
     />

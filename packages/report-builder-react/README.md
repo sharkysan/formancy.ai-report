@@ -440,11 +440,9 @@ new child, the sheet's border, and a modified arrow taken by the toolbar.
 - **The place dialog's "nowhere" sentence** shows when a component has
   nowhere else to go. No report tried here has such a component. The test
   draws the dialog over a state that says so.
-- **Text that is not a number never reaches the editor from a number field.**
-  A browser empties an `<input type="number">` holding "tall" before any
-  change event fires, so the field says "This cannot be empty." rather than
-  "Enter a number.", and an optional one is emptied: the rows a group
-  header is kept with, emptied, are 1 again, the member's absence (0059).
+- **A number's box counts by no key.** It is a text box, in which a decimal
+  comma stays what was typed, and has no arrows and no wheel
+  ([0142](../../docs/decisions/0142-a-number-in-the-properties-is-typed-in-a-text-box-since-some-browsers-take-the-comma-out-of-a-number-box.md)).
 - Everything `report-builder-core` lists under *What it does not do*
   holds here too: the canvas is not the PDF, some properties have no
   editor yet, and two problems about the report as a whole share a name.

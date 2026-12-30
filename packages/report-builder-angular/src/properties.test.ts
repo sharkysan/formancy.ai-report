@@ -190,9 +190,9 @@ describe('the properties pane', () => {
     const { editor, settle } = await mountScenarioBuilder()
     click(screen.getByRole('treeitem', { name: 'Spacer' }))
     await settle()
-    fill(screen.getByRole('spinbutton', { name: 'Height (mm)' }), '400')
+    fill(screen.getByRole('textbox', { name: 'Height (mm)' }), '400')
     await settle()
-    const height = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Height (mm)' })
+    const height = screen.getByRole<HTMLInputElement>('textbox', { name: 'Height (mm)' })
     const reason = editor.state().properties.fields.find((field) => field.label === 'Height (mm)')?.error ?? ''
     expect(reason).not.toBe('')
     expect(height.value).toBe('400')

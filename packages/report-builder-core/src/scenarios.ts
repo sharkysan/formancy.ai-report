@@ -79,6 +79,10 @@ function blankReport(): ReportDefinition {
   return emptyReport('blank', 'Blank', 'en')
 }
 
+/** How tall the spacer is, in points. */
+const gapHeight = (report: ReportDefinition): number | undefined =>
+  report.regions.body.flatMap((component) => (component.id === 'gap' && component.kind === 'spacer' ? [component.height] : []))[0]
+
 const held = (report: ReportDefinition, id: string): string[] => {
   const found = report.regions.body.find((component) => component.id === id)
   return found !== undefined && 'components' in found ? found.components.map((component) => component.id) : []
@@ -170,6 +174,17 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
         unchanged: true,
         check: (report) => report.regions.body.some((component) => component.id === 'gap' && component.kind === 'spacer' && component.height === 12),
       },
+    ]),
+    // Some browsers take the comma out of a number box as it is typed: "7,5" was 75 there, and nobody was told (0142).
+    scenario('take a length typed with a decimal comma, and say what is wrong with one that is no number', [
+      { do: 'click', ...tree(spacer) },
+      { do: 'fill', role: PROPERTY_ROLES.length, name: height, text: '7,5' },
+      { expect: 'document', says: 'the spacer is seven and a half millimetres tall', check: (report) => gapHeight(report) === 21.26 },
+      { expect: 'value', role: PROPERTY_ROLES.length, name: height, value: '7.5' },
+      { do: 'fill', role: PROPERTY_ROLES.length, name: height, text: 'tall' },
+      { expect: 'invalid', role: PROPERTY_ROLES.length, name: height },
+      { expect: 'described', role: PROPERTY_ROLES.length, name: height, text: t('input.number') },
+      { expect: 'value', role: PROPERTY_ROLES.length, name: height, value: 'tall' },
     ]),
     scenario('move a component down and back up by keyboard', [
       { do: 'click', ...tree('Findings') },

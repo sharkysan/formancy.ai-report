@@ -74,7 +74,7 @@ async function everything(): Promise<HTMLElement> {
   const mounted = await mountBuilder(createReportEditor(sessionOver(everythingReport())))
   click(screen.getByRole('treeitem', { name: 'Spacer' }))
   await mounted.settle()
-  fill(screen.getByRole('spinbutton', { name: 'Height (mm)' }), '400')
+  fill(screen.getByRole('textbox', { name: 'Height (mm)' }), '400')
   await mounted.settle()
   click(screen.getByRole('button', { name: 'Move to…' }))
   await mounted.settle()
