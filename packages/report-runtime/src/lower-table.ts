@@ -33,6 +33,7 @@
  * Each detail cell is read in its row's scope, its column's style rules too;
  * every other row has one style.
  */
+import { DEFAULT_TEXT_SIZES, printedSize } from '@formancy/report-spec'
 import type { TableColumn as ReportColumn, TableComponent, TableFooterRow } from '@formancy/report-spec'
 import type { Table, TableRow, TextStyle } from './document.js'
 import { runOf, textOfRuns } from './inlines.js'
@@ -161,6 +162,7 @@ export function tableBlock(render: Render, table: TableComponent, path: string, 
       rows.push(detailRow(lowering, row))
     }
   }
+  const percent = render.report.page.textPercent
   rows.push(...footerRows(lowering, table.totals, `${path}/totals`, 'total', tableScope(render, totals)))
   return {
     kind: 'table',
@@ -169,6 +171,7 @@ export function tableBlock(render: Render, table: TableComponent, path: string, 
     ...headerOf(render, table, shown, base),
     rows,
     emptyText: table.emptyText,
+    ...(percent === undefined ? {} : { emptySize: printedSize(DEFAULT_TEXT_SIZES.table, percent) }),
   }
 }
 

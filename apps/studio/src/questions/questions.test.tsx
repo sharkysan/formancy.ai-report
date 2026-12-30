@@ -82,6 +82,7 @@ describe('the questions beside the page', () => {
       .map((heading) => heading.querySelector('.part-name')?.textContent)
       .filter((name) => name !== undefined)
     expect(names).toEqual([
+      'Ganze Seite',
       'Logo',
       'Absender',
       'Adresse des Kunden',

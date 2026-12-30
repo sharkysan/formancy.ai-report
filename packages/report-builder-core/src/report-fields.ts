@@ -1,6 +1,6 @@
 /**
  * The report's own properties, as fields: its title, its language, its
- * page, and what page 1 prints at its top, a region's presence rather than
+ * page, how large all its text prints (0147), and what page 1 prints at its top, a region's presence rather than
  * a value (0060); and its languages (0063), a group whose field adds one by
  * its tag and whose buttons remove each it has.
  *
@@ -11,7 +11,7 @@
  */
 import { addLanguage } from '@formancy/report-core'
 import type { ReportDefinition } from '@formancy/report-spec'
-import { choiceField, lengthField, refused, textField, UNCHANGED, value } from './field-specs.js'
+import { choiceField, lengthField, numberField, refused, textField, UNCHANGED, value } from './field-specs.js'
 import type { FieldSpec } from './field-specs.js'
 import type { Edited } from './languages.js'
 import { languageName } from './languages.js'
@@ -40,7 +40,7 @@ function firstPageField(report: ReportDefinition, t: EditorText): FieldSpec {
   return { ...choice, write: (input) => (input === current ? UNCHANGED : choice.write(input)) }
 }
 
-/** The report's own fields: its title, in the language edited, its language and its page, then what page 1 prints at its top. */
+/** The report's own fields: its title, in the language edited, its language, its page and how large all its text prints, then what page 1 prints at its top. */
 export function reportFields(report: ReportDefinition, t: EditorText, locale: EditorLocale, edited?: Edited): FieldSpec[] {
   const context: FieldContext = { report, t, locale, row: false, ...(edited === undefined ? {} : { edited }) }
   const sizes = (['A4', 'Letter'] as const).map((size) => ({ value: size, label: size, stored: size }))
@@ -60,6 +60,7 @@ export function reportFields(report: ReportDefinition, t: EditorText, locale: Ed
     margin('right', 'field.marginRight'),
     margin('bottom', 'field.marginBottom'),
     margin('left', 'field.marginLeft'),
+    numberField('/page/textPercent', { id: 'field.textPercent' }, report.page.textPercent, false),
     firstPageField(report, t),
   ]
 }

@@ -12,12 +12,14 @@
  * - its boxAt selects the heading at its middle, the innermost box there,
  *   and nothing beside the page's text;
  * - and it says how wide the heading may be and in what it prints, and hands
- *   the face over whole (0122): a TrueType font a page loads as it is.
+ *   the face over whole (0122): a TrueType font a page loads as it is;
+ * - and its columnNeeds says how narrow a table's column may be, wider where
+ *   the report prints all its text larger (0147, 0148).
  */
 import type { ReportDefinition } from '@formancy/report-spec'
 import { resolveReport } from '@formancy/report-runtime'
 import type { ReportData } from '@formancy/report-runtime'
-import { boxAt, renderPdf, renderPdfWithBoxes } from '@formancy/report-render-pdf'
+import { boxAt, columnNeeds, renderPdf, renderPdfWithBoxes } from '@formancy/report-render-pdf'
 import type { DrawnBox } from '@formancy/report-render-pdf'
 
 /** A letter whose heading and lines stand in one section. */
@@ -54,6 +56,33 @@ const data: ReportData = { completeness: { complete: true, captured: 0 }, consis
 
 const of = (boxes: readonly DrawnBox[], id: string): DrawnBox | undefined => boxes.find(({ subject }) => 'component' in subject && subject.component === id)
 
+/** The least the one column of a table may be, printed at `textPercent` of its sizes. */
+async function narrowest(textPercent: number): Promise<number> {
+  const item = { id: 'item', type: 'string', label: 'Item', nullable: false } as const
+  const report: ReportDefinition = {
+    ...letter,
+    page: { ...letter.page, textPercent },
+    datasets: { detail: { id: 'lines', fields: [item] } },
+    regions: {
+      ...letter.regions,
+      body: [
+        {
+          id: 'lines',
+          kind: 'table',
+          dataset: 'detail',
+          repeatHeader: true,
+          columns: [{ id: 'item', header: 'Item', width: 'fill', align: 'left', value: { kind: 'field', field: { dataset: 'detail', field: 'item' } } }],
+          emptyText: 'None',
+        },
+      ],
+    },
+  }
+  const rows: ReportData = { detail: [{ item: 'Zwischensumme' }], completeness: { complete: true, captured: 1 }, consistency: 'host-captured' }
+  const resolution = resolveReport(report, rows, { mode: 'final', parameters: {}, creationDate: '2026-12-30T08:00:00Z' })
+  if (!resolution.ok) throw new Error(`the table was refused: ${resolution.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`)
+  return (await columnNeeds(resolution.document)).get('lines')?.get('item') ?? 0
+}
+
 export async function boxesReported(): Promise<string> {
   const resolution = resolveReport(letter, data, { mode: 'final', parameters: {}, creationDate: '2026-12-22T08:00:00Z' })
   if (!resolution.ok) throw new Error(`the letter was refused: ${resolution.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`)
@@ -75,5 +104,9 @@ export async function boxesReported(): Promise<string> {
     throw new Error(`the heading is not said to stand on one line of the page's width: ${JSON.stringify(text)}`)
   if (face === undefined || face.unitsPerEm !== 2048 || face.bytes[1] !== 1)
     throw new Error(`the heading's face was not handed over: ${JSON.stringify([...faces.keys()])}`)
-  return `a letter's final render was drawn through renderPdfWithBoxes to the ${String(pdf.length)} bytes renderPdf draws of it, its heading reported one subject inside its section, boxAt selected the heading at its middle and nothing in the page's corner, and the heading's line was said with the face it prints in`
+  const [plain, larger] = [await narrowest(100), await narrowest(110)]
+  // Its padding stays, and its word is a tenth wider.
+  if (plain < 40 || Math.abs((larger - 8) / (plain - 8) - 1.1) > 0.01)
+    throw new Error(`a column is said to need ${String(plain)} pt, and ${String(larger)} at 110 per cent`)
+  return `a letter's final render was drawn through renderPdfWithBoxes to the ${String(pdf.length)} bytes renderPdf draws of it, its heading reported one subject inside its section, boxAt selected the heading at its middle and nothing in the page's corner, and the heading's line was said with the face it prints in; and columnNeeds said how narrow a table's column may be, and that it is wider at 110 per cent`
 }

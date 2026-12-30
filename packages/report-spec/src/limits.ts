@@ -259,6 +259,10 @@ export const MAX_SCALE = 20
 export const MIN_FONT_SIZE = 4
 export const MAX_FONT_SIZE = 96
 
+/** All text of a report larger or smaller, in per cent of its sizes (0147): at half, text that names no size prints at 4 points and more; past twice, a report is laid out anew. */
+export const MIN_TEXT_PERCENT = 50
+export const MAX_TEXT_PERCENT = 200
+
 /**
  * The longest length anything in a report may have, in points. Not chosen:
  * 14,400 units (200 inches) is the largest page dimension PDF readers

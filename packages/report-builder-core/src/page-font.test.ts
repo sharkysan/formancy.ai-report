@@ -137,6 +137,27 @@ describe('setFont', () => {
   })
 })
 
+describe('a text of a page whose text is all larger', () => {
+  // The list said 16 and the page printed 17.6 (0147); and whoever typed 18 got 19.8.
+  test('is said and changed in the size it prints at', () => {
+    const base = page([text('one', 'One'), text('two', 'Two'), { ...table }], rich.styles)
+    const { editor, session, styleOf } = over({ ...base, page: { ...base.page, textPercent: 110 } })
+    expect(fontOf(session.document(), 'one')?.size).toBe(11)
+    editor.dispatch({ type: 'setFont', id: 'one', change: { size: 18 } })
+    expect([fontOf(session.document(), 'one')?.size, styleOf('one')?.size]).toEqual([18, 16.36])
+    editor.dispatch({ type: 'copyFont', id: 'one', to: ['two'] })
+    expect([fontOf(session.document(), 'two')?.size, styleOf('two')?.size]).toEqual([18, 16.36])
+    // A press at a time, down through every size: 16 was 16.005, whose next size down was 16.
+    const seen: number[] = []
+    for (let press = 0; press < 4; press += 1) {
+      const size = sizeStep(fontOf(session.document(), 'one')?.size ?? 0, false) ?? 0
+      editor.dispatch({ type: 'setFont', id: 'one', change: { size } })
+      seen.push(fontOf(session.document(), 'one')?.size ?? 0)
+    }
+    expect(seen).toEqual([16, 14, 12, 11])
+  })
+})
+
 describe('copyFont', () => {
   // An address of three lines was made larger line by line, and one of them forgotten between two others.
   test('writes the other lines as the one is written, each where it stood, in one step', () => {

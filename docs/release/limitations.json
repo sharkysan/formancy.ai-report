@@ -5307,6 +5307,36 @@
     "0146": {
       "reviewed": "sha256:a7b03317710fd81a7a2722bc5ae052a88d2c356b99f4c6f2fc1535cd23c221e8",
       "none": "The parameter is the Studio's, which no package publishes: a user, integrator or operator of a release meets none of it."
+    },
+    "0147": {
+      "reviewed": "sha256:c31a9c561574727cad87d28d22d55c4c173a0c624b39c26a9a2ea02fcf575a9b",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "A report's `page.textPercent` makes its text larger and nothing else: a table's columns keep their widths, and a word its column no longer holds is refused. The invoice and the quotation do not print at 110 per cent until a column is wider.",
+          "heldBy": "packages/report-render-docx/src/text-percent.test.ts"
+        },
+        {
+          "area": "format",
+          "says": "A report that says how large all its text prints is refused by 0.7.0 and every release before it.",
+          "heldBy": "packages/report-spec/src/validate-text-percent.test.ts"
+        }
+      ]
+    },
+    "0148": {
+      "reviewed": "sha256:e2600c514f25d070d3c14f6dcd4603f57fe0881880476f77bec6009616949649",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "Whoever makes a report's text larger or changes its font has a table's columns fitted to the words of the data the page shows: a longer word in other data is refused when that is printed.",
+          "heldBy": "packages/report-render-pdf/src/column-needs.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The row that writes a whole page in another family or size is the Studio's, which no package holds: an application of a host's own has the command, the action and the measure, and draws its own.",
+          "heldBy": "apps/studio/src/questions/whole-page.test.tsx"
+        }
+      ]
     }
   }
 }

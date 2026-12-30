@@ -71,6 +71,19 @@ export interface DocxFonts {
 }
 
 const KINDS: Readonly<Record<FontFamily, FontEntry['kind']>> = { sans: 'swiss', serif: 'roman', mono: 'modern' }
+/**
+ * What a family is like that a computer may not have, and what to set its
+ * text in there: the three of the Liberation fonts were made to the widths
+ * of these, so a line of them ends where the PDF's does (0148). By its own
+ * name and not by the token it is mapped to: a page in a serif is a report's
+ * `sans` mapped to one, and Word chose a face without serifs for it.
+ */
+const LIKE: Readonly<Record<string, Pick<FontEntry, 'kind' | 'other'>>> = {
+  'Liberation Sans': { kind: 'swiss', other: 'Arial' },
+  'Liberation Serif': { kind: 'roman', other: 'Times New Roman' },
+  'Liberation Mono': { kind: 'modern', other: 'Courier New' },
+}
+
 const FACE_WORDS: Readonly<Record<FontFaceKey, string>> = { normal: 'regular', bold: 'bold', italic: 'italic', boldItalic: 'bold italic' }
 const WEIGHT: Readonly<Record<FontFaceKey, string>> = { normal: 'text', bold: 'bold text', italic: 'italic text', boldItalic: 'bold italic text' }
 
@@ -150,7 +163,8 @@ export function planFonts(fonts: ResolvedFonts | undefined): DocxFonts {
   const table: FontEntry[] = []
   for (const token of ['sans', 'serif', 'mono'] as const) {
     if (token !== 'sans' && mapped[token] === undefined) continue
-    if (!table.some((entry) => entry.name === family(token))) table.push({ name: family(token), kind: KINDS[token] })
+    if (!table.some((entry) => entry.name === family(token)))
+      table.push({ name: family(token), kind: KINDS[token], ...(Object.hasOwn(LIKE, family(token)) ? LIKE[family(token)] : {}) })
   }
   return {
     usable: (token) => token === 'sans' || mapped[token] !== undefined,

@@ -137,6 +137,20 @@ const lines = paragraphLines(
 - **Lines, not pages:** no line's height, no table and no page break
   ([0121](../../docs/decisions/0121-the-lines-a-paragraph-prints-in-are-said-without-rendering-by-the-renderers-rule-and-measured-in-a-browser-as-the-pdf-is.md)).
 
+## How narrow a column may be
+
+A word wider than its table column is refused and never broken. Whoever is about
+to print a report larger, or in another font, asks before
+([0148](../../docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)):
+
+```ts
+const needs = await columnNeeds(document) // Map: table id -> Map: column id -> points
+needs.get('positions')?.get('article') // 76.6, on the quotation the corpus holds: a tenth of a point under that it is refused
+```
+
+It is measured as a render measures it, in the faces and sizes of the document,
+with the cell's padding, and nothing is laid out. Both entries have it.
+
 ## What it draws
 
 Every block of the resolved document:

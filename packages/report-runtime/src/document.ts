@@ -179,7 +179,15 @@ export interface Table {
   readonly rows: readonly TableRow[]
   /** Printed under the header, in place of detail rows, when there are none. Group and total rows still print. */
   readonly emptyText: string
+  /** The points that text prints in; absent, a cell's own (0147). */
+  readonly emptySize?: number
 }
+
+/** The style a table's empty text prints in, in every engine: in italic, a cell's in everything else. */
+export const emptyTextStyle = ({ emptySize }: Pick<Table, 'emptySize'>): TextStyle => ({
+  italic: true,
+  ...(emptySize === undefined ? {} : { size: emptySize }),
+})
 
 /**
  * An approved asset's bytes, already fetched by the host: an engine never

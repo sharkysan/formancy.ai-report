@@ -440,6 +440,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-whole",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-schrift-der-ganzen-seite.md",
+    "title": "Ganze Seite",
+    "caption": "«Ganze Seite», geöffnet: die drei Schriftarten, jede in ihrer eigenen Schrift, und die vier Grössen.",
+    "alt": "Die Zeile Ganze Seite, darunter drei Knöpfe mit den Wörtern Total CHF 1’416.52 in Modern, Sachlich und Klassisch, und die Knöpfe Kleiner, Normal, Grösser und Sehr gross.",
+    "quotes": {}
+  },
+  {
     "id": "handbook-font",
     "app": "studio",
     "placement": "page",

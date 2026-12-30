@@ -78,6 +78,7 @@ function wholeReport(): ReportDefinition {
   setAt(report, '/datasets/detail/fields/5/form/overrides', { ['d'.repeat(64)]: { omit: true } })
   setAt(report, '/paymentPart/debtor/street', [{ kind: 'text', text: 'Mustergasse' }])
   setAt(report, '/paymentPart/debtor/buildingNumber', [{ kind: 'text', text: '7' }])
+  setAt(report, '/page/textPercent', 110)
   setAt(report, '/datasets/detail/fields/0/nullable', true)
   setAt(report, '/regions/summary/4/category/nullLabel', 'No site')
   setAt(report, '/regions/summary/4/category/format', { kind: 'text', transform: 'upper' })

@@ -3,6 +3,7 @@ import { engine } from './node-engine.js'
 import type { RenderOptions } from './options.js'
 import type { PdfWithBoxes } from './boxes.js'
 import type { PdfWithPlaces } from './places.js'
+import { columnNeeds as needsOf, type ColumnNeeds } from './column-needs.js'
 import { render } from './render.js'
 
 /**
@@ -39,4 +40,14 @@ export async function renderPdfWithPlaces(document: ResolvedDocument, options: R
 export async function renderPdfWithBoxes(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithBoxes> {
   const { pdf, boxes, drawn } = await render(engine, document, options, 'boxes')
   return { pdf, boxes, ...drawn }
+}
+
+/**
+ * How narrow each column of `document`'s tables may be, in points, by the
+ * table's id and the column's (0148, `column-needs.ts`): what a word is held
+ * to when it is rendered, asked before, in the faces and sizes the document
+ * prints in. Nothing is laid out, and no page is made.
+ */
+export async function columnNeeds(document: ResolvedDocument): Promise<ColumnNeeds> {
+  return needsOf(engine, document)
 }

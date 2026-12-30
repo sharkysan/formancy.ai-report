@@ -7,7 +7,7 @@
  */
 import { mmToPt, ptToMm, roundPt } from '@formancy/report-spec'
 import type { Alignment, Component, ReportDefinition } from '@formancy/report-spec'
-import { lineAbout, wordAbout } from './geometry.js'
+import { lineAbout, sizeOf, wordAbout } from './geometry.js'
 
 /** The least a column somebody draws is wide, in points: a word of a letter's size. */
 export const NARROWEST = mmToPt(10)
@@ -72,7 +72,7 @@ export function needOf(report: ReportDefinition, components: readonly Component[
   const need = (component: Component): Wide => {
     switch (component.kind) {
       case 'text': {
-        const size = report.styles.find(({ id }) => id === component.style)?.size
+        const size = sizeOf(report, component)
         const known = printed.widths?.[component.id]
         const line = known?.line ?? lineAbout(component, size)
         return { line: whole(line), word: whole(Math.min(line, known?.word ?? wordAbout(component, size))) }

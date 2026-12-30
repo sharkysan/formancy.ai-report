@@ -9,7 +9,7 @@
  * field, and one undo takes one field's words back, as in the properties.
  */
 import type { Inline, ReportDefinition } from '@formancy/report-spec'
-import { TABLE_ROW, toPx } from './geometry.js'
+import { tableRow, toPx } from './geometry.js'
 import { runText } from './labels.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
@@ -71,7 +71,7 @@ export function writingOf(derived: Derived, local: Local, fields: readonly Prope
           field(words.at)
         : words.runs.flatMap((run, index) => (run.kind === 'text' ? field(`${words.at}/${index}/text`) : [shown(run, derived.report, t)]))
   // A column's box is its table's height, and its words stand in the header row.
-  const at = selection !== null && 'id' in selection && selection.column !== undefined ? { ...box, height: TABLE_ROW } : box
+  const at = selection !== null && 'id' in selection && selection.column !== undefined ? { ...box, height: tableRow(derived.report) } : box
   return { key: writing, label: t('canvas.writing', { name: label }), parts, px: toPx(at, local.zoom) }
 }
 

@@ -934,6 +934,14 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   texts `to` as `id` is written, each one undo step. `sizeStep(size, larger)` is the next size of
   those a word processor offers, and `isPale(color)` whether words in it are hard to read on white
   ([0145](../../docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
+- The action `setPageLetters` writes the whole page as `asked`, in one family, `{ faces }`, each
+  face by the digest of a font the host approved and has bytes of, or null for the renderer's own,
+  or at one `{ percent }` of its size, in one undo step. `needs` says how wide each column of its
+  tables must be then: the renderer's `columnNeeds` of the document `writtenSo(report, asked)`
+  resolves to. A column that lacks room takes it from those that have some to spare; where a table
+  has none, the action is refused in a sentence. Without `needs` the columns stay as they are, and
+  the page may be refused at print. `pageFaces(report)` is the family it has
+  ([0148](../../docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
 - `windowQuestion(report, part)` is what the customer's address is asked of an envelope's window:
   the `side` it is on, why the `left` or the `right` one cannot be chosen, the `row` it stands in,
   which a print that has no room for it names, whether what stands over it is `seen` in the

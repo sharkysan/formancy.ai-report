@@ -535,6 +535,18 @@ const acts = {
     return { parts: { Part: await inSight(Parts.getByRole('listitem').filter({ has: button })) } }
   },
 
+  // The chapter on the whole page's font: the row open, each family in its own letters once their fonts are there.
+  'handbook-whole': async (page) => {
+    const Parts = partsOf(page, DE_CH)
+    const button = page.getByRole('button', { name: new RegExp(`^${DE_CH['whole.name']}`) })
+    await button.click()
+    await page.waitForFunction(
+      () =>
+        document.fonts.check('18px formancy-sample-modern') && [...document.fonts].filter(({ family }) => family.startsWith('formancy-sample')).length === 3,
+    )
+    return { parts: { Whole: Parts.getByRole('listitem').filter({ has: button }) } }
+  },
+
   // The chapter on a text's font, on the invoice's title: its words and how they are written.
   'handbook-font': async (page) => {
     const Parts = partsOf(page, DE_CH)

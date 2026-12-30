@@ -42,7 +42,8 @@ export interface EmbeddedNotice {
   readonly from: string
 }
 
-export const EMBEDDED_NOTICES: readonly EmbeddedNotice[] = [
+/** What a page that prints with the renderer bundles, whichever page it is: the firm's demo is one, too. */
+export const RENDERER_NOTICES: readonly EmbeddedNotice[] = [
   {
     package: 'pdfmake',
     file: 'build/vfs_fonts.js',
@@ -61,5 +62,16 @@ export const EMBEDDED_NOTICES: readonly EmbeddedNotice[] = [
     name: "d3.js's BSD-3-Clause licence, for the code echarts copied from it (echarts's licenses/LICENSE-d3)",
     // Through report-render-pdf's own dependency, the only copy there is.
     from: fileURLToPath(new URL('../../../packages/report-render-pdf/node_modules/echarts/licenses/LICENSE-d3', import.meta.url)),
+  },
+]
+
+/** What the Studio bundles: the renderer's, and the fonts a page may be written in (0148), which no other page has. A notice for what is not bundled stops the build. */
+export const EMBEDDED_NOTICES: readonly EmbeddedNotice[] = [
+  ...RENDERER_NOTICES,
+  {
+    package: '@formancy/report-studio',
+    file: 'src/faces/bytes.ts',
+    name: 'Liberation Serif and Liberation Sans 2.1.5, under the SIL Open Font License 1.1',
+    from: fileURLToPath(new URL('../../../packages/report-corpus/src/fixtures/host-fonts/LICENSE', import.meta.url)),
   },
 ]

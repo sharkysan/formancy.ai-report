@@ -307,6 +307,77 @@
   color: var(--invalid);
 }
 
+/* What the whole page is written in (0148): each family shown in itself, and three sizes. */
+.whole {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block-start: 0.5rem;
+}
+
+.whole-faces,
+.whole-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.whole-faces > span,
+.whole-sizes > :is(span, small) {
+  flex-basis: 100%;
+}
+
+.whole-faces > span,
+.whole-sizes > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.whole-sizes > small {
+  color: var(--muted);
+}
+
+.whole > [role='alert'] {
+  color: var(--invalid);
+}
+
+.whole-face {
+  flex: 1 0 100%;
+  gap: 0.75rem;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  white-space: nowrap;
+}
+
+.whole-face > span {
+  color: var(--text);
+  font-family: formancy-sample-modern, Roboto, Arial, Helvetica, sans-serif;
+  font-size: 1.125rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.whole-face > [data-face='classic'] {
+  font-family: formancy-sample-classic, 'Times New Roman', Times, serif;
+}
+
+.whole-face > [data-face='plain'] {
+  font-family: formancy-sample-plain, Arial, Helvetica, sans-serif;
+}
+
+.whole .tool[aria-pressed='true'] {
+  border-color: var(--client);
+  background: var(--chosen);
+  color: var(--client);
+}
+
+.whole[aria-busy='true'] .tool {
+  cursor: progress;
+}
+
 /* On a phone as tall as every button beside them (questions.css). */
 @media (max-width: 40rem) {
   .font-size {

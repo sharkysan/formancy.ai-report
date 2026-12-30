@@ -12,7 +12,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { thirdPartyNotices } from '../../../scripts/third-party-notices.mjs'
-import { EMBEDDED_NOTICES } from '../src/embedded-notices.ts'
+import { RENDERER_NOTICES } from '../src/embedded-notices.ts'
 
 const app = fileURLToPath(new URL('..', import.meta.url))
 /** The renderer's browser entry, as the Studio's build reaches it (its `exports` map's file), the input of this build. */
@@ -22,7 +22,7 @@ const result = await build({
   root: app,
   configFile: false,
   logLevel: 'silent',
-  plugins: [thirdPartyNotices({ embedded: EMBEDDED_NOTICES })],
+  plugins: [thirdPartyNotices({ embedded: RENDERER_NOTICES })],
   build: { write: false, rolldownOptions: { input: ENTRY } },
 })
 const outputs = (Array.isArray(result) ? result : [result]).flatMap((each) => ('output' in each ? each.output : []))

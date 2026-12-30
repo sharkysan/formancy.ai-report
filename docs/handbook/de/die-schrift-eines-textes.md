@@ -57,4 +57,6 @@ Sie dann auf **Für alle Zeilen**.
 - **Grösser braucht mehr Platz.** Kommt eine zweite Seite dazu, steht es unten in der
   Liste.
 - **In der Word-Datei** ist der Text gleich gross, gleich fett und gleich farbig.
-- **Die Schrift in einer Tabelle** und die Schriftart ändern Sie hier nicht.
+- **Die Schriftart** wählen Sie für die ganze Seite:
+  [Die Schrift der ganzen Seite](./die-schrift-der-ganzen-seite.md).
+- **Die Wörter in einer Tabelle** ändern Sie nicht einzeln.

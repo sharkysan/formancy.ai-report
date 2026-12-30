@@ -3,8 +3,8 @@
  * its colour, for whoever adapts a page and knows no style. What is
  * changed is that text and no other, by a look of its own (`page-look.ts`).
  */
-import { componentAt, MAX_FONT_SIZE, MIN_FONT_SIZE } from '@formancy/report-spec'
-import type { ReportDefinition } from '@formancy/report-spec'
+import { componentAt, MAX_FONT_SIZE, MIN_FONT_SIZE, printedSize, roundPt } from '@formancy/report-spec'
+import type { Component, ReportDefinition } from '@formancy/report-spec'
 import type { EditorOutcome } from './model-actions.js'
 import { dressed, lookOf, PLAIN } from './page-look.js'
 import { inTurn } from './page-whites.js'
@@ -31,12 +31,20 @@ const SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 6
 export const sizeStep = (size: number, larger: boolean): number | undefined =>
   larger ? SIZES.find((each) => each > size) : SIZES.toReversed().find((each) => each < size)
 
-/** How the text `id` is written; null for what is no text. */
+/** How `text` is written by its style, each thing said that it says nothing of. */
+function written(report: ReportDefinition, text: Component): TextFont {
+  const { size = PLAIN.size, bold = PLAIN.bold, italic = PLAIN.italic, color = PLAIN.color } = lookOf(report, text)
+  return { size, bold, italic, color }
+}
+
+/** How the text `id` is written, in the size it prints at, whatever per cent the page has all text at (0147); null for what is no text. */
 export function fontOf(report: ReportDefinition, id: string): TextFont | null {
   const component = componentAt(report, id)?.component
   if (component?.kind !== 'text') return null
-  const { size = PLAIN.size, bold = PLAIN.bold, italic = PLAIN.italic, color = PLAIN.color } = lookOf(report, component)
-  return { size, bold, italic, color }
+  const font = written(report, component)
+  const { textPercent } = report.page
+  // To a tenth, where a per cent is on top: 16 typed is kept as 14.55, which is 16.005, and the next size down of that was 16.
+  return textPercent === undefined ? font : { ...font, size: Math.round(printedSize(font.size, textPercent) * 10) / 10 }
 }
 
 /** How light `color` is, from 0 to 1, as the eye has it (WCAG 2's relative luminance). */
@@ -66,9 +74,11 @@ export function setFont(lent: PartLent, { t, number }: EditorWords, { id, change
   if (component?.kind !== 'text') return lent.refuse('not-found', t('status.notFound', { name }))
   if ('size' in change && !(change.size >= MIN_FONT_SIZE && change.size <= MAX_FONT_SIZE))
     return lent.refuse('unavailable', t('font.range', { least: number.format(MIN_FONT_SIZE), most: number.format(MAX_FONT_SIZE) }))
+  // Said as it prints, and kept as its style has it: the page's per cent comes on top of that (0147).
+  const kept = 'size' in change ? { size: roundPt((change.size * 100) / (report.page.textPercent ?? 100)) } : change
   return lent.applyEdit(
     {
-      command: dressed(id, { ...lookOf(report, component), ...change }, calledBy(change)),
+      command: dressed(id, { ...lookOf(report, component), ...kept }, calledBy(change)),
       step: { do: 'said', id: 'history.font' },
       announce: 'size' in change ? 'status.fontSize' : 'status.font',
       values: 'size' in change ? { size: number.format(change.size) } : {},
@@ -82,12 +92,13 @@ export function setFont(lent: PartLent, { t, number }: EditorWords, { id, change
 export function copyFont(lent: PartLent, { t }: EditorWords, { id, to }: { readonly id: string; readonly to: readonly string[] }): EditorOutcome {
   const { report, labels } = lent.current()
   const name = labels.get(id) ?? id
-  const font = fontOf(report, id)
-  if (font === null) return lent.refuse('not-found', t('status.notFound', { name }))
+  const text = componentAt(report, id)?.component
+  if (text?.kind !== 'text') return lent.refuse('not-found', t('status.notFound', { name }))
+  const font = written(report, text)
   const texts = to.flatMap((each) => componentAt(report, each)?.component ?? []).filter(({ kind }) => kind === 'text')
   return lent.applyEdit(
     {
-      command: inTurn(texts.map((text) => dressed(text.id, { ...lookOf(report, text), ...font }, 'like'))),
+      command: inTurn(texts.map((other) => dressed(other.id, { ...lookOf(report, other), ...font }, 'like'))),
       step: { do: 'said', id: 'history.font' },
       announce: 'status.fontCopied',
       then: () => lent.local().selection,

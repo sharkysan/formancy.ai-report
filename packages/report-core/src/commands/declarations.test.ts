@@ -8,6 +8,7 @@ import { accepted, frozen, frozenSample, refused, sampleReport } from '../test-s
 import { insertComponent } from './components.js'
 import {
   addAsset,
+  mapFont,
   moveParameter,
   nextAssetId,
   putAggregate,
@@ -300,5 +301,33 @@ describe('an asset added or removed in a session', () => {
     expect([session.document(), session.revision(), session.hash(), session.undoLabel()]).toEqual([document, revision, hash, label])
     expect(session.document()).toBe(document)
     expect(reportHash(session.document())).toBe(hash)
+  })
+})
+
+describe('mapFont', () => {
+  const digest = (letter: string): string => `sha256:${letter.repeat(64)}`
+  const font = (letter: string): Omit<AssetRef, 'id'> => ({ mediaType: 'font/ttf', digest: digest(letter) })
+  const faces = { normal: 'plain', bold: 'strong', italic: 'plain', boldItalic: 'strong' }
+
+  // A page in a serif is its sans mapped to one (0043), and back: a report that kept an empty map would be another by its hash.
+  test('gives a token its faces, and takes them away with the map once it holds none', () => {
+    const report = frozenSample()
+    const mapped = accepted(mapFont(report, 'sans', faces))
+    expect(mapped).toEqual({ ...sampleReport(), fonts: { sans: faces } })
+    const both = accepted(mapFont(mapped, 'mono', { normal: 'plain' }))
+    expect(accepted(mapFont(both, 'sans', null)).fonts).toEqual({ mono: { normal: 'plain' } })
+    expect(reportHash(accepted(mapFont(mapped, 'sans', null)))).toBe(reportHash(sampleReport()))
+    expect(refused(mapFont(report, 'serif', null))).toMatchObject({ code: 'not-found', path: '/fonts' })
+  })
+
+  // The assets are the host's to approve: a face no asset declares, or one that is an image, is the validator's to refuse.
+  test('is refused by the session where a face is no font of the report', () => {
+    const opened = openReportSession(sampleReport())
+    if (!opened.ok) throw new Error('refused')
+    const { session } = opened
+    expect(session.apply((report) => mapFont(report, 'sans', faces)).ok).toBe(false)
+    expect(session.apply((report) => addAsset(report, 'plain', font('a'))).ok).toBe(true)
+    expect(session.apply((report) => addAsset(report, 'strong', font('b'))).ok).toBe(true)
+    expect(session.apply((report) => mapFont(report, 'sans', faces)).ok).toBe(true)
   })
 })

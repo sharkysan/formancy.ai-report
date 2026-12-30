@@ -414,7 +414,16 @@ function checkTable(table: Table, node: DocxTable, width: number, walk: Walk, sa
   const { header } = table
   const stated = [
     ...(header === undefined ? [] : [{ what: 'the header', cells: header, across: false, style: (): TextStyle | undefined => table.headerStyle }]),
-    ...(empty ? [{ what: 'the empty text', cells: [table.emptyText], across: true, style: (): TextStyle | undefined => undefined }] : []),
+    ...(empty
+      ? [
+          {
+            what: 'the empty text',
+            cells: [table.emptyText],
+            across: true,
+            style: (): TextStyle | undefined => (table.emptySize === undefined ? undefined : { size: table.emptySize }),
+          },
+        ]
+      : []),
     ...table.rows.map((row, index) => ({
       what: `row ${index}`,
       cells: row.cells,

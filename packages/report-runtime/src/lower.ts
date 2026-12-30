@@ -24,7 +24,7 @@ import { tableBlock } from './lower-table.js'
 import { textBlock } from './lower-text.js'
 import { holds, reportScope } from './render-context.js'
 import type { Render, Scope } from './render-context.js'
-import { styled } from './styles.js'
+import { sizedFor, styled } from './styles.js'
 
 /** The document's regions, lowered. */
 export interface LoweredRegions {
@@ -123,7 +123,8 @@ function captionOf(render: Render, scope: Scope, place: SigningPlaceComponent, p
 function blockOf(render: Render, component: Component, path: string, inherited: TextStyle | undefined): Block | undefined {
   const scope = reportScope(render, render.totals.report)
   if (component.visibleWhen !== undefined && holds(render, scope, `${path}/visibleWhen/cel`) !== true) return undefined
-  const style = styled(render, scope, inherited, component.style, component.styleWhen, `${path}/styleWhen`)
+  const own = styled(render, scope, inherited, component.style, component.styleWhen, `${path}/styleWhen`)
+  const style = sizedFor(component.kind, own, render.report.page.textPercent)
   const block = (LOWER[component.kind] as Lowerer<ComponentKind>)(component, { render, scope, path, style })
   // Every block names the component it prints (0102), here once for every kind.
   return block === undefined ? undefined : { ...block, id: component.id }

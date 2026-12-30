@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import { headersFor } from '../../scripts/demo-headers.mjs'
 import { thirdPartyNotices } from '../../scripts/third-party-notices.mjs'
 import { EMBEDDED_NOTICES } from './src/embedded-notices.ts'
+import { FACE_MODULES, faces } from './src/faces/plugin.ts'
 import { markIcon } from './src/mark.ts'
 import { starters, STARTERS_MODULE } from './src/starters/plugin.ts'
 
@@ -43,13 +44,14 @@ export default defineConfig({
       transformFilter: (_code: string, id: string) => ANGULAR_SOURCES.some((part) => id.includes(part)),
     }),
     starters(),
+    faces(),
     // dist/THIRD-PARTY-NOTICES.txt: every package the build bundles, with
     // the licence and notice files it ships; a package with no licence text,
     // or code the plugin cannot place, stops the build (formancy.ai-data
     // 0046). The starters' module is the corpus's synthetic data, this
     // repository's own; the fonts inside scripts, and the d3 code in
     // echarts that its package keeps no licence beside, are src/embedded-notices.ts'.
-    thirdPartyNotices({ ownModules: [STARTERS_MODULE], embedded: EMBEDDED_NOTICES }),
+    thirdPartyNotices({ ownModules: [STARTERS_MODULE, ...FACE_MODULES], embedded: EMBEDDED_NOTICES }),
   ],
   // The Angular builder is linked from the workspace, and Vite optimises
   // only what comes from node_modules unless told: optimised, the Angular

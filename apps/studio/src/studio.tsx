@@ -28,6 +28,7 @@ import type { ReactElement } from 'react'
 import { pageParts } from '@formancy/report-builder-core'
 import type { EditorLocale, HostViewPlace, Selection } from '@formancy/report-builder-core'
 import type { ImageResolver } from '@formancy/report-runtime'
+import type { KeepFont } from './questions/whole-page.js'
 import { BuilderPane, FRAMEWORKS } from './builder/builder-pane.js'
 import type { Framework } from './builder/builder-pane.js'
 import { focusWhenDrawn } from './focus.js'
@@ -91,12 +92,15 @@ export function Studio({
   starters,
   workspace,
   images,
+  keepFont = () => undefined,
   locale: opensIn = 'en',
   opensWith = 'settings',
 }: {
   starters: readonly StudioStarter[]
   workspace: Workspace
   images: ImageResolver
+  /** Keeps a font a page is to be written in (0148); without it, none is kept, and its print says so. */
+  keepFont?: KeepFont
   /** The language the page opens in, the workspace's; English when absent. */
   locale?: EditorLocale
   /** What the page opens with; the builder when absent. */
@@ -309,6 +313,7 @@ export function Studio({
               key={`questions ${starterId}`}
               opened={opened}
               images={images}
+              keepFont={keepFont}
               print={print}
               openSettings={openSettings}
               seePage={seePage}

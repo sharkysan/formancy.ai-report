@@ -178,6 +178,7 @@ export const EN = {
   'field.locale': 'Language',
   'field.pageSize': 'Page size',
   'field.orientation': 'Orientation',
+  'field.textPercent': 'All text, in per cent',
   'field.marginTop': 'Top margin',
   'field.marginRight': 'Right margin',
   'field.marginBottom': 'Bottom margin',

@@ -433,6 +433,14 @@ text alone, by a style nobody else wears (`page-look.ts`: `dressed`), and the St
 it (`questions/font.tsx`), with the mark's own colours offered (`questions/colours.ts`) and
 the bar kept under the hand (`preview/use-bar-stays.ts`)
 ([0145](docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
+The whole page is written in another family or size by `setPageLetters`
+(`page-letters.ts`), the report's `sans` mapped by report-core's `mapFont` or its
+`page.textPercent`, which report-spec bounds and the runtime works into every size, so that
+no engine knows of it; its tables' columns are fitted to report-render-pdf's `columnNeeds`,
+and the Studio carries the families' fonts as scripts (`src/faces/`,
+`questions/whole-page.tsx`)
+([0147](docs/decisions/0147-all-text-of-a-report-prints-at-one-per-cent-of-its-sizes.md),
+[0148](docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
 What may be put at a place, a code, a chart, a further table and a new page among
 it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
 the one that is there, and a chart as one the host's rows have room for

@@ -6,6 +6,7 @@
 import { showChart } from './chart-question.js'
 import { resizeImage } from './image-size.js'
 import { copyFont, setFont } from './page-font.js'
+import { pageLetters } from './page-letters.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import { pageActions } from './page-blocks.js'
 import { insertOnPage } from './page-kinds.js'
@@ -30,12 +31,14 @@ type Acts =
   | 'alignOnPage'
   | 'setFont'
   | 'copyFont'
+  | 'setPageLetters'
   | 'setWindow'
 
 export function adaptActions(given: PartLent, words: EditorWords): { readonly [T in Acts]: (action: Of<T>) => EditorOutcome } {
   // What is put over an address in its window has room there, or is refused (0141).
   const lent = heldToWindow(given, words.t)
   const page = pageActions(lent, words)
+  const letters = pageLetters(lent)
   return {
     showColumn: (action) => showColumn(lent, words.t, action),
     showChart: (action) => showChart(lent, words.t, action),
@@ -50,6 +53,7 @@ export function adaptActions(given: PartLent, words: EditorWords): { readonly [T
     alignOnPage: ({ key, align }) => page.alignOnPage(key, align),
     setFont: (action) => setFont(lent, words, action),
     copyFont: (action) => copyFont(lent, words, action),
+    setPageLetters: letters,
     setWindow: (action) => setWindow(given, words.t, action),
   }
 }

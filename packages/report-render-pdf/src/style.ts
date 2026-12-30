@@ -1,4 +1,4 @@
-import type { FontFamily, TextStyle } from '@formancy/report-runtime'
+import { DEFAULT_TEXT_SIZES, type FontFamily, type TextStyle } from '@formancy/report-runtime'
 
 /**
  * A document's text styles as pdfmake's: the one place a font token becomes
@@ -56,7 +56,7 @@ export const ROBOTO_DESCENT = -500 / 2048
 export const LINE_FACTOR = ROBOTO_ASCENT - ROBOTO_DESCENT
 
 /** Text when a paragraph names no size. */
-export const DEFAULT_SIZE = 10
+export const DEFAULT_SIZE = DEFAULT_TEXT_SIZES.text
 
 /** A colour as the document writes one, and as pdfmake reads one: `#` and six lower-case hex digits. */
 export const COLOR = /^#[0-9a-f]{6}$/

@@ -1,4 +1,4 @@
-import type { TableRow } from '@formancy/report-runtime'
+import { DEFAULT_TEXT_SIZES, type TableRow } from '@formancy/report-runtime'
 
 /**
  * What the resolved document leaves to an engine, as the PDF renderer
@@ -18,11 +18,11 @@ import type { TableRow } from '@formancy/report-runtime'
  * Word draws from what the file states and nothing here sees drawn.
  */
 
-/** Text when a paragraph names no size: report-render-pdf's `DEFAULT_SIZE` (`style.ts`). */
-export const DEFAULT_SIZE = 10
+/** Text when a paragraph names no size: the format's, as the PDF's. */
+export const DEFAULT_SIZE = DEFAULT_TEXT_SIZES.text
 
-/** A table's cells where their style names no size: its `TABLE_SIZE` (`table.ts`). */
-export const TABLE_SIZE = 9
+/** A table's cells where their style names no size. */
+export const TABLE_SIZE = DEFAULT_TEXT_SIZES.table
 
 /** A row as the writer lays it out: the document's kinds, the column header, and the empty text in place of detail rows. */
 export type RowKind = TableRow['kind'] | 'header' | 'empty'
@@ -54,8 +54,8 @@ export const ROBOTO = 'Roboto'
 /** What prints where a style names no colour: black, as pdfmake draws text. */
 export const BLACK = '#000000'
 
-/** A chart's words where its style names no size: its `CHART_TEXT_SIZE` (`chart-faces.ts`). */
-export const CHART_TEXT_SIZE = 8
+/** A chart's words where its style names no size. */
+export const CHART_TEXT_SIZE = DEFAULT_TEXT_SIZES.chart
 
 /**
  * A chart's marks, as the PDF renderer's option states them
