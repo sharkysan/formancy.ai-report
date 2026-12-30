@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto'
+import { createPublicKey, generateKeyPairSync } from 'node:crypto'
 import { SignJWT, UnsecuredJWT } from 'jose'
 import { describe, expect, test } from 'vitest'
 import { createReportVerifier } from './identity.js'
@@ -6,7 +6,7 @@ import type { ReportIdentityOptions } from './identity.js'
 
 /**
  * The host's token, verified offline by Formancy Data's verifier
- * (@formancy/data-identity 0.8.0, formancy.ai-data 0014, 0091, 0101), and the
+ * (@formancy/data-identity 0.10.0, formancy.ai-data 0014, 0091, 0101), and the
  * tenant Report requires of it (0046). Each refusal is formancy.ai-data
  * 0014's case, here through Report's wrapper, so a wrapper that let one
  * through -- by catching too much, or reading the payload itself -- fails
@@ -148,6 +148,26 @@ describe('createReportVerifier', () => {
   // 0014).
   test('refuses a secret under 32 bytes when it is made', async () => {
     await expect(createReportVerifier({ ...options, key: { kind: 'secret', secret: 'short' } })).rejects.toThrow('at least 32 bytes')
+  })
+
+  // A PEM of a key too weak to sign under -- RSA of 1024 bits, or with a
+  // public exponent of 1, where any text is its own signature -- made a
+  // verifier until data-identity 0.9.0, which asked it of a key set's keys
+  // alone (formancy.ai-data 0228): the server started, and nobody was told.
+  // Refused as the server starts, by a sentence that holds no key.
+  test('refuses to be made with the PEM of a weak RSA key, naming why and no key', async () => {
+    const short = generateKeyPairSync('rsa', { modulusLength: 1024 }).publicKey
+    const long = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ format: 'jwk' })
+    const open = createPublicKey({ key: { ...long, e: 'AQ' }, format: 'jwk' })
+    for (const [weak, why] of [
+      [short, /RSA key of fewer than 2048 bits/],
+      [open, /RSA public exponent is not an odd number of at least 65537/],
+    ] as const) {
+      const pem = weak.export({ type: 'spki', format: 'pem' }).toString()
+      const said = await createReportVerifier({ ...options, key: { kind: 'public-key', pem, algorithm: 'RS256' } }).then(() => 'made', String)
+      expect(said).toMatch(why)
+      for (const line of pem.split('\n').filter((each) => each !== '')) expect(said).not.toContain(line)
+    }
   })
 
   // Key confusion: a public key's PEM is public, so a token signed with

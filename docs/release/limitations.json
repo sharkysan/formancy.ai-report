@@ -19,7 +19,7 @@
       ]
     },
     "0002": {
-      "reviewed": "sha256:edfb542beb7da97a2008c03ac12c6783fd503e68af594da11bd7f146751a5c77",
+      "reviewed": "sha256:baedaf30d8e105d3dd4d0c3acafe74fec0fe9ce0f312fd5a918d724d2331ad7c",
       "limitations": [
         {
           "area": "release",
@@ -28,7 +28,7 @@
         },
         {
           "area": "data",
-          "says": "Report reads Formancy Data only at the release its provider was built against, 0.8.0, from a Data server of that release, so a Data upgrade reaches a host only through a release of this module that moves the version.",
+          "says": "Report reads Formancy Data only at the release its provider was built against, 0.10.0, from a Data server of that release, so a Data upgrade reaches a host only through a release of this module that moves the version.",
           "heldBy": "scripts/upstream-deps.test.mjs"
         }
       ]
@@ -91,7 +91,7 @@
       ]
     },
     "0006": {
-      "reviewed": "sha256:10fdd05752947fb1564cc2a1d6918739abb79bc446f6a85a87a852424ecffcb7",
+      "reviewed": "sha256:8c9df3f7c80fa1a39ea5e8fd90503267000459629d345192eb6cd9d4cbb847c7",
       "limitations": [
         {
           "area": "licence",
@@ -383,7 +383,7 @@
       ]
     },
     "0016": {
-      "reviewed": "sha256:baa710fac542470b003fc35615046ebc398133ac554ec5ee211d84b4c635e0a1",
+      "reviewed": "sha256:0c0b8bb332801a8cc0014f642fce79901a1399c61459999b1ffc5b95e789b06b",
       "limitations": [
         {
           "area": "data",
@@ -405,11 +405,11 @@
         },
         {
           "area": "testing",
-          "says": "The Formancy Data provider has run against a server that answers Data 0.8.0's routes in Data's shapes, never against a real Data server, its policy or its databases."
+          "says": "The Formancy Data provider has run against a server that answers Data 0.10.0's routes in Data's shapes, never against a real Data server, its policy or its databases."
         },
         {
           "area": "data",
-          "says": "The Formancy Data provider reads from a Formancy Data 0.8.0 server alone: Data's client and server are one release, and 0.8.0's client takes an older server's answers as unexpected, so a host on an earlier Data server cannot use this release's provider."
+          "says": "The Formancy Data provider is built for a Formancy Data 0.10.0 server and tested against no other: Data's client and server are one release, and the client takes the answers of a server before 0.7.0 as unexpected, so a host on an earlier Data server upgrades it before it uses this release's provider."
         }
       ]
     },
@@ -1616,7 +1616,7 @@
         },
         {
           "area": "data",
-          "says": "The manifest of data read from Formancy Data names the published forms each dataset was read from, and neither the record a report printed nor which publication of each form answered, which Data 0.8.0 does not say.",
+          "says": "The manifest of data read from Formancy Data names the published forms each dataset was read from, and neither the record a report printed nor which publication of each form answered, which Data 0.10.0 does not say.",
           "heldBy": "packages/report-data-provider/src/read.test.ts"
         },
         {
@@ -1630,7 +1630,7 @@
         },
         {
           "area": "data",
-          "says": "The Data provider refuses, as `unexpected-form` and before any record is read, a form a server answers under another id than the one the binding names, which 0.2.0's provider read; Data 0.8.0 answers a form under its own id.",
+          "says": "The Data provider refuses, as `unexpected-form` and before any record is read, a form a server answers under another id than the one the binding names, which 0.2.0's provider read; Data 0.10.0 answers a form under its own id.",
           "heldBy": "packages/report-data-provider/src/read.test.ts"
         },
         {
@@ -2037,7 +2037,7 @@
       ]
     },
     "0047": {
-      "reviewed": "sha256:1400328345309200234337a7f9eb72d42fffb9f271246b79e182c6eac6997c04",
+      "reviewed": "sha256:03677a74bc16b1f9a67b38ca90974be25a6b7f502935b242426ca61cca74f599",
       "limitations": [
         {
           "area": "licence",
@@ -2046,8 +2046,13 @@
         },
         {
           "area": "server",
-          "says": "The server verifies tokens under exactly Data 0.8.0’s rules, through its verifier at that version, so a rule Data changes later reaches Report only through a release of report-server that moves the pin.",
+          "says": "The server verifies tokens under exactly Data 0.10.0’s rules, through its verifier at that version, so a rule Data changes later reaches Report only through a release of report-server that moves the pin.",
           "heldBy": "scripts/upstream-deps.test.mjs"
+        },
+        {
+          "area": "server",
+          "says": "A server given the PEM of a weak public key -- RSA under 2048 bits or with a public exponent under 65537, or an Ed25519 point of small order -- does not start, where 0.6.0's did.",
+          "heldBy": "packages/report-server/src/identity.test.ts"
         },
         {
           "area": "server",
@@ -3781,7 +3786,7 @@
       ]
     },
     "0083": {
-      "reviewed": "sha256:90dd60d94e3e3a24cda6874fe81c42b8d9795d3a033374bf9631942940051f5c",
+      "reviewed": "sha256:6fb5e7a08d8c63d00bdc0a6bb8f4d263a7980b29474825a263e21b72a6176357",
       "limitations": [
         {
           "area": "editing",
@@ -3820,7 +3825,7 @@
       ]
     },
     "0084": {
-      "reviewed": "sha256:a19642e6212efc16fff6de138e9cfcd59c2a2b5eec1b0741a11898ddf08656da",
+      "reviewed": "sha256:23676d382fb54af67801dfdd03b4233f2f7e74bbe559c1d6fae6605127aa5781",
       "limitations": [
         {
           "area": "server",

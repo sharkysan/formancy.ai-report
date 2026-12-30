@@ -22,7 +22,7 @@ and for the model, decision [0084](../../docs/decisions/0084-a-model-is-asked-th
 
 **Identity is the host's.** The host signs a short-lived JWT for a person;
 the server verifies it with Formancy Data's own verifier,
-`@formancy/data-identity` at exactly 0.8.0
+`@formancy/data-identity` at exactly 0.10.0
 ([0047](../../docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)),
 under Data's rules: the token in its compact form alone, three base64url
 parts with no padding or space, the algorithm pinned by the key's kind,
@@ -164,7 +164,7 @@ value.
 | `FORMANCY_REPORT_ISSUER` | Required: the issuer the host's tokens name in `iss` |
 | `FORMANCY_REPORT_AUDIENCE` | Required: the audience the host's tokens name in `aud` |
 | `FORMANCY_REPORT_IDENTITY_SECRET` | A secret reference, `env:NAME` or `file:/absolute/path`, to a shared secret of at least 32 bytes, HS256; `NAME` outside `FORMANCY_REPORT_` |
-| `FORMANCY_REPORT_IDENTITY_PUBLIC_KEY_FILE` | Or the path of a PEM public key, with `FORMANCY_REPORT_IDENTITY_ALGORITHM` RS256, ES256 or EdDSA |
+| `FORMANCY_REPORT_IDENTITY_PUBLIC_KEY_FILE` | Or the path of a PEM public key, with `FORMANCY_REPORT_IDENTITY_ALGORITHM` RS256, ES256 or EdDSA; an RSA key under 2048 bits or with a public exponent under 65537 is refused, as the server starts |
 | `FORMANCY_REPORT_IDENTITY_KEYS_FILE` | Or the absolute path of a JSON Web Key Set, with `FORMANCY_REPORT_IDENTITY_ALGORITHM` RS256, ES256, EdDSA or HS256 for every key; read again on SIGHUP |
 | `FORMANCY_REPORT_IDENTITY_ALGORITHM` | The algorithm a public key file or a key set verifies, pinned; never set beside a secret |
 | `FORMANCY_REPORT_ATTRIBUTES` | Required: `tenant=<claim>`, once, the claim every token names its tenant in (`tid` for Entra ID). No other attribute is read, and one named is refused: Report's rule, not Data's |

@@ -72,7 +72,7 @@ npm install @formancy/report-signing
 To embed the editor in a React page, in a React application:
 
 ```sh guide=react
-npm install @formancy/report-core @formancy/report-builder-core @formancy/report-builder-react @formancy/themes@0.18.0
+npm install @formancy/report-core @formancy/report-builder-core @formancy/report-builder-react @formancy/themes@0.21.0
 ```
 
 To keep the draft on Report's server from that page (section 6), beside the
@@ -85,7 +85,7 @@ npm install @formancy/report-client
 To embed it in an Angular page, in an Angular application:
 
 ```sh guide=angular
-npm install @formancy/report-spec @formancy/report-core @formancy/report-builder-core @formancy/report-builder-angular @formancy/themes@0.18.0
+npm install @formancy/report-spec @formancy/report-core @formancy/report-builder-core @formancy/report-builder-angular @formancy/themes@0.21.0
 ```
 
 `@formancy/themes` is formancy's, under Apache-2.0, at the release the
@@ -1362,7 +1362,7 @@ signed under its own certificate, not yours
   reports, and a blank one, in either builder over one session, beside the
   PDF the session prints ([README](../README.md#the-studio)).
 - **Your data from Formancy Data**: `@formancy/report-data-provider` reads
-  a report's header and lines from a Formancy Data 0.8.0 server, as the
+  a report's header and lines from a Formancy Data 0.10.0 server, as the
   person whose token your page holds, labelled best-effort. Running it in
   production needs a Data licence too
   ([its README](../packages/report-data-provider/README.md#read-a-reports-data)).

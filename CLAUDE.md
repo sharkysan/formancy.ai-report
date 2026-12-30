@@ -18,10 +18,10 @@ Three things follow, and each has a guard:
   refuses a range, a `workspace:` link or a path
   ([0002](docs/decisions/0002-depend-on-upstream-never-copy-it.md)). That
   includes Formancy Data's packages: `report-data-provider` depends on
-  `@formancy/data-client` at exactly 0.8.0
+  `@formancy/data-client` at exactly 0.10.0
   ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)),
   `report-server` on `@formancy/data-identity`, Data's token verifier, at
-  exactly 0.8.0
+  exactly 0.10.0
   ([0047](docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)),
   and nothing published besides depends on Data; the private `apps/demo`
   takes `@formancy/data-client` at the provider's release (0127).
@@ -37,17 +37,17 @@ Three things follow, and each has a guard:
   merge across the format, `scripts/prettier-merge.mjs` and its test, is
   Formancy Data's, which no release replaces, so a change to it is made in
   both repositories. The other two are in packages:
-  `packages/report-ai/src/turn/` is formancy 0.18.0's model turn, generic
+  `packages/report-ai/src/turn/` is formancy 0.21.0's model turn, generic
   over the kind, importing nothing of Report's (`generic.test.ts`), held
   by `against-formancy.test.ts` to `@formancy/builder-core` at exactly
-  0.18.0, a devDependency of that suite alone, which moves with every
+  0.21.0, a devDependency of that suite alone, which moves with every
   formancy bump; it stays until formancy releases a turn other products
   may brief, and is then deleted for an exact dependency
   ([0083](docs/decisions/0083-the-models-turn-is-held-in-report-ai-in-formancys-shapes-until-formancy-releases-one-other-products-may-brief.md));
-  and report-server-core's `model.ts` holds formancy 0.18.0's server-core
+  and report-server-core's `model.ts` holds formancy 0.21.0's server-core
   completer port, `CompletionPrompt`, `Cancellation`, `Completion` and
   `Completer`, member for member, held to it by `against-formancy.test.ts`,
-  types alone, over `@formancy/server-core` at exactly 0.18.0, a
+  types alone, over `@formancy/server-core` at exactly 0.21.0, a
   devDependency of that suite alone, recheck's platform builds kept out of
   the install by `ignoredOptionalDependencies` and
   `scripts/ignored-optional.test.mjs`, until formancy releases a completer
@@ -859,7 +859,7 @@ that names one to print in its place (`/Ref`, `/OPI`) are refused;
 pdf-lib's own name pool is never fed a file's names, and its PNG decoder,
 UPNG, never called (`read.test.ts`)
 ([0054](docs/decisions/0054-a-pdf-is-read-by-one-reader-of-its-own-which-refuses-what-it-cannot-bound.md)).
-`@formancy/report-data-provider` reads that data from a Formancy Data 0.8.0 server
+`@formancy/report-data-provider` reads that data from a Formancy Data 0.10.0 server
 through `@formancy/data-client`, as the person whose token the host
 supplies, labelled best-effort
 ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
@@ -1098,7 +1098,7 @@ not registered and the instructions say why
 ([0088](docs/decisions/0088-an-agent-gets-reports-checks-over-the-model-context-protocol-from-a-server-of-reports-own.md)).
 A verdict reads report-core's `diagnoseByLanguage`, every declared
 language's diagnostics and missing words from one diagnosis.
-`@formancy/report-ai` holds a model's turn, formancy 0.18.0's own,
+`@formancy/report-ai` holds a model's turn, formancy 0.21.0's own,
 generic over the kind: `askChecked`, `readAnswer`, `createStop`,
 `declinedAnswer`, `ModelBusyError`, `createRelay` and `relayMessage`,
 on `@formancy/spec` alone, for `DECLINE_KEY`, with no framework, DOM,

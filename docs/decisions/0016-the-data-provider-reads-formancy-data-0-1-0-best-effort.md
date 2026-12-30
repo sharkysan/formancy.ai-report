@@ -5,7 +5,7 @@
 - **Deciders:** Daniel Bacher
 - **Verified by:**
   - **`packages/report-data-provider/src/read.test.ts`.** It runs the real
-    `@formancy/data-client` 0.8.0 over a fixture that answers Data 0.8.0's
+    `@formancy/data-client` 0.10.0 over a fixture that answers Data 0.10.0's
     routes (`test-support.ts`). The client calls a reply that is not in
     Data's shape `unexpected`, so a fixture that drifts from the contract
     fails. Every case was watched failing against a provider that refused
@@ -40,8 +40,8 @@
     - a decimal past the report's scale, handed over unchanged and refused
       by the runtime.
   - **The install gate.** `scripts/install-fixture/consume.ts` reads the
-    quotation starter's data from a server answering Data 0.8.0's routes.
-    It uses the packed provider and the `@formancy/data-client` 0.8.0 that
+    quotation starter's data from a server answering Data 0.10.0's routes.
+    It uses the packed provider and the `@formancy/data-client` 0.10.0 that
     npm installs from the registry, type-checked with `skipLibCheck` off.
     What it reads must be the quotation's own data, labelled best-effort,
     and must render. The package README's example is those lines
@@ -306,6 +306,37 @@ Data's *Upgrade from* sections and the client's own code, from 0.5.0:
   either side moves alone.
 - **Unchanged.** A page is read after a row and holds fifty, a lookup's labels
   are resolved as before, and Data 0.8.0 has no snapshot export, holds no image
+  as an approved asset, publishes a form only under its own id and names no
+  publication of a form. The provider's own code is what it was.
+
+**Added 2026-12-30: Formancy Data 0.10.0.** The provider depends on
+`@formancy/data-client` at exactly 0.10.0, by a new admission (0006), and a
+host that reads Data through this release runs a Data 0.10.0 server. Data 0.9.x
+was not taken. Read in Data's *Upgrade from* sections and in the client's code,
+from 0.8.0:
+
+- **Data says to replace a server from 0.4.0 to 0.8.0**
+  ([formancy.ai-data 0224](https://github.com/sharkysan/formancy.ai-data/blob/main/docs/decisions/0224-a-write-decided-from-a-record-read-at-another-version-is-stale-and-nothing-is-sent.md)),
+  and this provider asked for one at 0.8.0, so a host could not follow both. That
+  is why it moves now, and what an exact release costs whenever Data mends
+  something: until Report follows, its provider names the release that has it.
+- **The shapes the provider reads are 0.8.0's.** The client checks a form, a
+  page, a record and a label as it did, and takes what is new as optional: a
+  view's published name (formancy.ai-data 0242) and what a refusal is made of
+  (0243). So a server from 0.7.0 on, the first to say `bulk.create`, is not
+  refused by its shape, where this record's additions before said an older
+  server's answers are taken as `unexpected`; one before 0.7.0 still is. Read in
+  the code, and run against no other release, so 0.10.0 stays the one a host is
+  told to run.
+- **A host may give its client `say`** (formancy.ai-data 0243), which words
+  every refusal the client hands on in the page's language. The provider hands
+  on a refusal's `message` as it gets it, so it is in those words too, and its
+  `status` and `code` are what they were. The client's `language` (0242) changes
+  names alone, and the provider reads values.
+- **One `@formancy/spec` again**, and one `@formancy/expressions`: both sides
+  pin 0.21.0, until either moves alone.
+- **Unchanged.** A page is read after a row and holds fifty, a lookup's labels
+  are resolved as before, and Data 0.10.0 has no snapshot export, holds no image
   as an approved asset, publishes a form only under its own id and names no
   publication of a form. The provider's own code is what it was.
 
