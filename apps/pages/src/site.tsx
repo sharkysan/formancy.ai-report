@@ -14,7 +14,7 @@ import { DEFAULT_LANGUAGE, formatDay, frenchSpaces, LANGUAGES } from './language
 import type { Language } from './languages.js'
 import type { PageContext, PageGroup } from './pages.js'
 import { besideStylesheet, NOTICES, pathOf, picturePath, relativeHref, STYLESHEET } from './pages.js'
-import { sitemap } from './sitemap.js'
+import { demoEntries, sitemap } from './sitemap.js'
 
 export { PICTURES }
 
@@ -111,7 +111,7 @@ export function renderSite(inputs: SiteInputs, groups: readonly PageGroup[] = GR
     pages,
     files: [
       ...pages.map((page) => ({ path: page.file, text: page.html })),
-      { path: 'sitemap.xml', text: sitemap(pages) },
+      { path: 'sitemap.xml', text: sitemap([...pages, ...demoEntries(inputs.site)]) },
       { path: STYLESHEET, text: inputs.stylesheet },
       ...inputs.fonts.map((font) => ({ path: besideStylesheet(font.href), from: font.from })),
       { path: NOTICES, text: inputs.notices },

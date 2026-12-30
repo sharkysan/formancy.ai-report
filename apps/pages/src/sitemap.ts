@@ -1,9 +1,17 @@
 /**
  * sitemap.xml: every page, each with its translations as alternates, as
- * Google reads hreflang from a sitemap. Served at /report/sitemap.xml;
- * formancy.ai's robots.txt is that repository's, so the sitemap is named
- * to Google Search Console by hand (0021).
+ * Google reads hreflang from a sitemap. The root sitemap index on
+ * formancy.ai points to /report/sitemap.xml.
  */
+import { DEFAULT_LANGUAGE, LANGUAGES } from './languages.js'
+import { demoIn, GERMAN_DEMO } from './links.js'
+
+/** The demos ship next to the static pages. Germany has a separate ZUGFeRD example. */
+export function demoEntries(site: string): SitemapEntry[] {
+  const urls = [...LANGUAGES.map((language) => [language, site + demoIn(language)] as const), ['de-DE', site + GERMAN_DEMO] as const]
+  const alternates = [...urls, ['x-default', site + demoIn(DEFAULT_LANGUAGE)] as const]
+  return urls.map(([, url]) => ({ url, alternates }))
+}
 
 /** A page as the sitemap lists it: its address, and its alternates by hreflang. */
 export interface SitemapEntry {

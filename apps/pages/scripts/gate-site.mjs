@@ -54,9 +54,9 @@ export function sitePasses(css) {
   ]
 }
 
-/** Every page the sitemap lists, in order, at the address `served` stands for `site`. */
+/** Every static page (the interactive demo/ tree has a separate build), in order, at the address `served` stands for `site`. */
 export function sitemapPages(xml, site, served) {
-  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1])
+  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]).filter((loc) => !loc.startsWith(site + 'demo/'))
   if (locs.length === 0) throw new Error('the sitemap lists no page, so the gate would measure nothing')
   return locs.map((loc) => {
     if (!loc.startsWith(site)) throw new Error(`the sitemap lists ${loc}, outside the site ${site}`)

@@ -11,7 +11,7 @@ export const GERMAN: Words = {
   again: 'Noch einmal versuchen',
 
   opening: {
-    heading: 'Vom Auftrag zur Rechnung, an einer Beispielfirma ausprobiert',
+    heading: 'Vom Auftrag zur Schweizer QR-Rechnung',
     tools: (data, report) => (
       <>
         Zwei Werkzeuge arbeiten hier zusammen. {data} macht aus einer Datenbank Formulare und Listen, hier für Aufträge und Rechnungen. {report} druckt daraus

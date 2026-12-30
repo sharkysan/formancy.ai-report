@@ -39,11 +39,12 @@ test.each([['(max-width: 30rem)'], ['card (inline-size > 20rem)']])('refuses a s
 
 // The gate walks the sitemap the build wrote: a page left out of it would be measured by nobody,
 // and an empty one would make every pass a pass with nothing in it.
-test('reads every page the built sitemap lists, at the address the gate serves it', () => {
+test('reads every static page the built sitemap lists, at the address the gate serves it', () => {
   const sitemap = site.files.find((file) => file.path === 'sitemap.xml')
   expect(sitemapPages(sitemap.text, inputs.site, 'http://localhost:4395/report/')).toEqual(
     site.pages.map((page) => page.url.replace(inputs.site, 'http://localhost:4395/report/')),
   )
+  expect(() => sitemapPages(`<urlset><url><loc>${inputs.site}demo/</loc></url></urlset>`, inputs.site, 'http://x/')).toThrow(/lists no page/)
   expect(() => sitemapPages('<urlset></urlset>', inputs.site, 'http://localhost:4395/report/')).toThrow(/lists no page/)
   expect(() => sitemapPages('<urlset><url><loc>https://example.com/x/</loc></url></urlset>', inputs.site, 'http://x/')).toThrow(/outside the site/)
 })

@@ -11,8 +11,10 @@
 import type { ReactElement } from 'react'
 import { LANGUAGES } from '../languages.js'
 import type { Language } from '../languages.js'
+import { demoIn } from '../links.js'
 import { isRoot } from '../pages.js'
 import type { PageContext, PageGroup, PageStatus, Teaser } from '../pages.js'
+import { DEMO_COPY } from './demo-copy.js'
 import { FigureView, INVOICES } from './figures.js'
 import { QR_BILL_COPY } from './qr-bill-copy.js'
 
@@ -97,6 +99,9 @@ function QrBillBody({ page }: { readonly page: PageContext }): ReactElement {
         <h2 id="try">{copy.tryIt.heading}</h2>
         <p>{copy.tryIt.text(release.version)}</p>
         <ul className="links">
+          <li>
+            <a href={page.href(demoIn(page.language))}>{DEMO_COPY[page.language].invoices}</a>
+          </li>
           <li>
             <a href={page.href('')}>{copy.tryIt.links.studio}</a>
           </li>
