@@ -21,7 +21,7 @@ import { studioImages } from './images/image-store.js'
 import { decodeStarters } from './starters/codec.js'
 import { studioStarters } from './starters/starters.js'
 import { Studio } from './studio.js'
-import { localeOf } from './text/text.js'
+import { languagesOf, localeOf } from './text/text.js'
 import { createWorkspace } from './workspace.js'
 
 const root = document.getElementById('root')
@@ -32,8 +32,8 @@ if (root === null) throw new Error('index.html has no #root to render into')
 const decoded = decodeStarters(encoded)
 const listed = studioStarters(decoded.starters)
 const images = studioImages(decoded.images)
-// In the visitor's language where the editor has it; the bar changes it (0114).
-const locale = localeOf(navigator.languages)
+// In the language the link names, else the visitor's, where the editor has it; the bar changes it (0114, 0146).
+const locale = localeOf(languagesOf(window.location.search, navigator.languages))
 
 createRoot(root).render(
   <StrictMode>

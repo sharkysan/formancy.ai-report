@@ -19,7 +19,7 @@ export const ENGLISH: Words = {
         Both work just the same with your own data.
       </>
     ),
-    firm: 'The firm is invented and the database is real: five years of work, and a copy of your own. There is nothing you can break. The firm is in Bern, so the names of its items and customers are in German.',
+    firm: 'The firm is invented and the database is real. It holds five years of orders and invoices. You work in a copy of your own, and there is nothing you can break. The firm is in Bern, so the names of its items and customers are in German.',
     start: 'Start the demo',
     resume: 'Continue the demo',
     starting: 'The demo is starting …',

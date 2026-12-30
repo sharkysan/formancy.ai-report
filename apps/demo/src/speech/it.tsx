@@ -19,7 +19,7 @@ export const ITALIAN: Words = {
         Tutto funziona allo stesso modo con i vostri dati.
       </>
     ),
-    firm: 'L’azienda è inventata, il database è vero: cinque anni di lavoro, e una copia tutta per voi. Non potete rompere nulla. L’azienda è bernese: i nomi dei suoi articoli e dei suoi clienti sono in tedesco.',
+    firm: 'L’azienda è inventata, il database è vero. Contiene cinque anni di ordini e fatture. Lavorate in una copia tutta vostra e non potete rompere nulla. L’azienda è bernese: i nomi dei suoi articoli e dei suoi clienti sono in tedesco.',
     start: 'Avviare la demo',
     resume: 'Riprendere la demo',
     starting: 'La demo si avvia …',

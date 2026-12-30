@@ -22,7 +22,7 @@ export const GERMAN_IN_GERMANY: Words = {
         Blätter wie dieses. Beides geht genauso mit Ihren eigenen Daten.
       </>
     ),
-    firm: 'Die Firma ist erfunden, die Datenbank ist echt: fünf Jahre Arbeit, und eine eigene Kopie für Sie. Sie können nichts kaputt machen.',
+    firm: 'Die Firma ist erfunden, die Datenbank ist echt. Darin liegen Aufträge und Rechnungen aus fünf Jahren. Sie arbeiten in Ihrer eigenen Kopie und können nichts kaputt machen.',
     why: `Ab 2027 müssen Firmen mit mehr als 800.000\u00a0Euro Vorjahresumsatz anderen deutschen Firmen ${E_INVOICE}en ausstellen, ab 2028 fast alle. Ein einfaches PDF ist keine ${E_INVOICE}. Wechseln Sie beim Beispiel zwischen Blatt und Daten: Beides ist dieselbe Rechnung.`,
     start: 'Demo starten',
     resume: 'Demo weiterführen',

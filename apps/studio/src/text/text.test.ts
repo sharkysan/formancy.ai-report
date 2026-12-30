@@ -1,7 +1,7 @@
 import { EDITOR_LOCALES } from '@formancy/report-builder-core'
 import { describe, expect, test } from 'vitest'
 import type { StudioMessage } from './en.js'
-import { counted, LANGUAGES, localeOf, pageOf, STUDIO_TEXT, studioText } from './text.js'
+import { counted, LANGUAGES, languagesOf, localeOf, pageOf, STUDIO_TEXT, studioText } from './text.js'
 
 /** The placeholders of a message, in any order: a language may put the count first. */
 const placeholders = (message: string): string[] => [...message.matchAll(/\{(\w+)\}/g)].map(([, name]) => name as string).sort()
@@ -49,6 +49,14 @@ describe("the Studio's words", () => {
     expect(localeOf(['en-US', 'de'])).toBe('en')
     expect(localeOf(['it-IT', 'ja'])).toBe('en')
     expect(localeOf([])).toBe('en')
+  })
+
+  // A German's browser made a German Studio of a link on an English page, whose words name buttons that were not there.
+  test('open in the one the address names before the browser’s, and as without it where it names none the editor speaks', () => {
+    const german = ['de-DE', 'en']
+    const opened = (search: string): string => localeOf(languagesOf(search, german))
+    expect([opened('?lang=en'), opened('?lang=fr-CA'), opened('?x=1&lang=FR')]).toEqual(['en', 'fr-CH', 'fr-CH'])
+    expect([opened(''), opened('?lang='), opened('?lang=it'), opened('?lang=<b>')]).toEqual(Array(4).fill('de-CH'))
   })
 
   // A language the editor speaks and the bar does not offer could only be

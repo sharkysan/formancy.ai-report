@@ -5303,6 +5303,10 @@
           "heldBy": "apps/studio/src/questions/colours.test.ts"
         }
       ]
+    },
+    "0146": {
+      "reviewed": "sha256:a7b03317710fd81a7a2722bc5ae052a88d2c356b99f4c6f2fc1535cd23c221e8",
+      "none": "The parameter is the Studio's, which no package publishes: a user, integrator or operator of a release meets none of it."
     }
   }
 }

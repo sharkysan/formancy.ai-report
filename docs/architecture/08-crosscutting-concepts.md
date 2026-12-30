@@ -1012,9 +1012,10 @@ makes rests on named tests
   start page's head names PDF and Word, the German "Reportdesigner", and
   each topic page's slug is a word of its language (0081). Whether a
   search engine shows a page for them is measured by nothing here.
-- **The Studio's words are the reader's Studio's.** The Studio opens in the
-  browser's language (0114), so a page names a starter or a button as the
-  Studio says it in the page's own: in English one
+- **The Studio's words are the reader's Studio's.** Every link of a page to the
+  Studio opens it in the page's own language, in English from an Italian one
+  ([0146](../decisions/0146-a-link-names-the-language-the-studio-opens-in.md)), so a page names a starter or a button as the
+  Studio says it there: in English one
   `docs/images/readme/captured.json` records it saying, in German and
   French one of the files it takes its words from, and on an Italian page
   the English one, held by `apps/pages/src/checks/studio-words.ts`. What a

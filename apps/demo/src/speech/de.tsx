@@ -18,7 +18,7 @@ export const GERMAN: Words = {
         Blätter wie dieses. Beides geht genauso mit Ihren eigenen Daten.
       </>
     ),
-    firm: 'Die Firma ist erfunden, die Datenbank ist echt: fünf Jahre Arbeit, und eine eigene Kopie für Sie. Sie können nichts kaputt machen.',
+    firm: 'Die Firma ist erfunden, die Datenbank ist echt. Darin liegen Aufträge und Rechnungen aus fünf Jahren. Sie arbeiten in Ihrer eigenen Kopie und können nichts kaputt machen.',
     start: 'Demo starten',
     resume: 'Demo weiterführen',
     starting: 'Die Demo startet …',

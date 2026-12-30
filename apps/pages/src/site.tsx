@@ -10,7 +10,7 @@ import { PICTURES } from './content/figures.js'
 import { Document } from './document.js'
 import { GROUPS } from './groups.js'
 import type { SiteInputs } from './inputs.js'
-import { DEFAULT_LANGUAGE, formatDay, frenchSpaces, LANGUAGES } from './languages.js'
+import { DEFAULT_LANGUAGE, formatDay, frenchSpaces, LANGUAGES, studioLanguage } from './languages.js'
 import type { Language } from './languages.js'
 import type { PageContext, PageGroup } from './pages.js'
 import { besideStylesheet, NOTICES, pathOf, picturePath, relativeHref, STYLESHEET } from './pages.js'
@@ -47,7 +47,8 @@ function alternatesOf(group: PageGroup, site: string): (readonly [string, string
 
 function contextOf(inputs: SiteInputs, group: PageGroup, language: Language, groups: readonly PageGroup[]): PageContext {
   const path = pathOf(group, language)
-  const href = (to: string): string => relativeHref(path, to)
+  // The Studio, at the site's root, in the language the page names its buttons in (0146).
+  const href = (to: string): string => (to === '' ? `${relativeHref(path, to)}?lang=${studioLanguage(language)}` : relativeHref(path, to))
   return {
     inputs,
     groups,

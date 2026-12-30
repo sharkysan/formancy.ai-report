@@ -9,6 +9,9 @@ export type Language = (typeof LANGUAGES)[number]
 /** The language a search engine shows a reader whose language is none of these: `x-default`. */
 export const DEFAULT_LANGUAGE: Language = 'en'
 
+/** The language the Studio opens in from a page in `language`, and the page names its buttons in: the Studio speaks no Italian. */
+export const studioLanguage = (language: Language): Exclude<Language, 'it'> => (language === 'it' ? 'en' : language)
+
 /**
  * Per language: its name in itself, for the language switcher; the locale
  * every date is formatted for, Swiss where the language is one of
