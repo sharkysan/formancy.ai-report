@@ -357,7 +357,7 @@
       ]
     },
     "0014": {
-      "reviewed": "sha256:cc63705b714aaf09928c872a0c1fd9649c9ccc3b07924caf5a97113450ca52d8",
+      "reviewed": "sha256:57d5297c489e0d95f363c8b36b878e32c6fd9519b8fd6fb2e01ba8f04cbfa908",
       "limitations": [
         {
           "area": "release",
@@ -365,7 +365,7 @@
         },
         {
           "area": "release",
-          "says": "What signs, publishes and makes the GitHub release was one job for 0.1.0 to 0.5.0, where every step succeeded, and is three jobs since, which 0.6.0 was the first to run, on 29 December 2026, every step succeeding; run again over versions npm already holds, which is how a release recovers from a publish that stopped partway, it has never run, and the workflows test holds the jobs' shape and not their behaviour."
+          "says": "What signs, publishes and makes the GitHub release was one job for 0.1.0 to 0.5.0, where every step succeeded, and is three jobs since, which 0.6.0 was the first to run, on 29 December 2026, and 0.7.0 the second, every step of both succeeding; run again over versions npm already holds, which is how a release recovers from a publish that stopped partway, it has never run, and the workflows test holds the jobs' shape and not their behaviour."
         }
       ]
     },
@@ -5132,7 +5132,7 @@
       ]
     },
     "0134": {
-      "reviewed": "sha256:d47c54ea99b61ce0ec67837c9a941d6bf2cf9d306885fd7a209bf00a68ea78da",
+      "reviewed": "sha256:9e549791c70f0296644ad1e4758233c986b8a1a99cf1954bfd9bedbb6db00973",
       "none": "How a release shows npm who it is, and which of its jobs does what: the packages npm serves, their signatures and their provenance are as before, but for the publisher npm names."
     },
     "0135": {

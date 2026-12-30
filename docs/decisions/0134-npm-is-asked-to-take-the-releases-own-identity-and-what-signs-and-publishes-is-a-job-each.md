@@ -19,7 +19,7 @@
   What no test holds is that npm agrees: only a tag's run can ask. The first release to run these
   jobs was 0.6.0, on 29 December 2026: every step succeeded. npm took the workflow's identity for
   none of the seventeen packages, answering 404 to each, and all went out with the token, by a
-  person's account.
+  person's account. So did 0.7.0's seventeen, the day after.
 
 ## Context
 
