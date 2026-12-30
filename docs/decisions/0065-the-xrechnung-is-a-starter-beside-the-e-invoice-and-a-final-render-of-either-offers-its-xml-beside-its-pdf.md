@@ -216,7 +216,8 @@ final render's XML beside its PDF, Download XML.**
   both downloads still give the render on the paper, the one from before
   the edit, as Download PDF always has; for an XRechnung that older XML is
   the invoice itself, and the paper's busy state is all that says a newer
-  one is on its way.
+  one is on its way. Ended on 30 December 2026 by
+  [0143](0143-a-press-on-a-download-saves-the-print-of-what-is-written.md): a press waits for the render on its way.
 - **One template, two invoices.** The pair bills two buyers for two jobs,
   so the XMLs differ in more than their kind: a person comparing them
   sees the buyer, the lines and the totals differ too, and the XRechnung's

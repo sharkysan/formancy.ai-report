@@ -10,6 +10,14 @@ later.
 
 ## Unreleased
 
+- **The Studio's downloads are of what you wrote.** Whoever changed a text and pressed
+  Download PDF at once saved the page as it was before, and nothing said so: the invoice
+  went out with its old terms. The PDF, the XML and the Word file wait for the new page
+  now, about a second, and so does the invoice in the firm's demo. No package offers a
+  download, so nothing you installed is concerned. If your own page offers one beside a
+  builder, try it: type, and press at once
+  ([0143](docs/decisions/0143-a-press-on-a-download-saves-the-print-of-what-is-written.md)).
+
 ## 0.7.0 — 2026-12-30
 
 **In short.** The seventh release, still a developer preview: for evaluating

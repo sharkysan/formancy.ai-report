@@ -344,6 +344,7 @@ export function PreviewPane({
           bill={!quiet && paper.outcome.bill}
           name={opened.starter.id}
           stale={rendering || printed === null}
+          stopped={!rendering && printed === null}
           onLoaded={(pdf) => setOnPaper((was) => (printed?.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
         />
       ) : null}

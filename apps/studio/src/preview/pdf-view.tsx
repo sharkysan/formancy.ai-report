@@ -43,6 +43,7 @@ import type { StudioText } from '../text/text.js'
 import { Page } from './paper-page.js'
 import type { Loaded } from './paper-page.js'
 import { toNew } from '../questions/part-acts.js'
+import { SaveLink } from './save-link.js'
 import { useArranging } from './use-arranging.js'
 import { usePaperWriting } from './use-paper-writing.js'
 import type { Arranging } from '../questions/arranging.js'
@@ -149,6 +150,7 @@ export function PdfView({
   word,
   name,
   stale,
+  stopped = false,
   bill = false,
   boxes = NO_BOXES,
   texts = NO_TEXTS,
@@ -177,7 +179,10 @@ export function PdfView({
   xml?: string | undefined
   word: WordFile
   name: string
+  /** A newer print is on its way, or the report as it stands came to none. */
   stale: boolean
+  /** The latter: nothing is on its way, and what is on the paper is the last that could be printed. */
+  stopped?: boolean
   bill?: boolean
   onLoaded?: (pdf: Uint8Array) => void
 }): ReactElement {
@@ -311,6 +316,8 @@ export function PdfView({
   // the paper is, until then, an earlier document, or none.
   const settled = loaded !== null && loaded.from === pdf && drawn.of === loaded && drawn.zoom === shown && drawn.pages.size === pages
   const busy = stale || !settled
+  // What the links hold is of the PDF on the paper: from an edit until the print it asked for is there, that is the one before.
+  const late = stale || loaded?.from !== pdf
 
   // The first PDF of a document with a QR-bill opens at the slip (0090),
   // decided once that PDF is laid out, its downloads among the tools --
@@ -472,19 +479,19 @@ export function PdfView({
           </div>
         )}
         {url === undefined ? null : (
-          <a className="tool download" href={url} download={`${name}.pdf`}>
+          <SaveLink className="tool download" href={url} file={`${name}.pdf`} printing={late} stopped={stopped}>
             {t('download.pdf')}
-          </a>
+          </SaveLink>
         )}
         {url === undefined || xmlUrl === undefined ? null : (
-          <a className="tool" href={xmlUrl} download={`${name}.xml`}>
+          <SaveLink className="tool" href={xmlUrl} file={`${name}.xml`} printing={late} stopped={stopped}>
             {t('download.xml')}
-          </a>
+          </SaveLink>
         )}
         {url === undefined || wordUrl === undefined ? null : (
-          <a className="tool" href={wordUrl} download={`${name}.docx`}>
+          <SaveLink className="tool" href={wordUrl} file={`${name}.docx`} printing={late} stopped={stopped}>
             {t('download.word')}
-          </a>
+          </SaveLink>
         )}
         {/* Named by its own words: a note takes no name from what it holds,
             and a test, the gate and a screen reader's list find it by one. */}

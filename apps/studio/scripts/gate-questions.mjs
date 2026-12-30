@@ -1,7 +1,8 @@
 // The page the Studio opens (0133), in a real browser: the page's parts
 // beside the page, measured as it opens and with a part open; and, in a
 // whole pass, one part's words typed with the keyboard, taken without
-// leaving the field, printed and undone from the list's foot, a column a
+// leaving the field, printed and undone from the list's foot, typed again
+// and saved by a press on Download PDF at once (0143), a column a
 // customer does not see left out and brought back, a press on the page that
 // opens its part, and the builder opened on it. On the invoice, which the
 // page opens with, the account its bill pays is typed (0135): a wrong digit
@@ -19,6 +20,7 @@
 // Found by role and accessible name, but for the text layer PDF.js draws
 // over the page, which has neither and is what a person presses.
 
+import { readFileSync } from 'node:fs'
 import { rasterPixels, readCodes, readPdf } from '@formancy/report-corpus'
 import { offeredPdf } from './gate-download.mjs'
 import { keyboard } from './gate-keyboard.mjs'
@@ -220,6 +222,23 @@ async function answered(gate, page, words) {
   const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
   await undo.click()
   check('one press of Undo at the list’s foot takes the whole visit back', await untilSays(page, TYPED.trim(), false))
+
+  // The press takes the words from the field, and the link named the print before them (0143).
+  await words.focus()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(TYPED)
+  const [file] = await Promise.all([
+    page.waitForEvent('download', { timeout: WITHIN }),
+    previewOf(page).getByRole('link', { name: 'Download PDF', exact: true }).click(),
+  ])
+  const { pages } = await readPdf(new Uint8Array(readFileSync(await file.path())))
+  const says = pages
+    .flatMap((each) => each.items.map(({ text }) => text))
+    .join(' ')
+    .replaceAll(/\s+/g, ' ')
+  check('Download PDF pressed straight after typing saves the page with the words', says.includes(TYPED.trim()) ? null : `it says "${says.slice(0, 400)}"`)
+  await undo.click()
+  check('and Undo takes them back', await untilSays(page, TYPED.trim(), false))
 
   await part(page, TABLE).click()
   const column = partsOf(page).getByRole('checkbox', { name: COLUMN, exact: true })

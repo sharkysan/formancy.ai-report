@@ -47,6 +47,12 @@
   background: var(--chosen);
 }
 
+/* A file asked for, and its page still being printed (0143). */
+.tool[aria-busy='true'] {
+  background: var(--chosen);
+  cursor: progress;
+}
+
 /* The starter picker and the language the page is in, the bar's two selects, and whose page the Preview prints. */
 .starter select,
 .customer select,
