@@ -311,7 +311,7 @@
       ]
     },
     "0012": {
-      "reviewed": "sha256:39ce80144dfa15916b1027f86935444c5e564033f3865b4858ecd581c04c1afd",
+      "reviewed": "sha256:23ef162477617a1b8cdad11bfe054d93019264a0c76986c0f3e716e9feed710f",
       "limitations": [
         {
           "area": "builders",
@@ -5262,6 +5262,16 @@
           "area": "rendering",
           "says": "In a Word file an address in an envelope's window stands under a row at least as tall as the page is down to it: lines that Word sets taller than that room move the address, and page 1's header is in the body, where a person may change it.",
           "heldBy": "packages/report-render-docx/src/envelope-window.test.ts"
+        }
+      ]
+    },
+    "0142": {
+      "reviewed": "sha256:f05b9f5ecb126c1bcec01f7ad4b7adecc1eda8483c28e18948fd01dc485edb90",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A comma in a number of the builders' properties is a decimal comma: `1,234` is 1.234 and never 1234, and the box shows what was read once it is left. It has no arrows, and no key and no wheel counts in it.",
+          "heldBy": "packages/report-builder-core/src/properties.test.ts"
         }
       ]
     }

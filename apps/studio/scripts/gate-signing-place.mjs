@@ -73,7 +73,8 @@ const CAPTION = 'Datum der Übergabe'
 const placeName = (caption) => said('label.signingPlace', { mark: said('mark.date'), signer: 'owner', caption })
 
 /** The width the gate gives the date place, in millimetres, as typed. */
-const WIDER = '80'
+// With a decimal comma, which a number input would not hold (0142).
+const WIDER = '80,5'
 
 /**
  * After an edit: the Preview brought into sight until its Download PDF
@@ -213,7 +214,7 @@ async function dateEdited(gate, page, framework) {
 
   before = pdf?.href ?? (await downloadAddress(previewOf(page)))
   const width = said('field.withUnit', { label: said('field.width'), unit: said('unit.mm') })
-  await setField(editor, width, WIDER, { role: 'spinbutton', field: said('field.width') })
+  await setField(editor, width, WIDER, { field: said('field.width') })
   const wider = await heldTo(widened, await afterEdit(page, before))
   check(`${framework}: its box widened, the final Download PDF draws its rule as wide, read back with PDF.js`, wider.pdf)
   await undone(page, editor)

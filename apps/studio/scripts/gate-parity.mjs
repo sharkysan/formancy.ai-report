@@ -235,7 +235,7 @@ const STATES = [
     state: 'a top margin too large for the page, refused with its error',
     step: async ({ editor }) => {
       await (await showing(editor, 'Properties', editor.getByRole('button', { name: 'Report', exact: true }))).click()
-      const margin = editor.getByRole('spinbutton', { name: 'Top margin (mm)', exact: true })
+      const margin = editor.getByRole('textbox', { name: 'Top margin (mm)', exact: true })
       await margin.fill('400')
       await margin.press('Tab')
       // The live region says why, in the field's words, once the editor has refused it.

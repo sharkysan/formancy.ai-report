@@ -385,7 +385,7 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   // Narrower than the header's one word: the renderer refuses rather than
   // breaking it (0011), naming the table.
   await user.click(within(editor()).getByRole('treeitem', { name: label(table.id, column.id) }))
-  const width = within(editor()).getByRole('spinbutton', { name: 'Width (mm)' })
+  const width = within(editor()).getByRole('textbox', { name: 'Width (mm)' })
   await user.clear(width)
   await user.type(width, '8')
   await user.tab()

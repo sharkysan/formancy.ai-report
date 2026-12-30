@@ -23,8 +23,8 @@ import type { PropertyField } from '@formancy/report-builder-core'
 import { ReportEditorRoot } from './root'
 import { ReportSentence } from './sentence'
 
-/** The native control for a role: a textbox is a text input, a spinbutton a number input. */
-export const CONTROLS = { textbox: 'text', spinbutton: 'number', combobox: 'select', checkbox: 'checkbox' } as const
+/** The native control for a role: a textbox is a text input, a number's and a length's among them (0142). */
+export const CONTROLS = { textbox: 'text', combobox: 'select', checkbox: 'checkbox' } as const
 
 export type Control = (typeof CONTROLS)[keyof typeof CONTROLS] | 'textarea' | 'sentence'
 
@@ -102,9 +102,10 @@ export interface Shown {
         </select>
       }
       @default {
+        <!-- Never a number input, which some browsers take a decimal comma out of as it is typed (0142). -->
         <input
-          [type]="shown().control"
-          [attr.step]="shown().control === 'number' ? 'any' : null"
+          type="text"
+          [attr.inputmode]="shown().field.kind === 'number' || shown().field.kind === 'length' ? 'decimal' : null"
           [id]="shown().id"
           [value]="shown().field.value"
           [required]="shown().field.required"

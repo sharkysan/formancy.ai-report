@@ -9,7 +9,8 @@
   pictures are checked. Since 2026-10-16 the two builders' accessible trees
   are compared with each other, in jsdom and in Chromium, the step this
   record named next; *Verified by* and *What holds nothing yet* say what
-  holds them now. Extended by
+  holds them now. Amended by [0142](0142-a-number-in-the-properties-is-typed-in-a-text-box-since-some-browsers-take-the-comma-out-of-a-number-box.md): a number and a length are typed in
+  a text box. Extended by
   [0033](0033-a-person-adds-an-image-in-either-builder-and-the-host-keeps-its-bytes.md):
   the editor takes a host's store for the images a person adds, and the
   scenarios an `upload` step and a `kept` expectation, an `upload` finding

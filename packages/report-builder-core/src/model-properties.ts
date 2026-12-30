@@ -20,17 +20,20 @@ export type PropertyKind = (typeof PROPERTY_KINDS)[number]
 
 /**
  * The role the native control for each kind has: what a builder renders,
- * and what a test finds it by. A length and a number are `<input
- * type="number">`; a select, a binding and a style a `<select>`; a boolean
- * a checkbox; a sentence an element its reader writes in, since no native
- * control holds a value among words; the rest text inputs or a textarea.
+ * and what a test finds it by. A select, a binding and a style are a
+ * `<select>`; a boolean a checkbox; a sentence an element its reader writes
+ * in, since no native control holds a value among words; the rest text
+ * inputs or a textarea. A length and a number are text inputs too, with
+ * `inputmode="decimal"` for a phone's keys, and never `<input
+ * type="number">`: some browsers take a decimal comma out of one as it is
+ * typed, and 7,5 is 75 (0142).
  */
 export const PROPERTY_ROLES = {
   text: 'textbox',
   multiline: 'textbox',
   sentence: 'textbox',
-  number: 'spinbutton',
-  length: 'spinbutton',
+  number: 'textbox',
+  length: 'textbox',
   select: 'combobox',
   boolean: 'checkbox',
   color: 'textbox',
@@ -70,7 +73,7 @@ export interface PropertyField {
   readonly kind: PropertyKind
   /**
    * What the control shows: a string for every kind but `boolean`. A number
-   * or length is written with a point, as `<input type="number">` takes it.
+   * or length is written with a point, and taken with a point or a comma.
    * After a refused edit, what the person typed.
    */
   readonly value: string | boolean

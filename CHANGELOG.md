@@ -10,6 +10,14 @@ later.
 
 ## Unreleased
 
+- **A number typed with a decimal comma in either builder is the number you
+  typed.** Some browsers take the comma out of a number box: in Chrome in Swiss
+  German, a width of `7,5` mm became 75 mm, and nothing said so. **Look at
+  the widths, heights and margins of a report built by people who write a
+  comma.** The boxes of the properties are text boxes now, which take a point or a
+  comma, and refuse a word with the reason. They have no arrows, and a test that
+  finds one as a `spinbutton` finds a `textbox`, as `PROPERTY_ROLES` says
+  ([0142](docs/decisions/0142-a-number-in-the-properties-is-typed-in-a-text-box-since-some-browsers-take-the-comma-out-of-a-number-box.md)).
 - **A report's data is read from a Formancy Data 0.10.0 server**, and no longer
   from one at 0.8.0. Data says to replace every server from 0.4.0 to 0.8.0 for a
   hole they have, and Report 0.6.0 asked for one at 0.8.0, so you could not

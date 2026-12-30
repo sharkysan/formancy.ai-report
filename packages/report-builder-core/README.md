@@ -244,7 +244,10 @@ const editor = createReportEditor(opening.session, {
   `sentence`, `number`, `length`, `select`, `boolean`, `color`, `expression`, `binding`, `style`), a
   value, and options where it has them. It also has an error: why the last
   value was refused, or the diagnostic about what it holds.
-  `PROPERTY_ROLES` gives the role each kind's native control has. A length
+  `PROPERTY_ROLES` gives the role each kind's native control has. A number
+  and a length are typed in a text box, with a point or a decimal comma, and
+  shown with a point; what is no number is refused and kept as typed
+  ([0142](../../docs/decisions/0142-a-number-in-the-properties-is-typed-in-a-text-box-since-some-browsers-take-the-comma-out-of-a-number-box.md)). A length
   is stored in points and edited in millimetres, converted with
   report-spec's `mmToPt`; a length given back as it was shown is left
   alone, and a length too large for the page is refused in millimetres,
