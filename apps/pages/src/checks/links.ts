@@ -11,7 +11,7 @@
  * <a>'s -- is the site's own (0023).
  */
 import { headingAnchors } from '../../../../scripts/heading-anchors.mjs'
-import { LANGUAGES } from '../languages.js'
+import { LANGUAGES, studioLanguage } from '../languages.js'
 import {
   demoIn,
   GERMAN_DEMO,
@@ -68,13 +68,18 @@ export function linkProblems({ site, inputs, exists, text }: Built): string[] {
     const url = new URL(address, page.url)
     const fragment = url.hash.slice(1)
     url.hash = ''
+    // The Studio opens in the language a link names, and else in the browser's: the page's words are the Studio's in its own.
+    if (url.href.replace(url.search, '') === inputs.site)
+      return url.search === `?lang=${studioLanguage(page.language)}`
+        ? null
+        : `the Studio in another language than the one the page names its buttons in, ${studioLanguage(page.language)}`
     const at = url.href
     if (at.startsWith(inputs.site)) {
       const path = at.slice(inputs.site.length)
       const target = byUrl.get(at)
       if (fragment !== '')
         return target !== undefined && target.document.getElementById(decodeURIComponent(fragment)) !== null ? null : `#${fragment} is no id on ${at}`
-      return path === '' || DEMOS.has(path) || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
+      return DEMOS.has(path) || target !== undefined || files.has(path) ? null : 'no page or file of the site, and not the Studio'
     }
     // A stylesheet, a font, a hint or a picture from anywhere else hands
     // that site the reader's address before a word is read (0023).

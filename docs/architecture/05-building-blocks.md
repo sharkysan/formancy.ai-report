@@ -984,8 +984,9 @@ record of the trial
 
 ### The applications
 
-**`apps/studio`** is the playground, in the first of the browser's languages
-the editor speaks or the one chosen at the bar's end: its own words in
+**`apps/studio`** is the playground, in the language a link to it names by
+`?lang=` ([0146](../decisions/0146-a-link-names-the-language-the-studio-opens-in.md)), the first of the browser's
+the editor speaks, or the one chosen at the bar's end: its own words in
 `text/`, each starter's name, what it shows and its example changes in German
 and French in `text/starters-*.ts`, read through `starters/words.ts`
 ([0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).

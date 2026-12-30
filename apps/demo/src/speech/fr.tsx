@@ -19,7 +19,7 @@ export const FRENCH: Words = {
         {report} en imprime des feuilles comme celle-ci. Tout cela marche aussi bien avec vos propres données.
       </>
     ),
-    firm: 'L’entreprise est inventée, la base de données est bien réelle\u00a0: cinq ans de travail, et une copie rien que pour vous. Vous ne pouvez rien casser. L’entreprise est bernoise\u00a0: les noms de ses articles et de ses clients sont en allemand.',
+    firm: 'L’entreprise est inventée, la base de données est bien réelle. Elle contient cinq ans de commandes et de factures. Vous travaillez dans votre propre copie et vous ne pouvez rien casser. L’entreprise est bernoise\u00a0: les noms de ses articles et de ses clients sont en allemand.',
     start: 'Démarrer la démo',
     resume: 'Reprendre la démo',
     starting: 'La démo démarre\u00a0…',

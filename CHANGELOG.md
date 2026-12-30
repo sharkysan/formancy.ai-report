@@ -28,6 +28,10 @@ later.
   and `copyFont`, and `fontOf`, `sizeStep` and `isPale`. A text changed so has a style of its
   own in the report, which the builder lists among the template's
   ([0145](docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md)).
+- **A link opens the Studio in a language:** `https://formancy.ai/report/?lang=en`, `de` or
+  `fr`. Without it the Studio opens in the browser's, as before. The product pages' links
+  name their own, so that the buttons a page speaks of are called so
+  ([0146](docs/decisions/0146-a-link-names-the-language-the-studio-opens-in.md)).
 
 ## 0.7.0 — 2026-12-30
 

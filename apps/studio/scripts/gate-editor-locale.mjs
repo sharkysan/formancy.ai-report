@@ -61,3 +61,22 @@ export async function editorLocaleChecks(gate, page, framework, { onePane }, { m
   await page.getByRole('combobox', { name: from.language, exact: true }).selectOption({ label: 'English' })
   await settled(page)
 }
+
+/** The Studio by a link that names a language (0146), in the gate's English browser: in that one, and in English by one it has not. */
+export async function linkedLanguage(gate, page) {
+  const linked = await page.context().browser().newPage({ locale: 'en-GB' })
+  for (const [lang, words, locale] of [
+    ['fr', FR_CH, 'fr-CH'],
+    ['it', EN, 'en'],
+  ]) {
+    await linked.goto(new URL(`?lang=${lang}`, page.url()).href, { waitUntil: 'load' })
+    const picker = linked.getByRole('combobox', { name: words.language, exact: true })
+    const there = await picker.waitFor({ timeout: WITHIN }).then(
+      () => true,
+      () => false,
+    )
+    const said = await linked.evaluate(() => document.documentElement.lang)
+    gate.check(`a link that asks for "${lang}" opens the Studio in ${locale}`, there && said === locale ? null : `it is in ${JSON.stringify(said)}`)
+  }
+  await linked.close()
+}

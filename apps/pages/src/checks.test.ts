@@ -277,6 +277,12 @@ describe('the links', () => {
       'href="../demos/"',
       'de/index.html: <a> names ../demos/: no page or file of the site, and not the Studio',
     ],
+    [
+      'the Studio in the language of the reader’s browser, whose buttons are not called what the page calls them',
+      'href="../?lang=de"',
+      'href="../"',
+      'de/index.html: <a> names ../: the Studio in another language than the one the page names its buttons in, de',
+    ],
     ['an id that is not there', 'href="#main"', 'href="#content"', 'de/index.html: <a> names #content: #content is no id on https://formancy.ai/report/de/'],
     [
       'a file this repository does not hold',

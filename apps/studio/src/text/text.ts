@@ -54,6 +54,9 @@ export function localeOf(languages: readonly string[]): EditorLocale {
   return 'en'
 }
 
+/** The languages a page is asked for in, the first first: what the address names by `?lang=` (0146), then the `browser`'s own. */
+export const languagesOf = (search: string, browser: readonly string[]): readonly string[] => [...new URLSearchParams(search).getAll('lang'), ...browser]
+
 /** The language the page is in: English where nothing says otherwise. */
 export const StudioLocale = createContext<EditorLocale>('en')
 
