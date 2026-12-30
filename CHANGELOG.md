@@ -10,6 +10,51 @@ later.
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-30
+
+**In short.** The seventh release, still a developer preview: for evaluating
+Formancy Report and building against it. The report format is still version
+"0", the draft, so a report written now is not promised to be read by a
+later release
+([0004](docs/decisions/0004-three-version-lines-each-refused-when-unknown.md)).
+It is a small one, and nothing in the format or in what a report prints has
+changed. Take it if your people write a decimal comma, or if you read Formancy
+Data:
+
+- **A number typed with a decimal comma is the number that was typed**, in
+  either builder. In some browsers, Chrome in Swiss German among them, `7,5` mm
+  became 75 mm with nothing said. **Look at the widths, heights and margins of
+  the reports built so**: no upgrade mends a number that is stored
+  ([0142](docs/decisions/0142-a-number-in-the-properties-is-typed-in-a-text-box-since-some-browsers-take-the-comma-out-of-a-number-box.md)).
+- **Report reads the Formancy Data that Data says to run.** 0.6.0 asked for a
+  server at 0.8.0, and Data says to replace every one from 0.4.0 to 0.8.0 for
+  a hole they have. 0.7.0 is built for 0.10.0
+  ([0016](docs/decisions/0016-the-data-provider-reads-formancy-data-0-1-0-best-effort.md)).
+- **When you upgrade.** Nothing takes this release by itself: a range of
+  `^0.6.0` stays at 0.6.0, since what follows asks something of you.
+  - If you read Formancy Data, upgrade its server to 0.10.0 first, by its
+    changelog, and your own `@formancy/data-client` to exactly 0.10.0.
+  - If you run `@formancy/report-server` with a public key from a PEM file,
+    look at the key: with an RSA key under 2048 bits it does not start
+    ([0047](docs/decisions/0047-report-server-verifies-the-hosts-token-with-formancy-datas-data-identity-0-3-0.md)).
+  - The upstream `@formancy/*` packages move from 0.18.0 to exactly 0.21.0;
+    `@formancy/themes`, which you install beside a builder, moves with them.
+  - A test of yours that finds a number of the properties as a `spinbutton`
+    finds a `textbox`.
+- **Not in this release:** render jobs on a server of Report's own, which
+  renders nothing yet, and a published server image; a consistent read
+  from Formancy Data; a published PDF viewer; a model in the server's
+  container, and a model asked by any test, whose answers are recorded;
+  the editor's own words in Italian; a credit note as an e-invoice; a Word
+  file of a report that marks a place to sign; a window of other measures
+  than a Swiss C5 envelope's; a second list of detail rows, and groups
+  nested in groups; Excel, CSV or HTML; barcodes other than QR codes; and
+  scripts other than Latin, Greek and Cyrillic. The
+  [roadmap](docs/roadmap.md) says what comes next.
+
+<details>
+<summary>Everything that changed in 0.7.0, with the reasons</summary>
+
 - **A number typed with a decimal comma in either builder is the number you
   typed.** Some browsers take the comma out of a number box: in Chrome in Swiss
   German, a width of `7,5` mm became 75 mm, and nothing said so. **Look at
@@ -46,6 +91,8 @@ later.
 - **The README says what a Word file leaves out**: the scissors on a QR-bill's
   slip. It said that nothing is
   ([0075](docs/decisions/0075-a-qr-bills-slip-is-written-into-a-word-file-on-a-page-of-its-own-and-every-line-of-it-is-shown-to-fit.md)).
+
+</details>
 
 ## 0.6.0 — 2026-12-29
 
