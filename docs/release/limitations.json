@@ -5339,7 +5339,7 @@
       ]
     },
     "0149": {
-      "reviewed": "sha256:405678a2ba128325139a6a267b112416bc5d8463ef8dbfc01673efb01c3f9990",
+      "reviewed": "sha256:1a44cf55d9dba1d8eaa0fc84913c58d31cddec580cb2888ce983fb1fc47e906d",
       "limitations": [
         {
           "area": "format",
@@ -5356,6 +5356,21 @@
         {
           "area": "editing",
           "says": "An account in an image, and a non-IBAN with no country prefix, still reach the model where the request’s strings joined hold none."
+        }
+      ]
+    },
+    "0150": {
+      "reviewed": "sha256:a7a4de3e2d02c9b516539d9699f5712e6e0f419221bd311a779b85debabae13d",
+      "limitations": [
+        {
+          "area": "server",
+          "says": "On Linux and macOS, report-mcp does not use a token file that others than its owner can read: one written with a usual umask needs chmod 600. On Windows nothing is asked of it.",
+          "heldBy": "packages/report-mcp/src/main.test.ts"
+        },
+        {
+          "area": "server",
+          "says": "The store follows no symbolic link under its root; the root may be one. A link put in place between the question and the read is not seen.",
+          "heldBy": "packages/report-server/src/file-store.test.ts"
         }
       ]
     }

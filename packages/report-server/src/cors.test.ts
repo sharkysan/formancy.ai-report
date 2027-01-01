@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { ReportServerOptions } from './app.js'
 import { corsOriginsSetting, originsProblem, PREFLIGHT_MAX_AGE_SECONDS, varyWith } from './cors.js'
 import type { ReportVerifier } from './identity.js'
+import { PREFLIGHT_RATE_FACTOR } from './rate-limit.js'
 import { eachCase } from './test-support.js'
 
 /**
@@ -187,6 +188,51 @@ describe('the server across origins', () => {
     expect(
       (await listed.inject({ method: 'GET', url: '/health', headers: { origin: 'https://app.example' } })).headers['access-control-expose-headers'],
     ).toBeUndefined()
+  })
+
+  // A browser names the Origin of a save even where the page and the server
+  // are at one address: a host that serves both behind one proxy could read
+  // its drafts and save none, and was told of another origin (0150).
+  test('answers a page on the server’s own origin, which no list names', async () => {
+    const own = await server()
+    const save = async (headers: Record<string, string>) =>
+      (
+        await own.inject({
+          method: 'PUT',
+          url: '/v1/templates/invoice/draft',
+          headers: { host: 'office.example', authorization: 'Bearer good', 'content-type': 'application/json', ...headers },
+          payload: '{}',
+        })
+      ).json<{ code: string }>().code
+    // Past the check, a save without the version it is from is refused for that.
+    const reached = 'precondition-required'
+    // As the browser says it, whatever a proxy made of Host; and by Host, for a browser that says nothing.
+    expect(await save({ origin: 'https://office.example', 'sec-fetch-site': 'same-origin' })).toBe(reached)
+    expect(await save({ host: 'inner:8080', origin: 'https://office.example', 'sec-fetch-site': 'same-origin' })).toBe(reached)
+    expect(await save({ origin: 'https://office.example' })).toBe(reached)
+    expect(await save({ host: 'localhost:5173', origin: 'http://localhost:5173' })).toBe(reached)
+    // Another site's, a neighbour's under one name, plain HTTP on the same name, and one that only names this Host.
+    const refused = 'cross-origin-refused'
+    expect(await save({ origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).toBe(refused)
+    expect(await save({ origin: 'https://other.office.example', 'sec-fetch-site': 'same-site' })).toBe(refused)
+    expect(await save({ origin: 'http://office.example' })).toBe(refused)
+    expect(await save({ host: 'evil.example', origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).toBe(refused)
+    expect(await save({ origin: 'null' })).toBe(refused)
+  })
+
+  // A page asks before every save. Counted with them, its questions spent
+  // half of what it may ask, and the one refused is an answer no page can
+  // read: it says the network failed.
+  test('counts preflights apart from what they ask for, and bounds them', async () => {
+    const limited = await server({ origins: ['https://app.example'], rateLimit: { max: 2, timeWindowMs: 60_000 } })
+    const asks = async () => (await limited.inject(preflight('https://app.example'))).statusCode
+    const calls = async () => (await limited.inject({ method: 'GET', url: '/v1/whoami', headers: { authorization: 'Bearer good' } })).statusCode
+    expect([await asks(), await asks(), await asks(), await asks()]).toEqual([204, 204, 204, 204])
+    expect([await calls(), await calls(), await calls()]).toEqual([200, 200, 429])
+    for (let more = 4; more < 2 * PREFLIGHT_RATE_FACTOR; more += 1) expect(await asks()).toBe(204)
+    expect(await asks()).toBe(429)
+    // Each path for itself, as its route is.
+    expect((await limited.inject(preflight('https://app.example', 'GET', 'authorization', '/v1/templates'))).statusCode).toBe(204)
   })
 
   // A browser that cached a grant keeps sending without asking again for

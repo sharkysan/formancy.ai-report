@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -191,13 +191,16 @@ describe('the settings, both or neither', () => {
   })
 })
 
+/** A file its owner alone can read, as a host's own tool writes a token. */
+const OWN = { mode: 0o600 }
+
 describe('a token in a file', () => {
   // A host's own tool renews the person's token before it expires and
   // writes it to the file: read once, the bin would send the expired one
   // until the person restarted their agent (0088, Alternatives).
   test('is read again before each request, its line’s ending taken off', async () => {
     const file = join(directory, 'token')
-    await writeFile(file, `${PLANTED}\n`)
+    await writeFile(file, `${PLANTED}\n`, OWN)
     const client = await start({ FORMANCY_REPORT_URL: AT, FORMANCY_REPORT_TOKEN: `file:${file}` })
     if (client === undefined) throw new Error(`the bin did not start: ${written.join('')}`)
     await call(client, 'whoami')
@@ -223,7 +226,7 @@ describe('a token in a file', () => {
     const save = await call(client, 'save_draft', { template: 'invoice', report: emptyReport('invoice', 'Invoice', 'en') })
     expect(save.structuredContent?.summary).toContain('Nothing was sent')
     expect(save.structuredContent?.summary).not.toContain('not known')
-    await writeFile(file, '\n')
+    await writeFile(file, '\n', OWN)
     expect((await call(client, 'whoami')).structuredContent?.summary).toContain('is empty')
     await writeFile(file, `${PLANTED}\nsecond line`)
     expect((await call(client, 'whoami')).structuredContent?.summary).toContain('no bearer token')
@@ -232,6 +235,28 @@ describe('a token in a file', () => {
     expect(unusable.structuredContent?.summary).toContain('Nothing was sent')
     expect(unusable.structuredContent?.summary).not.toContain('not known')
     expect(asked).toEqual([])
+  })
+
+  // The token is the person: a file that anybody on the machine can read
+  // is that person to all of them, and nothing said so (0150). Windows has
+  // no such mode.
+  test.skipIf(process.platform === 'win32')('that others can read sends nothing, and says why', async () => {
+    const file = join(directory, 'token')
+    await writeFile(file, `${PLANTED}\n`, OWN)
+    const client = await start({ FORMANCY_REPORT_URL: AT, FORMANCY_REPORT_TOKEN: `file:${file}` })
+    if (client === undefined) throw new Error(`the bin did not start: ${written.join('')}`)
+    for (const mode of [0o640, 0o604]) {
+      await chmod(file, mode)
+      const open = await call(client, 'whoami')
+      expect(open.isError).toBe(true)
+      expect(open.structuredContent?.summary).toContain('others than its owner can read it')
+      expect(open.structuredContent?.summary).not.toContain(directory)
+      expect(open.structuredContent?.summary).not.toContain(PLANTED)
+    }
+    expect(asked).toEqual([])
+    await chmod(file, 0o600)
+    await call(client, 'whoami')
+    expect(bearers()).toEqual([`Bearer ${PLANTED}`])
   })
 })
 
@@ -244,7 +269,7 @@ describe('no token in any output', () => {
   // and found in the one place it belongs, the requests' bearer.
   test('is written, answered or thrown by any path, though every request carries it', async () => {
     const file = join(directory, 'token')
-    await writeFile(file, PLANTED)
+    await writeFile(file, PLANTED, OWN)
     const client = await start({ FORMANCY_REPORT_URL: AT, FORMANCY_REPORT_TOKEN: `file:${file}` })
     if (client === undefined) throw new Error(`the bin did not start: ${written.join('')}`)
     const answers: Answer[] = []

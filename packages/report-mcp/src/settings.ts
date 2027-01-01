@@ -48,7 +48,7 @@ const PREFIX = 'FORMANCY_REPORT_'
 const BEARER_SAID = 'letters, digits and - . _ ~ + /, with = only at its end, on one line'
 
 /** Why a token file gave no token, said without its path or anything it held. */
-const TOKEN_FILE_UNREAD = `The file ${TOKEN_SETTING} names could not be read: the host’s own tool writes the person’s token there`
+const TOKEN_FILE_UNREAD = `The file ${TOKEN_SETTING} names could not be read, or others than its owner can read it: the host’s own tool writes the person’s token there, for that person alone`
 const TOKEN_FILE_EMPTY = `The file ${TOKEN_SETTING} names is empty: the host’s own tool writes the person’s token there`
 const TOKEN_FILE_NO_BEARER = `The file ${TOKEN_SETTING} names holds no bearer token: ${BEARER_SAID}`
 

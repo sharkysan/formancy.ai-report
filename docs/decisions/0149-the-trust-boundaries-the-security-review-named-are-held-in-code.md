@@ -1,6 +1,7 @@
 # 0149 — The trust boundaries the security review named are held in code
 
-- **Status:** accepted; extends [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md),
+- **Status:** accepted; amended by [0150](0150-a-page-on-the-servers-own-origin-is-no-other-site-and-what-a-second-reading-of-the-review-left-is-held.md),
+  which answers a page on the server's own origin; extends [0084](0084-a-model-is-asked-through-the-host-and-reports-server-asks-the-completer-its-embedder-gives-under-the-briefing-it-writes.md),
   [0095](0095-a-change-a-person-describes-in-words-is-proposed-by-a-model-as-commands-each-held-in-order-and-reviewed-row-by-row-beside-the-pdf-it-would-print.md),
   [0049](0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md),
   [0010](0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md),

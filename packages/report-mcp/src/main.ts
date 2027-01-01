@@ -1,8 +1,25 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createReportMcpServer } from './server.js'
 import { readSettings } from './settings.js'
+
+/**
+ * A token's file, refused where anybody but its owner can read it: the token
+ * is that person (0150). Its mode and its text are read from one opened
+ * file, so that no other takes its place in between. Windows has no such
+ * mode, and a file there is its owner's to keep. What is thrown is never
+ * shown: settings.ts says that the file could not be read, and not its path.
+ */
+async function tokenFile(path: string): Promise<string> {
+  const file = await open(path, 'r')
+  try {
+    if (process.platform !== 'win32' && ((await file.stat()).mode & 0o077) !== 0) throw new Error('others can read it')
+    return await file.readFile('utf8')
+  } finally {
+    await file.close()
+  }
+}
 
 /**
  * The executable, `formancy-report-mcp`: what a client launches, speaking
@@ -11,7 +28,7 @@ import { readSettings } from './settings.js'
  * The composition root, and the only module that touches the process: it
  * reads the environment once, here, handed to settings.ts to parse, with
  * Node's reader of files, through which a token's file is read again
- * before each request. Neither setting is a supported state, not a
+ * before each request, and never one that others can read. Neither setting is a supported state, not a
  * degraded one: the tools that need nothing are the useful half, and an
  * agent can write and check a whole report before anyone has deployed
  * Report's server. Both, and the tools that ask it are registered too, as
@@ -22,7 +39,7 @@ import { readSettings } from './settings.js'
  * and nothing is logged. stdio and no port, so nothing here listens where
  * something else could reach it.
  */
-const settings = readSettings(process.env, (path) => readFile(path, 'utf8'))
+const settings = readSettings(process.env, tokenFile)
 if (settings.ok) {
   const server = createReportMcpServer(settings.client === undefined ? {} : { client: settings.client })
   await server.connect(new StdioServerTransport(process.stdin, process.stdout))

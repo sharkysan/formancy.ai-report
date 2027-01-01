@@ -1,7 +1,7 @@
 import { ALL_FIXTURES, QUOTATION, quotationData, quotationLines } from '@formancy/report-corpus'
 import { MAX_DETAIL_ROWS, MAX_STRING_LENGTH, PREVIEW_LABEL } from '@formancy/report-runtime'
 import type { RenderManifest, RuntimeError } from '@formancy/report-runtime'
-import { emptyReport, MAX_REPORT_BYTES } from '@formancy/report-spec'
+import { emptyReport, MAX_ASSET_BYTES, MAX_ASSETS, MAX_REPORT_BYTES } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { STDIO_DEFAULT_MAX_BUFFER_SIZE } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import { describe, expect, test, vi } from 'vitest'
@@ -213,6 +213,21 @@ describe('the assets an agent passes', () => {
     expect(await code(big)).toBe('asset-not-its-digest')
     expect(await code(`${big.slice(0, -1)}!`)).toBe('asset-not-base64')
     expect(await code('====')).toBe('asset-not-base64')
+  }, 30_000)
+
+  // Each asset was decoded and hashed before anything asked how many there
+  // are or how large one is (0150). None of these is base64 or its digest,
+  // which would be the answer had one been looked at.
+  test('refuses more assets than a report may declare, and one past MAX_ASSET_BYTES, before any is decoded', async () => {
+    const [logo] = STARTER_ASSETS
+    if (logo === undefined) throw new Error('the corpus has no starter image')
+    const code = async (assets: readonly unknown[]) => dataOf<Refused>(await renderCheck(quotation({ assets }))).refusal?.code
+    const none = { ...logo, base64: 'not base64!' }
+    expect(await code(Array(MAX_ASSETS + 1).fill(none))).toBe('too-many-assets')
+    expect(await code(Array(MAX_ASSETS).fill(none))).toBe('asset-not-base64')
+    const most = Math.ceil(MAX_ASSET_BYTES / 3) * 4
+    expect(await code([{ ...logo, base64: '!'.repeat(most + 1) }])).toBe('asset-too-large')
+    expect(await code([{ ...logo, base64: '!'.repeat(most) }])).toBe('asset-not-base64')
   }, 30_000)
 
   // An image the report draws and the call does not carry is the
