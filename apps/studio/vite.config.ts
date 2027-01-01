@@ -67,9 +67,10 @@ export default defineConfig({
   // machine -- 127.0.0.1 -- runs no script. The dev server gets none: its
   // client is an inline script that opens a WebSocket, which the policy
   // refuses. The dev server binds loopback alone: only preview and deploy
-  // carry the production CSP.
+  // carry the production CSP. Preview stays on localhost, the address those
+  // headers were written for: Vite would otherwise take the dev server's host.
   server: { port: 4394, strictPort: true, host: '127.0.0.1' },
-  preview: { port: 4394, strictPort: true, headers: headersFor('http://localhost:4394/') },
+  preview: { port: 4394, strictPort: true, host: 'localhost', headers: headersFor('http://localhost:4394/') },
   // Measured with `vite build` (Vite 8.3.5) on 2026-11-15 on an Apple M2
   // under macOS 26.5.2 and Node 22.23.4, each chunk's size as the build
   // prints it, minified and gzipped: the renderer's chunk is 1,989.2 kB and

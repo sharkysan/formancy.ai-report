@@ -75,13 +75,17 @@ export const DRAFT_REPORT = {
 }
 
 /**
- * The 64 hexadecimal digits of the SHA-256 of `DRAFT_REPORT`'s text as the
- * server stores it, which a draft's tag and digest carry (0049): the store
- * writes the report the validator returns, which is this one, in this order.
+ * The 64 hexadecimal digits of the SHA-256 of who saved the draft and of
+ * `DRAFT_REPORT`'s text as the server stores it, which a draft's tag and
+ * digest carry (0049, 0150): the store writes the report the validator
+ * returns, which is this one, in this order, and the subject `u-1` of the
+ * author's token the checks present.
  */
-const DRAFT_HEX = createHash('sha256').update(JSON.stringify(DRAFT_REPORT)).digest('hex')
+const DRAFT_HEX = createHash('sha256')
+  .update(`${JSON.stringify('u-1')}\n${JSON.stringify(DRAFT_REPORT)}`)
+  .digest('hex')
 
-/** Saves `DRAFT_REPORT` as the template `gate`, a create (`If-None-Match: *`); throws unless the server answers 201, revision 1 and its report's digest, in the body and in the ETag. */
+/** Saves `DRAFT_REPORT` as the template `gate`, a create (`If-None-Match: *`); throws unless the server answers 201, revision 1 and the digest of who saved it and of its report, in the body and in the ETag. */
 export async function saveFirstDraft(base, bearer) {
   const answer = await request(`${base}/v1/templates/gate/draft`, {
     method: 'PUT',
@@ -97,7 +101,7 @@ export async function saveFirstDraft(base, bearer) {
   )
 }
 
-/** Reads the template `gate`'s draft; throws unless it is revision 1 under its report's digest, in the body and in the ETag, and its report is `DRAFT_REPORT`, as saved. */
+/** Reads the template `gate`'s draft; throws unless it is revision 1 under the digest of who saved it and of its report, in the body and in the ETag, and its report is `DRAFT_REPORT`, as saved. */
 export async function expectFirstDraft(base, bearer) {
   const answer = await request(`${base}/v1/templates/gate/draft`, { headers: AUTHOR_HEADERS(bearer) })
   const text = await answer.text()

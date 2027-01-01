@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, stat } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createReportMcpServer } from './server.js'
 import { readSettings } from './settings.js'
@@ -11,9 +11,14 @@ import { readSettings } from './settings.js'
  * could not be read and quotes neither path nor contents.
  */
 async function tokenFile(path: string): Promise<string> {
-  const found = await stat(path)
-  if (process.platform !== 'win32' && (found.mode & 0o077) !== 0) throw new Error('readable by others')
-  return readFile(path, 'utf8')
+  const handle = await open(path, 'r')
+  try {
+    const found = await handle.stat()
+    if (process.platform !== 'win32' && (found.mode & 0o077) !== 0) throw new Error('readable by others')
+    return await handle.readFile('utf8')
+  } finally {
+    await handle.close()
+  }
 }
 
 /**
