@@ -131,4 +131,12 @@ export const QUESTIONS_FR_CH = {
   'status.imageExchanged': '{name} remplacé.',
   'status.accountTaken': 'Le nouvel IBAN est repris. Il ne vaut que pour ce modèle.',
   'status.changedAlong': `Modification${NB}: {field}, partout dans ce paiement.`,
+
+  'place.onceOnly': 'Cela ne figure qu’une fois sur la page, pas sur chaque page.',
+  'place.pageNumber': 'Numéro de page',
+  'place.pageNumberOwn': 'Un numéro de page figure sur chaque page, à partir de la deuxième lorsque la page 1 a son propre en-tête.',
+  'history.takeOnEveryPage': 'Mettre sur chaque page',
+  'history.firstPageTop': 'Changer le haut de la page 1',
+  'status.takeOnEveryPage': `«${NB}{name}${NB}» figure maintenant sur chaque page.`,
+  'status.partMoved': `«${NB}{name}${NB}» est déplacé.`,
 } as const satisfies QuestionWords

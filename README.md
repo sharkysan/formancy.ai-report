@@ -192,6 +192,8 @@ or in a TrueType file of one's own
 ([0151](./docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md));
 a text may take a font from that list, and one that names none follows the page
 ([0152](./docs/decisions/0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md)).
+What stands on every page, the head and the foot, is filled and moved there too
+([0153](./docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).
 "Build the template" is one press away: both builders over one session and the
 PDF they print, beside them or in the design view's place where the window
 has no room
@@ -282,9 +284,9 @@ asked until *Ask a model* is pressed.
 
 *The Book value column given the condition `row.value > 1000`: the runtime refuses to print rather than guess, “Preview: not printed, 1 problem.”, saying why, “row has a value only in a table's cells and what an aggregate reads from each row”, and “Select Book value” takes the keyboard to the column ([0010](./docs/decisions/0010-the-runtime-resolves-a-report-into-a-renderer-neutral-document.md)).*
 
-<img src="./docs/images/readme/studio-narrow.webp" width="390" alt="The Studio at a phone's width: the picker and the view switch, and under them the list of the invoice's parts from Logo on, each with what it says today.">
+<img src="./docs/images/readme/studio-narrow.webp" width="390" alt="The Studio at a phone's width: the picker and the view switch, under them the list of the invoice's parts from Logo on, then On every page, Top of page 1, nothing at the top or the bottom, and the sentence about the payment part.">
 
-*At 390 pixels wide, the Studio as it opens, on the invoice: its parts one under another, and at the window's foot “See the page” and Undo. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).*
+*At 390 pixels wide, the Studio as it opens, on the invoice: its parts one under another, then On every page with nothing at the top or the bottom, and at the window's foot “See the page” and Undo. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md), [0153](./docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).*
 
 </details>
 

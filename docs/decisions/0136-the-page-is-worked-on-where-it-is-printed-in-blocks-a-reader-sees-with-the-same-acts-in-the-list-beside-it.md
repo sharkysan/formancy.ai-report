@@ -8,7 +8,8 @@
   white between two parts a measure and takes "Spacing" from what is inserted;
   amended by [0138](0138-two-parts-stand-beside-each-other-in-a-row-somebody-pulls-together-and-one-at-the-right-is-in-a-row-with-room-before-it.md): a
   part beside others moves by itself;
-  and by [0139](0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md): four kinds more are offered
+  and by [0139](0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md): four kinds more are offered;
+  amended by [0153](0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md): the head and the foot of every page are filled and moved in Anpassen
 - **Date:** 2026-12-27
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -83,8 +84,9 @@ where it prints.
 - **Nothing is placed freely.** A part stands before, between or after others. A measure in
   millimetres, two parts beside each other and an alignment are the next step's. Free
   coordinates are none: a table of thirty rows would run through what lies there.
-- **The head and the foot of every page** are left where the template has them, and take
-  nothing new here.
+- **The head and the foot of every page** were left where the template had them.
+  [0153](0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)
+  fills and moves them in this view.
 - **The page's text cannot be marked and copied in this view.** A press takes a part. The PDF
   and the builder's preview are where words are copied from.
 - **Not every place has its "+" on a small page.** Two closer than a button is tall stand beside

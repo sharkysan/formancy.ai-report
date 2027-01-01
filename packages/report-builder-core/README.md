@@ -910,6 +910,16 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   `PAGE_KINDS` with why it may not stand there, or null.
   `editor.addImage(file, { place })` puts a picture at one
   ([0136](../../docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
+- `runningParts(state, region)` is what stands at the head or the foot of every
+  page, or on page 1 alone, even where that region holds nothing.
+  `runningOffers(report, palette, region, locale)` is what may be put there:
+  text, a picture, a line and a page number, and grey a table, a chart, a
+  signing place and a new page, a page number refused on page 1's own header.
+  The actions `insertOnRunning`, `moveOnRunning` and `removeFromRunning` put,
+  move within that region and take off, one undo step each; `takeOnEveryPage`
+  takes a part that prints once onto every page; `setFirstPageTop` chooses
+  page 1's top. `editor.addImage(file, { region, place })` puts a picture there
+  ([0153](../../docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).
 - `pageWhites(report, state, blocks, locale)` is the white between two things on the page, one
   for each thing that stands on it and what is over it: how tall it is on the paper, in points, and
   how much of that the print leaves of itself (`least`), the ids it `draws` under it to find it by

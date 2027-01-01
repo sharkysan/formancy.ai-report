@@ -1,37 +1,29 @@
 /**
- * The page worked on where it is printed (0136): "+" in its margin at every
- * place, a small bar at the part that is open, and a part taken by the
- * mouse and let go at the violet line that shows where it lands. What may
- * go where is report-builder-core's to say; where it is seen is the
- * render's (`page-places.ts`).
- *
- * Drawn only where the paper is large enough to be worked on, over the page
- * the report prints now: while a newer one is on its way, nothing is
- * pressed on the old. On a phone the list beside it does the same.
+ * The page worked on where it is printed (0136, 0153): "+" in its margin,
+ * a bar at the open part, and a part taken by the mouse. Drawn only where
+ * the paper is large enough; on a phone the list does the same.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactElement, RefObject } from 'react'
 import { endsOn, withEnds } from './page-ends.js'
-import { nearestMark, placeMarks, seatsOf, spansOf } from './page-places.js'
-import type { PlaceMark, Rect, Seat } from './page-places.js'
-import type { DrawnBox } from '@formancy/report-render-pdf/browser'
+import { nearestMark, placeMarks, seatsOf, spansOf, type PlaceMark, type Rect, type Seat } from './page-places.js'
 import type { Loaded } from './paper-page.js'
 import type { TextFont } from '@formancy/report-builder-core'
 import type { Arranging, Movable } from '../questions/arranging.js'
 import { Glyph, InsertChoice } from '../questions/insert-choice.js'
-import { barPlace, PartBar, useBarWords } from './part-bar.js'
-import type { BarPlace } from './part-bar.js'
-import { EDGE, follow } from './follow.js'
-import type { Point } from './follow.js'
+import type { RunningRegion } from '@formancy/report-builder-core'
+import { RunningPaper } from './running-paper.js'
+import { around, firstPage } from './paper-geometry.js'
+import { barPlace, PartBar, useBarWords, type BarPlace } from './part-bar.js'
+import { EDGE, follow, type Point } from './follow.js'
 import { PointerTag } from './pointer-tag.js'
 import { useStudioText } from '../text/text.js'
 import { useBarStays } from './use-bar-stays.js'
 import { useEdges } from './use-edges.js'
 import { useWhites } from './use-whites.js'
 import { WindowPane } from './window-pane.js'
-import { asidesOf, NOTHING } from './asides.js'
+import { asidesOf, NOTHING, type Aside } from './asides.js'
 import { measuredOf, saidOn } from './measured.js'
-import type { Aside } from './asides.js'
 import { flankAt, flanksOf, isOn } from './sides.js'
 import { GRIP } from '../questions/glyphs.js'
 import type { BoxSubject } from '@formancy/report-render-pdf/browser'
@@ -46,19 +38,8 @@ const RESTS = 12
 const PLUS = 24
 /** How far left of a part its grip begins, in pixels. */
 const GRIPS = 24
-/** The least scale the page is worked on at, in CSS pixels a point: under it, a phone's, the buttons stand over each other and the bar over the amounts, and the list does the same. */
+/** The least scale the page is worked on at; under it the list does the same. */
 const LEAST = 0.75
-
-/** The first page any of the components `own` is drawn on. */
-const firstPage = (boxes: readonly DrawnBox[], own: ReadonlySet<string>): number | undefined =>
-  boxes.find(({ subject }) => 'component' in subject && own.has(subject.component))?.page
-
-/** The smallest rectangle around `boxes`. */
-function around(boxes: readonly Rect[]): Rect {
-  const [left, top] = [Math.min(...boxes.map((box) => box.left)), Math.min(...boxes.map((box) => box.top))]
-  const [right, bottom] = [Math.max(...boxes.map((box) => box.left + box.width)), Math.max(...boxes.map((box) => box.top + box.height))]
-  return { left, top, width: right - left, height: bottom - top }
-}
 
 interface Drag {
   readonly part: Movable
@@ -121,6 +102,7 @@ export function useArranging({
   const [on, setOn] = useState<string | null>(null)
   const words = useBarWords()
   const [choosing, setChoosing] = useState<number | null>(null)
+  const [choosingRun, setChoosingRun] = useState<{ readonly region: RunningRegion; readonly place: number; readonly y: number } | null>(null)
   const [stays, setStays] = useBarStays()
   const [drag, setDrag] = useState<Drag | null>(null)
   /** What is said where something is pulled that does not move. */
@@ -435,6 +417,24 @@ export function useArranging({
             </div>
           )
         })}
+        {loaded === null ? null : (
+          <RunningPaper
+            arranging={arranging}
+            boxes={loaded.boxes}
+            page={page}
+            scale={scale}
+            margin={margin}
+            plus={PLUS}
+            left={inPage.left}
+            paper={paper}
+            choosing={choosingRun}
+            setChoosing={(next) => {
+              setChoosing(null)
+              setChoosingRun(next)
+            }}
+            written={written}
+          />
+        )}
         {drag?.over?.page !== page ? null : (
           <span aria-hidden="true" className="paper-line" data-lands="true" style={{ ...inPage, top: `${String(drag.over.y * scale)}px` }} />
         )}

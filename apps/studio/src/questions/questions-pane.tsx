@@ -13,8 +13,8 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { accountLine, editorText, pageParts, windowQuestion } from '@formancy/report-builder-core'
-import type { ChartRows, EditorState, OutlineNode, PagePart, ReportEditor, Selection } from '@formancy/report-builder-core'
+import { accountLine, editorText, firstPageTop, mayTakeOnEveryPage, pageParts, runningParts, windowQuestion } from '@formancy/report-builder-core'
+import type { ChartRows, EditorState, OutlineNode, PagePart, ReportEditor, RunningRegion, Selection } from '@formancy/report-builder-core'
 import { useEditorState } from '@formancy/report-builder-react'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { walkComponents } from '@formancy/report-spec'
@@ -36,6 +36,8 @@ import { Elsewhere } from './elsewhere.js'
 import { bringAsked } from './in-sight.js'
 import { InsertChoice } from './insert-choice.js'
 import { PartActs, toNew } from './part-acts.js'
+import { RunningActs } from './running-acts.js'
+import { RunningChoice } from './running-choice.js'
 import { Payment } from './payment.js'
 import { WholePage } from './whole-page.js'
 import type { KeepFont } from './whole-page.js'
@@ -64,6 +66,8 @@ interface PartProps extends KeptProps {
   readonly now: () => ReportDefinition
   readonly trialOf: (report: ReportDefinition) => Promise<'printed' | 'missing-character' | 'unprinted'>
   readonly ownFace: () => Promise<Uint8Array | undefined>
+  /** The head or the foot this part prints in; undefined where it prints once. */
+  readonly running?: RunningRegion
 }
 
 /** The payments `part` asks for: a part of the report's own level, or the codes in it. */
@@ -190,7 +194,8 @@ function Part(props: PartProps): ReactElement {
   const crowded = window !== null && window.row !== null && print?.stops.includes(window.row) === true
   const stops = crowded || part.holds.some((node) => print?.stops.includes(node.id) === true || stopsPrinting(node, report))
   const lacks = part.holds.some(({ id }) => print?.lacks.includes(id) === true)
-  const movable = open ? movableOf(part, arranging, locale) : null
+  const movable = open && props.running === undefined ? movableOf(part, arranging, locale) : null
+  const take = open && props.running === undefined && mayTakeOnEveryPage(report, part.holds[0]?.id ?? part.key)
   const row = arranging.rowOf(part.key)
   const where = [row === null ? null : t('row.with', { names: row }), window?.side == null ? null : t(`window.at.${window.side}`)].filter(
     (says) => says !== null,
@@ -229,7 +234,15 @@ function Part(props: PartProps): ReactElement {
             <EnvelopeWindow editor={editor} part={part} asked={window} crowded={crowded} labelled={report.eInvoice?.kind === 'facturX'} />
           )}
           <Body {...props} />
+          {props.running === undefined ? null : <RunningActs editor={editor} state={props.state} report={report} part={part} region={props.running} />}
           {movable === null ? null : <PartActs arranging={arranging} part={movable} />}
+          {take ? (
+            <div className="part-acts">
+              <button type="button" className="tool" onClick={() => editor.dispatch({ type: 'takeOnEveryPage', key: part.holds[0]?.id ?? part.key })}>
+                {t('running.take')}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </li>
@@ -271,17 +284,21 @@ export function QuestionsPane({
   const state = useEditorState(editor)
   const heading = useId()
   const everyPage = useId()
+  const page1 = useId()
   const report = session.document()
   const listedParts = pageParts(state)
   const page = namedParts(opened.starter.id, listedParts.page, locale)
-  const running = namedParts(opened.starter.id, listedParts.everyPage, locale)
+  const above = namedParts(opened.starter.id, runningParts(state, 'pageHeader'), locale)
+  const below = namedParts(opened.starter.id, runningParts(state, 'pageFooter'), locale)
+  const top = firstPageTop(report)
+  const [adding, setAdding] = useState<'pageHeader' | 'pageFooter' | null>(null)
   const { detail: rows } = opened.starter.data
   const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows, opened.starter.id), [editor, state, report, locale, rows, opened.starter.id])
   const offers = useMemo(() => colourOffers(report, images), [report, images])
   const [listed, setListed] = useState<readonly ListedFont[]>([])
   const trialOf = async (written: ReportDefinition): Promise<'printed' | 'missing-character' | 'unprinted'> =>
     (await import('../preview/pipeline.js')).pagePrints(written, opened.starter, images)
-  const list = (parts: readonly PagePart[]): ReactElement[] =>
+  const list = (parts: readonly PagePart[], running?: RunningRegion): ReactElement[] =>
     parts.map((part) => (
       <Part
         key={part.key}
@@ -301,11 +318,12 @@ export function QuestionsPane({
         now={() => session.document()}
         trialOf={trialOf}
         ownFace={ownFace}
+        {...(running === undefined ? {} : { running })}
       />
     ))
   const words = useMemo(() => editorText(locale), [locale])
   const { canUndo, canRedo, undoLabel, redoLabel } = state.history
-  const open = [...page, ...running].find(({ selected }) => selected)
+  const open = [...page, ...above, ...below].find(({ selected }) => selected)
   /** The page as a whole asked about, which is no part: whatever is selected closes it. */
   const [whole, setWhole] = useState(false)
   if (whole && state.selection !== null) setWhole(false)
@@ -435,16 +453,86 @@ export function QuestionsPane({
             <InsertChoice arranging={arranging} place={0} open close={() => undefined} inserted={() => toNew()} />
           </div>
         )}
-        {running.length === 0 ? null : (
-          <>
-            <h3 id={everyPage} className="parts-title">
-              {t('questions.everyPage')}
-            </h3>
-            <ul className="parts" aria-labelledby={everyPage}>
-              {list(running)}
-            </ul>
-          </>
-        )}
+        <div className="running-block">
+          <h3 id={everyPage} className="parts-title">
+            {t('questions.everyPage')}
+          </h3>
+          <div role="group" aria-labelledby={page1} className="running-page1">
+            <h4 id={page1} className="parts-title">
+              {t('running.page1')}
+            </h4>
+            {(
+              [
+                ['same', 'running.same'],
+                ['own', 'running.own'],
+                ['none', 'running.none'],
+              ] as const
+            ).map(([choice, word]) => (
+              <button
+                key={choice}
+                type="button"
+                className="tool"
+                aria-pressed={top === choice}
+                onClick={() => editor.dispatch({ type: 'setFirstPageTop', choice })}
+              >
+                {t(word)}
+              </button>
+            ))}
+          </div>
+          <h4 className="parts-title">{t('running.above')}</h4>
+          {above.length === 0 ? <p className="running-empty">{t('running.nothingAbove')}</p> : <ul className="parts">{list(above, 'pageHeader')}</ul>}
+          <p className="running-add">
+            <button
+              type="button"
+              className="tool"
+              aria-expanded={adding === 'pageHeader'}
+              onClick={() => setAdding(adding === 'pageHeader' ? null : 'pageHeader')}
+            >
+              {t('running.addAbove')}
+            </button>
+          </p>
+          {adding !== 'pageHeader' ? null : (
+            <RunningChoice
+              editor={editor}
+              state={state}
+              report={report}
+              region="pageHeader"
+              place={above.length}
+              close={() => setAdding(null)}
+              inserted={() => {
+                setAdding(null)
+                toNew()
+              }}
+            />
+          )}
+          <h4 className="parts-title">{t('running.below')}</h4>
+          {below.length === 0 ? <p className="running-empty">{t('running.nothingBelow')}</p> : <ul className="parts">{list(below, 'pageFooter')}</ul>}
+          {report.paymentPart === undefined ? null : <p className="running-empty">{t('running.slip')}</p>}
+          <p className="running-add">
+            <button
+              type="button"
+              className="tool"
+              aria-expanded={adding === 'pageFooter'}
+              onClick={() => setAdding(adding === 'pageFooter' ? null : 'pageFooter')}
+            >
+              {t('running.addBelow')}
+            </button>
+          </p>
+          {adding !== 'pageFooter' ? null : (
+            <RunningChoice
+              editor={editor}
+              state={state}
+              report={report}
+              region="pageFooter"
+              place={below.length}
+              close={() => setAdding(null)}
+              inserted={() => {
+                setAdding(null)
+                toNew()
+              }}
+            />
+          )}
+        </div>
       </div>
       <footer className="questions-foot">
         <p role="status">{foot}</p>

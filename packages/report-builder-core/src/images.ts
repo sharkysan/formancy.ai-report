@@ -43,7 +43,9 @@ import { boxFor, resized, shaped } from './image-size.js'
 import type { AddedImage, ImageFile, ImageLibrary, ImageStore, KeptImage, LibraryAsset } from './image-store.js'
 import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
+import { buildOutline } from './outline.js'
 import { blocksNow, putOnPage } from './page-blocks.js'
+import { putOnRunning, runningParts } from './page-running.js'
 import { imageOf } from './palette.js'
 import { refusalMessage } from './properties.js'
 import type { Derived, Local } from './state.js'
@@ -135,8 +137,8 @@ export function addRefusal(
   return undefined
 }
 
-/** Where an image a person adds goes: into the image component of an id, in place of what that draws, or to a place of the page, by its index (0136). */
-export type ImageGoes = string | { readonly place: number }
+/** Where an image a person adds goes: into the image component of an id, in place of what that draws, to a place of the page, by its index (0136), or to the head or the foot of every page (0153). */
+export type ImageGoes = string | { readonly place: number } | { readonly region: 'pageHeader' | 'firstPageHeader' | 'pageFooter'; readonly place: number }
 
 /** Whether any image of `report` draws the asset `id`. */
 const drawsAsset = (report: ReportDefinition, id: string): boolean =>
@@ -353,6 +355,36 @@ export function imageActions(images: Images, editing: ImageEditing) {
     return { outcome, id: component.id }
   }
 
+  /** Puts `image` at the head or the foot of every page, at the place `place` among its parts (0153). */
+  function placedOnRunning(
+    region: 'pageHeader' | 'firstPageHeader' | 'pageFooter',
+    place: number,
+    asset: string,
+    image: AddedImage,
+    declaring: boolean,
+  ): { readonly outcome: CommandOutcome; readonly id: string } | undefined {
+    const now = editing.current()
+    const fresh = imageOf(now.report, { kind: 'asset', asset })
+    if (fresh.kind !== 'image') return undefined
+    const component = { ...fresh, name: t('kind.image'), ...shaped(fresh, image, printableArea(now.report.page)) }
+    const held = declaredIn(now.report, asset, image, declaring)
+    const outline = buildOutline(
+      now.report,
+      { labels: now.labels, titles: now.titles, selection: null, problems: now.problems, severities: now.severities, overflowing: now.overflowing },
+      t,
+    )
+    const put = held.ok ? putOnRunning(held.report, region, place, component, runningParts({ outline }, region)) : undefined
+    if (held.ok && put === undefined) return undefined
+    const outcome = editing.commit(
+      (report) => {
+        const with_ = declaredIn(report, asset, image, declaring)
+        return with_.ok && put !== undefined ? put(with_.report) : with_
+      },
+      stepLabel({ do: 'insert', kind: 'image' }),
+    )
+    return { outcome, id: component.id }
+  }
+
   /** Draws the asset `asset`, declared first where the report does not hold it, in the image component `id`, and lets go of the one it drew where nothing else draws that: one step (0135). */
   function exchanged(id: string, asset: string, image: AddedImage, declaring: boolean): CommandOutcome {
     const drew = componentAt(editing.current().report, id)?.component
@@ -381,7 +413,10 @@ export function imageActions(images: Images, editing: ImageEditing) {
     // Declared already, or meanwhile by another editor of the session: the report holds it.
     const already = declared(image)
     if (typeof into === 'object') {
-      const put = placed(into.place, already ?? image.asset, image, already === undefined)
+      const put =
+        'region' in into
+          ? placedOnRunning(into.region, into.place, already ?? image.asset, image, already === undefined)
+          : placed(into.place, already ?? image.asset, image, already === undefined)
       if (put === undefined) return refused('refused', name, t('status.notMoved'))
       if (!put.outcome.ok) return refused('refused', name, refusalMessage(put.outcome, '/assets'), put.outcome)
       editing.setLocal({ selection: { id: put.id }, errors: new Map() })

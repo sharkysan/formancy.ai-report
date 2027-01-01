@@ -556,7 +556,7 @@ const acts = {
     return { parts: { Words: wordsAsked(Parts), Font: await inSight(Font) } }
   },
 
-  // The chapter on the page itself: pictures-page.mjs.
+  // The chapter on the page itself, and on the head and the foot: pictures-page.mjs.
   ...PAGE_ACTS,
 
   'studio-narrow': async (page) => {

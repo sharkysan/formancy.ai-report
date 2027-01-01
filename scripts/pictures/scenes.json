@@ -396,7 +396,7 @@
     "page": "docs/handbook/de/eine-vorlage-anpassen.md",
     "title": "Die Teile der Seite",
     "caption": "Die Teile der Offerte, jeder mit dem, was heute auf der Seite steht.",
-    "alt": "Eine Liste von Teilen, von Logo über Adresse des Kunden bis Zahlungsfrist, unter jedem Namen sein heutiger Text.",
+    "alt": "Eine Liste von Teilen, von Logo über Adresse des Kunden bis Zahlungsfrist, unter jedem Namen sein heutiger Text, darunter die Überschrift Auf jeder Seite.",
     "quotes": {}
   },
   {
@@ -500,13 +500,33 @@
     "quotes": {}
   },
   {
+    "id": "handbook-running",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/kopf-und-fuss-jeder-seite.md",
+    "title": "Auf jeder Seite, noch leer",
+    "caption": "Unter den Teilen der Rechnung: Auf jeder Seite, Oben auf Seite 1, Oben und Unten, und der Satz zum Zahlteil.",
+    "alt": "Unter den Teilen der Rechnung die Überschrift Auf jeder Seite, die Wahl Oben auf Seite 1 mit Wie auf jeder Seite, Eigenes und Nichts, darunter Oben steht noch nichts, Oben etwas hinzufügen, Unten steht noch nichts, der Satz zum Zahlteil und Unten etwas hinzufügen.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-running-add",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/kopf-und-fuss-jeder-seite.md",
+    "title": "Was soll oben stehen?",
+    "caption": "Oben etwas hinzufügen, angeklickt: Text, Bild oder Logo, Linie und Seitenzahl, und grau, was nur einmal steht.",
+    "alt": "Unter Oben etwas hinzufügen die Frage Was soll oben stehen, mit Text, Bild oder Logo, Linie und Seitenzahl, darunter grau Weitere Tabelle, Diagramm, Platz für eine Unterschrift und Neue Seite.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",
     "title": "At a phone's width",
     "width": 390,
-    "caption": "At 390 pixels wide, the Studio as it opens, on the invoice: its parts one under another, and at the window's foot “See the page” and Undo. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)).",
-    "alt": "The Studio at a phone's width: the picker and the view switch, and under them the list of the invoice's parts from Logo on, each with what it says today.",
+    "caption": "At 390 pixels wide, the Studio as it opens, on the invoice: its parts one under another, then On every page with nothing at the top or the bottom, and at the window's foot “See the page” and Undo. Nothing scrolls sideways down to 320 pixels, which the browser gate measures ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md), [0082](./docs/decisions/0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md), [0153](./docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).",
+    "alt": "The Studio at a phone's width: the picker and the view switch, under them the list of the invoice's parts from Logo on, then On every page, Top of page 1, nothing at the top or the bottom, and the sentence about the payment part.",
     "quotes": {
       "See the page": [
         "Parts"

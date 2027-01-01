@@ -129,4 +129,12 @@ export const QUESTIONS_DE_CH = {
   'status.imageExchanged': '{name} ausgetauscht.',
   'status.accountTaken': 'Neue IBAN übernommen. Sie gilt nur in dieser Vorlage.',
   'status.changedAlong': '{field} geändert, überall bei dieser Zahlung.',
+
+  'place.onceOnly': 'Das steht nur einmal auf der Seite, nicht auf jeder.',
+  'place.pageNumber': 'Seitenzahl',
+  'place.pageNumberOwn': 'Eine Seitenzahl steht auf jeder Seite, ab der zweiten, wenn Seite 1 eine eigene Kopfzeile hat.',
+  'history.takeOnEveryPage': 'Auf jede Seite nehmen',
+  'history.firstPageTop': 'Oben auf Seite 1 ändern',
+  'status.takeOnEveryPage': '«{name}» steht jetzt auf jeder Seite.',
+  'status.partMoved': '«{name}» ist verschoben.',
 } as const satisfies QuestionWords
