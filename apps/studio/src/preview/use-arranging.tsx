@@ -424,6 +424,7 @@ export function useArranging({
             page={page}
             scale={scale}
             margin={margin}
+            seats={seatsOn(page)}
             plus={PLUS}
             left={inPage.left}
             paper={paper}

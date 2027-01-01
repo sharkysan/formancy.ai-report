@@ -11,6 +11,7 @@ import type { Arranging } from '../questions/arranging.js'
 import { Glyph } from '../questions/insert-choice.js'
 import { RunningChoice } from '../questions/running-choice.js'
 import { useStudioText } from '../text/text.js'
+import { runningSeat } from './page-places.js'
 
 export interface RunningSpot {
   readonly region: RunningRegion
@@ -56,6 +57,7 @@ export function RunningPaper({
   margin,
   plus,
   left,
+  seats,
   paper,
   choosing,
   setChoosing,
@@ -68,15 +70,19 @@ export function RunningPaper({
   readonly margin: number
   readonly plus: number
   readonly left: string
+  readonly seats: readonly { readonly left: number; readonly top: number }[]
   readonly paper: RefObject<HTMLElement | null>
   readonly choosing: RunningChoiceAt | null
   readonly setChoosing: (next: RunningChoiceAt | null) => void
   readonly written: (id: string) => void
 }): ReactElement {
   const { t } = useStudioText()
+  const across = Math.max(4, margin - plus) / 2
   return (
     <>
-      {runningSpots(arranging, boxes, page, t('running.whatAbove'), t('running.whatBelow')).map(({ region, y, place, label }) => {
+      {runningSpots(arranging, boxes, page, t('running.whatAbove'), t('running.whatBelow')).flatMap(({ region, y, place, label }) => {
+        const top = runningSeat(y, across, { scale, size: plus, height: arranging.sheet.height }, seats, region === 'pageFooter' ? 'down' : 'up')
+        if (top === null) return []
         const chosen = choosing?.region === region
         return (
           <div key={region} className="paper-spot" data-chosen={chosen ? 'true' : undefined} data-running={region}>
@@ -88,7 +94,7 @@ export function RunningPaper({
               title={label}
               aria-haspopup="menu"
               aria-expanded={chosen}
-              style={{ left: `${String(Math.max(4, margin - plus) / 2)}px`, top: `${String(y * scale - plus / 2)}px` }}
+              style={{ left: `${String(across)}px`, top: `${String(top)}px` }}
               onClick={(event) => {
                 event.stopPropagation()
                 setChoosing(chosen ? null : { region, place, y })
@@ -98,7 +104,7 @@ export function RunningPaper({
               <Glyph path="M8 3.5v9M3.5 8h9" />
             </button>
             {!chosen ? null : (
-              <div className="paper-choice-at" style={{ left, top: `${String(y * scale + plus / 2)}px` }}>
+              <div className="paper-choice-at" style={{ left, top: `${String(top + plus)}px` }}>
                 <RunningChoice
                   editor={arranging.editor}
                   state={arranging.state}

@@ -1,7 +1,7 @@
 import type { PageBlock, PagePlace } from '@formancy/report-builder-core'
 import type { DrawnBox } from '@formancy/report-render-pdf/browser'
 import { describe, expect, test } from 'vitest'
-import { barAt, nearestMark, placeMarks, seatsOf, spanOf, spansOf } from './page-places.js'
+import { barAt, nearestMark, placeMarks, runningSeat, seatsOf, spanOf, spansOf } from './page-places.js'
 import type { PlaceMark, Seat, Whites } from './page-places.js'
 
 /** Where a place is seen on the paper (0136), from where each block drew. */
@@ -91,6 +91,30 @@ describe('a place on the paper', () => {
     expect(seated(50, 60, 76).map(({ top }) => top)).toEqual([48, 72])
     expect(seated(50, 60, 70, 80).map(({ mark }) => mark.y)).toEqual([60, 80])
     for (const margin of [40, 50, 54, 60, 82]) expect(apart(seated(margin, 20, 31, 42, 53, 64, 90)), String(margin)).toBe(true)
+  })
+
+  // At 641 pixels the invoice's head stood on the "+" before the logo
+  // (0153): the button keeps 24 pixels while the page is drawn at 0.96.
+  test('keeps the head and the foot clear of the places of the parts', () => {
+    const scale = 0.96
+    const margin = 56.69 * scale
+    const size = 24
+    const at = (...ys: number[]): PlaceMark[] => ys.map((y, index) => ({ place: { index, after: null, before: null, label: String(index) }, page: 1, y }))
+    const seats = seatsOf(at(47.69, 105.21, 126.585, 196.325, 388.9, 416.869), { scale, margin, size })
+    const left = Math.max(4, margin - size) / 2
+    const clear = (top: number): boolean =>
+      seats.every((seat) => left >= seat.left + size || seat.left >= left + size || top >= seat.top + size || seat.top >= top + size)
+    const head = runningSeat(Math.max(8, 56.69 / 2), left, { scale, size, height: 841.89 }, seats, 'up')
+    const foot = runningSeat(841.89 - 56.69 / 2, left, { scale, size, height: 841.89 }, seats, 'down')
+    expect(head).not.toBeNull()
+    expect(foot).not.toBeNull()
+    expect(clear(head ?? 0)).toBe(true)
+    expect(clear(foot ?? 0)).toBe(true)
+    // Where the page is drawn larger they already stand apart, and stay at the middle of the margin.
+    const wide = 1.5333333333333332
+    const wideSeats = seatsOf(at(47.69, 105.21), { scale: wide, margin: 56.69 * wide, size })
+    const wideLeft = Math.max(4, 56.69 * wide - size) / 2
+    expect(runningSeat(56.69 / 2, wideLeft, { scale: wide, size, height: 841.89 }, wideSeats, 'up')).toBe((56.69 / 2) * wide - size / 2)
   })
 })
 
