@@ -31,7 +31,8 @@ after 0088, 0089 and 0090, and says so, and 0099, numbered while 0098 was
 held by a branch not yet merged, and says so, and 0100, numbered while 0098 and
 0099 were held by branches not yet merged, and says so, and 0101, numbered
 while 0100 was held by a branch not yet merged, and says so too, and 0102,
-numbered while 0100 was still held, and says so as well.
+numbered while 0100 was still held, and says so as well, and 0151,
+numbered while 0150 was held by a branch not yet merged, and says so.
 Where a decision was reversed or narrowed later, the record says so and
 points at the one that superseded it. Where a decision rests on one made in
 formancy.ai or in Formancy Data, the record cites it as `formancy.ai NNNN`
@@ -236,3 +237,4 @@ only enforcement is "we remember" says so plainly.
 | [0148](0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md) | "Whole page", first in the Studio's list, writes a page in one of three families, whose fonts go with the page, and in one of four sizes. The renderer says how narrow each column may be, by the pass that would refuse it, and the builder fits the table to that in the same step, or says that it has no room |
 | [0149](0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md) | The model's user part is held to the form report-ai writes, accounts withheld again; a PNG is inflated at keep and add; asset bytes are held to their digest; a draft's digest covers who saved it; a render names its places by their digest |
 | [0150](0150-a-page-on-the-servers-own-origin-is-no-other-site-and-what-a-second-reading-of-the-review-left-is-held.md) | A page at the server's own address saves without being listed: the browser says that it is no other site, and its `PUT` names an Origin all the same. Preflights are counted apart, the store follows no link under its root, the agent's render check bounds its assets before it decodes them, and a token's file others can read is not used |
+| [0151](0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md) | Under the three families of "Whole page" a person brings one static TrueType file, read as the renderer reads it. One file stands for every face it is not, a missing character is tried before the page is written, and the chosen font is named yours |

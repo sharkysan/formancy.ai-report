@@ -37,6 +37,7 @@ import type { DrawnBox, DrawnFace, DrawnText, PdfWithBoxes } from '@formancy/rep
 import type { ColumnNeeds } from '@formancy/report-render-pdf/browser'
 import { RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { Block, DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
+import { missingCharacter } from '../faces/own-font.js'
 import type { StudioStarter } from '../starters/codec.js'
 
 /**
@@ -184,6 +185,22 @@ async function wordFile(document: ResolvedDocument): Promise<WordFile> {
 export async function columnsNeeded(report: ReportDefinition, starter: StudioStarter, images: ImageResolver): Promise<ColumnNeeds> {
   const resolved = resolveReport(report, starter.data, { mode: 'preview', parameters: starter.parameters, images, creationDate: new Date().toISOString() })
   return resolved.ok ? columnNeeds(resolved.document) : new Map()
+}
+
+/**
+ * Whether `report` prints with `images`, once: a font a person brought is
+ * tried so before the page is written in it, since a character the face
+ * lacks is refused at print and the page would stay unprinted.
+ */
+export async function pagePrints(
+  report: ReportDefinition,
+  starter: StudioStarter,
+  images: ImageResolver,
+): Promise<'printed' | 'missing-character' | 'unprinted'> {
+  const outcome = await preview({ report, starter, mode: 'preview', images, creationDate: new Date().toISOString() }, new AbortController().signal)
+  if (outcome.kind === 'printed') return 'printed'
+  if (outcome.kind === 'not-drawn' && missingCharacter(outcome.refusal.message)) return 'missing-character'
+  return 'unprinted'
 }
 
 /** The renderer's own upright face, for a word shown in it on the page (0148): it is in no file of the Studio's, so it is read from a print of one word. */

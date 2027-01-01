@@ -93,6 +93,9 @@ export function Studio({
   workspace,
   images,
   keepFont = () => undefined,
+  keepOwn,
+  yours,
+  cuts,
   locale: opensIn = 'en',
   opensWith = 'settings',
 }: {
@@ -101,6 +104,12 @@ export function Studio({
   images: ImageResolver
   /** Keeps a font a page is to be written in (0148); without it, none is kept, and its print says so. */
   keepFont?: KeepFont
+  /** Keeps a font a person brought for the whole page, marked as theirs. */
+  keepOwn?: ((digest: string, bytes: Uint8Array, missing: { readonly bold: boolean; readonly italic: boolean }) => void) | undefined
+  /** Whether `digest` is a font a person brought. */
+  yours?: ((digest: string) => boolean) | undefined
+  /** What is missing of a font a person brought. */
+  cuts?: ((digest: string) => { readonly bold: boolean; readonly italic: boolean } | undefined) | undefined
   /** The language the page opens in, the workspace's; English when absent. */
   locale?: EditorLocale
   /** What the page opens with; the builder when absent. */
@@ -314,6 +323,9 @@ export function Studio({
               opened={opened}
               images={images}
               keepFont={keepFont}
+              keepOwn={keepOwn}
+              yours={yours}
+              cuts={cuts}
               print={print}
               openSettings={openSettings}
               seePage={seePage}

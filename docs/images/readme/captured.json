@@ -889,7 +889,7 @@
   },
   "handbook-whole": {
     "file": "docs/images/readme/handbook-whole.webp",
-    "captured": "2026-12-30",
+    "captured": "2027-01-01",
     "viewport": {
       "width": 2100,
       "height": 900
@@ -899,10 +899,10 @@
     "timezone": "UTC",
     "css": {
       "width": 440,
-      "height": 437
+      "height": 537
     },
-    "bytes": 37484,
-    "sha256": "ffb95a2b932d6fffbc51aac77ffa105ca274632cdbf3cad022df92a40cf79b01",
+    "bytes": 46160,
+    "sha256": "167dd7d7d667b3b2c2e91900e81e27f85fec439fcd278b80205a962305756879",
     "look": {
       "platform": "win32-x64",
       "playwright": "1.66.1",
@@ -914,9 +914,9 @@
       }
     },
     "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
-    "stylesheet": "sha256 3af4c97e2bed133514e4f2d94bf24f86846e82d33ad81cb4ca8173e78b3397e6 of src/studio.css with its imports, and @formancy/themes 0.21.0",
+    "stylesheet": "sha256 90941a3c288a9dbba69d4a0e3c4dd203609a081054d488cbbe6eb054e77e83fe of src/studio.css with its imports, and @formancy/themes 0.21.0",
     "text": {
-      "Whole": "- listitem:\n  - 'heading \"Ganze Seite Schrift: Modern, normale Grösse\" [level=3]':\n    - 'button \"Ganze Seite Schrift: Modern, normale Grösse\" [expanded]'\n  - group \"Schriftart\":\n    - button \"Modern\" [pressed]\n    - button \"Sachlich, wie Arial\"\n    - button \"Klassisch, wie Times\"\n  - group \"Grösse aller Texte\":\n    - button \"Kleiner\"\n    - button \"Normal\" [pressed]\n    - button \"Grösser\"\n    - button \"Sehr gross\"\n    - text: Titel und Kleingedrucktes gehen mit. Der Zahlteil bleibt, wie ihn die Banken verlangen."
+      "Whole": "- listitem:\n  - 'heading \"Ganze Seite Schrift: Modern, normale Grösse\" [level=3]':\n    - 'button \"Ganze Seite Schrift: Modern, normale Grösse\" [expanded]'\n  - group \"Schriftart\":\n    - button \"Modern\" [pressed]\n    - button \"Sachlich, wie Arial\"\n    - button \"Klassisch, wie Times\"\n    - button \"Eigene Schrift wählen…\"\n    - text: Eine feste TrueType-Datei (.ttf). Sie brauchen die Lizenz, sie in PDFs einzubetten.\n  - group \"Grösse aller Texte\":\n    - button \"Kleiner\"\n    - button \"Normal\" [pressed]\n    - button \"Grösser\"\n    - button \"Sehr gross\"\n    - text: Titel und Kleingedrucktes gehen mit. Der Zahlteil bleibt, wie ihn die Banken verlangen."
     }
   },
   "handbook-font": {

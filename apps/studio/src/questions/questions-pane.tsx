@@ -210,6 +210,9 @@ export function QuestionsPane({
   opened,
   images,
   keepFont,
+  keepOwn,
+  yours,
+  cuts,
   print,
   openSettings,
   seePage,
@@ -221,6 +224,9 @@ export function QuestionsPane({
   readonly images: ImageResolver
   /** Keeps a font the page is to be written in, for its prints. */
   readonly keepFont: KeepFont
+  readonly keepOwn?: ((digest: string, bytes: Uint8Array, missing: { readonly bold: boolean; readonly italic: boolean }) => void) | undefined
+  readonly yours?: ((digest: string) => boolean) | undefined
+  readonly cuts?: ((digest: string) => { readonly bold: boolean; readonly italic: boolean } | undefined) | undefined
   /** What came of the latest print; null before the first. */
   readonly print: Print | null
   readonly openSettings: () => void
@@ -370,7 +376,11 @@ export function QuestionsPane({
                 setWhole(!whole)
               }}
               keepFont={keepFont}
+              keepOwn={keepOwn}
+              yours={yours}
+              cuts={cuts}
               needsOf={async (written) => (await import('../preview/pipeline.js')).columnsNeeded(written, opened.starter, images)}
+              trialOf={async (written) => (await import('../preview/pipeline.js')).pagePrints(written, opened.starter, images)}
               ownFace={ownFace}
             />
             {list(page)}

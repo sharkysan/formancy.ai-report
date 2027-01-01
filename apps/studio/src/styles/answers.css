@@ -368,6 +368,51 @@
   font-family: formancy-sample-plain, Arial, Helvetica, sans-serif;
 }
 
+.whole-face > [data-face='yours'] {
+  font-family: formancy-sample-yours, Arial, Helvetica, sans-serif;
+}
+
+.whole-own {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-basis: 100%;
+}
+
+.whole-own > .own-choose {
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+/* A family button is a full-width row of the wrapping group. Inside this
+   column, the same flex-basis would be a share of the column's height. */
+.whole-own > .whole-face {
+  flex: none;
+  width: 100%;
+}
+
+.whole-own > small {
+  color: var(--muted);
+}
+
+.whole-own > [role='alert'] {
+  color: var(--invalid);
+}
+
+.own-licence-short {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .own-licence {
+    display: none;
+  }
+
+  .own-licence-short {
+    display: inline;
+  }
+}
+
 .whole .tool[aria-pressed='true'] {
   border-color: var(--client);
   background: var(--chosen);

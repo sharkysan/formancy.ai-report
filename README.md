@@ -171,7 +171,9 @@ Under a text's words it is made larger, bold, italic or coloured, that text and
 no other
 ([0145](./docs/decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md));
 the whole page is written in one of three families and four sizes by one press
-([0148](./docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
+([0148](./docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)),
+or in a TrueType file of one's own
+([0151](./docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md)).
 "Build the template" is one press away: both builders over one session and the
 PDF they print, beside them or in the design view's place where the window
 has no room

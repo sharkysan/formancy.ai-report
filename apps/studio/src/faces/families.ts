@@ -10,10 +10,13 @@ import type { ReportDefinition } from '@formancy/report-spec'
 import { faceBytes } from './bytes.js'
 import type { FaceFile } from './files.js'
 
-export type FamilyId = 'modern' | 'plain' | 'classic'
+export type FamilyId = 'modern' | 'plain' | 'classic' | 'yours'
+
+/** The three the Studio carries; a font a person brought is named `yours` and is none of them. */
+type CarriedId = Exclude<FamilyId, 'yours'>
 
 interface Family {
-  readonly id: FamilyId
+  readonly id: CarriedId
   /** Its files, face by face; none for the renderer's own. */
   readonly files: { readonly [K in keyof PageFaces]: FaceFile } | null
 }
@@ -34,10 +37,16 @@ export const FAMILIES: readonly Family[] = [
 const facesOf = ({ files }: Family): PageFaces | null =>
   files === null ? null : { normal: digests[files.normal], bold: digests[files.bold], italic: digests[files.italic], boldItalic: digests[files.boldItalic] }
 
-/** The family `report` is written in; null for one of its template's own. */
-export function familyIn(report: ReportDefinition): FamilyId | null {
-  const now = JSON.stringify(pageFaces(report))
-  return FAMILIES.find((family) => JSON.stringify(facesOf(family)) === now)?.id ?? null
+/**
+ * The family `report` is written in; `yours` for a font a person brought,
+ * once `yours` knows its digest; null for one of its template's own.
+ */
+export function familyIn(report: ReportDefinition, yours: (digest: string) => boolean = () => false): FamilyId | null {
+  const faces = pageFaces(report)
+  const now = JSON.stringify(faces)
+  const known = FAMILIES.find((family) => JSON.stringify(facesOf(family)) === now)?.id
+  if (known !== undefined) return known
+  return faces !== null && yours(faces.normal) ? 'yours' : null
 }
 
 /** The faces of `id` as a report names them, once `keep` was handed the bytes of each. */
@@ -51,5 +60,6 @@ export async function readyFaces(id: FamilyId, keep: (digest: string, bytes: Uin
 /** The upright face of `id`, for a word shown in it; undefined for the renderer's own, which only that has. */
 export async function sampleOf(id: FamilyId): Promise<Uint8Array | undefined> {
   const files = FAMILIES.find((each) => each.id === id)?.files
+  if (id === 'yours') return undefined
   return files == null ? undefined : faceBytes(files.normal)
 }
