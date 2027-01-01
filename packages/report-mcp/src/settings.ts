@@ -20,7 +20,7 @@ import type { ReportClient } from '@formancy/report-client'
 
 /** Every setting the bin reads, with what it is for: both, or neither. */
 export const SETTINGS = Object.freeze({
-  FORMANCY_REPORT_URL: 'Report’s server’s base URL, http: or https:, with no credentials, query, fragment or trailing slash',
+  FORMANCY_REPORT_URL: 'Report’s server’s base URL, https:, or http: on localhost, 127.0.0.1 or [::1], with no credentials, query, fragment or trailing slash',
   FORMANCY_REPORT_TOKEN:
     'a secret reference to the person’s token at their host: env:NAME, read once when the bin starts, or file:/absolute/path -- on Windows a drive’s or a share’s -- read again before each request to the server',
 })

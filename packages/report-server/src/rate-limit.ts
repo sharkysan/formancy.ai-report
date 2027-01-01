@@ -14,6 +14,15 @@
  */
 export const DEFAULT_RATE_LIMIT = Object.freeze({ max: 600, timeWindowMs: 60_000 })
 
+/**
+ * How many times the address limit OPTIONS and `/health` may take: a
+ * preflight and a healthcheck are cheap, and a flood of either would
+ * otherwise be uncounted. Ten is a choice, not a measurement: a monitor
+ * that polls every few seconds stays well under it, and a page's
+ * preflights, cached by Max-Age, do too.
+ */
+export const LIGHT_RATE_FACTOR = 10
+
 export interface RateLimit {
   max: number
   timeWindowMs: number

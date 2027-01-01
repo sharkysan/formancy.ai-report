@@ -217,8 +217,8 @@ describe('what a render with places is', () => {
   )
 
   // A preview names no signer (the runtime's), so it reports no place: a preview sent for signing would be signed. Its rule and its
-  // caption are drawn all the same, and the expectation finds them; a signer is no word the page prints, so the preview's PDF is the
-  // final render's, byte for byte.
+  // caption are drawn all the same, and the expectation finds them. A final render of named places writes their binding into the PDF
+  // (0149), so the preview's PDF is not the final render's.
   test(
     'a preview reports none, and draws its places as the final render does',
     async () => {
@@ -226,7 +226,19 @@ describe('what a render with places is', () => {
       const previewed = documentOf('signed', [paragraph('Signed in Zürich'), preview])
       const { places } = await landed(previewed)
       expect(places).toEqual([])
-      expect(await renderPdf(previewed, { maxPages: 20 })).toEqual(await renderPdf(document, { maxPages: 20 }))
+      expect(await renderPdf(previewed, { maxPages: 20 })).not.toEqual(await renderPdf(document, { maxPages: 20 }))
+    },
+    TIMEOUT,
+  )
+
+  test(
+    'a final render of named places holds their binding, and the document’s, in the PDF',
+    async () => {
+      const { pdf, places } = await renderPdfWithPlaces(document, { maxPages: 20 })
+      const text = new TextDecoder('latin1').decode(pdf)
+      expect(text).toContain('FormancyPlaces:')
+      expect(text).toContain('FormancyDocument:')
+      expect(places).toHaveLength(1)
     },
     TIMEOUT,
   )

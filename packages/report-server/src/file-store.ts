@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { access, constants, link, mkdir, open, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { access, constants, link, lstat, mkdir, open, readdir, readFile, rm } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
 import type { StoredDraft, StoredImage, TemplateStore, TemplateSummary } from '@formancy/report-server-core'
@@ -26,16 +26,17 @@ import type { AssetMediaType, ReportDefinition } from '@formancy/report-spec'
  * one reason a deployment runs one instance (0046).
  *
  * **A draft is served as it was saved.** A record holds the report as the
- * validator returned it, who saved it, and the SHA-256 of the report's JSON
- * text exactly as written there. A read checks the record's format, that it
- * parses, and that digest, and never validates the report again, so a later
+ * validator returned it, who saved it, and the SHA-256 of who saved it and
+ * of the report's JSON text exactly as written there (0150). A record
+ * written before that digest covered `savedBy` is still read, by the
+ * digest of the report alone, so a volume saved by an earlier release
+ * stays readable. A read checks the record's format, that it parses, and
+ * that digest, and never validates the report again, so a later
  * report-spec that would refuse an old draft leaves it readable and a
  * migration's to meet. A record that fails a check is not served:
- * `StoredRecordError`, naming its file. The digest covers the report and
- * not who saved it, so a `savedBy` edited by hand passes. The digest a read
- * has checked, and the one a save wrote, are `StoredDraft`'s, with
- * `sha256:` before them: what tells two drafts written under one revision
- * apart (0049).
+ * `StoredRecordError`, naming its file. The digest a read has checked, and
+ * the one a save wrote, are `StoredDraft`'s, with `sha256:` before them:
+ * what tells two drafts written under one revision apart (0049).
  *
  * **What names a file is checked here too.** The use cases refuse a template
  * id or a digest that is not one before the store is asked; the store checks
@@ -76,9 +77,9 @@ export interface StoredFile {
  * of another format number is named with it, as 0004 names a version it
  * does not read (0046).
  *
- * The checks cover what a digest covers: a draft's report, and not its
- * `savedBy`, so a record whose `savedBy` alone was edited by hand passes
- * them and is served as edited (0049).
+ * The checks cover what a digest covers: a draft's report and, of a
+ * record this release wrote, its `savedBy` (0150). A record written
+ * before that, whose digest covers the report alone, is still served.
  *
  * `file` is the absolute path, which the message names, for an embedder
  * that reads the store itself. `withinTenant` is the file's path inside its
@@ -96,7 +97,7 @@ export class StoredRecordError extends Error {
 
   constructor(where: StoredFile, why: StoredRecordFault, format?: number) {
     const fault = format === undefined ? FAULTS[why] : `is a record of format ${String(format)}, and this release reads format ${String(DRAFT_FORMAT)} alone`
-    super(`${where.file} ${fault}, so it is not served. A draft's digest covers its report and not its savedBy, and an image's digest its bytes (0049).`)
+    super(`${where.file} ${fault}, so it is not served. A draft's digest covers who saved it and its report, and an image's digest its bytes (0150).`)
     this.file = where.file
     this.withinTenant = where.withinTenant
     this.why = why
@@ -164,8 +165,9 @@ export async function openFileTemplateStore(
 ): Promise<{ readonly ok: true; readonly store: TemplateStore } | { readonly ok: false; readonly problem: string }> {
   const refused = (why: string) => ({ ok: false, problem: `The store's root ${why}` }) as const
   if (!isAbsolute(root)) return refused('is not an absolute path; the store is named from the root, so that the directory a process starts in cannot move it.')
-  const found = await stat(root).catch(() => undefined)
+  const found = await lstat(root).catch(() => undefined)
   if (found === undefined) return refused('names nothing this process can find; the store needs a directory that exists, and does not make one.')
+  if (found.isSymbolicLink()) return refused('names a symbolic link; the store needs a directory of its own, and follows none.')
   if (!found.isDirectory()) return refused('names something that is not a directory; the store needs one.')
   try {
     await access(root, constants.W_OK | constants.X_OK)
@@ -209,14 +211,26 @@ function fileTemplateStore(root: string): TemplateStore {
    * empty one and a save does not make the root again where the volume was.
    */
   async function standing(operation: StoreOperation): Promise<void> {
-    const found = await stat(root).catch((error: unknown) => {
+    const found = await lstat(root).catch((error: unknown) => {
       throw new StoreFileSystemError(operation, undefined, (error as NodeJS.ErrnoException).code)
     })
+    if (found.isSymbolicLink()) throw new StoreFileSystemError(operation, undefined, 'ELOOP')
     if (!found.isDirectory()) throw new StoreFileSystemError(operation, undefined, 'ENOTDIR')
+  }
+
+  /** `path` held to being no symbolic link: a link on the volume would read or list another tenant's files, or a file outside the store. */
+  async function noLink(operation: StoreOperation, tenant: string, path: string): Promise<void> {
+    const found = await lstat(path).catch((error: unknown) => {
+      if (isCode(error, 'ENOENT') || isCode(error, 'ENOTDIR')) return undefined
+      throw failed(operation, tenant, path, error)
+    })
+    if (found?.isSymbolicLink()) throw new StoreFileSystemError(operation, within(tenant, path), 'ELOOP')
   }
 
   /** The names in `directory`, or none where it does not exist. */
   async function namesIn(tenant: string, directory: string): Promise<string[]> {
+    await noLink('list', tenant, tenantDirectory(tenant))
+    await noLink('list', tenant, directory)
     try {
       return await readdir(directory)
     } catch (error) {
@@ -233,7 +247,9 @@ function fileTemplateStore(root: string): TemplateStore {
    */
   async function written(tenant: string, directory: string, name: string, contents: string | Uint8Array): Promise<boolean> {
     await standing('write')
+    await noLink('write', tenant, tenantDirectory(tenant))
     await attempt('write', tenant, directory, () => mkdir(directory, { recursive: true }))
+    await noLink('write', tenant, directory)
     const temporary = join(directory, `.${randomUUID()}.tmp`)
     try {
       const handle = await attempt('write', tenant, temporary, () => open(temporary, 'wx'))
@@ -268,6 +284,8 @@ function fileTemplateStore(root: string): TemplateStore {
 
   async function readDraft(tenant: string, directory: string, revision: number): Promise<StoredDraft> {
     const file = join(directory, `${String(revision)}.json`)
+    await noLink('read', tenant, tenantDirectory(tenant))
+    await noLink('read', tenant, file)
     return { revision, ...recordIn(stored(tenant, file), await attempt('read', tenant, file, () => readFile(file, 'utf8'))) }
   }
 
@@ -276,10 +294,11 @@ function fileTemplateStore(root: string): TemplateStore {
     const directory = assetDirectory(tenant)
     for (const [mediaType, extension] of KINDS) {
       const file = join(directory, `${hex}.${extension}`)
-      const found = await stat(file).catch((error: unknown) => {
+      const found = await lstat(file).catch((error: unknown) => {
         if (isCode(error, 'ENOENT') || isCode(error, 'ENOTDIR')) return undefined
         throw failed('read', tenant, file, error)
       })
+      if (found?.isSymbolicLink()) throw new StoreFileSystemError('read', within(tenant, file), 'ELOOP')
       if (found !== undefined) return { file, mediaType }
     }
     await standing('read')
@@ -329,6 +348,7 @@ function fileTemplateStore(root: string): TemplateStore {
       const hex = digestName(digest)
       const kept = await imageFile(tenant, hex)
       if (kept === undefined) return undefined
+      await noLink('read', tenant, kept.file)
       const bytes = await attempt('read', tenant, kept.file, () => readFile(kept.file))
       if (sha256(bytes) !== hex) throw new StoredRecordError(stored(tenant, kept.file), 'digest')
       return { mediaType: kept.mediaType, bytes } satisfies StoredImage
@@ -378,23 +398,35 @@ function newestRevision(names: readonly string[]): number | null {
 }
 
 /**
+ * The digest of who saved a draft and of the report's JSON text (0150).
+ * `JSON.stringify` of `savedBy` is the text the record holds for it.
+ */
+function digestOf(savedBy: string, reportText: string): string {
+  return sha256(`${JSON.stringify(savedBy)}\n${reportText}`)
+}
+
+/**
  * A draft's record, as text, and its digest as `StoredDraft` holds it: the
- * report's JSON is written once, and its digest is taken of exactly that
- * text, which is the report's text in the file. `JSON.stringify` writes the
- * report the same way alone and inside the record, so a reader that
- * stringifies what it parsed has that text again. The record holds the 64
- * digits alone, as every record of format 1 does.
+ * report's JSON is written once, and the digest is taken of who saved it
+ * and of exactly that text, which is the report's text in the file.
+ * `JSON.stringify` writes the report the same way alone and inside the
+ * record, so a reader that stringifies what it parsed has that text again.
+ * The record holds the 64 digits alone, as every record of format 1 does.
  */
 function recordOf(savedBy: string, report: ReportDefinition): { readonly text: string; readonly digest: string } {
   const text = JSON.stringify(report)
-  const hex = sha256(text)
+  const hex = digestOf(savedBy, text)
   return {
     text: `{"format":${String(DRAFT_FORMAT)},"digest":"${hex}","savedBy":${JSON.stringify(savedBy)},"report":${text}}\n`,
     digest: `${DIGEST_PREFIX}${hex}`,
   }
 }
 
-/** The draft `text` holds, checked: it parses, it is this format's record, and its report is what its digest names, which it gives as `StoredDraft` holds one. */
+/**
+ * The draft `text` holds, checked: it parses, it is this format's record,
+ * and its digest names who saved it and its report -- or, of a record
+ * written before 0150, its report alone.
+ */
 function recordIn(where: StoredFile, text: string): Omit<StoredDraft, 'revision'> {
   let record: unknown
   try {
@@ -406,10 +438,12 @@ function recordIn(where: StoredFile, text: string): Omit<StoredDraft, 'revision'
     throw new StoredRecordError(where, 'format', record['format'])
   if (!isRecord(record) || record['format'] !== DRAFT_FORMAT || typeof record['savedBy'] !== 'string' || !isRecord(record['report']))
     throw new StoredRecordError(where, 'format')
-  const hex = sha256(JSON.stringify(record['report']))
-  if (record['digest'] !== hex) throw new StoredRecordError(where, 'digest')
+  const reportText = JSON.stringify(record['report'])
+  const hex = digestOf(record['savedBy'], reportText)
+  const legacy = sha256(reportText)
+  if (record['digest'] !== hex && record['digest'] !== legacy) throw new StoredRecordError(where, 'digest')
   // Not validated again: the digest says it is the report the save validated (0049).
-  return { digest: `${DIGEST_PREFIX}${hex}`, savedBy: record['savedBy'], report: record['report'] as unknown as ReportDefinition }
+  return { digest: `${DIGEST_PREFIX}${String(record['digest'])}`, savedBy: record['savedBy'], report: record['report'] as unknown as ReportDefinition }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

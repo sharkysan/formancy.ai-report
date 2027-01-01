@@ -61,7 +61,13 @@ export const JOIN_GAP = 0.3
  */
 export async function pdfLines(bytes: Uint8Array): Promise<string[][]> {
   // PDF.js 6 has no `isEvalSupported`: it compiles no PDF function to JavaScript, so there is nothing to switch off.
-  const task = getDocument({ data: new Uint8Array(bytes), disableFontFace: true, useSystemFonts: false, verbosity: VerbosityLevel.ERRORS })
+  // getDocument in 6.4 has no enableScripting either: that option is the annotation layer's, which this reader does not draw.
+  const task = getDocument({
+    data: new Uint8Array(bytes),
+    disableFontFace: true,
+    useSystemFonts: false,
+    verbosity: VerbosityLevel.ERRORS,
+  })
   try {
     const document = await task.promise
     const pages: string[][] = []

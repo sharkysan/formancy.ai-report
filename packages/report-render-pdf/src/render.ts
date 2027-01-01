@@ -1,5 +1,16 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces.js'
-import { RenderRefusal, type Block, type Chart, type PageSetup, type ResolvedDocument, type Table } from '@formancy/report-runtime'
+import {
+  DOCUMENT_MARK,
+  documentBinding,
+  PLACES_MARK,
+  placesBinding,
+  RenderRefusal,
+  type Block,
+  type Chart,
+  type PageSetup,
+  type ResolvedDocument,
+  type Table,
+} from '@formancy/report-runtime'
 import { checkBill, refusePage, type CheckedBill } from './bill.js'
 import { refuseOversized } from './bound.js'
 import type { Build, ChartDrawing, TablePlan } from './build.js'
@@ -130,19 +141,32 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   let places: readonly PlaceOnPage[] = []
   let boxes: readonly DrawnBox[] = []
   let texts: DrawnTexts = { texts: [], faces: new Map() }
+  // A final render of named places writes their binding, and the document's,
+  // into the PDF (0149), so a writer can refuse places that were not read
+  // from those bytes. `renderPdf` writes the same marks, so its PDF stays
+  // the one `renderPdfWithPlaces` gives. A preview names no signer and
+  // writes none.
+  const named = checked.places.some((place) => place.signer !== undefined)
+  // Named places are read on every entry, so `renderPdf`, `renderPdfWithPlaces`
+  // and `renderPdfWithBoxes` write the same marks and the same bytes.
+  const readsPlaces = named || (read === 'places' && checked.places.length > 0)
   const finish =
-    read === 'boxes'
-      ? (pdf: PdfKitDocument): void => {
+    read !== 'boxes' && !readsPlaces
+      ? embed
+      : (pdf: PdfKitDocument): void => {
           embed?.(pdf)
-          boxes = readBoxes(pdf)
-          texts = readTexts(pdf)
-        }
-      : read !== 'places' || checked.places.length === 0
-        ? embed
-        : (pdf: PdfKitDocument): void => {
-            embed?.(pdf)
-            places = readPlaces(pdf, checked.places)
+          if (read === 'boxes') {
+            boxes = readBoxes(pdf)
+            texts = readTexts(pdf)
           }
+          if (readsPlaces) {
+            places = readPlaces(pdf, checked.places)
+            if (named && places.length > 0) {
+              pdf.info['FormancyPlaces'] = `${PLACES_MARK}${placesBinding(places)}`
+              pdf.info['FormancyDocument'] = `${DOCUMENT_MARK}${documentBinding(document)}`
+            }
+          }
+        }
   const pdf = await engine.run(layoutDefinition(placed, drawn, regions, plans, fonts, maxPages, bill, read === 'boxes'), fonts.engine, finish)
   await stopIfCancelledSoon(signal)
   return { pdf, places, boxes, drawn: texts }

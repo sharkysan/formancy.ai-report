@@ -71,9 +71,13 @@ account, under its own token. Hand the render over as
 its digest. The writer refuses a PDF whose SHA-256 is not the render's
 digest, which shows that the bytes are the ones the render named, so a PDF
 swapped or changed after the render while its digest is kept is refused.
-It cannot see a PDF changed and its digest computed again -- a cover page
-added moves every page, and each tab would land where the old pages put
-it -- nor a place on a page the PDF does not have, since it reads no PDF. [The guide's section
+It then refuses a PDF that does not hold the binding of the places the
+render reports ([0149](../../docs/decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)):
+places swapped while the PDF and its digest were kept are refused
+`unbound-places`. It cannot see a PDF rewritten with its marks and its
+digest computed again -- a cover page added moves every page, and each
+tab would land where the old pages put it -- nor a place on a page the
+PDF does not have, since it reads no PDF. [The guide's section
 8](../../docs/getting-started.md#8-write-the-quotations-envelope-for-signing)
 renders a quotation with three places and writes its envelope, and the
 install gate runs it.
@@ -112,6 +116,8 @@ by `MAX_PAYLOAD_TITLE`, `MAX_PAYLOAD_NAME`, `MAX_PAYLOAD_EMAIL`,
 | --- | --- |
 | `no-place` | A render that reports no place: a preview, or a report that holds none |
 | `other-pdf` | A PDF whose SHA-256 is not the digest the render names: one swapped or changed after the render, its digest kept |
+| `unbound-places` | A PDF that does not hold the binding of the places the render reports: the places were not read from those bytes |
+| `unbound-document` | The payload's: a PDF that does not hold the binding of the document the writer was given |
 | `invalid-render` | A render that is no render: no object, a PDF that is no `Uint8Array`, places that are no array, or a digest that is no string |
 | `unmatched-role` | A role a place names that no signer is given for, a signer given for no role, and no signers at all |
 | `invalid-place` | A place no final render reports: no object, a signer that is no role, an id that is no identifier or another place's, a mark the writer has no tab or field for, a page that is no whole number from 1, a page of no width or height, or a box that is no numbers from 0 or reaches past its page's right edge or its foot; and the payload's, a box on a page so large that its edges in percent are no numbers |
@@ -212,9 +218,9 @@ uploaded.
   while it ran (Node 24.21, Windows 11, an x64 desktop, 12 December 2026,
   three runs).
 - **The digest is no seal.** It shows that the PDF is the one the render
-  named, not that the places were read from it: a host that changes both
-  is not seen. Nor is the document bound to the render: the payload's
-  writer reads the text of the document it is handed.
+  named. The places and, for the payload, the document are bound to those
+  bytes by marks the renderer wrote (0149); a host that rewrites the PDF,
+  the marks and the digest is not seen.
 - **A brace refused.** A report whose texts put two opening braces
   together, or end a text or a line of it with a brace, has no payload,
   though it has an envelope.

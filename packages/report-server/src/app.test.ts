@@ -451,11 +451,12 @@ describe('what every answer says', () => {
 
 describe('the rate limit', () => {
   // Every token presented is a signature check; without a limit a client
-  // replays forgeries as fast as the network allows. /health is exempt,
-  // because an orchestrator polling it must not see a busy server as dead.
+  // replays forgeries as fast as the network allows. /health is counted at
+  // ten times the API's limit, so an orchestrator polling it stays under
+  // it and a flood of healthchecks is still bounded.
   // A path that answers 404 is counted too: a scanner walking paths is a
   // client like any other.
-  test('limits requests per client address, 404s included, but not health', async () => {
+  test('limits requests per client address, 404s included, and health at a higher limit', async () => {
     const limited = await server({ rateLimit: { max: 2, timeWindowMs: 60_000 } })
     const statuses = []
     for (const url of ['/v1/whoami', '/nothing', '/v1/whoami'])

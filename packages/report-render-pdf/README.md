@@ -851,7 +851,9 @@ is not pdfmake's API; `src/pdfmake.test.ts` holds 0.3.11 to it, and a
 place its pages hold other than once, or whose rule is drawn otherwise
 than a place's -- an end that is no number, a slope, a length other than
 its box's width -- is refused as `unsupported`, never reported at a
-guess. `renderPdf` reads no place.
+guess. A final render of named places reads them on every entry, so that
+`renderPdf` writes the same binding `renderPdfWithPlaces` does (0149); a
+preview names no signer, and `renderPdf` of one still reads no place.
 
 A place is refused as `content-too-large` where it is wider than where it
 stands, a column among it, or taller than the body, caption and all; and

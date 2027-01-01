@@ -11,11 +11,14 @@
  * writes something for, a page from 1 of a size, and a box of numbers from
  * 0 within that page. A place is held to its page's size, and never to the
  * PDF's pages, which nothing here reads. The digest shows that the bytes
- * are the ones the render names; it cannot show that the places were read
- * from them, since a host may change both, so a host hands the render over
- * as `renderPdfWithPlaces` returned it.
+ * are the ones the render names. The PDF of a final render of named
+ * places holds their binding, and the document's, which the renderer
+ * wrote (0149): a host that swaps the places or the document and keeps
+ * the PDF is refused. A host that rewrites the PDF and computes every
+ * digest again is not seen, so a host hands the render over as
+ * `renderPdfWithPlaces` returned it.
  */
-import { assetDigest, isFieldKey, isIdentifier } from '@formancy/report-spec'
+import { assetDigest, DOCUMENT_MARK, documentBinding, holdsBinding, isFieldKey, isIdentifier, PLACES_MARK, placesBinding } from '@formancy/report-spec'
 import type { SigningMark } from '@formancy/report-spec'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces, ReportedPlace } from './render.js'
@@ -127,5 +130,37 @@ export function sameDigest(pdf: Uint8Array, digest: string): void {
     throw new SigningRefusal(
       'other-pdf',
       "the PDF's SHA-256 is not the render's digest: its bytes were swapped or changed after the render, and the render is sent as renderPdfWithPlaces returned it",
+    )
+}
+
+/**
+ * Refused where the PDF does not hold the binding of `places`: the places
+ * were not the ones the renderer read from those bytes, or the PDF is not
+ * a final render of named places (0149). Called after `sameDigest`.
+ */
+export function boundPlaces(pdf: Uint8Array, places: readonly ReportedPlace[]): void {
+  if (!holdsBinding(pdf, PLACES_MARK, placesBinding(places)))
+    throw new SigningRefusal(
+      'unbound-places',
+      'the PDF does not hold the binding of the places the render reports: the places were not read from those bytes, and the render is sent as renderPdfWithPlaces returned it',
+    )
+}
+
+/**
+ * Refused where the PDF does not hold the binding of `document`: the
+ * document is not the one the renderer drew those bytes of (0149). Called
+ * after `sameDigest`.
+ */
+export function boundDocument(pdf: Uint8Array, document: unknown): void {
+  let binding: string
+  try {
+    binding = documentBinding(document)
+  } catch {
+    throw new SigningRefusal('invalid-document', 'the document is not one the runtime resolves: it is not plain data a binding can be written of')
+  }
+  if (!holdsBinding(pdf, DOCUMENT_MARK, binding))
+    throw new SigningRefusal(
+      'unbound-document',
+      'the PDF does not hold the binding of the document the render was drawn of: another document was handed over, and the render is sent as renderPdfWithPlaces returned it',
     )
 }

@@ -316,6 +316,8 @@ export {
 export { isDigest, isFieldKey, isFormId, isFormPath, isIdentifier, isLocale, isSchemaHash } from './syntax.js'
 
 export { assetDigest } from './digest.js'
+export { DOCUMENT_MARK, documentBinding, holdsBinding, PLACES_MARK, placesBinding, withBinding } from './binding.js'
+export type { BoundPlace } from './binding.js'
 export { IMAGE_REFUSAL_CODES, imageHeader, sniffImage } from './image-header.js'
 export type { ImageRefusal, ImageRefusalCode, JpegHeader, PngHeader, RasterHeader } from './image-header.js'
 export { withoutImageMetadata } from './image-metadata.js'

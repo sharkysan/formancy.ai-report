@@ -3,6 +3,7 @@ import { resolveReport } from '@formancy/report-runtime'
 import type { Block, Chart, ReportData, ResolvedDocument } from '@formancy/report-runtime'
 import type { Inline, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
+import { boundPdf } from './bind-for-test.js'
 import { envelopeCreatePayload, SigningRefusal } from './index.js'
 import type { EnvelopeCreatePayloadInput, RenderWithPlaces } from './index.js'
 
@@ -22,20 +23,21 @@ import type { EnvelopeCreatePayloadInput, RenderWithPlaces } from './index.js'
 const PDF = new TextEncoder().encode('%PDF-1.7\n% a handover\n%%EOF\n')
 
 /** A render of one place, for the tenant, as the renderer reports one: what these documents are written beside. */
-const RENDER: RenderWithPlaces = {
-  pdf: PDF,
-  places: [
-    {
-      id: 'tenant-signs',
-      signer: 'tenant',
-      mark: 'signature',
-      page: 1,
-      pageWidth: 595.28,
-      pageHeight: 841.89,
-      box: { left: 40, top: 700, width: 180, height: 36 },
-    },
-  ],
-  digest: `sha256:${createHash('sha256').update(PDF).digest('hex')}`,
+const PLACES: RenderWithPlaces['places'] = [
+  {
+    id: 'tenant-signs',
+    signer: 'tenant',
+    mark: 'signature',
+    page: 1,
+    pageWidth: 595.28,
+    pageHeight: 841.89,
+    box: { left: 40, top: 700, width: 180, height: 36 },
+  },
+]
+
+const renderOf = (document: ResolvedDocument): RenderWithPlaces => {
+  const pdf = boundPdf(PDF, PLACES, document)
+  return { pdf, places: PLACES, digest: `sha256:${createHash('sha256').update(pdf).digest('hex')}` }
 }
 
 /** What a placeholder printed from data looks like: the pattern the service documents. */
@@ -57,7 +59,7 @@ const handover = (parts: Partial<ResolvedDocument> = {}): ResolvedDocument => ({
 })
 
 const input = (document: ResolvedDocument): EnvelopeCreatePayloadInput => ({
-  render: RENDER,
+  render: renderOf(document),
   document,
   signers: { tenant: { name: 'Ben Mieter', email: 'ben@tenant.example', signingOrder: 1 } },
   title: 'Wohnungsübergabe',

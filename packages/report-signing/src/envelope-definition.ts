@@ -40,7 +40,7 @@ import {
   MAX_SIGNER_TEXT,
   MAX_SIGNERS,
 } from './envelope-definition-limits.js'
-import { placesByRole, renderShape, sameDigest } from './places.js'
+import { boundPlaces, placesByRole, renderShape, sameDigest } from './places.js'
 import type { PlaceWords } from './places.js'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces } from './render.js'
@@ -145,6 +145,7 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
       `the envelope would be ${String(bytes)} bytes in UTF-8, past the ${String(MAX_ENVELOPE_BYTES)} written: the service takes ${String(MAX_REQUEST_BYTES)} in one request, headers and all, and ${String(HEADER_HEADROOM_BYTES)} are kept for the headers; its PDF is in it as base64, a third longer than its bytes`,
     )
   sameDigest(render.pdf, render.digest)
+  boundPlaces(render.pdf, render.places)
   return JSON.stringify(definition(base64(render.pdf)))
 }
 

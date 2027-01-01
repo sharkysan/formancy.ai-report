@@ -153,12 +153,30 @@ describe('which entry reads the places', () => {
     { kind: 'signingPlace', id: 'tenant-signs', signer: 'tenant', mark: 'signature', width: 180, height: 36, caption: [{ text: 'Tenant' }] },
   ])
 
-  // `renderPdf` gives the PDF and nothing more (0071's Decision): it reads no place, so a pdfmake that hands over no pages leaves it
-  // drawing every report it drew, in either entry, a place among it.
+  // A preview names no signer, so `renderPdf` of one still reads no place: a pdfmake that hands over no pages leaves it drawing.
   test(
-    'renderPdf reads no place, in Node or in a browser',
+    'renderPdf of a preview reads no place, in Node or in a browser',
     async () => {
-      for (const renderPdf of [renderInNode, renderInBrowser]) expect((await renderPdf(signed, { maxPages: 5 })).length).toBeGreaterThan(0)
+      const preview = documentOf('previewed', [
+        paragraph('Signed in Zürich'),
+        { kind: 'signingPlace', id: 'tenant-signs', mark: 'signature', width: 180, height: 36, caption: [{ text: 'Tenant' }] },
+      ])
+      for (const renderPdf of [renderInNode, renderInBrowser]) expect((await renderPdf(preview, { maxPages: 5 })).length).toBeGreaterThan(0)
+    },
+    TIMEOUT,
+  )
+
+  // A final render of named places writes their binding (0149), so `renderPdf` reads them too: a pdfmake that hands over no pages
+  // refuses it, as it refuses `renderPdfWithPlaces`, rather than draw a PDF a writer would then refuse as unbound.
+  test(
+    'renderPdf of named places refuses where it cannot read them back, in Node or in a browser',
+    async () => {
+      for (const renderPdf of [renderInNode, renderInBrowser])
+        await expect(renderPdf(signed, { maxPages: 5 })).rejects.toMatchObject({
+          code: 'unsupported',
+          subject: 'tenant-signs',
+          message: expect.stringMatching(/no pages/),
+        })
     },
     TIMEOUT,
   )

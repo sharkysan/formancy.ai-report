@@ -131,7 +131,11 @@ What it does not do, and what the operator therefore owns:
 - **TLS and the address.** It listens on plain HTTP on every interface of
   its container; TLS, the public name and the proxy that forwards to it are
   the operator's, and that proxy is named in `FORMANCY_REPORT_TRUSTED_PROXIES`
-  for the rate limit and the log to see a client's address.
+  for the rate limit and the log to see a client's address. report-client
+  and the MCP bin send a token over `http:` only to loopback. The store
+  volume is the server user's alone; `/health` belongs on the orchestration
+  network where that is enough; a read-only root filesystem is the
+  operator's to set. The process cannot enforce the host.
 - **The log.** The audit trail is in it, one line per answered request; a
   durable trail is a collector the operator runs, or a sink an embedder
   writes.

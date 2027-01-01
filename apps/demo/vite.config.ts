@@ -14,7 +14,8 @@ const PAGES = ['index.html', 'fr/index.html', 'it/index.html', 'en/index.html', 
 export default defineConfig({
   base: './',
   plugins: [markIcon(), react(), firmReports(), thirdPartyNotices({ ownModules: [...REPORTS_MODULES], embedded: RENDERER_NOTICES })],
-  server: { port: 4396, strictPort: true },
+  // The dev server binds loopback alone: only preview and deploy carry the production CSP.
+  server: { host: '127.0.0.1', port: 4396, strictPort: true },
   preview: { port: 4396, strictPort: true },
   // The renderer's chunk, as the Studio's (apps/studio/vite.config.ts says what is in it).
   // One page for each language, at an address of its own: the German one's, and a directory of it for each other; and one of the German firm's.

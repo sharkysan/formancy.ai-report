@@ -66,8 +66,9 @@ export default defineConfig({
   // that address alone, so the page opened at another name of the same
   // machine -- 127.0.0.1 -- runs no script. The dev server gets none: its
   // client is an inline script that opens a WebSocket, which the policy
-  // refuses.
-  server: { port: 4394, strictPort: true },
+  // refuses. The dev server binds loopback alone: only preview and deploy
+  // carry the production CSP.
+  server: { port: 4394, strictPort: true, host: '127.0.0.1' },
   preview: { port: 4394, strictPort: true, headers: headersFor('http://localhost:4394/') },
   // Measured with `vite build` (Vite 8.3.5) on 2026-11-15 on an Apple M2
   // under macOS 26.5.2 and Node 22.23.4, each chunk's size as the build

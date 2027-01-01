@@ -22,7 +22,9 @@ import { createReportVerifier } from './identity.js'
 import { STORE_DIR_SETTING } from './settings.js'
 import type { IdentityKeySource, ServerSettings } from './settings.js'
 
-export type OpenedServer = { ok: true; app: FastifyInstance; keyFile: KeySetFile | undefined } | { ok: false; problem: string }
+export type OpenedServer =
+  | { ok: true; app: FastifyInstance; keyFile: KeySetFile | undefined; auditKey: string | undefined; identity: IdentityOptions['key'] }
+  | { ok: false; problem: string }
 
 /** The one key a secret or a public key file names: the secret through resolveSecret, the PEM as the file's text. */
 async function oneKey(source: Exclude<IdentityKeySource, { kind: 'key-set' }>, io: SecretSource): Promise<OneKey> {
@@ -45,8 +47,8 @@ async function oneKey(source: Exclude<IdentityKeySource, { kind: 'key-set' }>, i
  * is the set's own kids, each passed by its reader already, beside a key of
  * at least 32 bytes, so the reader has nothing new to refuse; were it to
  * refuse one, the server would not start, with its sentence. A public key
- * set holds no secret to compare. Checked at start; a key added to the set
- * on SIGHUP is not compared.
+ * set holds no secret to compare. Checked at start, and again after a
+ * key set is read on SIGHUP.
  */
 function isIdentityKey(auditKey: string, key: IdentityOptions['key']): boolean {
   if (key.kind === 'secret') return auditKey === key.secret
@@ -118,7 +120,7 @@ export async function openReportServer(settings: ServerSettings, io: SecretSourc
       trustedProxies: settings.trustedProxies,
       origins: settings.origins,
     })
-    return { ok: true, app, keyFile }
+    return { ok: true, app, keyFile, auditKey, identity: key }
   } catch (error) {
     // Everything above throws an Error whose message is its sentence --
     // data-identity, Fastify and this package -- and a secret source that
@@ -139,8 +141,17 @@ export interface SignalSource {
  * was read and why, the set in force unchanged (formancy.ai-data 0059).
  * Installed whatever the setting, so a SIGHUP -- whose default is to end
  * the process -- never stops the server; with one key, it says so.
+ * After a set is read, the audit key is compared with it again, as at
+ * start: a key added that is the audit key is said at error. The set
+ * already in force is not rolled back -- data-identity's read replaces it
+ * -- so the operator rotates one of the two.
  */
-export function readAgainOnSignal(signals: SignalSource, file: KeySetFile | undefined, log: FastifyBaseLogger): void {
+export function readAgainOnSignal(
+  signals: SignalSource,
+  file: KeySetFile | undefined,
+  log: FastifyBaseLogger,
+  compared?: { readonly auditKey: string; readonly identity: IdentityOptions['key'] },
+): void {
   signals.on('SIGHUP', () => {
     if (file === undefined) {
       log.warn('SIGHUP: the identity key is not a key set file; nothing was read again')
@@ -155,6 +166,8 @@ export function readAgainOnSignal(signals: SignalSource, file: KeySetFile | unde
           'identity keys read again',
         )
       else log.info({ identityKeys: { kids: outcome.kids, leftOut: outcome.leftOut } }, 'identity keys read again; nothing changed')
+      if (outcome.read && compared !== undefined && isIdentityKey(compared.auditKey, compared.identity))
+        log.error('SIGHUP: the audit key is a key of the identity set now in force; rotate one of the two')
     })
   })
 }

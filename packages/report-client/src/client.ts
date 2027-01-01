@@ -117,7 +117,10 @@ interface Sent {
 }
 
 const SERVER_RULE =
-  'server is the report server’s base URL: http: or https:, with no credentials, query, fragment or trailing slash, so that a route’s path can follow it.'
+  'server is the report server’s base URL: https:, or http: on localhost, 127.0.0.1 or [::1], with no credentials, query, fragment or trailing slash, so that a route’s path can follow it.'
+
+/** Plain HTTP is accepted on these hosts only, where a developer's server is: never across a network. The CORS list takes the same three (0046). */
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 /** Whether a route's path can follow `server` as written and reach it: the whole of the rule SERVER_RULE says. */
 function isBaseUrl(server: unknown): server is string {
@@ -128,7 +131,9 @@ function isBaseUrl(server: unknown): server is string {
   } catch {
     return false
   }
-  return (url.protocol === 'https:' || url.protocol === 'http:') && url.username === '' && url.password === '' && !/[?#]/.test(server) && !server.endsWith('/')
+  if (url.username !== '' || url.password !== '' || /[?#]/.test(server) || server.endsWith('/')) return false
+  if (url.protocol === 'https:') return true
+  return url.protocol === 'http:' && LOOPBACK.has(url.hostname)
 }
 
 /**

@@ -756,6 +756,8 @@ describe('against what is not report-server', () => {
       'https://reports.example#top',
       'https://user:a-password@reports.example',
       'ftp://reports.example',
+      'http://reports.example',
+      'http://example.com/reports',
       'reports.example',
       '',
       object,
@@ -767,7 +769,7 @@ describe('against what is not report-server', () => {
         expect((error as Error).message).not.toContain('a-password')
       }
     }
-    for (const server of ['https://reports.example', 'https://example.com/reports', 'http://127.0.0.1:4392'])
+    for (const server of ['https://reports.example', 'https://example.com/reports', 'http://127.0.0.1:4392', 'http://localhost:4392', 'http://[::1]:4392'])
       expect(() => createReportClient({ server, token: () => 'a-token' }), server).not.toThrow()
   })
 })

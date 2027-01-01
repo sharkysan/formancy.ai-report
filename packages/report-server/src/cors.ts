@@ -13,14 +13,15 @@
  *   `CROSS_ORIGIN_REQUEST_HEADERS`, and the listed origin carried back on
  *   every answer of the API, refusals included, with the `ETag` a save
  *   names exposed to it (`CROSS_ORIGIN_RESPONSE_HEADERS`, 0049); with or
- *   without one, a token-bearing request a browser marks cross-site or
- *   same-site refused before its token or its body is read, unless its
- *   origin is listed.
+ *   without one, a token-bearing request whose Origin is present and
+ *   neither listed nor this server's own refused before its token or its
+ *   body is read, whether or not the browser sent Sec-Fetch-Site.
  *
  * Never a wildcard, a pattern, `null` or credentials.
  */
 import { CROSS_ORIGIN_REQUEST_HEADERS, CROSS_ORIGIN_RESPONSE_HEADERS, REFUSALS, ROUTES } from '@formancy/report-server-core'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { DEFAULT_RATE_LIMIT, LIGHT_RATE_FACTOR } from './rate-limit.js'
 import { carriesBody, closingUnread } from './unread.js'
 
 /**
@@ -29,8 +30,7 @@ import { carriesBody, closingUnread } from './unread.js'
  * Data read in each engine's source on 2026-10-13 (formancy.ai-data 0060).
  * Derived, not measured here; it is also the longest a browser that cached
  * a grant keeps sending without asking after its origin leaves the list,
- * which the refusal below closes for every browser that sends
- * Sec-Fetch-Site.
+ * which the refusal below closes for every browser that sends Origin.
  */
 export const PREFLIGHT_MAX_AGE_SECONDS = 600
 
@@ -144,23 +144,35 @@ const VARY_PREFLIGHT = 'Origin, Access-Control-Request-Method, Access-Control-Re
  * Called by createReportServer on every server, before any route, so its
  * hooks cover every route registered after it.
  */
-export function crossOrigin(app: FastifyInstance, options: { origins: readonly string[] }): void {
+export function crossOrigin(app: FastifyInstance, options: { origins: readonly string[]; rateLimit?: { max: number; timeWindowMs: number } }): void {
   const listed = new Set(options.origins)
 
   // A browser that cached a grant keeps sending without asking for up to
   // Max-Age; after its origin left the list its requests would run and only
-  // their answers go unread. So a token-bearing request whose Sec-Fetch-Site
-  // says another site sent it is refused here unless its origin is listed:
-  // after the limiter's onRequest, so it is counted, and before the API's
-  // own preParsing hook, which reads the token, and before the body is
-  // parsed, so no token or body is read and no work is done; a body it
-  // carried closes its connection, unread. The API's own hooks still write
-  // its one event. With no route, the 404 is left as it is.
+  // their answers go unread. So a token-bearing request whose Origin is
+  // present and neither listed nor this server's own is refused here,
+  // whether or not the browser sent Sec-Fetch-Site; a client that sends no
+  // Origin is left to the token. After the limiter's onRequest, so it is
+  // counted, and before the API's own preParsing hook, which reads the
+  // token, and before the body is parsed, so no token or body is read and
+  // no work is done; a body it carried closes its connection, unread. The
+  // API's own hooks still write its one event. With no route, the 404 is
+  // left as it is.
   app.addHook('preParsing', async (request, reply) => {
     if (request.routeOptions.url === undefined || request.headers.authorization === undefined) return undefined
-    const site = request.headers['sec-fetch-site']
-    if (site !== 'cross-site' && site !== 'same-site') return undefined
     const origin = request.headers.origin
+    const site = request.headers['sec-fetch-site']
+    // A browser that sends Origin is held to the list whether or not it
+    // sends Sec-Fetch-Site. The page served from this server's own origin
+    // is that origin, listed or not. A client that sends no Origin -- a
+    // host's own server, curl -- is not a browser and is left to the token.
+    const host = request.headers.host
+    const own = typeof host === 'string' && (origin === `https://${host}` || origin === `http://${host}`)
+    if (typeof origin === 'string' && origin !== '' && !listed.has(origin) && !own) {
+      request.log.info({ reason: 'origin not listed', ...loggable(origin) }, 'cross-origin request refused')
+      return closingUnread(request, reply).code(403).send(REFUSALS['cross-origin-refused'])
+    }
+    if (site !== 'cross-site' && site !== 'same-site') return undefined
     const fromListed = typeof origin === 'string' && listed.has(origin)
     if (fromListed && OFFERED.has(routeKey(request))) return undefined
     request.log.info({ reason: fromListed ? 'route not offered across origins' : 'origin not listed', ...loggable(origin) }, 'cross-origin request refused')
@@ -183,9 +195,10 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   })
 
   // One OPTIONS route per API path: a preflight reads no token and does no
-  // work, so it is no audit event, and it is not counted, so the limiter's
-  // 429, which a page can read, never becomes a refused preflight, which it
-  // cannot. The reason a preflight is refused is the log's, not the answer's.
+  // work, so it is no audit event. It is counted at a higher limit than the
+  // API, so a flood of preflights is bounded and a page's, cached by
+  // Max-Age, stays under it. The reason a preflight is refused is the
+  // log's, not the answer's.
   // A preflight carries no body; one that does is no browser's, and is
   // refused before it is read, its connection closed: uncounted, it would
   // otherwise be parsed whatever it held, and held open however slowly it
@@ -196,37 +209,42 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
     return closingUnread(request, reply).code(400).send(REFUSALS['bad-request'])
   }
   for (const [path, methods] of METHODS) {
-    app.options(path, { config: { rateLimit: false }, onRequest: bodiless }, async (request, reply) => {
-      const origin = request.headers.origin
-      const method = request.headers['access-control-request-method']
-      const asked = String(request.headers['access-control-request-headers'] ?? '')
-        .split(',')
-        .map((name) => name.trim().toLowerCase())
-        .filter((name) => name !== '')
-      const reason =
-        typeof origin !== 'string' || typeof method !== 'string'
-          ? 'not a preflight'
-          : !listed.has(origin)
-            ? 'origin not listed'
-            : !methods.has(method)
-              ? 'method not offered on this route'
-              : !asked.every((name) => (CROSS_ORIGIN_REQUEST_HEADERS as readonly string[]).includes(name))
-                ? 'header not allowed'
-                : undefined
-      if (reason !== undefined) {
-        request.log.info({ reason, ...loggable(origin) }, 'preflight refused')
-        return reply.code(403).header('vary', VARY_PREFLIGHT).send(REFUSALS['cross-origin-refused'])
-      }
-      return reply
-        .code(204)
-        .headers({
-          'access-control-allow-origin': String(origin),
-          'access-control-allow-methods': String(method),
-          'access-control-allow-headers': CROSS_ORIGIN_REQUEST_HEADERS.join(', '),
-          'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
-          vary: VARY_PREFLIGHT,
-        })
-        .send()
-    })
+    const counted = options.rateLimit ?? DEFAULT_RATE_LIMIT
+    app.options(
+      path,
+      { config: { rateLimit: { max: counted.max * LIGHT_RATE_FACTOR, timeWindow: counted.timeWindowMs } }, onRequest: bodiless },
+      async (request, reply) => {
+        const origin = request.headers.origin
+        const method = request.headers['access-control-request-method']
+        const asked = String(request.headers['access-control-request-headers'] ?? '')
+          .split(',')
+          .map((name) => name.trim().toLowerCase())
+          .filter((name) => name !== '')
+        const reason =
+          typeof origin !== 'string' || typeof method !== 'string'
+            ? 'not a preflight'
+            : !listed.has(origin)
+              ? 'origin not listed'
+              : !methods.has(method)
+                ? 'method not offered on this route'
+                : !asked.every((name) => (CROSS_ORIGIN_REQUEST_HEADERS as readonly string[]).includes(name))
+                  ? 'header not allowed'
+                  : undefined
+        if (reason !== undefined) {
+          request.log.info({ reason, ...loggable(origin) }, 'preflight refused')
+          return reply.code(403).header('vary', VARY_PREFLIGHT).send(REFUSALS['cross-origin-refused'])
+        }
+        return reply
+          .code(204)
+          .headers({
+            'access-control-allow-origin': String(origin),
+            'access-control-allow-methods': String(method),
+            'access-control-allow-headers': CROSS_ORIGIN_REQUEST_HEADERS.join(', '),
+            'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
+            vary: VARY_PREFLIGHT,
+          })
+          .send()
+      },
+    )
   }
 }

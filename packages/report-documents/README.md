@@ -3,8 +3,12 @@
 Formancy Report's one PDF reader
 ([0054](../../docs/decisions/0054-a-pdf-is-read-by-one-reader-of-its-own-which-refuses-what-it-cannot-bound.md)).
 The runtime, the renderer, the server and the builders are to read a PDF
-through this package and no other code; nothing calls it yet. No framework,
-no Node, no DOM and no network: ES2023's library and no `@types/node`.
+through this package and no other code; nothing calls it yet. A product
+path that first reads a PDF, a host's or a person's, goes through this
+reader and holds its bounds, as MCP `render_check` holds the renderer's:
+a later caller that skipped them would read an untrusted file without
+them. No framework, no Node, no DOM and no network: ES2023's library and
+no `@types/node`.
 
 ```ts
 import { readDocument } from '@formancy/report-documents'

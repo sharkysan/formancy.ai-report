@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
@@ -67,13 +67,18 @@ describe('a draft', () => {
     const saves = [draft('u-1', report('invoice', 'One')), draft('u-2', report('invoice', 'Two')), draft('u-1', report('invoice', 'Three'))]
     expect(await store.newest(TENANT, 'invoice')).toBeUndefined()
     for (const [at, each] of saves.entries()) {
-      const digest = `sha256:${sha256(JSON.stringify(each.report))}`
+      const digest = `sha256:${sha256(`${JSON.stringify(each.savedBy)}\n${JSON.stringify(each.report)}`)}`
       expect(await store.save(TENANT, 'invoice', at === 0 ? null : at, each)).toEqual({ saved: true, revision: at + 1, digest })
       expect(await store.newest(TENANT, 'invoice')).toEqual({ revision: at + 1, digest, ...each })
     }
     const text = await readFile(join(draftDirectory(TENANT, 'invoice'), '3.json'), 'utf8')
     const written = JSON.stringify(saves[2]?.report)
-    expect(JSON.parse(text)).toEqual({ format: DRAFT_FORMAT, digest: sha256(written), savedBy: 'u-1', report: saves[2]?.report })
+    expect(JSON.parse(text)).toEqual({
+      format: DRAFT_FORMAT,
+      digest: sha256(`${JSON.stringify('u-1')}\n${written}`),
+      savedBy: 'u-1',
+      report: saves[2]?.report,
+    })
     expect(text).toContain(written)
   })
 
@@ -194,18 +199,39 @@ describe('a draft', () => {
     }
   })
 
-  // The cost 0049 states, and StoredRecordError says: a record's digest
-  // covers its report and not who saved it, so a `savedBy` edited by hand
-  // on the volume is served as edited. Held here so that the limitation,
-  // and the error's sentence, are read again the day the digest covers it
-  // too; left standing, they would say a forged `savedBy` is served when it
-  // is refused, or the reverse.
-  test('a record whose savedBy alone was edited by hand is served as edited', async () => {
+  // 0150: the digest covers who saved the draft, so a `savedBy` edited by
+  // hand on the volume is not served. A record written before that, whose
+  // digest covers the report alone, is still read.
+  test('a record whose savedBy alone was edited by hand is not served', async () => {
     await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
     const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
     const record = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
     await writeFile(file, JSON.stringify({ ...record, savedBy: 'u-forged' }))
-    expect(await store.newest(TENANT, 'invoice')).toMatchObject({ revision: 1, savedBy: 'u-forged', report: { title: 'Saved' } })
+    await expect(store.newest(TENANT, 'invoice')).rejects.toBeInstanceOf(StoredRecordError)
+  })
+
+  test('a record whose digest covers the report alone, as a save before 0150 wrote it, is still served', async () => {
+    const saved = report('invoice', 'Saved')
+    await store.save(TENANT, 'invoice', null, draft('u-1', saved))
+    const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
+    const written = JSON.stringify(saved)
+    await writeFile(file, `{"format":${String(DRAFT_FORMAT)},"digest":"${sha256(written)}","savedBy":"u-1","report":${written}}\n`)
+    expect(await store.newest(TENANT, 'invoice')).toMatchObject({
+      revision: 1,
+      savedBy: 'u-1',
+      digest: `sha256:${sha256(written)}`,
+      report: { title: 'Saved' },
+    })
+  })
+
+  test('a draft replaced by a symbolic link is not served', async () => {
+    await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
+    const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
+    const other = join(root, 'elsewhere.json')
+    await writeFile(other, await readFile(file))
+    await rm(file)
+    await symlink(other, file)
+    await expect(store.newest(TENANT, 'invoice')).rejects.toMatchObject({ name: 'StoreFileSystemError', code: 'ELOOP' })
   })
 })
 
@@ -485,6 +511,14 @@ describe('the root', () => {
   // read. The relative root names this case's own directory, which would
   // open: only its being relative refuses it, as the directory a process
   // starts in would otherwise decide where the drafts go.
+  test('that is a symbolic link is refused, naming no setting', async () => {
+    const linked = join(root, 'a-link-to-the-store')
+    await symlink(root, linked)
+    const outcome = await openFileTemplateStore(linked)
+    expect(outcome.ok).toBe(false)
+    if (!outcome.ok) expect(outcome.problem).toMatch(/symbolic link/)
+  })
+
   test('that is a file, relative, missing or not writable is refused, naming no setting', async () => {
     const file = join(root, 'a-file-not-a-directory')
     await writeFile(file, 'x')

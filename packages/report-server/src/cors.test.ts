@@ -213,12 +213,21 @@ describe('the server across origins', () => {
       await refusing.close()
     }
     expect(asked).toEqual([])
-    // The same request from the page's own origin, or with no Sec-Fetch-Site, is the server's to answer.
+    // The same request from the page's own origin, or with no Origin, is the server's to answer: a host's own client sends no Origin.
     const answering = await server({ verifyIdentity: counting })
     expect(
       (await answering.inject({ method: 'GET', url: '/v1/whoami', headers: { 'sec-fetch-site': 'same-origin', authorization: 'Bearer good' } })).statusCode,
     ).toBe(200)
     expect((await answering.inject({ method: 'GET', url: '/v1/whoami', headers: { authorization: 'Bearer good' } })).statusCode).toBe(200)
+    expect(
+      (
+        await answering.inject({
+          method: 'GET',
+          url: '/v1/whoami',
+          headers: { origin: 'https://evil.example', authorization: 'Bearer good' },
+        })
+      ).statusCode,
+    ).toBe(403)
   })
 
   // A list nobody could have meant does not start a server that grants it.

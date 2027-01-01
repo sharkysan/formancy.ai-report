@@ -14,7 +14,7 @@ import { modelProblem, registerModelRoutes } from './model.js'
 import type { ReportServerModel } from './model.js'
 import { plainPath } from './paths.js'
 import { clientAddress, trustedProxiesProblem } from './proxies.js'
-import { DEFAULT_RATE_LIMIT, rateLimitProblem } from './rate-limit.js'
+import { DEFAULT_RATE_LIMIT, LIGHT_RATE_FACTOR, rateLimitProblem } from './rate-limit.js'
 import type { RateLimit } from './rate-limit.js'
 import { carriesBody, closingUnread } from './unread.js'
 
@@ -47,7 +47,8 @@ export interface ReportServerOptions {
    */
   logger?: { stream: { write: (line: string) => void } }
   /**
-   * Requests per client address per window, on every route but `/health`.
+   * Requests per client address per window. `/health` and a CORS preflight
+   * are counted at ten times this limit.
    * Default `DEFAULT_RATE_LIMIT`, Formancy Data's 600 a minute, derived and
    * not measured. An IPv6 client is counted by its /64.
    */
@@ -265,7 +266,7 @@ export async function createReportServer(options: ReportServerOptions): Promise<
     return reply.code(refusal[0]).header('connection', 'close').send(REFUSALS[refusal[1]])
   })
 
-  crossOrigin(app, { origins })
+  crossOrigin(app, { origins, rateLimit: limit })
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     // A file in the store that is not what it wrote, or the file system
@@ -305,17 +306,19 @@ export async function createReportServer(options: ReportServerOptions): Promise<
   // `callNotFound`, so Fastify's own 404, which names the path, never does.
   app.setNotFoundHandler(async (_request, reply) => reply.code(404).send(REFUSALS['not-found']))
 
-  // An orchestrator polls this every few seconds; limiting it would mark a
-  // healthy server unhealthy exactly when it is busiest. HEAD beside GET, as
-  // a monitor may probe either, answered as Fastify's own HEAD routes are:
-  // GET's headers and length, and no body.
+  // An orchestrator polls this every few seconds, so `/health` is counted
+  // at a higher limit than the API: a monitor stays under it, and a flood
+  // of healthchecks is still bounded. HEAD beside GET, as a monitor may
+  // probe either, answered as Fastify's own HEAD routes are: GET's headers
+  // and length, and no body.
+  const healthLimit = { max: limit.max * LIGHT_RATE_FACTOR, timeWindow: limit.timeWindowMs }
   const health = async () => ({ status: 'ok' as const })
-  app.get('/health', { config: { rateLimit: false } }, health)
+  app.get('/health', { config: { rateLimit: healthLimit } }, health)
   const bodiless = async (_request: FastifyRequest, reply: FastifyReply, payload: unknown) => {
     reply.header('content-length', String(Buffer.byteLength(String(payload))))
     return null
   }
-  app.head('/health', { config: { rateLimit: false }, onSend: bodiless }, health)
+  app.head('/health', { config: { rateLimit: healthLimit }, onSend: bodiless }, health)
 
   await app.register(async (api) => {
     auditRequests(api, options.audit)

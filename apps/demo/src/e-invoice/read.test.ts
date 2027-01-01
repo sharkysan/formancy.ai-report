@@ -67,6 +67,7 @@ describe('an e-invoice’s file', () => {
     const name = 'Müller & Söhne <"Bad" & \'Heizung\'>'
     expect(readInvoice(xmlOf({ billing_name: name })).buyer.name).toBe(name)
     expect(readXml('<a:b c="1 &lt; 2">&#x20AC;&#8364;&amp;amp;</a:b>')).toEqual({ name: 'b', attributes: { c: '1 < 2' }, text: '€€&amp;', children: [] })
+    expect(readXml('<a>&#x110000;&#xD800;</a>').text).toBe('&#x110000;&#xD800;')
   })
 
   // Half a file shown as a whole one would be an invoice with half its lines.

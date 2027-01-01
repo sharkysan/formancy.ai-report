@@ -2202,7 +2202,7 @@
         },
         {
           "area": "server",
-          "says": "A stored draft’s digest covers its report and not its savedBy, so a record whose savedBy was edited by hand on the volume is served as edited, where one whose report was edited is refused.",
+          "says": "A stored draft’s digest covers who saved it and its report (0150); a record written before that, whose digest covers the report alone, is still served, and a savedBy edited on such a record is served as edited.",
           "heldBy": "packages/report-server/src/file-store.test.ts"
         },
         {
@@ -3324,7 +3324,7 @@
         },
         {
           "area": "rendering",
-          "says": "Where a place landed is read from `_pdfMakePages`, a property pdfmake's own source marks \"TODO: Why?\", so a pdfmake that drops it refuses every render through `renderPdfWithPlaces` of a report with a place as `unsupported`, rather than report a place at a guess; `renderPdf` reads no place.",
+          "says": "Where a place landed is read from `_pdfMakePages`, a property pdfmake's own source marks \"TODO: Why?\", so a pdfmake that drops it refuses every render through `renderPdfWithPlaces` of a report with a place as `unsupported`, rather than report a place at a guess; a preview's `renderPdf` still reads no place.",
           "heldBy": "packages/report-render-pdf/src/pdfmake.test.ts"
         },
         {
@@ -5335,6 +5335,36 @@
           "area": "editing",
           "says": "The row that writes a whole page in another family or size is the Studio's, which no package holds: an application of a host's own has the command, the action and the measure, and draws its own.",
           "heldBy": "apps/studio/src/questions/whole-page.test.tsx"
+        }
+      ]
+    },
+    "0149": {
+      "reviewed": "sha256:b8b4b854d91d9a7dff513960178dab0fbb8472749c5dad6bee4e772b49878d26",
+      "limitations": [
+        {
+          "area": "rendering",
+          "says": "A host that rewrites a signed PDF, the marks the renderer wrote and the digest is not seen: the writers hold no PDF engine and no key, and a host hands the render over as renderPdfWithPlaces returned it.",
+          "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A preview of a report that names a signer is no longer the same bytes as its final render, which writes the places' binding into the PDF.",
+          "heldBy": "packages/report-render-pdf/src/signing-places.test.ts"
+        },
+        {
+          "area": "rendering",
+          "says": "A final render of named places reads where they landed on every entry, so a pdfmake that drops `_pdfMakePages` refuses that render through `renderPdf` as well as through `renderPdfWithPlaces`.",
+          "heldBy": "packages/report-render-pdf/src/places.test.ts"
+        }
+      ]
+    },
+    "0150": {
+      "reviewed": "sha256:c36d6d0d0b744242c8179fc28199392be3d72ac90ef041d1eac0d8c39aca9ec8",
+      "limitations": [
+        {
+          "area": "server",
+          "says": "A record written before 0150, whose digest covers the report alone, is still served, so a savedBy edited on such a record is served as edited until that draft is saved again.",
+          "heldBy": "packages/report-server/src/file-store.test.ts"
         }
       ]
     }

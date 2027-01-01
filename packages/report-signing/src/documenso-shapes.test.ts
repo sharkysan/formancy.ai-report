@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { ResolvedDocument } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
+import { boundPdf } from './bind-for-test.js'
 import {
   DISTRIBUTION_METHODS,
   envelopeCreatePayload,
@@ -134,7 +135,7 @@ function problems(value: unknown, path: string, reached: Set<string>): string[] 
   return found
 }
 
-const PDF = new TextEncoder().encode('%PDF-1.7\n% a lease\n%%EOF\n')
+const BARE = new TextEncoder().encode('%PDF-1.7\n% a lease\n%%EOF\n')
 const place = (
   id: string,
   signer: string,
@@ -161,15 +162,18 @@ const DOCUMENT: ResolvedDocument = {
   body: [{ kind: 'paragraph', runs: [{ text: 'The tenant rents the flat.' }] }],
 }
 
+const LONGEST_PLACES = [
+  place('landlord-signs', 'landlord', 'signature', 1, 0, 0, 180, 36),
+  place('tenant-signs', 'tenant', 'signature', 1, 415.28, 805.89, 180, 36),
+  place('tenant-dates', 'tenant', 'date', 2, 0, 805.89, 595.28, 36),
+]
+const PDF = boundPdf(BARE, LONGEST_PLACES, DOCUMENT)
+
 /** A lease of a signature and a date for each of two roles, every text the host gives at its longest, every order at its ends, and the boxes at the page's corners. */
 const LONGEST: EnvelopeCreatePayloadInput = {
   render: {
     pdf: PDF,
-    places: [
-      place('landlord-signs', 'landlord', 'signature', 1, 0, 0, 180, 36),
-      place('tenant-signs', 'tenant', 'signature', 1, 415.28, 805.89, 180, 36),
-      place('tenant-dates', 'tenant', 'date', 2, 0, 805.89, 595.28, 36),
-    ],
+    places: LONGEST_PLACES,
     digest: `sha256:${createHash('sha256').update(PDF).digest('hex')}`,
   },
   document: DOCUMENT,

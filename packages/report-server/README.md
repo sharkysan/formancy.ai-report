@@ -136,6 +136,12 @@ sets `FORMANCY_REPORT_STORE_DIR` to and keeps the template store in, and
 nothing else: its code in `/app` is root's, so a process made to write
 cannot rewrite it. The volume above is what keeps the store when the
 container is removed; run without one, the drafts go with the container.
+The server speaks plain HTTP: TLS in front of it is the operator's, and
+report-client and the MCP bin send a token over `http:` only to loopback.
+Give the store volume to the server's user alone, keep `/health` on the
+orchestration network where that network is enough, and a read-only root
+filesystem is the operator's to set: the process cannot enforce the host.
+
 It runs with `docker run --read-only` as well, which an operator may add,
 the store's directory then a volume they mount, since a read-only root file
 system leaves it nowhere to write; the container gate runs it both ways.
@@ -172,7 +178,7 @@ value.
 | `FORMANCY_REPORT_AUTHOR_ROLES` | The host's roles that author, comma-separated. Unset, none |
 | `FORMANCY_REPORT_PUBLISHER_ROLES` | The roles that publish. Unset, none |
 | `FORMANCY_REPORT_ADMIN_ROLES` | The roles that administer. Unset, none |
-| `FORMANCY_REPORT_RATE_LIMIT` | Requests a minute per client address, on every route but `/health`. Unset, 600: Formancy Data's default, a choice and not a measurement |
+| `FORMANCY_REPORT_RATE_LIMIT` | Requests a minute per client address. Unset, 600: Formancy Data's default, a choice and not a measurement. `/health` and a CORS preflight are counted at ten times that limit |
 | `FORMANCY_REPORT_TRUSTED_PROXIES` | The proxies whose `X-Forwarded-For` names the client address: IP addresses and CIDR ranges, comma-separated, never `*`, `true`, a hop count (formancy.ai-data 0071), or entries that together trust every IPv4 or every IPv6 peer as Fastify matches one: an IPv4 peer, written plain or IPv4-mapped, against the IPv4 entries and the ranges inside `::ffff:0:0/96`, so `::ffff:0:0/96` trusts every IPv4 peer and `::/1` none; any other IPv6 peer against the other IPv6 ranges. Unset, none |
 | `FORMANCY_REPORT_CORS_ORIGINS` | The origins whose pages may call the API, each exactly as a browser sends `Origin`: never a wildcard, a pattern or `null`, and plain HTTP only on loopback (formancy.ai-data 0060). Unset, none |
 | `FORMANCY_REPORT_AUDIT_KEY` | A secret reference to the key the audit trail names who asked by: at least 32 bytes, and not the identity key -- the secret, the public key's text, or a key of the set -- as the server compares them at start. Unset, nobody is named |
@@ -286,7 +292,10 @@ provider, model, completer }` does not start the server.
 - **Prune a revision.** Every revision a save writes stays on disk, with
   `savedBy`, the subject of the token that saved it, a claim's value kept
   at rest beside the tenant's documents and in every backup of the volume;
-  the record's digest covers the report and not `savedBy`.
+  the record's digest covers who saved it and the report
+  ([0150](../../docs/decisions/0150-a-stored-drafts-digest-covers-who-saved-it-and-its-report.md));
+  a record written before that, whose digest covers the report alone, is
+  still read. The store follows no symbolic link.
 - **Flush a directory.** A revision's file is flushed before it is linked,
   but its directory is not after, as in Formancy Data's store, so an
   acknowledged save can lose its name on power loss; and a volume that

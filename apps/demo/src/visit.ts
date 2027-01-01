@@ -63,12 +63,47 @@ export const forget = (): void => {
   }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** An order as this page wrote one, or undefined where the stored text is not one. */
+function orderOf(value: unknown): Order | undefined {
+  if (!isRecord(value)) return undefined
+  const { record, number, customer, orderedOn, invoiceNo, invoiced, business } = value
+  if (typeof record !== 'string' || typeof number !== 'string' || typeof customer !== 'string' || typeof orderedOn !== 'string') return undefined
+  if (invoiceNo !== undefined && typeof invoiceNo !== 'string') return undefined
+  if (typeof invoiced !== 'boolean' || typeof business !== 'boolean') return undefined
+  return { record, number, customer, orderedOn, invoiceNo, invoiced, business }
+}
+
+/** What `text` holds of a visit, or nothing where it is not one this page wrote. */
+function visitInText(text: string): { mine: readonly { order: Order; due: string }[]; before: Rows | undefined } | undefined {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return undefined
+  }
+  if (!isRecord(parsed) || !Array.isArray(parsed['mine'])) return undefined
+  const mine: { order: Order; due: string }[] = []
+  for (const item of parsed['mine']) {
+    if (!isRecord(item) || typeof item['due'] !== 'string' || !/^-?[0-9]+$/.test(item['due'])) return undefined
+    const order = orderOf(item['order'])
+    if (order === undefined) return undefined
+    mine.push({ order, due: item['due'] })
+  }
+  if (parsed['before'] !== undefined && !Array.isArray(parsed['before'])) return undefined
+  const before = parsed['before'] as Rows | undefined
+  if (before !== undefined && before.some((row) => !isRecord(row))) return undefined
+  return { mine, before }
+}
+
 /** What this tab knew of the copy behind `firm`, if that is the copy it knew: an order it saw invoiced waits for its invoice in no other. */
 export async function visitOf(firm: Firm, country: Country): Promise<Visit> {
   const text = kept(visitIn(country))
   if (text === null) return NOTHING
-  const { mine, before } = JSON.parse(text) as { readonly mine: readonly { readonly order: Order; readonly due: string }[]; readonly before?: Rows }
+  const held = visitInText(text)
+  if (held === undefined) return NOTHING
   const waiting = await firm.toInvoice()
-  if (!waiting.ok || waiting.value.some(({ record }) => mine.some(({ order }) => order.record === record))) return NOTHING
-  return { mine: mine.map(({ order, due }) => ({ order, due: BigInt(due) })), before }
+  if (!waiting.ok || waiting.value.some(({ record }) => held.mine.some(({ order }) => order.record === record))) return NOTHING
+  return { mine: held.mine.map(({ order, due }) => ({ order, due: BigInt(due) })), before: held.before }
 }

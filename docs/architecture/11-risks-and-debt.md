@@ -258,8 +258,8 @@ rule's vector, which pdfmake copies into the page without reading it
 renderer pins. A pdfmake that drops the property, or stops copying a
 vector's own properties, refuses every render through
 `renderPdfWithPlaces` of a report with a place as `unsupported`; it never
-reports a place at a guess. `renderPdf` reads no place, and draws such a
-report all the same.
+reports a place at a guess. A final render of named places reads them on
+every entry, so that the PDF holds their binding ([0149](../decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)); a preview names no signer, and `renderPdf` of one still reads no place.
 The place is known on the PDF by its rule's length and its caption, as a
 drawing is by its size, so a line of that length with the same words
 under it could stand in for one there. The builders do not offer a place
@@ -286,11 +286,13 @@ Character counts are the writer's, in UTF-16 code units, the email rule
 and the routing order's bound are its own, the 64 KiB kept for a
 request's headers is chosen and not measured, and the whole PDF, every
 name it prints, goes to the service to be kept where the host's account
-is. The render's digest shows that its PDF is the one it named, not that
-the places were read from it: a host that changes the PDF and computes
-its digest again is not seen, nor is a place on a page the PDF does not
-have, so that rests on the host handing the render over as it was
-returned.
+is. The render's digest shows that its PDF is the one it named. A final
+render of named places also writes their binding, and the document's,
+into the PDF, and a writer refuses places or a document those bytes do
+not hold ([0149](../decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
+A host that rewrites the PDF, the marks and the digest is still not
+seen, nor is a place on a page the PDF does not have, so that rests on
+the host handing the render over as it was returned.
 
 ### A self-hosted service's payload sent once, by hand
 

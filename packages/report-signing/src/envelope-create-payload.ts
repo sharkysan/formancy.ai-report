@@ -38,7 +38,7 @@ import {
   MAX_PAYLOAD_TITLE,
   PAYLOAD_POSITION_PLACES,
 } from './envelope-create-payload-limits.js'
-import { placesByRole, renderShape, sameDigest } from './places.js'
+import { boundDocument, boundPlaces, placesByRole, renderShape, sameDigest } from './places.js'
 import type { HeldPlace, PlaceWords } from './places.js'
 import { documentShape, noPlaceholder } from './placeholders.js'
 import { SigningRefusal } from './refusal.js'
@@ -68,7 +68,7 @@ export type DistributionMethod = (typeof DISTRIBUTION_METHODS)[number]
 export interface EnvelopeCreatePayloadInput {
   /** A final render and the places it reports, as `renderPdfWithPlaces` gives them. */
   readonly render: RenderWithPlaces
-  /** The resolved document the render was drawn of, whose every text is held to printing no placeholder. Nothing binds it to the render: hand over the one drawn. */
+  /** The resolved document the render was drawn of, whose every text is held to printing no placeholder, and whose binding the PDF holds (0149): hand over the one drawn. */
   readonly document: ResolvedDocument
   /** The person who signs for each role a place names, keyed by the role, and for no other role. */
   readonly signers: Readonly<Record<string, PayloadSigner>>
@@ -137,6 +137,8 @@ export function envelopeCreatePayload(input: EnvelopeCreatePayloadInput): Envelo
   noStraySigner(given, new Set(recipients.map(({ role }) => role)))
   noPlaceholder(document)
   sameDigest(pdf, digest)
+  boundPlaces(pdf, places)
+  boundDocument(pdf, document)
   const meta = {
     signingOrder: input.signingOrder,
     distributionMethod: input.distribution,

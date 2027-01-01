@@ -12,7 +12,9 @@
  * code the notices plugin could not see (formancy.ai-data 0046). This is
  * the modern build: it uses `Map.prototype.getOrInsertComputed`, which a
  * browser older than that method lacks, and there the preview says it
- * failed.
+ * failed. The pin is pdfjs-dist 6.4.299, after CVE-2026-16633; getDocument
+ * in that release has no enableScripting, and this preview draws no
+ * annotation layer, which is where that option lives.
  */
 import { GlobalWorkerOptions, getDocument, TextLayer } from 'pdfjs-dist'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
@@ -60,6 +62,9 @@ export interface PdfLoading {
  * copy is loaded: the bytes the person downloads stay whole.
  */
 export function loadPdf(bytes: Uint8Array): PdfLoading {
+  // PDF.js 6.4's getDocument has no enableScripting: that option is the
+  // annotation layer's, which this preview does not draw. The pin is
+  // 6.4.299, after CVE-2026-16633, and the page's CSP refuses inline script.
   const task = getDocument({ data: bytes.slice() })
   return {
     promise: task.promise.then(loaded),

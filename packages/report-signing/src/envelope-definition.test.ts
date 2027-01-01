@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
+import { boundPdf } from './bind-for-test.js'
 import { envelopeDefinition, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, SIGNING_REFUSAL_CODES, SigningRefusal } from './index.js'
 import type { EnvelopeDefinitionInput, EnvelopeSigner, RenderWithPlaces, ReportedPlace, SigningRefusalCode } from './index.js'
 
@@ -32,7 +33,10 @@ const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: nu
   box: { left, top, width: size[0] ?? 0, height: size[1] ?? 0 },
 })
 
-const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF): RenderWithPlaces => ({ pdf, places, digest: sha256(pdf) })
+const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF): RenderWithPlaces => {
+  const bound = boundPdf(pdf, places)
+  return { pdf: bound, places, digest: sha256(bound) }
+}
 
 /** A lease the landlord signs and dates and the tenant signs, its places as the renderer reports them: by page, then top, then left. */
 const LEASE = rendered([
@@ -129,7 +133,7 @@ describe('an envelope definition', () => {
     expect(written(INPUT)).toEqual({
       emailSubject: 'Please sign the lease of flat 3B',
       emailBlurb: 'The lease is attached. Sign where it says.',
-      documents: [{ documentBase64: Buffer.from(PDF).toString('base64'), documentId: '1', name: 'Lease, flat 3B.pdf', fileExtension: 'pdf' }],
+      documents: [{ documentBase64: Buffer.from(LEASE.pdf).toString('base64'), documentId: '1', name: 'Lease, flat 3B.pdf', fileExtension: 'pdf' }],
       recipients: {
         signers: [
           {
@@ -181,10 +185,11 @@ describe('an envelope definition', () => {
   test("holds the PDF's very bytes, whatever its length and every byte value", () => {
     const pattern = Uint8Array.from({ length: 100_003 }, (_, at) => (at * 131 + 7) % 256)
     for (const pdf of [PDF, new Uint8Array([...PDF, 0x0a]), new Uint8Array([...PDF, 0x0a, 0xff]), pattern, pattern.subarray(1), pattern.subarray(2)]) {
-      const [document] = written({ ...INPUT, render: rendered(LEASE.places, pdf) }).documents
+      const render = rendered(LEASE.places, pdf)
+      const [document] = written({ ...INPUT, render }).documents
       expect(document?.documentBase64).toMatch(/^[A-Za-z0-9+/]*={0,2}$/)
-      expect(document?.documentBase64.length).toBe(Math.ceil(pdf.length / 3) * 4)
-      expect(Buffer.from(document?.documentBase64 ?? '', 'base64').equals(pdf)).toBe(true)
+      expect(document?.documentBase64.length).toBe(Math.ceil(render.pdf.length / 3) * 4)
+      expect(Buffer.from(document?.documentBase64 ?? '', 'base64').equals(render.pdf)).toBe(true)
     }
   })
 
@@ -491,8 +496,10 @@ describe('an envelope refused', () => {
     expect(message).toContain("the render's digest")
     expect(message).toContain('changed after the render')
     expect(message).not.toMatch(/places were read/)
-    const [document] = written({ ...INPUT, render: { ...LEASE, pdf: changed, digest: sha256(changed) } }).documents
-    expect(document?.documentBase64).toBe(Buffer.from(changed).toString('base64'))
+    expect(refusal({ ...INPUT, render: { ...LEASE, pdf: changed, digest: sha256(changed) } }).code).toBe('unbound-places')
+    const rebound = boundPdf(changed, LEASE.places)
+    const [document] = written({ ...INPUT, render: { pdf: rebound, places: LEASE.places, digest: sha256(rebound) } }).documents
+    expect(document?.documentBase64).toBe(Buffer.from(rebound).toString('base64'))
     const far = written({ ...INPUT, render: rendered([place('tenant-signs', 'tenant', 'signature', 99_999, 56, 700)]), signers: { tenant: TENANT } })
     expect(far.recipients.signers[0]?.tabs.signHereTabs?.[0]?.pageNumber).toBe('99999')
   })
@@ -508,14 +515,16 @@ describe('an envelope refused', () => {
   test('writes a body of exactly 35,651,584 less 65,536 bytes, and refuses one byte more', () => {
     expect([MAX_REQUEST_BYTES, HEADER_HEADROOM_BYTES, MAX_ENVELOPE_BYTES]).toEqual([35_651_584, 65_536, 35_586_048])
     const subjected = (emailSubject: string, pdf: Uint8Array): EnvelopeDefinitionInput => ({ ...INPUT, emailSubject, render: rendered(LEASE.places, pdf) })
-    // The body but for its document's base64, by a PDF of three bytes, four characters.
-    const rest = (subject: string): number => Buffer.byteLength(envelopeDefinition(subjected(subject, Uint8Array.of(1, 2, 3)))) - 4
+    // The body but for its document's base64, by a PDF of three bytes and the binding written after it.
+    const tiny = rendered(LEASE.places, Uint8Array.of(1, 2, 3)).pdf
+    const rest = (subject: string): number => Buffer.byteLength(envelopeDefinition(subjected(subject, Uint8Array.of(1, 2, 3)))) - Math.ceil(tiny.length / 3) * 4
     let subject = 'Bitte unterschreiben – Größe \u{1F58A}'
     while ((MAX_ENVELOPE_BYTES - rest(subject)) % 4 !== 0) subject += '.'
-    const pdf = Uint8Array.from({ length: ((MAX_ENVELOPE_BYTES - rest(subject)) / 4) * 3 }, (_, at) => at % 251)
+    const room = ((MAX_ENVELOPE_BYTES - rest(subject)) / 4) * 3
+    const pdf = Uint8Array.from({ length: room - (tiny.length - 3) }, (_, at) => at % 251)
     const body = envelopeDefinition(subjected(subject, pdf))
     expect(Buffer.byteLength(body)).toBe(35_586_048)
-    expect(Buffer.from((JSON.parse(body) as Envelope).documents[0]?.documentBase64 ?? '', 'base64').equals(pdf)).toBe(true)
+    expect(Buffer.from((JSON.parse(body) as Envelope).documents[0]?.documentBase64 ?? '', 'base64').equals(rendered(LEASE.places, pdf).pdf)).toBe(true)
     const { code, message } = refusal(subjected(`${subject}.`, pdf))
     expect(code).toBe('too-large')
     for (const bound of [MAX_ENVELOPE_BYTES, MAX_REQUEST_BYTES, HEADER_HEADROOM_BYTES]) expect(message).toContain(String(bound))
@@ -574,6 +583,8 @@ describe('the refusal codes', () => {
       'invalid-distribution',
       'invalid-document',
       'placeholder',
+      'unbound-places',
+      'unbound-document',
     ])
   })
 })

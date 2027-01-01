@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { ResolvedDocument, SigningPlace } from '@formancy/report-runtime'
 import { describe, expect, test } from 'vitest'
+import { boundPdf } from './bind-for-test.js'
 import {
   envelopeCreatePayload,
   MAX_PAYLOAD_EMAIL,
@@ -44,14 +45,10 @@ const place = (
   page: readonly [number, number] = A4,
 ): ReportedPlace => ({ id, signer, mark, page: at, pageWidth: page[0], pageHeight: page[1], box: { left, top, width: size[0], height: size[1] } })
 
-const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF): RenderWithPlaces => ({ pdf, places, digest: sha256(pdf) })
-
-/** A lease the landlord signs and dates and the tenant signs, its places as the renderer reports them: by page, then top, then left. */
-const LEASE = rendered([
-  place('landlord-signs', 'landlord', 'signature', 1, 56.69, 700.5),
-  place('tenant-signs', 'tenant', 'signature', 1, 300.31, 700.5),
-  place('landlord-dates', 'landlord', 'date', 2, 56.69, 100.49),
-])
+const rendered = (places: readonly ReportedPlace[], pdf: Uint8Array = PDF, document: unknown = DOCUMENT): RenderWithPlaces => {
+  const bound = boundPdf(pdf, places, document)
+  return { pdf: bound, places, digest: sha256(bound) }
+}
 
 const signing = (id: string, signer: string, mark: SigningPlace['mark'], caption: string): SigningPlace => ({
   kind: 'signingPlace',
@@ -82,6 +79,13 @@ const DOCUMENT: ResolvedDocument = {
     signing('landlord-dates', 'landlord', 'date', 'Date'),
   ],
 }
+
+/** A lease the landlord signs and dates and the tenant signs, its places as the renderer reports them: by page, then top, then left. */
+const LEASE = rendered([
+  place('landlord-signs', 'landlord', 'signature', 1, 56.69, 700.5),
+  place('tenant-signs', 'tenant', 'signature', 1, 300.31, 700.5),
+  place('landlord-dates', 'landlord', 'date', 2, 56.69, 100.49),
+])
 
 const LANDLORD: PayloadSigner = { name: 'Anna Vermieterin', email: 'anna@landlord.example', signingOrder: 1 }
 const TENANT: PayloadSigner = { name: 'Ben Mieter', email: 'ben@tenant.example', signingOrder: 2 }
@@ -484,13 +488,12 @@ describe('a payload refused', () => {
     for (const name of names) expect(message).toContain(name)
   })
 
-  // The digest names the PDF; nothing names the document. A host that
-  // hands over a document other than the one the render was drawn of --
-  // another report's, or one it built -- has the placeholder check read
-  // words the PDF may not print, and miss words it does. Pinned here, so
-  // that no word claims the writer reads the PDF's text.
-  test('writes the payload of a document other than the one drawn: nothing binds the document to the render', () => {
+  // The digest names the PDF; the binding names the places and the
+  // document the renderer drew (0149). A host that hands over another
+  // document is refused. A host that rewrites the PDF, the bindings and
+  // the digest is not seen, as one that recomputes the PDF's digest is not.
+  test('refuses a document other than the one the PDF was drawn of', () => {
     const other: ResolvedDocument = { ...DOCUMENT, info: { ...DOCUMENT.info, title: 'Another report' }, body: [] }
-    expect(written({ ...INPUT, document: other })).toEqual(written(INPUT))
+    expect(refusal({ ...INPUT, document: other }).code).toBe('unbound-document')
   })
 })

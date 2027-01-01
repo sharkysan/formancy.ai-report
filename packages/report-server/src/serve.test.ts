@@ -356,4 +356,28 @@ describe('a key set file (formancy.ai-data 0059)', () => {
     expect(lines.join('')).not.toContain('half-written')
     expect((await whoami(result.app, await sign(first, { alg: 'HS256', kid: 'k1' }))).statusCode).toBe(200)
   })
+
+  test('says so when a key read again on SIGHUP is the audit key', async () => {
+    const first = randomBytes(32)
+    const audit = 'an-audit-key-for-this-test-only-of-40-bytes'
+    const file = join(directory, 'keys.json')
+    await writeFile(file, jwks({ k1: first }))
+    const result = await open(
+      settingsOf({
+        ...base,
+        FORMANCY_REPORT_IDENTITY_KEYS_FILE: file,
+        FORMANCY_REPORT_IDENTITY_ALGORITHM: 'HS256',
+        FORMANCY_REPORT_AUDIT_KEY: 'env:AUDIT_KEY',
+      }),
+      source({ AUDIT_KEY: audit }),
+    )
+    if (!result.ok) throw new Error(result.problem)
+    const signals = new EventEmitter()
+    readAgainOnSignal(signals, result.keyFile, result.app.log, { auditKey: result.auditKey as string, identity: result.identity })
+    await writeFile(file, jwks({ k1: first, k2: Buffer.from(audit, 'utf8') }))
+    signals.emit('SIGHUP')
+    for (let wait = 0; wait < 40 && !lines.join('').includes('audit key is a key of the identity set'); wait += 1)
+      await new Promise((resolve) => setTimeout(resolve, 25))
+    expect(lines.join('')).toContain('SIGHUP: the audit key is a key of the identity set now in force')
+  })
 })

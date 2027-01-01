@@ -25,9 +25,10 @@
  * empty text prints only where it has no rows, and the title is the PDF's
  * metadata. Those are refused too.
  *
- * Nothing binds the document to the render: the digest names the PDF, not
- * what it was drawn of, so a host that hands over another document has
- * this read words the PDF may not print, and miss words it does.
+ * The digest names the PDF; the payload writer then refuses a document
+ * whose binding those bytes do not hold (0149), so a host that hands over
+ * another document is refused, and a host that rewrites the PDF, the
+ * marks and the digest is still not seen.
  */
 import type { ResolvedDocument } from '@formancy/report-runtime'
 import { SigningRefusal } from './refusal.js'

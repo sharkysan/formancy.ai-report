@@ -16,9 +16,11 @@ export interface XmlElement {
 }
 
 const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+const fromReference = (value: number, all: string): string =>
+  Number.isInteger(value) && value >= 0 && value <= 0x10ffff && (value < 0xd800 || value > 0xdfff) ? String.fromCodePoint(value) : all
 const plain = (text: string): string =>
   text.replaceAll(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (all, hex?: string, decimal?: string, name?: string) =>
-    hex !== undefined ? String.fromCodePoint(parseInt(hex, 16)) : decimal !== undefined ? String.fromCodePoint(Number(decimal)) : (ENTITIES[name ?? ''] ?? all),
+    hex !== undefined ? fromReference(parseInt(hex, 16), all) : decimal !== undefined ? fromReference(Number(decimal), all) : (ENTITIES[name ?? ''] ?? all),
   )
 const bare = (name: string): string => name.slice(name.indexOf(':') + 1)
 

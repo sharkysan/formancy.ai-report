@@ -28,7 +28,7 @@ if (!opened.ok) {
   console.error(opened.problem)
   process.exit(1)
 }
-const { app, keyFile } = opened
+const { app, keyFile, auditKey, identity } = opened
 
 // What the server runs on, without a value an operator would not log
 // themselves: how many roles hold each capacity, the proxies and origins
@@ -49,7 +49,7 @@ app.log.info(
 // SIGHUP reads the key set file again, and with one key says it read
 // nothing; either way it no longer stops the server, which is Node's
 // default. Installed before listen, so no signal arrives without it.
-readAgainOnSignal(process, keyFile, app.log)
+readAgainOnSignal(process, keyFile, app.log, auditKey === undefined ? undefined : { auditKey, identity })
 
 // On SIGTERM a container stops taking requests and finishes the ones in flight.
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

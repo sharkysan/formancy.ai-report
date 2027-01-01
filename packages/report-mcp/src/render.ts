@@ -24,7 +24,7 @@
  */
 import { DATA_MODES, RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { DataMode, ImageBytes, ImageRef, RenderManifest, ReportData, RuntimeError } from '@formancy/report-runtime'
-import { assetDigest, MAX_REPORT_BYTES, validateReport } from '@formancy/report-spec'
+import { assetDigest, MAX_ASSET_BYTES, MAX_ASSETS, MAX_REPORT_BYTES, validateReport } from '@formancy/report-spec'
 import { bytesOf, invalid, MAX_ANSWER_BYTES, plural } from './tools.js'
 import type { ToolResult } from './tools.js'
 
@@ -45,6 +45,10 @@ export const RENDER_CHECK_REFUSALS = [
   'asset-not-base64',
   /** An asset whose bytes are not the digest it was given with. */
   'asset-not-its-digest',
+  /** More assets than `MAX_ASSETS`, refused before any is decoded. */
+  'too-many-assets',
+  /** An asset whose bytes, or whose base64, are past `MAX_ASSET_BYTES`, refused before it is hashed. */
+  'asset-too-large',
   /** An answer past `MAX_ANSWER_BYTES`. */
   'answer-too-large',
 ] as const
@@ -122,12 +126,29 @@ function assetsOf(given: unknown): Map<string, ImageBytes> | ToolResult {
   const found = new Map<string, ImageBytes>()
   if (given === undefined) return found
   if (!Array.isArray(given)) return refusedHere('invalid-arguments', 'assets is a list of { asset, digest, mediaType, base64 }')
+  if (given.length > MAX_ASSETS)
+    return refusedHere('too-many-assets', `assets holds ${String(given.length)} entries, past the ${String(MAX_ASSETS)} a report may declare`, {
+      count: given.length,
+      max: MAX_ASSETS,
+    })
+  const maxBase64 = Math.ceil(MAX_ASSET_BYTES / 3) * 4
   for (const [index, entry] of given.entries()) {
     const { asset, digest, mediaType, base64 } = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>
     if (!isText(asset) || !isText(digest) || !isText(mediaType) || !isText(base64))
       return refusedHere('invalid-arguments', `asset ${String(index)} is not { asset, digest, mediaType, base64 }, each a string`, { index })
+    if (base64.length > maxBase64)
+      return refusedHere('asset-too-large', `the bytes of asset ${asset} are past the ${String(MAX_ASSET_BYTES)} an asset may have`, {
+        asset,
+        max: MAX_ASSET_BYTES,
+      })
     const bytes = decoded(base64)
     if (bytes === undefined) return refusedHere('asset-not-base64', `the bytes of asset ${asset} are not base64`, { asset })
+    if (bytes.length > MAX_ASSET_BYTES)
+      return refusedHere('asset-too-large', `the bytes of asset ${asset} are ${String(bytes.length)}, past the ${String(MAX_ASSET_BYTES)} an asset may have`, {
+        asset,
+        bytes: bytes.length,
+        max: MAX_ASSET_BYTES,
+      })
     const actual = assetDigest(bytes)
     if (actual !== digest)
       return refusedHere('asset-not-its-digest', `the bytes of asset ${asset} are ${actual}, not the ${digest} they were given with`, { asset, digest, actual })

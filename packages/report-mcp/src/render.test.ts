@@ -234,6 +234,15 @@ describe('the assets an agent passes', () => {
     expect(await code({ assets: [{ ...logo, base64: `${logo?.base64 ?? ''}=` }] })).toBe('asset-not-base64')
     expect(await code({ mode: 'draft' as unknown as 'final' })).toBe('invalid-arguments')
   })
+
+  test('refuses more assets than a report may declare, and an asset past MAX_ASSET_BYTES, before hashing', async () => {
+    const [logo] = STARTER_ASSETS
+    if (logo === undefined) throw new Error('the corpus has no starter image')
+    const many = Array.from({ length: 65 }, (_, index) => ({ ...logo, asset: `a${String(index)}` }))
+    expect(dataOf<Refused>(await renderCheck(quotation({ assets: many }))).refusal?.code).toBe('too-many-assets')
+    const huge = 'A'.repeat(Math.ceil((20 * 1024 * 1024) / 3) * 4 + 4)
+    expect(dataOf<Refused>(await renderCheck(quotation({ assets: [{ ...logo, base64: huge }] }))).refusal?.code).toBe('asset-too-large')
+  })
 })
 
 describe('no PDF leaves it', () => {

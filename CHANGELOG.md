@@ -10,6 +10,20 @@ later.
 
 ## Unreleased
 
+- **A final render of named signing places writes their binding into the PDF,**
+  and a signing writer keeps the digest check and refuses places, or a document,
+  those bytes do not hold. A preview of such a report is no longer the same
+  bytes as its final render. Hand the writers the render as
+  `renderPdfWithPlaces` returned it
+  ([0149](docs/decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
+- **A stored draft's digest covers who saved it and its report.** A record
+  written before that, whose digest covers the report alone, is still read
+  ([0150](docs/decisions/0150-a-stored-drafts-digest-covers-who-saved-it-and-its-report.md)).
+- **report-client and the MCP bin send a token over `http:` only to loopback.**
+  The server speaks plain HTTP: TLS in front of it is the operator's.
+- **The MCP bin refuses a token file anyone but its owner can read.** The
+  token is never a tool argument and never in an error; a save confirmation
+  is the client's.
 - **The Studio's downloads are of what you wrote.** Whoever changed a text and pressed
   Download PDF at once saved the page as it was before, and nothing said so: the invoice
   went out with its old terms. The PDF, the XML and the Word file wait for the new page

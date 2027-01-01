@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { boundPdf } from './bind-for-test.js'
 import { envelopeDefinition } from './index.js'
 import type { EnvelopeDefinitionInput, ReportedPlace } from './index.js'
 
@@ -79,7 +80,7 @@ function judged(body: unknown): { readonly problems: string[]; readonly reached:
   return { problems: problems(body, bodySchema(), 'body', reached), reached }
 }
 
-const pdf = new TextEncoder().encode('%PDF-1.7\n%%EOF\n')
+const bare = new TextEncoder().encode('%PDF-1.7\n%%EOF\n')
 const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: number): ReportedPlace => ({
   id,
   signer,
@@ -91,14 +92,18 @@ const place = (id: string, signer: string, mark: ReportedPlace['mark'], page: nu
 })
 
 /** An envelope with every part the writer writes: a blurb, an embedded signer and a signer who is not, a Sign Here tab and a Date Signed tab. */
+const PLACES = [
+  place('landlord-signs', 'landlord', 'signature', 1),
+  place('tenant-signs', 'tenant', 'signature', 1),
+  place('landlord-dates', 'landlord', 'date', 2),
+]
+const pdf = boundPdf(bare, PLACES)
+
+/** An envelope with every part the writer writes: a blurb, an embedded signer and a signer who is not, a Sign Here tab and a Date Signed tab. */
 const EVERY_PART: EnvelopeDefinitionInput = {
   render: {
     pdf,
-    places: [
-      place('landlord-signs', 'landlord', 'signature', 1),
-      place('tenant-signs', 'tenant', 'signature', 1),
-      place('landlord-dates', 'landlord', 'date', 2),
-    ],
+    places: PLACES,
     digest: `sha256:${createHash('sha256').update(pdf).digest('hex')}`,
   },
   signers: {

@@ -187,7 +187,18 @@ export type { FacturXProfileTerms, XRechnungTerms, XRechnungVersion } from '@for
  * a PNG's or a JPEG's structure read as an upload reads it, which the
  * renderer checks a picture by before it inflates a PNG's image data.
  */
-export { assetDigest, IMAGE_REFUSAL_CODES, imageHeader, MAX_ASSET_BYTES, MAX_ASSET_SIDE, sniffImage } from '@formancy/report-spec'
+export {
+  assetDigest,
+  DOCUMENT_MARK,
+  documentBinding,
+  IMAGE_REFUSAL_CODES,
+  imageHeader,
+  MAX_ASSET_BYTES,
+  MAX_ASSET_SIDE,
+  PLACES_MARK,
+  placesBinding,
+  sniffImage,
+} from '@formancy/report-spec'
 export type { ImageRefusal, ImageRefusalCode, JpegHeader, PngHeader, RasterHeader } from '@formancy/report-spec'
 /**
  * What report-spec decides of an SVG asset, handed on as the QR-bill's

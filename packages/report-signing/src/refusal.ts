@@ -38,6 +38,10 @@ export const SIGNING_REFUSAL_CODES = [
   'invalid-document',
   /** A document that prints two opening braces together, or a text one of whose lines ends with one, white space aside: what a service that scans the PDF for placeholders would read as one. */
   'placeholder',
+  /** A PDF that does not hold the binding of the places the render reports: the places were not read from those bytes. */
+  'unbound-places',
+  /** A PDF that does not hold the binding of the document the payload writer was given: the document is not the one those bytes were drawn of. */
+  'unbound-document',
 ] as const
 export type SigningRefusalCode = (typeof SIGNING_REFUSAL_CODES)[number]
 
