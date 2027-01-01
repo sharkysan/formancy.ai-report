@@ -38,6 +38,37 @@ export function utf8Length(text: string): number {
   return bytes
 }
 
+/**
+ * `text` as UTF-8 bytes, written without `TextEncoder`, which is the DOM's
+ * and Node's. A pair of surrogates is one character of four bytes, as
+ * `utf8Length` counts it. JSON.stringify writes a lone surrogate as an
+ * escape, so a places digest hashed of that text is the renderer's.
+ */
+export function utf8Bytes(text: string): Uint8Array {
+  const bytes = new Uint8Array(utf8Length(text))
+  let at = 0
+  for (let index = 0; index < text.length; index++) {
+    const unit = text.charCodeAt(index)
+    if (unit < 0x80) bytes[at++] = unit
+    else if (unit < 0x800) {
+      bytes[at++] = 0xc0 | (unit >> 6)
+      bytes[at++] = 0x80 | (unit & 0x3f)
+    } else if (unit >= 0xd800 && unit <= 0xdbff) {
+      const low = text.charCodeAt(++index)
+      const point = 0x10000 + ((unit - 0xd800) << 10) + (low - 0xdc00)
+      bytes[at++] = 0xf0 | (point >> 18)
+      bytes[at++] = 0x80 | ((point >> 12) & 0x3f)
+      bytes[at++] = 0x80 | ((point >> 6) & 0x3f)
+      bytes[at++] = 0x80 | (point & 0x3f)
+    } else {
+      bytes[at++] = 0xe0 | (unit >> 12)
+      bytes[at++] = 0x80 | ((unit >> 6) & 0x3f)
+      bytes[at++] = 0x80 | (unit & 0x3f)
+    }
+  }
+  return bytes
+}
+
 /** `value` as a text the host gives, `what` it is: refused unless it is well-formed text, not empty unless `empty`, of at most `bound` UTF-16 code units. */
 export function heldText(value: unknown, what: string, bound?: number, empty = false): string {
   const refused = (message: string): SigningRefusal => new SigningRefusal('invalid-text', `${what} ${message}`)

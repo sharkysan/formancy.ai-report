@@ -45,6 +45,8 @@ export const SETTINGS = Object.freeze({
   FORMANCY_REPORT_AUDIT_KEY: 'a secret reference to the key the audit trail names who asked by; unset, nobody is named',
   FORMANCY_REPORT_STORE_DIR:
     'required: the absolute path of the directory the server keeps its templates’ drafts and images in; the image sets /var/lib/formancy-report',
+  FORMANCY_REPORT_STORE_KEY:
+    'a secret reference to the key a tenant’s directory is named by HMAC-SHA-256 of its claim; unset, the unkeyed SHA-256, so a volume already written is still found',
   PORT: 'the port the server listens on; unset, 4392',
 })
 
@@ -88,6 +90,8 @@ export interface ServerSettings {
   auditKey: string | undefined
   /** An absolute path, opened by serve.ts as the template store (0049): never made, never resolved here. */
   storeDir: string
+  /** A secret reference, resolved by serve.ts; undefined, a tenant's directory is the unkeyed SHA-256 of its claim. */
+  storeKey: string | undefined
   port: number
 }
 
@@ -227,6 +231,10 @@ export function readSettings(env: Environment): SettingsReading {
       `${STORE_DIR_SETTING} is an absolute path: the store is named from it, so that the directory the server starts in cannot move where the drafts are kept.`,
     )
 
+  const storeKey = value('FORMANCY_REPORT_STORE_KEY')
+  const storeKeyReference = referenceProblem('FORMANCY_REPORT_STORE_KEY', storeKey)
+  if (storeKeyReference !== undefined) problems.push(storeKeyReference)
+
   const portText = value('PORT')
   const port = portText === undefined ? DEFAULT_PORT : /^[1-9][0-9]{0,4}$/.test(portText) ? Number(portText) : Number.NaN
   if (!(port >= 1 && port <= 65_535)) problems.push('PORT is a whole number from 1 to 65535.')
@@ -265,6 +273,7 @@ export function readSettings(env: Environment): SettingsReading {
       origins: origins.origins,
       auditKey,
       storeDir,
+      storeKey,
       port,
     },
   }

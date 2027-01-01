@@ -125,6 +125,7 @@ by `MAX_PAYLOAD_TITLE`, `MAX_PAYLOAD_NAME`, `MAX_PAYLOAD_EMAIL`,
 | `invalid-distribution` | The payload's: a distribution that is neither `EMAIL` nor `NONE` |
 | `invalid-document` | The payload's: a document that is not one the runtime resolves -- no object, no body, page header, page footer or title, or holding what is no plain data |
 | `placeholder` | The payload's: a document any of whose texts holds two opening braces together, or one that ends the text or a line of it, white space aside, which the service would read as a placeholder |
+| `other-places` | Places whose SHA-256 is not the places digest the render names: a place moved after the render, its PDF digest kept |
 
 `MAX_ENVELOPE_BYTES` is `MAX_REQUEST_BYTES`, the most the API takes in one
 request, headers and all, less `HEADER_HEADROOM_BYTES`, 64 KiB kept for

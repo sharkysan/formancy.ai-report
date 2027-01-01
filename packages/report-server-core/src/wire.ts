@@ -59,9 +59,10 @@ export interface WhoAmI {
  * The stored draft's format number, the fourth version line (0046): written
  * into every record a store keeps and compared when one is read, so a record
  * of another number is refused rather than read as this one. A draft record
- * whose shape changes takes the next number.
+ * whose shape changes takes the next number. Format 2 covers who saved the
+ * draft as well as the report (0149); a store still reads format 1.
  */
-export const DRAFT_FORMAT = 1 as const
+export const DRAFT_FORMAT = 2 as const
 
 /** One template of the tenant, as `GET /v1/templates` lists it: the report's own id, its newest draft's revision and its title. */
 export interface TemplateSummary {

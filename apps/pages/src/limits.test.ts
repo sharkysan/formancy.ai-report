@@ -319,7 +319,14 @@ describe('what the start page says Formancy Report does not do yet', () => {
       'readAnswer',
       'translationRequest',
     ])
-    expect(valuesFrom('report-server', '@formancy/report-ai')).toEqual(['MAX_MODEL_REQUEST_BYTES', 'REQUEST_KINDS', 'briefingDigest', 'modelBriefing'])
+    expect(valuesFrom('report-server', '@formancy/report-ai')).toEqual([
+      'MAX_MODEL_REQUEST_BYTES',
+      'REQUEST_KINDS',
+      'briefingDigest',
+      'heldModelUser',
+      'isRequestKind',
+      'modelBriefing',
+    ])
   })
 
   // "No consistent read from Formancy Data" is true while the one package

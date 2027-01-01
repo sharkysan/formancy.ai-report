@@ -755,15 +755,12 @@ faces, bytes and all.
 
 - **Fetch anything.** The data and the asset bytes are the host's to hand
   over; the runtime reads no database and follows no address.
-- **Check an image's digest.** The host's lookup is trusted to return the
-  bytes the digest pins. Not for want of a hash: a pure SHA-256,
-  `@noble/hashes`', reaches the runtime through `@formancy/spec`, and
-  report-spec's `assetDigest` names an added image by it; checking
-  digests changes what every host's resolver must satisfy, and is a
-  decision of its own
-  ([0030](../../docs/decisions/0030-an-image-asset-may-be-an-svg-of-drawing-elements-alone-cleaned-once-and-refused-at-print-in-any-other-form.md)).
-  So what prints of an SVG is in the approved form, and that it is the
-  approved drawing is the host's to keep.
+- **Trust a lookup without checking its digest.** The runtime checks the
+  bytes the host's lookup returns against the digest that names them, by
+  report-spec's `assetDigest`, after the size limit
+  ([0149](../../docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
+  What prints of an SVG is in the approved form, and the digest says the
+  bytes are the ones the report pinned.
 - **Format with one engine's results everywhere.** Grouping marks, month
   names and currency symbols are the engine's ICU's, so the same report can
   print differently on two engines: an fr-CH amount groups its thousands

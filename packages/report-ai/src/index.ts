@@ -15,6 +15,8 @@ export type { RequestKind } from './kinds.js'
 export { MAX_CHANGE_STEPS, MAX_MODEL_REQUEST_BYTES, requestBytes } from './limits.js'
 export { askThrough } from './ask-through.js'
 export type { Complete, ModelCompletion, ModelRequest } from './ask-through.js'
+export { heldModelUser } from './held-user.js'
+export type { HeldUser } from './held-user.js'
 
 // A language's missing words: asked for, read back by key, and held to the
 // format and the compiler as one batch before a person sees it (0085).

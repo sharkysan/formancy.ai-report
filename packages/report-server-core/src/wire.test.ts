@@ -132,9 +132,9 @@ describe('the wire', () => {
   // that finds another number refuses it, so the number a writer stamps and
   // a reader compares must be one constant, and a number that is not 1
   // would fail every record already written.
-  test('stamps a draft with format 1, as a constant', () => {
-    expect(DRAFT_FORMAT).toBe(1)
-    expectTypeOf(DRAFT_FORMAT).toEqualTypeOf<1>()
+  test('stamps a draft with format 2, as a constant', () => {
+    expect(DRAFT_FORMAT).toBe(2)
+    expectTypeOf(DRAFT_FORMAT).toEqualTypeOf<2>()
   })
 
   // Four refusals carry a field to the requester alone. A client that

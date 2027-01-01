@@ -1115,11 +1115,12 @@ withoutImageMetadata(png) // { ok: true, bytes }: the PNG written again of the c
   metadata, as it does today (`jpeg-metadata.test.ts`,
   `png-metadata.test.ts`).
 
-What it does not do: inflate a PNG's image data, which needs a
-decompressor ES2023 does not have. The renderer does at print, so a PNG
-whose data does not inflate to the scanlines its header promises passes
-here and is refused there. Nothing decodes a JPEG's scan, so a scan cut
-short inside its data is written as it came.
+`imageHeader` does not inflate a PNG's image data. `pngScanlinesHold`
+does, on pako at exactly 3.0.2, and a keep and an add refuse a PNG whose
+data does not inflate to the scanlines its header promises
+([0149](../../docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
+Nothing decodes a JPEG's scan, so a scan cut short inside its data is
+written as it came and refused at print.
 
 ## A font's bytes
 

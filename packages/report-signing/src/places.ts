@@ -16,6 +16,7 @@
  * as `renderPdfWithPlaces` returned it.
  */
 import { assetDigest, isFieldKey, isIdentifier } from '@formancy/report-spec'
+import { utf8Bytes } from './texts.js'
 import type { SigningMark } from '@formancy/report-spec'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces, ReportedPlace } from './render.js'
@@ -127,5 +128,22 @@ export function sameDigest(pdf: Uint8Array, digest: string): void {
     throw new SigningRefusal(
       'other-pdf',
       "the PDF's SHA-256 is not the render's digest: its bytes were swapped or changed after the render, and the render is sent as renderPdfWithPlaces returned it",
+    )
+}
+
+/**
+ * Refused where the render named its places' digest and the places are not
+ * those: a place moved after the render while the PDF's digest was kept.
+ * A render that names no places digest is a host's of an earlier renderer,
+ * and is left to the PDF's digest alone.
+ */
+export function samePlaces(places: readonly unknown[], placesDigest: unknown): void {
+  if (placesDigest === undefined) return
+  if (typeof placesDigest !== 'string')
+    throw new SigningRefusal('invalid-render', 'the render is not one renderPdfWithPlaces gives: its places digest is no text')
+  if (assetDigest(utf8Bytes(JSON.stringify(places))) !== placesDigest)
+    throw new SigningRefusal(
+      'other-places',
+      "the places' SHA-256 is not the render's places digest: a place was moved after the render, and the render is sent as renderPdfWithPlaces returned it",
     )
 }

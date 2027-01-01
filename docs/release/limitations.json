@@ -235,7 +235,7 @@
         },
         {
           "area": "data",
-          "says": "An image's bytes are not checked against their digest: the host's lookup is trusted to return what the digest pins."
+          "says": "An image's and a font's bytes are checked against their digest after the size limit, by report-spec's assetDigest; a host's lookup that returns other bytes is refused."
         },
         {
           "area": "runtime",
@@ -1271,8 +1271,8 @@
         },
         {
           "area": "builders",
-          "says": "Adding an image checks its size, what its bytes are, a PNG's or a JPEG's structure with every chunk's CRC, and its sides, and an SVG whole; a PNG whose image data does not inflate to the scanlines its header promises, or a JPEG whose scan is corrupt, is added and kept, and refused as `invalid-asset` only when it prints.",
-          "heldBy": "packages/report-spec/src/image-header.test.ts"
+          "says": "Adding an image checks its size, what its bytes are, a PNG's or a JPEG's structure with every chunk's CRC, a PNG's image data inflated to the scanlines its header promises, and its sides, and an SVG whole; a JPEG whose scan is corrupt is added and kept, and refused as `invalid-asset` only when it prints.",
+          "heldBy": "packages/report-spec/src/png-data.test.ts"
         },
         {
           "area": "builders",
@@ -1290,7 +1290,7 @@
         },
         {
           "area": "builders",
-          "says": "The asset id an add hands the host's `keep` is the one it means to declare, and another editor of the same session may declare it meanwhile for other bytes, the add then refused with the bytes kept under it; and the runtime checks no bytes against their digest. A store keys what it keeps by digest, or by id and digest, never by id alone, or a lookup could print another image unseen.",
+          "says": "The asset id an add hands the host's `keep` is the one it means to declare, and another editor of the same session may declare it meanwhile for other bytes, the add then refused with the bytes kept under it. The runtime checks the bytes a lookup returns against their digest. A store keys what it keeps by digest, or by id and digest, never by id alone, or a lookup that answered by id alone would still be refused where the digest does not match.",
           "heldBy": "packages/report-builder-core/src/images.test.ts"
         },
         {
@@ -2202,17 +2202,17 @@
         },
         {
           "area": "server",
-          "says": "A stored draft’s digest covers its report and not its savedBy, so a record whose savedBy was edited by hand on the volume is served as edited, where one whose report was edited is refused.",
+          "says": "A stored draft of format 2 has a digest that covers who saved it and the report, so a record whose savedBy was edited by hand is refused; a record of format 1 is still read, and its digest covers the report alone, so one whose savedBy was edited is served as edited.",
           "heldBy": "packages/report-server/src/file-store.test.ts"
         },
         {
           "area": "server",
-          "says": "A tenant’s directory in the store is the unkeyed SHA-256 of its tenant claim, so whoever can list the volume can tell which directory is a tenant whose claim they can guess.",
+          "says": "Without FORMANCY_REPORT_STORE_KEY a tenant’s directory is the unkeyed SHA-256 of its tenant claim, so whoever can list the volume can tell which directory is a tenant whose claim they can guess; setting the key names directories by HMAC-SHA-256 and moves every tenant.",
           "heldBy": "packages/report-server/src/file-store.test.ts"
         },
         {
           "area": "server",
-          "says": "A store an embedder writes for itself must keep absolute paths out of its errors: the server logs the file store’s own errors by fields that name no absolute path, and any other store’s error in its generic line as thrown, its message and stack included, which no test here exercises."
+          "says": "A store an embedder writes for itself must keep absolute paths out of its errors: the server logs the file store’s own errors by fields that name no absolute path, and any other unexpected error by its code and the route, never the error’s message or stack."
         },
         {
           "area": "server",
@@ -2248,7 +2248,7 @@
         },
         {
           "area": "server",
-          "says": "A malformed precondition, a body past its route’s limit and a media type the route does not read are answered before the actions table is asked, so a person without the capacity has a malformed save refused 400 rather than 403, and up to MAX_ASSET_BYTES of an image read before the 403."
+          "says": "A malformed precondition, a body past its route’s limit and a media type the route does not read are answered before the actions table is asked, so a person without the capacity has a malformed save refused 400 rather than 403. A keep by a person who may not keep is refused 403 before the body is read."
         },
         {
           "area": "server",
@@ -2257,7 +2257,7 @@
         },
         {
           "area": "server",
-          "says": "An SVG the server serves carries no X-Content-Type-Options: nosniff and no sandboxing content security policy; the token its route needs and the drawing elements checkSvg admits alone stand in for them."
+          "says": "An SVG the server serves is sent as an attachment, with Content-Security-Policy: sandbox and X-Content-Type-Options: nosniff; a raster is inline. The token its route needs still stands with them."
         },
         {
           "area": "server",
@@ -3368,7 +3368,7 @@
         },
         {
           "area": "rendering",
-          "says": "The render's digest shows only that its PDF is the one it named: a host that changes the PDF and computes its digest again sends tabs where the old pages put them, and a place on a page the PDF does not have is written, since the writer reads no PDF, so a host hands the render over as `renderPdfWithPlaces` returned it.",
+          "says": "The render's digest shows only that its PDF is the one it named: a host that changes the PDF and computes its digest again sends tabs where the old pages put them, and a place on a page the PDF does not have is written, since the writer reads no PDF. Where the render names its places' digest, a writer refuses places that are not those; a render of an earlier renderer that names none is left to the PDF's digest alone. A host hands the render over as `renderPdfWithPlaces` returned it.",
           "heldBy": "packages/report-signing/src/envelope-definition.test.ts"
         },
         {
@@ -3838,7 +3838,7 @@
         },
         {
           "area": "server",
-          "says": "The model's endpoint is narrowed, not closed: the briefing is the server's, but an author can ask the model anything under it and read the answer, which the author's capacity, ten requests a minute per person, the body's 256 KiB, 300 seconds and the trail bound and record and do not prevent; nothing caps what it costs but the provider's own limits.",
+          "says": "The model's endpoint is narrowed, not closed: the briefing is the server's, and the user part is held to the form report-ai writes, accounts withheld again, but an author who writes that form still asks under it and reads the answer, which the author's capacity, ten requests a minute per person, the body's 256 KiB, 300 seconds and the trail bound and record and do not prevent; nothing caps what it costs but the provider's own limits.",
           "heldBy": "packages/report-server/src/model-route.test.ts"
         },
         {
@@ -4518,7 +4518,7 @@
         },
         {
           "area": "editing",
-          "says": "A change's request withholds whole, behind a marker, every string in which report-spec's detector finds an account -- a text, a list of runs read as it prints, an expression by its literals, a field's label, an id -- so a model is not shown a bank line, nor a sender's line the detector misreads as one, and may change neither; and, by report-core's own `printedText`, every expression that computes or chooses among literals that hold a digit, and every run of a list that prints one, unread, so a model is shown a marker for much of what an invoice computes, a total's VAT among it. An account the detector does not find is sent with its words: one split between two components or two texts, parted by a condition's literals, or written in a way `reachChanges` does not find either.",
+          "says": "A change's request withholds whole, behind a marker, every string in which report-spec's detector finds an account -- a text, a list of runs read as it prints, an expression by its literals, a field's label, an id -- so a model is not shown a bank line, nor a sender's line the detector misreads as one, and may change neither; and, by report-core's own `printedText`, every expression that computes or chooses among literals that hold a digit, and every run of a list that prints one, unread, so a model is shown a marker for much of what an invoice computes, a total's VAT among it. An account the detector misses of a string alone is still withheld where the request's strings that may be pieces of one, joined, hold it (0149). An account in an image, and a non-IBAN with no country prefix, still reach the model where that join holds none.",
           "heldBy": "packages/report-ai/src/change/request.test.ts"
         },
         {
@@ -5335,6 +5335,27 @@
           "area": "editing",
           "says": "The row that writes a whole page in another family or size is the Studio's, which no package holds: an application of a host's own has the command, the action and the measure, and draws its own.",
           "heldBy": "apps/studio/src/questions/whole-page.test.tsx"
+        }
+      ]
+    },
+    "0149": {
+      "reviewed": "sha256:405678a2ba128325139a6a267b112416bc5d8463ef8dbfc01673efb01c3f9990",
+      "limitations": [
+        {
+          "area": "format",
+          "says": "A JPEG’s entropy-coded scan is still not decoded at keep or add: a corrupt scan inside a well-formed JPEG still reaches print."
+        },
+        {
+          "area": "server",
+          "says": "A token is good until exp, with no revocation list, as already documented; the file store’s compare-and-swap still needs a local file system and one instance. A draft of format 1 is still read, and its digest covers the report alone."
+        },
+        {
+          "area": "server",
+          "says": "Without FORMANCY_REPORT_STORE_KEY a tenant’s directory is the unkeyed SHA-256 of its claim, so a volume already written is still found; setting the key moves every tenant’s directory."
+        },
+        {
+          "area": "editing",
+          "says": "An account in an image, and a non-IBAN with no country prefix, still reach the model where the request’s strings joined hold none."
         }
       ]
     }

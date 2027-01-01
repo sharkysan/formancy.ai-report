@@ -38,7 +38,7 @@ import {
   MAX_PAYLOAD_TITLE,
   PAYLOAD_POSITION_PLACES,
 } from './envelope-create-payload-limits.js'
-import { placesByRole, renderShape, sameDigest } from './places.js'
+import { placesByRole, renderShape, sameDigest, samePlaces } from './places.js'
 import type { HeldPlace, PlaceWords } from './places.js'
 import { documentShape, noPlaceholder } from './placeholders.js'
 import { SigningRefusal } from './refusal.js'
@@ -137,6 +137,7 @@ export function envelopeCreatePayload(input: EnvelopeCreatePayloadInput): Envelo
   noStraySigner(given, new Set(recipients.map(({ role }) => role)))
   noPlaceholder(document)
   sameDigest(pdf, digest)
+  samePlaces(places, render.placesDigest)
   const meta = {
     signingOrder: input.signingOrder,
     distributionMethod: input.distribution,

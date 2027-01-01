@@ -63,8 +63,8 @@ carries but that token contributes to it.
   (`asset.read`); and the model's two, `GET /v1/model` (`model.read`) and
   `POST /v1/model/complete` (`model.ask`).
 - **`WhoAmI`**, **`Health`** -- what those answer.
-- **`DRAFT_FORMAT`** -- the stored draft's format number, `1`, which a
-  reader compares and refuses another of.
+- **`DRAFT_FORMAT`** -- the stored draft's format number, `2`, which a
+  reader compares; a record of format 1 is still read.
 - **`TemplateSummary`**, **`TemplateList`**, **`Draft`**,
   **`DraftSaved`**, **`ImageKept`** -- what the draft slice's routes
   answer: a template by its report's own id, its revision and its title; a

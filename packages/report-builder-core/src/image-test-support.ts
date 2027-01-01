@@ -4,8 +4,8 @@
  *
  * The PNGs and JPEGs are built here byte by byte, their CRCs computed bit
  * by bit from PNG's definition, so that no test's picture leans on the
- * reader it checks. Their image data is a few bytes nothing inflates: an
- * add reads a picture's structure and header, and leaves its data to print.
+ * reader it checks. A PNG's image data inflates to the scanlines its
+ * header promises, since an add now holds that too (0149).
  */
 import { emptyReport, validateReport } from '@formancy/report-spec'
 import type { FacturXInvoice, FieldRef, Inline, ReportDefinition, XRechnungInvoice } from '@formancy/report-spec'
@@ -23,6 +23,41 @@ function crc(bytes: Uint8Array): number {
 
 const uint32 = (value: number): number[] => [value >>> 24, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff]
 const ascii = (text: string): number[] => [...text].map((char) => char.charCodeAt(0))
+
+/** Adler-32 of `data`, as zlib's checksum. */
+function adler32(data: Uint8Array): number {
+  let a = 1
+  let b = 0
+  for (const byte of data) {
+    a = (a + byte) % 65521
+    b = (b + a) % 65521
+  }
+  return ((b << 16) | a) >>> 0
+}
+
+/** A zlib stream of stored blocks, so a PNG's scanlines inflate without Node's zlib. */
+function zlibStored(raw: Uint8Array): number[] {
+  const out = [0x78, 0x01]
+  for (let at = 0; at < raw.length || at === 0;) {
+    const take = Math.min(65535, raw.length - at)
+    const last = at + take >= raw.length
+    out.push(last ? 0x01 : 0x00, take & 0xff, (take >>> 8) & 0xff, ~take & 0xff, (~take >>> 8) & 0xff)
+    for (let i = 0; i < take; i++) out.push(raw[at + i] ?? 0)
+    at += take
+    if (raw.length === 0) break
+  }
+  const sum = adler32(raw)
+  out.push((sum >>> 24) & 0xff, (sum >>> 16) & 0xff, (sum >>> 8) & 0xff, sum & 0xff)
+  return out
+}
+
+/** The image data of a truecolour 8-bit PNG of `width` × `height`, filter 0 on each row. */
+function idatOf(width: number, height: number): number[] {
+  if (width < 1 || height < 1) return zlibStored(new Uint8Array(0))
+  const row = 1 + width * 3
+  const raw = new Uint8Array(row * height)
+  return zlibStored(raw)
+}
 
 function chunk(type: string, data: readonly number[], wrong = false): number[] {
   const body = [...ascii(type), ...data]
@@ -42,7 +77,7 @@ export function png(width: number, height: number, wrong = false): Uint8Array {
     0x1a,
     0x0a,
     ...chunk('IHDR', header, wrong),
-    ...chunk('IDAT', [0x78, 0x9c, 0x63, 0, 0, 0, 1, 0, 1]),
+    ...chunk('IDAT', idatOf(width, height)),
     ...chunk('IEND', []),
   ])
 }

@@ -799,6 +799,9 @@ importers:
       '@formancy/report-runtime':
         specifier: workspace:*
         version: link:../report-runtime
+      '@formancy/report-spec':
+        specifier: workspace:*
+        version: link:../report-spec
       '@pdfme/pdf-lib':
         specifier: 6.2.8
         version: 6.2.8
@@ -815,9 +818,6 @@ importers:
       '@formancy/report-core':
         specifier: workspace:*
         version: link:../report-core
-      '@formancy/report-spec':
-        specifier: workspace:*
-        version: link:../report-spec
       '@pdfme/common':
         specifier: 6.2.8
         version: 6.2.8
@@ -1296,6 +1296,9 @@ importers:
       '@noble/hashes':
         specifier: 2.5.1
         version: 2.5.1
+      pako:
+        specifier: 3.0.2
+        version: 3.0.2
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'

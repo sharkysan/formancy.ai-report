@@ -126,8 +126,9 @@ export default defineConfig({
   // less, with 96.0 kB of room under the limit.
   // What holds the chunks is this warning, a test that counts the chart
   // chunk's loads and one zrender and one echarts in it, and one that
-  // holds the writer, fflate and pako to one chunk the pipeline imports
-  // dynamically (src/preview/chunks.test.ts); what does not is a budget
+  // holds the writer and fflate to one chunk the pipeline imports
+  // dynamically, pako loading with the page since report-spec inflates a
+  // PNG at add (0149) (src/preview/chunks.test.ts); what does not is a budget
   // for each chunk that fails, which a test reading each chunk's size
   // would be, and nothing is that today.
   build: { chunkSizeWarningLimit: 2000 },
