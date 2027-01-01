@@ -20,6 +20,7 @@ import type { ImageResolver } from '@formancy/report-runtime'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import type { ListedFont } from '../faces/listed.js'
+import { namedParts } from '../starters/part-names.js'
 import { useStudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import type { KeptProps } from './account.js'
@@ -271,9 +272,11 @@ export function QuestionsPane({
   const heading = useId()
   const everyPage = useId()
   const report = session.document()
-  const { page, everyPage: running } = pageParts(state)
+  const listedParts = pageParts(state)
+  const page = namedParts(opened.starter.id, listedParts.page, locale)
+  const running = namedParts(opened.starter.id, listedParts.everyPage, locale)
   const { detail: rows } = opened.starter.data
-  const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows), [editor, state, report, locale, rows])
+  const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows, opened.starter.id), [editor, state, report, locale, rows, opened.starter.id])
   const offers = useMemo(() => colourOffers(report, images), [report, images])
   const [listed, setListed] = useState<readonly ListedFont[]>([])
   const trialOf = async (written: ReportDefinition): Promise<'printed' | 'missing-character' | 'unprinted'> =>

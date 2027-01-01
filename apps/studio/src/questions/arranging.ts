@@ -22,6 +22,7 @@ import {
   rowEdges,
   windowQuestion,
 } from '@formancy/report-builder-core'
+import { namedParts } from '../starters/part-names.js'
 import type {
   ChartRows,
   EditorLocale,
@@ -211,9 +212,19 @@ const windowSide = (report: ReportDefinition): EnvelopeWindow | null =>
   report.regions.reportHeader.flatMap((component) => (component.kind === 'columns' ? (component.envelopeWindow ?? []) : []))[0] ?? null
 
 /** What may be done with the page of `report`; `rows` are the sample customers', which a new chart is made to have room for. */
-export function arrangingOf(editor: ReportEditor, state: EditorState, report: ReportDefinition, locale: EditorLocale, rows: ChartRows | undefined): Arranging {
-  const blocks = pageBlocks(state)
-  const { page } = pageParts(state)
+export function arrangingOf(
+  editor: ReportEditor,
+  state: EditorState,
+  report: ReportDefinition,
+  locale: EditorLocale,
+  rows: ChartRows | undefined,
+  starter = '',
+): Arranging {
+  const blocks = pageBlocks(state).map((block) => {
+    const parts = namedParts(starter, block.parts, locale)
+    return { ...block, parts, names: parts.map(({ name }) => name) }
+  })
+  const page = namedParts(starter, pageParts(state).page, locale)
   const kindOf = (key: string): string | undefined => componentAt(report, key)?.component.kind
   const spaces = pageWhites(report, state, blocks, locale)
   const words = editorText(locale)

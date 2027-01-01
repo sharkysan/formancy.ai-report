@@ -177,7 +177,7 @@ export function Asked({
     return {
       ...field,
       ...(field.key === '/content/0/text' ? { kind: 'text' as const } : {}),
-      label: NAMES[field.key] ?? field.label,
+      label: node.kind === 'text' && /^\/content\/\d+\/text$/.test(field.key) ? t('questions.text') : (NAMES[field.key] ?? field.label),
       ...(character === undefined ? {} : { error: t('questions.character', { character }) }),
     }
   }

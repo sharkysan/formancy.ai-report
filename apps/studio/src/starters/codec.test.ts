@@ -1,6 +1,7 @@
 import { dataOf, STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { describe, expect, test } from 'vitest'
 import { decodeStarters, encodeStarters, forCustomer, fromBase64, toBase64 } from './codec.js'
+import { prepareStudio } from './prepare.js'
 import { starters, STARTERS_IMPORT, STARTERS_MODULE, startersSource } from './plugin.js'
 
 /** The module the plugin writes, as the page receives it: parsed from its source text. */
@@ -14,13 +15,16 @@ describe('the starters, from the corpus to the page', () => {
   // The page never imports the corpus; it gets the plugin's JSON. A value
   // JSON cannot carry -- a BigInt, undefined, a byte array in the data --
   // would arrive changed or not at all, and the Studio would edit and print
-  // a starter that is not the corpus's, while the PDF tests in
-  // report-render-pdf proved the corpus's. Compared whole, as parsed.
-  test('arrive as the corpus has them', () => {
+  // a starter that is not the one prepared, while the PDF tests in
+  // report-render-pdf proved the corpus's. Compared whole, as parsed. The
+  // invoice arrives written in four languages, with each language's sample
+  // beside it; the others as the corpus has them.
+  test('arrive as the Studio opens them', () => {
     const { starters } = received()
+    const prepared = prepareStudio(STARTERS.map((starter) => ({ ...starter, customers: STARTER_CUSTOMERS[starter.id] ?? [] })))
     expect(starters.map((starter) => starter.id)).toEqual(STARTERS.map((starter) => starter.id))
     for (const [index, starter] of starters.entries()) {
-      const original = STARTERS[index]
+      const original = prepared[index]
       expect(starter).toEqual({
         id: original?.id,
         title: original?.title,
@@ -28,9 +32,25 @@ describe('the starters, from the corpus to the page', () => {
         report: original?.report,
         data: original?.data,
         parameters: original?.parameters,
-        customers: STARTER_CUSTOMERS[original?.id ?? ''],
+        customers: original?.customers,
+        ...(original?.editions === undefined ? {} : { editions: original.editions }),
       })
     }
+  })
+
+  // The invoice billed as a language's sample names that sample's first
+  // customer; the other two stay the German ones, so a person still has
+  // the long name and the missing value to look at.
+  test('bills the invoice’s first sample customer of each language, and keeps the others German', () => {
+    const invoice = received().starters.find(({ id }) => id === 'invoice')
+    const german = STARTER_CUSTOMERS['invoice']
+    expect(invoice?.editions?.['fr-CH']?.customers.map((customer) => customer.name)).toEqual(['Boulangerie Favre SA', german?.[1]?.name, german?.[2]?.name])
+    expect(invoice?.editions?.['en-CH']?.customers.map((customer) => customer.name)).toEqual([
+      'Riverside Coffee Roasters AG',
+      german?.[1]?.name,
+      german?.[2]?.name,
+    ])
+    expect(invoice?.editions?.['de-CH']?.customers.map((customer) => customer.name)).toEqual(german?.map((customer) => customer.name))
   })
 
   // The corpus proves that each customer's data prints: the page has to

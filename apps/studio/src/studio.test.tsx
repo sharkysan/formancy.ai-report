@@ -561,7 +561,10 @@ describe('the Studio', () => {
     await waitFor(() => expect(title().value).toBe('Offerte'))
     await waitFor(() => expect(seen.requests.at(-1)).toEqual({ id: 'quotation', mode: 'preview', title: 'Offerte' }))
     const left = opened.open('invoice')
-    expect(left.editor.listenerCount()).toBe(0)
+    // The workspace still follows the printed language, so that a starter
+    // picked again bills the sample of that language; the builder and the
+    // preview are gone.
+    expect(left.editor.listenerCount()).toBe(1)
     expect(subscriptions(left.session)).toBe(1)
     await user.selectOptions(picker(), 'Invoice')
     await waitFor(() => expect(title().value).toBe('Kept'))

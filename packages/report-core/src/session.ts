@@ -90,6 +90,14 @@ export interface ReportSession {
   transaction<R>(label: string, run: (draft: Draft) => Synchronous<R>, options?: Pick<EditOptions, 'expectedHash'>): CommandOutcome
   /** Takes a whole document -- a paste, an import, a proposal -- as one undoable edit, validated like any other. */
   replaceDocument(next: unknown, options?: EditOptions): CommandOutcome
+  /**
+   * Rewrites every document the session holds -- the present, and each undo
+   * and redo step -- as `map` gives it, each validated, with no undo step of
+   * its own. A host that changes which sample a report bills when the page
+   * language changes uses it: a person's edits stay, and undo still takes
+   * those back. A map that leaves a document invalid changes nothing.
+   */
+  rewrite(map: (report: ReportDefinition) => ReportDefinition): CommandOutcome
   canUndo(): boolean
   canRedo(): boolean
   /** Puts back the document before the last step; false when there is none. */
@@ -243,6 +251,38 @@ export function openReportSession(document: unknown, options: SessionOptions = {
     replaceDocument(next, options = {}) {
       idle()
       return stale(options.expectedHash) ?? commit(next, options.label ?? 'replaceDocument')
+    },
+    rewrite(map) {
+      idle()
+      const rewritten = (document: ReportDefinition): CommandOutcome => {
+        const verdict = validated(map(document))
+        return verdict.ok ? { ok: true, report: settled(verdict.report, document) } : verdict
+      }
+      const now = rewritten(present)
+      if (!now.ok) return now
+      const pastNext: Step[] = []
+      for (const step of past) {
+        const mapped = rewritten(step.document)
+        if (!mapped.ok) return mapped
+        pastNext.push({ document: mapped.report, label: step.label })
+      }
+      const futureNext: Step[] = []
+      for (const step of future) {
+        const mapped = rewritten(step.document)
+        if (!mapped.ok) return mapped
+        futureNext.push({ document: mapped.report, label: step.label })
+      }
+      const same =
+        now.report === present &&
+        pastNext.every((step, at) => step.document === past[at]?.document) &&
+        futureNext.every((step, at) => step.document === future[at]?.document)
+      if (same) return { ok: true, report: present }
+      present = now.report
+      past.splice(0, past.length, ...pastNext)
+      future.splice(0, future.length, ...futureNext)
+      revision += 1
+      notify()
+      return { ok: true, report: present }
     },
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,

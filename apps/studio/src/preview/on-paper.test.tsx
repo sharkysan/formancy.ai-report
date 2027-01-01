@@ -209,6 +209,11 @@ describe('a text written on the paper', () => {
   test('is not offered of what is no text, of nothing, and in another language than the report’s own', async () => {
     const over = await opened('payment-reminder')
     expect([tool().getAttribute('aria-disabled'), why()]).toEqual(['true', 'Select a text first.'])
+    // Opened in English, the reminder prints in English, which is not the
+    // report's own: writing on the paper is then refused for that reason
+    // before it is refused as no text. The report's own language is shown
+    // first, so that a table is refused as no text.
+    act(() => void over.editor.dispatch({ type: 'setLanguage', locale: 'de-CH' }))
     const table = [...walkComponents(over.session.document())].map(({ component }) => component).find(({ kind }) => kind === 'table')!
     select(over, table.id)
     expect(why()).toBe('This is no text. It is edited in the properties.')

@@ -4,20 +4,20 @@
 // other site for anything while a visitor carries a report's words to a
 // chat of their own.
 //
-// On the invoice, in the builder `framework` names, at every pass of the
+// On the quotation, in the builder `framework` names, at every pass of the
 // journey: French added from the report's properties and chosen in the
-// bar's switch; the QR-bill's message written in French by hand, since a
-// word of the payment part is a person's and never asked (0085); a model
-// asked for the rest, the turn arriving with the keyboard on Copy; Copy
-// pressed and the clipboard read back, the request box's text, the
-// briefing first, holding the invoice's heading and none of the values of
-// its data or of its QR-bill; the chat's link at its front door, opening
-// in a new tab with noopener noreferrer, looked at and never followed; an
-// answer pasted as a chat gives one, in a code block after a sentence,
-// checked, reviewed and applied as one step; French lacking no word, as
-// the bar's switch names it; the Preview printing the French heading and
-// the invoice's total, grouped, on its paper; and the three steps undone from the toolbar, the switch gone
-// with the language. From the first step to the last,
+// bar's switch; a model asked for the missing words, the turn arriving
+// with the keyboard on Copy; Copy pressed and the clipboard read back, the
+// request box's text, the briefing first, holding the quotation's heading
+// and none of the values of its data; the chat's link at its front door,
+// opening in a new tab with noopener noreferrer, looked at and never
+// followed; an answer pasted as a chat gives one, in a code block after a
+// sentence, checked, reviewed and applied as one step; French lacking no
+// word, as the bar's switch names it; the Preview printing the French
+// heading and the quotation's total, grouped, on its paper; and the two
+// steps undone from the toolbar, the switch gone with the language. The
+// invoice already holds French, so the turn is carried on the quotation,
+// which is German alone. From the first step to the last,
 // nothing sent: no request by the page, or by a window it opened, but to
 // `blob:` and `data:` addresses and GETs, without a query, of the files the
 // build wrote, no window opened, no WebSocket, and no connection hint.
@@ -45,14 +45,14 @@ import { builtFiles, sendsNothing } from './gate-images.mjs'
 import { connectionHints, describeFocus } from './gate-measure.mjs'
 import { editorOf, open, present, previewOf, said, settled, showing, untilLine } from './gate-steps.mjs'
 
-const INVOICE = STARTERS.find((starter) => starter.id === 'invoice')
-/** The language added: the invoice is Swiss German. */
+const QUOTATION = STARTERS.find((starter) => starter.id === 'quotation')
+/** The language added: the quotation is Swiss German. */
 const ADDED = 'fr-CH'
 /** The chat the Studio names, the owner's choice of 28 November 2026 (0087): workspace.ts's `STUDIO_CHAT`, held to the built page here. */
 const CHAT = { name: 'Claude', href: 'https://claude.ai/new' }
-/** The invoice's heading in its own language, a line of its paper, and the French a chat writes for it. */
-const HEADING = 'Rechnung'
-const FRENCH_HEADING = 'Facture'
+/** The quotation's heading in its own language, a line of its paper, and the French a chat writes for it. */
+const HEADING = 'Offerte'
+const FRENCH_HEADING = 'Offre'
 /** French as the bar's switch names it in the builder's English, once it lacks no word. */
 const FRENCH = new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(ADDED)
 /** `text`, an amount the data writes with a point, `1416.5`, in centimes. */
@@ -62,17 +62,15 @@ function centimes(text) {
 }
 
 /**
- * The invoice's total in centimes, as invoice.ts declares it and a person
- * reckons it: the sum of its lines' amounts, times 1.081, rounded half
- * away from zero to the centime. A thousand francs or more, so that its
+ * The quotation's total in centimes, as quotation.ts declares it: the sum
+ * of its lines' amounts, times 1.081, rounded once to the centime, then
+ * to the nearest 0.05 for cash. A thousand francs or more, so that its
  * French total prints a grouping mark.
  */
-const TOTAL = ((INVOICE?.data.detail ?? []).reduce((sum, line) => sum + centimes(line.amount), 0n) * 1081n + 500n) / 1000n
-/** `TOTAL` as the digits Intl is handed: `1416.52`. */
+const GROSS = ((QUOTATION?.data.detail ?? []).reduce((sum, line) => sum + centimes(line.amount), 0n) * 1081n + 500n) / 1000n
+const TOTAL = ((GROSS + 2n) / 5n) * 5n
+/** `TOTAL` as the digits Intl is handed: `3143.00`. */
 const TOTAL_DIGITS = `${String(TOTAL / 100n)}.${String(TOTAL % 100n).padStart(2, '0')}`
-
-/** The French a person writes for the bill's message, before the invoice's number: a word of the payment part, never asked. */
-const FRENCH_MESSAGE = 'Facture '
 
 /**
  * What a chat answers to the request `text`: every word the request asks
@@ -101,8 +99,8 @@ export async function translateChecks(gate, page, framework) {
   const { check } = gate
   const editor = editorOf(page)
   const named = (what) => `${framework}: ${what}`
-  if (INVOICE === undefined) return check(named('the corpus has an invoice to carry a turn on'), 'it has none')
-  await open(page, 'invoice')
+  if (QUOTATION === undefined) return check(named('the corpus has a quotation to carry a turn on'), 'it has none')
+  await open(page, 'quotation')
   await settled(page)
   const studio = new URL('.', page.url())
   // The page's own origin only, as a browser grants it to the site a visitor is on.
@@ -134,22 +132,7 @@ export async function translateChecks(gate, page, framework) {
     steps += 1
     await switcher.selectOption(ADDED)
 
-    // The bill's message is a word of the payment part: a person writes it, and the model is never asked for it.
-    const tree = await showing(editor, 'Outline', editor.getByRole('tree', { name: said('pane.outline'), exact: true }))
-    await tree.getByRole('treeitem', { name: said('canvas.paymentPart'), exact: true }).click()
-    // The message is its literal run and the invoice's number: the run's field is the message's first part.
-    const first = said('field.textPart', { name: said('field.message'), n: 1, kind: said('run.text') })
-    const message = await showing(editor, 'Properties', editor.getByRole('textbox', { name: first, exact: true }))
-    await message.fill(FRENCH_MESSAGE)
-    await message.press('Tab')
-    const changed = editor
-      .getByRole('status')
-      .filter({ hasText: said('status.changed', { field: first }) })
-      .first()
-    check(named('the bill’s message written in French by hand'), await present(changed, 'word that it changed'))
-    steps += 1
-
-    // A model asked for the rest: the turn arrives with the keyboard on Copy.
+    // A model asked for the missing words: the turn arrives with the keyboard on Copy.
     const part = await showing(editor, 'Properties', editor.getByRole('group', { name: said('translation.label'), exact: true }))
     await part.getByRole('button', { name: /^Ask a model for the missing words: \d+$/ }).click()
     const relay = editor.getByRole('region', { name: said('relay.title'), exact: true })
@@ -175,7 +158,7 @@ export async function translateChecks(gate, page, framework) {
         ? null
         : `the clipboard held ${JSON.stringify(copied.slice(0, 60))}…${JSON.stringify(copied.slice(-60))}`,
     )
-    check(named('the request holds the invoice’s heading'), copied.includes(JSON.stringify(HEADING)) ? null : `no ${JSON.stringify(HEADING)} in it`)
+    check(named('the request holds the quotation’s heading'), copied.includes(JSON.stringify(HEADING)) ? null : `no ${JSON.stringify(HEADING)} in it`)
     const lookedFor = neverCarried(modelBriefing('translation'))
     const carried = lookedFor.filter((value) => copied.includes(value))
     check(
@@ -208,7 +191,7 @@ export async function translateChecks(gate, page, framework) {
       named('and French lacks no word, the switch naming it without a count'),
       options.includes(FRENCH) ? null : `the switch offers ${JSON.stringify(options)}`,
     )
-    // The Preview prints the French heading: the French invoice's amounts, which Chromium groups with U+202F, print (see the header).
+    // The Preview prints the French heading: the French amounts, which Chromium groups with U+202F, print (see the header).
     const printed = await outcome(untilLine(page, FRENCH_HEADING))
     const says =
       printed === null
@@ -217,7 +200,7 @@ export async function translateChecks(gate, page, framework) {
             .innerText()
             .catch(() => 'nothing')
     check(named('and the Preview prints the French heading'), printed === null ? null : `${printed}; the Preview says ${JSON.stringify(says)}`)
-    // And an amount of a thousand or more: the invoice's total, on its
+    // And an amount of a thousand or more: the quotation's total, on its
     // total row's line, as Chromium's Intl writes it for fr-CH -- U+202F
     // between its thousands, which the runtime prints as U+00A0 -- every
     // space read as one, as the text layer reads each.
@@ -231,7 +214,7 @@ export async function translateChecks(gate, page, framework) {
     check(
       named('and the Preview prints the French total, an amount of a thousand or more, its thousands grouped'),
       TOTAL < 100_000n
-        ? `the invoice totals ${TOTAL_DIGITS} francs, under a thousand, and its total shows no grouping: give it lines of more`
+        ? `the quotation totals ${TOTAL_DIGITS} francs, under a thousand, and its total shows no grouping: give it lines of more`
         : /\d\D\d{3}\D\d{2}/.test(total)
           ? await outcome(untilLine(page, `Total ${total}`))
           : `Chromium writes the total as ${JSON.stringify(total)}, with no mark between its thousands`,
@@ -239,7 +222,7 @@ export async function translateChecks(gate, page, framework) {
   } catch (error) {
     check(named('a model’s turn carried by hand'), String(error?.message ?? error).split('\n')[0])
   } finally {
-    // Every step undone, the language with them, so the journey goes on from the invoice as it was.
+    // Every step undone, the language with them, so the journey goes on from the quotation as it was.
     for (let step = 0; step < steps; step += 1) if ((await undo.getAttribute('aria-disabled')) !== 'true') await undo.click()
     check(named('undone, the language is gone with its switch'), await outcome(switcher.waitFor({ state: 'detached', timeout: 5_000 })))
     await settled(page)

@@ -324,6 +324,38 @@ describe('replaceDocument', () => {
   })
 })
 
+describe('rewrite', () => {
+  // A language switch that billed another sample firm would otherwise be an
+  // undo step, and Undo after it would put the old firm back while the page
+  // stayed in the new language. A person's edit stays, and undo takes that.
+  test('changes every document the session holds, and is no undo step of its own', () => {
+    const { session, notified } = watched()
+    accepted(session.apply((report) => setTitle(report, 'Edited')))
+    const edited = session.document()
+    accepted(session.rewrite((report) => ({ ...report, title: `${report.title}!` })))
+    expect(session.document().title).toBe('Edited!')
+    expect(session.canUndo()).toBe(true)
+    expect(session.undoLabel()).toBe('edit')
+    expect(notified()).toBe(2)
+    expect(session.undo()).toBe(true)
+    expect(session.document().title).toBe('Orders by site!')
+    expect(session.redo()).toBe(true)
+    expect(session.document().title).toBe('Edited!')
+    expect(edited.title).toBe('Edited')
+  })
+
+  // A rewrite that left an undo step invalid would make Undo open a report
+  // the validator refuses.
+  test('refuses a rewrite that would leave any document invalid, and changes nothing', () => {
+    const { session, notified } = watched()
+    accepted(session.apply((report) => setTitle(report, 'Edited')))
+    const before = session.document()
+    const refusal = refused(session.rewrite((report) => ({ ...report, page: { ...report.page, size: 'A5' as typeof report.page.size } })))
+    expect(refusal.code).toBe('invalid-document')
+    expectUnchanged(session, before, 1, notified, 1)
+  })
+})
+
 describe('transaction', () => {
   const spacer = (id: string): Component => ({ id, kind: 'spacer', height: 10 })
 

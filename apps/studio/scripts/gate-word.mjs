@@ -45,12 +45,13 @@
 // state, which the accessibility tree holds as no name.
 
 import { createHash } from 'node:crypto'
-import { expectation, readDocx, STARTERS, verifyDocx } from '@formancy/report-corpus'
+import { expectation, readDocx, verifyDocx } from '@formancy/report-corpus'
 import { renderDocx, RenderRefusal } from '@formancy/report-render-docx'
 import { readCopyLabel, resolveReport } from '@formancy/report-runtime'
 import { offeredWord } from './gate-download.mjs'
 import { describeFocus } from './gate-measure.mjs'
 import { images, previewOf, WITHIN } from './gate-steps.mjs'
+import { openedStarter } from './opened.mjs'
 
 const WORD_LINK = 'Download Word'
 
@@ -64,7 +65,14 @@ const PAGES = 99
  * is the gate's own fault, and thrown.
  */
 function resolved(starter, mode, creationDate, more = {}) {
-  const outcome = resolveReport(starter.report, starter.data, { mode, parameters: starter.parameters, images, creationDate, ...more })
+  const outcome = resolveReport(starter.report, starter.data, {
+    mode,
+    parameters: starter.parameters,
+    images,
+    creationDate,
+    ...(starter.printed === undefined || starter.printed === starter.report.locale ? {} : { locale: starter.printed }),
+    ...more,
+  })
   if (!outcome.ok)
     throw new Error(`the runtime refuses ${starter.id} under Node: ${outcome.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`)
   return outcome.document
@@ -112,7 +120,7 @@ export async function wordChecks(gate, page, state, { id, mode = 'preview' }) {
   const { check } = gate
   const preview = previewOf(page)
   await page.waitForFunction(() => document.querySelector('.paper')?.getAttribute('aria-busy') === 'false', undefined, { timeout: WITHIN })
-  const starter = STARTERS.find((each) => each.id === id)
+  const starter = openedStarter(id)
   // The refusal reads no date, so the one that decides it is the gate's clock.
   const expected = starter === undefined ? { bytes: null } : writtenUnderNode(wordDocument(starter, mode, new Date().toISOString()))
 

@@ -1360,7 +1360,17 @@ signed under its own certificate, not yours
 - **The Studio**, in a checkout of this repository: `pnpm build`, then
   `pnpm --filter @formancy/report-studio dev`. It opens the starter
   reports, and a blank one, in either builder over one session, beside the
-  PDF the session prints ([README](../README.md#the-studio)).
+  PDF the session prints ([README](../README.md#the-studio)). The invoice,
+  the payment reminder and the product data sheet open in the language
+  the Studio is in, the blocks on the paper and the names in the list
+  beside it in that language. French bills Formancy Technique du
+  Bâtiment SA, Chemin des Artisans 7, 1004 Lausanne, to Boulangerie
+  Favre SA, Rue du Marché 18, 1204 Genève; English, Formancy Building
+  Services AG, Gewerbestrasse 14, 4053 Basel, to Riverside Coffee
+  Roasters AG, Rheingasse 21, 4058 Basel; German stays Formancy
+  Haustechnik AG in Zollikofen. The reminder and the data sheet keep
+  that firm
+  ([0153](./decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 - **Your data from Formancy Data**: `@formancy/report-data-provider` reads
   a report's header and lines from a Formancy Data 0.10.0 server, as the
   person whose token your page holds, labelled best-effort. Running it in

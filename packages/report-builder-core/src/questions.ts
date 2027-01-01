@@ -176,7 +176,8 @@ export function pageParts({ outline, outlineParts }: Pick<EditorState, 'outline'
  * table over every kind, so that a new one is decided here and not left
  * out unseen; none where nothing is asked, a designer's measures among
  * it, which stand where the template is built alone, as how a
- * value among the words is written is, and the words of another language.
+ * value among the words is written is. The words of the language the page
+ * is in are asked, the report's own as one sentence and another's a run.
  */
 const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
   text: ['/content', '/whenMissing', '/whenMissing/content'],
@@ -202,5 +203,11 @@ const ASKED: { readonly [K in OutlineNode['kind']]: readonly string[] } = {
 
 /** The fields of a component's form that are asked beside the page, each the very field the properties have, in the order they are asked. */
 export function askedFields(kind: OutlineNode['kind'], fields: readonly PropertyField[]): readonly PropertyField[] {
-  return ASKED[kind].flatMap((asked) => fields.filter(({ key }) => key === asked))
+  const asked = ASKED[kind].flatMap((key) => fields.filter((field) => field.key === key))
+  // Another language's words stand as a field a run (0118): asked here as
+  // the sentence of the report's own is, so that a visitor who reads that
+  // language can change them beside the page.
+  if (kind !== 'text' || asked.some(({ key }) => key === '/content')) return asked
+  const runs = fields.filter(({ key }) => /^\/content\/\d+\/text$/.test(key))
+  return [...runs, ...asked]
 }

@@ -23,20 +23,21 @@
 // its view: Playwright scrolls a page into view, not a point on it, and a
 // page taller than the paper's view would take the click elsewhere.
 
-import { STARTERS } from '@formancy/report-corpus'
 import { renderPdfWithBoxes } from '@formancy/report-render-pdf'
 import { resolveReport } from '@formancy/report-runtime'
 import { editedInNode, editorOf, images, open, previewInView, previewOf, rowsOf, settled, showing, said } from './gate-steps.mjs'
+import { openedStarter } from './opened.mjs'
 
 /** The invoice's preview under Node, as the Studio's pipeline prints it, and where each component landed on it; the outline's rows, in the Studio's English. */
 async function invoiceInNode() {
-  const starter = STARTERS.find((each) => each.id === 'invoice')
+  const starter = openedStarter('invoice')
   const { given: rows } = editedInNode('invoice', (editor) => rowsOf(editor.state()))
   const outcome = resolveReport(starter.report, starter.data, {
     mode: 'preview',
     parameters: starter.parameters,
     images,
     creationDate: new Date().toISOString(),
+    locale: starter.printed,
   })
   if (!outcome.ok) throw new Error(`under Node, the invoice is refused: ${outcome.errors.map((error) => error.code).join(', ')}`)
   const { boxes } = await renderPdfWithBoxes(outcome.document, { maxPages: 40 })
