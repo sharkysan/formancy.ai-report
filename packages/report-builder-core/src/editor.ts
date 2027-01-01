@@ -41,6 +41,7 @@ import type { ImageFile, ImageStore } from './image-store.js'
 import { imageActions, imagesOf } from './images.js'
 import type { ImageGoes } from './images.js'
 import { stillThere } from './data-fields.js'
+import { wordsKept } from './words-kept.js'
 import { columnKey, kindLabel, partLabel } from './labels.js'
 import { editedLanguage, languageActions } from './languages.js'
 import { DONE } from './model-actions.js'
@@ -359,7 +360,10 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   /** Applies an edit through the session, selects what it says, and announces it by `name` -- or says why the session refused, in the words of `refused`. */
   function applyEdit(edit: Edit, name: () => string, refused: 'status.refused' | RefusedAs = 'status.refused'): EditorOutcome {
     const before = name()
-    const outcome = commit(edit.command, stepLabel(edit.step))
+    const outcome = commit((report) => {
+      const made = edit.command(report)
+      return made.ok ? { ...made, report: wordsKept(report, made.report) } : made
+    }, stepLabel(edit.step))
     if (!outcome.ok) return refuse('refused', t(refused, { name: before, reason: refusalMessage(outcome, '') }), outcome)
     const selection = edit.then(outcome)
     setLocal({ selection, errors: new Map(), drag: null })
@@ -474,7 +478,21 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     return DONE
   }
 
-  const properties = propertyActions({ current, local: () => local, setLocal, announce, refuse, commit }, words)
+  const properties = propertyActions(
+    {
+      current,
+      local: () => local,
+      setLocal,
+      announce,
+      refuse,
+      commit: (command, label) =>
+        commit((report) => {
+          const made = command(report)
+          return made.ok ? { ...made, report: wordsKept(report, made.report) } : made
+        }, label),
+    },
+    words,
+  )
   const widths = widthActions({ current, local: () => local, setLocal, refuse, write: properties.write, preview: properties.preview }, t)
   const writing = writingActions({ current, local: () => local, setLocal, refuse, labelOf, select, showPage: () => void views.openPanel('canvas') }, t)
   const views = viewActions({ local: () => local, setLocal, announce, refuse, speak: spoken }, words, options.hostView)

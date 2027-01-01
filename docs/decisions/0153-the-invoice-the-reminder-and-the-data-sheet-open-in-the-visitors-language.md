@@ -30,11 +30,18 @@
     still takes a person's edit.
   - **A text's words in another language,** `packages/report-builder-core/src/questions.test.ts`:
     beside the page a text in another language is asked as a field a run.
+  - **A part put on a report in several languages,** `packages/report-builder-core/src/page-kinds.test.ts`:
+    each language it declares gets the new words, a default in that
+    language's words, and Undo takes them with the part.
+  - **A signing place whose caption is still the default,** `packages/report-builder-core/src/signing-place-fields.test.ts`:
+    each language holds that default, Date brings the date's word, and
+    each language gets it.
   - **The browser gate,** `apps/studio/scripts/browser-test.mjs`: Chromium
     opens the Studio in English, so the invoice's pictured page is the
     English sample's, and the reminder and the data sheet are held to
-    the English print; a language added is added to the quotation, which
-    is German alone.
+    the English print; arranging types a new text beside the page, since
+    writing on the paper is the report's own language; a language added
+    is added to the quotation, which is German alone.
 
 ## Context
 
@@ -108,6 +115,12 @@ in English.
   shown in French or English only while they are still those defaults.
 - Writing on the paper is still the report's own language. In French or
   English the words of a text are in the properties, and beside the page.
+- A part put on the page keeps each language whole. Its own words are the
+  report's language. Each other language it declares gets that default in
+  its words, or the own-language word where the default has none, so the
+  page a visitor is looking at still prints. A signing place whose caption
+  is still that default in every language still brings the other mark's
+  word, and each language gets it.
 
 **What it forecloses.** Opening every visitor on the German invoice.
 

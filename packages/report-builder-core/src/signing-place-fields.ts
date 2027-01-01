@@ -39,13 +39,18 @@ export function markCaption(report: ReportDefinition, mark: SigningMark): readon
  * nothing else, and no language the report declares has written its own
  * for that word: what a person has not written, in any language. A
  * translation is keyed by the word, so one written for it stands for
- * this caption too (0063).
+ * this caption too (0063). The palette's word in that language is still
+ * the default (0153).
  */
 function isMarkCaption(caption: readonly Inline[], report: ReportDefinition, mark: SigningMark): boolean {
   const [only, ...rest] = caption
   const [word] = markCaption(report, mark)
   if (rest.length !== 0 || only?.kind !== 'text' || only.baseline !== undefined || word?.kind !== 'text' || only.text !== word.text) return false
-  return !(report.translations ?? []).some((language) => language.words.some((written) => written.word === word.text))
+  // A language that holds the palette's word for that mark still holds a
+  // default, not a person's words (0153). Any other translation is theirs.
+  return !(report.translations ?? []).some((language) =>
+    language.words.some((written) => written.word === word.text && written.text !== editorText(contentLocale(language.locale))(MARK_CAPTIONS[mark])),
+  )
 }
 
 /**

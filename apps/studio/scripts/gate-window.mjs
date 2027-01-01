@@ -15,8 +15,8 @@ import { closed, untilPdf } from './gate-arranging.mjs'
 import { part, partsOf, print } from './gate-questions.mjs'
 import { previewOf } from './gate-steps.mjs'
 
-const ADDRESS = 'Adresse des Kunden'
-const LINES = ['Bäckerei Müller AG', 'Hauptstrasse 12', '3011 Bern']
+const ADDRESS = 'Customer’s address'
+const LINES = ['Riverside Coffee Roasters AG', 'Rheingasse 21', '4058 Basel']
 /** Across the paper in millimetres: what the window on each side always shows, what it may, and where it is itself. */
 const SIDES = { Left: { shown: [15, 95], seen: [0, 114], pane: [5, 105] }, Right: { shown: [117, 196], seen: [98, 210], pane: [106.5, 206.5] } }
 const mm = (points) => (points * 25.4) / 72
@@ -73,13 +73,13 @@ export async function windowChecks(gate, page, { measured }) {
   check(
     'and in no window the page is what it was',
     await untilPdf(page, (items) => {
-      const table = items.find(({ text }) => text.trim() === 'Artikel')
+      const table = items.find(({ text }) => text.trim() === 'Item')
       return table !== undefined && table.top < mmToPt(80) ? null : `the table at ${table === undefined ? 'no place' : `${mm(table.top).toFixed(1)} mm`}`
     }),
   )
   const undo = partsOf(page).getByRole('button', { name: 'Undo', exact: true })
   for (let step = 0; step < 3; step += 1) await undo.click()
-  await untilPdf(page, (items) => (items.some(({ text }) => text.trim() === 'Artikel') ? null : 'no table'))
+  await untilPdf(page, (items) => (items.some(({ text }) => text.trim() === 'Item') ? null : 'no table'))
   const after = (await print(page)).says
   check('and the invoice says what it did before', after === before ? null : `it says "${after.slice(0, 300)}"`)
   await closed(page)

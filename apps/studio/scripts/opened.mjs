@@ -6,7 +6,7 @@
 // chooses (`editions.ts`).
 
 import { STARTER_CUSTOMERS, STARTERS } from '@formancy/report-corpus'
-import { billedIn, printedLocale } from '../src/starters/editions.ts'
+import { billedIn, printedLocale, withSampleCreditor } from '../src/starters/editions.ts'
 import { prepareStudio } from '../src/starters/prepare.ts'
 
 /** The starters as the plugin encodes them, the invoice written in four languages. */
@@ -14,12 +14,14 @@ const PREPARED = prepareStudio(STARTERS.map((starter) => ({ ...starter, customer
 
 /**
  * The starter `id` as the Studio opens it for somebody reading it in
- * `locale`: its data of that language where it has editions, and
+ * `locale`: its data of that language where it has editions, the sample
+ * firm the slip names while it is still one of the samples', and
  * `printed`, the locale the Preview prints it in.
  */
 export function openedStarter(id, locale = 'en') {
   const starter = PREPARED.find((each) => each.id === id)
   if (starter === undefined) return undefined
   const printed = printedLocale(starter.report, locale)
-  return { ...billedIn(starter, printed), printed }
+  const billed = billedIn(starter, printed)
+  return { ...billed, report: withSampleCreditor(billed.report, starter, printed), printed }
 }

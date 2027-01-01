@@ -20,7 +20,8 @@ later.
   and the names of their parts follow the language. A word a person writes
   stays in the language they wrote it in, and a size, a colour, a picture
   or an account stays in every language. The quotation stays German, the
-  inspection English
+  inspection English. A part put on a report in several languages keeps
+  each language whole, so the page a visitor is looking at still prints
   ([0153](docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 - **The trust boundaries a security review named are held in code.** The
   server holds a model's user part to the form report-ai writes and

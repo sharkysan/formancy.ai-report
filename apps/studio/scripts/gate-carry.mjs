@@ -30,6 +30,9 @@ const PRINTED = INVOICE === undefined ? undefined : reportIn(INVOICE.report, INV
 /** The invoice's title, which both a change and a fix edit, and the words it prints: its outline row's name and its problem's. */
 export const TITLE = PRINTED === undefined ? undefined : walkComponents(PRINTED).find(({ component }) => component.id === 'title')?.component
 export const WORDS = TITLE?.kind === 'text' && TITLE.content.length === 1 && TITLE.content[0].kind === 'text' ? TITLE.content[0].text : undefined
+/** The title as the report holds it, in its own language: a change request shows that, and never a translation's word. */
+const HELD = INVOICE === undefined ? undefined : walkComponents(INVOICE.report).find(({ component }) => component.id === 'title')?.component
+export const HELD_WORDS = HELD?.kind === 'text' && HELD.content.length === 1 && HELD.content[0].kind === 'text' ? HELD.content[0].text : undefined
 
 /** What a fixture states of its pages, which no check of a title reads. */
 const PAGES = 99

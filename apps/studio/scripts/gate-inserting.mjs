@@ -13,12 +13,12 @@ import { closed, plusAfter, topOf, untilPdf } from './gate-arranging.mjs'
 import { part, partsOf, print } from './gate-questions.mjs'
 import { present, previewOf, WITHIN } from './gate-steps.mjs'
 
-const POSITIONS = 'Positionen und Total'
-const TERMS = 'Zahlungsfrist'
-const TERMS_SAY = 'Bitte bezahlen Sie bis'
+const POSITIONS = 'Items and total'
+const TERMS = 'Payment deadline'
+const TERMS_SAY = 'Please pay by'
 const ADDRESS = 'https://www.example.com/pay/731'
 /** A line of the invoice whose name is short enough to stand whole in the table and beside its colour. */
-const LINE = 'Dichtungsband EPDM'
+const LINE = 'EPDM sealing tape'
 
 /** Puts `what` on the page after the part `name`. */
 async function put(page, name, what) {

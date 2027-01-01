@@ -1,4 +1,5 @@
-import { componentAt, emptyReport, mmToPt, ptToMm, validateReport } from '@formancy/report-spec'
+import { languageDiagnostics } from '@formancy/report-core'
+import { componentAt, emptyReport, mmToPt, ptToMm, reportWords, validateReport } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { chartChoices, chartFault, chartFits, chartSteps } from './chart-question.js'
@@ -395,6 +396,26 @@ describe('a chart', () => {
     put('chart', 4)
     expect(made()).toMatchObject({ title: 'Price by Description', series: [{ label: 'Price' }] })
   })
+})
+
+// A visitor who reads English meets the invoice in English (0153). A part
+// put there in the report's own words left that language lacking them, and
+// the Preview refused the page they were looking at.
+test('a part put on a report in several languages keeps each language whole, and Undo takes the words with it', () => {
+  const spoken = page()
+  const held = {
+    ...spoken,
+    translations: [{ locale: 'fr-CH', words: reportWords(spoken).map(({ text }) => ({ word: text, text })), expressions: [] }],
+  }
+  const { editor, session, put } = over(held)
+  expect(put('text', 4)).toBeNull()
+  expect(session.document().translations?.[0]?.words).toContainEqual({ word: 'New text', text: 'Nouveau texte' })
+  expect(languageDiagnostics(session.document(), 'fr-CH').filter(({ code }) => code === 'word-missing')).toEqual([])
+  expect(put('chart', 2)).toBeNull()
+  expect(languageDiagnostics(session.document(), 'fr-CH').filter(({ code }) => code === 'word-missing')).toEqual([])
+  editor.dispatch({ type: 'undo' })
+  editor.dispatch({ type: 'undo' })
+  expect(session.document().translations).toEqual(held.translations)
 })
 
 describe('a code', () => {

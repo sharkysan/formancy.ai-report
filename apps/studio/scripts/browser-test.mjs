@@ -67,7 +67,8 @@
 //     column left out, and a press on the page opening its part
 //     (gate-questions.mjs); and the page worked on where it is printed (0136),
 //     its "+", the bar at a part, which covers no word, a text put there and
-//     typed over, and one taken by the mouse, read from the Download PDF
+//     typed over beside the page, since the invoice prints in English
+//     (0153), and one taken by the mouse, read from the Download PDF
 //     (gate-arranging.mjs). "Build the template" is chosen after it, where every
 //     other check is made;
 //   - in each builder: a pointer drags a palette entry onto an outline row
