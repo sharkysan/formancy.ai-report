@@ -259,7 +259,7 @@ renderer pins. A pdfmake that drops the property, or stops copying a
 vector's own properties, refuses every render through
 `renderPdfWithPlaces` of a report with a place as `unsupported`; it never
 reports a place at a guess. A final render of named places reads them on
-every entry, so that the PDF holds their binding ([0149](../decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)); a preview names no signer, and `renderPdf` of one still reads no place.
+every entry, so that the PDF holds their binding ([0151](../decisions/0151-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)); a preview names no signer, and `renderPdf` of one still reads no place.
 The place is known on the PDF by its rule's length and its caption, as a
 drawing is by its size, so a line of that length with the same words
 under it could stand in for one there. The builders do not offer a place
@@ -289,7 +289,7 @@ name it prints, goes to the service to be kept where the host's account
 is. The render's digest shows that its PDF is the one it named. A final
 render of named places also writes their binding, and the document's,
 into the PDF, and a writer refuses places or a document those bytes do
-not hold ([0149](../decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
+not hold ([0151](../decisions/0151-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
 A host that rewrites the PDF, the marks and the digest is still not
 seen, nor is a place on a page the PDF does not have, so that rests on
 the host handing the render over as it was returned.
@@ -760,9 +760,10 @@ packages are read by no guard here.
 
 An embedder who gives Report's server a model pays for what its authors
 ask: the server writes the briefing by the kind, reads none a request
-carries, and refuses a page of another release by its digest, but the user
-part is the author's, and an author can ask the model anything under
-Report's briefing and read the answer. The author's capacity, ten requests
+carries, holds the user part to the form report-ai writes and withholds
+accounts again, and refuses a page of another release by its digest, but
+an author who writes that form still asks under Report's briefing and
+reads the answer. The author's capacity, ten requests
 a minute per author, the body's bound, `MODEL_TIMEOUT_MS` and the trail
 bound and record that, and do not prevent it; there is no spending cap but
 the provider's own. The count lives in the process, for the 5,000 authors
@@ -788,11 +789,13 @@ The server keeps every revision of every draft and prunes none, so a
 tenant's store grows by one file a save for good, unmeasured; nothing
 deletes a draft, a template or an image. Each revision keeps the subject
 of the token that saved it beside the tenant's documents, a claim's value
-at rest in the store and in every backup of it, and the record's digest
-covers the report and not that subject, so one edited by hand on the
-volume is served. A tenant's directory is the unkeyed SHA-256 of its
-claim, which whoever can list the volume reverses for a tenant they can
-guess. The swap is a hard link: atomic on a local file system, untried
+at rest in the store and in every backup of it. A record of format 2 has
+a digest that covers that subject and the report, so one whose subject
+was edited by hand is refused; a record of format 1 is still read, and
+its digest covers the report alone. Without `FORMANCY_REPORT_STORE_KEY`
+a tenant's directory is the unkeyed SHA-256 of its claim, which whoever
+can list the volume reverses for a tenant they can guess; setting the
+key names directories by HMAC-SHA-256. The swap is a hard link: atomic on a local file system, untried
 over NFS, never probed at start, and with the directory unflushed after
 it, an acknowledged save can lose its name on power loss. A revision is
 the number of the newest file, so a restore older than a template's
@@ -1248,12 +1251,13 @@ leaves unread: an expression that computes, or that chooses among
 literals that hold a digit, and every run of a list that prints one,
 withheld unread wherever it stands, an aggregate's among them, so that
 much of what an invoice computes -- a total's VAT, an aggregate that
-multiplies by a rate -- is a marker to the model too. So an account it does not find leaves with
-the words that hold it -- split between two components or two texts,
-parted by a condition's literals, which print nothing and are read as
-they are written, or written in any way this section says it is not
-found -- and a string it misreads, a sender's line with a VAT number, is
-withheld as well, so the model does not see words it may not change
+multiplies by a rate -- is a marker to the model too. An account the
+detector misses of a string alone is still withheld where the request's
+strings that may be pieces of one, joined, hold it, or where a string
+holds a country prefix and a digit run (0149). An account in an image,
+and a non-IBAN with no country prefix, still leave where that join holds
+none. A string the detector misreads, a sender's line with a VAT number,
+is withheld as well, so the model does not see words it may not change
 anyway. Every
 string a request carries is read,
 a field's label and a component's id among them; a parameter's default,

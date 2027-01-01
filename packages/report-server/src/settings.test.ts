@@ -327,6 +327,14 @@ describe('the rest', () => {
 
   // The audit key is a secret reference, opened where the server is made;
   // the port a number a socket can listen on.
+  test('reads the store key’s reference, unset leaving a tenant’s directory the unkeyed hash', () => {
+    expect(settings(configured).storeKey).toBeUndefined()
+    expect(settings({ ...configured, FORMANCY_REPORT_STORE_KEY: 'file:/run/secrets/store' }).storeKey).toBe('file:/run/secrets/store')
+    expect(problems({ ...configured, FORMANCY_REPORT_STORE_KEY: 'env:FORMANCY_REPORT_STORE_DIR' })).toEqual([
+      'FORMANCY_REPORT_STORE_KEY names a variable of this server’s own settings, which holds no secret: put the secret in a variable outside FORMANCY_REPORT_, such as HOST_SECRET, or in a file, and name that.',
+    ])
+  })
+
   test('reads the audit key’s reference and the port', () => {
     expect(settings({ ...configured, FORMANCY_REPORT_AUDIT_KEY: 'file:/run/secrets/audit', PORT: '8080' })).toMatchObject({
       auditKey: 'file:/run/secrets/audit',

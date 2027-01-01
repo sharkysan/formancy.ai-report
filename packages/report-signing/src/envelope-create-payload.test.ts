@@ -489,7 +489,7 @@ describe('a payload refused', () => {
   })
 
   // The digest names the PDF; the binding names the places and the
-  // document the renderer drew (0149). A host that hands over another
+  // document the renderer drew (0151). A host that hands over another
   // document is refused. A host that rewrites the PDF, the bindings and
   // the digest is not seen, as one that recomputes the PDF's digest is not.
   test('refuses a document other than the one the PDF was drawn of', () => {

@@ -311,10 +311,10 @@ them (0074), and so has one with a chart, the sales report among them
 among them, its slip the file's last page (0075). A fault of the writer's, or a chunk
 that did not load, is the Word file's alone and leaves the PDF as it
 printed, which `word-fault.test.ts` and `word-chunk.test.ts` hold, a
-suite each; and the writer, with the two libraries it zips and inflates
-with, is a chunk the pipeline asks for where a PDF has printed and
-nothing loads before, which `chunks.test.ts` holds on a build of the
-pipeline. The printed render is handed on with its Word file, so the
+suite each; and the writer, with fflate it zips with, is a chunk the
+pipeline asks for where a PDF has printed and nothing loads before,
+which `chunks.test.ts` holds on a build of the pipeline. pako loads
+with the page as well, since report-spec inflates a PNG at add (0149). The printed render is handed on with its Word file, so the
 paper shows each PDF once the writer's chunk has loaded and the file is
 written, and the signal that stops a superseded render is read by the
 renderer and by nothing after it: a render whose PDF was drawn writes
@@ -999,8 +999,8 @@ Every refusal is a code and a fixed sentence that quotes nothing of the
 request, and every bad token is the one 401 whatever was wrong with it
 ([0046](../decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md)).
 A request that takes longer than 300 s to arrive, Node's own default, is
-cut; a preflight is answered by the API path's OPTIONS route, uncounted,
-and refused before its body is read when it carries one.
+cut; a preflight is answered by the API path's OPTIONS route, counted
+with the rest, and refused before its body is read when it carries one.
 The verifier fetches nothing: its key is the one the operator's settings
 name, a secret, a public key, or a key set read from a file and read again
 on SIGHUP, by data-identity's own read
@@ -1072,10 +1072,12 @@ report served as it was saved, never validated again
 ([0049](../decisions/0049-a-templates-draft-is-kept-by-the-report-server-one-per-tenant-saved-by-compare-and-swap.md)).
 A read of a record that is not JSON, not this format's, or whose report
 its digest does not name is 500 `internal`, logged by its path inside
-the tenant's directory and the tenant's keyed reference; the digest covers who saved it and the report
-([0150](../decisions/0150-a-stored-drafts-digest-covers-who-saved-it-and-its-report.md)),
-so a record whose `savedBy` alone was edited is not served; a record
-written before that, whose digest covers the report alone, is still read.
+the tenant's directory and the tenant's keyed reference; a record of
+format 2 has a digest that covers who saved it and the report, so one
+whose `savedBy` alone was edited is refused, and a record of format 1 is
+still read, its digest covering the report alone
+([0149](../decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md),
+[0150](../decisions/0150-a-stored-drafts-digest-covers-who-saved-it-and-its-report.md)).
 
 An image is kept the same way, by `PUT /v1/assets/{digest}`: the capacity,
 the digest's form, the size, what the bytes sniff as and the media type
@@ -1838,8 +1840,9 @@ finish: _pdfMakePages, the pages pdfmake handed PDFKit's document
    ├─ page: its index + 1, and its width and height
    ├─ box: the rule's left and right, its foot, its top the foot less the height
    ▼
-{ pdf, places, digest }: the bytes renderPdf writes; every place that names
-a signer, by page, then top, then left; the PDF's SHA-256 by assetDigest
+{ pdf, places, digest, placesDigest }: the bytes renderPdf writes; every place that names
+a signer, by page, then top, then left; the PDF's SHA-256 by assetDigest;
+the places' SHA-256
 ```
 
 Where a place landed is read from what pdfmake drew, never from where its
@@ -1908,7 +1911,7 @@ the runtime still trusts the lookup it is given
 ## 6.31 An envelope, from a final render to the body the host posts
 
 ```
-renderPdfWithPlaces(final) ──▶ { pdf, places, digest }                 6.29
+renderPdfWithPlaces(final) ──▶ { pdf, places, digest, placesDigest }   6.29
    ▼
 envelopeDefinition({ render, signers, documentName, emailSubject,
                      emailBlurb?, status })
@@ -1965,7 +1968,7 @@ each tab, what it does to the PDF -- is not seen here
 ## 6.32 A self-hosted service's payload, from a final render to the two parts the host uploads
 
 ```
-resolveReport(final) ──▶ document ──▶ renderPdfWithPlaces ──▶ { pdf, places, digest }   6.29
+resolveReport(final) ──▶ document ──▶ renderPdfWithPlaces ──▶ { pdf, places, digest, placesDigest }   6.29
    ▼
 envelopeCreatePayload({ render, document, signers, title, signingOrder,
                         distribution, subject?, message? })

@@ -67,18 +67,13 @@ describe('a draft', () => {
     const saves = [draft('u-1', report('invoice', 'One')), draft('u-2', report('invoice', 'Two')), draft('u-1', report('invoice', 'Three'))]
     expect(await store.newest(TENANT, 'invoice')).toBeUndefined()
     for (const [at, each] of saves.entries()) {
-      const digest = `sha256:${sha256(`${JSON.stringify(each.savedBy)}\n${JSON.stringify(each.report)}`)}`
+      const digest = `sha256:${sha256(`${each.savedBy}\n${JSON.stringify(each.report)}`)}`
       expect(await store.save(TENANT, 'invoice', at === 0 ? null : at, each)).toEqual({ saved: true, revision: at + 1, digest })
       expect(await store.newest(TENANT, 'invoice')).toEqual({ revision: at + 1, digest, ...each })
     }
     const text = await readFile(join(draftDirectory(TENANT, 'invoice'), '3.json'), 'utf8')
     const written = JSON.stringify(saves[2]?.report)
-    expect(JSON.parse(text)).toEqual({
-      format: DRAFT_FORMAT,
-      digest: sha256(`${JSON.stringify('u-1')}\n${written}`),
-      savedBy: 'u-1',
-      report: saves[2]?.report,
-    })
+    expect(JSON.parse(text)).toEqual({ format: DRAFT_FORMAT, digest: sha256(`u-1\n${written}`), savedBy: 'u-1', report: saves[2]?.report })
     expect(text).toContain(written)
   })
 
@@ -173,18 +168,18 @@ describe('a draft', () => {
   // what the server's log names it by: the tenant's directory is the unkeyed
   // hash of the claim, reversed by trying a guessable tenant, so a log that
   // took the absolute path to say where the record is would say whose it is.
-  test('a record whose report was edited by hand, of format 2 or not JSON, throws StoredRecordError naming the file', async () => {
+  test('a record whose report was edited by hand, of format 3 or not JSON, throws StoredRecordError naming the file', async () => {
     await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
     const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
     const record = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
     const { savedBy: _, ...unsigned } = record
     const cases = [
       ['digest', JSON.stringify({ ...record, report: report('invoice', 'Edited') }), /does not hold what the SHA-256 written for it names/],
-      ['format', JSON.stringify({ ...record, format: 2 }), /is a record of format 2, and this release reads format 1 alone/],
-      ['format', JSON.stringify({ ...record, format: '1' }), /is not a draft record of format 1/],
-      ['format', JSON.stringify(unsigned), /is not a draft record of format 1/],
-      ['format', JSON.stringify([record]), /is not a draft record of format 1/],
-      ['json', '{"format":1,', /is not JSON/],
+      ['format', JSON.stringify({ ...record, format: 3 }), /is a record of format 3, and this release reads format 1 and 2/],
+      ['format', JSON.stringify({ ...record, format: '2' }), /is not a draft record of format 1 or 2/],
+      ['format', JSON.stringify(unsigned), /is not a draft record of format 1 or 2/],
+      ['format', JSON.stringify([record]), /is not a draft record of format 1 or 2/],
+      ['json', '{"format":2,', /is not JSON/],
     ] as const
     for (const [why, text, said] of cases) {
       await writeFile(file, text)
@@ -199,29 +194,27 @@ describe('a draft', () => {
     }
   })
 
-  // 0150: the digest covers who saved the draft, so a `savedBy` edited by
-  // hand on the volume is not served. A record written before that, whose
-  // digest covers the report alone, is still read.
-  test('a record whose savedBy alone was edited by hand is not served', async () => {
+  // A record of format 2 covers who saved it: a `savedBy` edited by hand
+  // on the volume is refused, and not served as edited (0149).
+  test('a record whose savedBy alone was edited by hand is refused', async () => {
     await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
     const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
     const record = JSON.parse(await readFile(file, 'utf8')) as Record<string, unknown>
     await writeFile(file, JSON.stringify({ ...record, savedBy: 'u-forged' }))
-    await expect(store.newest(TENANT, 'invoice')).rejects.toBeInstanceOf(StoredRecordError)
+    const error = await store.newest(TENANT, 'invoice').catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(StoredRecordError)
+    expect(error).toMatchObject({ file, why: 'digest' })
   })
 
-  test('a record whose digest covers the report alone, as a save before 0150 wrote it, is still served', async () => {
+  // A record of format 1, whose digest covers the report alone, is still
+  // read, so a volume written by the release before this one is served.
+  test('reads a record of format 1, whose digest covers the report alone', async () => {
     const saved = report('invoice', 'Saved')
-    await store.save(TENANT, 'invoice', null, draft('u-1', saved))
+    const digest = sha256(JSON.stringify(saved))
     const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
-    const written = JSON.stringify(saved)
-    await writeFile(file, `{"format":${String(DRAFT_FORMAT)},"digest":"${sha256(written)}","savedBy":"u-1","report":${written}}\n`)
-    expect(await store.newest(TENANT, 'invoice')).toMatchObject({
-      revision: 1,
-      savedBy: 'u-1',
-      digest: `sha256:${sha256(written)}`,
-      report: { title: 'Saved' },
-    })
+    await mkdir(draftDirectory(TENANT, 'invoice'), { recursive: true })
+    await writeFile(file, JSON.stringify({ format: 1, digest, savedBy: 'u-1', report: saved }))
+    expect(await store.newest(TENANT, 'invoice')).toMatchObject({ revision: 1, savedBy: 'u-1', digest: `sha256:${digest}`, report: { title: 'Saved' } })
   })
 
   test('a draft replaced by a symbolic link is not served', async () => {

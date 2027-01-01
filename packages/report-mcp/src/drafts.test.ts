@@ -447,7 +447,7 @@ describe('what a tool may ask', () => {
     const me = { subject: SUBJECT, tenant: 'acme', roles: [], capacities: [], actions: [] }
     expect((await whoAmI({ whoami: async () => ({ ok: true, value: me }) })).ok).toBe(true)
     expect((await listTemplates({ listTemplates: async () => ({ ok: true, value: { templates: [] } }) })).ok).toBe(true)
-    const draft = { format: 1 as const, template: 'invoice', revision: 1, digest: `sha256:${'a'.repeat(64)}`, savedBy: SUBJECT, report: report() }
+    const draft = { format: 2 as const, template: 'invoice', revision: 1, digest: `sha256:${'a'.repeat(64)}`, savedBy: SUBJECT, report: report() }
     expect((await readDraft({ readDraft: async () => ({ ok: true, value: draft }) }, 'invoice')).ok).toBe(true)
     const saved = { template: 'invoice', revision: 1, digest: draft.digest }
     expect((await saveDraft({ saveDraft: async () => ({ ok: true, value: saved }) }, 'invoice', report())).ok).toBe(true)
@@ -503,11 +503,11 @@ describe('an answer the client cannot read', () => {
   // opens.
   test('refuses a value that is not the wire type its route answers, and a draft whose report the validator refuses', async () => {
     const digest = `sha256:${'a'.repeat(64)}`
-    const draft = { format: 1, template: 'invoice', revision: 3, digest, savedBy: SUBJECT, report: report() }
+    const draft = { format: 2, template: 'invoice', revision: 3, digest, savedBy: SUBJECT, report: report() }
     const cases: readonly (readonly [string, unknown, (client: ReportClient) => Promise<ToolResult>])[] = [
       ['GET /v1/whoami', { subject: 7, tenant: 'acme', roles: [], capacities: [], actions: [] }, whoAmI],
       ['GET /v1/templates', { templates: [{ template: 'invoice', revision: '3', title: 'Invoice' }] }, listTemplates],
-      ['GET /v1/templates/:template/draft', { ...draft, format: 2 }, (client) => readDraft(client, 'invoice')],
+      ['GET /v1/templates/:template/draft', { ...draft, format: 3 }, (client) => readDraft(client, 'invoice')],
       ['GET /v1/templates/:template/draft', { ...draft, template: 'other' }, (client) => readDraft(client, 'invoice')],
       ['PUT /v1/templates/:template/draft', { template: 'other', revision: 3, digest }, (client) => saveDraft(client, 'invoice', report())],
       ['PUT /v1/templates/:template/draft', { template: 'invoice', revision: 0, digest }, (client) => saveDraft(client, 'invoice', report())],

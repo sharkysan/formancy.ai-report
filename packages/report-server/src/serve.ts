@@ -105,7 +105,8 @@ export async function openReportServer(settings: ServerSettings, io: SecretSourc
     if (auditRefused !== undefined) return { ok: false, problem: auditRefused }
     // Before the server is made, so that a volume that is not there stops
     // the process here, with its sentence, rather than at the first save.
-    const store = await openFileTemplateStore(settings.storeDir)
+    const storeKey = settings.storeKey === undefined ? undefined : await resolveSecret(settings.storeKey, io)
+    const store = await openFileTemplateStore(settings.storeDir, storeKey)
     if (!store.ok) return { ok: false, problem: `${STORE_DIR_SETTING}: ${store.problem}` }
     // The server's own log is the trail, looked up when an event fires: the
     // server does not exist yet while its options are built, and an event
@@ -160,14 +161,16 @@ export function readAgainOnSignal(
     void file.readAgain().then((outcome) => {
       if (!outcome.read)
         log.error({ identityKeys: { kids: outcome.kids, problem: outcome.problem } }, 'identity keys not read again; the set in force is unchanged')
-      else if (outcome.changed)
-        log.info(
-          { identityKeys: { kids: outcome.kids, added: outcome.added, removed: outcome.removed, replaced: outcome.replaced, leftOut: outcome.leftOut } },
-          'identity keys read again',
-        )
-      else log.info({ identityKeys: { kids: outcome.kids, leftOut: outcome.leftOut } }, 'identity keys read again; nothing changed')
-      if (outcome.read && compared !== undefined && isIdentityKey(compared.auditKey, compared.identity))
-        log.error('SIGHUP: the audit key is a key of the identity set now in force; rotate one of the two')
+      else {
+        if (compared !== undefined && isIdentityKey(compared.auditKey, { kind: 'key-set', keys: file.current }))
+          log.error('SIGHUP: the audit key is a key of the identity set now in force; rotate one of the two')
+        if (outcome.changed)
+          log.info(
+            { identityKeys: { kids: outcome.kids, added: outcome.added, removed: outcome.removed, replaced: outcome.replaced, leftOut: outcome.leftOut } },
+            'identity keys read again',
+          )
+        else log.info({ identityKeys: { kids: outcome.kids, leftOut: outcome.leftOut } }, 'identity keys read again; nothing changed')
+      }
     })
   })
 }

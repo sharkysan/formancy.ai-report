@@ -18,10 +18,11 @@
  * body is read before the request's origin and its token are: those hooks
  * run before parsing (app.ts, cors.ts).
  */
-import { draftTag, draftVersionOf, keepImage, listTemplates, readDraft, readImage, REFUSALS, saveDraft } from '@formancy/report-server-core'
+import { can, draftTag, draftVersionOf, keepImage, listTemplates, readDraft, readImage, REFUSALS, saveDraft } from '@formancy/report-server-core'
 import type { Answer, Asking, Precondition, RefusalAnswer, ReportIdentity, RolePolicy, TemplateStore } from '@formancy/report-server-core'
 import { ASSET_MEDIA_TYPES, MAX_ASSET_BYTES, MAX_REPORT_BYTES } from '@formancy/report-spec'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { closingUnread } from './unread.js'
 
 /**
  * What a save's headers say it stands on: `If-None-Match: *` alone, a
@@ -93,6 +94,15 @@ export function registerDraftRoutes(api: FastifyInstance, options: { store: Temp
       done(null, body)
     })
 
+    // Who may keep is decided before the body is read: Fastify's preHandler
+    // runs after parsing, so a person who may not keep would otherwise have
+    // up to MAX_ASSET_BYTES read for a 403.
+    assets.addHook('preParsing', async (request, reply) => {
+      if (request.method !== 'PUT') return undefined
+      if (can(request.identity as ReportIdentity, 'asset.keep', options.roles)) return undefined
+      return closingUnread(request, reply).code(403).send(REFUSALS.forbidden)
+    })
+
     assets.put<{ Params: { digest: string }; Body: Buffer | undefined }>(
       '/v1/assets/:digest',
       { bodyLimit: MAX_ASSET_BYTES, config: { tooLarge: 'image-too-large' } },
@@ -104,8 +114,16 @@ export function registerDraftRoutes(api: FastifyInstance, options: { store: Temp
     assets.get<{ Params: { digest: string } }>('/v1/assets/:digest', async (request, reply) => {
       const answered = await readImage(asking(request), request.params.digest)
       if (!answered.ok) return send(reply, answered)
-      // The bytes themselves, as they were kept, under the kind they were sniffed as.
-      return reply.code(answered.status).header('content-type', answered.body.mediaType).send(answered.body.bytes)
+      // The bytes themselves, as they were kept, under the kind they were
+      // sniffed as. An SVG is an attachment, sandboxed, so a browser that
+      // opened it as a document would run nothing of it; a raster is inline.
+      const svg = answered.body.mediaType === 'image/svg+xml'
+      return reply
+        .code(answered.status)
+        .header('content-type', answered.body.mediaType)
+        .header('content-security-policy', 'sandbox')
+        .header('content-disposition', svg ? 'attachment' : 'inline')
+        .send(answered.body.bytes)
     })
   })
 }

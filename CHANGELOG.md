@@ -10,14 +10,25 @@ later.
 
 ## Unreleased
 
+- **The trust boundaries a security review named are held in code.** The
+  server holds a model's user part to the form report-ai writes and
+  withholds accounts again; a change's description is withheld the same
+  way, and an IBAN split across two texts is withheld with them; a PNG
+  whose image data does not inflate is refused when it is kept
+  or added; the runtime checks an image's and a font's bytes against their
+  digest; a draft's digest covers who saved it; `http:` is loopback alone;
+  `maxPages` is at most 1000; an asset GET is sandboxed; a keep is refused
+  before its body is read; CORS holds a token-bearing request that names
+  an Origin; and a render names its places by their digest
+  ([0149](docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
 - **A final render of named signing places writes their binding into the PDF,**
   and a signing writer keeps the digest check and refuses places, or a document,
   those bytes do not hold. A preview of such a report is no longer the same
   bytes as its final render. Hand the writers the render as
   `renderPdfWithPlaces` returned it
-  ([0149](docs/decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
+  ([0151](docs/decisions/0151-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)).
 - **A stored draft's digest covers who saved it and its report.** A record
-  written before that, whose digest covers the report alone, is still read
+  of format 1, whose digest covers the report alone, is still read
   ([0150](docs/decisions/0150-a-stored-drafts-digest-covers-who-saved-it-and-its-report.md)).
 - **report-client and the MCP bin send a token over `http:` only to loopback.**
   The server speaks plain HTTP: TLS in front of it is the operator's.

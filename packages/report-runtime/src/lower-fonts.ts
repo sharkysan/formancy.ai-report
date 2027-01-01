@@ -21,7 +21,7 @@
  * Nothing here is shared with the host: the bytes are copied, as an image's
  * are, so that what the host changes afterwards never reaches the document.
  */
-import { FONT_FACE_KEYS, isFontMediaType, MAX_FONT_BYTES, readFont } from '@formancy/report-spec'
+import { assetDigest, FONT_FACE_KEYS, isFontMediaType, MAX_FONT_BYTES, readFont } from '@formancy/report-spec'
 import type { AssetRef, FontFaceKey, FontFamily, FontMap } from '@formancy/report-spec'
 import type { FontAsset, ResolvedFaces, ResolvedFonts } from './document.js'
 import type { ImageBytes, Render } from './render-context.js'
@@ -84,6 +84,7 @@ function fetchFace(render: Render, id: string, path: string): FontAsset | undefi
   if (found.bytes.length > MAX_FONT_BYTES)
     return error('invalid-asset', `the approved font ${id} is ${found.bytes.length} bytes; a font may have ${MAX_FONT_BYTES}`)
   const bytes = new Uint8Array(found.bytes)
+  if (assetDigest(bytes) !== declared.digest) return error('invalid-asset', `the host's answer for the approved font ${id} is not the bytes its digest names`)
   const read = readFont(bytes)
   if (!read.ok) return error('invalid-asset', `the approved font ${id}: the font ${read.message}`)
   return { id, digest: declared.digest, bytes }

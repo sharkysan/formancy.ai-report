@@ -294,6 +294,12 @@ describe('a text the host gives', () => {
 const REFUSED: readonly (readonly [string, EnvelopeDefinitionInput, SigningRefusalCode, readonly string[]])[] = [
   ['a render that reports no place, as a preview does', { ...INPUT, render: rendered([]) }, 'no-place', []],
   ["a PDF other than the one the render's digest names", { ...INPUT, render: { ...LEASE, pdf: new Uint8Array([...PDF, 0x0a]) } }, 'other-pdf', []],
+  [
+    "places other than the ones the render's places digest names",
+    { ...INPUT, render: { ...LEASE, placesDigest: `sha256:${'00'.repeat(32)}` } },
+    'other-places',
+    [],
+  ],
   ['a role a place names that no signer is given for', { ...INPUT, signers: { landlord: LANDLORD } }, 'unmatched-role', ['tenant']],
   [
     'a signer given for a role no place names, under a key of the host’s own',
@@ -585,6 +591,7 @@ describe('the refusal codes', () => {
       'placeholder',
       'unbound-places',
       'unbound-document',
+      'other-places',
     ])
   })
 })

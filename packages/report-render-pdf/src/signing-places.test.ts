@@ -218,7 +218,7 @@ describe('what a render with places is', () => {
 
   // A preview names no signer (the runtime's), so it reports no place: a preview sent for signing would be signed. Its rule and its
   // caption are drawn all the same, and the expectation finds them. A final render of named places writes their binding into the PDF
-  // (0149), so the preview's PDF is not the final render's.
+  // (0151), so the preview's PDF is not the final render's.
   test(
     'a preview reports none, and draws its places as the final render does',
     async () => {

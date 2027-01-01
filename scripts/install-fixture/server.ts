@@ -156,7 +156,7 @@ try {
   const ask = askThrough(reports.completeModel) // the AskModel a builder's host gives its editor
   if (offered.value.briefings['translation'] !== briefingDigest('translation'))
     throw new Error(`the server names the translation's briefing ${String(offered.value.briefings['translation'])}, not report-ai's`)
-  const user = '{"into":"fr-CH","words":[{"key":"w1","source":"Offerte"}]}'
+  const user = JSON.stringify({ from: 'de-CH', into: 'fr-CH', words: [{ key: 'w1', source: 'Offerte' }], expressions: [], translated: [] })
   const prompt: ModelPrompt<'translation'> = { kind: 'translation', system: modelBriefing('translation'), user, attempt: 1, limit: 1 }
   const modelSaid = await ask(prompt, { onCancel: () => undefined })
   if (modelSaid !== user || JSON.stringify(briefed) !== JSON.stringify([modelBriefing('translation')]))

@@ -9,7 +9,7 @@ import { changeBriefing } from './briefing.js'
 import { changeRequest } from './request.js'
 import type { ChangeRequest, ChangeSelection } from './request.js'
 import { accountsOf, CORPUS, corpus, IBANS, textsOf, withAccounts } from './test-support.js'
-import { MAX_REQUEST_READINGS } from './withheld.js'
+import { ACCOUNT_MARKER, MAX_REQUEST_READINGS } from './withheld.js'
 
 /**
  * What a model is asked for a change (0095): the person's words, what they
@@ -64,11 +64,11 @@ describe('a request for a change', () => {
       expect(accounts, iban).toContain(accountsIn(iban)[0])
   })
 
-  // The person chose the words they wrote, an account among them, and
-  // a request that changed them would be answered for another change.
-  test('sends the description as the person wrote it', () => {
+  // An account in the description is withheld as one in the report is:
+  // the model needs none of it (0149).
+  test('withholds an account the description holds', () => {
     const description = `Ersetze das Konto durch ${IBANS.paragraph} im Briefkopf.`
-    expect(userOf(requested(corpus('invoice'), description)).change).toBe(description)
+    expect(userOf(requested(corpus('invoice'), description)).change).toBe(ACCOUNT_MARKER)
   })
 })
 

@@ -13,12 +13,13 @@
  * PDF's pages, which nothing here reads. The digest shows that the bytes
  * are the ones the render names. The PDF of a final render of named
  * places holds their binding, and the document's, which the renderer
- * wrote (0149): a host that swaps the places or the document and keeps
+ * wrote (0151): a host that swaps the places or the document and keeps
  * the PDF is refused. A host that rewrites the PDF and computes every
  * digest again is not seen, so a host hands the render over as
  * `renderPdfWithPlaces` returned it.
  */
 import { assetDigest, DOCUMENT_MARK, documentBinding, holdsBinding, isFieldKey, isIdentifier, PLACES_MARK, placesBinding } from '@formancy/report-spec'
+import { utf8Bytes } from './texts.js'
 import type { SigningMark } from '@formancy/report-spec'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces, ReportedPlace } from './render.js'
@@ -136,7 +137,7 @@ export function sameDigest(pdf: Uint8Array, digest: string): void {
 /**
  * Refused where the PDF does not hold the binding of `places`: the places
  * were not the ones the renderer read from those bytes, or the PDF is not
- * a final render of named places (0149). Called after `sameDigest`.
+ * a final render of named places (0151). Called after `sameDigest`.
  */
 export function boundPlaces(pdf: Uint8Array, places: readonly ReportedPlace[]): void {
   if (!holdsBinding(pdf, PLACES_MARK, placesBinding(places)))
@@ -148,7 +149,7 @@ export function boundPlaces(pdf: Uint8Array, places: readonly ReportedPlace[]): 
 
 /**
  * Refused where the PDF does not hold the binding of `document`: the
- * document is not the one the renderer drew those bytes of (0149). Called
+ * document is not the one the renderer drew those bytes of (0151). Called
  * after `sameDigest`.
  */
 export function boundDocument(pdf: Uint8Array, document: unknown): void {
@@ -162,5 +163,22 @@ export function boundDocument(pdf: Uint8Array, document: unknown): void {
     throw new SigningRefusal(
       'unbound-document',
       'the PDF does not hold the binding of the document the render was drawn of: another document was handed over, and the render is sent as renderPdfWithPlaces returned it',
+    )
+}
+
+/**
+ * Refused where the render named its places' digest and the places are not
+ * those: a place moved after the render while the PDF's digest was kept.
+ * A render that names no places digest is a host's of an earlier renderer,
+ * and is left to the PDF's digest alone.
+ */
+export function samePlaces(places: readonly unknown[], placesDigest: unknown): void {
+  if (placesDigest === undefined) return
+  if (typeof placesDigest !== 'string')
+    throw new SigningRefusal('invalid-render', 'the render is not one renderPdfWithPlaces gives: its places digest is no text')
+  if (assetDigest(utf8Bytes(JSON.stringify(places))) !== placesDigest)
+    throw new SigningRefusal(
+      'other-places',
+      "the places' SHA-256 is not the render's places digest: a place was moved after the render, and the render is sent as renderPdfWithPlaces returned it",
     )
 }

@@ -1,4 +1,4 @@
-import { RenderRefusal, type SigningMark, type SigningPlace } from '@formancy/report-runtime'
+import { assetDigest, RenderRefusal, type SigningMark, type SigningPlace } from '@formancy/report-runtime'
 
 /**
  * Where each signing place landed (0071), read from the pages pdfmake drew
@@ -37,11 +37,17 @@ export interface PlaceOnPage {
   readonly box: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 }
 
-/** What `renderPdfWithPlaces` gives: the PDF `renderPdf` gives, where each place that names a signer landed on it, and the PDF's SHA-256, by report-spec's `assetDigest`. */
+/** What `renderPdfWithPlaces` gives: the PDF `renderPdf` gives, where each place that names a signer landed on it, the PDF's SHA-256, and the places' SHA-256, both by report-spec's `assetDigest`. */
 export interface PdfWithPlaces {
   readonly pdf: Uint8Array
   readonly places: readonly PlaceOnPage[]
   readonly digest: string
+  readonly placesDigest: string
+}
+
+/** The SHA-256 of `places` as JSON, so a host that changes a place after the render while keeping the PDF's digest is seen. */
+export function digestOfPlaces(places: readonly PlaceOnPage[]): string {
+  return assetDigest(new TextEncoder().encode(JSON.stringify(places)))
 }
 
 /** A page as pdfmake 0.3.11 hands it to PDFKit's document, as far as a place is read from it. */

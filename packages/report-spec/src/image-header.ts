@@ -11,10 +11,10 @@
  * scan, one frame header, read where PDFKit reads it, its size and its
  * component count, the first Exif block's orientation, and the end
  * marker. What is not: whether a PNG's image data inflates to exactly the
- * scanlines its header promises, which needs a decompressor ES2023 does not
- * have and the renderer checks at print; and a JPEG's entropy-coded scan,
- * which nothing decodes, so a corrupt scan inside an otherwise well-formed
- * JPEG still reaches the PDF.
+ * scanlines its header promises, which `pngScanlinesHold` holds at keep
+ * and add (0149); and a JPEG's entropy-coded scan, which nothing decodes,
+ * so a corrupt scan inside an otherwise well-formed JPEG still reaches
+ * the PDF.
  *
  * The size returned is the size the picture is shown at: a JPEG whose Exif
  * orientation turns it a quarter turn is as wide as its frame is tall, as

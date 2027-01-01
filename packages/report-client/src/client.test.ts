@@ -99,7 +99,7 @@ describe('against report-server', () => {
     const created = valueOf(await reports.saveDraft('invoice', report(), null))
     expect(created).toEqual({ template: 'invoice', revision: 1, digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/) as unknown })
     const opened = valueOf(await reports.readDraft('invoice'))
-    expect(opened).toEqual({ format: 1, template: 'invoice', revision: 1, digest: created.digest, savedBy: SUBJECT, report: report() })
+    expect(opened).toEqual({ format: 2, template: 'invoice', revision: 1, digest: created.digest, savedBy: SUBJECT, report: report() })
     const changed = valueOf(await reports.saveDraft('invoice', report('invoice', 'Changed'), opened))
     expect(changed).toMatchObject({ template: 'invoice', revision: 2 })
     expect(changed.digest).not.toBe(created.digest)
@@ -262,8 +262,10 @@ describe('the model, against report-server', () => {
   }
   const model = (complete: Completer['complete']): ReportServerModel => ({ provider: 'anthropic', model: 'a-model', completer: { complete } })
 
+  /** A translation request as a page of this release sends it. */
+  const TRANSLATION_USER = JSON.stringify({ from: 'de-CH', into: 'fr-CH', words: [], expressions: [], translated: [] })
   /** A prompt as report-ai's run builds one for a translation. */
-  const prompt = (user = '{"into":"fr-CH"}'): ModelPrompt<'translation'> => ({
+  const prompt = (user = TRANSLATION_USER): ModelPrompt<'translation'> => ({
     kind: 'translation',
     system: modelBriefing('translation'),
     user,
@@ -291,7 +293,7 @@ describe('the model, against report-server', () => {
   // the server's own sentence, which quotes nothing.
   test('is asked through report-ai’s askThrough as a host asks it: a text, a decline, and a refusal in the server’s sentence', async () => {
     const answered = await served(model(async (asked) => ({ ok: true, text: asked.system === modelBriefing('translation') ? asked.user : 'another briefing' })))
-    expect(await askThrough(answered.completeModel)(prompt('{"into":"fr-CH","words":[]}'), idle)).toBe('{"into":"fr-CH","words":[]}')
+    expect(await askThrough(answered.completeModel)(prompt(), idle)).toBe(TRANSLATION_USER)
     const declining = await served(model(async () => ({ ok: false, failure: 'refused', reason: 'The provider declined.' })))
     expect(await askThrough(declining.completeModel)(prompt(), idle)).toBe(declinedAnswer('The provider declined.'))
     await expect(askThrough((await served()).completeModel)(prompt(), idle)).rejects.toThrow(REFUSALS['model-not-configured'].message)
@@ -309,7 +311,7 @@ describe('the model, against report-server', () => {
         return { ok: true, text: '{}' }
       }),
     )
-    const thrown = await client.completeModel({ kind: 'translation', user: '{}', briefing: `sha256:${'00'.repeat(32)}` }, idle).then(
+    const thrown = await client.completeModel({ kind: 'translation', user: TRANSLATION_USER, briefing: `sha256:${'00'.repeat(32)}` }, idle).then(
       () => undefined,
       (error: unknown) => error,
     )
@@ -339,7 +341,7 @@ describe('the model, against report-server', () => {
     )
     let stop: () => void = () => undefined
     const pending = client.completeModel(
-      { kind: 'translation', user: '{}', briefing: briefingDigest('translation') },
+      { kind: 'translation', user: TRANSLATION_USER, briefing: briefingDigest('translation') },
       {
         onCancel: (listener) => {
           stop = listener

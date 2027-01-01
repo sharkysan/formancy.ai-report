@@ -32,7 +32,7 @@ import { loadOnce, type Engine, type MeasuredFace } from './engine.js'
 import { placeAddress } from './envelope-window.js'
 import { planFonts, type RenderFonts } from './host-fonts.js'
 import { FIT_SLACK, measure, refuseLineUnderHeader, rowPitches, SENTINEL_LINE, SENTINEL_ROOM, tablePlan } from './measure.js'
-import type { RenderOptions } from './options.js'
+import { MAX_RENDER_PAGES, type RenderOptions } from './options.js'
 import { embedEInvoice, type PdfKitDocument } from './pdfa.js'
 import { readPlaces, type PlaceOnPage } from './places.js'
 import { readBoxes, type DrawnBox } from './boxes.js'
@@ -104,7 +104,8 @@ export type Read = 'places' | 'boxes' | undefined
 
 export async function render(engine: Engine, document: ResolvedDocument, options: RenderOptions, read?: Read): Promise<Rendered> {
   const { signal, maxPages, pdfa } = options
-  if (!Number.isSafeInteger(maxPages) || maxPages < 1) throw new RangeError(`maxPages must be a whole number of pages, at least 1; it is ${String(maxPages)}`)
+  if (!Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > MAX_RENDER_PAGES)
+    throw new RangeError(`maxPages must be a whole number of pages, from 1 to ${String(MAX_RENDER_PAGES)}; it is ${String(maxPages)}`)
   // A level misspelt or not drawn would otherwise be a plain PDF a host files as an archival one.
   if (pdfa !== undefined && pdfa !== '2b') throw new RangeError(`pdfa must be '2b' or left out; it is ${String(pdfa)}`)
   stopIfCancelled(signal)
@@ -142,7 +143,7 @@ export async function render(engine: Engine, document: ResolvedDocument, options
   let boxes: readonly DrawnBox[] = []
   let texts: DrawnTexts = { texts: [], faces: new Map() }
   // A final render of named places writes their binding, and the document's,
-  // into the PDF (0149), so a writer can refuse places that were not read
+  // into the PDF (0151), so a writer can refuse places that were not read
   // from those bytes. `renderPdf` writes the same marks, so its PDF stays
   // the one `renderPdfWithPlaces` gives. A preview names no signer and
   // writes none.

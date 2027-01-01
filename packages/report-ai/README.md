@@ -149,8 +149,11 @@ const applied = session.apply(batch, { expectedHash: proposal.expectedHash, labe
   digit, and every run of a list that prints one -- is withheld unread
   by report-core's `printedText`, the rule its reach reads a component
   by; a condition, which prints nothing, is read by its literals. An
-  account split between two components, or two texts of one, is not
-  found, as report-spec says of its detector.
+  account the detector misses of a string alone is still withheld where
+  the request's strings that may be pieces of one, joined, hold it, or
+  where a string holds a country prefix and a digit run (0149). An
+  account in an image, and a non-IBAN with no country prefix, still
+  reach the model where that join holds none.
 - **The answer is `{ steps: [ { command, args } ] }`**, at most
   `MAX_CHANGE_STEPS` steps. Asked again, with that problem alone, are an
   answer that holds no object, no list of steps, an empty one, one too

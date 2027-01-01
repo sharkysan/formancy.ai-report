@@ -67,8 +67,7 @@ const keep = (app: FastifyInstance, hex: string, bytes: Uint8Array, contentType 
 const refusal = (answer: LightMyRequestResponse) => ({ status: answer.statusCode, code: answer.json<{ code: string }>().code })
 
 // Images made in code from their parts, as report-server-core's suite makes
-// them: the header reader inflates nothing, so a PNG's image data is any
-// bytes.
+// them: a PNG's image data inflates to the scanlines its header promises.
 const u32 = (value: number): number[] => [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff]
 function crc32(bytes: readonly number[]): number {
   let crc = 0xffffffff
@@ -78,6 +77,42 @@ function crc32(bytes: readonly number[]): number {
   }
   return (crc ^ 0xffffffff) >>> 0
 }
+
+/** Adler-32 of `data`, as zlib's checksum. */
+function adler32(data: Uint8Array): number {
+  let a = 1
+  let b = 0
+  for (const byte of data) {
+    a = (a + byte) % 65521
+    b = (b + a) % 65521
+  }
+  return ((b << 16) | a) >>> 0
+}
+
+/** A zlib stream of stored blocks, so a PNG's scanlines inflate without Node's zlib. */
+function zlibStored(raw: Uint8Array): number[] {
+  const out = [0x78, 0x01]
+  for (let at = 0; at < raw.length || at === 0;) {
+    const take = Math.min(65535, raw.length - at)
+    const last = at + take >= raw.length
+    out.push(last ? 0x01 : 0x00, take & 0xff, (take >>> 8) & 0xff, ~take & 0xff, (~take >>> 8) & 0xff)
+    for (let i = 0; i < take; i++) out.push(raw[at + i] ?? 0)
+    at += take
+    if (raw.length === 0) break
+  }
+  const sum = adler32(raw)
+  out.push((sum >>> 24) & 0xff, (sum >>> 16) & 0xff, (sum >>> 8) & 0xff, sum & 0xff)
+  return out
+}
+
+/** The image data of a truecolour 8-bit PNG of `width` × `height`, filter 0 on each row. */
+function idatOf(width: number, height: number): number[] {
+  if (width < 1 || height < 1) return zlibStored(new Uint8Array(0))
+  const row = 1 + width * 3
+  const raw = new Uint8Array(row * height)
+  return zlibStored(raw)
+}
+
 const chunk = (type: string, data: readonly number[]): number[] => {
   const typed = [...[...type].map((character) => character.charCodeAt(0)), ...data]
   return [...u32(data.length), ...typed, ...u32(crc32(typed))]
@@ -94,7 +129,7 @@ const png = (width = 8, height = 8): Uint8Array =>
     0x1a,
     0x0a,
     ...chunk('IHDR', [...u32(width), ...u32(height), 8, 2, 0, 0, 0]),
-    ...chunk('IDAT', [0x78, 0x9c, 1, 2, 3, 4]),
+    ...chunk('IDAT', idatOf(width, height)),
     ...chunk('IEND', []),
   ])
 const segment = (marker: number, body: readonly number[]): number[] => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body]
@@ -191,7 +226,7 @@ describe('a draft', () => {
     expect(newest.headers.etag).toBe(`"2-${second}"`)
     expect(newest.headers['cache-control']).toBe('no-store')
     expect(newest.json()).toEqual({
-      format: 1,
+      format: 2,
       template: 'invoice',
       revision: 2,
       digest: `sha256:${second}`,
@@ -312,6 +347,8 @@ describe('an image', () => {
     expect(back.headers['content-type']).toBe('image/png')
     expect(back.headers['cache-control']).toBe('no-store')
     expect(back.headers['x-content-type-options']).toBe('nosniff')
+    expect(back.headers['content-security-policy']).toBe('sandbox')
+    expect(back.headers['content-disposition']).toBe('inline')
     expect(Buffer.compare(back.rawPayload, Buffer.from(bytes))).toBe(0)
     const declaring = { ...report(), assets: [{ id: 'logo', mediaType: 'image/png', digest: assetDigest(bytes) }] }
     expect((await save(app, 'invoice', declaring, { 'if-none-match': '*' })).statusCode).toBe(201)
@@ -567,7 +604,7 @@ describe('the log and the trail', () => {
     expect(events).toHaveLength(answered.length)
     const written = `${lines.join('')}${JSON.stringify(events)}`
     expect(written).toContain('"route":"/v1/templates/:template/draft"')
-    // A draft's digest is the tenant's too, the SHA-256 of its report's text, in each tag a request sent and an answer gave.
+    // A draft's digest is the tenant's too, the SHA-256 of who saved it and its report's text, in each tag a request sent and an answer gave.
     const drafts = [created, replaced].map((answer) => answer.json<{ digest: string }>().digest.slice('sha256:'.length))
     for (const part of [SUBJECT, TITLE, template, hex, hex.slice(0, 16), ...drafts, ...drafts.map((digest) => digest.slice(0, 16)), 'acme'])
       expect(written, part).not.toContain(part)

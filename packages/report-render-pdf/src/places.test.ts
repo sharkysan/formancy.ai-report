@@ -166,7 +166,7 @@ describe('which entry reads the places', () => {
     TIMEOUT,
   )
 
-  // A final render of named places writes their binding (0149), so `renderPdf` reads them too: a pdfmake that hands over no pages
+  // A final render of named places writes their binding (0151), so `renderPdf` reads them too: a pdfmake that hands over no pages
   // refuses it, as it refuses `renderPdfWithPlaces`, rather than draw a PDF a writer would then refuse as unbound.
   test(
     'renderPdf of named places refuses where it cannot read them back, in Node or in a browser',

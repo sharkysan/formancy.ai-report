@@ -72,7 +72,7 @@ its digest. The writer refuses a PDF whose SHA-256 is not the render's
 digest, which shows that the bytes are the ones the render named, so a PDF
 swapped or changed after the render while its digest is kept is refused.
 It then refuses a PDF that does not hold the binding of the places the
-render reports ([0149](../../docs/decisions/0149-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)):
+render reports ([0151](../../docs/decisions/0151-a-final-render-of-named-signing-places-writes-their-binding-into-the-pdf.md)):
 places swapped while the PDF and its digest were kept are refused
 `unbound-places`. It cannot see a PDF rewritten with its marks and its
 digest computed again -- a cover page added moves every page, and each
@@ -131,6 +131,7 @@ by `MAX_PAYLOAD_TITLE`, `MAX_PAYLOAD_NAME`, `MAX_PAYLOAD_EMAIL`,
 | `invalid-distribution` | The payload's: a distribution that is neither `EMAIL` nor `NONE` |
 | `invalid-document` | The payload's: a document that is not one the runtime resolves -- no object, no body, page header, page footer or title, or holding what is no plain data |
 | `placeholder` | The payload's: a document any of whose texts holds two opening braces together, or one that ends the text or a line of it, white space aside, which the service would read as a placeholder |
+| `other-places` | Places whose SHA-256 is not the places digest the render names: a place moved after the render, its PDF digest kept |
 
 `MAX_ENVELOPE_BYTES` is `MAX_REQUEST_BYTES`, the most the API takes in one
 request, headers and all, less `HEADER_HEADROOM_BYTES`, 64 KiB kept for
@@ -219,7 +220,7 @@ uploaded.
   three runs).
 - **The digest is no seal.** It shows that the PDF is the one the render
   named. The places and, for the payload, the document are bound to those
-  bytes by marks the renderer wrote (0149); a host that rewrites the PDF,
+  bytes by marks the renderer wrote (0151); a host that rewrites the PDF,
   the marks and the digest is not seen.
 - **A brace refused.** A report whose texts put two opening braces
   together, or end a text or a line of it with a brace, has no payload,

@@ -9,9 +9,10 @@
  * name or a type a browser guessed; a PNG's or a JPEG's structure and
  * sides; a CMYK JPEG in an e-invoice, whose PDF/A cannot hold one (0031);
  * an SVG whole, cleaned into the drawing that prints (0030). A PNG's image
- * data is not inflated and a JPEG's scan not decoded, which the renderer
- * does at print; and what a report gains after an image is added -- an
- * e-invoice, or the box an SVG is drawn in -- is the renderer's to refuse.
+ * data is inflated and held to the scanlines its header promises (0149);
+ * a JPEG's scan is not decoded, which the renderer does at print; and what
+ * a report gains after an image is added -- an e-invoice, or the box an
+ * SVG is drawn in -- is the renderer's to refuse.
  *
  * An add takes time -- the file is read, the host keeps it -- and the
  * editor's actions are synchronous (0008), so it runs in phases: the file
@@ -26,6 +27,7 @@ import {
   componentAt,
   cleanSvg,
   imageHeader,
+  pngScanlinesHold,
   isFontMediaType,
   MAX_ASSET_BYTES,
   MAX_ASSET_SIDE,
@@ -260,7 +262,8 @@ export function imageActions(images: Images, editing: ImageEditing) {
       }
     }
     const header = imageHeader(bytes)
-    if (header.ok)
+    if (header.ok) {
+      if (header.mediaType === 'image/png' && !pngScanlinesHold(header)) return { ok: false, reason: t('images.reason.notImage') }
       return {
         ok: true,
         mediaType: header.mediaType,
@@ -269,6 +272,7 @@ export function imageActions(images: Images, editing: ImageEditing) {
         height: header.height,
         cmyk: header.mediaType === 'image/jpeg' && header.components === 4,
       }
+    }
     switch (header.code) {
       case 'too-large':
         return {

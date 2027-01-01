@@ -274,7 +274,7 @@ export async function createReportServer(options: ReportServerOptions): Promise<
     // and the operation, by the path inside the tenant's directory and by
     // the tenant's keyed reference, as the trail names one. Never the error
     // itself, its message or its stack, which may hold the absolute path,
-    // and with it the tenant's directory, the unkeyed hash of its claim
+    // and with it the tenant's directory, the hash of its claim
     // (0049). A store is asked only by a route's use case, which runs after
     // the identity hook.
     if (error instanceof StoredRecordError || error instanceof StoreFileSystemError) {
@@ -297,7 +297,7 @@ export async function createReportServer(options: ReportServerOptions): Promise<
     if (error.code === 'FST_ERR_CTP_BODY_TOO_LARGE') return reply.code(413).send(REFUSALS[request.routeOptions.config.tooLarge ?? 'bad-request'])
     if (error.code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE') return closingUnread(request, reply).code(415).send(REFUSALS['unsupported-media-type'])
     if (status !== undefined && status >= 400 && status < 500) return reply.code(status).send(REFUSALS['bad-request'])
-    request.log.error({ err: error }, 'the server could not answer a request')
+    request.log.error({ code: error.code ?? null, route: request.routeOptions.url ?? null }, 'the server could not answer a request')
     return reply.code(500).send(REFUSALS.internal)
   })
 

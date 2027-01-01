@@ -314,9 +314,9 @@ The install gate runs these lines from the packed packages
 
 A report that marks where its signers sign is rendered by
 `renderPdfWithPlaces` from the same package, the one render: it returns
-`{ pdf, places, digest }`, the bytes `renderPdf` writes, every place of a
+`{ pdf, places, digest, placesDigest }`, the bytes `renderPdf` writes, every place of a
 final render with its page, that page's size and its box in points from
-the page's top-left corner, and the PDF's SHA-256
+the page's top-left corner, the PDF's SHA-256, and the places' SHA-256
 ([0071](./docs/decisions/0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md)).
 `envelopeDefinition`, from `@formancy/report-signing`, writes that result
 and the person your application names for each role as an envelope
@@ -476,6 +476,7 @@ and every run ends in a release report
 | `@fastify/rate-limit`, by `@formancy/report-server` | 11.3.0 | `11.3.0` |
 | `fastify`, by `@formancy/report-server` | 5.12.10 | `5.12.10` |
 | `@noble/hashes`, by `@formancy/report-spec` | 2.5.1 | `2.5.1` |
+| `pako`, by `@formancy/report-spec` | 3.0.2 | `3.0.2` |
 | `@angular/core`, a peer of `@formancy/report-builder-angular` | 22.3.4, in its suites | `^22.0.0` |
 | `react`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |
 | `react-dom`, a peer of `@formancy/report-builder-react` | 19.3.1, in its suites | `^19.0.0` |

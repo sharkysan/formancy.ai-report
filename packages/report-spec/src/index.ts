@@ -320,6 +320,7 @@ export { DOCUMENT_MARK, documentBinding, holdsBinding, PLACES_MARK, placesBindin
 export type { BoundPlace } from './binding.js'
 export { IMAGE_REFUSAL_CODES, imageHeader, sniffImage } from './image-header.js'
 export type { ImageRefusal, ImageRefusalCode, JpegHeader, PngHeader, RasterHeader } from './image-header.js'
+export { pngInflatedLength, pngScanlinesHold } from './png-data.js'
 export { withoutImageMetadata } from './image-metadata.js'
 
 export { checkSvg, cleanSvg } from './svg.js'

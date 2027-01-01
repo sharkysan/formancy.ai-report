@@ -200,9 +200,7 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   // Max-Age, stays under it. The reason a preflight is refused is the
   // log's, not the answer's.
   // A preflight carries no body; one that does is no browser's, and is
-  // refused before it is read, its connection closed: uncounted, it would
-  // otherwise be parsed whatever it held, and held open however slowly it
-  // came.
+  // refused before it is read, its connection closed.
   const bodiless = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!carriesBody(request)) return undefined
     request.log.info({ reason: 'a preflight carries no body' }, 'preflight refused')

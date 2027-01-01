@@ -40,7 +40,7 @@ import {
   MAX_SIGNER_TEXT,
   MAX_SIGNERS,
 } from './envelope-definition-limits.js'
-import { boundPlaces, placesByRole, renderShape, sameDigest } from './places.js'
+import { boundPlaces, placesByRole, renderShape, sameDigest, samePlaces } from './places.js'
 import type { PlaceWords } from './places.js'
 import { SigningRefusal } from './refusal.js'
 import type { RenderWithPlaces } from './render.js'
@@ -146,6 +146,7 @@ export function envelopeDefinition(input: EnvelopeDefinitionInput): string {
     )
   sameDigest(render.pdf, render.digest)
   boundPlaces(render.pdf, render.places)
+  samePlaces(render.places, render.placesDigest)
   return JSON.stringify(definition(base64(render.pdf)))
 }
 

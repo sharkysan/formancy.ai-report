@@ -1,4 +1,4 @@
-import { assetDigest, checkSvg, imageHeader, isDigest, MAX_ASSET_BYTES, MAX_SVG_BYTES, sniffImage } from '@formancy/report-spec'
+import { assetDigest, checkSvg, imageHeader, isDigest, MAX_ASSET_BYTES, MAX_SVG_BYTES, pngScanlinesHold, sniffImage } from '@formancy/report-spec'
 import { can } from './actions.js'
 import { answer, refuse } from './answer.js'
 import type { Answer, RefusalAnswer } from './answer.js'
@@ -49,6 +49,7 @@ export async function keepImage(asking: Asking, digestHex: string, contentType: 
   } else {
     const header = imageHeader(bytes)
     if (!header.ok) return refuse(422, { ...REFUSALS['image-refused'], reason: header.code })
+    if (header.mediaType === 'image/png' && !pngScanlinesHold(header)) return refuse(422, { ...REFUSALS['image-refused'], reason: 'malformed' })
   }
   const digest = `sha256:${digestHex}`
   if (assetDigest(bytes) !== digest) return refuse(422, REFUSALS['digest-mismatch'])

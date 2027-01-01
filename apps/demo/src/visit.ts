@@ -102,7 +102,10 @@ export async function visitOf(firm: Firm, country: Country): Promise<Visit> {
   const text = kept(visitIn(country))
   if (text === null) return NOTHING
   const held = visitInText(text)
-  if (held === undefined) return NOTHING
+  if (held === undefined) {
+    forget()
+    return NOTHING
+  }
   const waiting = await firm.toInvoice()
   if (!waiting.ok || waiting.value.some(({ record }) => held.mine.some(({ order }) => order.record === record))) return NOTHING
   return { mine: held.mine.map(({ order, due }) => ({ order, due: BigInt(due) })), before: held.before }

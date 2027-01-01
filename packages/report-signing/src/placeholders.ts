@@ -26,7 +26,7 @@
  * metadata. Those are refused too.
  *
  * The digest names the PDF; the payload writer then refuses a document
- * whose binding those bytes do not hold (0149), so a host that hands over
+ * whose binding those bytes do not hold (0151), so a host that hands over
  * another document is refused, and a host that rewrites the PDF, the
  * marks and the digest is still not seen.
  */

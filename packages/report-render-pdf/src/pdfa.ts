@@ -69,7 +69,7 @@ export interface PdfKitDocument {
   /** `src` an ArrayBuffer: a typed array that is not a Node Buffer falls through to `fs.readFileSync(src)` (pdfkit.js 5172-5184). */
   file(src: ArrayBuffer, options: PdfKitFileOptions): unknown
   appendXML(xml: string): unknown
-  /** PDFKit's information dictionary, written as the document ends: a custom key is a string a reader of the bytes can find (0149). */
+  /** PDFKit's information dictionary, written as the document ends: a custom key is a string a reader of the bytes can find (0151). */
   info: Record<string, string>
 }
 

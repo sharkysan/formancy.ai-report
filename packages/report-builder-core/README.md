@@ -678,14 +678,15 @@ id and digest, as the Studio does, never by id alone. The id `keep` is
 handed is the one the add means to declare, not one the report holds yet:
 an add the host kept may still end undeclared, and another editor of the
 session may declare that id meanwhile for other bytes, the add then
-refused as `changed`. The runtime checks no bytes against their digest,
-so a lookup that answered by id alone would print another image unseen.
-A host that keeps bytes by digest alone may ignore the id.
+refused as `changed`. The runtime checks the bytes a lookup returns
+against their digest, so a lookup that answered by id alone is refused
+where the digest does not match. A host that keeps bytes by digest alone
+may ignore the id.
 
-What is not checked when an image is added is a PNG's image data, which
-needs a decompressor ES2023 does not have, and a JPEG's scan, which
-nothing decodes: a picture whose data is corrupt is added, and refused as
-`invalid-asset` when it prints. Nor is what the report gains later: a
+A PNG's image data is inflated when the image is added, and one that does
+not inflate to the scanlines its header promises is refused. A JPEG's
+scan is still not decoded: a picture whose scan is corrupt is added, and
+refused as `invalid-asset` when it prints. Nor is what the report gains later: a
 CMYK JPEG added before the report has a Factur-X invoice is refused at its
 final render, as an SVG whose numbers its box would carry past what a
 PDF/A holds is. Nor is how a host draws it: in a report that is no

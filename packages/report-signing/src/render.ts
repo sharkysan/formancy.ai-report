@@ -40,4 +40,6 @@ export interface RenderWithPlaces {
   readonly pdf: Uint8Array
   readonly places: readonly ReportedPlace[]
   readonly digest: string
+  /** The SHA-256 of the places as JSON, where the renderer named them; checked when present. */
+  readonly placesDigest?: string
 }

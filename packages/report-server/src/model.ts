@@ -27,7 +27,7 @@
  * the briefings the page's report-ai reads the answer against, and nothing
  * else (0085).
  */
-import { briefingDigest, MAX_MODEL_REQUEST_BYTES, modelBriefing, REQUEST_KINDS } from '@formancy/report-ai'
+import { briefingDigest, heldModelUser, isRequestKind, MAX_MODEL_REQUEST_BYTES, modelBriefing, REQUEST_KINDS } from '@formancy/report-ai'
 import { askModel, can, readModel, REFUSALS } from '@formancy/report-server-core'
 import type { DeploymentModel, ModelAsked, ModelBriefings, ModelEnd, ModelEnding, ReportIdentity, RolePolicy } from '@formancy/report-server-core'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -179,6 +179,19 @@ export function registerModelRoutes(api: FastifyInstance, options: { model: Repo
         const { ending, settle } = endingOf(reply)
         let answered
         try {
+          // The user part is held to the form report-ai writes (0149): JSON of
+          // that kind, accounts withheld again. A crafted part that is not
+          // that form is refused before the completer is asked. An unknown
+          // kind is left to the use case, which refuses it as such.
+          const body = request.body
+          if (typeof body === 'object' && body !== null && !Array.isArray(body)) {
+            const given = body as Record<string, unknown>
+            if (typeof given.kind === 'string' && isRequestKind(given.kind) && typeof given.user === 'string' && given.user.trim() !== '') {
+              const held = heldModelUser(given.kind, given.user)
+              if (!held.ok) return reply.code(400).send(REFUSALS['bad-request'])
+              given.user = held.user
+            }
+          }
           answered = await askModel(asking(request), request.body, ending)
         } finally {
           settle()

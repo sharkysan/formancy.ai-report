@@ -42,6 +42,8 @@ export const SIGNING_REFUSAL_CODES = [
   'unbound-places',
   /** A PDF that does not hold the binding of the document the payload writer was given: the document is not the one those bytes were drawn of. */
   'unbound-document',
+  /** The places' SHA-256 is not the places digest the render names: a place was moved after the render, its digest kept. */
+  'other-places',
 ] as const
 export type SigningRefusalCode = (typeof SIGNING_REFUSAL_CODES)[number]
 

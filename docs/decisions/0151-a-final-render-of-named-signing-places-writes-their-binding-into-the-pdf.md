@@ -1,6 +1,6 @@
-# 0149 — A final render of named signing places writes their binding into the PDF, and a signing writer refuses places or a document those bytes do not hold
+# 0151 — A final render of named signing places writes their binding into the PDF, and a signing writer refuses places or a document those bytes do not hold
 
-- **Status:** accepted; extends [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md), [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md) and [0091](0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md)
+- **Status:** accepted; extends [0071](0071-a-report-marks-where-each-signer-signs-and-dates-and-the-renderer-says-where-each-place-landed-on-the-pdf-it-drew.md), [0072](0072-a-final-render-and-the-places-it-reports-are-written-as-an-envelope-definition-for-a-signing-service-which-the-host-sends-with-its-own-account.md) and [0091](0091-a-final-render-and-the-places-it-reports-are-also-written-as-the-payload-of-a-self-hosted-signing-services-envelope-which-the-host-uploads-with-the-pdf.md), and [0149](0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)
 - **Date:** 2027-01-01
 - **Deciders:** Daniel Bacher
 - **Verified by:**

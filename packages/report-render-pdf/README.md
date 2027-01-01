@@ -30,8 +30,8 @@ try {
 `renderPdf` resolves to the PDF's bytes, or rejects with a `RenderRefusal`.
 A refusal is decided before the PDF is written: a refused report has no
 PDF at all. Anything else it rejects with is a fault, and a `maxPages` that
-is not a whole number of pages, at least 1, or a `pdfa` other than `'2b'`,
-is the caller's: a `RangeError`.
+is not a whole number of pages from 1 to `MAX_RENDER_PAGES` (1000), or a
+`pdfa` other than `'2b'`, is the caller's: a `RangeError`.
 
 The same document renders to the same bytes: the creation date is the
 document's own (`info.creationDate`), and nothing else in the file varies.
@@ -833,10 +833,11 @@ whole to the next page, with a keep-together block it stands in.
 ```ts
 import { renderPdfWithPlaces } from '@formancy/report-render-pdf'
 
-const { pdf, places, digest } = await renderPdfWithPlaces(document, { maxPages: 50 })
+const { pdf, places, digest, placesDigest } = await renderPdfWithPlaces(document, { maxPages: 50 })
 // pdf: the bytes renderPdf writes of the same document
 // places: [{ id, signer, mark, page, pageWidth, pageHeight, box: { left, top, width, height } }, ...]
 // digest: 'sha256:...', the PDF's SHA-256
+// placesDigest: 'sha256:...', the places' SHA-256
 ```
 
 `renderPdfWithPlaces` takes `renderPdf`'s options and runs the one render.
@@ -852,7 +853,7 @@ place its pages hold other than once, or whose rule is drawn otherwise
 than a place's -- an end that is no number, a slope, a length other than
 its box's width -- is refused as `unsupported`, never reported at a
 guess. A final render of named places reads them on every entry, so that
-`renderPdf` writes the same binding `renderPdfWithPlaces` does (0149); a
+`renderPdf` writes the same binding `renderPdfWithPlaces` does (0151); a
 preview names no signer, and `renderPdf` of one still reads no place.
 
 A place is refused as `content-too-large` where it is wider than where it

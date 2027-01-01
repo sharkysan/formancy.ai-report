@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { access, constants, link, lstat, mkdir, open, readdir, readFile, rm } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
@@ -11,7 +11,8 @@ import type { AssetMediaType, ReportDefinition } from '@formancy/report-spec'
  * one implementation of report-server-core's port, as formancy.ai-data 0013
  * keeps Data's published versions. Under the root:
  *
- *     tenants/<SHA-256 of the tenant claim's UTF-8>/
+ *     tenants/<SHA-256 of the tenant claim's UTF-8, or HMAC-SHA-256 of it
+ *       under FORMANCY_REPORT_STORE_KEY>/
  *       templates/<template>/draft/<revision>.json
  *       assets/<64 hex>.<png|jpg|svg>
  *
@@ -27,16 +28,16 @@ import type { AssetMediaType, ReportDefinition } from '@formancy/report-spec'
  *
  * **A draft is served as it was saved.** A record holds the report as the
  * validator returned it, who saved it, and the SHA-256 of who saved it and
- * of the report's JSON text exactly as written there (0150). A record
- * written before that digest covered `savedBy` is still read, by the
- * digest of the report alone, so a volume saved by an earlier release
- * stays readable. A read checks the record's format, that it parses, and
- * that digest, and never validates the report again, so a later
- * report-spec that would refuse an old draft leaves it readable and a
- * migration's to meet. A record that fails a check is not served:
- * `StoredRecordError`, naming its file. The digest a read has checked, and
- * the one a save wrote, are `StoredDraft`'s, with `sha256:` before them:
- * what tells two drafts written under one revision apart (0049).
+ * the report's JSON text exactly as written there. A read checks the
+ * record's format, that it parses, and that digest, and never validates
+ * the report again, so a later report-spec that would refuse an old draft
+ * leaves it readable and a migration's to meet. A record that fails a
+ * check is not served: `StoredRecordError`, naming its file. A record of
+ * format 1, whose digest covers the report alone, is still read. The
+ * digest a read has checked, and the one a save wrote, are
+ * `StoredDraft`'s, with `sha256:` before them: what tells two drafts
+ * written under one revision apart (0049). The store follows no symbolic
+ * link.
  *
  * **What names a file is checked here too.** The use cases refuse a template
  * id or a digest that is not one before the store is asked; the store checks
@@ -56,7 +57,7 @@ import type { AssetMediaType, ReportDefinition } from '@formancy/report-spec'
 export type StoredRecordFault = 'format' | 'digest' | 'json'
 
 const FAULTS: Readonly<Record<StoredRecordFault, string>> = {
-  format: `is not a draft record of format ${String(DRAFT_FORMAT)}`,
+  format: `is not a draft record of format 1 or ${String(DRAFT_FORMAT)}`,
   digest: 'does not hold what the SHA-256 written for it names',
   json: 'is not JSON',
 }
@@ -77,17 +78,17 @@ export interface StoredFile {
  * of another format number is named with it, as 0004 names a version it
  * does not read (0046).
  *
- * The checks cover what a digest covers: a draft's report and, of a
- * record this release wrote, its `savedBy` (0150). A record written
- * before that, whose digest covers the report alone, is still served.
+ * The checks cover what a digest covers: a draft of format 2, its report
+ * and its `savedBy`; a draft of format 1, its report alone, so a record of
+ * that format whose `savedBy` was edited by hand is still served (0049).
  *
  * `file` is the absolute path, which the message names, for an embedder
  * that reads the store itself. `withinTenant` is the file's path inside its
  * tenant's directory -- `templates/<id>/draft/<n>.json` or
  * `assets/<hex>.<ext>`, with `/` on every platform, Windows' among them --
- * which is what the server's log names: the tenant's directory is the
- * unkeyed SHA-256 of the claim, which anybody reading a log reverses for a
- * tenant they can guess.
+ * which is what the server's log names: without a store key the tenant's
+ * directory is the unkeyed SHA-256 of the claim, which anybody reading a
+ * log reverses for a tenant they can guess.
  */
 export class StoredRecordError extends Error {
   override name = 'StoredRecordError'
@@ -96,8 +97,10 @@ export class StoredRecordError extends Error {
   readonly why: StoredRecordFault
 
   constructor(where: StoredFile, why: StoredRecordFault, format?: number) {
-    const fault = format === undefined ? FAULTS[why] : `is a record of format ${String(format)}, and this release reads format ${String(DRAFT_FORMAT)} alone`
-    super(`${where.file} ${fault}, so it is not served. A draft's digest covers who saved it and its report, and an image's digest its bytes (0150).`)
+    const fault = format === undefined ? FAULTS[why] : `is a record of format ${String(format)}, and this release reads format 1 and ${String(DRAFT_FORMAT)}`
+    super(
+      `${where.file} ${fault}, so it is not served. A draft's digest covers its report and, of format 2, its savedBy, and an image's digest its bytes (0049).`,
+    )
     this.file = where.file
     this.withinTenant = where.withinTenant
     this.why = why
@@ -162,6 +165,7 @@ const LONE_SURROGATE = /\p{Cs}/u
  */
 export async function openFileTemplateStore(
   root: string,
+  storeKey?: string,
 ): Promise<{ readonly ok: true; readonly store: TemplateStore } | { readonly ok: false; readonly problem: string }> {
   const refused = (why: string) => ({ ok: false, problem: `The store's root ${why}` }) as const
   if (!isAbsolute(root)) return refused('is not an absolute path; the store is named from the root, so that the directory a process starts in cannot move it.')
@@ -174,11 +178,11 @@ export async function openFileTemplateStore(
   } catch {
     return refused('names a directory this process cannot write to; the store needs one it can.')
   }
-  return { ok: true, store: fileTemplateStore(root) }
+  return { ok: true, store: fileTemplateStore(root, storeKey) }
 }
 
-function fileTemplateStore(root: string): TemplateStore {
-  const tenantDirectory = (tenant: string): string => join(root, 'tenants', tenantName(tenant))
+function fileTemplateStore(root: string, storeKey: string | undefined): TemplateStore {
+  const tenantDirectory = (tenant: string): string => join(root, 'tenants', tenantName(tenant, storeKey))
   const draftDirectory = (tenant: string, template: string): string => join(tenantDirectory(tenant), 'templates', templateName(template), 'draft')
   const assetDirectory = (tenant: string): string => join(tenantDirectory(tenant), 'assets')
 
@@ -361,15 +365,18 @@ function fileTemplateStore(root: string): TemplateStore {
 }
 
 /**
- * A tenant's directory name: the SHA-256 of its claim's UTF-8, which every
- * claim a host sends has, lower-case and of one length. Not the claim, which
- * a volume that folds case or normalisation would merge with another; and
- * not the audit key's HMAC, which a rotated key would move.
+ * A tenant's directory name: the SHA-256 of its claim's UTF-8, or, where a
+ * store key is given, HMAC-SHA-256 of it under that key, which every claim
+ * a host sends has, lower-case and of one length. Not the claim, which a
+ * volume that folds case or normalisation would merge with another. Unset,
+ * the unkeyed hash, so a volume already written is still found; set, a
+ * reader of a log cannot reverse a directory for a tenant they can guess.
+ * Rotating the store key moves every tenant's directory.
  */
-function tenantName(tenant: string): string {
+function tenantName(tenant: string, storeKey: string | undefined): string {
   if (LONE_SURROGATE.test(tenant))
     throw new Error('The tenant claim holds a lone surrogate, so it has no UTF-8 form to name its directory by; it was not used.')
-  return sha256(tenant)
+  return storeKey === undefined ? sha256(tenant) : createHmac('sha256', storeKey).update(tenant, 'utf8').digest('hex')
 }
 
 function templateName(template: string): string {
@@ -398,35 +405,28 @@ function newestRevision(names: readonly string[]): number | null {
 }
 
 /**
- * The digest of who saved a draft and of the report's JSON text (0150).
- * `JSON.stringify` of `savedBy` is the text the record holds for it.
- */
-function digestOf(savedBy: string, reportText: string): string {
-  return sha256(`${JSON.stringify(savedBy)}\n${reportText}`)
-}
-
-/**
  * A draft's record, as text, and its digest as `StoredDraft` holds it: the
  * report's JSON is written once, and the digest is taken of who saved it
- * and of exactly that text, which is the report's text in the file.
- * `JSON.stringify` writes the report the same way alone and inside the
- * record, so a reader that stringifies what it parsed has that text again.
- * The record holds the 64 digits alone, as every record of format 1 does.
+ * and exactly that text. `JSON.stringify` writes the report the same way
+ * alone and inside the record, so a reader that stringifies what it parsed
+ * has that text again. The record holds the 64 digits alone.
  */
 function recordOf(savedBy: string, report: ReportDefinition): { readonly text: string; readonly digest: string } {
   const text = JSON.stringify(report)
-  const hex = digestOf(savedBy, text)
+  const hex = sha256(`${savedBy}\n${text}`)
   return {
     text: `{"format":${String(DRAFT_FORMAT)},"digest":"${hex}","savedBy":${JSON.stringify(savedBy)},"report":${text}}\n`,
     digest: `${DIGEST_PREFIX}${hex}`,
   }
 }
 
-/**
- * The draft `text` holds, checked: it parses, it is this format's record,
- * and its digest names who saved it and its report -- or, of a record
- * written before 0150, its report alone.
- */
+/** The digest a record of `format` names: format 1 the report alone, format 2 who saved it and the report. */
+function digestOfRecord(format: number, savedBy: string, report: unknown): string {
+  const text = JSON.stringify(report)
+  return format === 1 ? sha256(text) : sha256(`${savedBy}\n${text}`)
+}
+
+/** The draft `text` holds, checked: it parses, it is a format this release reads, and its digest names what it covers. */
 function recordIn(where: StoredFile, text: string): Omit<StoredDraft, 'revision'> {
   let record: unknown
   try {
@@ -434,14 +434,17 @@ function recordIn(where: StoredFile, text: string): Omit<StoredDraft, 'revision'
   } catch {
     throw new StoredRecordError(where, 'json')
   }
-  if (isRecord(record) && typeof record['format'] === 'number' && record['format'] !== DRAFT_FORMAT)
+  if (isRecord(record) && typeof record['format'] === 'number' && record['format'] !== 1 && record['format'] !== DRAFT_FORMAT)
     throw new StoredRecordError(where, 'format', record['format'])
-  if (!isRecord(record) || record['format'] !== DRAFT_FORMAT || typeof record['savedBy'] !== 'string' || !isRecord(record['report']))
+  if (
+    !isRecord(record) ||
+    (record['format'] !== 1 && record['format'] !== DRAFT_FORMAT) ||
+    typeof record['savedBy'] !== 'string' ||
+    !isRecord(record['report'])
+  )
     throw new StoredRecordError(where, 'format')
-  const reportText = JSON.stringify(record['report'])
-  const hex = digestOf(record['savedBy'], reportText)
-  const legacy = sha256(reportText)
-  if (record['digest'] !== hex && record['digest'] !== legacy) throw new StoredRecordError(where, 'digest')
+  const hex = digestOfRecord(record['format'], record['savedBy'], record['report'])
+  if (record['digest'] !== hex) throw new StoredRecordError(where, 'digest')
   // Not validated again: the digest says it is the report the save validated (0049).
   return { digest: `${DIGEST_PREFIX}${String(record['digest'])}`, savedBy: record['savedBy'], report: record['report'] as unknown as ReportDefinition }
 }
