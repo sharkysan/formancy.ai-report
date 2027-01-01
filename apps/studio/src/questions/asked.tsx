@@ -22,6 +22,8 @@ import type { KeptProps } from './account.js'
 import { codeFaultOf, furtherTable, stillNew, wordsHere, unprintable } from './answers.js'
 import { Chart } from './chart.js'
 import { Code } from './code.js'
+import type { ListedFont } from '../faces/listed.js'
+import type { KeepFont } from './whole-page.js'
 import type { Offer } from './colours.js'
 import { Elsewhere } from './elsewhere.js'
 import { Font, fontKey } from './font.js'
@@ -131,9 +133,32 @@ export interface AskedProps extends KeptProps {
   readonly called?: string | undefined
   readonly others?: readonly string[] | undefined
   readonly openSettings: () => void
+  readonly listed: readonly ListedFont[]
+  readonly keepFont: KeepFont
+  readonly now: () => ReportDefinition
+  readonly trialOf: (report: ReportDefinition) => Promise<'printed' | 'missing-character' | 'unprinted'>
+  readonly ownFace: () => Promise<Uint8Array | undefined>
 }
 
-export function Asked({ editor, state, report, node, stops, rows, offers, called, others = [], openSettings, kept, keep }: AskedProps): ReactElement {
+export function Asked({
+  editor,
+  state,
+  report,
+  node,
+  stops,
+  rows,
+  offers,
+  called,
+  others = [],
+  openSettings,
+  kept,
+  keep,
+  listed,
+  keepFont,
+  now,
+  trialOf,
+  ownFace,
+}: AskedProps): ReactElement {
   const { t } = useStudioText()
   const { selection, properties, diagnostics } = state
   const column = selection !== null && 'id' in selection ? selection.column : undefined
@@ -211,7 +236,20 @@ export function Asked({ editor, state, report, node, stops, rows, offers, called
         <EditorField key={`${node.key} ${column ?? ''} ${field.key}`} editor={editor} field={named(field)} />
       ))}
       {node.kind === 'text' ? (
-        <Font key={`font ${node.key}`} editor={editor} report={report} id={node.id} name={called ?? node.label} others={others} offers={offers} />
+        <Font
+          key={`font ${node.key}`}
+          editor={editor}
+          report={report}
+          id={node.id}
+          name={called ?? node.label}
+          others={others}
+          offers={offers}
+          listed={listed}
+          keepFont={keepFont}
+          now={now}
+          trialOf={trialOf}
+          ownFace={ownFace}
+        />
       ) : null}
       {node.kind !== 'qrCode' || nothing ? null : (
         <Code editor={editor} words={wordsHere(node, report)} fault={stops ? 'code.long' : codeFaultOf(node, report)} />

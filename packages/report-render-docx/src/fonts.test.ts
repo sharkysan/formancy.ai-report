@@ -101,6 +101,15 @@ describe('a font token the report maps', () => {
 
 describe('what the PDF refuses of a font is refused', () => {
   // Printing a serif paragraph in Roboto is a substitution nobody sees until the file is read.
+  test('a further token the report maps to nothing, naming the block', () => {
+    expect(refusalOf(documentOf([paragraph('x', { font: 'face-1' })]))).toMatchObject({ code: 'unsupported', subject: 'body[0]' })
+  })
+
+  // A title in a font the page is not written in prints in that font, or the Word file would name Roboto for it.
+  test('a further token the report maps, named by its face', () => {
+    expect(faces({ 'face-1': SERIF }, paragraph('title', { font: 'face-1', bold: true }))).toEqual([['Liberation Serif', true, false]])
+  })
+
   test.each(['serif', 'mono'] as const)('a %s token the report maps to nothing, naming the block', (font) => {
     expect(refusalOf(documentOf([paragraph('x', { font })]))).toMatchObject({ code: 'unsupported', subject: 'body[0]' })
     const table: Block = {

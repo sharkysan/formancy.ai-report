@@ -37,6 +37,9 @@ export const FAMILIES: readonly Family[] = [
 const facesOf = ({ files }: Family): PageFaces | null =>
   files === null ? null : { normal: digests[files.normal], bold: digests[files.bold], italic: digests[files.italic], boldItalic: digests[files.boldItalic] }
 
+/** The faces of the carried family `id`, by digest; null for Modern, whose faces the Studio has no file of. */
+export const carriedFaces = (id: FamilyId): PageFaces | null => facesOf(FAMILIES.find((each) => each.id === id) ?? { id: 'modern', files: null })
+
 /**
  * The family `report` is written in; `yours` for a font a person brought,
  * once `yours` knows its digest; null for one of its template's own.

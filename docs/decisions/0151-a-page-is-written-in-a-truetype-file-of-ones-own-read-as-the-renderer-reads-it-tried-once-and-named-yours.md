@@ -3,7 +3,9 @@
 - **Status:** accepted; adds to [0148](0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)'s
   families, on [0040](0040-a-font-is-read-by-report-specs-own-reader-which-says-what-it-may-be-embedded-as-and-which-characters-it-draws.md)'s
   reader and [0043](0043-a-report-maps-its-font-tokens-to-fonts-the-host-approved-pinned-by-digest-and-the-renderer-embeds-them.md)'s
-  font map; numbered while 0150 was held by a branch not yet merged, and says so
+  font map; numbered while 0150 was held by a branch not yet merged, and says so;
+  amended by [0152](0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md):
+  adding a file puts it on the list and leaves the page, and a row is named as the font names itself
 - **Date:** 2027-01-01
 - **Deciders:** Daniel Bacher
 - **Verified by:**
@@ -20,7 +22,7 @@
     the page left as it was; a character the face lacks, after a trial print,
     and the page left as it was; Modern, Classic or Undo giving the page back.
   - **The browser gate,** `apps/studio/scripts/gate-questions.mjs`: "Whole
-    page" offers "Choose your own font…" under the three families.
+    page" offers "Add a font…" under the three families.
 
 ## Context
 

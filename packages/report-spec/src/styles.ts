@@ -6,8 +6,17 @@
 import { roundPt } from './units.js'
 import type { Expression } from './values.js'
 
-export const FONT_FAMILIES = ['sans', 'serif', 'mono'] as const
+/**
+ * The tokens a print style may name. `sans` is the page; `serif` and `mono`
+ * stay as they were; `face-1` to `face-8` are a text's own family, so that
+ * one block may print in a font the page is not written in (0152).
+ */
+export const FONT_FAMILIES = ['sans', 'serif', 'mono', 'face-1', 'face-2', 'face-3', 'face-4', 'face-5', 'face-6', 'face-7', 'face-8'] as const
 export type FontFamily = (typeof FONT_FAMILIES)[number]
+
+/** The tokens a text may take besides the page's `sans`: eight, enough for the families a list beside the page holds. */
+export const BLOCK_FONT_TOKENS = ['face-1', 'face-2', 'face-3', 'face-4', 'face-5', 'face-6', 'face-7', 'face-8'] as const
+export type BlockFontToken = (typeof BLOCK_FONT_TOKENS)[number]
 
 export const ALIGNMENTS = ['left', 'center', 'right'] as const
 export type Alignment = (typeof ALIGNMENTS)[number]

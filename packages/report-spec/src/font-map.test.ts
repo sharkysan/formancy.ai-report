@@ -103,6 +103,18 @@ describe('the font map, read as part of the report', () => {
     expect(errorsOf((report) => setAt(report, '/fonts/display', { normal: 'brand' })).map((error) => error.code)).toEqual(['unknown-property'])
   })
 
+  // A page's `sans` is one family. A text that is to print in another needs a
+  // token of its own: without one, a title in a font the page is not written
+  // in could only be written by changing the whole page.
+  test('maps a further token a block of text may name, and a style that names it', () => {
+    const report = editable(richReport())
+    setAt(report, '/fonts/face-1', { normal: 'brand', bold: 'brand-bold' })
+    setAt(report, '/styles/1/font', 'face-1')
+    const outcome = validateReport(report)
+    expect(outcome.valid ? [] : outcome.errors).toEqual([])
+    expect(outcome.valid ? outcome.report.fonts?.['face-1'] : undefined).toEqual({ normal: 'brand', bold: 'brand-bold' })
+  })
+
   // An image asset mapped as a face has no glyphs; a font asset drawn as an
   // image has no picture. Both directions, one code each.
   test('an image asset mapped as a face is refused as asset-not-a-font', () => {

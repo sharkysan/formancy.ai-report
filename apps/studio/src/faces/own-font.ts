@@ -20,6 +20,8 @@ export type OwnFont =
       readonly missingBold: boolean
       /** Whether the file is not an italic face, so italic on the page takes this one. */
       readonly missingItalic: boolean
+      /** The family name the font gives itself. */
+      readonly name: string
     }
   | { readonly ok: false; readonly refusal: FontRefusal }
 
@@ -36,6 +38,7 @@ export function ownFont(bytes: Uint8Array): OwnFont {
     font,
     missingBold: !font.style.bold,
     missingItalic: !font.style.italic,
+    name: font.names.family,
   }
 }
 

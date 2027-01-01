@@ -37,6 +37,7 @@
 import {
   assetDigest,
   faceKey,
+  FONT_FAMILIES,
   type FontAsset,
   type FontFaceKey,
   type FontFamily,
@@ -93,7 +94,7 @@ export interface HostFontFiles {
 /** The plan a render reads: resolve a style's face, name a token's family, the default family for text with no token, and the files the engine adds. */
 export interface RenderFonts {
   face(token: FontFamily | undefined, bold: boolean, italic: boolean, subject: string): RenderFace
-  /** Whether a style may name `token`: `sans` always (Roboto), `serif` and `mono` only where the report maps them. */
+  /** Whether a style may name `token`: `sans` always (Roboto), every other token only where the report maps it. */
   usable(token: FontFamily): boolean
   readonly familyOf: (token: FontFamily) => string
   readonly defaultFamily: string
@@ -182,7 +183,7 @@ export function planFonts(fonts: ResolvedFonts | undefined, roboto: Glyphs): Ren
 
   const mapped: { -readonly [F in FontFamily]?: Partial<Record<FontFaceKey, PlannedFace>> } = {}
   const families: Record<string, Partial<Record<Face, string>>> = {}
-  for (const token of ['sans', 'serif', 'mono'] as const) {
+  for (const token of FONT_FAMILIES) {
     const resolved: ResolvedFaces | undefined = fonts?.[token]
     if (resolved === undefined) continue
     const faces: { -readonly [K in FontFaceKey]?: PlannedFace } = {}

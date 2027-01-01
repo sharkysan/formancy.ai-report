@@ -87,7 +87,16 @@ function wholeReport(): ReportDefinition {
     sans: { normal: 'brand', bold: 'brand-bold', italic: 'brand', boldItalic: 'brand-bold' },
     serif: { normal: 'brand', bold: 'brand-bold' },
     mono: { normal: 'brand' },
+    'face-1': { normal: 'brand', bold: 'brand-bold' },
+    'face-2': { normal: 'brand' },
+    'face-3': { normal: 'brand' },
+    'face-4': { normal: 'brand' },
+    'face-5': { normal: 'brand' },
+    'face-6': { normal: 'brand' },
+    'face-7': { normal: 'brand' },
+    'face-8': { normal: 'brand' },
   })
+  setAt(report, '/styles/0/font', 'face-1')
   // An EPC QR code holds a text or a reference, never both.
   setAt(report, '/regions/summary/5', {
     id: 'payment-text',

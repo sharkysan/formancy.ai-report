@@ -143,6 +143,16 @@ describe('the plan for a report that maps nothing', () => {
     expect(plan.engine.files.size).toBe(0)
     expect(plan.engine.families).toEqual({})
   })
+
+  // A further token is a family's of a block, never Roboto by leaving it unmapped.
+  test('refuses an unmapped further token, and prints one the report maps', () => {
+    expect(plan.usable('face-1')).toBe(false)
+    expect(() => plan.face('face-1', false, false, 'body[0]')).toThrow(/face-1 font, which the report maps to no host font/)
+    const brand = face('brand', REGULAR)
+    const mappedPlan = planFonts({ 'face-1': { normal: brand } }, ROBOTO)
+    expect(mappedPlan.usable('face-1')).toBe(true)
+    expect(mappedPlan.familyOf('face-1')).toBe('formancy-host-face-1')
+  })
 })
 
 describe('the plan for a report that maps a face twice', () => {

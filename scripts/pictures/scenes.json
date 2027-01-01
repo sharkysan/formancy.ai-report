@@ -445,8 +445,8 @@
     "placement": "page",
     "page": "docs/handbook/de/die-schrift-der-ganzen-seite.md",
     "title": "Ganze Seite",
-    "caption": "«Ganze Seite», geöffnet: die drei Schriftarten, jede in ihrer eigenen Schrift, der Knopf für eine eigene Schrift, und die vier Grössen.",
-    "alt": "Die Zeile Ganze Seite, darunter drei Knöpfe mit den Wörtern Total CHF 1’416.52 in Modern, Sachlich und Klassisch, der Knopf Eigene Schrift wählen, und die Knöpfe Kleiner, Normal, Grösser und Sehr gross.",
+    "caption": "«Ganze Seite», geöffnet: die drei Schriftarten, jede in ihrer eigenen Schrift, der Knopf Schrift hinzufügen, und die vier Grössen.",
+    "alt": "Die Zeile Ganze Seite, darunter drei Knöpfe mit den Wörtern Total CHF 1’416.52 in Modern, Sachlich und Klassisch, der Knopf Schrift hinzufügen, und die Knöpfe Kleiner, Normal, Grösser und Sehr gross.",
     "quotes": {}
   },
   {
@@ -455,8 +455,8 @@
     "placement": "page",
     "page": "docs/handbook/de/die-schrift-eines-textes.md",
     "title": "Wie ein Text geschrieben ist",
-    "caption": "Die Schrift des Titels: gross und fett, darunter die Farben, der blaue Punkt aus dem Logo.",
-    "alt": "Das Textfeld mit dem Wort Rechnung, darunter ein kleines A, die Zahl 16, ein grosses A, die Knöpfe Fett und Kursiv, vier Farbpunkte, der Knopf Andere Farbe und zuunterst der Knopf Für alle Zeilen.",
+    "caption": "Die Schrift des Titels: die Zeile Schrift: Wie die Seite, gross und fett, darunter die Farben, der blaue Punkt aus dem Logo.",
+    "alt": "Das Textfeld mit dem Wort Rechnung, darunter die Zeile Schrift: Wie die Seite, ein kleines A, die Zahl 16, ein grosses A, die Knöpfe Fett und Kursiv, vier Farbpunkte, der Knopf Andere Farbe und zuunterst der Knopf Für alle Zeilen.",
     "quotes": {}
   },
   {

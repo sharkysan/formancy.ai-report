@@ -32,11 +32,13 @@
  * and where each component landed on them, which a click on the paper
  * selects by (0102).
  */
+import type { PageFaces } from '@formancy/report-builder-core'
 import { columnNeeds, renderPdfWithBoxes } from '@formancy/report-render-pdf/browser'
 import type { DrawnBox, DrawnFace, DrawnText, PdfWithBoxes } from '@formancy/report-render-pdf/browser'
 import type { ColumnNeeds } from '@formancy/report-render-pdf/browser'
 import { RenderRefusal, resolveReport } from '@formancy/report-runtime'
 import type { Block, DataMode, ImageResolver, RefusalCode, RenderManifest, ReportDefinition, ResolvedDocument, RuntimeError } from '@formancy/report-runtime'
+import { assetDigest } from '@formancy/report-spec'
 import { missingCharacter } from '../faces/own-font.js'
 import type { StudioStarter } from '../starters/codec.js'
 
@@ -215,4 +217,42 @@ export async function ownFace(): Promise<Uint8Array | undefined> {
   }
   const { faces } = await renderPdfWithBoxes(word, { maxPages: 1 })
   return [...faces.values()][0]?.bytes
+}
+
+/**
+ * The four faces of the renderer's own family, read from a print of each
+ * (0152): a text written in Modern on a page that is not, maps them to a
+ * token of its own, and the Studio carries no file of Roboto.
+ */
+export async function modernFaces(keep: (digest: string, bytes: Uint8Array) => void): Promise<PageFaces | undefined> {
+  const paragraph = (id: string, run: { readonly text: string; readonly bold?: boolean; readonly italic?: boolean }) => ({
+    kind: 'paragraph' as const,
+    id,
+    runs: [run],
+  })
+  const word: ResolvedDocument = {
+    info: { title: 'a word', creationDate: '2000-01-01T00:00:00Z' },
+    page: { size: 'A4', orientation: 'portrait', margins: { top: 40, right: 40, bottom: 40, left: 40 } },
+    pageHeader: [],
+    pageFooter: [],
+    body: [
+      paragraph('n', { text: 'a' }),
+      paragraph('b', { text: 'a', bold: true }),
+      paragraph('i', { text: 'a', italic: true }),
+      paragraph('bi', { text: 'a', bold: true, italic: true }),
+    ],
+  }
+  const { faces } = await renderPdfWithBoxes(word, { maxPages: 1 })
+  const of = (name: string): string | undefined => {
+    const bytes = faces.get(name)?.bytes
+    if (bytes === undefined) return undefined
+    const digest = assetDigest(bytes)
+    keep(digest, bytes)
+    return digest
+  }
+  const normal = of('Roboto-Regular')
+  const bold = of('Roboto-Medium')
+  const italic = of('Roboto-Italic')
+  const boldItalic = of('Roboto-MediumItalic')
+  return normal === undefined || bold === undefined || italic === undefined || boldItalic === undefined ? undefined : { normal, bold, italic, boldItalic }
 }

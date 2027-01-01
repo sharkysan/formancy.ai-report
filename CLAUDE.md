@@ -275,7 +275,7 @@ what it may be embedded as and which characters it draws, or refuses it;
 the runtime hands it on, and the renderer reads the faces it embeds
 through its `characterMap`
 ([0040](docs/decisions/0040-a-font-is-read-by-report-specs-own-reader-which-says-what-it-may-be-embedded-as-and-which-characters-it-draws.md)).
-A report maps its three font tokens to `font/ttf` assets a host approved,
+A report maps its font tokens to `font/ttf` assets a host approved,
 pinned by digest (report-spec's `font-map.ts`, validated in
 `validate-font-map.ts`), and prints Latin, Greek and Cyrillic, with the
 punctuation, symbols and marks written with them, and nothing else:
@@ -442,9 +442,14 @@ and the Studio carries the families' fonts as scripts (`src/faces/`,
 ([0147](docs/decisions/0147-all-text-of-a-report-prints-at-one-per-cent-of-its-sizes.md),
 [0148](docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
 A font of one's own is one static TrueType file, read by `readFont`
-(`src/faces/own-font.ts`), tried by a print before the page is written in it,
-and named yours
-([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md)).
+(`src/faces/own-font.ts`): adding it puts it on the list under "Whole page"
+and leaves the page; pressing its row writes the page, after a trial print
+([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md),
+[0152](docs/decisions/0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md)).
+Each text shows one closed line, "Font: As the page", which opens that list
+only when tapped; a text with no choice follows the page, and choosing a
+listed font changes that text alone, by a further token `face-1` to `face-8`
+(`page-block-font.ts`).
 What may be put at a place, a code, a chart, a further table and a new page among
 it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
 the one that is there, and a chart as one the host's rows have room for

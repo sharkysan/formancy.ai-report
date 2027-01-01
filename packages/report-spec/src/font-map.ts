@@ -1,11 +1,12 @@
 /**
- * How a report maps its three font tokens to the fonts a host approved
- * (0043). A print style names a token -- `sans`, `serif` or `mono`
+ * How a report maps its font tokens to the fonts a host approved (0043).
+ * A print style names a token -- `sans`, `serif`, `mono`, or a further
+ * `face-1` to `face-8` a block of text may take (0152)
  * ([styles.ts](styles.js)) -- and this says which approved font assets each
  * token prints in, face by face. A token a report leaves unmapped prints in
  * the renderer's own face, as it did before a report could name a host's
- * font: `sans` is the renderer's Roboto, and `serif` and `mono` are refused
- * at print, exactly as today.
+ * font: `sans` is the renderer's Roboto, and `serif`, `mono` and every
+ * further token are refused at print, exactly as an unmapped `serif` was.
  *
  * A face is an approved asset, named by id and pinned by digest in
  * `assets`, whose media type is a font's (`FONT_MEDIA_TYPES`); the host's
@@ -40,7 +41,7 @@ export interface FontFaces {
   readonly boldItalic?: string
 }
 
-/** A report's font map: the token-to-faces mapping for whichever of the three families it maps. Absent, or a token left out, the renderer prints that token in its own face. */
+/** A report's font map: the token-to-faces mapping for whichever of `FONT_FAMILIES` it maps. Absent, or a token left out, the renderer prints that token in its own face, or refuses it. */
 export type FontMap = { readonly [F in FontFamily]?: FontFaces }
 
 /** The face a run of text in this weight and slant prints in. */
