@@ -19,6 +19,7 @@ import { useEditorState } from '@formancy/report-builder-react'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
+import type { ListedFont } from '../faces/listed.js'
 import { useStudioText } from '../text/text.js'
 import type { Opened } from '../workspace.js'
 import type { KeptProps } from './account.js'
@@ -57,6 +58,11 @@ interface PartProps extends KeptProps {
   /** The colours a text is offered. */
   readonly offers: readonly Offer[]
   readonly openSettings: () => void
+  readonly listed: readonly ListedFont[]
+  readonly keepFont: KeepFont
+  readonly now: () => ReportDefinition
+  readonly trialOf: (report: ReportDefinition) => Promise<'printed' | 'missing-character' | 'unprinted'>
+  readonly ownFace: () => Promise<Uint8Array | undefined>
 }
 
 /** The payments `part` asks for: a part of the report's own level, or the codes in it. */
@@ -67,7 +73,23 @@ const paymentsOf = (part: PagePart): readonly Selection[] =>
 const firstOf = ({ holds }: PagePart): OutlineNode | undefined => holds.find(({ kind }) => kind === 'epcQrCode') ?? holds[0]
 
 /** What an open part holds: the one thing in it, asked; or each of its texts, the one chosen opened under itself. */
-function Body({ part, editor, state, report, print, offers, openSettings, kept, keep, rows }: PartProps): ReactElement {
+function Body({
+  part,
+  editor,
+  state,
+  report,
+  print,
+  offers,
+  openSettings,
+  kept,
+  keep,
+  rows,
+  listed,
+  keepFont,
+  now,
+  trialOf,
+  ownFace,
+}: PartProps): ReactElement {
   const { t, locale } = useStudioText()
   const { selection, diagnostics } = state
   const chosen = selection !== null && 'id' in selection ? selection.id : null
@@ -103,6 +125,11 @@ function Body({ part, editor, state, report, print, offers, openSettings, kept, 
         openSettings={openSettings}
         kept={kept}
         keep={keep}
+        listed={listed}
+        keepFont={keepFont}
+        now={now}
+        trialOf={trialOf}
+        ownFace={ownFace}
       />
     )
   return (
@@ -131,6 +158,11 @@ function Body({ part, editor, state, report, print, offers, openSettings, kept, 
                 openSettings={openSettings}
                 kept={kept}
                 keep={keep}
+                listed={listed}
+                keepFont={keepFont}
+                now={now}
+                trialOf={trialOf}
+                ownFace={ownFace}
               />
             ) : null}
           </div>
@@ -243,6 +275,9 @@ export function QuestionsPane({
   const { detail: rows } = opened.starter.data
   const arranging = useMemo(() => arrangingOf(editor, state, report, locale, rows), [editor, state, report, locale, rows])
   const offers = useMemo(() => colourOffers(report, images), [report, images])
+  const [listed, setListed] = useState<readonly ListedFont[]>([])
+  const trialOf = async (written: ReportDefinition): Promise<'printed' | 'missing-character' | 'unprinted'> =>
+    (await import('../preview/pipeline.js')).pagePrints(written, opened.starter, images)
   const list = (parts: readonly PagePart[]): ReactElement[] =>
     parts.map((part) => (
       <Part
@@ -258,6 +293,11 @@ export function QuestionsPane({
         arranging={arranging}
         rows={rows}
         offers={offers}
+        listed={listed}
+        keepFont={keepFont}
+        now={() => session.document()}
+        trialOf={trialOf}
+        ownFace={ownFace}
       />
     ))
   const words = useMemo(() => editorText(locale), [locale])
@@ -379,8 +419,10 @@ export function QuestionsPane({
               keepOwn={keepOwn}
               yours={yours}
               cuts={cuts}
+              listed={listed}
+              added={(font) => setListed((now) => (now.some(({ digest }) => digest === font.digest) ? now : [...now, font]))}
               needsOf={async (written) => (await import('../preview/pipeline.js')).columnsNeeded(written, opened.starter, images)}
-              trialOf={async (written) => (await import('../preview/pipeline.js')).pagePrints(written, opened.starter, images)}
+              trialOf={trialOf}
               ownFace={ownFace}
             />
             {list(page)}

@@ -1,4 +1,4 @@
-import { MAX_FONT_SIZE, MIN_FONT_SIZE, refusedCharacter, RenderRefusal, type TextStyle } from '@formancy/report-runtime'
+import { FONT_FAMILIES, MAX_FONT_SIZE, MIN_FONT_SIZE, refusedCharacter, RenderRefusal, type TextStyle } from '@formancy/report-runtime'
 import type { DocxFonts, FaceWanted } from './fonts.js'
 import { xmlCharacter } from './xml.js'
 
@@ -86,7 +86,7 @@ export function checkColor(color: unknown, at: string, subject = at): void {
 /** `style`, which the text `at` prints in, held to what a document's style may be: refused naming `subject`, the block or the table it is. */
 export function checkStyle(style: TextStyle | undefined, at: string, fonts: DocxFonts, subject = at): void {
   if (style === undefined) return
-  if (style.font !== undefined && !((style.font === 'sans' || style.font === 'serif' || style.font === 'mono') && fonts.usable(style.font))) {
+  if (style.font !== undefined && !(FONT_FAMILIES.includes(style.font) && fonts.usable(style.font))) {
     throw new RenderRefusal(
       'unsupported',
       `${at} is set in the ${String(style.font)} font, which the report maps to no host font; a Word file names Roboto alone, as the sans font, and no other in its place`,

@@ -148,29 +148,46 @@ describe('the whole page', () => {
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([])
   })
 
-  // Without this button a firm cannot write the page in the font of its letters.
-  test("asks for a TrueType file of one's own under the three families, and says that its licence is needed", async () => {
+  // Without this button a firm cannot put the font of its letters on the list.
+  test('asks to add a TrueType file under the three families, and says that its licence is needed', async () => {
     mount()
     await userEvent.click(whole())
-    expect(within(list()).getByRole('button', { name: 'Eigene Schrift wählen…' })).toBeTruthy()
+    expect(within(list()).getByRole('button', { name: 'Schrift hinzufügen…' })).toBeTruthy()
     expect(within(list()).getByText('Eine feste TrueType-Datei (.ttf). Sie brauchen die Lizenz, sie in PDFs einzubetten.')).toBeTruthy()
-    await userEvent.click(within(list()).getByRole('button', { name: 'Eigene Schrift wählen…' }))
+    await userEvent.click(within(list()).getByRole('button', { name: 'Schrift hinzufügen…' }))
   })
 
-  // A regular file is not bold and not italic. Without the normal face in
-  // their place the invoice's title would refuse to print, and nobody would know why.
-  test('writes the page in a chosen TrueType file, named as yours, and says when bold or italic is missing', async () => {
+  // Adding a file used to rewrite the page. The list is for the page and for
+  // each block; adding must leave the page as it was.
+  test('adds a TrueType file to the list, named as the font names itself, and leaves the page as it was', async () => {
     const opened = mount()
     await printed()
+    const before = opened.session.document()
     await userEvent.click(whole())
     const input = list().querySelector<HTMLInputElement>('input[type="file"]')
     expect(input).not.toBeNull()
     await userEvent.upload(input as HTMLInputElement, fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))))
-    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
-    expect(button(t('whole.family'), 'Ihre Schrift').getAttribute('aria-pressed')).toBe('true')
-    expect(within(list()).getByRole('button', { name: 'Andere Schrift wählen…' })).toBeTruthy()
+    await waitFor(() => expect(within(list()).getByRole('button', { name: 'Liberation Sans' })).toBeTruthy(), { timeout: 25_000 })
+    expect(button(t('whole.family'), 'Modern').getAttribute('aria-pressed')).toBe('true')
+    expect(whole().textContent).toContain('Schrift: Modern')
+    expect(within(list()).getByRole('button', { name: 'Schrift hinzufügen…' })).toBeTruthy()
+    expect(within(list()).getByText('Liberation Sans steht in der Liste. Die Seite bleibt, wie sie war.')).toBeTruthy()
+    expect(opened.session.document()).toEqual(before)
+    await printed()
+  })
+
+  // A regular file is not bold and not italic. Chosen for the page, those cuts take the face that was given.
+  test('writes the page in an added TrueType file, and says when bold or italic is missing', async () => {
+    const opened = mount()
+    await printed()
+    await userEvent.click(whole())
+    const input = list().querySelector<HTMLInputElement>('input[type="file"]')
+    await userEvent.upload(input as HTMLInputElement, fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))))
+    await waitFor(() => expect(within(list()).getByRole('button', { name: 'Liberation Sans' })).toBeTruthy(), { timeout: 25_000 })
+    await userEvent.click(button(t('whole.family'), 'Liberation Sans'))
+    await waitFor(() => expect(whole().textContent).toContain('Liberation Sans'), { timeout: 25_000 })
+    expect(button(t('whole.family'), 'Liberation Sans').getAttribute('aria-pressed')).toBe('true')
     expect(within(list()).getByText('Fett fehlt. Die Seite nimmt dafür die normale Schrift. Kursiv ebenso, falls es fehlt.')).toBeTruthy()
-    expect(within(list()).getByText('Modern, Sachlich oder Klassisch bringt die Seite zurück. Rückgängig geht auch.')).toBeTruthy()
     await printed()
     expect(opened.session.document().fonts?.sans).toBeDefined()
   })
@@ -202,6 +219,8 @@ describe('the whole page', () => {
     await userEvent.click(whole())
     const input = list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement
     await userEvent.upload(input, fileOf('Probe.ttf', font()))
+    await waitFor(() => expect(within(list()).getByRole('button', { name: 'Probe Sans' })).toBeTruthy(), { timeout: 10_000 })
+    await userEvent.click(within(list()).getByRole('button', { name: 'Probe Sans' }))
     await waitFor(() => expect(within(list()).getByRole('alert').textContent).toContain('In der Schrift fehlt ein Zeichen'), { timeout: 25_000 })
     expect(within(list()).getByRole('alert').textContent).toContain('Die Seite bleibt, wie sie war.')
     expect(within(list()).getByText('Vor dem Übernehmen wird einmal probeweise gedruckt.')).toBeTruthy()
@@ -217,14 +236,13 @@ describe('the whole page', () => {
     await userEvent.click(whole())
     const input = list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement
     await userEvent.upload(input, fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))))
-    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
+    await waitFor(() => expect(within(list()).getByRole('button', { name: 'Liberation Sans' })).toBeTruthy(), { timeout: 25_000 })
+    await userEvent.click(button(t('whole.family'), 'Liberation Sans'))
+    await waitFor(() => expect(whole().textContent).toContain('Liberation Sans'), { timeout: 25_000 })
     await userEvent.click(button(t('whole.family'), 'Klassisch, wie Times'))
     await waitFor(() => expect(whole().textContent).toContain('Schrift: Klassisch'), { timeout: 25_000 })
-    await userEvent.upload(
-      list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement,
-      fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))),
-    )
-    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
+    await userEvent.click(button(t('whole.family'), 'Liberation Sans'))
+    await waitFor(() => expect(whole().textContent).toContain('Liberation Sans'), { timeout: 25_000 })
     await userEvent.click(within(list()).getByRole('button', { name: t('questions.undo') }))
     await waitFor(() => expect(whole().textContent).toContain('Schrift: Klassisch'), { timeout: 25_000 })
     await userEvent.click(button(t('whole.family'), 'Modern'))

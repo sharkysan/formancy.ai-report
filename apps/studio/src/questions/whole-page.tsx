@@ -1,11 +1,13 @@
 /**
- * What the whole page is written in (0148), first in the list: its family,
- * each shown in itself, and one of three sizes. The page's texts have
- * neither for themselves (0145): what one of them was given comes on top.
+ * What the whole page is written in (0148, 0152), first in the list: its
+ * family, each shown in itself, the fonts a person added, and one of three
+ * sizes. The page's texts have neither for themselves (0145): what one of
+ * them was given comes on top.
  *
  * It is no part of the report, so nothing is selected while it is open, and
- * whatever is selected closes it. A font of one's own is one TrueType file
- * (0151): read by `readFont`, tried on the page, and taken only if it prints.
+ * whatever is selected closes it. Adding a font puts it on the list and
+ * leaves the page; pressing its row writes the page in it, after a trial
+ * print.
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -14,6 +16,8 @@ import type { ColumnNeeds, PageLetters, ReportEditor } from '@formancy/report-bu
 import type { ReportDefinition } from '@formancy/report-spec'
 import { FAMILIES, familyIn, readyFaces, sampleOf } from '../faces/families.js'
 import type { FamilyId } from '../faces/families.js'
+import { listedOf } from '../faces/listed.js'
+import type { ListedFont } from '../faces/listed.js'
 import { ownFont } from '../faces/own-font.js'
 import { useStudioText } from '../text/text.js'
 import { OwnFace, refusalSaid } from './own-face.js'
@@ -30,7 +34,9 @@ const SIZES = [
 ] as const
 
 const sampleFamily = (id: FamilyId): string => `formancy-sample-${id}`
+const listedFamily = (digest: string): string => `formancy-listed-${digest.slice(7, 23)}`
 const shown = new Set<FamilyId>()
+const shownListed = new Set<string>()
 
 /** Loads the face the word of `id` is shown in, once; a browser that cannot shows it in its own. */
 async function showSample(id: FamilyId, ownFace: () => Promise<Uint8Array | undefined>): Promise<void> {
@@ -40,10 +46,11 @@ async function showSample(id: FamilyId, ownFace: () => Promise<Uint8Array | unde
   if (bytes !== undefined) document.fonts.add(await new FontFace(sampleFamily(id), Uint8Array.from(bytes)).load())
 }
 
-/** Loads the face a person brought, for the word of their row. */
-async function showYours(bytes: Uint8Array): Promise<void> {
-  if (typeof FontFace === 'undefined') return
-  document.fonts.add(await new FontFace(sampleFamily('yours'), Uint8Array.from(bytes)).load())
+/** Loads the face of a listed font, for the word of its row. */
+export async function showListed(font: ListedFont): Promise<void> {
+  if (shownListed.has(font.digest) || typeof FontFace === 'undefined') return
+  shownListed.add(font.digest)
+  document.fonts.add(await new FontFace(listedFamily(font.digest), Uint8Array.from(font.bytes)).load())
 }
 
 export function WholePage({
@@ -56,6 +63,8 @@ export function WholePage({
   keepOwn = () => undefined,
   yours = () => false,
   cuts = () => undefined,
+  listed,
+  added,
   needsOf,
   trialOf = async () => 'printed',
   ownFace,
@@ -70,6 +79,8 @@ export function WholePage({
   readonly keepOwn?: ((digest: string, bytes: Uint8Array, missing: { readonly bold: boolean; readonly italic: boolean }) => void) | undefined
   readonly yours?: ((digest: string) => boolean) | undefined
   readonly cuts?: ((digest: string) => { readonly bold: boolean; readonly italic: boolean } | undefined) | undefined
+  readonly listed: readonly ListedFont[]
+  readonly added: (font: ListedFont) => void
   /** How wide each column of a report's tables must be for its words, as the renderer says. */
   readonly needsOf: (report: ReportDefinition) => Promise<ColumnNeeds>
   /** Whether `report` prints: a font of one's own is tried so before it is taken. */
@@ -83,37 +94,60 @@ export function WholePage({
   const [waits, setWaits] = useState(0)
   const [failed, setFailed] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
+  const [said, setSaid] = useState<string | null>(null)
   /** What was pressed before: each begins with the page the one before it left, and none is lost. */
   const before = useRef<Promise<void>>(Promise.resolve())
   const family = familyIn(report, yours)
   const percent = report.page.textPercent ?? 100
   const size = SIZES.find((each) => each.percent === percent)
   const faces = pageFaces(report)
+  const brought = listedOf(listed, faces)
   const missing = faces === null ? undefined : cuts(faces.normal)
+  const pageName = brought?.name ?? t(family === null ? 'family.own' : `family.${family}`)
 
   useEffect(() => {
-    if (open) for (const { id } of FAMILIES) void showSample(id, ownFace).catch(() => undefined)
-  }, [open, ownFace])
+    if (open) {
+      for (const { id } of FAMILIES) void showSample(id, ownFace).catch(() => undefined)
+      for (const font of listed) void showListed(font).catch(() => undefined)
+    }
+  }, [open, ownFace, listed])
 
   /** Has the page written as `ready` says, its columns as wide as the words are then. */
-  const write = (ready: () => Promise<PageLetters>, name: string): void => {
+  const write = (ready: () => Promise<PageLetters>, name: string, trial = false): void => {
     setFailed(false)
     setRefused(null)
+    setSaid(null)
     setWaits((count) => count + 1)
     before.current = before.current
       .then(async () => {
         const asked = await ready()
         const written = writtenSo(now(), asked)
+        if (trial) {
+          if (written === null) {
+            setFailed(true)
+            return
+          }
+          const outcome = await trialOf(written)
+          if (outcome === 'missing-character') {
+            setRefused(t('own.missingCharacter'))
+            return
+          }
+          if (outcome !== 'printed') {
+            setFailed(true)
+            return
+          }
+        }
         editor.dispatch({ type: 'setPageLetters', asked, name, needs: written === null ? new Map() : await needsOf(written) })
       })
       .catch(() => setFailed(true))
       .finally(() => setWaits((count) => count - 1))
   }
 
-  /** Reads `file` as `readFont` does, keeps it, tries the page in it, and writes the page only if it prints. */
+  /** Reads `file` as `readFont` does, puts it on the list, and leaves the page as it was. */
   const bring = (file: File): void => {
     setFailed(false)
     setRefused(null)
+    setSaid(null)
     setWaits((count) => count + 1)
     before.current = before.current
       .then(async () => {
@@ -124,23 +158,16 @@ export function WholePage({
         }
         keepOwn(read.digest, read.bytes, { bold: read.missingBold, italic: read.missingItalic })
         keepFont(read.digest, read.bytes)
-        const asked = { faces: read.faces }
-        const written = writtenSo(now(), asked)
-        if (written === null) {
-          setFailed(true)
-          return
+        const font: ListedFont = {
+          name: read.name,
+          digest: read.digest,
+          bytes: read.bytes,
+          faces: read.faces,
+          missing: { bold: read.missingBold, italic: read.missingItalic },
         }
-        const trial = await trialOf(written)
-        if (trial === 'missing-character') {
-          setRefused(t('own.missingCharacter'))
-          return
-        }
-        if (trial !== 'printed') {
-          setFailed(true)
-          return
-        }
-        void showYours(read.bytes).catch(() => undefined)
-        editor.dispatch({ type: 'setPageLetters', asked, name: t('family.yours'), needs: await needsOf(written) })
+        void showListed(font).catch(() => undefined)
+        added(font)
+        setSaid(t('own.added', { name: read.name }))
       })
       .catch(() => setFailed(true))
       .finally(() => setWaits((count) => count - 1))
@@ -153,7 +180,7 @@ export function WholePage({
           <span className="part-name">{t('whole.name')}</span>
           <span className="part-says">
             {t('whole.says', {
-              family: t(family === null ? 'family.own' : `family.${family}`),
+              family: pageName,
               size: size === undefined ? t('whole.percent', { percent: new Intl.NumberFormat(locale).format(percent) }) : t(size.says),
             })}
           </span>
@@ -168,7 +195,7 @@ export function WholePage({
                 key={id}
                 type="button"
                 className="tool whole-face"
-                aria-pressed={id === family}
+                aria-pressed={brought === undefined && id === family}
                 onClick={() => write(async () => ({ faces: await readyFaces(id, keepFont) }), t(`family.${id}`))}
               >
                 <span aria-hidden="true" data-face={id}>
@@ -177,7 +204,27 @@ export function WholePage({
                 {t(id === 'plain' ? 'family.plain.like' : id === 'classic' ? 'family.classic.like' : 'family.modern')}
               </button>
             ))}
-            <OwnFace chosen={family === 'yours'} missing={missing} refused={refused} choose={bring} />
+            {listed.map((font) => (
+              <button
+                key={font.digest}
+                type="button"
+                className="tool whole-face"
+                aria-pressed={brought?.digest === font.digest}
+                onClick={() => write(() => Promise.resolve({ faces: font.faces }), font.name, true)}
+              >
+                <span aria-hidden="true" data-face="listed" style={{ fontFamily: listedFamily(font.digest) }}>
+                  {t('whole.sample')}
+                </span>
+                {font.name}
+              </button>
+            ))}
+            {brought === undefined || missing === undefined ? null : (
+              <>
+                {missing.bold ? <small>{t('own.missingBold')}</small> : null}
+                {!missing.bold && missing.italic ? <small>{t('own.missingItalic')}</small> : null}
+              </>
+            )}
+            <OwnFace refused={refused} added={said} choose={bring} />
           </div>
           <div role="group" aria-label={t('whole.size')} className="whole-sizes">
             <span aria-hidden="true">{t('whole.size')}</span>

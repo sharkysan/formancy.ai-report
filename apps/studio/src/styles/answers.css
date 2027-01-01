@@ -372,6 +372,21 @@
   font-family: formancy-sample-yours, Arial, Helvetica, sans-serif;
 }
 
+.block-face {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.block-line {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.block-face > [role='alert'] {
+  color: var(--invalid);
+}
+
 .whole-own {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import { MAX_FONT_SIZE, MIN_FONT_SIZE, refusedCharacter, RenderRefusal, type TextStyle } from '@formancy/report-runtime'
+import { FONT_FAMILIES, MAX_FONT_SIZE, MIN_FONT_SIZE, refusedCharacter, RenderRefusal, type TextStyle } from '@formancy/report-runtime'
 import { codePoint, missingGlyph } from './glyphs.js'
 import type { FaceWanted, RenderFonts } from './host-fonts.js'
 import { COLOR } from './style.js'
@@ -45,8 +45,8 @@ export function checkText(text: unknown, wanted: FaceWanted, walk: Walk, at: str
 /** `style`, which the text `at` prints in, held to what the renderer prints: refused naming `subject`, the block or the table it is. */
 export function checkStyle(style: TextStyle | undefined, at: string, fonts: RenderFonts, subject = at): void {
   if (style === undefined) return
-  // A font token the report maps, or sans, which is Roboto; serif and mono the report does not map are refused, as before a report could name a host font.
-  if (style.font !== undefined && !((style.font === 'sans' || style.font === 'serif' || style.font === 'mono') && fonts.usable(style.font))) {
+  // A font token the report maps, or sans, which is Roboto; every other token the report does not map is refused, as before a report could name a host font.
+  if (style.font !== undefined && !(FONT_FAMILIES.includes(style.font) && fonts.usable(style.font))) {
     throw new RenderRefusal(
       'unsupported',
       `${at} is set in the ${String(style.font)} font, which the report maps to no host font; the renderer embeds Roboto alone, as the sans font, and prints no other in its place`,

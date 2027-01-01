@@ -943,6 +943,13 @@ The Studio opens on it ([0133](../../docs/decisions/0133-the-studio-opens-on-the
   has none, the action is refused in a sentence. Without `needs` the columns stay as they are, and
   the page may be refused at print. `pageFaces(report)` is the family it has
   ([0148](../../docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
+- `blockFontOf(report, id)` is whether the text `id` follows the page or prints in
+  faces of its own; null for what is no text. The action `setBlockFont` writes that
+  text in `faces`, or in the page's family where `faces` is null, one undo step.
+  Faces already mapped to a further token reuse it; a text that takes the page's
+  own family follows the page. `blockWritten` is the report so written, for a host
+  that tries it before it asks
+  ([0152](../../docs/decisions/0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md)).
 - `windowQuestion(report, part)` is what the customer's address is asked of an envelope's window:
   the `side` it is on, why the `left` or the `right` one cannot be chosen, the `row` it stands in,
   which a print that has no room for it names, whether what stands over it is `seen` in the

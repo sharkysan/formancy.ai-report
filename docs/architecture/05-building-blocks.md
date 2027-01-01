@@ -1037,7 +1037,8 @@ and the edge of a row, [0138](../decisions/0138-two-parts-stand-beside-each-othe
 ink for, [0139](../decisions/0139-a-code-a-chart-a-further-table-and-a-new-page-are-put-on-the-page-each-beginning-as-one-that-prints-and-asked-for-in-an-offices-words.md);
 `whole-page.tsx` and `src/faces/`: the page's family and size, with the fonts of the families
 the page carries, each a script that loads once it is asked for, [0148](../decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md);
-a TrueType file a person brings, read by `readFont`, tried once and named yours, [0151](../decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md);
+a TrueType file a person brings, read by `readFont` and put on the list, [0151](../decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md);
+`block-face.tsx`: the closed line of a text's font, opened only when tapped, [0152](../decisions/0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md);
 `use-bar-stays.ts`, and in the list `font.tsx` and `colours.ts`: how a text is written,
 the bar kept under the hand that presses it again, and the few colours offered, the
 mark's own among them, [0145](../decisions/0145-how-one-text-is-written-is-asked-under-its-words-and-changes-that-text-alone.md);

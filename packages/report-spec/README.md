@@ -1214,7 +1214,7 @@ never end -- the renderer strips them from a host face before it embeds it
 forbid what its fsType allows.
 
 A report **maps** its font tokens to the fonts a host approved (0043): the
-definition's `fonts` is `{ sans?, serif?, mono? }`, each `{ normal, bold?,
+definition's `fonts` is `{ sans?, serif?, mono?, face-1? … face-8? }`, each `{ normal, bold?,
 italic?, boldItalic? }` of asset ids, the assets `font/ttf` and pinned by
 digest like an image. `validateReport` refuses a face mapped to an image
 (`asset-not-a-font`), an image that draws a font (`asset-not-an-image`) and

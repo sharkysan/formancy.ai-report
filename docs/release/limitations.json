@@ -5375,7 +5375,7 @@
       ]
     },
     "0151": {
-      "reviewed": "sha256:2e5bc4252a118c2b04ca9556a1cbf5999402f6899851bb52dcf58c34db70f410",
+      "reviewed": "sha256:a47719e2f8552c18e4e348776ccd1ddea0f70c857bb56ffb229ccca9a3e2d40d",
       "limitations": [
         {
           "area": "editing",
@@ -5389,6 +5389,25 @@
         {
           "area": "editing",
           "says": "The trial print of a font a person brought is of the data the page shows: a character in other data that the face lacks is refused when that is printed."
+        }
+      ]
+    },
+    "0152": {
+      "reviewed": "sha256:252c548250235cf5d0a4abc497f7f5f9bd22503a46f78f279ee4e132aba04f12",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A page holds at most eight families besides its own: a ninth is refused.",
+          "heldBy": "packages/report-builder-core/src/page-block-font.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "The bytes of a font on the list stay in the tab: a reload forgets them, and a saved draft names a digest the next visit has no file of."
+        },
+        {
+          "area": "format",
+          "says": "A further token a report maps to nothing is refused at print, as an unmapped serif is.",
+          "heldBy": "packages/report-render-pdf/src/host-fonts.test.ts"
         }
       ]
     }

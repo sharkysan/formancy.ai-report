@@ -1,4 +1,13 @@
-import { faceKey, readFont, RenderRefusal, type FontAsset, type FontFaceKey, type FontFamily, type ResolvedFonts } from '@formancy/report-runtime'
+import {
+  faceKey,
+  FONT_FAMILIES,
+  readFont,
+  RenderRefusal,
+  type FontAsset,
+  type FontFaceKey,
+  type FontFamily,
+  type ResolvedFonts,
+} from '@formancy/report-runtime'
 import { MAX_DOCX_FAMILY_LENGTH } from './limits.js'
 import { ROBOTO } from './look.js'
 import { attribute, xmlCharacter } from './xml.js'
@@ -53,7 +62,7 @@ export interface FontEntry {
 }
 
 export interface DocxFonts {
-  /** Whether a style may name `token`: `sans` always, `serif` and `mono` only where the report maps them. */
+  /** Whether a style may name `token`: `sans` always, every other token only where the report maps it. */
   usable(token: FontFamily): boolean
   /** The family text of `token` is named in; text with no token prints in the sans token's. */
   family(token: FontFamily | undefined): string
@@ -70,7 +79,7 @@ export interface DocxFonts {
   readonly table: readonly FontEntry[]
 }
 
-const KINDS: Readonly<Record<FontFamily, FontEntry['kind']>> = { sans: 'swiss', serif: 'roman', mono: 'modern' }
+const kindOf = (token: FontFamily): FontEntry['kind'] => (token === 'serif' ? 'roman' : token === 'mono' ? 'modern' : 'swiss')
 /**
  * What a family is like that a computer may not have, and what to set its
  * text in there: the three of the Liberation fonts were made to the widths
@@ -136,7 +145,7 @@ export function planFonts(fonts: ResolvedFonts | undefined): DocxFonts {
       readonly faces: Partial<Record<FontFaceKey, ReadFace & { readonly name: string }>>
     }
   } = {}
-  for (const token of ['sans', 'serif', 'mono'] as const) {
+  for (const token of FONT_FAMILIES) {
     const resolved = fonts?.[token]
     if (resolved === undefined) continue
     const faces: Partial<Record<FontFaceKey, ReadFace & { readonly name: string }>> = {}
@@ -161,10 +170,10 @@ export function planFonts(fonts: ResolvedFonts | undefined): DocxFonts {
   }
   const family = (token: FontFamily | undefined): string => mapped[token ?? 'sans']?.listed ?? ROBOTO
   const table: FontEntry[] = []
-  for (const token of ['sans', 'serif', 'mono'] as const) {
+  for (const token of FONT_FAMILIES) {
     if (token !== 'sans' && mapped[token] === undefined) continue
     if (!table.some((entry) => entry.name === family(token)))
-      table.push({ name: family(token), kind: KINDS[token], ...(Object.hasOwn(LIKE, family(token)) ? LIKE[family(token)] : {}) })
+      table.push({ name: family(token), kind: kindOf(token), ...(Object.hasOwn(LIKE, family(token)) ? LIKE[family(token)] : {}) })
   }
   return {
     usable: (token) => token === 'sans' || mapped[token] !== undefined,

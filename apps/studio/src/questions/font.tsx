@@ -9,7 +9,9 @@ import type { ReactElement } from 'react'
 import { editorText, fontOf, isPale, sizeStep } from '@formancy/report-builder-core'
 import type { FontChange, ReportEditor, TextFont } from '@formancy/report-builder-core'
 import type { ReportDefinition } from '@formancy/report-spec'
+import type { ListedFont } from '../faces/listed.js'
 import { useStudioText } from '../text/text.js'
+import { BlockFace } from './block-face.js'
 import { called } from './colours.js'
 import type { Offer } from './colours.js'
 
@@ -33,6 +35,11 @@ export function Font({
   name,
   others,
   offers,
+  listed,
+  keepFont,
+  now,
+  trialOf,
+  ownFace,
 }: {
   readonly editor: ReportEditor
   readonly report: ReportDefinition
@@ -41,6 +48,11 @@ export function Font({
   /** The other texts of its part: it says then that it is this one's alone, and may be taken for them. */
   readonly others: readonly string[]
   readonly offers: readonly Offer[]
+  readonly listed: readonly ListedFont[]
+  readonly keepFont: (digest: string, bytes: Uint8Array) => void
+  readonly now: () => ReportDefinition
+  readonly trialOf?: ((report: ReportDefinition) => Promise<'printed' | 'missing-character' | 'unprinted'>) | undefined
+  readonly ownFace: () => Promise<Uint8Array | undefined>
 }): ReactElement | null {
   const { t, locale } = useStudioText()
   const box = useId()
@@ -106,6 +118,7 @@ export function Font({
   return (
     <div role="group" aria-label={t('font.of', { name })} className="font">
       <span aria-hidden="true">{t('font')}</span>
+      <BlockFace editor={editor} report={report} id={id} now={now} listed={listed} keepFont={keepFont} trialOf={trialOf} ownFace={ownFace} />
       <div className="font-row">
         <span className="font-size">
           {stepper(false)}

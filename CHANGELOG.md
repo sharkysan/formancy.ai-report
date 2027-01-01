@@ -80,14 +80,24 @@ later.
   serifs (0148).
 - **A font token is mapped by a command,** report-core's `mapFont(report, family, faces)`; it
   was the one property of a report no command changed. A model is not offered it (0148).
-- **In the Studio, the whole page is written in a TrueType file of one's own:**
-  under the three families of "Whole page" stands "Choose your own font…". The file
-  is read as the renderer reads it, so a WOFF, a variable font or CFF is refused
-  and the page stays. One file stands for bold and italic it is not, and the list
-  says so. A character the face lacks is tried before the page is written, and the
-  page stays. The chosen font is named yours; Modern, Plain, Classic or Undo brings
-  the page back
-  ([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md)).
+- **In the Studio, a TrueType file of one's own is read as the renderer reads
+  it:** under the three families of "Whole page" a person brings one static
+  file. A WOFF, a variable font or CFF is refused. One file stands for bold
+  and italic it is not, and the list says so. A character the face lacks is
+  tried before the page is written in it, and the page stays
+  ([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md);
+  adding puts the file on the list and leaves the page, 0152).
+- **In the Studio, a text may be written in a font from the list beside the page:**
+  under "Whole page" stands "Add a font…". Adding a file puts it on the list and
+  leaves the page. Each text shows one closed line, "Font: As the page", and opens
+  the list only when that line is tapped. A text with no choice follows the page;
+  choosing a listed font changes that text alone, and the same file may stand on
+  several. The format maps eight further tokens for those families; an unmapped
+  one is refused at print. A model asked for a change is told of those tokens,
+  so the change's briefing has another digest. Report's server and the page that
+  asks it take the release together, and a host whose own server pins the
+  briefing by its digest pins the new one
+  ([0152](docs/decisions/0152-a-text-is-written-in-a-font-from-the-list-beside-the-page-and-one-that-names-none-follows-the-page.md)).
 
 ## 0.7.0 — 2026-12-30
 
