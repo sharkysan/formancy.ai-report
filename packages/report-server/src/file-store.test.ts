@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { chmod, link, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative } from 'node:path'
+import { join, relative } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
 import type { StoredImage, TemplateStore } from '@formancy/report-server-core'
 import { assetDigest, emptyReport, isDigest } from '@formancy/report-spec'
@@ -495,10 +495,12 @@ describe('a symbolic link on the volume', () => {
   // serve another tenant's drafts as this one's, and write outside the
   // store (0150). A directory's link is a junction on Windows, which needs
   // no right there.
-  test.each(['tenant', 'templates', 'draft'])('in the place of a %s directory is followed by no read, no list and no save', async (place) => {
+  test.each(['tenants', 'tenant', 'templates', 'draft'])('in the place of a %s directory is followed by no read, no list and no save', async (place) => {
     await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
     const directory = draftDirectory(TENANT, 'invoice')
-    const at = place === 'draft' ? directory : place === 'templates' ? dirname(dirname(directory)) : dirname(dirname(dirname(directory)))
+    // How many directories above the draft's own each stands.
+    const above = { tenants: 4, tenant: 3, templates: 2, draft: 0 }[place] ?? 0
+    const at = join(directory, ...Array<string>(above).fill('..'))
     const other = await elsewhere()
     try {
       const moved = join(other, 'moved')

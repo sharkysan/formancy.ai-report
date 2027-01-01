@@ -12,8 +12,8 @@
   - **The origin and the preflights,** `packages/report-server/src/cors.test.ts`: a save from a page at the
     server's own address is answered, another site's and a neighbour's are refused; preflights are counted
     apart from what they ask for, and bounded.
-  - **The store,** `packages/report-server/src/file-store.test.ts`: a link in the place of a tenant's, the
-    templates' or a draft's directory, or of a draft, is followed by no read, no list and no save; the root
+  - **The store,** `packages/report-server/src/file-store.test.ts`: a link in the place of the tenants', a
+    tenant's, the templates' or a draft's directory, or of a draft, is followed by no read, no list and no save; the root
     may be one.
   - **The agent's server,** `packages/report-mcp/src/render.test.ts` and `main.test.ts`: too many assets, or
     one too large, refused before any is decoded; a token's file that others can read sends nothing.

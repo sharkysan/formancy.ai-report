@@ -115,8 +115,8 @@ export type StoreOperation = 'list' | 'read' | 'write' | 'link' | 'remove'
  * message names the absolute path and with it the tenant's directory; this
  * one carries Node's `code`, the `operation`, and `withinTenant`, the path
  * inside the tenant's directory, written as `StoredRecordError`'s is, with
- * `/` on every platform, or `undefined` where what failed is the
- * root itself. The server answers it as `internal` and logs those three,
+ * `/` on every platform, or `undefined` where what failed is the root
+ * itself or the directory in it that all tenants stand in. The server answers it as `internal` and logs those three,
  * never a message or a stack (0049).
  */
 export class StoreFileSystemError extends Error {
@@ -128,7 +128,7 @@ export class StoreFileSystemError extends Error {
   constructor(operation: StoreOperation, withinTenant: string | undefined, code: string | undefined) {
     super(
       withinTenant === undefined
-        ? `The store's root is no longer a directory this process can reach (${String(code)}); nothing in it was read or written.`
+        ? `The store's root, or the directory in it that holds its tenants, is no longer a directory this process can use (${String(code)}); nothing in it was read or written.`
         : `The store could not ${operation} ${withinTenant} in a tenant's directory (${String(code)}).`,
     )
     this.code = code
@@ -220,22 +220,23 @@ function fileTemplateStore(root: string, storeKey: string | undefined): Template
   }
 
   /**
-   * `path`, and every directory between it and the tenant's own, held to
-   * being no symbolic link (0150): one put on the volume would have this
+   * `path`, and every directory between it and the root, held to being no
+   * symbolic link (0150): one put on the volume would have this
    * server read another tenant's files, or write outside the store. The
    * root is the operator's to name, and may be one. What is not there is no
    * link, and the operation says so itself.
    */
   async function noLink(operation: StoreOperation, tenant: string, path: string): Promise<void> {
-    const top = tenantDirectory(tenant)
-    const steps = relative(top, path).split(sep)
-    for (let depth = 0; depth <= steps.length; depth += 1) {
-      const at = join(top, ...steps.slice(0, depth))
+    const steps = relative(root, path).split(sep)
+    for (let depth = 1; depth <= steps.length; depth += 1) {
+      const at = join(root, ...steps.slice(0, depth))
+      // The first step is the directory all tenants stand in, which is in none of them.
+      const named = depth === 1 ? undefined : within(tenant, at)
       const found = await lstat(at).catch((error: unknown) => {
         if (isCode(error, 'ENOENT') || isCode(error, 'ENOTDIR')) return undefined
-        throw failed(operation, tenant, at, error)
+        throw new StoreFileSystemError(operation, named, (error as NodeJS.ErrnoException).code)
       })
-      if (found?.isSymbolicLink()) throw new StoreFileSystemError(operation, within(tenant, at), 'ELOOP')
+      if (found?.isSymbolicLink()) throw new StoreFileSystemError(operation, named, 'ELOOP')
     }
   }
 
