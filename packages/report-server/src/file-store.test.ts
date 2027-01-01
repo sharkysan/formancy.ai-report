@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
-import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, link, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
 import type { StoredImage, TemplateStore } from '@formancy/report-server-core'
 import { assetDigest, emptyReport, isDigest } from '@formancy/report-spec'
@@ -480,6 +480,74 @@ describe('a directory the store cannot read', () => {
     expect(error).toBeInstanceOf(StoreFileSystemError)
     expect(error).toMatchObject({ code: 'ENOTDIR', operation: 'write', withinTenant: 'templates/invoice/draft' })
     expect((error as Error).message).not.toContain(root)
+  })
+})
+
+describe('a symbolic link on the volume', () => {
+  /** What a link leads to: a directory beside the store, with what another may not read. */
+  const elsewhere = async (): Promise<string> => {
+    const other = await mkdtemp(join(tmpdir(), 'formancy-report-elsewhere-'))
+    return other
+  }
+  const linked = { name: 'StoreFileSystemError', code: 'ELOOP' }
+
+  // Put on the volume in a tenant's place, a link had the server list and
+  // serve another tenant's drafts as this one's, and write outside the
+  // store (0150). A directory's link is a junction on Windows, which needs
+  // no right there.
+  test.each(['tenant', 'templates', 'draft'])('in the place of a %s directory is followed by no read, no list and no save', async (place) => {
+    await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
+    const directory = draftDirectory(TENANT, 'invoice')
+    const at = place === 'draft' ? directory : place === 'templates' ? dirname(dirname(directory)) : dirname(dirname(dirname(directory)))
+    const other = await elsewhere()
+    try {
+      const moved = join(other, 'moved')
+      await rename(at, moved)
+      await symlink(moved, at, 'junction')
+      await expect(store.newest(TENANT, 'invoice')).rejects.toMatchObject(linked)
+      await expect(store.list(TENANT)).rejects.toMatchObject(linked)
+      await expect(store.save(TENANT, 'invoice', 1, draft('u-1', report('invoice', 'Again')))).rejects.toMatchObject(linked)
+      await expect(
+        store.save(TENANT, 'other', null, draft('u-1', report('other', 'New'))).then(
+          () => 'saved',
+          (error: unknown) => error,
+        ),
+      ).resolves.toEqual(place === 'draft' ? 'saved' : expect.objectContaining(linked))
+    } finally {
+      await rm(other, { recursive: true, force: true })
+    }
+  })
+
+  // The root itself is the operator's to name, and a volume is often
+  // reached by a link: refused there, a server that ran would not start.
+  test('as the root is the operator’s, and is followed', async () => {
+    const other = await elsewhere()
+    try {
+      const root = join(other, 'root')
+      await mkdir(root)
+      const named = join(other, 'named')
+      await symlink(root, named, 'junction')
+      const opened = await openFileTemplateStore(named)
+      if (!opened.ok) throw new Error(opened.problem)
+      await opened.store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
+      expect(await opened.store.newest(TENANT, 'invoice')).toMatchObject({ revision: 1, report: { title: 'Saved' } })
+    } finally {
+      await rm(other, { recursive: true, force: true })
+    }
+  })
+
+  // A file's link needs a right on Windows that few accounts have.
+  test.skipIf(process.platform === 'win32')('in the place of a draft or an image is not served', async () => {
+    await store.save(TENANT, 'invoice', null, draft('u-1', report('invoice', 'Saved')))
+    const other = await elsewhere()
+    try {
+      const file = join(draftDirectory(TENANT, 'invoice'), '1.json')
+      await rename(file, join(other, 'record.json'))
+      await symlink(join(other, 'record.json'), file)
+      await expect(store.newest(TENANT, 'invoice')).rejects.toMatchObject(linked)
+    } finally {
+      await rm(other, { recursive: true, force: true })
+    }
   })
 })
 

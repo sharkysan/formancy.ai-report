@@ -14,6 +14,15 @@
  */
 export const DEFAULT_RATE_LIMIT = Object.freeze({ max: 600, timeWindowMs: 60_000 })
 
+/**
+ * How many times that limit an address may send preflights, counted apart
+ * from what they ask for (0150): a page asks before a save, and one refused
+ * for the count is an answer no page can read. Ten is a choice, not a
+ * measurement: what a page asks is cached by its browser, so a page stays
+ * far under it, and a flood is still bounded.
+ */
+export const PREFLIGHT_RATE_FACTOR = 10
+
 export interface RateLimit {
   max: number
   timeWindowMs: number

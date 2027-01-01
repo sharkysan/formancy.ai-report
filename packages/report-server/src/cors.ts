@@ -13,14 +13,16 @@
  *   `CROSS_ORIGIN_REQUEST_HEADERS`, and the listed origin carried back on
  *   every answer of the API, refusals included, with the `ETag` a save
  *   names exposed to it (`CROSS_ORIGIN_RESPONSE_HEADERS`, 0049); with or
- *   without one, a token-bearing request a browser marks cross-site or
- *   same-site refused before its token or its body is read, unless its
- *   origin is listed.
+ *   without one, a token-bearing request that names an Origin refused
+ *   before its token or its body is read, unless that is the server's own
+ *   (0150) or is listed.
  *
  * Never a wildcard, a pattern, `null` or credentials.
  */
 import { CROSS_ORIGIN_REQUEST_HEADERS, CROSS_ORIGIN_RESPONSE_HEADERS, REFUSALS, ROUTES } from '@formancy/report-server-core'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { PREFLIGHT_RATE_FACTOR } from './rate-limit.js'
+import type { RateLimit } from './rate-limit.js'
 import { carriesBody, closingUnread } from './unread.js'
 
 /**
@@ -29,8 +31,7 @@ import { carriesBody, closingUnread } from './unread.js'
  * Data read in each engine's source on 2026-10-13 (formancy.ai-data 0060).
  * Derived, not measured here; it is also the longest a browser that cached
  * a grant keeps sending without asking after its origin leaves the list,
- * which the refusal below closes for every browser that sends
- * Sec-Fetch-Site.
+ * which the refusal below closes for every browser that sends Origin.
  */
 export const PREFLIGHT_MAX_AGE_SECONDS = 600
 
@@ -141,16 +142,29 @@ for (const key of OFFERED) {
 const VARY_PREFLIGHT = 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers'
 
 /**
+ * Whether the page that sent `request` is on the server's own origin, which
+ * no list names: a host that serves both at one address (0150). The browser
+ * says so in Sec-Fetch-Site, which no page can write, and its word counts
+ * whatever a proxy made of Host. One that says nothing is told by Host, and
+ * held to the list's own rule: https:, or plain HTTP on loopback.
+ */
+function fromOwnOrigin(request: FastifyRequest, origin: string): boolean {
+  const site = request.headers['sec-fetch-site']
+  if (site !== undefined) return site === 'same-origin'
+  return originProblem(origin) === undefined && new URL(origin).host === request.headers.host?.toLowerCase()
+}
+
+/**
  * Called by createReportServer on every server, before any route, so its
  * hooks cover every route registered after it.
  */
-export function crossOrigin(app: FastifyInstance, options: { origins: readonly string[] }): void {
+export function crossOrigin(app: FastifyInstance, options: { origins: readonly string[]; rateLimit: RateLimit }): void {
   const listed = new Set(options.origins)
 
   // A browser that cached a grant keeps sending without asking for up to
   // Max-Age; after its origin left the list its requests would run and only
-  // their answers go unread. So a token-bearing request whose Sec-Fetch-Site
-  // says another site sent it is refused here unless its origin is listed:
+  // their answers go unread. So a token-bearing request that names another
+  // origin than the server's own is refused here unless it is listed:
   // after the limiter's onRequest, so it is counted, and before the API's
   // own preParsing hook, which reads the token, and before the body is
   // parsed, so no token or body is read and no work is done; a body it
@@ -159,11 +173,11 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   app.addHook('preParsing', async (request, reply) => {
     if (request.routeOptions.url === undefined || request.headers.authorization === undefined) return undefined
     const origin = request.headers.origin
-    // A token-bearing request that names an Origin is held to the listed
-    // origins whether or not the browser sent Sec-Fetch-Site: a client that
-    // omits the fetch metadata is no reason to skip the check. A request
-    // with no Origin is a non-browser's, and is left to the token.
-    if (typeof origin !== 'string') return undefined
+    // Held whether or not the browser sent Sec-Fetch-Site: a client that
+    // omits the fetch metadata is no reason to skip the check (0149). A
+    // request with no Origin is a non-browser's, or a browser's read of its
+    // own origin, and is left to the token.
+    if (typeof origin !== 'string' || fromOwnOrigin(request, origin)) return undefined
     const fromListed = listed.has(origin)
     if (fromListed && OFFERED.has(routeKey(request))) return undefined
     request.log.info({ reason: fromListed ? 'route not offered across origins' : 'origin not listed', ...loggable(origin) }, 'cross-origin request refused')
@@ -186,9 +200,9 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   })
 
   // One OPTIONS route per API path: a preflight reads no token and does no
-  // work, so it is no audit event. It is counted by the per-address limit,
-  // as every route but `/health` is, so a flood of OPTIONS is bounded
-  // (0149). The reason a preflight is refused is the log's, not the answer's.
+  // work, so it is no audit event. It is counted, so a flood of OPTIONS is
+  // bounded (0149), and apart from what it asks for, at a limit of its own
+  // (0150). The reason a preflight is refused is the log's, not the answer's.
   // A preflight carries no body; one that does is no browser's, and is
   // refused before it is read, its connection closed.
   const bodiless = async (request: FastifyRequest, reply: FastifyReply) => {
@@ -196,8 +210,10 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
     request.log.info({ reason: 'a preflight carries no body' }, 'preflight refused')
     return closingUnread(request, reply).code(400).send(REFUSALS['bad-request'])
   }
+  const { max, timeWindowMs } = options.rateLimit
+  const preflights = { max: max * PREFLIGHT_RATE_FACTOR, timeWindow: timeWindowMs }
   for (const [path, methods] of METHODS) {
-    app.options(path, { onRequest: bodiless }, async (request, reply) => {
+    app.options(path, { config: { rateLimit: preflights }, onRequest: bodiless }, async (request, reply) => {
       const origin = request.headers.origin
       const method = request.headers['access-control-request-method']
       const asked = String(request.headers['access-control-request-headers'] ?? '')

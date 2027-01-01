@@ -265,7 +265,7 @@ export async function createReportServer(options: ReportServerOptions): Promise<
     return reply.code(refusal[0]).header('connection', 'close').send(REFUSALS[refusal[1]])
   })
 
-  crossOrigin(app, { origins })
+  crossOrigin(app, { origins, rateLimit: limit })
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     // A file in the store that is not what it wrote, or the file system

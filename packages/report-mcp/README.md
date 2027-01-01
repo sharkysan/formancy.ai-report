@@ -68,7 +68,7 @@ client's configuration gives the bin two settings, both or neither:
 | Setting | What it is |
 | --- | --- |
 | `FORMANCY_REPORT_URL` | Report's server's base URL, `https:`, or `http:` on localhost, 127.0.0.1 or [::1], with no credentials, query, fragment or trailing slash, as report-client takes one; it follows no redirect |
-| `FORMANCY_REPORT_TOKEN` | A secret reference to the person's token at their host, never the token: `env:NAME`, a variable outside `FORMANCY_REPORT_` that holds a bearer token, read once when the bin starts; or `file:/absolute/path`, on Windows from a drive or a share, read again before every request to the server, its one line ending taken off |
+| `FORMANCY_REPORT_TOKEN` | A secret reference to the person's token at their host, never the token: `env:NAME`, a variable outside `FORMANCY_REPORT_` that holds a bearer token, read once when the bin starts; or `file:/absolute/path`, on Windows from a drive or a share, read again before every request to the server, its one line ending taken off. On Linux and macOS a file that others than its owner can read is not used: `chmod 600` it ([0150](../../docs/decisions/0150-a-page-on-the-servers-own-origin-is-no-other-site-and-what-a-second-reading-of-the-review-left-is-held.md)) |
 
 The token is the person's who runs the agent, as their host's identity
 provider issues it, with the tenant claim the server's operator maps and

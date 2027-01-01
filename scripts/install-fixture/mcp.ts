@@ -214,7 +214,7 @@ async function besideTheServer(): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), 'formancy-report-mcp-install-'))
   const store = join(directory, 'store')
   const tokenFile = resolve(directory, 'token')
-  await writeFile(tokenFile, `${sign('u-1')}\n`)
+  await writeFile(tokenFile, `${sign('u-1')}\n`, { mode: 0o600 })
   await mkdir(store)
   const opened = await openFileTemplateStore(store)
   if (!opened.ok) throw new Error(opened.problem)
@@ -256,7 +256,7 @@ async function besideTheServer(): Promise<string> {
         throw new Error(`the first save answered ${JSON.stringify(first)}, and its draft was read back as ${JSON.stringify(read)}`)
 
       // The host's own tool renews the token in the file; the next request carries the new one.
-      await writeFile(tokenFile, `${sign('u-2')}\n`)
+      await writeFile(tokenFile, `${sign('u-2')}\n`, { mode: 0o600 })
       const renamed = emptyReport('delivery-note', 'Lieferschein', 'en-GB')
       const second = (await call('save_draft', { template: 'delivery-note', report: renamed, from: { revision: first.revision, digest: first.digest } }))
         .structuredContent?.data as { revision: number } | undefined

@@ -970,9 +970,9 @@ report-server (createReportServer)
    │    a route ROUTES names? ── no ──▶ 404 not-found, connection closed, no event
    ├─ onRequest: the rate limit, by the client address (a named proxy's X-Forwarded-For)
    │       over it ──▶ 429 rate-limited
-   ├─ preParsing, before any body is read: a token-bearing request a browser
-   │  marks cross-site, from an origin not listed? ──▶ 403 cross-origin-refused,
-   │  the token not read
+   ├─ preParsing, before any body is read: a token-bearing request that names
+   │  an Origin neither the server's own nor listed? ──▶ 403
+   │  cross-origin-refused, the token not read (0149, 0150)
    ├─ preParsing: one Bearer token, verified by data-identity -- its compact
    │  form, the algorithm the key's kind pins, iss, aud, exp and sub -- and the
    │  tenant claim present
@@ -1000,7 +1000,9 @@ request, and every bad token is the one 401 whatever was wrong with it
 ([0046](../decisions/0046-report-has-a-server-of-its-own-over-the-hosts-verified-identity.md)).
 A request that takes longer than 300 s to arrive, Node's own default, is
 cut; a preflight is answered by the API path's OPTIONS route, counted
-with the rest, and refused before its body is read when it carries one.
+apart from what it asks for
+([0150](../decisions/0150-a-page-on-the-servers-own-origin-is-no-other-site-and-what-a-second-reading-of-the-review-left-is-held.md)),
+and refused before its body is read when it carries one.
 The verifier fetches nothing: its key is the one the operator's settings
 name, a secret, a public key, or a key set read from a file and read again
 on SIGHUP, by data-identity's own read

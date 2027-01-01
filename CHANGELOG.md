@@ -21,6 +21,13 @@ later.
   before its body is read; CORS holds a token-bearing request that names
   an Origin; and a render names its places by their digest
   ([0149](docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
+- **If an agent reads its token from a file, make that file yours alone:** `chmod 600`. On
+  Linux and macOS, report-mcp no longer uses one that others can read. Its `render_check`
+  refuses more assets than a report may declare, or one too large, before it decodes any. In
+  the server, preflights are counted apart from what they ask for, a page at the server's own
+  address needs no entry in `FORMANCY_REPORT_CORS_ORIGINS`, and the store follows no symbolic
+  link under its root, which may itself be one
+  ([0150](docs/decisions/0150-a-page-on-the-servers-own-origin-is-no-other-site-and-what-a-second-reading-of-the-review-left-is-held.md)).
 - **The Studio's downloads are of what you wrote.** Whoever changed a text and pressed
   Download PDF at once saved the page as it was before, and nothing said so: the invoice
   went out with its old terms. The PDF, the XML and the Word file wait for the new page

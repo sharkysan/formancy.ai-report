@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto'
-import { access, constants, link, mkdir, open, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { access, constants, link, lstat, mkdir, open, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { DRAFT_FORMAT } from '@formancy/report-server-core'
 import type { StoredDraft, StoredImage, TemplateStore, TemplateSummary } from '@formancy/report-server-core'
@@ -219,8 +219,29 @@ function fileTemplateStore(root: string, storeKey: string | undefined): Template
     if (!found.isDirectory()) throw new StoreFileSystemError(operation, undefined, 'ENOTDIR')
   }
 
+  /**
+   * `path`, and every directory between it and the tenant's own, held to
+   * being no symbolic link (0150): one put on the volume would have this
+   * server read another tenant's files, or write outside the store. The
+   * root is the operator's to name, and may be one. What is not there is no
+   * link, and the operation says so itself.
+   */
+  async function noLink(operation: StoreOperation, tenant: string, path: string): Promise<void> {
+    const top = tenantDirectory(tenant)
+    const steps = relative(top, path).split(sep)
+    for (let depth = 0; depth <= steps.length; depth += 1) {
+      const at = join(top, ...steps.slice(0, depth))
+      const found = await lstat(at).catch((error: unknown) => {
+        if (isCode(error, 'ENOENT') || isCode(error, 'ENOTDIR')) return undefined
+        throw failed(operation, tenant, at, error)
+      })
+      if (found?.isSymbolicLink()) throw new StoreFileSystemError(operation, within(tenant, at), 'ELOOP')
+    }
+  }
+
   /** The names in `directory`, or none where it does not exist. */
   async function namesIn(tenant: string, directory: string): Promise<string[]> {
+    await noLink('list', tenant, directory)
     try {
       return await readdir(directory)
     } catch (error) {
@@ -237,6 +258,7 @@ function fileTemplateStore(root: string, storeKey: string | undefined): Template
    */
   async function written(tenant: string, directory: string, name: string, contents: string | Uint8Array): Promise<boolean> {
     await standing('write')
+    await noLink('write', tenant, directory)
     await attempt('write', tenant, directory, () => mkdir(directory, { recursive: true }))
     const temporary = join(directory, `.${randomUUID()}.tmp`)
     try {
@@ -272,6 +294,7 @@ function fileTemplateStore(root: string, storeKey: string | undefined): Template
 
   async function readDraft(tenant: string, directory: string, revision: number): Promise<StoredDraft> {
     const file = join(directory, `${String(revision)}.json`)
+    await noLink('read', tenant, file)
     return { revision, ...recordIn(stored(tenant, file), await attempt('read', tenant, file, () => readFile(file, 'utf8'))) }
   }
 
@@ -280,6 +303,7 @@ function fileTemplateStore(root: string, storeKey: string | undefined): Template
     const directory = assetDirectory(tenant)
     for (const [mediaType, extension] of KINDS) {
       const file = join(directory, `${hex}.${extension}`)
+      await noLink('read', tenant, file)
       const found = await stat(file).catch((error: unknown) => {
         if (isCode(error, 'ENOENT') || isCode(error, 'ENOTDIR')) return undefined
         throw failed('read', tenant, file, error)
