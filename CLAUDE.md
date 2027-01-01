@@ -441,6 +441,10 @@ and the Studio carries the families' fonts as scripts (`src/faces/`,
 `questions/whole-page.tsx`)
 ([0147](docs/decisions/0147-all-text-of-a-report-prints-at-one-per-cent-of-its-sizes.md),
 [0148](docs/decisions/0148-a-page-is-written-in-another-family-or-size-by-one-press-its-tables-columns-fitted-to-what-the-renderer-says-their-words-need.md)).
+A font of one's own is one static TrueType file, read by `readFont`
+(`src/faces/own-font.ts`), tried by a print before the page is written in it,
+and named yours
+([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md)).
 What may be put at a place, a code, a chart, a further table and a new page among
 it, is `page-kinds.ts`'s `pageOffers`, with why the rest may not; a table begins as
 the one that is there, and a chart as one the host's rows have room for

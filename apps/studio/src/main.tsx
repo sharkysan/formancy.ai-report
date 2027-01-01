@@ -42,6 +42,9 @@ createRoot(root).render(
       workspace={createWorkspace(listed, { locale, images: images.store, assets: images.resolve })}
       images={images.resolve}
       keepFont={images.font}
+      keepOwn={images.own}
+      yours={images.yours}
+      cuts={images.cuts}
       locale={locale}
       opensWith="questions"
     />

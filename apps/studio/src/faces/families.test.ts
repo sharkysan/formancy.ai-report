@@ -9,7 +9,8 @@ import type { AssetResolver } from '@formancy/report-runtime'
 import { readFont } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
-import { FAMILIES, familyIn, readyFaces } from './families.js'
+import { faceBytes } from './bytes.js'
+import { FAMILIES, familyIn, readyFaces, sampleOf } from './families.js'
 import type { FamilyId } from './families.js'
 
 /**
@@ -75,6 +76,26 @@ describe('the families of a page', () => {
   })
 
   // A file that is not the font its name says would be refused in the visitor's hands, or embedded under a licence nobody read.
+  // A page written in a font somebody brought would otherwise say "the template's own", and a press on another family would be the only way back beside Undo.
+  test('name a family that is none of the three as yours, once the page names its fonts', async () => {
+    const invoice = STARTERS.find(({ id }) => id === 'invoice') as Starter
+    const opened = openReportSession(invoice.report)
+    if (!opened.ok) throw new Error('invoice is refused')
+    const editor = createReportEditor(opened.session)
+    const bytes = await faceBytes('LiberationSans-Regular')
+    const digest = (await import('@formancy/report-spec')).assetDigest(bytes)
+    held.set(digest, bytes)
+    const asked = { faces: { normal: digest, bold: digest, italic: digest, boldItalic: digest } }
+    const written = writtenSo(opened.session.document(), asked)
+    if (written === null) throw new Error('invoice cannot be written so')
+    expect(editor.dispatch({ type: 'setPageLetters', asked, name: 'yours', needs: await columnNeeds(documentOf(invoice, written)) }).ok).toBe(true)
+    expect(familyIn(opened.session.document(), (each) => each === digest)).toBe('yours')
+    expect(familyIn(opened.session.document())).toBeNull()
+    expect(await sampleOf('yours')).toBeUndefined()
+    expect(await readyFaces('yours', () => undefined)).toBeNull()
+    editor.dispose()
+  })
+
   test('carry fonts that may be embedded, each under its own name', async () => {
     for (const { id, files } of FAMILIES) {
       const read = new Map<string, Uint8Array>()

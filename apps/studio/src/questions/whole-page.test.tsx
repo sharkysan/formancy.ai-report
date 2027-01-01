@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { STARTER_CUSTOMERS, STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import axe from 'axe-core'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { font } from '../../../../packages/report-spec/src/font-test-support.js'
 import { studioImages } from '../images/image-store.js'
 import { decodeStarters, encodeStarters } from '../starters/codec.js'
 import { studioStarters } from '../starters/starters.js'
@@ -35,6 +39,8 @@ const { starters, images } = decodeStarters(
 )
 const shown = studioStarters(starters).filter(({ id }) => id === 'invoice')
 const t = studioText('de-CH')
+const fonts = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'packages', 'report-render-pdf', 'fonts')
+const fileOf = (name: string, bytes: Uint8Array, type = 'font/ttf'): File => new File([Uint8Array.from(bytes)], name, { type })
 let workspace: Workspace | undefined
 
 beforeAll(() => {
@@ -49,7 +55,19 @@ afterEach(() => {
 function mount(): Opened {
   const kept = studioImages(images)
   workspace = createWorkspace(shown, { locale: 'de-CH', images: kept.store, assets: kept.resolve })
-  render(<Studio starters={shown} workspace={workspace} images={kept.resolve} keepFont={kept.font} locale="de-CH" opensWith="questions" />)
+  render(
+    <Studio
+      starters={shown}
+      workspace={workspace}
+      images={kept.resolve}
+      keepFont={kept.font}
+      keepOwn={kept.own}
+      yours={kept.yours}
+      cuts={kept.cuts}
+      locale="de-CH"
+      opensWith="questions"
+    />,
+  )
   return workspace.open('invoice')
 }
 
@@ -128,5 +146,88 @@ describe('the whole page', () => {
     await userEvent.click(whole())
     const { violations } = await axe.run(list(), { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } })
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([])
+  })
+
+  // Without this button a firm cannot write the page in the font of its letters.
+  test("asks for a TrueType file of one's own under the three families, and says that its licence is needed", async () => {
+    mount()
+    await userEvent.click(whole())
+    expect(within(list()).getByRole('button', { name: 'Eigene Schrift wählen…' })).toBeTruthy()
+    expect(within(list()).getByText('Eine feste TrueType-Datei (.ttf). Sie brauchen die Lizenz, sie in PDFs einzubetten.')).toBeTruthy()
+    await userEvent.click(within(list()).getByRole('button', { name: 'Eigene Schrift wählen…' }))
+  })
+
+  // A regular file is not bold and not italic. Without the normal face in
+  // their place the invoice's title would refuse to print, and nobody would know why.
+  test('writes the page in a chosen TrueType file, named as yours, and says when bold or italic is missing', async () => {
+    const opened = mount()
+    await printed()
+    await userEvent.click(whole())
+    const input = list().querySelector<HTMLInputElement>('input[type="file"]')
+    expect(input).not.toBeNull()
+    await userEvent.upload(input as HTMLInputElement, fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))))
+    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
+    expect(button(t('whole.family'), 'Ihre Schrift').getAttribute('aria-pressed')).toBe('true')
+    expect(within(list()).getByRole('button', { name: 'Andere Schrift wählen…' })).toBeTruthy()
+    expect(within(list()).getByText('Fett fehlt. Die Seite nimmt dafür die normale Schrift. Kursiv ebenso, falls es fehlt.')).toBeTruthy()
+    expect(within(list()).getByText('Modern, Sachlich oder Klassisch bringt die Seite zurück. Rückgängig geht auch.')).toBeTruthy()
+    await printed()
+    expect(opened.session.document().fonts?.sans).toBeDefined()
+  })
+
+  // Taken, a WOFF would change the page and fail at print. The page stays, and the refusal is the reader's.
+  test('refuses a file that is not a static TrueType font, and leaves the page as it was', async () => {
+    const opened = mount()
+    await printed()
+    const before = opened.session.document()
+    await userEvent.click(whole())
+    const input = list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement
+    // The field names .ttf; a file the visitor still chose is refused as readFont refuses it.
+    await userEvent.upload(input, fileOf('Haus.woff', Uint8Array.from([0x77, 0x4f, 0x46, 0x46, 0, 1, 0, 0, ...new Array<number>(40).fill(0)]), 'font/woff'), {
+      applyAccept: false,
+    })
+    await waitFor(() => expect(within(list()).getByRole('alert').textContent).toMatch(/TrueType|WOFF|Schrift/))
+    expect(opened.session.document()).toEqual(before)
+    expect(whole().textContent).toContain('Schrift: Modern')
+    await userEvent.upload(input, fileOf('Haus.ttf', Uint8Array.from([0, 1, 2, 3])), { applyAccept: false })
+    await waitFor(() => expect(within(list()).getByRole('alert').textContent).toMatch(/keine Schrift|TrueType/))
+    expect(opened.session.document()).toEqual(before)
+  })
+
+  // The renderer refuses a character the face lacks. Taken first, the page would stay unprinted.
+  test('leaves the page as it was when a character on it is missing from the font, after a trial print', async () => {
+    const opened = mount()
+    await printed()
+    const before = opened.session.document()
+    await userEvent.click(whole())
+    const input = list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement
+    await userEvent.upload(input, fileOf('Probe.ttf', font()))
+    await waitFor(() => expect(within(list()).getByRole('alert').textContent).toContain('In der Schrift fehlt ein Zeichen'), { timeout: 25_000 })
+    expect(within(list()).getByRole('alert').textContent).toContain('Die Seite bleibt, wie sie war.')
+    expect(within(list()).getByText('Vor dem Übernehmen wird einmal probeweise gedruckt.')).toBeTruthy()
+    expect(opened.session.document()).toEqual(before)
+    await printed()
+  })
+
+  // Chosen, a font of one's own is left only by another family or by Undo. Without that the page would stay in it.
+  test('is brought back by Modern, Plain or Classic, and by Undo', async () => {
+    const opened = mount()
+    await printed()
+    const began = opened.session.document()
+    await userEvent.click(whole())
+    const input = list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement
+    await userEvent.upload(input, fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))))
+    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
+    await userEvent.click(button(t('whole.family'), 'Klassisch, wie Times'))
+    await waitFor(() => expect(whole().textContent).toContain('Schrift: Klassisch'), { timeout: 25_000 })
+    await userEvent.upload(
+      list().querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement,
+      fileOf('Haus.ttf', Uint8Array.from(readFileSync(join(fonts, 'LiberationSans-Regular.ttf')))),
+    )
+    await waitFor(() => expect(whole().textContent).toContain('Ihre Schrift'), { timeout: 25_000 })
+    await userEvent.click(within(list()).getByRole('button', { name: t('questions.undo') }))
+    await waitFor(() => expect(whole().textContent).toContain('Schrift: Klassisch'), { timeout: 25_000 })
+    await userEvent.click(button(t('whole.family'), 'Modern'))
+    await waitFor(() => expect(opened.session.document()).toEqual(began), { timeout: 25_000 })
   })
 })

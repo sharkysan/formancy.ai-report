@@ -5373,6 +5373,24 @@
           "heldBy": "packages/report-server/src/file-store.test.ts"
         }
       ]
+    },
+    "0151": {
+      "reviewed": "sha256:2e5bc4252a118c2b04ca9556a1cbf5999402f6899851bb52dcf58c34db70f410",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A TrueType file of one cut stands for bold and italic it is not: those print in the regular face, and the list says which is missing.",
+          "heldBy": "apps/studio/src/questions/whole-page.test.tsx"
+        },
+        {
+          "area": "editing",
+          "says": "The bytes of a font a person brought stay in the tab: a reload forgets them, and a saved draft names a digest the next visit has no file of."
+        },
+        {
+          "area": "editing",
+          "says": "The trial print of a font a person brought is of the data the page shows: a character in other data that the face lacks is refused when that is printed."
+        }
+      ]
     }
   }
 }

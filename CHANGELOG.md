@@ -80,6 +80,14 @@ later.
   serifs (0148).
 - **A font token is mapped by a command,** report-core's `mapFont(report, family, faces)`; it
   was the one property of a report no command changed. A model is not offered it (0148).
+- **In the Studio, the whole page is written in a TrueType file of one's own:**
+  under the three families of "Whole page" stands "Choose your own font…". The file
+  is read as the renderer reads it, so a WOFF, a variable font or CFF is refused
+  and the page stays. One file stands for bold and italic it is not, and the list
+  says so. A character the face lacks is tried before the page is written, and the
+  page stays. The chosen font is named yours; Modern, Plain, Classic or Undo brings
+  the page back
+  ([0151](docs/decisions/0151-a-page-is-written-in-a-truetype-file-of-ones-own-read-as-the-renderer-reads-it-tried-once-and-named-yours.md)).
 
 ## 0.7.0 — 2026-12-30
 

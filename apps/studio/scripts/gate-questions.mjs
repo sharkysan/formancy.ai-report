@@ -196,6 +196,10 @@ async function wholePage(gate, page) {
   const { check } = gate
   const list = partsOf(page)
   await list.getByRole('button', { name: /^Whole page/ }).click()
+  check(
+    "a font of one's own may be chosen under the three families",
+    await present(list.getByRole('button', { name: 'Choose your own font…', exact: true }), "the button for a font of one's own"),
+  )
   const ready = async () => {
     await page.waitForFunction(() => document.querySelector('.whole[aria-busy]') === null, undefined, { timeout: WITHIN })
     await printed(page)
