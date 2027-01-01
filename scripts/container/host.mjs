@@ -75,11 +75,14 @@ export const DRAFT_REPORT = {
 }
 
 /**
- * The 64 hexadecimal digits of the SHA-256 of `DRAFT_REPORT`'s text as the
- * server stores it, which a draft's tag and digest carry (0049): the store
- * writes the report the validator returns, which is this one, in this order.
+ * The 64 hexadecimal digits of the SHA-256 of who saved `DRAFT_REPORT` and
+ * its text as the server stores it, which a draft's tag and digest carry
+ * (0049, 0149): the store writes the report the validator returns, which is
+ * this one, in this order, and the author's subject is `u-1`.
  */
-const DRAFT_HEX = createHash('sha256').update(JSON.stringify(DRAFT_REPORT)).digest('hex')
+const DRAFT_HEX = createHash('sha256')
+  .update(`u-1\n${JSON.stringify(DRAFT_REPORT)}`)
+  .digest('hex')
 
 /** Saves `DRAFT_REPORT` as the template `gate`, a create (`If-None-Match: *`); throws unless the server answers 201, revision 1 and its report's digest, in the body and in the ETag. */
 export async function saveFirstDraft(base, bearer) {

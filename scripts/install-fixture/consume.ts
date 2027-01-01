@@ -452,11 +452,14 @@ if (specSays === undefined || drawerSays?.endsWith(specSays) !== true)
 // An SVG logo (0030): a host approves a drawing as a person saved it by
 // report-spec's cleanSvg, keeps the bytes it writes, declares them by their
 // digest, and hands them over when the runtime asks. The renderer draws
-// them as vectors -- a PDF with no image in it -- and refuses the drawing as
-// saved, which approval would have changed, naming the asset, before
-// pdfmake sees it. The rules reach the renderer through the runtime as
-// report-spec's own: a runtime whose dist carried a copy would approve by
-// one rule and print by another, which nothing in the workspace would see.
+// them as vectors -- a PDF with no image in it. The runtime refuses the
+// drawing as saved when it is handed over against the approved digest,
+// because those bytes are not the ones the digest names; pinned by the
+// digest of the saved drawing, the renderer still refuses it as an invalid
+// asset, naming the asset, before pdfmake sees it. The rules reach the
+// renderer through the runtime as report-spec's own: a runtime whose dist
+// carried a copy would approve by one rule and print by another, which
+// nothing in the workspace would see.
 if (runtimeCleanSvg !== cleanSvg || runtimeCheckSvg !== checkSvg) throw new Error("the runtime does not hand on report-spec's own SVG rules")
 const saved = new TextEncoder().encode(
   '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Saved by an invented editor -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#1F4E79"/><path d="M28 62l32-30 32 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>\n',
@@ -513,8 +516,19 @@ const [withLogo, withoutLogo] = [drawingOf(logoBytes), drawingOf(paidPdf)]
 if (!withLogo.includes(disc) || !logoBox.test(withLogo) || withoutLogo.includes(disc) || logoBox.test(withoutLogo))
   throw new Error("the SVG logo's disc and the clip of its box were not drawn on the page, or the invoice without it drew them too")
 const unapproved = logoResolution(saved)
-const savedSays = unapproved.ok
-  ? await renderPdf(unapproved.document, { maxPages: 50 }).then(
+if (unapproved.ok || !unapproved.errors.some((error) => error.code === 'invalid-asset' && error.componentId === 'logo-image'))
+  throw new Error(
+    `a drawing as saved, handed over against the approved digest, was not refused as an invalid asset: ${unapproved.ok ? 'resolved' : unapproved.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}`,
+  )
+const savedDigest = `sha256:${createHash('sha256').update(saved).digest('hex')}`
+const savedLogoed: ReportDefinition = { ...logoed, assets: [{ id: 'logo', mediaType: 'image/svg+xml', digest: savedDigest }] }
+const savedResolved = resolveReport(savedLogoed, euroLines, {
+  mode: 'final',
+  creationDate: '2026-10-15T08:00:00Z',
+  images: (ref) => (ref.asset === 'logo' && ref.digest === savedDigest ? { mediaType: 'image/svg+xml', bytes: saved } : undefined),
+})
+const savedSays = savedResolved.ok
+  ? await renderPdf(savedResolved.document, { maxPages: 50 }).then(
       () => undefined,
       (error: unknown) => error,
     )

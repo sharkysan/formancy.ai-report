@@ -604,7 +604,7 @@ describe('the log and the trail', () => {
     expect(events).toHaveLength(answered.length)
     const written = `${lines.join('')}${JSON.stringify(events)}`
     expect(written).toContain('"route":"/v1/templates/:template/draft"')
-    // A draft's digest is the tenant's too, the SHA-256 of its report's text, in each tag a request sent and an answer gave.
+    // A draft's digest is the tenant's too, the SHA-256 of who saved it and its report's text, in each tag a request sent and an answer gave.
     const drafts = [created, replaced].map((answer) => answer.json<{ digest: string }>().digest.slice('sha256:'.length))
     for (const part of [SUBJECT, TITLE, template, hex, hex.slice(0, 16), ...drafts, ...drafts.map((digest) => digest.slice(0, 16)), 'acme'])
       expect(written, part).not.toContain(part)

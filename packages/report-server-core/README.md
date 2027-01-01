@@ -77,7 +77,9 @@ carries but that token contributes to it.
   against, sent as that object's JSON; and `{ text }` or `{ declined }`.
 - **`DraftVersion`** -- which draft a read or a save answered, and so
   which one a save from it replaces: its `revision` and its `digest`,
-  `sha256:` and the SHA-256 of its report's text as the store wrote it.
+  `sha256:` and the SHA-256 of who saved it and its report's text as the
+  store wrote it, of format 2; a record of format 1 is still read, and its
+  digest covers the report alone.
   `Draft` and `DraftSaved` extend it. The revision alone names no one
   draft, since a store gives a number again where its newest draft went.
 - **`isRevision`** -- whether a value is a revision, a positive safe
