@@ -57,8 +57,8 @@ const asking = (store: TemplateStore, role?: string, who: Partial<ReportIdentity
 })
 
 // Images made in code from their parts, so that no test carries a binary
-// file a reviewer cannot read. The library has no Buffer and no zlib, and
-// the header reader inflates nothing, so a PNG's image data is any bytes.
+// file a reviewer cannot read. A PNG's image data inflates to the
+// scanlines its header promises, since a keep now holds that too (0149).
 
 /** CRC-32 one bit at a time, as PNG's annex D defines it. */
 function crc32(bytes: readonly number[]): number {
@@ -70,6 +70,42 @@ function crc32(bytes: readonly number[]): number {
   return (crc ^ 0xffffffff) >>> 0
 }
 const u32 = (value: number): number[] => [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff]
+
+/** Adler-32 of `data`, as zlib's checksum. */
+function adler32(data: Uint8Array): number {
+  let a = 1
+  let b = 0
+  for (const byte of data) {
+    a = (a + byte) % 65521
+    b = (b + a) % 65521
+  }
+  return ((b << 16) | a) >>> 0
+}
+
+/** A zlib stream of stored blocks, so a PNG's scanlines inflate without Node's zlib. */
+function zlibStored(raw: Uint8Array): number[] {
+  const out = [0x78, 0x01]
+  for (let at = 0; at < raw.length || at === 0;) {
+    const take = Math.min(65535, raw.length - at)
+    const last = at + take >= raw.length
+    out.push(last ? 0x01 : 0x00, take & 0xff, (take >>> 8) & 0xff, ~take & 0xff, (~take >>> 8) & 0xff)
+    for (let i = 0; i < take; i++) out.push(raw[at + i] ?? 0)
+    at += take
+    if (raw.length === 0) break
+  }
+  const sum = adler32(raw)
+  out.push((sum >>> 24) & 0xff, (sum >>> 16) & 0xff, (sum >>> 8) & 0xff, sum & 0xff)
+  return out
+}
+
+/** The image data of a truecolour 8-bit PNG of `width` × `height`, filter 0 on each row. */
+function idatOf(width: number, height: number): number[] {
+  if (width < 1 || height < 1) return zlibStored(new Uint8Array(0))
+  const row = 1 + width * 3
+  const raw = new Uint8Array(row * height)
+  return zlibStored(raw)
+}
+
 const chunk = (type: string, data: readonly number[]): number[] => {
   const typed = [...[...type].map((character) => character.charCodeAt(0)), ...data]
   return [...u32(data.length), ...typed, ...u32(crc32(typed))]
@@ -81,7 +117,7 @@ function png(width = 8, height = 8): Uint8Array {
   return Uint8Array.from([
     ...signature,
     ...chunk('IHDR', [...u32(width), ...u32(height), 8, 2, 0, 0, 0]),
-    ...chunk('IDAT', [0x78, 0x9c, 1, 2, 3, 4]),
+    ...chunk('IDAT', idatOf(width, height)),
     ...chunk('IEND', []),
   ])
 }

@@ -107,9 +107,11 @@ after `MODEL_TIMEOUT_MS`, 300 s chosen and not measured, 504
 `model-timed-out`, the completer told to cancel; a client that goes away
 has the completer told at once. Its audit event carries `model`: the kind,
 the user part's length and how it ended, never the text, the answer or the
-provider's words. That narrows the endpoint and does not close it: an
-author can ask the model anything under Report's briefing, and the
-capacity, the limit, the size, the time and the trail bound and record
+provider's words. The user part is held to the form report-ai writes, JSON
+of that kind, and accounts in it are withheld again; a part that is not
+that form is refused 400 `bad-request` before the completer is asked
+([0149](../../docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
+The capacity, the limit, the size, the time and the trail bound and record
 that.
 
 ## Run it
@@ -177,6 +179,7 @@ value.
 | `FORMANCY_REPORT_CORS_ORIGINS` | The origins whose pages may call the API, each exactly as a browser sends `Origin`: never a wildcard, a pattern or `null`, and plain HTTP only on loopback (formancy.ai-data 0060). Unset, none |
 | `FORMANCY_REPORT_AUDIT_KEY` | A secret reference to the key the audit trail names who asked by: at least 32 bytes, and not the identity key -- the secret, the public key's text, or a key of the set -- as the server compares them at start. Unset, nobody is named |
 | `FORMANCY_REPORT_STORE_DIR` | Required: the absolute path of the directory the server keeps its templates' drafts and images in; the image sets `/var/lib/formancy-report`. The directory must exist and be one the process can write: the server does not make it, and stops at start, naming this setting, where it is not one |
+| `FORMANCY_REPORT_STORE_KEY` | A secret reference to the key a tenant's directory is named by HMAC-SHA-256 of its claim. Unset, the unkeyed SHA-256, so a volume already written is still found. Rotating the key moves every tenant's directory |
 | `PORT` | The port it listens on. Unset, 4392: beside formancy's 4380 and Data's 4390, a choice and not a measurement |
 
 **No model setting.** The image gives the server no model until formancy
@@ -286,7 +289,9 @@ provider, model, completer }` does not start the server.
 - **Prune a revision.** Every revision a save writes stays on disk, with
   `savedBy`, the subject of the token that saved it, a claim's value kept
   at rest beside the tenant's documents and in every backup of the volume;
-  the record's digest covers the report and not `savedBy`.
+  a record of format 2 has a digest that covers who saved it and the
+  report; a record of format 1 is still read, and its digest covers the
+  report alone.
 - **Flush a directory.** A revision's file is flushed before it is linked,
   but its directory is not after, as in Formancy Data's store, so an
   acknowledged save can lose its name on power loss; and a volume that

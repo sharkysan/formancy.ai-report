@@ -262,7 +262,17 @@ describe('a request to the model', () => {
       model: model(answering('the model’s own words, Rechnung als Facture')),
       logger: { stream: { write: (line) => void lines.push(line) } },
     })
-    const user = '{"words":[{"key":"w1","source":"Rechnung"}]}'
+    const user = JSON.stringify(
+      {
+        from: 'de-CH',
+        into: 'fr-CH',
+        words: [{ key: 'w1', source: 'Rechnung', kind: 'word', type: 'string', reads: [], places: [] }],
+        expressions: [],
+        translated: [],
+      },
+      null,
+      2,
+    )
     await audited.inject(ask(user))
     expect(events).toEqual([
       {
@@ -286,7 +296,7 @@ describe('a request to the model', () => {
   test('is one event for a change, its kind named, holding no word of the description or the layout', async () => {
     const lines: string[] = []
     const audited = await server({ model: model(answering('{"steps":[]}')), logger: { stream: { write: (line) => void lines.push(line) } } })
-    const user = '{"change":"Setze den Titel grösser.","report":{"title":"Rechnung"}}'
+    const user = JSON.stringify({ change: 'Setze den Titel grösser.', report: { title: 'Rechnung' }, held: {} }, null, 2)
     await audited.inject(ask(user, 'change'))
     expect(events.map((event) => [event.status, event.outcome, event.model])).toEqual([
       [200, 'ok', { kind: 'change', characters: user.length, outcome: 'answered' }],
@@ -301,9 +311,10 @@ describe('a request to the model', () => {
   test('records a provider’s status, and never its words, in the event or the log', async () => {
     const lines: string[] = []
     const audited = await server({ model: model(unavailable), logger: { stream: { write: (line) => void lines.push(line) } } })
-    await audited.inject(ask('{}'))
+    const user = JSON.stringify({ from: 'de-CH', into: 'fr-CH', words: [], expressions: [], translated: [] }, null, 2)
+    await audited.inject(ask(user))
     expect(events.map((event) => [event.status, event.outcome, event.model])).toEqual([
-      [502, 'model-unavailable', { kind: 'translation', characters: 2, outcome: 'unavailable', status: 401 }],
+      [502, 'model-unavailable', { kind: 'translation', characters: user.length, outcome: 'unavailable', status: 401 }],
     ])
     expect(lines.some((line) => line.includes('the model could not be asked') && line.includes('"status":401'))).toBe(true)
     const written = `${JSON.stringify(events)}${lines.join('')}`

@@ -10,6 +10,17 @@ later.
 
 ## Unreleased
 
+- **The trust boundaries a security review named are held in code.** The
+  server holds a model's user part to the form report-ai writes and
+  withholds accounts again; a change's description is withheld the same
+  way, and an IBAN split across two texts is withheld with them; a PNG
+  whose image data does not inflate is refused when it is kept
+  or added; the runtime checks an image's and a font's bytes against their
+  digest; a draft's digest covers who saved it; `http:` is loopback alone;
+  `maxPages` is at most 1000; an asset GET is sandboxed; a keep is refused
+  before its body is read; CORS holds a token-bearing request that names
+  an Origin; and a render names its places by their digest
+  ([0149](docs/decisions/0149-the-trust-boundaries-the-security-review-named-are-held-in-code.md)).
 - **The Studio's downloads are of what you wrote.** Whoever changed a text and pressed
   Download PDF at once saved the page as it was before, and nothing said so: the invoice
   went out with its old terms. The PDF, the XML and the Word file wait for the new page

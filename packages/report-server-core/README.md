@@ -63,8 +63,8 @@ carries but that token contributes to it.
   (`asset.read`); and the model's two, `GET /v1/model` (`model.read`) and
   `POST /v1/model/complete` (`model.ask`).
 - **`WhoAmI`**, **`Health`** -- what those answer.
-- **`DRAFT_FORMAT`** -- the stored draft's format number, `1`, which a
-  reader compares and refuses another of.
+- **`DRAFT_FORMAT`** -- the stored draft's format number, `2`, which a
+  reader compares; a record of format 1 is still read.
 - **`TemplateSummary`**, **`TemplateList`**, **`Draft`**,
   **`DraftSaved`**, **`ImageKept`** -- what the draft slice's routes
   answer: a template by its report's own id, its revision and its title; a
@@ -77,7 +77,9 @@ carries but that token contributes to it.
   against, sent as that object's JSON; and `{ text }` or `{ declined }`.
 - **`DraftVersion`** -- which draft a read or a save answered, and so
   which one a save from it replaces: its `revision` and its `digest`,
-  `sha256:` and the SHA-256 of its report's text as the store wrote it.
+  `sha256:` and the SHA-256 of who saved it and its report's text as the
+  store wrote it, of format 2; a record of format 1 is still read, and its
+  digest covers the report alone.
   `Draft` and `DraftSaved` extend it. The revision alone names no one
   draft, since a store gives a number again where its newest draft went.
 - **`isRevision`** -- whether a value is a revision, a positive safe

@@ -503,7 +503,7 @@ describe('a render', () => {
   // A page limit that is not a whole number of pages would be compared
   // against page numbers as though it were one: a limit of 2.5 allows two
   // pages, and NaN allows every page there is.
-  test.each([0, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY])('refuses a page limit of %s as the caller’s mistake', async (maxPages) => {
+  test.each([0, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY, 1001])('refuses a page limit of %s as the caller’s mistake', async (maxPages) => {
     await expect(renderPdf(fixture('one-row').document, { maxPages })).rejects.toBeInstanceOf(RangeError)
   })
 })

@@ -4,7 +4,8 @@
  * cannot read. They are copies of report-render-pdf's `testing/images.ts`,
  * written without Node: report-spec's library has no `Buffer` and no
  * `node:zlib`. Nothing here inflates, so a PNG's image data is any bytes;
- * the renderer, which inflates it, holds the scanlines.
+ * the header reader still carries them, and `pngScanlinesHold` is what a
+ * keep and an add hold the scanlines by (0149).
  *
  * A chunk's CRC is computed here bit by bit, as the PNG specification's
  * annex D defines it, and not with the reader's table: a fixture framed by

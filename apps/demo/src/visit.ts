@@ -67,8 +67,46 @@ export const forget = (): void => {
 export async function visitOf(firm: Firm, country: Country): Promise<Visit> {
   const text = kept(visitIn(country))
   if (text === null) return NOTHING
-  const { mine, before } = JSON.parse(text) as { readonly mine: readonly { readonly order: Order; readonly due: string }[]; readonly before?: Rows }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    forget()
+    return NOTHING
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    forget()
+    return NOTHING
+  }
+  const held = parsed as { readonly mine?: unknown; readonly before?: unknown }
+  if (
+    !Array.isArray(held.mine) ||
+    held.mine.some(
+      (each) =>
+        typeof each !== 'object' ||
+        each === null ||
+        typeof (each as { due?: unknown }).due !== 'string' ||
+        typeof (each as { order?: unknown }).order !== 'object' ||
+        (each as { order?: unknown }).order === null,
+    )
+  ) {
+    forget()
+    return NOTHING
+  }
+  const mine = held.mine as readonly { readonly order: Order; readonly due: string }[]
+  const before = held.before === undefined ? undefined : Array.isArray(held.before) ? (held.before as Rows) : undefined
+  if (held.before !== undefined && before === undefined) {
+    forget()
+    return NOTHING
+  }
+  let parsedMine: Mine[]
+  try {
+    parsedMine = mine.map(({ order, due }) => ({ order, due: BigInt(due) }))
+  } catch {
+    forget()
+    return NOTHING
+  }
   const waiting = await firm.toInvoice()
-  if (!waiting.ok || waiting.value.some(({ record }) => mine.some(({ order }) => order.record === record))) return NOTHING
-  return { mine: mine.map(({ order, due }) => ({ order, due: BigInt(due) })), before }
+  if (!waiting.ok || waiting.value.some(({ record }) => parsedMine.some(({ order }) => order.record === record))) return NOTHING
+  return { mine: parsedMine, before }
 }

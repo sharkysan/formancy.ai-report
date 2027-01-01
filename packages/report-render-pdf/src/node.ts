@@ -28,7 +28,7 @@ export async function renderPdf(document: ResolvedDocument, options: RenderOptio
  */
 export async function renderPdfWithPlaces(document: ResolvedDocument, options: RenderOptions): Promise<PdfWithPlaces> {
   const { pdf, places } = await render(engine, document, options, 'places')
-  return { pdf, places, digest: assetDigest(pdf) }
+  return { pdf, places, digest: assetDigest(pdf), placesDigest: assetDigest(new TextEncoder().encode(JSON.stringify(places))) }
 }
 
 /**

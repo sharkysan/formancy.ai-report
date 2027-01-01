@@ -15,8 +15,8 @@ import { MAX_REQUEST_READINGS, withheld } from './withheld.js'
  * `changeRequest` takes the report, the description and the selection,
  * and nothing else, so no data, no parameter's value, no asset's bytes
  * and no font can reach it by type, as `translationRequest` takes a
- * report and a locale (formancy.ai 0161). The description is sent as the
- * person wrote it: they chose its words, an account among them.
+ * report and a locale (formancy.ai 0161). An account in the description
+ * is withheld as one in the report is: the model needs none of it.
  */
 
 /** What the person selected, so that "this" in their words has a referent: a component by its id, and a table's column by its id beside the table's. */
@@ -27,7 +27,7 @@ export interface ChangeSelection {
 
 /** A request for a change, ready to ask. */
 export interface ChangeRequest {
-  /** The description, as the person wrote it. */
+  /** The description, as the person wrote it; the user part withholds an account it holds. */
   readonly description: string
   readonly selected?: ChangeSelection
   /** The briefing. */
@@ -82,9 +82,9 @@ export function changeRequest(report: ReportDefinition, description: string, sel
   const held = selected === undefined ? undefined : selectionIn(report, selected)
   if (description.trim() === '') return { ok: false, refusal: { code: 'no-description' } }
   if (description.length > MAX_TEXT_LENGTH) return { ok: false, refusal: { code: 'description-too-long', length: description.length, max: MAX_TEXT_LENGTH } }
-  const shown = withheld({ ...(held === undefined ? {} : { selected: held }), report: shownReport(report), held: heldParts(report) })
+  const shown = withheld({ change: description, ...(held === undefined ? {} : { selected: held }), report: shownReport(report), held: heldParts(report) })
   if (!shown.ok) return { ok: false, refusal: { code: 'accounts-unread', readings: shown.readings, max: MAX_REQUEST_READINGS } }
-  const user = JSON.stringify({ change: description, ...shown.value }, null, 2)
+  const user = JSON.stringify(shown.value, null, 2)
   const bytes = longestBody(user)
   if (bytes > MAX_MODEL_REQUEST_BYTES) return { ok: false, refusal: { code: 'request-too-large', bytes, max: MAX_MODEL_REQUEST_BYTES } }
   return {

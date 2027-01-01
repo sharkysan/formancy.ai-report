@@ -67,7 +67,7 @@ client's configuration gives the bin two settings, both or neither:
 
 | Setting | What it is |
 | --- | --- |
-| `FORMANCY_REPORT_URL` | Report's server's base URL, `http:` or `https:`, with no credentials, query, fragment or trailing slash, as report-client takes one; it follows no redirect |
+| `FORMANCY_REPORT_URL` | Report's server's base URL, `https:`, or `http:` on localhost, 127.0.0.1 or [::1], with no credentials, query, fragment or trailing slash, as report-client takes one; it follows no redirect |
 | `FORMANCY_REPORT_TOKEN` | A secret reference to the person's token at their host, never the token: `env:NAME`, a variable outside `FORMANCY_REPORT_` that holds a bearer token, read once when the bin starts; or `file:/absolute/path`, on Windows from a drive or a share, read again before every request to the server, its one line ending taken off |
 
 The token is the person's who runs the agent, as their host's identity

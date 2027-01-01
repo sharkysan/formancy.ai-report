@@ -1,4 +1,4 @@
-import { emptyReport, MAX_ASSET_BYTES, MAX_SVG_BYTES, validateReport } from '@formancy/report-spec'
+import { assetDigest, emptyReport, MAX_ASSET_BYTES, MAX_SVG_BYTES, validateReport } from '@formancy/report-spec'
 import * as spec from '@formancy/report-spec'
 import type { Component, FieldRef, Inline, Regions, ReportDefinition } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
@@ -12,11 +12,12 @@ import { resolveReport } from './resolve.js'
 import type { ResolveOptions } from './resolve.js'
 
 const header = (field: string): FieldRef => ({ dataset: 'header', field })
-const LOGO_DIGEST = `sha256:${'ab'.repeat(32)}`
-const PHOTO = { asset: 'photo-1', digest: `sha256:${'cd'.repeat(32)}` }
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])
+const LOGO_DIGEST = assetDigest(PNG)
+const PHOTO = { asset: 'photo-1', digest: assetDigest(PNG) }
 /** Bytes the runtime hands on as an SVG: whether they are a drawing is the renderer's to say. */
 const SVG = new Uint8Array([0x3c, 0x73, 0x76, 0x67])
+const SVG_DIGEST = assetDigest(SVG)
 
 /** A report in English with a header dataset, two parameters, four styles and a logo, whose regions are `regions`. */
 function probe(regions: Partial<Regions>): ReportDefinition {
@@ -632,7 +633,10 @@ describe('images', () => {
   test('refuses bytes past the asset limit before copying them', () => {
     const huge = new Uint8Array(MAX_ASSET_BYTES + 1)
     expect(refusals(body(logo), { images: () => ({ mediaType: 'image/png', bytes: huge }) })).toEqual(['resolve invalid-asset /regions/body/0/source'])
-    expect(lowered(body(logo), { images: () => ({ mediaType: 'image/png', bytes: new Uint8Array(MAX_ASSET_BYTES) }) }).body).toHaveLength(1)
+    const atLimit = new Uint8Array(MAX_ASSET_BYTES)
+    const sized = { ...probe(body(logo)), assets: [{ id: 'logo', mediaType: 'image/png' as const, digest: assetDigest(atLimit) }] }
+    const outcome = resolveReport(sized, data(), { ...OPTIONS, images: () => ({ mediaType: 'image/png', bytes: atLimit }) })
+    expect(outcome.ok && outcome.document.body).toHaveLength(1)
   })
 
   // A photo that was not taken prints as nothing, and its box is kept, so
@@ -656,6 +660,7 @@ describe('images', () => {
     ['an answer that is not bytes', () => ({ mediaType: 'image/png', bytes: [0x89] as unknown as Uint8Array }), 'invalid-asset'],
     ['an answer of a type no report draws', () => ({ mediaType: 'image/gif', bytes: PNG }), 'invalid-asset'],
     ['an SVG answer for an asset declared a PNG', () => ({ mediaType: 'image/svg+xml', bytes: SVG }), 'invalid-asset'],
+    ['an answer that is not the bytes its digest names', () => ({ mediaType: 'image/png', bytes: new Uint8Array([...PNG, 0]) }), 'invalid-asset'],
   ]
   test.each(failures)('refuses an image with %s', (_name, images, code) => {
     expect(refusals(body(logo), images === undefined ? {} : { images })).toEqual([`resolve ${code} /regions/body/0/source`])
@@ -672,7 +677,8 @@ describe('images', () => {
   test('takes a JPEG and an SVG for an image field', () => {
     const [jpeg] = lowered(body(photo), { images: () => ({ mediaType: 'image/jpeg', bytes: PNG }) }).body as Image[]
     expect(jpeg?.asset.mediaType).toBe('image/jpeg')
-    const [svg] = lowered(body(photo), { images: () => ({ mediaType: 'image/svg+xml', bytes: SVG }) }).body as Image[]
+    const svgPhoto = { asset: 'photo-1', digest: SVG_DIGEST }
+    const [svg] = lowered(body(photo), { images: () => ({ mediaType: 'image/svg+xml', bytes: SVG }) }, data({ photo: svgPhoto })).body as Image[]
     expect(svg?.asset.mediaType).toBe('image/svg+xml')
   })
 })
@@ -681,7 +687,7 @@ describe('an SVG image', () => {
   const mark: Component = { id: 'mark-image', kind: 'image', source: { kind: 'asset', asset: 'mark' }, width: 42.52, height: 42.52, fit: 'contain' }
   const withMark = (regions: Partial<Regions>): ReportDefinition => ({
     ...probe(regions),
-    assets: [{ id: 'mark', mediaType: 'image/svg+xml', digest: LOGO_DIGEST }],
+    assets: [{ id: 'mark', mediaType: 'image/svg+xml', digest: SVG_DIGEST }],
   })
 
   /** Bytes whose every read but their length is counted: copying them reads them, and refusing them on their length does not. */
@@ -724,7 +730,10 @@ describe('an SVG image', () => {
     ])
     expect(over.reads()).toBe(0)
     const at = counted(MAX_SVG_BYTES)
-    const accepted = resolveReport(withMark(body(mark)), data(), { ...OPTIONS, images: () => ({ mediaType: 'image/svg+xml', bytes: at.bytes }) })
+    const accepted = resolveReport({ ...withMark(body(mark)), assets: [{ id: 'mark', mediaType: 'image/svg+xml', digest: assetDigest(at.bytes) }] }, data(), {
+      ...OPTIONS,
+      images: () => ({ mediaType: 'image/svg+xml', bytes: at.bytes }),
+    })
     expect(accepted.ok && (accepted.document.body[0] as Image).asset.bytes.length).toBe(MAX_SVG_BYTES)
     expect(at.reads()).toBeGreaterThan(0)
   })

@@ -1,7 +1,7 @@
 import { accountsIn, celLiteralText, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
 import { describe, expect, test } from 'vitest'
 import { heldParts, shownReport } from './shown.js'
-import { CORPUS, IBANS } from './test-support.js'
+import { applied, CORPUS, corpus, IBANS } from './test-support.js'
 import { ACCOUNT_MARKER, MAX_REQUEST_READINGS, withheld } from './withheld.js'
 
 /**
@@ -32,6 +32,31 @@ describe('an account a request would show', () => {
   // written marks where the account begins: the string is withheld whole.
   test('is withheld with the whole string that holds it, and a string that holds none is shown as written', () => {
     expect(shown({ text: `IBAN ${IBANS.paragraph}`, note: 'Zahlbar innert 30 Tagen' })).toEqual({ text: ACCOUNT_MARKER, note: 'Zahlbar innert 30 Tagen' })
+    expect(shown({ left: 'CH93 0076', right: '2011 6238 5295 7', note: 'Zahlbar innert 30 Tagen' })).toEqual({
+      left: ACCOUNT_MARKER,
+      right: ACCOUNT_MARKER,
+      note: 'Zahlbar innert 30 Tagen',
+    })
+    const split = applied(
+      corpus('invoice'),
+      {
+        command: 'insertComponent',
+        args: [
+          { region: 'body', index: 0 },
+          { id: 'bank-left', kind: 'text', content: [{ kind: 'text', text: 'CH93 0076' }] },
+        ],
+      },
+      {
+        command: 'insertComponent',
+        args: [
+          { region: 'body', index: 1 },
+          { id: 'bank-right', kind: 'text', content: [{ kind: 'text', text: '2011 6238 5295 7' }] },
+        ],
+      },
+    )
+    const held = JSON.stringify(shown({ report: shownReport(split), held: heldParts(split) }))
+    expect(held).not.toContain('CH93 0076')
+    expect(held).not.toContain('2011 6238 5295 7')
     expect(accountsIn(ACCOUNT_MARKER)).toEqual([])
   })
 

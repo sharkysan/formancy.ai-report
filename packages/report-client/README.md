@@ -39,7 +39,7 @@ between the read and `mine`, `mine` is refused `draft-changed`, nothing is
 written, and `mine.refusal.revision` is the revision that stands.
 
 - **`createReportClient({ server, token, fetch? })`** -- `server` is the
-  base URL, `http:` or `https:`, with no credentials, query, fragment or
+  base URL, `https:`, or `http:` on localhost, 127.0.0.1 or [::1], with no credentials, query, fragment or
   trailing slash, since a route's path follows it as written; any other is
   refused when the client is made, by a sentence that never quotes it.
   `token` is asked before every request, a string or a promise of one, and

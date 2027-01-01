@@ -3,8 +3,11 @@
  * published types import nothing of pdfmake's, whose types are a
  * devDependency a consumer does not install.
  */
+/** The most pages a render may be asked for: past it `maxPages` is a RangeError, so a host cannot blow the measure. */
+export const MAX_RENDER_PAGES = 1000
+
 export interface RenderOptions {
-  /** The most pages the PDF may have. A document that needs more is refused with `too-many-pages`, never cut short. */
+  /** The most pages the PDF may have, from 1 to `MAX_RENDER_PAGES`. A document that needs more is refused with `too-many-pages`, never cut short. */
   readonly maxPages: number
   /**
    * Cancels the render: it rejects with `cancelled` and resolves nothing.

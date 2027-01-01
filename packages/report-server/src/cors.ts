@@ -158,10 +158,13 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   // its one event. With no route, the 404 is left as it is.
   app.addHook('preParsing', async (request, reply) => {
     if (request.routeOptions.url === undefined || request.headers.authorization === undefined) return undefined
-    const site = request.headers['sec-fetch-site']
-    if (site !== 'cross-site' && site !== 'same-site') return undefined
     const origin = request.headers.origin
-    const fromListed = typeof origin === 'string' && listed.has(origin)
+    // A token-bearing request that names an Origin is held to the listed
+    // origins whether or not the browser sent Sec-Fetch-Site: a client that
+    // omits the fetch metadata is no reason to skip the check. A request
+    // with no Origin is a non-browser's, and is left to the token.
+    if (typeof origin !== 'string') return undefined
+    const fromListed = listed.has(origin)
     if (fromListed && OFFERED.has(routeKey(request))) return undefined
     request.log.info({ reason: fromListed ? 'route not offered across origins' : 'origin not listed', ...loggable(origin) }, 'cross-origin request refused')
     return closingUnread(request, reply).code(403).send(REFUSALS['cross-origin-refused'])
@@ -183,20 +186,18 @@ export function crossOrigin(app: FastifyInstance, options: { origins: readonly s
   })
 
   // One OPTIONS route per API path: a preflight reads no token and does no
-  // work, so it is no audit event, and it is not counted, so the limiter's
-  // 429, which a page can read, never becomes a refused preflight, which it
-  // cannot. The reason a preflight is refused is the log's, not the answer's.
+  // work, so it is no audit event. It is counted by the per-address limit,
+  // as every route but `/health` is, so a flood of OPTIONS is bounded
+  // (0149). The reason a preflight is refused is the log's, not the answer's.
   // A preflight carries no body; one that does is no browser's, and is
-  // refused before it is read, its connection closed: uncounted, it would
-  // otherwise be parsed whatever it held, and held open however slowly it
-  // came.
+  // refused before it is read, its connection closed.
   const bodiless = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!carriesBody(request)) return undefined
     request.log.info({ reason: 'a preflight carries no body' }, 'preflight refused')
     return closingUnread(request, reply).code(400).send(REFUSALS['bad-request'])
   }
   for (const [path, methods] of METHODS) {
-    app.options(path, { config: { rateLimit: false }, onRequest: bodiless }, async (request, reply) => {
+    app.options(path, { onRequest: bodiless }, async (request, reply) => {
       const origin = request.headers.origin
       const method = request.headers['access-control-request-method']
       const asked = String(request.headers['access-control-request-headers'] ?? '')

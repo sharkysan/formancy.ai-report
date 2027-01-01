@@ -1,5 +1,5 @@
 import { CONDITION_MEMBERS, printedText } from '@formancy/report-core'
-import { celLiteralText, celPrinting, holdsAccountWithin, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
+import { celLiteralText, celPrinting, holdsAccountWithin, ibanLength, MAX_ACCOUNT_READINGS } from '@formancy/report-spec'
 import type { CelPrinting } from '@formancy/report-spec'
 
 /**
@@ -32,8 +32,13 @@ import type { CelPrinting } from '@formancy/report-spec'
  * literals hold no digit, and a condition, which prints nothing, are
  * read as their literals.
  *
- * What the detector does not find, its "Not found", is not withheld: an
- * account split between two components, or between two texts of one.
+ * What the detector does not find of a string alone is still withheld
+ * where the request's strings that may be pieces of an account, joined,
+ * hold it, or where a string holds a country prefix and a digit run: an
+ * IBAN split between two components, and an account that is no IBAN,
+ * which the detector's "Not found" leaves. Ids, kinds and words with
+ * fewer than four digits are left out of that join, so that a name
+ * between two pieces does not hide the account they print together.
  *
  * **Bounded, failing closed.** The detector reads a run by its table of
  * remainders where a character of it may be read two ways, which costs a
@@ -73,6 +78,34 @@ interface Reader {
  * what `reader` has left where that is less: yes, unread, past either;
  * and past what is left, the request over its bound.
  */
+/** Letters and digits of `text`, in capitals, as the detector folds a text before it looks. */
+function folded(text: string): string {
+  return text.toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+/**
+ * Whether `text` looks like an account the detector would miss: a country
+ * prefix the IBAN registry names, then a run of digits, even where the
+ * length or the check digits are not an IBAN's.
+ */
+function looksLikeAccount(text: string): boolean {
+  const run = folded(text)
+  for (let at = 0; at + 8 <= run.length; at++) {
+    const first = run.charCodeAt(at)
+    const second = run.charCodeAt(at + 1)
+    if (first < 65 || first > 90 || second < 65 || second > 90) continue
+    if (ibanLength(run.slice(at, at + 2)) === undefined) continue
+    let digits = 0
+    for (let index = at + 2; index < run.length; index++) {
+      const code = run.charCodeAt(index)
+      if (code < 48 || code > 57) break
+      digits++
+      if (digits >= 6) return true
+    }
+  }
+  return false
+}
+
 function holds(reader: Reader, text: string): boolean {
   let held = reader.held.get(text)
   if (held === undefined) {
@@ -82,11 +115,64 @@ function holds(reader: Reader, text: string): boolean {
       const read = holdsAccountWithin(text, budget)
       reader.left -= read.readings
       reader.over = read.readings > budget && budget < MAX_ACCOUNT_READINGS
-      held = read.holds
+      held = read.holds || looksLikeAccount(text)
     }
     reader.held.set(text, held)
   }
   return held
+}
+
+/**
+ * Whether `text` may stand in the join that finds an account split
+ * across strings: a piece, a country code alone, or a string of four
+ * digits or more. An id, a kind and a short word are left out.
+ */
+function mayJoin(text: string): boolean {
+  if (pieceOfAccount(text)) return true
+  const run = folded(text)
+  if (run.length === 2 && ibanLength(run) !== undefined) return true
+  let digits = 0
+  for (let at = 0; at < run.length; at++) {
+    const code = run.charCodeAt(at)
+    if (code >= 48 && code <= 57) {
+      digits++
+      if (digits >= 4) return true
+    }
+  }
+  return false
+}
+
+/** Every string of `value` that may be a piece of an account, in the order a walk meets them. */
+function stringsOf(value: unknown, into: string[] = []): string[] {
+  if (typeof value === 'string') {
+    if (mayJoin(value)) into.push(value)
+  } else if (Array.isArray(value)) for (const item of value) stringsOf(item, into)
+  else if (isRecord(value)) for (const item of Object.values(value)) stringsOf(item, into)
+  return into
+}
+
+/**
+ * Whether `text` may be a piece of an account split across strings: a
+ * country prefix with a digit run, or a string that is digits alone of
+ * eight or more, the tail of an IBAN. A VAT number or a line that mixes
+ * letters and digits is left, so a starter's letterhead still reaches the
+ * model.
+ */
+function pieceOfAccount(text: string): boolean {
+  return looksLikeAccount(text) || /^\d{8,}$/.test(folded(text))
+}
+
+/** `value` with every string that may be a piece of an account withheld, where the join of its strings holds one. */
+function withheldJoined(value: unknown, reader: Reader): unknown {
+  const joined = stringsOf(value).join('')
+  if (joined === '' || !holds(reader, joined)) return value
+  const mark = (item: unknown): unknown => {
+    if (typeof item === 'string') return pieceOfAccount(item) ? ACCOUNT_MARKER : item
+    if (Array.isArray(item)) return item.map(mark)
+    if (!isRecord(item)) return item
+    return Object.fromEntries(Object.entries(item).map(([member, nested]) => [member, mark(nested)]))
+  }
+  return mark(value)
 }
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -144,7 +230,9 @@ export type Withholding<T> = { readonly ok: true; readonly value: T; readonly re
  */
 export function withheld<T>(value: T): Withholding<T> {
   const reader: Reader = { left: MAX_REQUEST_READINGS, over: false, held: new Map() }
-  const copy = withheldIn(value, reader) as T
+  // Join first, on the strings as written: withholding a piece alone would
+  // take the country prefix out of the join and leave the tail shown.
+  const copy = withheldIn(withheldJoined(value, reader), reader) as T
   const readings = MAX_REQUEST_READINGS - reader.left
   return reader.over ? { ok: false, readings } : { ok: true, value: copy, readings }
 }

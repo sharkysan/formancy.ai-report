@@ -12,10 +12,9 @@
  * the drawing report-spec's `cleanSvg` writes, by report-spec's `checkSvg`,
  * which the renderer applies (0030).
  *
- * The lookup is trusted to return the bytes the digest pins, and they are
- * not checked against it. Not for want of a hash: a pure SHA-256 reaches the
- * runtime through `@formancy/spec`, and checking digests is a decision of
- * its own, since it changes what every host's resolver must satisfy (0030).
+ * The bytes are checked against the digest that names them, by
+ * report-spec's `assetDigest`, after the size limit, so that a host's
+ * lookup cannot hand over other bytes than the ones the report pinned.
  *
  * An image field with no value draws nothing, and its box is kept as space,
  * so that what follows it stands where it would with a picture: null prints
@@ -29,7 +28,7 @@
  * `MAX_ASSET_BYTES`, or `MAX_SVG_BYTES` for an SVG -- is refused before it
  * is copied.
  */
-import { ASSET_MEDIA_TYPES, MAX_ASSET_BYTES, MAX_SVG_BYTES } from '@formancy/report-spec'
+import { ASSET_MEDIA_TYPES, assetDigest, MAX_ASSET_BYTES, MAX_SVG_BYTES } from '@formancy/report-spec'
 import type { AssetMediaType, ImageComponent } from '@formancy/report-spec'
 import type { Image, ImageAsset, Spacer } from './document.js'
 import { imageValue } from './render-context.js'
@@ -68,6 +67,8 @@ function fetched(render: Render, ref: ImageRef, declared: AssetMediaType | undef
   }
   if (found === undefined) return { code: 'missing-asset', message: `the host has no bytes for the approved asset ${ref.asset} at its digest` }
   if (typeof bytes === 'string') return { code: 'invalid-asset', message: `the host's answer for the approved asset ${ref.asset} ${bytes}` }
+  if (assetDigest(bytes.bytes) !== ref.digest)
+    return { code: 'invalid-asset', message: `the host's answer for the approved asset ${ref.asset} is not the bytes its digest names` }
   return { id: ref.asset, ...bytes }
 }
 
