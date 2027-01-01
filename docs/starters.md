@@ -16,7 +16,7 @@ These pictures are the corpus's starters as they stand: the invoice is the
 German Rechnung from Zollikofen. The Studio opens the invoice in the
 visitor's language, billed as that language's sample, and the reminder and
 the data sheet in that language with the firm still in Zollikofen
-([0153](decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+([0154](decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 The invoice in French and in English is pictured below.
 
 ## The starters

@@ -135,7 +135,7 @@ Zollikofen, to Bäckerei Müller AG, Hauptstrasse 12, 3011 Bern. The reminder
 and the data sheet keep the firm in Zollikofen; their words follow the
 language. A starter that has only German words stays German, and one that
 has only English stays English
-([0153](./docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+([0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 Pick another starter or a blank report, edit it in either
 builder, and download what the Preview prints. The starters' data is
 synthetic and built in, and the page asks no other site for anything, which
@@ -168,7 +168,7 @@ For the people who adapt a report rather than build with the packages, there is 
 parts of the page by their names, in the language the Studio is in: the
 invoice, the payment reminder and the product data sheet print in that
 language, the invoice billed as that language's sample
-([0153](./docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+([0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 Press one, and it asks the few things an office changes, in the page's own words
 ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)),
 the account its payment code pays and the logo among them
@@ -268,7 +268,7 @@ asked until *Ask a model* is pressed.
 
 <img src="./docs/images/readme/studio-payment-reminder.webp" width="2100" alt="The builder with the payment reminder's payment part selected and its fields open, beside the Preview printing the reminder and its QR-bill.">
 
-*The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Amount due CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), [0153](./docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).*
+*The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Amount due CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), [0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).*
 
 <img src="./docs/images/readme/studio-angular.webp" width="2100" alt="The Angular builder with the edited line “Zahlbar innert 10 Tagen netto.” selected, beside the Preview printing it.">
 

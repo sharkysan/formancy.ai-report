@@ -1,11 +1,11 @@
-# 0153 — The invoice, the reminder and the data sheet open in the visitor's language
+# 0154 — The invoice, the reminder and the data sheet open in the visitor's language
 
 - **Status:** accepted; supersedes [0082](0082-the-studio-opens-on-the-invoice-and-lists-it-first-and-the-corpus-keeps-its-order.md)'s
   cost "A German first look"; extends [0114](0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md),
   under which the Studio's own words follow the visitor, and [0063](0063-a-reports-own-words-are-written-in-each-language-it-declares-and-a-render-names-the-one-it-prints-in.md),
   under which a report's words are written in each language it declares;
   the invoice's French and English parties are [0024](0024-the-invoice-comes-in-four-languages-as-samples-and-a-qr-bill-page-shows-them.md)'s
-  samples
+  samples; numbered while 0153 was held by a branch not yet merged, and says so
 - **Date:** 2027-01-01
 - **Deciders:** Daniel Bacher
 - **Verified by:**

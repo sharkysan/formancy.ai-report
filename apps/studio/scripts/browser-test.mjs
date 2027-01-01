@@ -27,7 +27,7 @@
 //     every page of each starter drawn on white paper with ink on it, its
 //     text layer holding every line docs/images/pictures.json says that
 //     page prints, the invoice, the reminder and the data sheet held to
-//     the English print the Studio opens them as (0153), and the Download
+//     the English print the Studio opens them as (0154), and the Download
 //     PDF link a PDF whose page draws the drawings that picture records
 //     there, path by path -- the firm's mark, a code -- and no other; an
 //     e-invoice's with Final on, since its
@@ -68,7 +68,7 @@
 //     (gate-questions.mjs); and the page worked on where it is printed (0136),
 //     its "+", the bar at a part, which covers no word, a text put there and
 //     typed over beside the page, since the invoice prints in English
-//     (0153), and one taken by the mouse, read from the Download PDF
+//     (0154), and one taken by the mouse, read from the Download PDF
 //     (gate-arranging.mjs). "Build the template" is chosen after it, where every
 //     other check is made;
 //   - in each builder: a pointer drags a palette entry onto an outline row
@@ -121,7 +121,7 @@
 //     field's placeholder, the report's own printed again, and both undone,
 //     the switch gone with the language (gate-languages.mjs, 0063); the
 //     invoice already holds French, and opens in the visitor's language
-//     (0153);
+//     (0154);
 //   - in each builder, the sales report's bar chart made a line and a chart
 //     inserted into the order confirmation, each Download PDF and Word file
 //     held to the block the runtime resolves under Node (gate-chart.mjs,

@@ -255,7 +255,7 @@
     "app": "studio",
     "placement": "more",
     "title": "The payment reminder's QR-bill",
-    "caption": "The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Amount due CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), [0153](./docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).",
+    "caption": "The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Amount due CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), [0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).",
     "alt": "The builder with the payment reminder's payment part selected and its fields open, beside the Preview printing the reminder and its QR-bill.",
     "quotes": {
       "QR-bill: Payment part": [

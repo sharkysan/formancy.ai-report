@@ -3762,7 +3762,7 @@
       ]
     },
     "0082": {
-      "reviewed": "sha256:ddc3a435ea71adc00ae0c7a1d81f9b8c4311249bc47cd0f21291a2bf5223374e",
+      "reviewed": "sha256:089663dc06c1e870fbc7442d30fef6ac275e2e910ff391af45caf71dd154b522",
       "limitations": [
         {
           "area": "builders",
@@ -3771,7 +3771,7 @@
         },
         {
           "area": "builders",
-          "says": "The Studio opened on a German invoice for a Swiss customer whatever the visitor's language; since 0153 the invoice, the reminder and the data sheet open in the language the Studio is in, and it still picks no starter by the browser's language.",
+          "says": "The Studio opened on a German invoice for a Swiss customer whatever the visitor's language; since 0154 the invoice, the reminder and the data sheet open in the language the Studio is in, and it still picks no starter by the browser's language.",
           "heldBy": "apps/studio/src/visitor-language.test.tsx"
         },
         {
@@ -5411,8 +5411,8 @@
         }
       ]
     },
-    "0153": {
-      "reviewed": "sha256:c29c498e4d4ca47128439406e936d9082cfac8e2dccf3f31406da76b16275457",
+    "0154": {
+      "reviewed": "sha256:6d9cb53179cccf7b9aa14d5a97bc46f60badac9374052eb017eefa3d0e740017",
       "limitations": [
         {
           "area": "builders",

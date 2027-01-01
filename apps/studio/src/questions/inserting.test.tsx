@@ -146,7 +146,7 @@ describe('a chart', () => {
 
   // A chart put on wrote its words in the reminder's language alone, and French,
   // Italian and English lacked them, so a visitor looking at one of those
-  // languages met a Preview that refused the page (0153).
+  // languages met a Preview that refused the page (0154).
   test('keeps the words of every language the reminder declares', async () => {
     mount('payment-reminder')
     await put(/^Zahlungsaufforderung/, t('place.chart'))

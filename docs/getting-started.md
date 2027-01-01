@@ -1370,7 +1370,7 @@ signed under its own certificate, not yours
   Roasters AG, Rheingasse 21, 4058 Basel; German stays Formancy
   Haustechnik AG in Zollikofen. The reminder and the data sheet keep
   that firm
-  ([0153](./decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+  ([0154](./decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 - **Your data from Formancy Data**: `@formancy/report-data-provider` reads
   a report's header and lines from a Formancy Data 0.10.0 server, as the
   person whose token your page holds, labelled best-effort. Running it in

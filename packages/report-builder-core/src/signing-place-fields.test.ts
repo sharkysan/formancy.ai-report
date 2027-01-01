@@ -191,7 +191,7 @@ describe('a signing place’s mark', () => {
     expect(editor.state().status.text).toBe('Changed Mark.')
   })
 
-  // A part put on keeps each language whole (0153): the default a language
+  // A part put on keeps each language whole (0154): the default a language
   // then holds is still the palette's word, so Date brings the date's word
   // and writes it in that language too.
   test('brings the date’s word where each language holds the default, and writes that word in each', () => {

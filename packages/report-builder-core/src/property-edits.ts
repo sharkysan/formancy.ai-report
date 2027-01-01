@@ -15,6 +15,7 @@ import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { fieldLabel, fieldsOf, pageRoomMessage, propertyChange, propertyTarget, refusalMessage } from './properties.js'
 import type { PropertyTarget } from './properties.js'
 import type { Derived, Local } from './state.js'
+import { keepingWords } from './words-kept.js'
 import type { EditorWords } from './words.js'
 
 /** What the editor lends an edit of a property: its document and its own state, and its way of committing and of saying. */
@@ -67,7 +68,7 @@ export function propertyActions(editing: PropertyEditing, words: EditorWords) {
     const at = written.at ?? key
     // A word's translation, or a language added, is no property of the target's own (0063).
     const change = spec.change?.(written.value) ?? propertyChange(report, target, at, written.value)
-    const outcome = commit(change.command, stepLabel(change.step ?? { do: 'change', field: spec.words }))
+    const outcome = commit(keepingWords(change.command), stepLabel(change.step ?? { do: 'change', field: spec.words }))
     if (!outcome.ok) {
       const path = `${target.path}${at}`
       const message = pageRoomMessage(outcome, path, { spec, value: written.value, report }, t, length) ?? refusalMessage(outcome, path)

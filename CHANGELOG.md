@@ -22,7 +22,7 @@ later.
   or an account stays in every language. The quotation stays German, the
   inspection English. A part put on a report in several languages keeps
   each language whole, so the page a visitor is looking at still prints
-  ([0153](docs/decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+  ([0154](docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 - **The trust boundaries a security review named are held in code.** The
   server holds a model's user part to the form report-ai writes and
   withholds accounts again; a change's description is withheld the same

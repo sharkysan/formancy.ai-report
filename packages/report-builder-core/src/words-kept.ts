@@ -1,11 +1,12 @@
 /**
- * A part put on a report keeps each language it declares whole (0063, 0153).
+ * A part put on a report keeps each language it declares whole (0063, 0154).
  * Its own words are the report's language (`contentLocale`); each other
  * language gets the same default in its words, or the own-language word
  * where that default has none, so a Preview of the language a person is
  * looking at still prints.
  */
 import { translateWord } from '@formancy/report-core'
+import type { Command } from '@formancy/report-core'
 import { reportWords, walkComponents } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
 import { contentLocale, editorText } from './text.js'
@@ -72,4 +73,12 @@ export function wordsKept(before: ReportDefinition, after: ReportDefinition): Re
     }
   }
   return next
+}
+
+/** A command whose successful edit keeps each language the report declares whole. */
+export function keepingWords<E extends object>(command: Command<E>): Command<E> {
+  return (report) => {
+    const made = command(report)
+    return made.ok ? { ...made, report: wordsKept(report, made.report) } : made
+  }
 }

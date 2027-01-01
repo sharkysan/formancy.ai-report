@@ -1015,7 +1015,7 @@ the four-language report, and each language's sample beside it
 open in the language the Studio is in, the list of parts named in that
 language (`starters/part-names.ts`), and the invoice billed as that
 language's sample while the slip still names a sample firm
-([0153](../decisions/0153-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+([0154](../decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 It has two views, and `main.tsx` opens it on the first (`opensWith`,
 [0133](../decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)):
 `questions/`, a list of the page's parts, builder-core's `pageParts`, each
