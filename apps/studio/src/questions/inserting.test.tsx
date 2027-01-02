@@ -144,12 +144,13 @@ describe('a chart', () => {
     expect(part(/^Diagramm/).textContent).toContain('Anzahl Einträge, aufgeteilt nach Einheit')
   })
 
-  // The words of three other languages were missed in six red sentences, one of them of a word nobody had typed.
-  test('says once that other languages lack its words', async () => {
+  // A chart put on wrote its words in the reminder's language alone, and French,
+  // Italian and English lacked them, so a visitor looking at one of those
+  // languages met a Preview that refused the page (0154).
+  test('keeps the words of every language the reminder declares', async () => {
     mount('payment-reminder')
     await put(/^Zahlungsaufforderung/, t('place.chart'))
-    const says = within(list()).getByText(/^In .* fehlen dazu noch die Wörter/)
-    expect(says.textContent).toContain('Französisch, Italienisch und Englisch')
+    expect(within(list()).queryByText(/^In .* fehlen dazu noch die Wörter/)).toBeNull()
     expect(list().querySelectorAll('.wrong')).toHaveLength(0)
   })
 

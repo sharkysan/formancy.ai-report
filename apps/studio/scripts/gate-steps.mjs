@@ -19,7 +19,8 @@
 
 import { createReportEditor, editorText } from '@formancy/report-builder-core'
 import { openReportSession } from '@formancy/report-core'
-import { STARTER_IMAGES, STARTERS } from '@formancy/report-corpus'
+import { STARTER_IMAGES } from '@formancy/report-corpus'
+import { openedStarter } from './opened.mjs'
 import { drawnPages } from './gate-page.mjs'
 
 /** How long a state may take to come: Playwright's default, which every wait of the gate runs under. */
@@ -244,11 +245,15 @@ export const rowsOf = (state) => {
  * an action is refused, and what it returns comes back as `given`.
  */
 export function editedInNode(id, edit) {
-  const starter = STARTERS.find((each) => each.id === id)
+  const starter = openedStarter(id)
   if (starter === undefined) throw new Error(`the corpus has no starter ${id}`)
   const opening = openReportSession(starter.report)
   if (!opening.ok) throw new Error(`the starter ${id} does not open under Node`)
   const editor = createReportEditor(opening.session, { locale: 'en' })
+  if (editor.state().languages.edited !== starter.printed) {
+    const shown = editor.dispatch({ type: 'setLanguage', locale: starter.printed })
+    if (!shown.ok) throw new Error(`under Node, ${id} refuses to print in ${starter.printed}: ${shown.message}`)
+  }
   const done = (outcome) => {
     if (!outcome.ok) throw new Error(`under Node, ${id} refuses an edit: ${outcome.message}`)
   }

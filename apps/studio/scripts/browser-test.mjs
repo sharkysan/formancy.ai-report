@@ -26,9 +26,11 @@
 //     no other site who opened it;
 //     every page of each starter drawn on white paper with ink on it, its
 //     text layer holding every line docs/images/pictures.json says that
-//     page prints, and the Download PDF link a PDF whose page draws the
-//     drawings pictures.json records there, path by path -- the firm's
-//     mark, a code -- and no other; an e-invoice's with Final on, since its
+//     page prints, the invoice, the reminder and the data sheet held to
+//     the English print the Studio opens them as (0154), and the Download
+//     PDF link a PDF whose page draws the drawings that picture records
+//     there, path by path -- the firm's mark, a code -- and no other; an
+//     e-invoice's with Final on, since its
 //     preview says on every page that it is no e-invoice (0044), and
 //     there its Download XML, the Factur-X's the very bytes its Download
 //     PDF embeds and the XRechnung's beside a copy that embeds nothing,
@@ -65,7 +67,8 @@
 //     column left out, and a press on the page opening its part
 //     (gate-questions.mjs); and the page worked on where it is printed (0136),
 //     its "+", the bar at a part, which covers no word, a text put there and
-//     typed over, and one taken by the mouse, read from the Download PDF
+//     typed over beside the page, since the invoice prints in English
+//     (0154), and one taken by the mouse, read from the Download PDF
 //     (gate-arranging.mjs). "Build the template" is chosen after it, where every
 //     other check is made;
 //   - in each builder: a pointer drags a palette entry onto an outline row
@@ -112,11 +115,13 @@
 //     each read back from the XML the final Download PDF embeds and held to
 //     the page it prints, the IBAN to the EPC QR code its page draws too,
 //     decoded from its pixels, and each undone (gate-e-invoice.mjs, 0044);
-//   - in each builder, French added to the invoice from the keyboard and
+//   - in each builder, French added to the quotation from the keyboard and
 //     chosen in the bar's switch, the Preview refusing it while its words
 //     are missing, the title's French typed where the German is the
 //     field's placeholder, the report's own printed again, and both undone,
-//     the switch gone with the language (gate-languages.mjs, 0063);
+//     the switch gone with the language (gate-languages.mjs, 0063); the
+//     invoice already holds French, and opens in the visitor's language
+//     (0154);
 //   - in each builder, the sales report's bar chart made a line and a chart
 //     inserted into the order confirmation, each Download PDF and Word file
 //     held to the block the runtime resolves under Node (gate-chart.mjs,
@@ -223,6 +228,7 @@ import { gateRecorder } from './gate-results.mjs'
 import { translateChecks } from './gate-translate.mjs'
 import { builder, editorOf, open, previewInView, previewOf, selectRow, setField, settled, view, WITHIN } from './gate-steps.mjs'
 import { frameworkSwitch } from './gate-switch.mjs'
+import { picturedAsOpened } from './pictured.mjs'
 import { wordChecks } from './gate-word.mjs'
 
 const dist = join(app, 'dist')
@@ -364,7 +370,10 @@ async function journey(gate, page, picker, { refuseFonts }) {
       await open(page, id)
       await settled(page)
       const state = `${name}, ${framework}`
-      const picture = PICTURED.find((each) => each.starter === id)
+      const picture = await picturedAsOpened(
+        repo,
+        PICTURED.find((each) => each.starter === id),
+      )
       const final = INVOICED.has(id) ? previewOf(page).getByRole('checkbox', { name: 'Final', exact: true }) : null
       if (final !== null) {
         await final.check()

@@ -248,7 +248,12 @@ validator refuses gives `{ ok: false, errors }`. The session:
   session itself;
 - calls every listener even when one throws, then throws that error, or an
   `AggregateError`, from the call that made the change. The change has been
-  made.
+  made;
+- rewrites every document it holds -- the present, and each undo and redo
+  step -- with `rewrite(map)`, each validated, with no undo step of its
+  own. A map that leaves a document invalid changes nothing. A host that
+  changes which sample a report bills when the page language changes uses
+  it, so that a person's edits stay and undo still takes those back.
 
 `tryEdit(report, run)` runs a transaction's commands against any report and
 gives the verdict a commit would get, without committing anything: what a

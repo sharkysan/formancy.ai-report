@@ -5,6 +5,21 @@ import type { PagePart } from './questions.js'
 import { askedFields, pageParts } from './questions.js'
 import { billedReport, editorOver, richReport } from './test-support.js'
 
+/** The letter with a French translation of `words`. */
+function inFrench(words: Readonly<Record<string, string>>): ReportDefinition {
+  const report = letter()
+  return {
+    ...report,
+    translations: [
+      {
+        locale: 'fr-CH',
+        words: Object.entries(words).map(([word, written]) => ({ word, text: written })),
+        expressions: [],
+      },
+    ],
+  }
+}
+
 /**
  * The page's parts, as somebody who adapts a template twice a year looks
  * for them (0132): what stands on the page from top to bottom, each by its
@@ -216,6 +231,12 @@ describe('what a part asks', () => {
     expect(sentence).toEqual(['/content', '/whenMissing'])
     expect(all).toBeGreaterThan(sentence.length + 3)
     expect(askedOf(text('valid', 'Until May'))[0]).toEqual(['/content'])
+    const translated = inFrench({ 'Until May': 'Jusqu’en mai' })
+    const { editor: french } = editorOver(translated)
+    ok(french.dispatch({ type: 'setLanguage', locale: 'fr-CH' }))
+    ok(french.dispatch({ type: 'select', id: 'valid' }))
+    // Another language's words are a field a run: asked here as the sentence of the report's own is.
+    expect(askedFields('text', french.state().properties.fields).map(({ key }) => key)).toEqual(['/content/0/text'])
     const other = { kind: 'replace', content: [{ kind: 'text', text: 'Ask us' }] }
     expect(askedOf(text('valid', '', { content: [{ kind: 'field', field: { dataset: 'header', field: 'customer' } }], whenMissing: other }))[0]).toEqual([
       '/content',

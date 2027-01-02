@@ -59,7 +59,7 @@
 // `scrollIntoView`, which the accessibility tree has no action for.
 
 import { modelBriefing } from '@formancy/report-ai'
-import { walkComponents } from '@formancy/report-spec'
+import { reportIn, walkComponents } from '@formancy/report-spec'
 import { changeExamples } from '../src/starters/examples.ts'
 import {
   ACCOUNT,
@@ -78,6 +78,7 @@ import {
   printedAs,
   TITLE,
   undoOf,
+  HELD_WORDS,
   WORDS,
 } from './gate-carry.mjs'
 import { downloadAddress } from './gate-download.mjs'
@@ -89,7 +90,8 @@ const SIZE = INVOICE?.report.styles.find((style) => style.id === TITLE?.style)?.
 /** The size the answer gives the title's style: larger by more than a reading could mistake. */
 const LARGER = SIZE === undefined ? undefined : SIZE + 6
 /** The payment terms, by their first word, which page 1 prints nowhere else, and the report's bold style the answer gives them, by its size. */
-const TERMS = INVOICE === undefined ? undefined : walkComponents(INVOICE.report).find(({ component }) => component.id === 'terms')?.component
+const TERMS =
+  INVOICE === undefined ? undefined : walkComponents(reportIn(INVOICE.report, INVOICE.printed)).find(({ component }) => component.id === 'terms')?.component
 const TERMS_WORD = TERMS?.kind === 'text' && TERMS.content[0]?.kind === 'text' ? TERMS.content[0].text.trim().split(' ')[0] : undefined
 const BOLD = 'grand'
 const GRAND = INVOICE?.report.styles.find((style) => style.id === BOLD)?.size
@@ -255,7 +257,7 @@ export async function changeChecks(gate, page, framework, { measured }) {
   const { check } = gate
   const editor = editorOf(page)
   const named = (what) => `${framework}: ${what}`
-  if (INVOICE === undefined || WORDS === undefined || SIZE === undefined || TERMS_WORD === undefined || GRAND === undefined)
+  if (INVOICE === undefined || WORDS === undefined || HELD_WORDS === undefined || SIZE === undefined || TERMS_WORD === undefined || GRAND === undefined)
     return check(named('the corpus has an invoice whose title prints its words in a style of a size, and its terms and a bold style'), 'it has none')
   await open(page, 'invoice')
   await settled(page)
@@ -317,9 +319,9 @@ export async function changeChecks(gate, page, framework, { measured }) {
     const asking = askedIn(copied, briefing)
     check(
       named('the request holds the example’s words as pressed, the title selected and the title’s words'),
-      asking?.change === DESCRIPTION && asking?.selected?.component === TITLE.id && copied.includes(JSON.stringify(WORDS))
+      asking?.change === DESCRIPTION && asking?.selected?.component === TITLE.id && copied.includes(JSON.stringify(HELD_WORDS))
         ? null
-        : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(WORDS)) ? 'with' : 'without'} the title's words`,
+        : `it asks ${JSON.stringify(asking?.change)} of ${JSON.stringify(asking?.selected)}, ${copied.includes(JSON.stringify(HELD_WORDS)) ? 'with' : 'without'} the title's words`,
     )
     const lookedFor = neverCarried(briefing, DESCRIPTION)
     const carried = lookedFor.filter((value) => copied.includes(value))

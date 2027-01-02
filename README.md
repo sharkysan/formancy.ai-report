@@ -123,6 +123,19 @@ with the Preview scrolled to the bill wherever its paper scrolls
 ([0090](./docs/decisions/0090-a-preview-opens-a-report-that-carries-a-qr-bill-with-its-slip-in-view-and-nothing-moves-the-paper-after.md)).
 It is in English, German or French, as your browser asks or the bar is set
 ([0114](./docs/decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
+The invoice, the payment reminder and the product data sheet open in that
+language, the blocks on the paper and the names in the list beside it
+translated. A visitor who reads French meets a Facture from Formancy
+Technique du Bâtiment SA, Chemin des Artisans 7, 1004 Lausanne, billed to
+Boulangerie Favre SA, Rue du Marché 18, 1204 Genève; one who reads English,
+an Invoice from Formancy Building Services AG, Gewerbestrasse 14, 4053
+Basel, to Riverside Coffee Roasters AG, Rheingasse 21, 4058 Basel; German
+stays a Rechnung from Formancy Haustechnik AG, Industriestrasse 7, 3052
+Zollikofen, to Bäckerei Müller AG, Hauptstrasse 12, 3011 Bern. The reminder
+and the data sheet keep the firm in Zollikofen; their words follow the
+language. A starter that has only German words stays German, and one that
+has only English stays English
+([0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
 Pick another starter or a blank report, edit it in either
 builder, and download what the Preview prints. The starters' data is
 synthetic and built in, and the page asks no other site for anything, which
@@ -152,8 +165,11 @@ For the people who adapt a report rather than build with the packages, there is 
 ## The Studio
 
 `apps/studio` is the playground. It opens on the page and, beside it, the
-parts of the page by their names: press one, and it asks the few things an
-office changes, in the page's own words
+parts of the page by their names, in the language the Studio is in: the
+invoice, the payment reminder and the product data sheet print in that
+language, the invoice billed as that language's sample
+([0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+Press one, and it asks the few things an office changes, in the page's own words
 ([0133](./docs/decisions/0133-the-studio-opens-on-the-parts-of-the-page-by-their-names-and-asks-each-what-an-office-would-change.md)),
 the account its payment code pays and the logo among them
 ([0135](./docs/decisions/0135-an-account-typed-beside-the-page-counts-once-it-was-read-under-the-old-one-and-a-picture-is-exchanged-where-it-stands.md)).
@@ -252,7 +268,7 @@ asked until *Ask a model* is pressed.
 
 <img src="./docs/images/readme/studio-payment-reminder.webp" width="2100" alt="The builder with the payment reminder's payment part selected and its fields open, beside the Preview printing the reminder and its QR-bill.">
 
-*The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Zu bezahlen CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md)).*
+*The payment reminder's QR-bill, “QR-bill: Payment part”, selected and edited field by field; the builder warns that “the payment part's account is SIX's example (IG 2.4, Annex A), no one's: replace it before the bill is sent”, and the Preview prints “Amount due CHF 3'207.30” above the slip ([0066](./docs/decisions/0066-a-payment-reminder-is-a-starter-that-pays-the-balance-of-a-customers-overdue-invoices-by-a-qr-bill-in-the-customers-language.md), [0039](./docs/decisions/0039-a-person-selects-a-reports-qr-bill-and-edits-it-field-by-field-in-either-builder.md), [0154](./docs/decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).*
 
 <img src="./docs/images/readme/studio-angular.webp" width="2100" alt="The Angular builder with the edited line “Zahlbar innert 10 Tagen netto.” selected, beside the Preview printing it.">
 

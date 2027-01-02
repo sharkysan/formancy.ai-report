@@ -1,8 +1,10 @@
 // The page worked on where it is printed (0136), in a real browser, on the
 // invoice: what no jsdom can see. The tools over the page are measured with
 // something open, and the bar at a part is held to cover no word the page
-// prints. In a whole pass a click puts the caret in a text; a "+" puts a new
-// one on the page, typed over with real keys and read from the Download PDF;
+// prints. In a whole pass a click on a text opens its part in the list, since
+// the invoice prints in English, whose words are beside the page (0154); a
+// "+" puts a new one on the page, typed over in the list with real keys and
+// read from the Download PDF;
 // the mouse takes it over the payment term, by its place on that PDF; and
 // Undo gives the invoice back as it was. The white over the payment term is
 // drawn by the mouse, what stands under it going along, and typed, each
@@ -23,11 +25,11 @@ import { describeFocus } from './gate-measure.mjs'
 import { part, partsOf, print, untilSays } from './gate-questions.mjs'
 import { present, previewOf, printed, WITHIN } from './gate-steps.mjs'
 
-const TERMS = 'Zahlungsfrist'
-const TERMS_SAY = 'Bitte bezahlen Sie bis'
-const THANKS = 'Vielen Dank für Ihren Auftrag.'
+const TERMS = 'Payment deadline'
+const TERMS_SAY = 'Please pay by'
+const THANKS = 'Thank you for your order.'
 /** Parts of the invoice whose bar has little room: a block beside another, one as wide as the page, and a picture. */
-const TIGHT = ['Adresse des Kunden', 'Positionen und Total', 'Logo', TERMS]
+const TIGHT = ['Customer’s address', 'Items and total', 'Logo', TERMS]
 
 const wordsOf = (page, words) => previewOf(page).locator('.paper-text span').filter({ hasText: words }).first()
 export const plusAfter = (page, name) => previewOf(page).getByRole('button', { name: `Insert after “${name}”`, exact: true })
@@ -122,18 +124,25 @@ export async function closed(page) {
 /** What a person does there with a mouse and the keys. */
 async function rearranged(gate, page, before) {
   const { check } = gate
-  const written = previewOf(page).getByRole('textbox', { name: /, on the page$/ })
   await wordsOf(page, TERMS_SAY).click()
-  check('a click on a text puts the caret in it, on the page', await present(written, 'text open on the page'))
-  await page.keyboard.press('Escape')
+  check(
+    `a click on "${TERMS_SAY}" on the page opens ${TERMS} in the list`,
+    await present(partsOf(page).getByRole('button', { name: new RegExp(`^${TERMS}`), expanded: true }), `${TERMS} open in the list`),
+  )
+  await closed(page)
 
   await plusAfter(page, TERMS).click()
   await page.keyboard.press('Enter')
-  await written.waitFor({ timeout: WITHIN })
+  const words = partsOf(page).getByRole('textbox', { name: 'What it says here', exact: true })
+  check('a text put at a "+" asks for its words', await present(words, 'field "What it says here"'))
+  await words.click()
+  await page.keyboard.press('ControlOrMeta+A')
   await page.keyboard.type(THANKS)
-  await page.keyboard.press('ControlOrMeta+Enter')
   check('a text put at a "+" and typed over is on the page’s PDF', await untilSays(page, THANKS, true))
   check('under the payment term', await untilOver(page, TERMS_SAY, THANKS))
+  // The new text stands open in the list; the mouse takes a part once the page is the report as it stands.
+  await closed(page)
+  await printed(page)
 
   const [from, to] = [await wordsOf(page, THANKS).boundingBox(), await wordsOf(page, TERMS_SAY).boundingBox()]
   await page.mouse.move(from.x + 20, from.y + from.height / 2)
@@ -232,7 +241,7 @@ async function spaced(gate, page, before) {
   check('let go, the page’s PDF has it as tall as the number at the pointer said', await until(said))
 
   await part(page, TERMS).click()
-  const number = previewOf(page).getByRole('textbox', { name: `Space between “Positionen und Total” and “${TERMS}”, in millimetres`, exact: true })
+  const number = previewOf(page).getByRole('textbox', { name: `Space between “Items and total” and “${TERMS}”, in millimetres`, exact: true })
   check('its number stands at the open part', await present(number, 'number of the white over the payment term'))
   await number.fill('7.5')
   await number.press('Enter')
@@ -259,7 +268,7 @@ async function spaced(gate, page, before) {
 /** The logo put beside the sender, the edge between them, and a text at the right. */
 async function beside(gate, page, before) {
   const { check } = gate
-  const SENDER = 'Formancy Haustechnik'
+  const SENDER = 'Formancy Building'
   const MARGIN = mmToPt(20)
   let from
   await untilPdf(page, (items) => {
@@ -289,7 +298,7 @@ async function beside(gate, page, before) {
       return box === undefined ? null : [box.x - on.x, box.y - on.y, box.width, box.height].map(Math.round)
     }, name)
   const shown = await boxOf('.paper-ghost')
-  check('pulled to the side of a part, the logo says beside what it lands', says?.includes('right of “Absender”') ? null : `it says ${JSON.stringify(says)}`)
+  check('pulled to the side of a part, the logo says beside what it lands', says?.includes('right of “Sender”') ? null : `it says ${JSON.stringify(says)}`)
   check(
     'at an upright line, clear of the words',
     await previewOf(page).evaluate((preview) => (preview.querySelector('.paper-upright') === null ? 'there is no line' : null)),

@@ -3762,7 +3762,7 @@
       ]
     },
     "0082": {
-      "reviewed": "sha256:7d1d1480e61aacbd738b7fc21d4e1577c4065c69235ce1cd501f64baa773c967",
+      "reviewed": "sha256:089663dc06c1e870fbc7442d30fef6ac275e2e910ff391af45caf71dd154b522",
       "limitations": [
         {
           "area": "builders",
@@ -3771,8 +3771,8 @@
         },
         {
           "area": "builders",
-          "says": "The Studio opens on a German invoice for a Swiss customer whatever the visitor's language, and picks no starter by the browser's language; the starter it opened on before was in English.",
-          "heldBy": "apps/studio/src/studio.test.tsx"
+          "says": "The Studio opened on a German invoice for a Swiss customer whatever the visitor's language; since 0154 the invoice, the reminder and the data sheet open in the language the Studio is in, and it still picks no starter by the browser's language.",
+          "heldBy": "apps/studio/src/visitor-language.test.tsx"
         },
         {
           "area": "builders",
@@ -5408,6 +5408,36 @@
           "area": "format",
           "says": "A further token a report maps to nothing is refused at print, as an unmapped serif is.",
           "heldBy": "packages/report-render-pdf/src/host-fonts.test.ts"
+        }
+      ]
+    },
+    "0154": {
+      "reviewed": "sha256:6d9cb53179cccf7b9aa14d5a97bc46f60badac9374052eb017eefa3d0e740017",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The invoice's first look differs from one visitor to the next: a German invoice from Zollikofen, a French one from Lausanne, an English one from Basel. An Italian browser opens English, as the Studio speaks no Italian.",
+          "heldBy": "apps/studio/src/visitor-language.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The payment reminder and the product data sheet keep the firm in Zollikofen when they open in French or English; their street names stay as the data holds them.",
+          "heldBy": "apps/studio/src/visitor-language.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "A starter that has only German words stays German, and one that has only English stays English: the quotation is one, the inspection the other.",
+          "heldBy": "apps/studio/src/workspace.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "The invoice's other sample customers stay the German ones; the first is that language's.",
+          "heldBy": "apps/studio/src/starters/codec.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "Writing on the paper is still the report's own language: in French or English the words of a text are in the properties, and beside the page.",
+          "heldBy": "apps/studio/src/preview/on-paper.test.tsx"
         }
       ]
     }

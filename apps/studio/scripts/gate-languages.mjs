@@ -2,7 +2,7 @@
 // them is what the Preview prints, or refuses, in the language the builder
 // shows, drawn by PDF.js on the paper.
 //
-// On the invoice, in the builder `framework` names, at every pass of the
+// On the quotation, in the builder `framework` names, at every pass of the
 // journey: French added from the keyboard at the report's level -- Add
 // language typed into and left with Tab -- and the switch between the
 // report's languages then in the bar, which the page holds without
@@ -10,10 +10,11 @@
 // refusing it while its words are missing, the runtime's reason listed;
 // the title's French typed into the title's field, which in French is
 // empty, the German its placeholder; the report's own chosen again, and
-// the Preview printing the German invoice, its title a line of the paper;
+// the Preview printing the German quotation, its title a line of the paper;
 // and both steps undone from the toolbar, the switch gone with the
-// language. Everything is undone, so the journey goes on from the invoice
-// as it was.
+// language. The invoice already holds French, so a language is added to
+// the quotation, which is German alone. Everything is undone, so the
+// journey goes on from the quotation as it was.
 //
 // Found by role and accessible name, but for two things read from the
 // DOM: the paper's lines, from PDF.js's text layer (`untilLine`), as every
@@ -25,11 +26,11 @@ import { editorOf, open, present, previewOf, said, settled, showing, untilLine }
 
 /** What the Preview says while the runtime refuses the language shown. */
 const REFUSED = /^Preview: not printed, \d+ problems?\.$/
-/** The language added, and the report's own: the invoice starter is Swiss German. */
+/** The language added, and the report's own: the quotation starter is Swiss German. */
 const ADDED = 'fr-CH'
 const OWN = 'de-CH'
-/** The invoice's title in its own language: what its title's field shows in French until it is written there. */
-const TITLE = STARTERS.find((starter) => starter.id === 'invoice')?.report.title
+/** The quotation's title in its own language: what its title's field shows in French until it is written there. */
+const TITLE = STARTERS.find((starter) => starter.id === 'quotation')?.report.title
 
 /** Null once `promise` settles, or the first line of why it failed. */
 const outcome = (promise) =>
@@ -42,7 +43,7 @@ const outcome = (promise) =>
 export async function languageChecks(gate, page, framework) {
   const { check } = gate
   const editor = editorOf(page)
-  await open(page, 'invoice')
+  await open(page, 'quotation')
   await settled(page)
 
   // The report's own properties, and Add language typed into and left as
@@ -94,7 +95,7 @@ export async function languageChecks(gate, page, framework) {
 
   // The report's own chosen again: the German invoice prints.
   await switcher.selectOption(OWN)
-  check(`${framework}: the report's own chosen again, the Preview prints its German title`, await outcome(untilLine(page, 'Rechnung')))
+  check(`${framework}: the report's own chosen again, the Preview prints its German title`, await outcome(untilLine(page, 'Offerte')))
 
   // Both steps undone from the toolbar: the language goes, and its switch with it.
   const undo = editor.getByRole('toolbar', { name: said('toolbar.label'), exact: true }).getByRole('button', { name: said('action.undo'), exact: true })

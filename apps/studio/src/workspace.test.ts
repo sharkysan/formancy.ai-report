@@ -4,6 +4,7 @@ import { setTitle } from '@formancy/report-core'
 import { STARTERS } from '@formancy/report-corpus'
 import { describe, expect, test, vi } from 'vitest'
 import { MIDDLE } from './layout.js'
+import { prepareStudio } from './starters/prepare.js'
 import { BLANK, studioStarters } from './starters/starters.js'
 import { setWidth } from './test-width.js'
 import { createWorkspace, STUDIO_CHAT } from './workspace.js'
@@ -95,13 +96,35 @@ describe('the workspace', () => {
   // Begun from nothing by somebody who reads German, a report whose first
   // words are English is theirs to put right, with its dates and amounts. And
   // English for British English would print the days of its dates after the
-  // months (0136). A report with something on it is in the language it has.
-  test('opens a report with nothing on it in the language the Studio is read in, and any other in its own', () => {
-    const language = (id: string, locale: EditorLocale): string => createWorkspace(studioStarters(STARTERS), { locale }).open(id).editor.state().document.locale
+  // months (0136). A report that has no words in the visitor's language stays
+  // in its own: the quotation is German, the inspection English.
+  test('opens a report with nothing on it in the language the Studio is read in, and a starter of one language in that language', () => {
+    const language = (id: string, locale: EditorLocale): string =>
+      createWorkspace(studioStarters(prepareStudio(STARTERS)), { locale })
+        .open(id)
+        .editor.state().languages.edited
     expect(language('blank', 'de-CH')).toBe('de-CH')
     expect(language('blank', 'fr-CH')).toBe('fr-CH')
     expect(language('blank', 'en')).toBe('en-GB')
-    expect(language('invoice', 'fr-CH')).toBe('de-CH')
+    expect(language('quotation', 'fr-CH')).toBe('de-CH')
+    expect(language('service-inspection', 'fr-CH')).toBe('en-GB')
+  })
+
+  // The invoice, the reminder and the data sheet already have French and
+  // English words. Opening them in German while the bar is French left a
+  // visitor reading "Rechnung" under "Facture".
+  test('opens the invoice, the payment reminder and the product data sheet in the language the Studio is read in', () => {
+    const printed = (id: string, locale: EditorLocale): string =>
+      createWorkspace(studioStarters(prepareStudio(STARTERS)), { locale })
+        .open(id)
+        .editor.state().languages.edited
+    expect(printed('invoice', 'fr-CH')).toBe('fr-CH')
+    expect(printed('invoice', 'en')).toBe('en-CH')
+    expect(printed('invoice', 'de-CH')).toBe('de-CH')
+    expect(printed('payment-reminder', 'fr-CH')).toBe('fr-CH')
+    expect(printed('payment-reminder', 'en')).toBe('en-CH')
+    expect(printed('product-data-sheet', 'fr-CH')).toBe('fr-CH')
+    expect(printed('product-data-sheet', 'en')).toBe('en-CH')
   })
 
   // Every starter opens with its PDF in sight (0029): in the design view's

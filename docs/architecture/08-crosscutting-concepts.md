@@ -556,6 +556,10 @@ Several sets of words, and they are kept apart:
   `<html lang>`, and keeps its own words in three catalogues under
   `apps/studio/src/text/`, which the handbook's words in bold are held to
   ([0117](../decisions/0117-the-handbook-is-for-who-adapts-a-report-a-short-chapter-a-question-its-words-and-its-pictures-held-to-the-screen.md), [0114](../decisions/0114-the-studio-opens-in-the-visitors-language-and-the-editor-changes-the-one-it-speaks-while-a-person-works.md)).
+  The invoice, the payment reminder and the product data sheet open in
+  that language, the list of parts named in it; French bills Lausanne,
+  English Basel, and German stays Zollikofen
+  ([0154](../decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
   A problem's sentence is report-core's, carried by its diagnostic as data
   beside its English, and written in the editor's language from a table of
   the builder core's that holds every one ([0115](../decisions/0115-a-problem-is-said-in-the-editors-language-from-the-sentence-and-values-its-diagnostic-carries.md)).

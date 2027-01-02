@@ -26,6 +26,13 @@
  * from the data the Preview prints for them (0119): what stands under a
  * sentence is what the page beside it says. They are the corpus's, and
  * nobody's.
+ *
+ * The invoice, the payment reminder and the product data sheet open in
+ * the language the Studio is in, where they have that language; the
+ * invoice then bills the sample of that language, Lausanne or Basel, so
+ * long as the slip still names a sample firm. A language switch keeps the
+ * session: size, bold, colour, a picture, a space, an account and a place
+ * stay, and a word stays in the language it was written in.
  */
 import { createRelay } from '@formancy/report-ai'
 import type { RequestKind } from '@formancy/report-ai'
@@ -40,6 +47,7 @@ import { readTexts, readValues } from '@formancy/report-runtime'
 import type { ImageResolver } from '@formancy/report-runtime'
 import { forCustomer } from './starters/codec.js'
 import type { StudioStarter } from './starters/codec.js'
+import { billedIn, printedLocale, withSampleCreditor } from './starters/editions.js'
 
 /**
  * Where a visitor takes the model's turn: a chat of their own, in a new
@@ -54,7 +62,7 @@ import type { StudioStarter } from './starters/codec.js'
 export const STUDIO_CHAT: RelayChat = { name: 'Claude', href: 'https://claude.ai/new' }
 
 export interface Opened {
-  readonly starter: StudioStarter
+  starter: StudioStarter
   readonly session: ReportSession
   readonly editor: ReportEditor
 }
@@ -79,19 +87,13 @@ export interface WorkspaceOptions {
   readonly assets?: ImageResolver
 }
 
-/** The starter's sample customers, each with report-runtime's reading of the report's texts for their data (0119), and of its values, by which one typed is noticed (0120). */
-const customersOf = (starter: StudioStarter, images: ImageResolver | undefined): readonly SampleCustomer[] =>
-  (starter.customers ?? []).map((customer) => {
-    const { data, parameters } = forCustomer(starter, customer)
-    return {
-      name: customer.name,
-      read: (report, locale) => {
-        const options = { parameters, locale, creationDate: new Date().toISOString(), ...(images === undefined ? {} : { images }) }
-        const read = readTexts(report, data, options)
-        return read.ok ? { ...read, values: readValues(report, data, options) } : read
-      },
-    }
-  })
+/** One opened starter, the original the page was given, and the sample customers the editor reads, refilled when the invoice changes language. */
+interface Held {
+  readonly opened: Opened
+  readonly origin: StudioStarter
+  readonly samples: SampleCustomer[]
+  printed: string
+}
 
 /**
  * `report` as somebody reading the Studio in `locale` begins it: a page with
@@ -108,44 +110,86 @@ export function createWorkspace(
   starters: readonly StudioStarter[],
   { locale: start = 'en', room = window.matchMedia(MIDDLE), images, assets }: WorkspaceOptions = {},
 ): Workspace {
-  const opened = new Map<string, Opened>()
+  const held = new Map<string, Held>()
   let locale = start
   // Every editor is told, not only the one shown: a starter picked again
   // after the window crossed the width draws its Preview where there is
   // room for it now, from its first frame.
   const follow = (): void => {
-    for (const { editor } of opened.values()) editor.dispatch({ type: 'placeHostView', place: placeIn(room) })
+    for (const { opened } of held.values()) opened.editor.dispatch({ type: 'placeHostView', place: placeIn(room) })
   }
   room.addEventListener('change', follow)
+
+  /** The invoice billed as `printed` bills it, and any other starter as it is. */
+  const billed = (one: Held, printed: string): void => {
+    if (one.printed === printed && one.opened.starter.data === billedIn(one.origin, printed).data) return
+    one.printed = printed
+    one.opened.starter = billedIn(one.origin, printed)
+    one.samples.splice(0, one.samples.length, ...customersOf(one, assets))
+    one.opened.session.rewrite((report) => withSampleCreditor(report, one.origin, printed))
+  }
+
+  /** The starter's sample customers, each reading the data the Preview prints for them now. */
+  const customersOf = (one: Held, lookup: ImageResolver | undefined): readonly SampleCustomer[] =>
+    (one.opened.starter.customers ?? []).map((customer, index) => ({
+      name: customer.name,
+      read: (report, printed) => {
+        const current = one.opened.starter.customers?.[index] ?? customer
+        const { data, parameters } = forCustomer(one.opened.starter, current)
+        const options = { parameters, locale: printed, creationDate: new Date().toISOString(), ...(lookup === undefined ? {} : { images: lookup }) }
+        const read = readTexts(report, data, options)
+        return read.ok ? { ...read, values: readValues(report, data, options) } : read
+      },
+    }))
+
+  /** The page printed in the language the editor shows, where the report has it. */
+  const printIn = (one: Held): void => {
+    const printed = one.opened.editor.state().languages.edited
+    if (one.printed !== printed) billed(one, printed)
+  }
+
   return {
     open(id) {
-      const known = opened.get(id)
-      if (known !== undefined) return known
+      const known = held.get(id)
+      if (known !== undefined) return known.opened
       const starter = starters.find((each) => each.id === id)
       if (starter === undefined) throw new RangeError(`the Studio has no starter '${id}'`)
       const opening = openReportSession(begunIn(starter.report, locale))
       if (!opening.ok)
         throw new Error(`the starter '${id}' is not a valid report: ${opening.errors.map((error) => `${error.path} ${error.message}`).join('; ')}`)
+      const printed = printedLocale(opening.session.document(), locale)
+      const billedStarter = billedIn(starter, printed)
+      const samples: SampleCustomer[] = []
       // Each starter opens with its PDF in sight, where the window has room for it, and asks a relay of its own.
       const editor = createReportEditor(opening.session, {
         locale,
         hostView: { name: PREVIEW_NAMES, shown: true, place: placeIn(room) },
         ...(images === undefined ? {} : { images }),
         model: { relay: createRelay<RequestKind>(), chat: STUDIO_CHAT },
-        samples: customersOf(starter, assets),
+        samples,
       })
-      const made = { starter, session: opening.session, editor }
-      opened.set(id, made)
-      return made
+      const opened: Opened = { starter: billedStarter, session: opening.session, editor }
+      const one: Held = { opened, origin: starter, samples, printed: opening.session.document().locale }
+      samples.push(...customersOf(one, assets))
+      if (editor.state().languages.edited !== printed) editor.dispatch({ type: 'setLanguage', locale: printed })
+      billed(one, printed)
+      editor.subscribe(() => printIn(one))
+      held.set(id, one)
+      return opened
     },
     speak(next) {
       locale = next
-      for (const { editor } of opened.values()) editor.dispatch({ type: 'setEditorLocale', locale })
+      for (const one of held.values()) {
+        one.opened.editor.dispatch({ type: 'setEditorLocale', locale })
+        const printed = printedLocale(one.opened.session.document(), next)
+        if (one.opened.editor.state().languages.edited !== printed) one.opened.editor.dispatch({ type: 'setLanguage', locale: printed })
+        billed(one, printed)
+      }
     },
     dispose() {
       room.removeEventListener('change', follow)
-      for (const { editor } of opened.values()) editor.dispose()
-      opened.clear()
+      for (const { opened } of held.values()) opened.editor.dispose()
+      held.clear()
     },
   }
 }

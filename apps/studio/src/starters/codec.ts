@@ -29,6 +29,20 @@ export interface StudioStarter {
   readonly parameters: Readonly<Record<string, unknown>>
   /** Its sample customers, the first the one its data is of; none for a report that reads no data. */
   readonly customers?: readonly StudioCustomer[]
+  /**
+   * The invoice's sample in each language it is written in: the data, the
+   * customers and the firm the slip names. Other starters have none.
+   */
+  readonly editions?: Readonly<
+    Record<
+      string,
+      {
+        readonly data: ReportData
+        readonly customers: readonly StudioCustomer[]
+        readonly creditor: NonNullable<ReportDefinition['paymentPart']>['creditor']
+      }
+    >
+  >
 }
 
 /** `starter` with its data as `customer` has it: what the Preview prints, and the editor reads the texts of, for them. */
@@ -67,7 +81,7 @@ export function fromBase64(text: string): Uint8Array {
 
 export function encodeStarters(starters: readonly StudioStarter[], images: readonly StudioImage[]): EncodedStarters {
   return {
-    starters: starters.map(({ id, title, proves, report, data, parameters, customers }) => ({
+    starters: starters.map(({ id, title, proves, report, data, parameters, customers, editions }) => ({
       id,
       title,
       proves,
@@ -75,6 +89,7 @@ export function encodeStarters(starters: readonly StudioStarter[], images: reado
       data,
       parameters,
       ...(customers === undefined ? {} : { customers }),
+      ...(editions === undefined ? {} : { editions }),
     })),
     images: images.map(({ asset, digest, mediaType, bytes }) => ({ asset, digest, mediaType, base64: toBase64(bytes) })),
   }

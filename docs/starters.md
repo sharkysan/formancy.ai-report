@@ -12,6 +12,13 @@ does not print. It does not see a drawing changed inside its own box, a
 rule, a border, an image or the colour of text
 ([0032](decisions/0032-the-invoices-and-the-quotation-print-one-invented-wordless-mark-at-the-top-left-of-their-first-page.md)).
 
+These pictures are the corpus's starters as they stand: the invoice is the
+German Rechnung from Zollikofen. The Studio opens the invoice in the
+visitor's language, billed as that language's sample, and the reminder and
+the data sheet in that language with the firm still in Zollikofen
+([0154](decisions/0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md)).
+The invoice in French and in English is pictured below.
+
 ## The starters
 
 ![The invoice starter, a Rechnung under the firm's mark: its line items, then Zwischensumme, MWST 8.1 % and Total CHF 1'416.52, and across the foot of the page its QR-bill, the Empfangsschein and the Zahlteil with its Swiss QR Code, each for CHF 1 416.52](images/starter-invoice.png)

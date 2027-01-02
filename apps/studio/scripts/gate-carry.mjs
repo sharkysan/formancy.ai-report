@@ -15,18 +15,24 @@
 // toolbar's Undo is unavailable, `aria-disabled`.
 
 import { openReportSession } from '@formancy/report-core'
-import { expectation, readPdf, STARTERS, verify } from '@formancy/report-corpus'
+import { expectation, readPdf, verify } from '@formancy/report-corpus'
 import { QR_BILL_TOP, resolveReport } from '@formancy/report-runtime'
-import { reportWords, walkComponents } from '@formancy/report-spec'
+import { reportIn, reportWords, walkComponents } from '@formancy/report-spec'
+import { openedStarter } from './opened.mjs'
 import { downloadAddress, offeredPdf } from './gate-download.mjs'
 import { builtFiles, sendsNothing } from './gate-images.mjs'
 import { connectionHints } from './gate-measure.mjs'
 import { editorOf, frames, images, previewInView, previewOf, said, settled, showing, WITHIN } from './gate-steps.mjs'
 
-export const INVOICE = STARTERS.find((starter) => starter.id === 'invoice')
+export const INVOICE = openedStarter('invoice')
+/** The invoice as the English browser prints it: its title's words are the outline row's name. */
+const PRINTED = INVOICE === undefined ? undefined : reportIn(INVOICE.report, INVOICE.printed)
 /** The invoice's title, which both a change and a fix edit, and the words it prints: its outline row's name and its problem's. */
-export const TITLE = INVOICE === undefined ? undefined : walkComponents(INVOICE.report).find(({ component }) => component.id === 'title')?.component
+export const TITLE = PRINTED === undefined ? undefined : walkComponents(PRINTED).find(({ component }) => component.id === 'title')?.component
 export const WORDS = TITLE?.kind === 'text' && TITLE.content.length === 1 && TITLE.content[0].kind === 'text' ? TITLE.content[0].text : undefined
+/** The title as the report holds it, in its own language: a change request shows that, and never a translation's word. */
+const HELD = INVOICE === undefined ? undefined : walkComponents(INVOICE.report).find(({ component }) => component.id === 'title')?.component
+export const HELD_WORDS = HELD?.kind === 'text' && HELD.content.length === 1 && HELD.content[0].kind === 'text' ? HELD.content[0].text : undefined
 
 /** What a fixture states of its pages, which no check of a title reads. */
 const PAGES = 99
@@ -77,9 +83,9 @@ export const ACCOUNT = INVOICE === undefined ? undefined : [...textRuns(INVOICE.
  * wrote into the change's box, or inside the briefing.
  */
 export function neverCarried(briefing, described = '') {
-  const printed = reportWords(INVOICE.report).flatMap(({ path, text }) => (path.startsWith('/paymentPart') ? [] : [text]))
+  const printed = reportWords(PRINTED ?? INVOICE.report).flatMap(({ path, text }) => (path.startsWith('/paymentPart') ? [] : [text]))
   const defaults = (INVOICE.report.parameters ?? []).flatMap((parameter) => (typeof parameter.default === 'string' ? [parameter.default] : []))
-  const values = [...stringsIn(INVOICE.data), ...textRuns(INVOICE.report.paymentPart), ...defaults].map((text) => text.trim())
+  const values = [...stringsIn(INVOICE.data), ...textRuns((PRINTED ?? INVOICE.report).paymentPart), ...defaults].map((text) => text.trim())
   return [...new Set(values)].filter(
     (text) => text.length >= 6 && !briefing.includes(text) && !described.includes(text) && !printed.some((word) => word.includes(text)),
   )
@@ -189,7 +195,13 @@ const aboveSlip = (read) => ({
  */
 export async function printedAs(report, pdf) {
   if (pdf === null) return { problem: 'the Preview offered no new Download PDF' }
-  const resolved = resolveReport(report, INVOICE.data, { mode: 'preview', parameters: INVOICE.parameters, images, creationDate: new Date().toISOString() })
+  const resolved = resolveReport(report, INVOICE.data, {
+    mode: 'preview',
+    parameters: INVOICE.parameters,
+    images,
+    creationDate: new Date().toISOString(),
+    locale: INVOICE.printed,
+  })
   if (!resolved.ok)
     return { problem: `the runtime refuses the report under Node: ${resolved.errors.map((error) => `${error.code} at ${error.path}`).join('; ')}` }
   const { document } = resolved

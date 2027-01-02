@@ -190,6 +190,25 @@ describe('a signing place’s mark', () => {
     expect(session.document().translations?.[0]?.words).toEqual([{ word: german('default.signingCaption'), text: 'Signature de la locataire' }])
     expect(editor.state().status.text).toBe('Changed Mark.')
   })
+
+  // A part put on keeps each language whole (0154): the default a language
+  // then holds is still the palette's word, so Date brings the date's word
+  // and writes it in that language too.
+  test('brings the date’s word where each language holds the default, and writes that word in each', () => {
+    const { editor, session, place } = insertedPlace('en', { ...richReport(), translations: [{ locale: 'fr-CH', words: [], expressions: [] }] })
+    const german = editorText('de-CH')
+    const french = editorText('fr-CH')
+    expect(session.document().translations?.[0]?.words).toContainEqual({
+      word: german('default.signingCaption'),
+      text: french('default.signingCaption'),
+    })
+    ok(editor.dispatch({ type: 'setProperty', key: '/mark', value: 'date' }))
+    expect(place()).toMatchObject({ mark: 'date', caption: [{ kind: 'text', text: german('default.signingDateCaption') }] })
+    expect(session.document().translations?.[0]?.words).toContainEqual({
+      word: german('default.signingDateCaption'),
+      text: french('default.signingDateCaption'),
+    })
+  })
 })
 
 describe('a signing place refused', () => {
