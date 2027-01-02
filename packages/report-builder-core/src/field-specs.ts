@@ -32,6 +32,8 @@ export interface FieldWords {
   readonly of?: MessageId
   /** The number of the list's item the field is of, from 1, for "VAT category {item}: rate" and in the name of the text a run is part of (0044). */
   readonly item?: number
+  /** The value a format field is about, for "{name} printed as" (0157). */
+  readonly name?: string
 }
 
 /** What a field at a word says in a language besides the report's own (0063): the language, the report's own word, whether it is missing, and how many places it stands in. */
@@ -75,7 +77,7 @@ export function fieldWords(words: FieldWords, t: EditorText): string {
   return t(words.id, {
     ...(words.n === undefined ? {} : { n: words.n }),
     ...(words.run === undefined ? {} : { kind: t(`run.${words.run}`) }),
-    ...(words.of === undefined ? {} : { name: t(words.of, item) }),
+    ...(words.name !== undefined ? { name: words.name } : words.of === undefined ? {} : { name: t(words.of, item) }),
     ...item,
   })
 }

@@ -163,4 +163,6 @@ export interface FieldContext {
   readonly row: boolean
   /** The language whose words the fields at a word write, where it is not the report's own (0063). */
   readonly edited?: Edited
+  /** The JSON Pointer of what the pane edits: a component, a column, or empty for the report. */
+  readonly at: string
 }

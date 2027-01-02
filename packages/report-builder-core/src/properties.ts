@@ -85,7 +85,7 @@ export function specsOf(
   edited?: Edited,
   styles: StyleView = NO_STYLE,
 ): PanelSpec[] {
-  const context = (row: boolean) => ({ report, t, locale, row, ...(edited === undefined ? {} : { edited }) })
+  const context = (row: boolean) => ({ report, t, locale, row, at: target.path, ...(edited === undefined ? {} : { edited }) })
   switch (target.kind) {
     case 'report':
       return [
@@ -136,9 +136,10 @@ function within(path: string, at: string): boolean {
  * The pane for `target`: each field with its value -- what was typed, after
  * a refusal -- and its error: the refusal's, else the first diagnostic
  * about what the field holds, at its key or where what it writes is
- * diagnosed, but for one at another field's key, which that field shows:
- * a chart's Decimal places is diagnosed at its whole format, whose
- * currency is a field of its own (0093); and the same fields as rows, each
+ * diagnosed, on the field the path is most closely about: a value in a
+ * sentence, a chart's Decimal places diagnosed at its whole format, whose
+ * currency is a field of its own (0093), and a column's Decimal places
+ * under Wert (0157); and the same fields as rows, each
  * by itself or in its group, the group with its button.
  */
 export function propertyPanel(
@@ -150,15 +151,23 @@ export function propertyPanel(
   t: EditorText,
   locale: EditorLocale,
 ): PropertyPanel {
-  const keys = flatFields(specs).map((spec) => `${target.path}${spec.key}`)
+  const held = flatFields(specs)
+  /** How closely `field` is about `path`: its own key, a point over being diagnosed there. */
+  const claim = (field: FieldSpec, path: string): number | undefined => {
+    const own = `${target.path}${field.key}`
+    if (within(path, own)) return own.length * 2 + 1
+    if (field.diagnosed !== undefined && within(path, field.diagnosed)) return field.diagnosed.length * 2
+    return undefined
+  }
   const fieldOf = (spec: FieldSpec): PropertyField => {
     const error = errors.get(spec.key)
-    const own = `${target.path}${spec.key}`
-    const { diagnosed } = spec
-    const shows = (path: string): boolean =>
-      // What stands in a sentence at a value's own field is that field's to say.
-      (within(path, own) && (spec.kind !== 'sentence' || !keys.some((key) => key !== own && within(path, key)))) ||
-      (diagnosed !== undefined && within(path, diagnosed) && !keys.some((key) => key !== own && within(path, key)))
+    // The field the diagnostic is most closely about: a value in a sentence,
+    // Decimal places diagnosed at the format under Wert (0157), and a
+    // chart's currency under the format its places are diagnosed at (0093).
+    const shows = (path: string): boolean => {
+      const mine = claim(spec, path)
+      return mine !== undefined && !held.some((other) => other !== spec && (claim(other, path) ?? -1) > mine)
+    }
     const problem = error === undefined ? diagnostics.find((diagnostic) => shows(diagnostic.path)) : undefined
     const about = error?.message ?? (problem === undefined ? undefined : problemSaid(problem, locale))
     // At a word in another language: empty until written, the report's own word shown in its place.

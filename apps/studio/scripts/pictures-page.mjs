@@ -141,4 +141,16 @@ export const PAGE_ACTS = {
     await address.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
     return { parts: { Style: address } }
   },
+
+  // The chapter on a value in a sentence: the invoice's date, how it prints.
+  'handbook-printed-as': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    await builder.getByRole('treeitem', { name: 'Datum: [Datum]', exact: true }).click()
+    await builder.getByRole('treeitem', { name: 'Datum: [Datum]', exact: true, selected: true }).waitFor()
+    const part = builder.getByRole('group', { name: german('field.part', { n: 2, kind: german('run.field') }), exact: true })
+    await part.waitFor()
+    await part.getByRole('combobox', { name: german('field.printedAs', { name: 'Datum' }), exact: true }).waitFor()
+    await part.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    return { parts: { Printed: part } }
+  },
 }

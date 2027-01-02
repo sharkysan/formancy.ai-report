@@ -1,9 +1,9 @@
 /**
- * The formats a builder edits, a chart's the first (0093): how its values
- * print, a number or an amount, and how its categories print, as the data
- * gives them or in a format of the category's type that needs no further
- * value. What a format displays is report-spec's `FORMAT_DISPLAYS`, which
- * the validator reads, so a choice offers what the validator takes.
+ * The formats a builder edits: a chart's values and categories (0093),
+ * and the currency fields a value in a sentence and a table column share
+ * with them (0157). What a format displays is report-spec's
+ * `FORMAT_DISPLAYS`, which the validator reads, so a choice offers what
+ * the validator takes.
  */
 import { printedCurrencies } from '@formancy/report-core'
 import { DATE_STYLES, FORMAT_DISPLAYS, TEXT_TRANSFORMS } from '@formancy/report-spec'
@@ -69,16 +69,21 @@ function currencyToken(source: CurrencySource): string {
  * header, or a text parameter. A code chosen after another source is the
  * one the report is offered (`offeredCode`), which its own field shows.
  */
-function currencyField(source: CurrencySource, { report, t }: FieldContext): FieldSpec {
+function currencyField(source: CurrencySource, { report, t, row }: FieldContext, at: string): FieldSpec {
   const code = source.kind === 'code' ? source.code : offeredCode(report)
-  const header = (report.datasets.header?.fields ?? []).filter((field) => field.type === 'string')
+  const strings = (dataset: 'header' | 'detail') =>
+    (report.datasets[dataset]?.fields ?? [])
+      .filter((field) => field.type === 'string')
+      .map((field) => ({
+        value: refToken({ dataset, field: field.id }),
+        label: field.label,
+        stored: { kind: 'field' as const, field: { dataset, field: field.id } },
+      }))
   const options = [
     { value: 'code', label: t('option.currencyCode'), stored: { kind: 'code', code } },
-    ...header.map((field) => ({
-      value: refToken({ dataset: 'header', field: field.id }),
-      label: field.label,
-      stored: { kind: 'field', field: { dataset: 'header', field: field.id } },
-    })),
+    ...strings('header'),
+    // A chart has no current row; a table column does, so a detail text may name the currency there.
+    ...(row ? strings('detail') : []),
     ...report.parameters
       .filter((parameter) => parameter.type === 'string')
       .map((parameter) => ({
@@ -87,7 +92,7 @@ function currencyField(source: CurrencySource, { report, t }: FieldContext): Fie
         stored: { kind: 'parameter', parameter: parameter.id },
       })),
   ]
-  return choiceField('/valueFormat/currency', { id: 'field.currencySource' }, 'select', options, currencyToken(source))
+  return choiceField(`${at}/currency`, { id: 'field.currencySource' }, 'select', options, currencyToken(source))
 }
 
 /**
@@ -110,7 +115,7 @@ export function valueFormatFields(chart: ChartComponent, context: FieldContext, 
   const own =
     held.kind === 'number'
       ? [booleanField('/valueFormat/grouping', { id: 'field.groupDigits' }, held.grouping, (on) => value(on))]
-      : currencyFields(held.currency, context)
+      : currencyFields(held.currency, context, '/valueFormat')
   return [
     choiceField('/valueFormat/kind', { id: 'field.valueFormat' }, 'select', kinds, held.kind, '/valueFormat'),
     { ...places, ...(path === undefined ? {} : { diagnosed: `${path}/valueFormat` }) },
@@ -118,10 +123,16 @@ export function valueFormatFields(chart: ChartComponent, context: FieldContext, 
   ]
 }
 
-/** An amount's currency, and its code while it is one. */
-function currencyFields(source: CurrencySource, context: FieldContext): FieldSpec[] {
-  const code = source.kind === 'code' ? [textField('/valueFormat/currency/code', { id: 'field.currencyCode' }, 'text', () => source.code)] : []
-  return [currencyField(source, context), ...code]
+/** An amount's currency, and its code while it is one, written at `at`. */
+export function currencyFields(source: CurrencySource, context: FieldContext, at: string): FieldSpec[] {
+  const code = source.kind === 'code' ? [textField(`${at}/currency/code`, { id: 'field.currencyCode' }, 'text', () => source.code)] : []
+  return [currencyField(source, context, at), ...code]
+}
+
+/** Whether two formats are the same, member for member: a format offered has no member but a string, a number or a boolean. */
+export function sameFormat(a: Format, b: Format): boolean {
+  const members = Object.entries(a)
+  return members.length === Object.keys(b).length && members.every(([member, held]) => (b as unknown as Record<string, unknown>)[member] === held)
 }
 
 /** What each format a category may print in is called, by its choice's token. */
@@ -152,12 +163,6 @@ function categoryFormats(field: FieldContract): readonly { readonly token: keyof
   ]
 }
 
-/** Whether two formats are the same, member for member: a format offered has no member but a string, a number or a boolean. */
-function same(a: Format, b: Format): boolean {
-  const members = Object.entries(a)
-  return members.length === Object.keys(b).length && members.every(([member, held]) => (b as unknown as Record<string, unknown>)[member] === held)
-}
-
 /**
  * How a chart's categories print: as the data gives them, which is the
  * format's absence, or one of `categoryFormats`. A format the report holds
@@ -168,7 +173,7 @@ function same(a: Format, b: Format): boolean {
 export function categoryFormatField(chart: ChartComponent, field: FieldContract | undefined, { t }: FieldContext): FieldSpec {
   const held = chart.category.format
   const offered = field === undefined ? [] : categoryFormats(field)
-  const match = held === undefined ? undefined : offered.find(({ format }) => same(format, held))
+  const match = held === undefined ? undefined : offered.find(({ format }) => sameFormat(format, held))
   const kept = held !== undefined && match === undefined ? [{ value: 'held', label: t('option.formatHeld'), stored: held }] : []
   const options = [
     { value: '', label: t('option.asGiven'), stored: null },

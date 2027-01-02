@@ -292,8 +292,8 @@ describe('a component’s properties', () => {
     expect(keys('intro')).toEqual(['/content', '/keepWithNext'])
     // A text that reads a value is asked what prints when it is missing (0113); one that reads none is not.
     // Its words and values are one field, and what each value reads one of its own (0118).
-    expect(keys('title')).toEqual(['/content', '/content/1', '/whenMissing', '/keepWithNext'])
-    expect(keys('kept')).toEqual(['/content', '/content/0/expression', '/whenMissing', '/keepWithNext'])
+    expect(keys('title')).toEqual(['/content', '/content/1', '/content/1/format/printedAs', '/whenMissing', '/keepWithNext'])
+    expect(keys('kept')).toEqual(['/content', '/content/0/expression', '/content/0/format/printedAs', '/whenMissing', '/keepWithNext'])
     expect(keys('logo-image')).toEqual(['/source', '/width', '/height', '/fit'])
     expect(keys('order-code')).toEqual(['/content/0/text', '/content/1', '/size', '/errorCorrection'])
     expect(keys('pay-code')).toEqual([
@@ -353,6 +353,7 @@ describe('a component’s properties', () => {
     expect(fields.map((candidate) => [candidate.label, candidate.kind])).toEqual([
       ['Text', 'sentence'],
       ['Part 2: Field', 'binding'],
+      ['Customer printed as', 'select'],
       ['When a value is missing', 'select'],
       ['Keep with next', 'boolean'],
       ['Style', 'style'],
@@ -655,12 +656,12 @@ describe('a component’s properties', () => {
 describe('a table column’s properties', () => {
   // A column is selected and edited like a component, through
   // updateColumn.
-  test('are its heading, width, alignment, value and condition', () => {
+  test('are its heading, width, alignment, value, how it prints, and condition', () => {
     const { editor, session } = editorOver()
     ok(editor.dispatch({ type: 'select', id: 'lines', column: 'amount' }))
     const { heading, fields } = editor.state().properties
     expect(heading).toBe('Column: Amount')
-    expect(fields.map((candidate) => candidate.key)).toEqual(['/header', '/width', '/align', '/value', '/style', '/visibleWhen'])
+    expect(fields.map((candidate) => candidate.key)).toEqual(['/header', '/width', '/align', '/value', '/value/format/printedAs', '/style', '/visibleWhen'])
     expect(field(fields, '/value').options?.map((option) => option.value)).toEqual([
       'field:detail:site',
       'field:detail:sku',
@@ -726,7 +727,7 @@ describe('a paragraph’s runs', () => {
       {
         key: '/content/1',
         label: 'Part 2: Field',
-        fields: ['/content/1'],
+        fields: ['/content/1', '/content/1/format/printedAs'],
         buttons: [
           ['Part 2: Field, subscript', 'Subscript', false, { type: 'setBaseline', key: '/content/1', baseline: 'subscript' }],
           ['Part 2: Field, superscript', 'Superscript', true, { type: 'setBaseline', key: '/content/1', baseline: null }],
@@ -737,6 +738,7 @@ describe('a paragraph’s runs', () => {
     expect(editor.state().properties.fields.map((one) => one.label)).toEqual([
       'Text',
       'Part 2: Field',
+      'Customer printed as',
       'When a value is missing',
       'Keep with next',
       'Style',
