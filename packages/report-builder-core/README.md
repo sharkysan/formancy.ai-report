@@ -261,7 +261,13 @@ const editor = createReportEditor(opening.session, {
   own. What is typed there is written back as runs, a letter the run it
   stood for with its format and its baseline. Under it each value has a
   group of its own, named as its field is ("Part 2: Field"), for what it
-  reads. For a page of a host's own that sets the words where they print,
+  reads, and how that value prints: `{name} printed as`, only what fits
+  the type, and a format the choices do not know held as the report holds
+  it (`value-format-fields.ts`,
+  [0157](../../docs/decisions/0157-a-value-in-a-sentence-and-a-table-column-print-as-the-chart-already-offers.md)).
+  A table column has the same fields under Value. Table totals and a
+  payment part's amount wait. For a page of a host's own that sets the
+  words where they print,
   `sentenceLines` gives the sentence in the lines the host lays it out in, a
   value one letter however many of them it stands on, and `pastBreak` where a
   key goes at a line's end

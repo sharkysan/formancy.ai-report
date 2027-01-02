@@ -10,6 +10,14 @@ later.
 
 ## Unreleased
 
+- **A value in a sentence, and a table column, print as the chart already
+  offers.** Under Vorlage bauen the label names the value. Only what fits
+  the type is offered. A format the choices do not know stays as the
+  report holds it. On the invoice, the date can be a long date and the
+  quantity printed at no decimal places, the PDF shows that, and one undo
+  takes each back, in both builders. Table totals and a payment part’s
+  amount wait
+  ([0157](docs/decisions/0157-a-value-in-a-sentence-and-a-table-column-print-as-the-chart-already-offers.md)).
 - **A report's styles stand in the report properties, after the
   languages.** Add, change, rename in one step, delete an unused one
   without a question, a used one only after a replacement — none allowed,

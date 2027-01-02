@@ -550,6 +550,16 @@
     "quotes": {}
   },
   {
+    "id": "handbook-printed-as",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/eine-angabe-in-einen-satz-setzen.md",
+    "title": "Wie eine Angabe gedruckt wird",
+    "caption": "Das Rechnungsdatum unter «Teil 2: Feld»: Datum gedruckt als, hier Mittleres Datum.",
+    "alt": "Die Eigenschaften des Rechnungsdatums mit dem Feld Datum gedruckt als und der Wahl Mittleres Datum.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

@@ -5503,6 +5503,25 @@
           "says": "Choosing what should stand where a used style stood is the editor's own: undo takes back the replace, not the choice."
         }
       ]
+    },
+    "0157": {
+      "reviewed": "sha256:af3a785f8020085e605a851eae6db4e962e0112e0bb16e16f20460c7756321b8",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A table's total cells still print as the report holds them, until step 7.",
+          "heldBy": "packages/report-builder-core/src/value-format-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A payment part's amount still prints as the report holds it, until the payment step.",
+          "heldBy": "packages/report-builder-core/src/value-format-fields.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Choosing Unchanged takes the format away; the runtime then prints the value as the data gives it."
+        }
+      ]
     }
   }
 }

@@ -17,6 +17,7 @@
  * language and in every other: a baseline is the run's, which a
  * translation's text prints at.
  */
+import { compileReport } from '@formancy/report-core'
 import { BASELINE_SHIFTS, FORMAT_DISPLAYS, isWord } from '@formancy/report-spec'
 import type { BaselineShift, FieldRef, FieldType, Format, Inline, ParameterType, ReportDefinition } from '@formancy/report-spec'
 import type { PropertyOption } from './model-properties.js'
@@ -24,6 +25,7 @@ import { choiceField, expressionField, fieldWords, refused, textField, UNCHANGED
 import { fieldLabel } from './data-fields.js'
 import { runText } from './labels.js'
 import { printedField, printedParameter } from './palette.js'
+import { printedAsFields } from './value-format-fields.js'
 import { runsOf, sentenceOf } from './sentence.js'
 import type { Sentence } from './sentence.js'
 import type { FieldSpec, FieldWords } from './field-specs.js'
@@ -250,11 +252,19 @@ function wholeShift(content: readonly Inline[]): BaselineShift | undefined {
  */
 export function paragraphRuns(content: readonly Inline[], context: FieldContext): GroupSpec[] {
   const own = !translating(context)
+  const compiled = compileReport(context.report)
   const runs = runsFields(content, '/content', context, undefined, undefined, 'words').flatMap((field, index): GroupSpec[] => {
     const run = content[index]
     if (field === undefined || run === undefined || run.kind === 'pageNumber' || run.kind === 'pageCount' || (own && run.kind === 'text')) return []
     const key = `/content/${String(index)}`
-    return [{ key, words: field.words, fields: [field], buttons: shiftButtons(field, key, run.baseline, true) }]
+    return [
+      {
+        key,
+        words: field.words,
+        fields: [field, ...printedAsFields(run, key, valueLabel(run, context.report, context.t), context, compiled)],
+        buttons: shiftButtons(field, key, run.baseline, true),
+      },
+    ]
   })
   if (!own) return runs
   const field = sentenceField(content, '/content', { id: 'field.text' }, context)

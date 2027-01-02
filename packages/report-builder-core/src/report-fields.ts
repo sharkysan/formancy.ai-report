@@ -42,7 +42,7 @@ function firstPageField(report: ReportDefinition, t: EditorText): FieldSpec {
 
 /** The report's own fields: its title, in the language edited, its language, its page and how large all its text prints, then what page 1 prints at its top. */
 export function reportFields(report: ReportDefinition, t: EditorText, locale: EditorLocale, edited?: Edited): FieldSpec[] {
-  const context: FieldContext = { report, t, locale, row: false, ...(edited === undefined ? {} : { edited }) }
+  const context: FieldContext = { report, t, locale, row: false, at: '', ...(edited === undefined ? {} : { edited }) }
   const sizes = (['A4', 'Letter'] as const).map((size) => ({ value: size, label: size, stored: size }))
   const orientations = (['portrait', 'landscape'] as const).map((orientation) => ({
     value: orientation,

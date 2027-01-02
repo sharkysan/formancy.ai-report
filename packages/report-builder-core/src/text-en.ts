@@ -13,6 +13,7 @@ import { QUESTIONS_EN } from './text-questions-en.js'
 import { PAGE_EN } from './text-page-en.js'
 import { MODEL_EN } from './text-model-en.js'
 import { STYLES_EN } from './text-styles-en.js'
+import { FORMAT_EN } from './text-format-en.js'
 
 export const EN = {
   // The editor and its panes.
@@ -543,6 +544,7 @@ export const EN = {
   ...MODEL_EN,
   ...CHANGE_EN,
   ...STYLES_EN,
+  ...FORMAT_EN,
 } as const
 
 export type MessageId = keyof typeof EN
@@ -561,3 +563,6 @@ export type ChartCatalogue = { readonly [Id in keyof typeof CHART_EN]: string }
 
 /** One language's words about a report's styles: a message for every one text-styles-en.ts has, and no other. */
 export type StylesCatalogue = { readonly [Id in keyof typeof STYLES_EN]: string }
+
+/** One language's words about how a value prints: a message for every one text-format-en.ts has, and no other. */
+export type FormatCatalogue = { readonly [Id in keyof typeof FORMAT_EN]: string }

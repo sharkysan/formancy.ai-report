@@ -12,7 +12,8 @@ import type { FieldSpec } from './field-specs.js'
 import { missingFields } from './missing-fields.js'
 import { windowChange } from './page-window.js'
 import type { FieldContext, PanelSpec } from './property-fields.js'
-import { contentFields, codeTextFields, optionalCodeTextFields, paragraphRuns, refToken, runField } from './run-fields.js'
+import { contentFields, codeTextFields, optionalCodeTextFields, paragraphRuns, refToken, runField, valueLabel } from './run-fields.js'
+import { printedAsFields } from './value-format-fields.js'
 import { signingPlaceFields } from './signing-place-fields.js'
 import { formatPercent } from './text.js'
 import type { EditorText } from './text.js'
@@ -167,14 +168,14 @@ export function componentFields(component: Component, context: FieldContext): Pa
   ]
 }
 
-/** A table column's fields: its heading, width, alignment, value, style and condition. */
+/** A table column's fields: its heading, width, alignment, value, how that value prints (0157), style and condition. */
 export function columnFields(column: TableColumn, context: FieldContext): FieldSpec[] {
   const valueField = runField(column.value, '/value', { id: 'field.value' }, context, 'multiline', 'words')
   return [
     wordOrTextField('/header', { id: 'field.header' }, column.header, context),
     lengthField('/width', { id: 'field.width' }, column.width, 'fill'),
     choiceField('/align', { id: 'field.align' }, 'select', ALIGN_OPTIONS(context.t), column.align),
-    ...(valueField === undefined ? [] : [valueField]),
+    ...(valueField === undefined ? [] : [valueField, ...printedAsFields(column.value, '/value', valueLabel(column.value, context.report, context.t), context)]),
     styleField('/style', { id: 'field.style' }, context.report.styles, column.style, context.t),
     expressionField('/visibleWhen', { id: 'field.visibleWhen' }, column.visibleWhen?.cel, false),
   ]
