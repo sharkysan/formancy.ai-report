@@ -15,8 +15,9 @@ import type { PreviewRequest } from './pipeline.js'
  */
 
 const { starters, images } = decodeStarters(encodeStarters(STARTERS, STARTER_IMAGES))
-const invoice = starters.find((starter) => starter.id === 'invoice')
-if (invoice === undefined) throw new Error('no invoice')
+const found = starters.find((starter) => starter.id === 'invoice')
+if (found === undefined) throw new Error('no invoice')
+const invoice = found
 
 const CREATED = '2026-10-16T08:00:00Z'
 
