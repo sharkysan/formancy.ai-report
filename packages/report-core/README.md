@@ -61,7 +61,9 @@ clamps when what it names is not there:
   `putField`, `removeField`, `putParameter`, `removeParameter`,
   `moveParameter`, `addAsset`, `putAsset`, `removeAsset`, `mapFont`,
   `putAggregate`, `removeAggregate`. A put replaces the declaration with that id where it
-  stands, or appends it; it cannot rename. `addAsset` only appends, and
+  stands, or appends it; it cannot rename. `removeReads` writes every place
+  that reads a total or a parameter as the replacement first, and takes the
+  declaration away (0158). `addAsset` only appends, and
   refuses an id the report already declares as `already-declared`: a
   builder names an image a person adds, a host keeps its bytes under that
   id, and only then is it declared, so a put under an id the report came

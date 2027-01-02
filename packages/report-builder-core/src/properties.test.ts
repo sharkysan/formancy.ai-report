@@ -363,6 +363,7 @@ describe('a component’s properties', () => {
     expect(field(fields, '/content/1').options?.map((option) => [option.value, option.label])).toEqual([
       ['field:header:customer', 'Customer'],
       ['parameter:from', 'Parameter: From'],
+      ['aggregate:total', 'Total: total'],
     ])
     expect(field(fields, '/style').options?.map((option) => option.value)).toEqual(['', 'title', 'small'])
     expect(new Set(PROPERTY_KINDS)).toEqual(new Set(Object.keys(PROPERTY_ROLES)))
@@ -668,6 +669,7 @@ describe('a table column’s properties', () => {
       'field:detail:amount',
       'field:header:customer',
       'parameter:from',
+      'aggregate:total',
     ])
     ok(editor.dispatch({ type: 'setProperty', key: '/header', value: 'Total' }))
     ok(editor.dispatch({ type: 'setProperty', key: '/align', value: 'center' }))

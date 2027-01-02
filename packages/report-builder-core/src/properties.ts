@@ -37,7 +37,7 @@ import type { FieldSpec } from './field-specs.js'
 import type { Step } from './history.js'
 import { invoiceFields, pairedCorrection } from './invoice-fields.js'
 import type { Edited } from './languages.js'
-import { columnKey, kindLabel, partLabel } from './labels.js'
+import { columnKey, kindLabel, partLabel, reportLabels } from './labels.js'
 import type { Selection } from './model.js'
 import type { PropertyField, PropertyGroup, PropertyPanel, PropertyRow } from './model-properties.js'
 import { pairedReference } from './payment-part.js'
@@ -48,6 +48,8 @@ import type { GroupSpec, PanelSpec } from './property-fields.js'
 import { FIRST_PAGE_HEADER, languagesGroup, reportFields } from './report-fields.js'
 import { NO_STYLE, stylesGroups } from './style-fields.js'
 import type { StyleView } from './style-fields.js'
+import { declarationGroups, NO_DECLARATION } from './declaration-fields.js'
+import type { DeclarationView } from './declaration-fields.js'
 import { selected } from './selection.js'
 import type { Selected } from './selection.js'
 import type { EditorLocale, EditorText, MessageId } from './text.js'
@@ -84,6 +86,7 @@ export function specsOf(
   locale: EditorLocale,
   edited?: Edited,
   styles: StyleView = NO_STYLE,
+  declarations: DeclarationView = NO_DECLARATION,
 ): PanelSpec[] {
   const context = (row: boolean) => ({ report, t, locale, row, at: target.path, ...(edited === undefined ? {} : { edited }) })
   switch (target.kind) {
@@ -93,6 +96,7 @@ export function specsOf(
         ...(report.paymentPart === undefined ? [ADD_PAYMENT_PART] : []),
         languagesGroup(report, locale),
         ...stylesGroups(report, t, edited, styles),
+        ...declarationGroups(report, t, reportLabels(report, t), declarations),
       ]
     case 'component':
       return componentFields(target.component, context(false))
@@ -111,8 +115,9 @@ export function fieldsOf(
   locale: EditorLocale,
   edited?: Edited,
   styles: StyleView = NO_STYLE,
+  declarations: DeclarationView = NO_DECLARATION,
 ): FieldSpec[] {
-  return flatFields(specsOf(target, report, t, locale, edited, styles))
+  return flatFields(specsOf(target, report, t, locale, edited, styles, declarations))
 }
 
 /** A field's accessible name: its words, and its unit where it has one. */
@@ -195,6 +200,7 @@ export function propertyPanel(
     key: spec.key,
     label: groupName(spec, t),
     fields: spec.fields.map(fieldOf),
+    ...(spec.note === undefined ? {} : { note: spec.note }),
     actions: spec.buttons.map((button) => ({
       label: buttonName(button, t),
       ...(button.text === undefined ? {} : { text: t(button.text) }),

@@ -36,7 +36,7 @@ numbered while 0150 was held by a branch not yet merged, and says so, and 0152,
 numbered while 0151 was held by a branch not yet merged, and says so, 0153,
 held by a branch not yet merged, and 0154, numbered while 0153 was held,
 and says so, and 0155, numbered while 0153 was held, and says so, and
-0156, and 0157.
+0156, 0157, and 0158.
 Where a decision was reversed or narrowed later, the record says so and
 points at the one that superseded it. Where a decision rests on one made in
 formancy.ai or in Formancy Data, the record cites it as `formancy.ai NNNN`
@@ -248,3 +248,4 @@ only enforcement is "we remember" says so plainly.
 | [0155](0155-the-logo-asks-whether-it-is-already-on-the-letter-paper-and-the-preview-offers-a-mail-pdf-and-a-letter-paper-pdf.md) | Under Change the logo asks whether it is already on the letter paper. Yes leaves that place white on the PDF for letter paper; the PDF to email still has the logo and the sender; the preview marks the place. Word is the mail print's | accepted; extends 0133 and 0135; numbered while 0153 was held |
 | [0156](0156-a-reports-styles-stand-in-the-report-properties-after-the-languages.md) | A report's styles stand in the report properties, after the languages: add, change, rename in one step, delete an unused one without a question, a used one only after a replacement, none allowed, and a style Anpassen made under a heading of its own | accepted; extends 0063 and 0145 |
 | [0157](0157-a-value-in-a-sentence-and-a-table-column-print-as-the-chart-already-offers.md) | A value in a sentence, and a table column, print as the chart already offers: the label names the value, only what fits the type, a format the choices do not know held as the report holds it, and an e-invoice refusal on the field | accepted; extends 0093 and 0118 |
+| [0158](0158-a-reports-totals-and-parameters-stand-in-the-report-properties-after-the-styles.md) | A report's totals and parameters stand in the report properties, after the styles: Summen then Parameter, the name fixed, an unused one deleted without a question, a used one only after a replacement, none not offered when the payment part pays that total | accepted; extends 0156 |

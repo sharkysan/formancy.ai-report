@@ -59,6 +59,7 @@ import type { Selected } from './selection.js'
 import { buildState, derive, openingLocal } from './state.js'
 import type { Derived, Local } from './state.js'
 import { styleActions, styleHeld } from './style-actions.js'
+import { declarationActions, declarationHeld } from './declaration-actions.js'
 import type { EditorLocale } from './text.js'
 import { adaptActions } from './page-actions.js'
 import { useValue } from './typed-values.js'
@@ -267,6 +268,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
       resizing: null,
       translation,
       ...styleHeld(report, local),
+      ...declarationHeld(report, local),
     }
     // A run its language took with it is stopped once the state no longer
     // holds it, and the listeners hear of the change whatever its host's
@@ -465,6 +467,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   const parts = partActions({ current, local: () => local, refuse, applyEdit }, words)
   const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
   const styles = styleActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
+  const declarations = declarationActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
 
   const handlers: Handlers = {
     select: (action) =>
@@ -532,6 +535,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     askRemoveStyle: (action) => styles.askRemoveStyle(action.id),
     replaceStyle: () => styles.replaceStyle(),
     cancelRemoveStyle: () => styles.cancelRemoveStyle(),
+    ...declarations.handlers,
     setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, words.locale, action.key, action.baseline, action.selected),
     useValue: (action) => useValue({ current, local: () => local, refuse, applyEdit }, t, action),
     ...models.handlers,

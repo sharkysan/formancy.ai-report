@@ -142,6 +142,8 @@ export interface PropertyGroup {
   readonly label: string
   readonly fields: readonly PropertyField[]
   readonly actions: readonly PropertyAction[]
+  /** A sentence under the group, where changing it reaches a payment (0158). */
+  readonly note?: string
 }
 
 /** What the form draws, in order: a field by itself, or a group. */

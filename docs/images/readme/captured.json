@@ -1206,7 +1206,7 @@
     "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
     "stylesheet": "sha256 31203ed1866d93650c37acd4276fcafcba015b4cb2460facacaff7e4097112f7 of src/studio.css with its imports, and @formancy/themes 0.21.0",
     "text": {
-      "Properties": "- form \"Bericht\":\n  - text: Titel\n  - textbox \"Titel\" [required]: Rechnung mit QR-Zahlteil\n  - text: Sprache\n  - textbox \"Sprache\" [required]: de-CH\n  - text: Seitengrösse\n  - combobox \"Seitengrösse\" [required]:\n    - option \"A4\" [selected]\n    - option \"Letter\"\n  - text: Ausrichtung\n  - combobox \"Ausrichtung\" [required]:\n    - option \"Hochformat\" [selected]\n    - option \"Querformat\"\n  - text: Rand oben (mm)\n  - textbox \"Rand oben (mm)\" [required]: \"20\"\n  - text: Rand rechts (mm)\n  - textbox \"Rand rechts (mm)\" [required]: \"20\"\n  - text: Rand unten (mm)\n  - textbox \"Rand unten (mm)\" [required]: \"20\"\n  - text: Rand links (mm)\n  - textbox \"Rand links (mm)\" [required]: \"20\"\n  - text: Alle Texte, in Prozent\n  - textbox \"Alle Texte, in Prozent\"\n  - text: Kopf auf Seite 1\n  - combobox \"Kopf auf Seite 1\":\n    - option \"Der Seitenkopf\" [selected]\n    - option \"Ein eigener Kopf (keiner, solange leer)\"\n  - group \"Sprachen\":\n    - text: Sprache hinzufügen\n    - textbox \"Sprache hinzufügen\":\n      - /placeholder: Ein Sprachkürzel wie fr-CH\n    - button \"Französisch (Schweiz) entfernen\"\n    - button \"Italienisch (Schweiz) entfernen\"\n    - button \"Englisch (Schweiz) entfernen\"\n  - group \"Stile\":\n    - button \"Stil hinzufügen\"\n  - group \"title, benutzt an 1 Stellen\":\n    - button \"Rechnung\"\n    - button \"title ändern\"\n    - button \"title löschen\"\n  - group \"address, benutzt an 3 Stellen\":\n    - button \"[Kunde]\"\n    - button \"[Strasse] [Hausnummer]\"\n    - button \"[PLZ] [Ort]\"\n    - button \"address ändern\"\n    - button \"address löschen\"\n  - group \"grand, benutzt an 1 Stellen\":\n    - button \"Positionen und Total\"\n    - button \"grand ändern\"\n    - button \"grand löschen\"\n  - group \"sender, benutzt an 1 Stellen\":\n    - button \"Absender\"\n    - button \"sender ändern\"\n    - button \"sender löschen\"\n  - group \"Bilder\":\n    - text: logo (SVG)\n    - button \"Bild logo entfernen\" [disabled]: Entfernen"
+      "Properties": "- form \"Bericht\":\n  - text: Titel\n  - textbox \"Titel\" [required]: Rechnung mit QR-Zahlteil\n  - text: Sprache\n  - textbox \"Sprache\" [required]: de-CH\n  - text: Seitengrösse\n  - combobox \"Seitengrösse\" [required]:\n    - option \"A4\" [selected]\n    - option \"Letter\"\n  - text: Ausrichtung\n  - combobox \"Ausrichtung\" [required]:\n    - option \"Hochformat\" [selected]\n    - option \"Querformat\"\n  - text: Rand oben (mm)\n  - textbox \"Rand oben (mm)\" [required]: \"20\"\n  - text: Rand rechts (mm)\n  - textbox \"Rand rechts (mm)\" [required]: \"20\"\n  - text: Rand unten (mm)\n  - textbox \"Rand unten (mm)\" [required]: \"20\"\n  - text: Rand links (mm)\n  - textbox \"Rand links (mm)\" [required]: \"20\"\n  - text: Alle Texte, in Prozent\n  - textbox \"Alle Texte, in Prozent\"\n  - text: Kopf auf Seite 1\n  - combobox \"Kopf auf Seite 1\":\n    - option \"Der Seitenkopf\" [selected]\n    - option \"Ein eigener Kopf (keiner, solange leer)\"\n  - group \"Sprachen\":\n    - text: Sprache hinzufügen\n    - textbox \"Sprache hinzufügen\":\n      - /placeholder: Ein Sprachkürzel wie fr-CH\n    - button \"Französisch (Schweiz) entfernen\"\n    - button \"Italienisch (Schweiz) entfernen\"\n    - button \"Englisch (Schweiz) entfernen\"\n  - group \"Stile\":\n    - button \"Stil hinzufügen\"\n  - group \"title, benutzt an 1 Stellen\":\n    - button \"Rechnung\"\n    - button \"title ändern\"\n    - button \"title löschen\"\n  - group \"address, benutzt an 3 Stellen\":\n    - button \"[Kunde]\"\n    - button \"[Strasse] [Hausnummer]\"\n    - button \"[PLZ] [Ort]\"\n    - button \"address ändern\"\n    - button \"address löschen\"\n  - group \"grand, benutzt an 1 Stellen\":\n    - button \"Positionen und Total\"\n    - button \"grand ändern\"\n    - button \"grand löschen\"\n  - group \"sender, benutzt an 1 Stellen\":\n    - button \"Absender\"\n    - button \"sender ändern\"\n    - button \"sender löschen\"\n  - group \"Summen\":\n    - button \"Summe hinzufügen\"\n  - group \"subtotal, benutzt an 2 Stellen\":\n    - button \"Positionen und Total\"\n    - button \"subtotal ändern\"\n    - button \"subtotal löschen\"\n  - group \"total, benutzt an 2 Stellen\":\n    - paragraph: Der Zahlteil zahlt dieses Total. Wer die Summe ändert, ändert, was der Kunde zahlt.\n    - button \"Positionen und Total\"\n    - button \"Zahlteil\"\n    - button \"total ändern\"\n    - button \"total löschen\"\n  - group \"Parameter\":\n    - button \"Parameter hinzufügen\"\n  - group \"Bilder\":\n    - text: logo (SVG)\n    - button \"Bild logo entfernen\" [disabled]: Entfernen"
     }
   },
   "handbook-style-open": {
@@ -1241,6 +1241,70 @@
       "Style": "- group \"address, benutzt an 3 Stellen\":\n  - text: Name\n  - textbox \"Name\" [required]: address\n  - text: Schrift\n  - combobox \"Schrift\":\n    - option \"Keine\" [selected]\n    - option \"sans\"\n    - option \"serif\"\n    - option \"mono\"\n    - option \"face-1\"\n    - option \"face-2\"\n    - option \"face-3\"\n    - option \"face-4\"\n    - option \"face-5\"\n    - option \"face-6\"\n    - option \"face-7\"\n    - option \"face-8\"\n  - text: Grösse (pt)\n  - textbox \"Grösse (pt)\": \"10\"\n  - text: Fett\n  - checkbox \"Fett\"\n  - text: Kursiv\n  - checkbox \"Kursiv\"\n  - text: Farbe\n  - textbox \"Farbe\"\n  - text: Textausrichtung\n  - combobox \"Textausrichtung\":\n    - option \"Keine\" [selected]\n    - option \"Links\"\n    - option \"Zentriert\"\n    - option \"Rechts\"\n  - button \"[Kunde]\"\n  - button \"[Strasse] [Hausnummer]\"\n  - button \"[PLZ] [Ort]\"\n  - button \"address schliessen\" [pressed]\n  - button \"address löschen\""
     }
   },
+  "handbook-sums": {
+    "file": "docs/images/readme/handbook-sums.webp",
+    "captured": "2027-01-02",
+    "viewport": {
+      "width": 2100,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "css": {
+      "width": 351,
+      "height": 505
+    },
+    "bytes": 38988,
+    "sha256": "7c9de0828ce27323dbca07cb078657d612f98e3e9e0a1bc6a0969624d5e01e00",
+    "look": {
+      "platform": "linux-x64",
+      "playwright": "1.66.1",
+      "chromium": "161.0.8219.4",
+      "fonts": {
+        "Archivo": "v25",
+        "IBM Plex Mono": "v23",
+        "IBM Plex Sans": "v23"
+      }
+    },
+    "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
+    "stylesheet": "sha256 31203ed1866d93650c37acd4276fcafcba015b4cb2460facacaff7e4097112f7 of src/studio.css with its imports, and @formancy/themes 0.21.0",
+    "text": {
+      "Properties": "- form \"Bericht\":\n  - text: Titel\n  - textbox \"Titel\" [required]: Rechnung mit QR-Zahlteil\n  - text: Sprache\n  - textbox \"Sprache\" [required]: de-CH\n  - text: Seitengrösse\n  - combobox \"Seitengrösse\" [required]:\n    - option \"A4\" [selected]\n    - option \"Letter\"\n  - text: Ausrichtung\n  - combobox \"Ausrichtung\" [required]:\n    - option \"Hochformat\" [selected]\n    - option \"Querformat\"\n  - text: Rand oben (mm)\n  - textbox \"Rand oben (mm)\" [required]: \"20\"\n  - text: Rand rechts (mm)\n  - textbox \"Rand rechts (mm)\" [required]: \"20\"\n  - text: Rand unten (mm)\n  - textbox \"Rand unten (mm)\" [required]: \"20\"\n  - text: Rand links (mm)\n  - textbox \"Rand links (mm)\" [required]: \"20\"\n  - text: Alle Texte, in Prozent\n  - textbox \"Alle Texte, in Prozent\"\n  - text: Kopf auf Seite 1\n  - combobox \"Kopf auf Seite 1\":\n    - option \"Der Seitenkopf\" [selected]\n    - option \"Ein eigener Kopf (keiner, solange leer)\"\n  - group \"Sprachen\":\n    - text: Sprache hinzufügen\n    - textbox \"Sprache hinzufügen\":\n      - /placeholder: Ein Sprachkürzel wie fr-CH\n    - button \"Französisch (Schweiz) entfernen\"\n    - button \"Italienisch (Schweiz) entfernen\"\n    - button \"Englisch (Schweiz) entfernen\"\n  - group \"Stile\":\n    - button \"Stil hinzufügen\"\n  - group \"title, benutzt an 1 Stellen\":\n    - button \"Rechnung\"\n    - button \"title ändern\"\n    - button \"title löschen\"\n  - group \"address, benutzt an 3 Stellen\":\n    - button \"[Kunde]\"\n    - button \"[Strasse] [Hausnummer]\"\n    - button \"[PLZ] [Ort]\"\n    - button \"address ändern\"\n    - button \"address löschen\"\n  - group \"grand, benutzt an 1 Stellen\":\n    - button \"Positionen und Total\"\n    - button \"grand ändern\"\n    - button \"grand löschen\"\n  - group \"sender, benutzt an 1 Stellen\":\n    - button \"Absender\"\n    - button \"sender ändern\"\n    - button \"sender löschen\"\n  - group \"Summen\":\n    - button \"Summe hinzufügen\"\n  - group \"subtotal, benutzt an 2 Stellen\":\n    - button \"Positionen und Total\"\n    - button \"subtotal ändern\"\n    - button \"subtotal löschen\"\n  - group \"total, benutzt an 2 Stellen\":\n    - paragraph: Der Zahlteil zahlt dieses Total. Wer die Summe ändert, ändert, was der Kunde zahlt.\n    - button \"Positionen und Total\"\n    - button \"Zahlteil\"\n    - button \"total ändern\"\n    - button \"total löschen\"\n  - group \"Parameter\":\n    - button \"Parameter hinzufügen\"\n  - group \"Bilder\":\n    - text: logo (SVG)\n    - button \"Bild logo entfernen\" [disabled]: Entfernen"
+    }
+  },
+  "handbook-sum-open": {
+    "file": "docs/images/readme/handbook-sum-open.webp",
+    "captured": "2027-01-02",
+    "viewport": {
+      "width": 2100,
+      "height": 900
+    },
+    "deviceScaleFactor": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "css": {
+      "width": 351,
+      "height": 441
+    },
+    "bytes": 38334,
+    "sha256": "f5a31b66e0298d2169ed3ac9d5ea3b6dd814f59d87861f36d37e2f5f474c6a2d",
+    "look": {
+      "platform": "linux-x64",
+      "playwright": "1.66.1",
+      "chromium": "161.0.8219.4",
+      "fonts": {
+        "Archivo": "v25",
+        "IBM Plex Mono": "v23",
+        "IBM Plex Sans": "v23"
+      }
+    },
+    "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
+    "stylesheet": "sha256 31203ed1866d93650c37acd4276fcafcba015b4cb2460facacaff7e4097112f7 of src/studio.css with its imports, and @formancy/themes 0.21.0",
+    "text": {
+      "Total": "- group \"total, benutzt an 2 Stellen\":\n  - paragraph: Der Zahlteil zahlt dieses Total. Wer die Summe ändert, ändert, was der Kunde zahlt.\n  - text: Funktion\n  - combobox \"Funktion\" [required]:\n    - option \"Summe\" [selected]\n    - option \"Anzahl\"\n    - option \"Kleinster Wert\"\n    - option \"Grösster Wert\"\n    - option \"Durchschnitt\"\n  - text: Was von jeder Zeile\n  - combobox \"Was von jeder Zeile\" [required]:\n    - option \"Ein Feld\"\n    - option \"Ein Ausdruck\" [selected]\n  - text: Ausdruck\n  - textbox \"Ausdruck\" [required]: row.amount * dec(\"1.081\")\n  - text: Rundungsstellen\n  - textbox \"Rundungsstellen\": \"2\"\n  - text: Rundungsregel\n  - combobox \"Rundungsregel\" [required]:\n    - option \"Bei 5 weg von null\" [selected]\n    - option \"Bei 5 zur geraden Ziffer\"\n  - text: Auf ein Vielfaches runden von\n  - textbox \"Auf ein Vielfaches runden von\"\n  - button \"Positionen und Total\"\n  - button \"Zahlteil\"\n  - button \"total schliessen\" [pressed]\n  - button \"total löschen\""
+    }
+  },
   "handbook-printed-as": {
     "file": "docs/images/readme/handbook-printed-as.webp",
     "captured": "2027-01-02",
@@ -1270,7 +1334,7 @@
     "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
     "stylesheet": "sha256 31203ed1866d93650c37acd4276fcafcba015b4cb2460facacaff7e4097112f7 of src/studio.css with its imports, and @formancy/themes 0.21.0",
     "text": {
-      "Printed": "- 'group \"Teil 2: Feld\"':\n  - text: \"Teil 2: Feld\"\n  - 'combobox \"Teil 2: Feld\" [required]':\n    - option \"Nummer\"\n    - option \"Datum\" [selected]\n    - option \"Zahlbar bis\"\n    - option \"Kunde\"\n    - option \"Strasse\"\n    - option \"Hausnummer\"\n    - option \"PLZ\"\n    - option \"Ort\"\n    - option \"QR-Referenz\"\n  - text: Datum gedruckt als\n  - combobox \"Datum gedruckt als\":\n    - option \"Unverändert\"\n    - option \"Kurzes Datum\"\n    - option \"Mittleres Datum\" [selected]\n    - option \"Langes Datum\"\n  - 'button \"Teil 2: Feld, tiefgestellt\"': Tiefgestellt\n  - 'button \"Teil 2: Feld, hochgestellt\"': Hochgestellt"
+      "Printed": "- 'group \"Teil 2: Feld\"':\n  - text: \"Teil 2: Feld\"\n  - 'combobox \"Teil 2: Feld\" [required]':\n    - option \"Nummer\"\n    - option \"Datum\" [selected]\n    - option \"Zahlbar bis\"\n    - option \"Kunde\"\n    - option \"Strasse\"\n    - option \"Hausnummer\"\n    - option \"PLZ\"\n    - option \"Ort\"\n    - option \"QR-Referenz\"\n    - 'option \"Total: subtotal\"'\n    - 'option \"Total: total\"'\n  - text: Datum gedruckt als\n  - combobox \"Datum gedruckt als\":\n    - option \"Unverändert\"\n    - option \"Kurzes Datum\"\n    - option \"Mittleres Datum\" [selected]\n    - option \"Langes Datum\"\n  - 'button \"Teil 2: Feld, tiefgestellt\"': Tiefgestellt\n  - 'button \"Teil 2: Feld, hochgestellt\"': Hochgestellt"
     }
   },
   "studio-narrow": {

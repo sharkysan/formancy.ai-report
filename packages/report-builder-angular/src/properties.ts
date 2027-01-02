@@ -61,6 +61,7 @@ interface ShownGroup {
   readonly label: string
   readonly fields: readonly Shown[]
   readonly actions: readonly PropertyAction[]
+  readonly note?: string
 }
 
 /** A row of the form: a field by itself, or a group of them with its button; the other one null. */
@@ -88,6 +89,9 @@ interface Row {
       @if (row.group; as group) {
         <div #element role="group" data-report-part="property-group" [attr.aria-label]="group.label">
           <span aria-hidden="true">{{ group.label }}</span>
+          @if (group.note; as note) {
+            <p data-report-part="property-note">{{ note }}</p>
+          }
           @for (shown of group.fields; track shown.id) {
             <div reportPropertyRow [shown]="shown"></div>
           }
@@ -145,7 +149,7 @@ export class ReportProperties {
       return {
         key: `${this.root.id}-${owner}-${group.key}`,
         field: null,
-        group: { label: group.label, fields: group.fields.map(shown), actions: group.actions },
+        group: { label: group.label, fields: group.fields.map(shown), actions: group.actions, ...(group.note === undefined ? {} : { note: group.note }) },
       }
     })
   })

@@ -11,6 +11,7 @@ import { PAGE_FR_CH } from './text-page-fr-ch.js'
 import { MODEL_FR_CH } from './text-model-fr-ch.js'
 import { STYLES_FR_CH } from './text-styles-fr-ch.js'
 import { FORMAT_FR_CH } from './text-format-fr-ch.js'
+import { DECLARATIONS_FR_CH } from './text-declarations-fr-ch.js'
 
 /** A no-break space: French puts one before a colon, so the colon never starts a line. */
 const NB = ' '
@@ -496,4 +497,5 @@ export const FR_CH: Catalogue = {
   ...CHANGE_FR_CH,
   ...STYLES_FR_CH,
   ...FORMAT_FR_CH,
+  ...DECLARATIONS_FR_CH,
 }

@@ -5522,6 +5522,25 @@
           "says": "Choosing Unchanged takes the format away; the runtime then prints the value as the data gives it."
         }
       ]
+    },
+    "0158": {
+      "reviewed": "sha256:263c69c6ec5b5b45c5d7293f5495e1e07a36ae3ab742064bdbcc81164caacf01",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A new total is named summe1, then summe2, and a new parameter parameter1.",
+          "heldBy": "packages/report-builder-core/src/declarations.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A new parameter comes with an empty text default, and print otherwise fails.",
+          "heldBy": "packages/report-builder-core/src/declarations.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Choosing what should stand where a used total or parameter stood is the editor's own, not an undo step."
+        }
+      ]
     }
   }
 }

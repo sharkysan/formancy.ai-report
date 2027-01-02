@@ -761,6 +761,20 @@ None, and takes the style away with every user in one step. A style
 Anpassen made for one text stands under a heading of its own. A date
 format's `style` is not counted.
 
+## A report's totals and parameters
+
+A report's totals and parameters stand in the report properties, after the
+styles
+([0158](../../docs/decisions/0158-a-reports-totals-and-parameters-stand-in-the-report-properties-after-the-styles.md)).
+The group is Summen; a sentence part may still be called Total. Each says
+how many places use it, and a jump selects that place. The name stays
+fixed. Add puts a total named `summe1` that sums the amount, or a
+parameter named `parameter1` with a default. An unused one deletes without
+a question. A used one asks what should stand there; none is not offered
+when the payment part pays that total. A total may take a field or an
+expression of each row. Angabe einfügen offers totals as well as
+parameters. Parameters move up and down.
+
 ## A model's translation
 
 Given a model, the editor asks it for the words the language edited lacks,
@@ -1655,7 +1669,10 @@ and a page number moved by keyboard, offered the page header and never
 page 1's own. One is about a report's styles (0156): the list after the languages, the
 invoice-shaped address made smaller after its three places, one undo, an
 unused style deleted without a question, a used one only after None, and
-a rename in one step. One is about a report's languages: a language
+a rename in one step. Three are about a report's totals and parameters
+(0158): a total added and put into a sentence, an unused total deleted
+without a question and a used one only after a replacement, and a parameter
+added with a default and moved up. One is about a report's languages: a language
 added by its tag, the report's own refused on the field, its words
 missing as problems that name it, the bar's switch choosing it, a box
 described as missing, a text's word written in it from its field, which

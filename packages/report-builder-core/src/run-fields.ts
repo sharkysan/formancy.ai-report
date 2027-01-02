@@ -44,7 +44,7 @@ function displays(format: Format, type: FieldType | ParameterType): boolean {
   return shows === 'any' || shows.includes(type)
 }
 
-/** The fields and parameters a run can be bound to where it stands: detail fields only in a row. */
+/** The fields, parameters and totals a run can be bound to where it stands: detail fields only in a row. */
 type Binding = PropertyOption & { readonly stored: Inline; readonly type: FieldType | ParameterType }
 
 function bindings(context: FieldContext): Binding[] {
@@ -65,7 +65,13 @@ function bindings(context: FieldContext): Binding[] {
     stored: printedParameter(parameter),
     type: parameter.type,
   }))
-  return [...(context.row ? fields('detail') : []), ...fields('header'), ...parameters]
+  const totals = report.aggregates.map((aggregate): Binding => ({
+    value: `aggregate:${aggregate.id}`,
+    label: t('option.total', { name: aggregate.id }),
+    stored: { kind: 'aggregate', aggregate: aggregate.id, over: 'report' },
+    type: aggregate.fn === 'count' ? 'integer' : 'decimal',
+  }))
+  return [...(context.row ? fields('detail') : []), ...fields('header'), ...parameters, ...totals]
 }
 
 /**

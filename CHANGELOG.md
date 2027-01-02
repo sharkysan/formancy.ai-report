@@ -10,6 +10,15 @@ later.
 
 ## Unreleased
 
+- **A report's totals and parameters stand in the report properties, after
+  the styles.** The group is Summen; a sentence part may still be called
+  Total. The name stays fixed. An unused total or parameter deletes without
+  a question; a used one asks for a replacement, and none is not offered
+  when the payment part pays that total. A total may take a field or an
+  expression of each row. Angabe einfügen offers totals as well as
+  parameters. Parameters move up and down. On the invoice, a new total can
+  be put into a sentence and the PDF prints that number
+  ([0158](docs/decisions/0158-a-reports-totals-and-parameters-stand-in-the-report-properties-after-the-styles.md)).
 - **A value in a sentence, and a table column, print as the chart already
   offers.** Under Vorlage bauen the label names the value. Only what fits
   the type is offered. A format the choices do not know stays as the

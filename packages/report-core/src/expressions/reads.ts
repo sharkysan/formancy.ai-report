@@ -127,3 +127,30 @@ export function readsMember(reads: Reads, names: readonly string[], id: string):
     return members === 'all' || members?.has(id) === true
   })
 }
+
+/**
+ * `source` with each read of `from` under any of `names` written as `to`,
+ * by the parser's own `rewritePath`. Undefined where the source reads one
+ * of `names` whole, which may read any member, or where a rewrite does not
+ * place the read the parser names. A source that does not parse, or that
+ * does not read `from`, is returned as it stands.
+ */
+export function rewriteMember(source: string, names: readonly string[], from: string, to: string): string | undefined {
+  if (from === to) return source
+  const parsed = names.some((name) => source.includes(name)) ? parse(source) : undefined
+  if (parsed?.ok !== true) return source
+  const paths: string[] = []
+  for (const path of referencedPaths(parsed.ast)) {
+    const { name, member, rest } = pathParts(path)
+    if (!names.includes(name)) continue
+    if (member === undefined && rest === '') return undefined
+    if (member === from && !paths.includes(`${name}.${from}`)) paths.push(`${name}.${from}`)
+  }
+  let next = source
+  for (const path of paths) {
+    const rewritten = rewritePath(next, path, `${path.slice(0, path.length - from.length)}${to}`)
+    if (!rewritten.ok) return undefined
+    next = rewritten.source
+  }
+  return next
+}

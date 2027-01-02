@@ -11,6 +11,7 @@ import { PAGE_DE_CH } from './text-page-de-ch.js'
 import { MODEL_DE_CH } from './text-model-de-ch.js'
 import { STYLES_DE_CH } from './text-styles-de-ch.js'
 import { FORMAT_DE_CH } from './text-format-de-ch.js'
+import { DECLARATIONS_DE_CH } from './text-declarations-de-ch.js'
 
 export const DE_CH: Catalogue = {
   'editor.label': 'Berichtseditor',
@@ -498,4 +499,5 @@ export const DE_CH: Catalogue = {
   ...CHANGE_DE_CH,
   ...STYLES_DE_CH,
   ...FORMAT_DE_CH,
+  ...DECLARATIONS_DE_CH,
 }

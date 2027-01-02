@@ -25,6 +25,7 @@ Whoever builds Report into an application starts at
 11. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
 12. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
 13. [Die Stile einer Vorlage](./de/die-stile-einer-vorlage.md)
+14. [Die Summen und Parameter einer Vorlage](./de/die-summen-und-parameter-einer-vorlage.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

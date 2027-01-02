@@ -550,6 +550,26 @@
     "quotes": {}
   },
   {
+    "id": "handbook-sums",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-summen-und-parameter-einer-vorlage.md",
+    "title": "Die Summen und Parameter einer Vorlage",
+    "caption": "Die Summen der Rechnung: total, und der Satz, dass der Zahlteil dieses Total zahlt.",
+    "alt": "Die Eigenschaften des Berichts mit der Gruppe Summen und der Summe total.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-sum-open",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-summen-und-parameter-einer-vorlage.md",
+    "title": "Eine Summe ändern",
+    "caption": "total offen: Summe von jeder Zeile als Ausdruck, auf zwei Stellen.",
+    "alt": "Die Summe total offen, mit Funktion, Ausdruck und Rundung.",
+    "quotes": {}
+  },
+  {
     "id": "handbook-printed-as",
     "app": "studio",
     "placement": "page",
