@@ -9,7 +9,9 @@ import type { ReactElement } from 'react'
 import type { EditorState, ReportEditor } from '@formancy/report-builder-core'
 import { componentAt } from '@formancy/report-spec'
 import type { ReportDefinition } from '@formancy/report-spec'
+import { letterheadIds } from '../preview/letter-paper.js'
 import { useStudioText } from '../text/text.js'
+import { LetterPaper } from './letter-paper.js'
 import { Size } from './size.js'
 
 export function Picture({
@@ -17,11 +19,15 @@ export function Picture({
   state,
   report,
   id,
+  onPaper,
+  setOnPaper,
 }: {
   readonly editor: ReportEditor
   readonly state: EditorState
   readonly report: ReportDefinition
   readonly id: string
+  readonly onPaper: boolean
+  readonly setOnPaper: (onPaper: boolean) => void
 }): ReactElement {
   const { t } = useStudioText()
   const why = useId()
@@ -76,6 +82,7 @@ export function Picture({
         </>
       )}
       <Size editor={editor} report={report} id={id} stepped={() => setRefused(null)} />
+      {letterheadIds(report).includes(id) ? <LetterPaper onPaper={onPaper} setOnPaper={setOnPaper} /> : null}
     </div>
   )
 }

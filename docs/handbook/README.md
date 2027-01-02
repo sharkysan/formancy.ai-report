@@ -13,16 +13,17 @@ Whoever builds Report into an application starts at
 ## Deutsch
 
 1. [Eine Vorlage anpassen](./de/eine-vorlage-anpassen.md)
-2. [Die Schrift eines Textes](./de/die-schrift-eines-textes.md)
-3. [Die Schrift der ganzen Seite](./de/die-schrift-der-ganzen-seite.md)
-4. [Etwas dazutun oder verschieben](./de/etwas-dazutun-oder-verschieben.md)
-5. [Was oben und unten auf jeder Seite steht](./de/kopf-und-fuss-jeder-seite.md)
-6. [Die Adresse im Couvertfenster](./de/die-adresse-im-couvertfenster.md)
-7. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
-8. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
-9. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
-10. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
-11. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
+2. [Briefpapier](./de/briefpapier.md)
+3. [Die Schrift eines Textes](./de/die-schrift-eines-textes.md)
+4. [Die Schrift der ganzen Seite](./de/die-schrift-der-ganzen-seite.md)
+5. [Etwas dazutun oder verschieben](./de/etwas-dazutun-oder-verschieben.md)
+6. [Was oben und unten auf jeder Seite steht](./de/kopf-und-fuss-jeder-seite.md)
+7. [Die Adresse im Couvertfenster](./de/die-adresse-im-couvertfenster.md)
+8. [Ein neues Konto eintragen](./de/ein-neues-konto-eintragen.md)
+9. [Direkt auf der Seite schreiben](./de/auf-der-seite-schreiben.md)
+10. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
+11. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
+12. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

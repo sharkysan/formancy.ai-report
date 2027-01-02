@@ -138,6 +138,8 @@ export interface AskedProps extends KeptProps {
   readonly now: () => ReportDefinition
   readonly trialOf: (report: ReportDefinition) => Promise<'printed' | 'missing-character' | 'unprinted'>
   readonly ownFace: () => Promise<Uint8Array | undefined>
+  readonly onPaper: boolean
+  readonly setOnPaper: (onPaper: boolean) => void
 }
 
 export function Asked({
@@ -158,6 +160,8 @@ export function Asked({
   now,
   trialOf,
   ownFace,
+  onPaper,
+  setOnPaper,
 }: AskedProps): ReactElement {
   const { t } = useStudioText()
   const { selection, properties, diagnostics } = state
@@ -226,7 +230,9 @@ export function Asked({
         </p>
       )}
       {node.kind === 'text' ? <AccountLine editor={editor} report={report} id={node.id} /> : null}
-      {node.kind === 'image' ? <Picture key={node.key} editor={editor} state={state} report={report} id={node.id} /> : null}
+      {node.kind === 'image' ? (
+        <Picture key={node.key} editor={editor} state={state} report={report} id={node.id} onPaper={onPaper} setOnPaper={setOnPaper} />
+      ) : null}
       {node.kind === 'pageBreak' ? <p className="aside">{t('questions.newPage')}</p> : null}
       {node.kind === 'chart' ? <Chart editor={editor} report={report} id={node.id} stops={stops} rows={rows} /> : null}
       {node.kind === 'table' && furtherTable(report, node.id) ? <p className="aside">{t('table.further')}</p> : null}

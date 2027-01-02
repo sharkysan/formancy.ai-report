@@ -122,6 +122,8 @@ export function Studio({
   const [framework, setFramework] = useState<Framework>('react')
   const [view, setView] = useState(opensWith)
   const [print, setPrint] = useState<Print | null>(null)
+  /** Whether the logo and the sender are already on the letter paper (0155); a new starter begins with No. */
+  const [onPaper, setOnPaper] = useState(false)
   /** What was typed and not taken yet, by starter: it outlives its part, the view and the picker (0135). */
   const [keeps, setKeeps] = useState<ReadonlyMap<string, Kept>>(new Map())
   const kept = keeps.get(starterId) ?? NOTHING_KEPT
@@ -239,6 +241,8 @@ export function Studio({
       onPrint={asks ? setPrint : undefined}
       quiet={asks}
       kept={kept}
+      alreadyOnPaper={asks ? onPaper : false}
+      letterPaper={asks}
     />
   )
   const proves = `${starterId}-proves`
@@ -257,7 +261,15 @@ export function Studio({
             <label htmlFor="studio-starter" className="eyebrow">
               {t('starter')}
             </label>
-            <select id="studio-starter" value={starterId} aria-describedby={proves} onChange={(event) => setStarterId(event.target.value)}>
+            <select
+              id="studio-starter"
+              value={starterId}
+              aria-describedby={proves}
+              onChange={(event) => {
+                setStarterId(event.target.value)
+                setOnPaper(false)
+              }}
+            >
               {starters.map((starter) => (
                 <option key={starter.id} value={starter.id}>
                   {starterLabel(starter, locale)}
@@ -331,6 +343,8 @@ export function Studio({
               seePage={seePage}
               kept={kept}
               keep={(next) => setKeeps((before) => new Map(before).set(starterId, next))}
+              onPaper={onPaper}
+              setOnPaper={setOnPaper}
             />
           ) : (
             <div ref={builder} className="studio-builder">

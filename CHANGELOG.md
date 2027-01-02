@@ -10,6 +10,11 @@ later.
 
 ## Unreleased
 
+- **The logo asks whether it is already on the letter paper.** Under
+  Change, Yes leaves that place white on the PDF for letter paper, the
+  PDF to email still has the logo and the sender, the preview marks the
+  place, and Word is the mail print's
+  ([0155](docs/decisions/0155-the-logo-asks-whether-it-is-already-on-the-letter-paper-and-the-preview-offers-a-mail-pdf-and-a-letter-paper-pdf.md)).
 - **The invoice, the payment reminder and the product data sheet open in the
   language the Studio is in.** A visitor who reads French meets a Facture
   from Formancy Technique du Bâtiment SA in Lausanne, billed to Boulangerie

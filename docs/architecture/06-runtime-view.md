@@ -273,7 +273,10 @@ renderDocx, from a chunk of its own, of the document the PDF was drawn from (6.2
 PDF.js draws each page on white paper with its text layer; Download PDF gives
 the bytes those pages were drawn from, Download XML, where that final
 render of an e-invoice wrote one, the XML the runtime wrote beside them, and
-Download Word the file the writer wrote of that document
+Download Word the file the writer wrote of that document. Beside the parts,
+PDF to email is that print, PDF for letter paper a second render whose
+letterhead is white where the logo says it is already on the paper, and
+Download Word stays the mail print's (0155)
 ```
 
 The status says which of these it was in a person's words, not in this

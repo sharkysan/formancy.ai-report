@@ -110,8 +110,15 @@ async function offered(page, preview, link, { href, besides = null } = {}) {
   }
 }
 
-/** The PDF the Preview offers, as `offered` downloads it: `{ href, bytes, fileName }`, or null. */
-export const offeredPdf = (page, preview, options) => offered(page, preview, PDF_LINK, options)
+/**
+ * The PDF the Preview offers, as `offered` downloads it: `{ href, bytes, fileName }`, or null.
+ * Beside the parts the mail print is named `PDF to email` (0155); the builder still says Download PDF.
+ * The mail link is looked for first, one extra read the download tests count.
+ */
+export async function offeredPdf(page, preview, options) {
+  const mail = (await downloadAddress(preview, 'PDF to email')) !== null ? 'PDF to email' : PDF_LINK
+  return offered(page, preview, mail, options)
+}
 
 /** The XML a final render of an e-invoice offers beside its PDF (0065), as `offered` downloads it: `{ href, bytes, fileName }`, or null. */
 export const offeredXml = (page, preview, options) => offered(page, preview, XML_LINK, options)

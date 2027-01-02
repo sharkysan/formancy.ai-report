@@ -167,6 +167,25 @@
   margin-block-end: 1rem;
 }
 
+/* The letterhead already on the paper, over the mail print (0155): dashed, named at its right. */
+.paper-letterhead {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0.25rem 0.5rem;
+  border: 1.5px dashed var(--client);
+  border-radius: 8px;
+  color: var(--client);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* The window itself on page 1, where the sheet lies in the middle of its envelope. */
 .paper-pane {
   position: absolute;

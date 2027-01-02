@@ -153,14 +153,14 @@ test('reads it again where the render lands after its own read', async () => {
 
 // A reread after any failure would make a Preview that offers a PDF it no longer holds look like a
 // race, and wait on it: a download that fails at the address still on the link is the page's own
-// failure, thrown as it was, after one look at the link.
+// failure, thrown as it was, after one look at each of the two PDF links.
 test('throws a failed download whose address is still on the link, as it failed, without trying again', async () => {
   const page = previewPage(directory)
   const only = page.print('the PDF offered')
   page.revoke()
   await expect(offeredPdf(page, page.preview, { href: only })).rejects.toThrow('download.path: Download failed')
   expect(page.downloads).toBe(1)
-  expect(page.reads).toBe(1)
+  expect(page.reads).toBe(2)
   expect(rereadsOn(page)).toBe(0)
 })
 
@@ -177,7 +177,7 @@ test(`gives up after ${String(REREADS)} rereads where the link moves before ever
   await expect(offeredPdf(page, page.preview, { href: first })).rejects.toThrow(
     `the Download PDF moved to another address before each of ${String(REREADS + 1)} downloads`,
   )
-  expect(page.reads).toBe(REREADS + 1)
+  expect(page.reads).toBe(REREADS + 2)
   expect(rereadsOn(page)).toBe(REREADS)
 })
 
@@ -194,7 +194,7 @@ test('is null where the link is gone at the last reread, not a link that kept mo
     else page.remove()
   }
   expect(await offeredPdf(page, page.preview, { href: first })).toBeNull()
-  expect(page.reads).toBe(REREADS + 1)
+  expect(page.reads).toBe(REREADS + 2)
   expect(rereadsOn(page)).toBe(REREADS)
 })
 
@@ -217,7 +217,7 @@ test('downloads the address handed over where it still downloads, not the one th
   const pdf = await offeredPdf(page, page.preview, { href: read })
   expect(pdf?.href).toBe(read)
   expect(text(pdf)).toBe('the PDF the frame showed')
-  expect(page.reads).toBe(0)
+  expect(page.reads).toBe(1)
 })
 
 // An address read before is a PDF read before: downloaded again, a wait for the next PDF would read
