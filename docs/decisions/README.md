@@ -35,7 +35,8 @@ numbered while 0100 was still held, and says so as well, and 0151,
 numbered while 0150 was held by a branch not yet merged, and says so, and 0152,
 numbered while 0151 was held by a branch not yet merged, and says so, 0153,
 held by a branch not yet merged, and 0154, numbered while 0153 was held,
-and says so, and 0155, numbered while 0153 was held, and says so.
+and says so, and 0155, numbered while 0153 was held, and says so, and
+0156.
 Where a decision was reversed or narrowed later, the record says so and
 points at the one that superseded it. Where a decision rests on one made in
 formancy.ai or in Formancy Data, the record cites it as `formancy.ai NNNN`
@@ -245,3 +246,4 @@ only enforcement is "we remember" says so plainly.
 | [0153](0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md) | In Anpassen, "On every page" lists the head and the foot even where they are empty: text, a picture, a line and a page number go there, a part that printed once may be taken onto every page, and page 1's top is as on every page, its own, or nothing. A billed last page still has no footer; earlier pages may |
 | [0154](0154-the-invoice-the-reminder-and-the-data-sheet-open-in-the-visitors-language.md) | The invoice, the payment reminder and the product data sheet open in the language the Studio is in, the list of parts in that language too. French bills Formancy Technique du Bâtiment SA in Lausanne to Boulangerie Favre SA in Genève; English, Formancy Building Services AG in Basel to Riverside Coffee Roasters AG there. The reminder and the data sheet keep the firm in Zollikofen. A word a person writes stays in that language; a size, a colour, a picture or an account stays in every language. The quotation stays German | accepted; supersedes 0082's German first look; extends 0114 and 0063; the invoice's French and English parties 0024's; numbered while 0153 was held |
 | [0155](0155-the-logo-asks-whether-it-is-already-on-the-letter-paper-and-the-preview-offers-a-mail-pdf-and-a-letter-paper-pdf.md) | Under Change the logo asks whether it is already on the letter paper. Yes leaves that place white on the PDF for letter paper; the PDF to email still has the logo and the sender; the preview marks the place. Word is the mail print's | accepted; extends 0133 and 0135; numbered while 0153 was held |
+| [0156](0156-a-reports-styles-stand-in-the-report-properties-after-the-languages.md) | A report's styles stand in the report properties, after the languages: add, change, rename in one step, delete an unused one without a question, a used one only after a replacement, none allowed, and a style Anpassen made under a heading of its own | accepted; extends 0063 and 0145 |

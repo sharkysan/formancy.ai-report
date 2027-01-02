@@ -35,7 +35,6 @@ import { setRunBaseline } from './baselines.js'
 import { dragActions } from './dragging.js'
 import { duplicate, indent, moveBy, outdent, remove } from './edits.js'
 import type { Edit, Planned } from './edits.js'
-import { clampZoom } from './geometry.js'
 import { shownLabel, stepLabel } from './history.js'
 import type { ImageFile, ImageStore } from './image-store.js'
 import { imageActions, imagesOf } from './images.js'
@@ -57,8 +56,9 @@ import { samplesOf } from './samples.js'
 import type { SampleCustomer } from './samples.js'
 import { isReportLevelPart, selected } from './selection.js'
 import type { Selected } from './selection.js'
-import { buildState, derive, viewOf } from './state.js'
+import { buildState, derive, openingLocal } from './state.js'
 import type { Derived, Local } from './state.js'
+import { styleActions, styleHeld } from './style-actions.js'
 import type { EditorLocale } from './text.js'
 import { adaptActions } from './page-actions.js'
 import { useValue } from './typed-values.js'
@@ -149,7 +149,6 @@ type Handlers = { readonly [T in EditorActionType]: (action: Extract<EditorActio
 export function createReportEditor(session: ReportSession, options: ReportEditorOptions = {}): ReportEditor {
   const { words, speak } = spokenWords(options.locale ?? 'en')
   const { t } = words
-  const start = options.zoom
   const host = hostViewOf(options.hostView, words.locale)
   const images = imagesOf(options.images, words)
   const samples = samplesOf(options.samples)
@@ -159,26 +158,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     { current, local: () => local, setLocal, announce, refuse, commit, hash: session.hash, act, raise, disposed: () => disposed, show },
     words,
   )
-  let local: Local = {
-    selection: null,
-    zoom: start === undefined || !Number.isFinite(start) ? 1 : clampZoom(start),
-    // A narrow layout shows one pane: made with its host's view in the middle, that one.
-    panel: viewOf(host) === 'host' ? 'canvas' : 'outline',
-    hidden: [],
-    host,
-    drag: null,
-    errors: new Map(),
-    status: { text: '', sequence: 0 },
-    adding: null,
-    language: null,
-    translation: null,
-    relay: null,
-    description: '',
-    change: null,
-    writing: null,
-    resizing: null,
-    inserting: false,
-  }
+  let local: Local = openingLocal(options.zoom, host)
   let derived: Derived | undefined
   let cached: EditorState | undefined
   const listeners = new Set<{ readonly listener: () => void }>()
@@ -286,6 +266,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
       // A width drawn is of the report it was drawn on.
       resizing: null,
       translation,
+      ...styleHeld(report, local),
     }
     // A run its language took with it is stopped once the state no longer
     // holds it, and the listeners hear of the change whatever its host's
@@ -483,6 +464,7 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
   const imaging = imageActions(images, { current, local: () => local, setLocal, announce, refuse, commit, act, raise, disposed: () => disposed })
   const parts = partActions({ current, local: () => local, refuse, applyEdit }, words)
   const languages = languageActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
+  const styles = styleActions({ current, local: () => local, setLocal, announce, refuse, applyEdit }, words)
 
   const handlers: Handlers = {
     select: (action) =>
@@ -544,6 +526,12 @@ export function createReportEditor(session: ReportSession, options: ReportEditor
     setEditorLocale: (action) => views.setEditorLocale(action.locale),
     setLanguage: (action) => languages.setLanguage(action.locale),
     removeLanguage: (action) => languages.removeLanguage(action.locale),
+    addStyle: () => styles.addStyle(),
+    openStyle: (action) => styles.openStyle(action.id),
+    closeStyle: (action) => styles.closeStyle(action.id),
+    askRemoveStyle: (action) => styles.askRemoveStyle(action.id),
+    replaceStyle: () => styles.replaceStyle(),
+    cancelRemoveStyle: () => styles.cancelRemoveStyle(),
     setBaseline: (action) => setRunBaseline({ current, local: () => local, refuse, applyEdit }, t, words.locale, action.key, action.baseline, action.selected),
     useValue: (action) => useValue({ current, local: () => local, refuse, applyEdit }, t, action),
     ...models.handlers,

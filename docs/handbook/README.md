@@ -24,6 +24,7 @@ Whoever builds Report into an application starts at
 10. [Eine Angabe in einen Satz setzen](./de/eine-angabe-in-einen-satz-setzen.md)
 11. [Wenn eine Angabe fehlt](./de/wenn-eine-angabe-fehlt.md)
 12. [Sehen, was jeder Kunde liest](./de/sehen-was-jeder-kunde-liest.md)
+13. [Die Stile einer Vorlage](./de/die-stile-einer-vorlage.md)
 
 French, Italian and English follow once the chapters have been tried with people
 who use them.

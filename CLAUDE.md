@@ -412,6 +412,13 @@ the foot of the paper, and the same acts under each of those parts
 (`questions/running-choice.tsx`, `running-acts.tsx`), a billed last page
 leaving its foot empty (`preview/use-arranging.tsx`)
 ([0153](docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).
+A report's styles stand in the report properties, after the languages:
+builder-core's `style-fields.ts` lists them, each with how many places
+`style-uses.ts` finds, a jump, add, change and delete; a rename is a new
+style, every user and the old one gone, in one step; a used style is
+deleted only after a replacement, none allowed; a style Anpassen made
+stands under a heading of its own
+([0156](docs/decisions/0156-a-reports-styles-stand-in-the-report-properties-after-the-languages.md)).
 The white between two things on it is one measure, however many spacers make
 it: `page-whites.ts`'s `pageWhites`, which `setWhite` makes one spacer of so
 many millimetres, or none; the Studio hatches it where the render says it is

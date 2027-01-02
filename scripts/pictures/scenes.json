@@ -530,6 +530,26 @@
     "quotes": {}
   },
   {
+    "id": "handbook-styles",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-stile-einer-vorlage.md",
+    "title": "Die Stile einer Vorlage",
+    "caption": "Die Stile der Rechnung: address, benutzt an drei Stellen, darunter die drei Zeilen der Adresse.",
+    "alt": "Die Eigenschaften des Berichts mit der Gruppe Stile und dem Stil address, benutzt an drei Stellen.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-style-open",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/die-stile-einer-vorlage.md",
+    "title": "Einen Stil ändern",
+    "caption": "address offen: die drei Stellen, darunter Grösse 10.",
+    "alt": "Der Stil address offen, mit Name, Schrift, Grösse, Fett, Kursiv, Farbe und Textausrichtung.",
+    "quotes": {}
+  },
+  {
     "id": "studio-narrow",
     "app": "studio",
     "placement": "more",

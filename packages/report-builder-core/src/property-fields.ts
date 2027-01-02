@@ -77,6 +77,10 @@ export interface GroupSpec {
   readonly key: string
   readonly words: MessageId | FieldWords
   readonly item?: number
+  /** What the words name, where they name something: a style's id (0156). */
+  readonly name?: string
+  /** How many places a style is used, for "{name}, used in {count} places" (0156). */
+  readonly count?: number
   readonly fields: readonly FieldSpec[]
   readonly buttons: readonly GroupButton[]
   readonly optional?: {
@@ -133,7 +137,11 @@ export function optionalGroup(key: string, words: MessageId, fields: readonly Fi
 /** A group's name, in a language: "VAT category 2", or a run's, as its field is named, "Part 2: Text". */
 export function groupName(group: GroupSpec, t: EditorText): string {
   if (typeof group.words === 'object') return fieldWords(group.words, t)
-  return t(group.words, group.item === undefined ? {} : { item: group.item })
+  return t(group.words, {
+    ...(group.item === undefined ? {} : { item: group.item }),
+    ...(group.name === undefined ? {} : { name: group.name }),
+    ...(group.count === undefined ? {} : { count: group.count }),
+  })
 }
 
 /** A button's name, in a language: "Remove VAT category 2", "Remove French", "Part 2: Text, subscript". */

@@ -3,7 +3,10 @@
 // handbook's chapters, in German: pictures.mjs takes them in its session,
 // after its act on a picture exchanged, whose page they go on from.
 
+import { editorText } from '@formancy/report-builder-core'
 import { DE_CH } from '../src/text/de-ch.ts'
+
+const german = editorText('de-CH')
 
 const partsOf = (page) => page.getByRole('region', { name: DE_CH['questions.heading'], exact: true })
 const previewOf = (page) => page.getByRole('region', { name: DE_CH.preview, exact: true })
@@ -110,5 +113,32 @@ export const PAGE_ACTS = {
     await Preview.locator('.paper-letterhead').waitFor()
     await untilPrinted(page)
     return { parts: { Parts, Preview } }
+  },
+
+  // The chapter on a report's styles: Vorlage bauen, the invoice, nothing
+  // selected, the properties scrolled to Stile and address at three places.
+  'handbook-styles': async (page) => {
+    await page.getByRole('group', { name: DE_CH.view, exact: true }).getByRole('radio', { name: DE_CH['view.settings'], exact: true }).check()
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('invoice')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    const report = builder.getByRole('button', { name: german('properties.report'), exact: true })
+    if ((await report.count()) > 0) await report.click()
+    const hide = builder.getByRole('button', { name: german('action.hidePane', { pane: german('pane.problems') }), exact: true })
+    if ((await hide.count()) > 0) await hide.click()
+    const styles = builder.getByRole('group', { name: german('styles.heading'), exact: true })
+    await styles.waitFor()
+    await styles.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await builder.getByRole('group', { name: german('styles.item', { name: 'address', count: 3 }), exact: true }).waitFor()
+    return { parts: { Properties: builder.locator(".wb-body[data-pane='properties']") } }
+  },
+
+  // And address opened: its three places, then Name, Schrift, Grösse.
+  'handbook-style-open': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    await builder.getByRole('button', { name: german('action.changeStyle', { name: 'address' }), exact: true }).click()
+    const address = builder.getByRole('group', { name: german('styles.item', { name: 'address', count: 3 }), exact: true })
+    await address.getByRole('textbox', { name: german('field.withUnit', { label: german('field.size'), unit: german('unit.pt') }), exact: true }).waitFor()
+    await address.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    return { parts: { Style: address } }
   },
 }
