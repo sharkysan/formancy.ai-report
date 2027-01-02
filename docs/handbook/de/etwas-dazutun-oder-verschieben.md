@@ -6,7 +6,10 @@ oder ein Teil muss weg. Das machen Sie unter **Anpassen** direkt auf der Seite.
 ## Einen Satz dazutun
 
 1. Suchen Sie auf der Seite die Stelle. Links am Rand steht zwischen den Teilen ein «+».
-2. Klicken Sie darauf. Die violette Linie zeigt, wohin das Neue kommt.
+   Oben und unten auf der Seite steht dasselbe «+» für das, was auf jeder Seite druckt.
+   Mehr dazu: [Was oben und unten auf jeder Seite steht](./kopf-und-fuss-jeder-seite.md).
+2. Klicken Sie darauf. Zwischen den Teilen zeigt die violette Linie, wohin das Neue kommt.
+   Oben und unten fragt das Studio, was dort stehen soll.
 3. Wählen Sie **Text** und schreiben Sie los. Kurz darauf steht der Satz auf der Seite.
 
 Sie können auch auf eine leere Stelle der Seite klicken. Dann fragt das Studio am
@@ -152,3 +155,5 @@ Angaben stehen dieselben Knöpfe und dazu **Darunter einfügen**.
   haben. Ein Wort wird dafür nicht zerschnitten.
 - **Nehmen Sie einen Teil aus einer Reihe,** bleibt der andere, wo er war.
 - **Der Zahlteil bleibt, wo er ist.** Er gehört an den Fuss der letzten Seite.
+- **Was oben und unten auf jeder Seite steht,** ändern Sie unter **Auf jeder Seite**.
+  Mehr dazu: [Was oben und unten auf jeder Seite steht](./kopf-und-fuss-jeder-seite.md).

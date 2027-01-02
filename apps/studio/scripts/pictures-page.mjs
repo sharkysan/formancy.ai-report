@@ -1,7 +1,7 @@
 // The acts of the Studio's pictures on the page worked on itself (0136 to
-// 0138), for the handbook's chapter on it, in German: pictures.mjs takes them
-// in its session, after its act on a picture exchanged, whose page they go on
-// from.
+// 0138), and on the head and the foot of every page (0153), for the
+// handbook's chapters, in German: pictures.mjs takes them in its session,
+// after its act on a picture exchanged, whose page they go on from.
 
 import { DE_CH } from '../src/text/de-ch.ts'
 
@@ -64,5 +64,33 @@ export const PAGE_ACTS = {
       element.scrollTop = 0
     })
     return { parts: { Page }, keepFocus: true }
+  },
+
+  // The chapter on the head and the foot of every page: the invoice as it
+  // stands, after the window of the chapter before is undone, the list
+  // scrolled to "Auf jeder Seite", then the menu that fills the head.
+  // The list's own box is cropped, as for the parts: the running block is
+  // taller than the page once it is laid out whole.
+  'handbook-running': async (page) => {
+    const Parts = partsOf(page)
+    await Parts.getByRole('button', { name: DE_CH['questions.undo'], exact: true }).click()
+    await untilPrinted(page)
+    await page.keyboard.press('Escape')
+    const heading = Parts.getByRole('heading', { name: DE_CH['questions.everyPage'], exact: true })
+    await heading.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await Parts.getByText(DE_CH['running.slip'], { exact: true }).waitFor()
+    return { parts: { Parts } }
+  },
+
+  'handbook-running-add': async (page) => {
+    const Parts = partsOf(page)
+    await Parts.getByRole('button', { name: DE_CH['running.addAbove'], exact: true }).click()
+    const menu = Parts.getByRole('menu', { name: DE_CH['running.whatAbove'], exact: true })
+    await menu.waitFor()
+    await Parts.getByRole('menuitem', { name: DE_CH['place.table'], exact: true }).hover()
+    await Parts.getByRole('heading', { name: DE_CH['questions.everyPage'], exact: true }).evaluate((element) =>
+      element.scrollIntoView({ block: 'start', behavior: 'instant' }),
+    )
+    return { parts: { Parts }, keepFocus: true }
   },
 }

@@ -344,8 +344,12 @@ function unnamed(): string[] {
  * builders, and its button followed to the table; then an image added to
  * the blank report, while the page keeps it and once the report lists it.
  * `record` is called at each state.
+ *
+ * The starters and the edits after them are walked apart, each from a
+ * Studio of its own: audited together they outlast the hang bound on a
+ * slow runner, and the bound stays where it is.
  */
-async function walk(user: User, opened: Workspace, record: (state: string) => Promise<void>, images: Held): Promise<void> {
+async function walkStarters(user: User, record: (state: string) => Promise<void>): Promise<Framework> {
   const picker = screen.getByRole('combobox', { name: 'Starter' })
   let framework: Framework = 'React'
   for (const option of within(picker).getAllByRole<HTMLOptionElement>('option')) {
@@ -367,7 +371,12 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
     await user.click(screen.getByRole('button', { name: 'Preview', pressed: false }))
     await printed(id, 'preview', previewed)
   }
+  return framework
+}
 
+/** The edits the journey makes after every starter has been walked, from a Studio that opens on the invoice in React. */
+async function walkEdits(user: User, opened: Workspace, record: (state: string) => Promise<void>, images: Held, framework: Framework = 'React'): Promise<void> {
+  const picker = screen.getByRole('combobox', { name: 'Starter' })
   await user.selectOptions(picker, 'Quotation')
   await printed('quotation', 'preview', 'Preview: up to date.')
   const { editor: model, session } = opened.open('quotation')
@@ -526,6 +535,11 @@ async function walk(user: User, opened: Workspace, record: (state: string) => Pr
   await printed('blank', 'preview', 'Preview: up to date.')
 }
 
+async function walk(user: User, opened: Workspace, record: (state: string) => Promise<void>, images: Held): Promise<void> {
+  const framework = await walkStarters(user, record)
+  await walkEdits(user, opened, record, images, framework)
+}
+
 /**
  * Every request the page makes by script -- `fetch`, `XMLHttpRequest`, a
  * WebSocket -- recorded, and refused as a browser refuses a blocked one, so
@@ -563,21 +577,29 @@ describe('the journey', () => {
   // in. Each preview on the way is a PDF the real pipeline printed for the
   // starter shown, and the download is those very bytes, with the Word
   // file of the same render beside it or the writer's reason for none
-  // (0068); and a refusal the person caused is listed, and its button
-  // takes them to what it names.
-  test('every state passes axe and names every control, and every preview is a PDF', async () => {
+  // (0068). The starters and the edits after them are two tests, so each
+  // stays inside the hang bound; a refusal the person caused is listed,
+  // and its button takes them to what it names.
+  const audited = async (state: string, findings: Record<string, string[]>): Promise<void> => {
+    findings[state] = [...(await violations()).map((rule) => `${rule.id}: ${rule.nodes.join(' | ')}`), ...(await page()), ...unnamed()]
+  }
+  const held = (findings: Record<string, string[]>, states: number): void => {
+    expect(Object.keys(findings)).toHaveLength(states)
+    expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
+  }
+
+  test('every starter passes axe and names every control, and every preview is a PDF', async () => {
+    const findings: Record<string, string[]> = {}
+    const { user } = mount()
+    await walkStarters(user, (state) => audited(state, findings))
+    held(findings, studioStarters(starters).length * 4)
+  })
+
+  test('every refused edit and the blank report pass axe and name every control', async () => {
     const findings: Record<string, string[]> = {}
     const { workspace: opened, user, images: kept } = mount()
-    await walk(
-      user,
-      opened,
-      async (state) => {
-        findings[state] = [...(await violations()).map((rule) => `${rule.id}: ${rule.nodes.join(' | ')}`), ...(await page()), ...unnamed()]
-      },
-      kept,
-    )
-    expect(Object.keys(findings)).toHaveLength(studioStarters(starters).length * 4 + 14)
-    expect(findings).toEqual(Object.fromEntries(Object.keys(findings).map((state) => [state, []])))
+    await walkEdits(user, opened, (state) => audited(state, findings), kept)
+    held(findings, 14)
   })
 
   // Nothing the Studio's scripts do asks another origin for anything: no

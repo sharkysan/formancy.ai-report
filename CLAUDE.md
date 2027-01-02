@@ -402,6 +402,16 @@ bar that covers no ink and a drag over the paper (`preview/use-arranging.tsx`,
 `page-places.ts`), and the same acts under each part of the list
 (`questions/part-acts.tsx`)
 ([0136](docs/decisions/0136-the-page-is-worked-on-where-it-is-printed-in-blocks-a-reader-sees-with-the-same-acts-in-the-list-beside-it.md)).
+The head and the foot of every page are filled and moved in that view:
+builder-core's `page-running.ts` lists them even where they are empty,
+offers text, a picture, a line and a page number, greys a table, a chart,
+a signing place and a new page, takes a part that printed once onto every
+page, and chooses page 1's top as the page header, a header of its own, or
+none; the Studio draws "On every page" in the list, a "+" at the head and
+the foot of the paper, and the same acts under each of those parts
+(`questions/running-choice.tsx`, `running-acts.tsx`), a billed last page
+leaving its foot empty (`preview/use-arranging.tsx`)
+([0153](docs/decisions/0153-the-head-and-the-foot-of-every-page-are-filled-and-moved-in-anpassen.md)).
 The white between two things on it is one measure, however many spacers make
 it: `page-whites.ts`'s `pageWhites`, which `setWhite` makes one spacer of so
 many millimetres, or none; the Studio hatches it where the render says it is

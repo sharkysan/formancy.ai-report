@@ -11,6 +11,7 @@ import { pageLetters } from './page-letters.js'
 import type { EditorAction, EditorOutcome } from './model-actions.js'
 import { pageActions } from './page-blocks.js'
 import { insertOnPage } from './page-kinds.js'
+import { runningActions } from './page-running.js'
 import { heldToWindow, setWindow } from './page-window.js'
 import type { PartLent } from './part-actions.js'
 import { setAccount } from './payment-question.js'
@@ -35,11 +36,17 @@ type Acts =
   | 'setBlockFont'
   | 'setPageLetters'
   | 'setWindow'
+  | 'insertOnRunning'
+  | 'moveOnRunning'
+  | 'removeFromRunning'
+  | 'takeOnEveryPage'
+  | 'setFirstPageTop'
 
 export function adaptActions(given: PartLent, words: EditorWords): { readonly [T in Acts]: (action: Of<T>) => EditorOutcome } {
   // What is put over an address in its window has room there, or is refused (0141).
   const lent = heldToWindow(given, words.t)
   const page = pageActions(lent, words)
+  const running = runningActions(lent, words)
   const letters = pageLetters(lent)
   return {
     showColumn: (action) => showColumn(lent, words.t, action),
@@ -58,5 +65,10 @@ export function adaptActions(given: PartLent, words: EditorWords): { readonly [T
     setBlockFont: (action) => setBlockFont(lent, words, action),
     setPageLetters: letters,
     setWindow: (action) => setWindow(given, words.t, action),
+    insertOnRunning: (action) => running.insertOnRunning(action),
+    moveOnRunning: (action) => running.moveOnRunning(action),
+    removeFromRunning: (action) => running.removeFromRunning(action),
+    takeOnEveryPage: (action) => running.takeOnEveryPage(action),
+    setFirstPageTop: (action) => running.setFirstPageTop(action),
   }
 }

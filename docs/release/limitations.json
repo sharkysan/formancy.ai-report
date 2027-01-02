@@ -5161,11 +5161,11 @@
       ]
     },
     "0136": {
-      "reviewed": "sha256:ce9a08acf3848b5c785380120358fd7f2f96d645b61ae0a1c8d2b062bc90cf88",
+      "reviewed": "sha256:98268a8dbc7c236f183d9556b6d07d73d66c63a7d2b4afb4d6c9c1f3206bf42c",
       "limitations": [
         {
           "area": "editing",
-          "says": "On the page of the Studio's first view a part stands before, between, after or beside others and at no place of its own, and nothing is put in the head or the foot of every page there.",
+          "says": "On the page of the Studio's first view a part stands before, between, after or beside others and at no place of its own.",
           "heldBy": "packages/report-builder-core/src/page-blocks.test.ts"
         },
         {
@@ -5408,6 +5408,31 @@
           "area": "format",
           "says": "A further token a report maps to nothing is refused at print, as an unmapped serif is.",
           "heldBy": "packages/report-render-pdf/src/host-fonts.test.ts"
+        }
+      ]
+    },
+    "0153": {
+      "reviewed": "sha256:92d315afc6f6a79258b13dfd322fe588da2bc9801576b36e0c1dac4846b1cb16",
+      "limitations": [
+        {
+          "area": "editing",
+          "says": "A part of the head or the foot of every page stays there: it is not dragged into the body.",
+          "heldBy": "apps/studio/src/questions/running.test.tsx"
+        },
+        {
+          "area": "editing",
+          "says": "Page 1's own header is listed with what prints once, and a page number is not offered there.",
+          "heldBy": "packages/report-builder-core/src/page-running.test.ts"
+        },
+        {
+          "area": "editing",
+          "says": "A billed last page prints no footer; earlier pages may.",
+          "heldBy": "apps/studio/src/questions/running.test.tsx"
+        },
+        {
+          "area": "editing",
+          "says": "A table, a chart, a signing place and a new page stay grey at the head and the foot of every page.",
+          "heldBy": "packages/report-builder-core/src/page-running.test.ts"
         }
       ]
     },

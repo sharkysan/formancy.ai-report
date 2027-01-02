@@ -145,6 +145,39 @@ export function seatsOf(
   })
 }
 
+/**
+ * Where the head's or the foot's "+" stands (0153), clear of the places of
+ * the parts: at `y`, in CSS pixels from the top of the page, or moved the
+ * way `toward` says until no button of `seats` meets it. A button keeps its
+ * size while the page shrinks, so at the smallest scale the page is worked
+ * on the head's can meet the one before the first part. Null where neither
+ * way leaves it on the page and clear: the list beside the page has it.
+ */
+export function runningSeat(
+  y: number,
+  left: number,
+  { scale, size, height }: { readonly scale: number; readonly size: number; readonly height: number },
+  seats: readonly { readonly left: number; readonly top: number }[],
+  toward: 'up' | 'down',
+): number | null {
+  const foot = height * scale - size
+  const preferred = Math.min(foot, Math.max(0, y * scale - size / 2))
+  const over = (top: number, seat: { readonly left: number; readonly top: number }): boolean =>
+    left < seat.left + size + GAP && seat.left < left + size + GAP && top < seat.top + size + GAP && seat.top < top + size + GAP
+  const apart = (top: number): boolean => top >= 0 && top <= foot && seats.every((seat) => !over(top, seat))
+  const shifted = (direction: 'up' | 'down'): number | null => {
+    let top = preferred
+    for (let step = 0; step <= seats.length; step++) {
+      if (apart(top)) return top
+      const blocking = seats.filter((seat) => over(top, seat))
+      if (blocking.length === 0) return null
+      top = direction === 'up' ? Math.min(...blocking.map((seat) => seat.top)) - size - GAP : Math.max(...blocking.map((seat) => seat.top + size)) + GAP
+    }
+    return apart(top) ? top : null
+  }
+  return shifted(toward) ?? shifted(toward === 'up' ? 'down' : 'up')
+}
+
 /** A rectangle on the page, in points. */
 export interface Rect {
   readonly left: number

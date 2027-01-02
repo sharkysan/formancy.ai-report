@@ -251,6 +251,7 @@ describe("the Studio's stylesheets", () => {
       'styles/builder.css',
       'styles/preview.css',
       'styles/questions.css',
+      'styles/questions-running.css',
       'styles/answers.css',
       'styles/arrange.css',
       'styles/whites.css',

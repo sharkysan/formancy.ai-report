@@ -90,6 +90,8 @@ export interface Movable {
 }
 
 export interface Arranging {
+  readonly editor: ReportEditor
+  readonly state: EditorState
   /** The report these are the parts of. */
   readonly report: ReportDefinition
   readonly blocks: readonly PageBlock[]
@@ -254,6 +256,8 @@ export function arrangingOf(
     return selection !== null && 'id' in selection ? selection.id : ''
   }
   return {
+    editor,
+    state,
     ...on,
     places: pagePlaces(blocks, locale),
     sheet: state.document.page,

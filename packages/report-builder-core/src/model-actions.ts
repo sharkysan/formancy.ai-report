@@ -9,6 +9,7 @@ import type { ChartAnswers, ChartSplit } from './chart-question.js'
 import type { FontChange } from './page-font.js'
 import type { ColumnNeeds, PageFaces, PageLetters } from './page-letters.js'
 import type { PageKind } from './page-kinds.js'
+import type { FirstPageTop, RunningRegion } from './page-running.js'
 import type { Printed } from './page-room.js'
 import type { Alignment, BaselineShift, ComponentKind, EnvelopeWindow, Inline } from '@formancy/report-spec'
 import type { DragSubject, EditorPanel, HideablePanel, HostViewPlace, ReportLevelPart } from './model.js'
@@ -64,6 +65,16 @@ export type EditorAction =
   | { readonly type: 'setWindow'; readonly key: string; readonly side: EnvelopeWindow | null }
   /** Takes the part `key` off the page, with the white over it (0136). */
   | { readonly type: 'removeFromPage'; readonly key: string }
+  /** Puts something new at the head or the foot of every page (0153). */
+  | { readonly type: 'insertOnRunning'; readonly region: RunningRegion; readonly kind: string; readonly place: number }
+  /** Moves the part `key` of every page to a place among the parts of the same head or foot (0153). */
+  | { readonly type: 'moveOnRunning'; readonly key: string; readonly place: number }
+  /** Takes the part `key` off the head or the foot of every page (0153). */
+  | { readonly type: 'removeFromRunning'; readonly key: string }
+  /** Takes the part `key`, which prints once, onto every page: into the head where it stood at the top, else into the foot (0153). */
+  | { readonly type: 'takeOnEveryPage'; readonly key: string }
+  /** Chooses what page 1 prints at its top: the page header, a header of its own, or none (0153). */
+  | { readonly type: 'setFirstPageTop'; readonly choice: FirstPageTop }
   /** Gives answers to what a chart is asked (0139): each a value of `chartChoices`. */
   | ({ readonly type: 'showChart'; readonly id: string } & ChartAnswers)
   /** Makes an image, a chart or a QR code a step larger or smaller, its proportions kept (0135, 0139). */

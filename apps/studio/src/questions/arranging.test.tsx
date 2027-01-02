@@ -159,7 +159,7 @@ describe('a part as a whole', () => {
     const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
     const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
     vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
-    const tops = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12)
+    const tops = [...shown.querySelectorAll<HTMLElement>('.paper-plus[data-place]')].map((plus) => Number.parseFloat(plus.style.top) + 12)
     const from = ((tops.at(-1) ?? 0) + (tops.at(-2) ?? 0)) / 2
     const drag = (to: number, end: () => void): void => {
       fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: from })
@@ -315,7 +315,7 @@ describe('the space between two parts', () => {
     const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
     const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
     vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
-    const tops = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12)
+    const tops = [...shown.querySelectorAll<HTMLElement>('.paper-plus[data-place]')].map((plus) => Number.parseFloat(plus.style.top) + 12)
     const from = ((tops.at(-1) ?? 0) + (tops.at(-2) ?? 0)) / 2
     fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: from })
     fireEvent.pointerMove(window, { clientX: 90 * scale, clientY: from + mmToPt(20) * scale })
@@ -442,7 +442,7 @@ describe('parts beside each other', () => {
     const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
     const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
     vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
-    const [, afterLogo = 0, afterSender = 0, afterTop = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map(
+    const [, afterLogo = 0, afterSender = 0, afterTop = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus[data-place]')].map(
       (plus) => Number.parseFloat(plus.style.top) + 12,
     )
     const drag = (x: number, y: number, end: () => void): void => {
@@ -489,7 +489,7 @@ describe('parts beside each other', () => {
     fireEvent.pointerMove(page, { ...at, clientX: 5 })
     expect(shown.querySelector('.paper-hover')).toBeNull()
 
-    const foot = Math.max(...[...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12))
+    const foot = Math.max(...[...shown.querySelectorAll<HTMLElement>('.paper-plus[data-place]')].map((plus) => Number.parseFloat(plus.style.top) + 12))
     fireEvent.pointerDown(page, { ...at, button: 0 })
     fireEvent.pointerMove(window, { clientX: 74 * scale, clientY: foot })
     const tag = within(shown).getByText('unter «Zahlungsfrist»')
@@ -527,7 +527,7 @@ describe('parts beside each other', () => {
     const page = within(shown).getByRole('group', { name: 'Seite 1 von 1' })
     const scale = Number(page.style.getPropertyValue('--total-scale-factor'))
     vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 595.28 * scale, 841.89 * scale))
-    const [, , over = 0, under = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus')].map((plus) => Number.parseFloat(plus.style.top) + 12)
+    const [, , over = 0, under = 0] = [...shown.querySelectorAll<HTMLElement>('.paper-plus[data-place]')].map((plus) => Number.parseFloat(plus.style.top) + 12)
     const y = over + (under - over) / 4
     fireEvent.pointerDown(page, { button: 0, pointerType: 'mouse', clientX: 70 * scale, clientY: y })
     fireEvent.pointerMove(window, { clientX: 70 * scale + 40, clientY: y })

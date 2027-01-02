@@ -131,6 +131,14 @@ export const QUESTIONS_EN = {
   'status.imageExchanged': '{name} exchanged.',
   'status.accountTaken': 'The new IBAN is taken. It is for this template alone.',
   'status.changedAlong': 'Changed {field}, everywhere in this payment.',
+
+  'place.onceOnly': 'This stands only once on the page, not on every page.',
+  'place.pageNumber': 'Page number',
+  'place.pageNumberOwn': 'A page number stands on every page, from the second where page 1 has a header of its own.',
+  'history.takeOnEveryPage': 'Take onto every page',
+  'history.firstPageTop': 'Change page 1’s top',
+  'status.takeOnEveryPage': '“{name}” stands on every page now.',
+  'status.partMoved': '“{name}” is moved.',
 } as const
 
 /** One language's words for the questions: a message for every one this file has, and no other. */

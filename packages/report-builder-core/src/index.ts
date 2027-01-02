@@ -84,6 +84,8 @@ export { blockOf, pageBlocks, pageMoves, pagePlaces, placesFor } from './page-bl
 export type { PageBlock, PagePlace } from './page-blocks.js'
 export { PAGE_KINDS, pageOffers } from './page-kinds.js'
 export type { PageKind, PageOffer } from './page-kinds.js'
+export { firstPageTop, mayTakeOnEveryPage, runningMoves, runningOffers, runningParts, runningRegionOf, RUNNING_KINDS, RUNNING_REGIONS } from './page-running.js'
+export type { FirstPageTop, RunningKind, RunningOffer, RunningRegion } from './page-running.js'
 export { alignmentOf } from './page-align.js'
 export { fontOf, isPale, sizeStep } from './page-font.js'
 export type { FontChange, TextFont } from './page-font.js'
