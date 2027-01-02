@@ -222,6 +222,7 @@ function Group({
   return (
     <div ref={element} role="group" aria-label={group.label} data-report-part="property-group">
       <span aria-hidden="true">{group.label}</span>
+      {group.note === undefined ? null : <p data-report-part="property-note">{group.note}</p>}
       {group.fields.map((field, at) => (
         // A draft never outlives its field: leaving the field commits it, before anything else can be selected.
         <Row key={field.key} field={field} at={first + at} ids={ids} act={act} />

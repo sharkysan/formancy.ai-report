@@ -426,6 +426,15 @@ the type, holds a format the choices do not know as the report holds it,
 and shows an e-invoice refusal on the field; table totals and a payment
 part's amount wait
 ([0157](docs/decisions/0157-a-value-in-a-sentence-and-a-table-column-print-as-the-chart-already-offers.md)).
+A report's totals and parameters stand in the report properties, after the
+styles: builder-core's `declaration-fields.ts` lists Summen then Parameter,
+each with how many places `declaration-uses.ts` finds, a jump, add, change
+and delete; the name stays fixed; an unused one deletes without a question;
+a used one asks for a replacement, and none is not offered when the payment
+part pays that total; a total may take a field or an expression of each
+row; Angabe einfügen offers totals as well as parameters; parameters move
+through `moveParameter`
+([0158](docs/decisions/0158-a-reports-totals-and-parameters-stand-in-the-report-properties-after-the-styles.md)).
 The white between two things on it is one measure, however many spacers make
 it: `page-whites.ts`'s `pageWhites`, which `setWhite` makes one spacer of so
 many millimetres, or none; the Studio hatches it where the render says it is

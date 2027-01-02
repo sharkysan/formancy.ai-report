@@ -83,6 +83,8 @@ export interface GroupSpec {
   readonly count?: number
   readonly fields: readonly FieldSpec[]
   readonly buttons: readonly GroupButton[]
+  /** A sentence under the group, already in the editor's language: what changing a total the payment pays does (0158). */
+  readonly note?: string
   readonly optional?: {
     readonly present: boolean
     readonly value: unknown

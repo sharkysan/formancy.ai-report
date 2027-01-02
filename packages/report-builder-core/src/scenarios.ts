@@ -27,7 +27,8 @@
  * edited (`scenario-charts.ts`), a signing place added and edited
  * (`scenario-signing-places.ts`), a report's languages
  * (`scenario-languages.ts`), a report's styles (`scenario-styles.ts`), how
- * a value prints (`scenario-formats.ts`), a
+ * a value prints (`scenario-formats.ts`), a report's totals and parameters
+ * (`scenario-declarations.ts`), a
  * run set below or above the line
  * (`scenario-baselines.ts`), a model's translation reviewed word by
  * word (`scenario-translation.ts`), a change a person describes in
@@ -53,6 +54,7 @@ import { body, scenarioReport } from './scenario-report.js'
 import { signingPlaceScenarios } from './scenario-signing-places.js'
 import { styleScenarios } from './scenario-styles.js'
 import { formatScenarios } from './scenario-formats.js'
+import { declarationScenarios } from './scenario-declarations.js'
 import { tableGroupScenarios } from './scenario-table-group.js'
 import { dataScenarios } from './scenario-data.js'
 import { missingScenarios } from './scenario-missing.js'
@@ -366,6 +368,7 @@ export function builderScenarios(locale: EditorLocale): readonly BuilderScenario
     ...languageScenarios(locale),
     ...styleScenarios(locale),
     ...formatScenarios(locale),
+    ...declarationScenarios(locale),
     ...baselineScenarios(locale),
     ...sentenceScenarios(locale),
     ...sampleScenarios(locale),

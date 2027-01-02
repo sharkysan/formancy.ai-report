@@ -77,7 +77,7 @@ describe('a value typed by hand', () => {
     const { editor, typed } = writing([text('Dear Mia Frei')], read, { datasets: { ...report.datasets, header: { ...header, fields } } })
     expect(typed().map(({ use }) => use.label)).toEqual(['Use the value “Customer (tenant)”'])
     const [sentence] = editor.state().properties.fields
-    expect(sentence?.sentence?.insert?.offered.map(({ label }) => label)).toEqual(['Customer (customer)', 'Customer (tenant)', 'Parameter: From'])
+    expect(sentence?.sentence?.insert?.offered.map(({ label }) => label)).toEqual(['Customer (customer)', 'Customer (tenant)', 'Parameter: From', 'Total: total'])
   })
 
   // Of the sender's town, a customer's own; of a value all of them share;

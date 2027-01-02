@@ -187,7 +187,7 @@ describe('a sentence’s field', () => {
     const { insert, values } = sentence(editor)
     expect(values).toEqual([])
     expect(insert).toMatchObject({ label: 'Insert a value into Text', text: 'Insert a value' })
-    expect(insert?.offered.map(({ label }) => label)).toEqual(['Customer', 'Parameter: From'])
+    expect(insert?.offered.map(({ label }) => label)).toEqual(['Customer', 'Parameter: From', 'Total: total'])
     expect(editor.dispatch({ type: 'setProperty', key: '/content', value: `Introduction for ${String(insert?.offered[0]?.letter)}` })).toEqual({ ok: true })
     expect(JSON.stringify(session.document().regions.body)).toContain(JSON.stringify([text('Introduction for '), customer]))
     expect(sentence(editor).values.map(({ label }) => label)).toEqual(['Customer'])

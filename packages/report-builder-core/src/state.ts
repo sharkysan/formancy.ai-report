@@ -49,6 +49,7 @@ import { buildOutline, outlineOrder, outlineParts, selectionKey } from './outlin
 import { paletteEntries } from './palette.js'
 import { propertyHeading, propertyPanel, propertyTarget, specsOf } from './properties.js'
 import type { StyleView } from './style-fields.js'
+import type { DeclarationView } from './declaration-fields.js'
 import type { FieldError } from './properties.js'
 import { sampleLines } from './samples.js'
 import type { Samples } from './samples.js'
@@ -99,11 +100,29 @@ export interface Local {
   readonly openedStyle: string | null
   /** The used style a replacement is asked for, and the replacement chosen (0156). */
   readonly removingStyle: { readonly id: string; readonly replacement: string } | null
+  /** The total whose fields are open in the report's properties (0158). */
+  readonly openedTotal: string | null
+  /** The used total a replacement is asked for, and the replacement chosen (0158). */
+  readonly removingTotal: { readonly id: string; readonly replacement: string } | null
+  /** The parameter whose fields are open (0158). */
+  readonly openedParameter: string | null
+  /** The used parameter a replacement is asked for (0158). */
+  readonly removingParameter: { readonly id: string; readonly replacement: string } | null
 }
 
 /** What the styles' groups are shown with. */
 export function styleViewOf(local: Local): StyleView {
   return { opened: local.openedStyle, removing: local.removingStyle }
+}
+
+/** What the totals' and the parameters' groups are shown with. */
+export function declarationViewOf(local: Local): DeclarationView {
+  return {
+    openedTotal: local.openedTotal,
+    removingTotal: local.removingTotal,
+    openedParameter: local.openedParameter,
+    removingParameter: local.removingParameter,
+  }
 }
 
 /** The editor's own at the start: nothing selected, the zoom clamped, the host's view as given. */
@@ -128,6 +147,10 @@ export function openingLocal(zoom: number | undefined, host: HostView | null): L
     inserting: false,
     openedStyle: null,
     removingStyle: null,
+    openedTotal: null,
+    removingTotal: null,
+    openedParameter: null,
+    removingParameter: null,
   }
 }
 
@@ -440,7 +463,7 @@ export function buildState(
   const library = imageLibrary(images, derived, local.adding)
   const panel = propertyPanel(
     panelTarget,
-    specsOf(panelTarget, report, t, locale, derived.edited, styleViewOf(local)),
+    specsOf(panelTarget, report, t, locale, derived.edited, styleViewOf(local), declarationViewOf(local)),
     propertyHeading(panelTarget, labels, t),
     local.errors,
     fieldDiagnostics(derived),

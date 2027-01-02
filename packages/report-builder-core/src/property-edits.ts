@@ -14,7 +14,7 @@ import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { fieldLabel, fieldsOf, pageRoomMessage, propertyChange, propertyTarget, refusalMessage } from './properties.js'
 import type { PropertyTarget } from './properties.js'
-import { styleViewOf } from './state.js'
+import { declarationViewOf, styleViewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import { keepingWords } from './words-kept.js'
 import type { EditorWords } from './words.js'
@@ -38,7 +38,9 @@ export function propertyActions(editing: PropertyEditing, words: EditorWords) {
 
   /** The field of `target` keyed `key`, as `report` has it. */
   function fieldOf(target: PropertyTarget, report: ReportDefinition, key: string): FieldSpec | undefined {
-    return fieldsOf(target, report, t, words.locale, editing.current().edited, styleViewOf(editing.local())).find((candidate) => candidate.key === key)
+    return fieldsOf(target, report, t, words.locale, editing.current().edited, styleViewOf(editing.local()), declarationViewOf(editing.local())).find(
+      (candidate) => candidate.key === key,
+    )
   }
 
   function setProperty(key: string, value: string | boolean): EditorOutcome {
@@ -78,12 +80,20 @@ export function propertyActions(editing: PropertyEditing, words: EditorWords) {
     }
     const renamed = /^\/styles\/([^/]+)\/id$/.exec(key)
     const replacing = /^\/styles\/([^/]+)\/replacement$/.exec(key)
+    const replacingTotal = /^\/aggregates\/([^/]+)\/replacement$/.exec(key)
+    const replacingParameter = /^\/parameters\/([^/]+)\/replacement$/.exec(key)
     setLocal({
       errors: forget,
       ...(renamed === null || typeof written.value !== 'string' ? {} : { openedStyle: written.value }),
       ...(replacing === null || typeof value !== 'string' || editing.local().removingStyle === null
         ? {}
         : { removingStyle: { id: replacing[1] as string, replacement: value } }),
+      ...(replacingTotal === null || typeof value !== 'string' || editing.local().removingTotal === null
+        ? {}
+        : { removingTotal: { id: replacingTotal[1] as string, replacement: value } }),
+      ...(replacingParameter === null || typeof value !== 'string' || editing.local().removingParameter === null
+        ? {}
+        : { removingParameter: { id: replacingParameter[1] as string, replacement: value } }),
       ...announce(t(change.said ?? 'status.changed', { ...change.values, field: fieldWords(spec.words, t) })),
     })
     return DONE

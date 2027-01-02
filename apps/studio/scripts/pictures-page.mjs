@@ -153,4 +153,34 @@ export const PAGE_ACTS = {
     await part.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
     return { parts: { Printed: part } }
   },
+
+  // The chapter on a report's totals: Vorlage bauen, the invoice, nothing
+  // selected, the properties scrolled to Summen.
+  'handbook-sums': async (page) => {
+    await page.getByRole('group', { name: DE_CH.view, exact: true }).getByRole('radio', { name: DE_CH['view.settings'], exact: true }).check()
+    await page.getByRole('combobox', { name: DE_CH.starter, exact: true }).selectOption('invoice')
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    const report = builder.getByRole('button', { name: german('properties.report'), exact: true })
+    if ((await report.count()) > 0) await report.click()
+    await builder.getByRole('form', { name: german('properties.report'), exact: true }).waitFor()
+    const closeStyle = builder.getByRole('button', { name: german('action.closeStyle', { name: 'address' }), exact: true })
+    if ((await closeStyle.count()) > 0) await closeStyle.click()
+    const hide = builder.getByRole('button', { name: german('action.hidePane', { pane: german('pane.problems') }), exact: true })
+    if ((await hide.count()) > 0) await hide.click()
+    const sums = builder.getByRole('group', { name: german('totals.heading'), exact: true })
+    await sums.waitFor()
+    await sums.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await builder.getByRole('group', { name: /^total, benutzt an/ }).waitFor()
+    return { parts: { Properties: builder.locator(".wb-body[data-pane='properties']") } }
+  },
+
+  // And total opened: the payment sentence, Funktion, Ausdruck, Rundung.
+  'handbook-sum-open': async (page) => {
+    const builder = page.getByRole('region', { name: german('editor.label'), exact: true })
+    await builder.getByRole('button', { name: german('action.changeTotal', { name: 'total' }), exact: true }).click()
+    const total = builder.getByRole('group', { name: /^total, benutzt an/ })
+    await total.getByRole('textbox', { name: german('run.expression'), exact: true }).waitFor()
+    await total.evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    return { parts: { Total: total } }
+  },
 }

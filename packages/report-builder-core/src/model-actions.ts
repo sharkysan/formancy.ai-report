@@ -152,6 +152,22 @@ export type EditorAction =
   | { readonly type: 'replaceStyle' }
   /** Leaves a used style where it is (0156). */
   | { readonly type: 'cancelRemoveStyle' }
+  /** Adds a total the report does not have, in one undo step, and opens it (0158). */
+  | { readonly type: 'addTotal' }
+  | { readonly type: 'openTotal'; readonly id: string }
+  | { readonly type: 'closeTotal'; readonly id: string }
+  /** Takes an unused total away, or asks what should stand where a used one does (0158). */
+  | { readonly type: 'askRemoveTotal'; readonly id: string }
+  | { readonly type: 'replaceTotal' }
+  | { readonly type: 'cancelRemoveTotal' }
+  /** Adds a parameter the report does not have, with a default, in one undo step, and opens it (0158). */
+  | { readonly type: 'addParameter' }
+  | { readonly type: 'openParameter'; readonly id: string }
+  | { readonly type: 'closeParameter'; readonly id: string }
+  | { readonly type: 'moveParameter'; readonly id: string; readonly to: number }
+  | { readonly type: 'askRemoveParameter'; readonly id: string }
+  | { readonly type: 'replaceParameter' }
+  | { readonly type: 'cancelRemoveParameter' }
   /**
    * Puts `value` in the place of what was typed from `start` to `end` of
    * the selected text's `sentence`, its words with a character for each

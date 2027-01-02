@@ -81,10 +81,10 @@ describe('a signing place’s fields', () => {
   })
 
   // The mark is a choice of SIGNING_MARKS, named in the editor's words; a
-  // caption's field or parameter a choice of what the validator takes in
-  // one -- the header's fields but an image, and the parameters, never a
-  // detail field, which no row is current to read.
-  test('offer the marks the format has, and bind a caption to the header’s fields and the parameters alone', () => {
+  // caption's field, parameter or total a choice of what the validator takes
+  // in one -- the header's fields but an image, the parameters and the
+  // totals, never a detail field, which no row is current to read.
+  test('offer the marks the format has, and bind a caption to the header’s fields, the parameters and the totals', () => {
     const { editor } = selectedPlace(richReport(), 'customer-signs', 'de-CH')
     const german = editorText('de-CH')
     expect(field(editor.state(), german('field.mark')).options?.map((option) => [option.value, option.label])).toEqual(
@@ -93,6 +93,7 @@ describe('a signing place’s fields', () => {
     expect(field(editor.state(), 'Beschriftung, Teil 2: Feld').options?.map((option) => [option.value, option.label])).toEqual([
       ['field:header:customer', 'Customer'],
       ['parameter:from', 'Parameter: From'],
+      ['aggregate:total', 'Total: total'],
     ])
   })
 
