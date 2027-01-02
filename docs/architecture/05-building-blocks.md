@@ -1027,7 +1027,9 @@ columns as ticks (`asked.tsx`), what a missing value prints in four
 plain answers (`missing.tsx`), an account that counts once it was read
 under the old one, kept until then (`payment.tsx`, `account.tsx`, `draft.ts`) and a picture exchanged
 where it stands (`picture.tsx`) and made larger or smaller as a chart and a code
-are (`size.tsx`), what a chart shows (`chart.tsx`) and what is wrong with a code
+are (`size.tsx`), whether the logo is already on the letter paper
+(`letter-paper.tsx`, a mail PDF and a letter-paper PDF of the same report,
+[0155](../decisions/0155-the-logo-asks-whether-it-is-already-on-the-letter-paper-and-the-preview-offers-a-mail-pdf-and-a-letter-paper-pdf.md)), what a chart shows (`chart.tsx`) and what is wrong with a code
 (`code.tsx`), with what is done to a part as a whole
 under it (`part-acts.tsx`, `insert-choice.tsx`), and on the paper itself
 (`preview/use-arranging.tsx`, `page-places.ts`: where a place is seen, the

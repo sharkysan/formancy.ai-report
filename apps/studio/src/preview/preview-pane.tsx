@@ -51,6 +51,7 @@ import { bringAsked } from '../questions/in-sight.js'
 import { anyWaits, lineSays, NOTHING_KEPT } from '../questions/draft.js'
 import type { Kept } from '../questions/draft.js'
 import { arrangingOf } from '../questions/arranging.js'
+import { forLetterPaper, letterheadBox, letterheadIds } from './letter-paper.js'
 import { PdfView } from './pdf-view.js'
 import { renderProblem, runtimeProblems, targetOf } from './problems.js'
 import type { PreviewProblem, ProblemTarget } from './problems.js'
@@ -123,6 +124,8 @@ export function PreviewPane({
   onPrint,
   quiet = false,
   kept = NOTHING_KEPT,
+  alreadyOnPaper = false,
+  letterPaper = false,
 }: {
   id: string
   place: HostViewPlace
@@ -135,6 +138,10 @@ export function PreviewPane({
   quiet?: boolean
   /** What was typed beside it and is not on it yet (0135). */
   kept?: Kept
+  /** Whether the logo is already on the letter paper (0155). */
+  alreadyOnPaper?: boolean
+  /** Beside the parts: the two PDFs, and the mark when `alreadyOnPaper`. */
+  letterPaper?: boolean
 }): ReactElement {
   const words = useStudioText()
   const { t, locale } = words
@@ -155,6 +162,44 @@ export function PreviewPane({
     if (after !== null) setAsIs(false)
   }
   const { shown, rendering, fault } = usePreview(opened, printing, images, mode, after, asIs)
+  const printedMail = shown?.outcome.kind === 'printed' ? shown : null
+  const mailPrint = printedMail?.outcome.kind === 'printed' ? printedMail.outcome : null
+  const [letterPdf, setLetterPdf] = useState<Uint8Array | undefined>()
+  const [lettering, setLettering] = useState(false)
+  useEffect(() => {
+    if (!letterPaper || printedMail === null || mailPrint === null) {
+      setLetterPdf(undefined)
+      setLettering(false)
+      return
+    }
+    if (!alreadyOnPaper) {
+      setLetterPdf(mailPrint.pdf)
+      setLettering(false)
+      return
+    }
+    const abort = new AbortController()
+    setLettering(true)
+    void import('./pipeline.js').then(async ({ preview: print }) => {
+      const report = forLetterPaper(printedMail.report, mailPrint.boxes)
+      const outcome = await print(
+        {
+          report,
+          starter: printing,
+          mode,
+          images,
+          creationDate: new Date().toISOString(),
+          locale: languages.edited,
+        },
+        abort.signal,
+      )
+      if (abort.signal.aborted) return
+      setLetterPdf(outcome.kind === 'printed' ? outcome.pdf : mailPrint.pdf)
+      setLettering(false)
+    })
+    return () => abort.abort()
+  }, [letterPaper, alreadyOnPaper, printedMail, mailPrint, printing, mode, images, languages.edited])
+  const marked =
+    letterPaper && alreadyOnPaper && printedMail !== null && mailPrint !== null ? letterheadBox(mailPrint.boxes, letterheadIds(printedMail.report)) : null
   // The printed render whose PDF the viewer holds, as it says once PDF.js has opened it; none while no PDF is drawn.
   const [onPaper, setOnPaper] = useState<Shown | null>(null)
   const printed = shown?.outcome.kind === 'printed' ? shown : null
@@ -347,6 +392,10 @@ export function PreviewPane({
           name={opened.starter.id}
           stale={rendering || printed === null}
           stopped={!rendering && printed === null}
+          letterPaper={letterPaper}
+          letterPdf={letterPdf}
+          lettering={lettering}
+          held={marked}
           onLoaded={(pdf) => setOnPaper((was) => (printed?.outcome.kind === 'printed' && printed.outcome.pdf === pdf ? printed : was))}
         />
       ) : null}

@@ -93,4 +93,22 @@ export const PAGE_ACTS = {
     )
     return { parts: { Parts }, keepFocus: true }
   },
+
+  // The chapter on letter paper: the window is already undone by the running
+  // pictures, the add menu closed, the list scrolled back to Logo, Yes, the mail print marked.
+  // The whole list and the Preview, so that the clip holds every word it shows.
+  'handbook-letter-paper': async (page) => {
+    const Parts = partsOf(page)
+    await page.keyboard.press('Escape')
+    await Parts.locator('.questions-list').evaluate((element) => {
+      element.scrollTop = 0
+    })
+    const button = page.getByRole('button', { name: /^Logo/ })
+    await button.click()
+    await Parts.getByRole('group', { name: DE_CH['letter.which'], exact: true }).getByRole('button', { name: DE_CH['letter.yes'], exact: true }).click()
+    const Preview = previewOf(page)
+    await Preview.locator('.paper-letterhead').waitFor()
+    await untilPrinted(page)
+    return { parts: { Parts, Preview } }
+  },
 }

@@ -307,14 +307,14 @@ async function answered(gate, page, words) {
   await page.keyboard.type(TYPED)
   const [file] = await Promise.all([
     page.waitForEvent('download', { timeout: WITHIN }),
-    previewOf(page).getByRole('link', { name: 'Download PDF', exact: true }).click(),
+    previewOf(page).getByRole('link', { name: 'PDF to email', exact: true }).click(),
   ])
   const { pages } = await readPdf(new Uint8Array(readFileSync(await file.path())))
   const says = pages
     .flatMap((each) => each.items.map(({ text }) => text))
     .join(' ')
     .replaceAll(/\s+/g, ' ')
-  check('Download PDF pressed straight after typing saves the page with the words', says.includes(TYPED.trim()) ? null : `it says "${says.slice(0, 400)}"`)
+  check('PDF to email pressed straight after typing saves the page with the words', says.includes(TYPED.trim()) ? null : `it says "${says.slice(0, 400)}"`)
   await undo.click()
   check('and Undo takes them back', await untilSays(page, TYPED.trim(), false))
 

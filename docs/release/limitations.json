@@ -5465,6 +5465,25 @@
           "heldBy": "apps/studio/src/preview/on-paper.test.tsx"
         }
       ]
+    },
+    "0155": {
+      "reviewed": "sha256:4194ab11af2f0c3d48b25dd34caccb0186b1cdce4084354efa293f36a42b94aa",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "The letter-paper question is asked of a letterhead the starters name logo and sender; another picture is not asked.",
+          "heldBy": "apps/studio/src/preview/letter-paper.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Whether the logo is already on the letter paper lives in the tab: a reload, or another starter, begins with No.",
+          "heldBy": "apps/studio/src/questions/letter-paper.test.tsx"
+        },
+        {
+          "area": "builders",
+          "says": "The preview shows the mail print, marked, not the letter-paper PDF; Word is the mail print's, with logo and sender."
+        }
+      ]
     }
   }
 }

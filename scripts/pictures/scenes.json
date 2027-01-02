@@ -436,7 +436,7 @@
     "page": "docs/handbook/de/eine-vorlage-anpassen.md",
     "title": "Der Teil mit dem Logo",
     "caption": "Das Logo austauschen und seine Grösse ändern.",
-    "alt": "Der Teil Logo mit dem Knopf Anderes Bild wählen und den Knöpfen Kleiner und Grösser.",
+    "alt": "Der Teil Logo mit dem Knopf Anderes Bild wählen, den Knöpfen Kleiner und Grösser, und der Frage Schon auf Ihrem Briefpapier gedruckt.",
     "quotes": {}
   },
   {
@@ -517,6 +517,16 @@
     "title": "Was soll oben stehen?",
     "caption": "Oben etwas hinzufügen, angeklickt: Text, Bild oder Logo, Linie und Seitenzahl, und grau, was nur einmal steht.",
     "alt": "Unter Oben etwas hinzufügen die Frage Was soll oben stehen, mit Text, Bild oder Logo, Linie und Seitenzahl, darunter grau Weitere Tabelle, Diagramm, Platz für eine Unterschrift und Neue Seite.",
+    "quotes": {}
+  },
+  {
+    "id": "handbook-letter-paper",
+    "app": "studio",
+    "placement": "page",
+    "page": "docs/handbook/de/briefpapier.md",
+    "title": "Schon auf dem Briefpapier",
+    "caption": "Ja: Auf der Vorschau umrahmt ein gestrichelter Rahmen Logo und Absender, und darin steht, dass beides schon auf dem Briefpapier ist.",
+    "alt": "Der Teil Logo mit Ja gewählt, darunter der Hinweis dass der Platz auf Briefpapier weiss bleibt, und auf der Vorschau ein gestrichelter Rahmen um Logo und Absenderzeile.",
     "quotes": {}
   },
   {

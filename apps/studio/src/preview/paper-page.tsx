@@ -50,6 +50,7 @@ export function Page({
   hover,
   over,
   tools,
+  held,
 }: {
   loaded: Loaded
   number: number
@@ -69,6 +70,8 @@ export function Page({
   over: ReactElement | null
   /** What the page is worked on with (0136). */
   tools?: ReactElement | null
+  /** The letterhead already on the paper, marked over the mail print (0155). */
+  held?: ReactElement | null
 }): ReactElement {
   const { locale } = useStudioText()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -140,6 +143,7 @@ export function Page({
       ))}
       <div ref={text} className="paper-text" />
       {over}
+      {held}
       {tools}
     </div>
   )

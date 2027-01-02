@@ -68,6 +68,8 @@ interface PartProps extends KeptProps {
   readonly ownFace: () => Promise<Uint8Array | undefined>
   /** The head or the foot this part prints in; undefined where it prints once. */
   readonly running?: RunningRegion
+  readonly onPaper: boolean
+  readonly setOnPaper: (onPaper: boolean) => void
 }
 
 /** The payments `part` asks for: a part of the report's own level, or the codes in it. */
@@ -94,6 +96,8 @@ function Body({
   now,
   trialOf,
   ownFace,
+  onPaper,
+  setOnPaper,
 }: PartProps): ReactElement {
   const { t, locale } = useStudioText()
   const { selection, diagnostics } = state
@@ -135,6 +139,8 @@ function Body({
         now={now}
         trialOf={trialOf}
         ownFace={ownFace}
+        onPaper={onPaper}
+        setOnPaper={setOnPaper}
       />
     )
   return (
@@ -168,6 +174,8 @@ function Body({
                 now={now}
                 trialOf={trialOf}
                 ownFace={ownFace}
+                onPaper={onPaper}
+                setOnPaper={setOnPaper}
               />
             ) : null}
           </div>
@@ -264,6 +272,8 @@ export function QuestionsPane({
   seePage,
   kept,
   keep,
+  onPaper,
+  setOnPaper,
 }: {
   readonly opened: Opened
   /** The files the page keeps: the mark's colours are offered to its texts. */
@@ -278,6 +288,9 @@ export function QuestionsPane({
   readonly openSettings: () => void
   /** Brings the page into sight, where it stands under the questions. */
   readonly seePage: () => void
+  /** Whether the logo is already on the letter paper (0155). */
+  readonly onPaper: boolean
+  readonly setOnPaper: (onPaper: boolean) => void
 } & KeptProps): ReactElement {
   const { t, locale } = useStudioText()
   const { editor, session } = opened
@@ -319,6 +332,8 @@ export function QuestionsPane({
         trialOf={trialOf}
         ownFace={ownFace}
         {...(running === undefined ? {} : { running })}
+        onPaper={onPaper}
+        setOnPaper={setOnPaper}
       />
     ))
   const words = useMemo(() => editorText(locale), [locale])

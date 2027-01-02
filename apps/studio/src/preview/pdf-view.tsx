@@ -44,6 +44,7 @@ import { Page } from './paper-page.js'
 import type { Loaded } from './paper-page.js'
 import { fontKey } from '../questions/font.js'
 import { toNew } from '../questions/part-acts.js'
+import { LetterPaperLinks, LetterPaperMark, paperScale } from './letter-paper-view.js'
 import { SaveLink } from './save-link.js'
 import { useArranging } from './use-arranging.js'
 import { usePaperWriting } from './use-paper-writing.js'
@@ -163,6 +164,10 @@ export function PdfView({
   arranging,
   quiet = false,
   onLoaded,
+  letterPaper = false,
+  letterPdf,
+  lettering = false,
+  held = null,
 }: {
   pdf: Uint8Array
   boxes?: readonly DrawnBox[]
@@ -186,6 +191,14 @@ export function PdfView({
   stopped?: boolean
   bill?: boolean
   onLoaded?: (pdf: Uint8Array) => void
+  /** Beside the parts (0155): two PDFs, the one to email and the one for letter paper. */
+  letterPaper?: boolean
+  /** The letter-paper PDF; the mail PDF while it is the same print, or still on its way. */
+  letterPdf?: Uint8Array | undefined
+  /** A letter-paper print is on its way. */
+  lettering?: boolean
+  /** Where the letterhead stands on the mail print, marked when it is already on the paper. */
+  held?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number } | null
 }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -297,6 +310,11 @@ export function PdfView({
   const from = loaded?.from
   const url = useObjectUrl(
     useMemo(() => from?.slice().buffer, [from]),
+    'application/pdf',
+  )
+  const paperBytes = letterPdf ?? from
+  const paperUrl = useObjectUrl(
+    useMemo(() => paperBytes?.slice().buffer, [paperBytes]),
     'application/pdf',
   )
   const xmlUrl = useObjectUrl(loaded?.xml, 'application/xml')
@@ -484,7 +502,9 @@ export function PdfView({
             )}
           </div>
         )}
-        {url === undefined ? null : (
+        {url === undefined ? null : letterPaper ? (
+          <LetterPaperLinks mail={url} paper={paperUrl} name={name} printing={late} lettering={lettering} stopped={stopped} />
+        ) : (
           <SaveLink className="tool download" href={url} file={`${name}.pdf`} printing={late} stopped={stopped}>
             {t('download.pdf')}
           </SaveLink>
@@ -557,6 +577,7 @@ export function PdfView({
                 hover={arranging === undefined ? undefined : onPage.hover}
                 tools={onPage.over(index + 1)}
                 over={writing.over(index + 1)}
+                held={held === null || index !== 0 ? null : <LetterPaperMark box={held} scale={paperScale(shown)} />}
               />
             ))}
         {onPage.tag}
