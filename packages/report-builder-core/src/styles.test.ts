@@ -187,6 +187,24 @@ describe('the report’s styles', () => {
     )
   })
 
+  // Die Schrift and die Textausrichtung are feminine: their empty choice
+  // is Keine. Der Stil is masculine, so a replacement of none stays Keiner.
+  // French agrees with la police and l'alignement. A dash is not a word.
+  test('says Keine for an empty font and alignment, and Keiner where the choice is a style', () => {
+    const empty = (locale: 'de-CH' | 'fr-CH' | 'en') => {
+      const { editor } = editorOver(invoice(), { locale })
+      ok(editor.dispatch({ type: 'openStyle', id: 'address' }))
+      const font = field(editor.state(), '/styles/address/font')?.options?.[0]?.label
+      const align = field(editor.state(), '/styles/address/align')?.options?.[0]?.label
+      ok(editor.dispatch({ type: 'askRemoveStyle', id: 'address' }))
+      const style = field(editor.state(), '/styles/address/replacement')?.options?.[0]?.label
+      return { font, align, style }
+    }
+    expect(empty('de-CH')).toEqual({ font: 'Keine', align: 'Keine', style: 'Keiner' })
+    expect(empty('fr-CH')).toEqual({ font: 'Aucune', align: 'Aucun', style: 'Aucun' })
+    expect(empty('en')).toEqual({ font: 'None', align: 'None', style: 'None' })
+  })
+
   // Add puts a style the session accepts, and the list is the report's,
   // so a reload would show it.
   test('adds a style in one undo step', () => {

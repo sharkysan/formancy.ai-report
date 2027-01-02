@@ -67,6 +67,8 @@ export function styleScenarios(locale: EditorLocale): readonly BuilderScenario[]
         { expect: 'present', role: 'button', name: '[Street]' },
         { expect: 'present', role: 'button', name: '[Town]' },
         { do: 'click', ...change },
+        { do: 'choose', role: PROPERTY_ROLES.select, name: t('field.styleFont'), option: t('option.noFont') },
+        { do: 'choose', role: PROPERTY_ROLES.select, name: t('field.align'), option: t('option.noAlign') },
         { expect: 'value', ...size, value: '10' },
         { do: 'fill', ...size, text: '8' },
         {

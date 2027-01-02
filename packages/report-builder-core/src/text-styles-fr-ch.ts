@@ -16,6 +16,8 @@ export const STYLES_FR_CH: StylesCatalogue = {
   'field.styleBold': 'Gras',
   'field.styleItalic': 'Italique',
   'field.styleReplacement': `Que faut-il mettre à la place${NB}?`,
+  'option.noFont': 'Aucune',
+  'option.noAlign': 'Aucun',
   'action.addStyle': 'Ajouter un style',
   'action.changeStyle': 'Modifier {name}',
   'action.closeStyle': 'Fermer {name}',

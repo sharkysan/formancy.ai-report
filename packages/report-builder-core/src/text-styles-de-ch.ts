@@ -14,6 +14,8 @@ export const STYLES_DE_CH: StylesCatalogue = {
   'field.styleBold': 'Fett',
   'field.styleItalic': 'Kursiv',
   'field.styleReplacement': 'Was soll dort stehen?',
+  'option.noFont': 'Keine',
+  'option.noAlign': 'Keine',
   'action.addStyle': 'Stil hinzufügen',
   'action.changeStyle': '{name} ändern',
   'action.closeStyle': '{name} schliessen',

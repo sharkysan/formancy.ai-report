@@ -1223,8 +1223,8 @@
       "width": 351,
       "height": 444
     },
-    "bytes": 25336,
-    "sha256": "39a32a2feba95e01a840e26a20fa918ae52e54c1f08a94497016a7905e8d205c",
+    "bytes": 25076,
+    "sha256": "f068b5a93a237c76be3d7a250c8b93e152a50b7b1cf378ce30c6354a477bb1d0",
     "look": {
       "platform": "linux-x64",
       "playwright": "1.66.1",
@@ -1238,7 +1238,7 @@
     "data": "the starters of @formancy/report-corpus and their synthetic data, as the Studio’s build carries them",
     "stylesheet": "sha256 31203ed1866d93650c37acd4276fcafcba015b4cb2460facacaff7e4097112f7 of src/studio.css with its imports, and @formancy/themes 0.21.0",
     "text": {
-      "Style": "- group \"address, benutzt an 3 Stellen\":\n  - text: Name\n  - textbox \"Name\" [required]: address\n  - text: Schrift\n  - combobox \"Schrift\":\n    - option \"Keiner\" [selected]\n    - option \"sans\"\n    - option \"serif\"\n    - option \"mono\"\n    - option \"face-1\"\n    - option \"face-2\"\n    - option \"face-3\"\n    - option \"face-4\"\n    - option \"face-5\"\n    - option \"face-6\"\n    - option \"face-7\"\n    - option \"face-8\"\n  - text: Grösse (pt)\n  - textbox \"Grösse (pt)\": \"10\"\n  - text: Fett\n  - checkbox \"Fett\"\n  - text: Kursiv\n  - checkbox \"Kursiv\"\n  - text: Farbe\n  - textbox \"Farbe\"\n  - text: Textausrichtung\n  - combobox \"Textausrichtung\":\n    - option \"Keiner\" [selected]\n    - option \"Links\"\n    - option \"Zentriert\"\n    - option \"Rechts\"\n  - button \"[Kunde]\"\n  - button \"[Strasse] [Hausnummer]\"\n  - button \"[PLZ] [Ort]\"\n  - button \"address schliessen\" [pressed]\n  - button \"address löschen\""
+      "Style": "- group \"address, benutzt an 3 Stellen\":\n  - text: Name\n  - textbox \"Name\" [required]: address\n  - text: Schrift\n  - combobox \"Schrift\":\n    - option \"Keine\" [selected]\n    - option \"sans\"\n    - option \"serif\"\n    - option \"mono\"\n    - option \"face-1\"\n    - option \"face-2\"\n    - option \"face-3\"\n    - option \"face-4\"\n    - option \"face-5\"\n    - option \"face-6\"\n    - option \"face-7\"\n    - option \"face-8\"\n  - text: Grösse (pt)\n  - textbox \"Grösse (pt)\": \"10\"\n  - text: Fett\n  - checkbox \"Fett\"\n  - text: Kursiv\n  - checkbox \"Kursiv\"\n  - text: Farbe\n  - textbox \"Farbe\"\n  - text: Textausrichtung\n  - combobox \"Textausrichtung\":\n    - option \"Keine\" [selected]\n    - option \"Links\"\n    - option \"Zentriert\"\n    - option \"Rechts\"\n  - button \"[Kunde]\"\n  - button \"[Strasse] [Hausnummer]\"\n  - button \"[PLZ] [Ort]\"\n  - button \"address schliessen\" [pressed]\n  - button \"address löschen\""
     }
   },
   "studio-narrow": {

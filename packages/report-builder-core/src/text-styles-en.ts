@@ -13,6 +13,8 @@ export const STYLES_EN = {
   'field.styleBold': 'Bold',
   'field.styleItalic': 'Italic',
   'field.styleReplacement': 'What should stand there?',
+  'option.noFont': 'None',
+  'option.noAlign': 'None',
   'action.addStyle': 'Add style',
   'action.changeStyle': 'Change {name}',
   'action.closeStyle': 'Close {name}',

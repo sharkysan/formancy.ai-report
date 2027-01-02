@@ -16,7 +16,8 @@ later.
   the text then using the page font — and a style Anpassen made for one
   text under a heading of its own. On the invoice, the style `address`
   can be made smaller after its three places are shown, and one undo
-  takes it back, in both builders
+  takes it back, in both builders. An empty Schrift or Textausrichtung
+  says Keine; an empty style stays Keiner
   ([0156](docs/decisions/0156-a-reports-styles-stand-in-the-report-properties-after-the-languages.md)).
 - **The logo asks whether it is already on the letter paper.** Under
   Change, Yes leaves that place white on the PDF for letter paper, the

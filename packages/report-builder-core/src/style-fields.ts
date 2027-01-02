@@ -55,9 +55,9 @@ function lookChange(id: string, key: keyof ReturnType<typeof lookOfStyle>, next:
 /** The fields of `style` while it is open. */
 function lookFields(style: PrintStyle, t: EditorText): FieldSpec[] {
   const at = styleKey(style.id)
-  const fonts = [{ value: '', label: t('option.none'), stored: null }, ...FONT_FAMILIES.map((font) => ({ value: font, label: font, stored: font }))]
+  const fonts = [{ value: '', label: t('option.noFont'), stored: null }, ...FONT_FAMILIES.map((font) => ({ value: font, label: font, stored: font }))]
   const aligns = [
-    { value: '', label: t('option.none'), stored: null },
+    { value: '', label: t('option.noAlign'), stored: null },
     ...ALIGNMENTS.map((align) => ({ value: align, label: t(`option.${align}`), stored: align })),
   ]
   const named: FieldSpec = {
