@@ -742,6 +742,19 @@ What it does not do: a side-by-side grid of every language's words, a
 language made the report's own in place of another, and a preview of a
 language with words missing, which the runtime refuses (0063).
 
+## A report's styles
+
+A report's styles stand in the report properties, after the languages
+([0156](../../docs/decisions/0156-a-reports-styles-stand-in-the-report-properties-after-the-languages.md)).
+Each says how many places use it, and a jump selects that place. Add puts
+a style named `fresh`. Change opens its name, font, size, bold, italic,
+colour and alignment. The name can change: a new style, every user, the
+old one gone, in one undo step. An unused style deletes without a
+question. A used one asks what should stand there, another style or
+None, and takes the style away with every user in one step. A style
+Anpassen made for one text stands under a heading of its own. A date
+format's `style` is not counted.
+
 ## A model's translation
 
 Given a model, the editor asks it for the words the language edited lacks,
@@ -1633,7 +1646,10 @@ its group in the outline once it is there, a text put in it by the place
 chooser and drawn in the design view, undone and redone, and the page
 header chosen again, the group and the text going with it, and undone;
 and a page number moved by keyboard, offered the page header and never
-page 1's own. One is about a report's languages: a language
+page 1's own. One is about a report's styles (0156): the list after the languages, the
+invoice-shaped address made smaller after its three places, one undo, an
+unused style deleted without a question, a used one only after None, and
+a rename in one step. One is about a report's languages: a language
 added by its tag, the report's own refused on the field, its words
 missing as problems that name it, the bar's switch choosing it, a box
 described as missing, a text's word written in it from its field, which

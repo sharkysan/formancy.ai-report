@@ -46,6 +46,8 @@ import { paymentPartFields } from './payment-part-fields.js'
 import { buttonName, flatFields, groupName, isGroup } from './property-fields.js'
 import type { GroupSpec, PanelSpec } from './property-fields.js'
 import { FIRST_PAGE_HEADER, languagesGroup, reportFields } from './report-fields.js'
+import { NO_STYLE, stylesGroups } from './style-fields.js'
+import type { StyleView } from './style-fields.js'
 import { selected } from './selection.js'
 import type { Selected } from './selection.js'
 import type { EditorLocale, EditorText, MessageId } from './text.js'
@@ -75,11 +77,23 @@ const ADD_PAYMENT_PART: GroupSpec = {
  * or in a group. In a language besides the report's own, `edited`, a
  * field at a word writes its translation (0063).
  */
-export function specsOf(target: PropertyTarget, report: ReportDefinition, t: EditorText, locale: EditorLocale, edited?: Edited): PanelSpec[] {
+export function specsOf(
+  target: PropertyTarget,
+  report: ReportDefinition,
+  t: EditorText,
+  locale: EditorLocale,
+  edited?: Edited,
+  styles: StyleView = NO_STYLE,
+): PanelSpec[] {
   const context = (row: boolean) => ({ report, t, locale, row, ...(edited === undefined ? {} : { edited }) })
   switch (target.kind) {
     case 'report':
-      return [...reportFields(report, t, locale, edited), ...(report.paymentPart === undefined ? [ADD_PAYMENT_PART] : []), languagesGroup(report, locale)]
+      return [
+        ...reportFields(report, t, locale, edited),
+        ...(report.paymentPart === undefined ? [ADD_PAYMENT_PART] : []),
+        languagesGroup(report, locale),
+        ...stylesGroups(report, t, edited, styles),
+      ]
     case 'component':
       return componentFields(target.component, context(false))
     case 'column':
@@ -90,8 +104,15 @@ export function specsOf(target: PropertyTarget, report: ReportDefinition, t: Edi
 }
 
 /** Every field the panel shows for `target`, those in a group among them: what a field is found by. */
-export function fieldsOf(target: PropertyTarget, report: ReportDefinition, t: EditorText, locale: EditorLocale, edited?: Edited): FieldSpec[] {
-  return flatFields(specsOf(target, report, t, locale, edited))
+export function fieldsOf(
+  target: PropertyTarget,
+  report: ReportDefinition,
+  t: EditorText,
+  locale: EditorLocale,
+  edited?: Edited,
+  styles: StyleView = NO_STYLE,
+): FieldSpec[] {
+  return flatFields(specsOf(target, report, t, locale, edited, styles))
 }
 
 /** A field's accessible name: its words, and its unit where it has one. */

@@ -15,7 +15,7 @@ import type { Diagnostic, DiagnosticSeverity } from '@formancy/report-core'
 import { heldRegions, walkComponents, writtenIn } from '@formancy/report-spec'
 import type { Component, ReportDefinition } from '@formancy/report-spec'
 import { duplicate, indent, moveBy, outdent } from './edits.js'
-import { drawnLabels, layoutReport, MAX_ZOOM, MIN_ZOOM, pageGeometry, PX_PER_PT, rulerTicks, toPx } from './geometry.js'
+import { clampZoom, drawnLabels, layoutReport, MAX_ZOOM, MIN_ZOOM, pageGeometry, PX_PER_PT, rulerTicks, toPx } from './geometry.js'
 import type { Layout } from './geometry.js'
 import { addRefusal, imageLibrary } from './images.js'
 import type { Images } from './images.js'
@@ -48,6 +48,7 @@ import { REPORT_LEVEL_PARTS } from './model.js'
 import { buildOutline, outlineOrder, outlineParts, selectionKey } from './outline.js'
 import { paletteEntries } from './palette.js'
 import { propertyHeading, propertyPanel, propertyTarget, specsOf } from './properties.js'
+import type { StyleView } from './style-fields.js'
 import type { FieldError } from './properties.js'
 import { sampleLines } from './samples.js'
 import type { Samples } from './samples.js'
@@ -94,6 +95,40 @@ export interface Local {
   readonly resizing: Resizing | null
   /** The insert menu is open (0109). */
   readonly inserting: boolean
+  /** The style whose look is open in the report's properties (0156). */
+  readonly openedStyle: string | null
+  /** The used style a replacement is asked for, and the replacement chosen (0156). */
+  readonly removingStyle: { readonly id: string; readonly replacement: string } | null
+}
+
+/** What the styles' groups are shown with. */
+export function styleViewOf(local: Local): StyleView {
+  return { opened: local.openedStyle, removing: local.removingStyle }
+}
+
+/** The editor's own at the start: nothing selected, the zoom clamped, the host's view as given. */
+export function openingLocal(zoom: number | undefined, host: HostView | null): Local {
+  return {
+    selection: null,
+    zoom: zoom === undefined || !Number.isFinite(zoom) ? 1 : clampZoom(zoom),
+    panel: host?.shown === true && host.place === 'middle' ? 'canvas' : 'outline',
+    hidden: [],
+    host,
+    drag: null,
+    errors: new Map(),
+    status: { text: '', sequence: 0 },
+    adding: null,
+    language: null,
+    translation: null,
+    relay: null,
+    description: '',
+    change: null,
+    writing: null,
+    resizing: null,
+    inserting: false,
+    openedStyle: null,
+    removingStyle: null,
+  }
 }
 
 /** What the document and the language edited decide. */
@@ -405,7 +440,7 @@ export function buildState(
   const library = imageLibrary(images, derived, local.adding)
   const panel = propertyPanel(
     panelTarget,
-    specsOf(panelTarget, report, t, locale, derived.edited),
+    specsOf(panelTarget, report, t, locale, derived.edited, styleViewOf(local)),
     propertyHeading(panelTarget, labels, t),
     local.errors,
     fieldDiagnostics(derived),

@@ -9,6 +9,7 @@ import { DATA_DE_CH } from './text-data-de-ch.js'
 import { QUESTIONS_DE_CH } from './text-questions-de-ch.js'
 import { PAGE_DE_CH } from './text-page-de-ch.js'
 import { MODEL_DE_CH } from './text-model-de-ch.js'
+import { STYLES_DE_CH } from './text-styles-de-ch.js'
 
 export const DE_CH: Catalogue = {
   'editor.label': 'Berichtseditor',
@@ -494,4 +495,5 @@ export const DE_CH: Catalogue = {
   ...PAGE_DE_CH,
   ...MODEL_DE_CH,
   ...CHANGE_DE_CH,
+  ...STYLES_DE_CH,
 }

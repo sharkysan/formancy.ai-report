@@ -14,6 +14,7 @@ import { DONE } from './model-actions.js'
 import type { EditorOutcome, EditorRefusalCode } from './model-actions.js'
 import { fieldLabel, fieldsOf, pageRoomMessage, propertyChange, propertyTarget, refusalMessage } from './properties.js'
 import type { PropertyTarget } from './properties.js'
+import { styleViewOf } from './state.js'
 import type { Derived, Local } from './state.js'
 import { keepingWords } from './words-kept.js'
 import type { EditorWords } from './words.js'
@@ -37,7 +38,7 @@ export function propertyActions(editing: PropertyEditing, words: EditorWords) {
 
   /** The field of `target` keyed `key`, as `report` has it. */
   function fieldOf(target: PropertyTarget, report: ReportDefinition, key: string): FieldSpec | undefined {
-    return fieldsOf(target, report, t, words.locale, editing.current().edited).find((candidate) => candidate.key === key)
+    return fieldsOf(target, report, t, words.locale, editing.current().edited, styleViewOf(editing.local())).find((candidate) => candidate.key === key)
   }
 
   function setProperty(key: string, value: string | boolean): EditorOutcome {
@@ -75,7 +76,16 @@ export function propertyActions(editing: PropertyEditing, words: EditorWords) {
       setLocal(keep(message))
       return refuse('refused', t('status.invalid', { field: label, reason: message }), outcome)
     }
-    setLocal({ errors: forget, ...announce(t(change.said ?? 'status.changed', { ...change.values, field: fieldWords(spec.words, t) })) })
+    const renamed = /^\/styles\/([^/]+)\/id$/.exec(key)
+    const replacing = /^\/styles\/([^/]+)\/replacement$/.exec(key)
+    setLocal({
+      errors: forget,
+      ...(renamed === null || typeof written.value !== 'string' ? {} : { openedStyle: written.value }),
+      ...(replacing === null || typeof value !== 'string' || editing.local().removingStyle === null
+        ? {}
+        : { removingStyle: { id: replacing[1] as string, replacement: value } }),
+      ...announce(t(change.said ?? 'status.changed', { ...change.values, field: fieldWords(spec.words, t) })),
+    })
     return DONE
   }
 

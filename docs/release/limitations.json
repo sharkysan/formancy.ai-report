@@ -5484,6 +5484,25 @@
           "says": "The preview shows the mail print, marked, not the letter-paper PDF; Word is the mail print's, with logo and sender."
         }
       ]
+    },
+    "0156": {
+      "reviewed": "sha256:3344fb2a7d81683aa81a392a30c22140fd63b141e969515584caff783c28def6",
+      "limitations": [
+        {
+          "area": "builders",
+          "says": "A style Anpassen made for one text is told from a template's by the name page-look.ts mints; a template style named the same way would stand under the other heading.",
+          "heldBy": "packages/report-builder-core/src/styles.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "A new style is named fresh, then fresh2, until its name is changed.",
+          "heldBy": "packages/report-builder-core/src/styles.test.ts"
+        },
+        {
+          "area": "builders",
+          "says": "Choosing what should stand where a used style stood is the editor's own: undo takes back the replace, not the choice."
+        }
+      ]
     }
   }
 }

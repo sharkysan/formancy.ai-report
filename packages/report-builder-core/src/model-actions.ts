@@ -140,6 +140,18 @@ export type EditorAction =
   | { readonly type: 'setEditorLocale'; readonly locale: EditorLocale }
   /** Removes the report's translation into `locale`, with its words, in one undo step. A language is added by typing its tag into the report's Add language. */
   | { readonly type: 'removeLanguage'; readonly locale: string }
+  /** Adds a style the report does not have, in one undo step, and opens it (0156). */
+  | { readonly type: 'addStyle' }
+  /** Opens the style `id` in the report's properties, its look shown as fields (0156). */
+  | { readonly type: 'openStyle'; readonly id: string }
+  /** Closes the style `id` again (0156). */
+  | { readonly type: 'closeStyle'; readonly id: string }
+  /** Takes an unused style away, or asks what should stand where a used one does (0156). */
+  | { readonly type: 'askRemoveStyle'; readonly id: string }
+  /** Takes the used style away, every user written as the replacement chosen, or as none (0156). */
+  | { readonly type: 'replaceStyle' }
+  /** Leaves a used style where it is (0156). */
+  | { readonly type: 'cancelRemoveStyle' }
   /**
    * Puts `value` in the place of what was typed from `start` to `end` of
    * the selected text's `sentence`, its words with a character for each
