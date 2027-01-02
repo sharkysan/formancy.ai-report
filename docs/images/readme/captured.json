@@ -1146,7 +1146,7 @@
   },
   "studio-narrow": {
     "file": "docs/images/readme/studio-narrow.webp",
-    "captured": "2027-01-01",
+    "captured": "2027-01-02",
     "viewport": {
       "width": 390,
       "height": 900
@@ -1158,8 +1158,8 @@
       "width": 390,
       "height": 1545
     },
-    "bytes": 94256,
-    "sha256": "3291b41c82ca7751ab605b660dbde3f0fe3659de1ecb16014ffd7f2393abd2d6",
+    "bytes": 132818,
+    "sha256": "98ebcc822291cf2e55aee1743d16222f2ae448d8af801965c12776671d524423",
     "look": {
       "platform": "linux-x64",
       "playwright": "1.66.1",

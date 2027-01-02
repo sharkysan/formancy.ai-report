@@ -143,6 +143,9 @@ async function rearranged(gate, page, before) {
   // The new text stands open in the list; the mouse takes a part once the page is the report as it stands.
   await closed(page)
   await printed(page)
+  // Where the list stands above the page, typing there leaves the payment line below the fold: the mouse takes what is in sight.
+  await wordsOf(page, THANKS).scrollIntoViewIfNeeded()
+  await wordsOf(page, TERMS_SAY).scrollIntoViewIfNeeded()
 
   const [from, to] = [await wordsOf(page, THANKS).boundingBox(), await wordsOf(page, TERMS_SAY).boundingBox()]
   await page.mouse.move(from.x + 20, from.y + from.height / 2)
@@ -281,6 +284,7 @@ async function beside(gate, page, before) {
     element.scrollTop = 0
     return scrollTop
   })
+  await previewOf(page).locator('.paper-page').first().scrollIntoViewIfNeeded()
   const sheet = await previewOf(page).locator('.paper-page').first().boundingBox()
   const scale = sheet.width / 595.28
   const sender = await wordsOf(page, SENDER).boundingBox()
@@ -321,6 +325,7 @@ async function beside(gate, page, before) {
 
   const edge = previewOf(page).locator('[data-edge]').first()
   await edge.waitFor({ timeout: WITHIN })
+  await edge.scrollIntoViewIfNeeded()
   const own = await edge.boundingBox()
   await page.mouse.move(own.x + own.width / 2, own.y + own.height / 2)
   await page.mouse.down()
